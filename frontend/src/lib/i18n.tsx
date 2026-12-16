@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import defaultTexts from "../content/texts.json";
 import { useSiteData } from "./site";
 import { LANGS, type Lang } from "./types";
@@ -62,6 +62,10 @@ export function I18nProvider({ lang, children }: { lang: Lang; children: ReactNo
     }),
     [lang, t, tf],
   );
+  useEffect(() => {
+    // Remembered for the language redirect of "/" and other un-prefixed URLs.
+    document.cookie = `psi_lang=${lang};path=/;max-age=31536000;samesite=lax`;
+  }, [lang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

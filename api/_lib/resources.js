@@ -1,0 +1,204 @@
+// @ts-check
+/** Editable content types and their generic CRUD handlers (same behaviour as the PHP API). */
+import { one, query, rows, scalar, settingsAll } from './db.js';
+import { HttpError, LANGS, slugify } from './http.js';
+
+const tr = (/** @type {string[]} */ ...names) => names.flatMap((n) => LANGS.map((l) => `${n}_${l}`));
+
+/**
+ * @typedef {{
+ *   fields: string[], int: string[], bool: string[], json: string[], date?: string[], nullable?: string[],
+ *   slug_from?: string, required?: string[], reserved_slugs?: string[], order: string, no_create?: boolean,
+ *   timestamps?: boolean
+ * }} ResourceDef
+ */
+
+/** @type {Record<string, ResourceDef>} */
+export const RESOURCES = {
+  services: {
+    fields: ['slug', 'icon', 'image', 'sort', 'active', ...tr('title', 'summary', 'body', 'deliverables')],
+    int: ['sort'], bool: ['active'], json: [],
+    slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id ASC', timestamps: true,
+  },
+  projects: {
+    fields: ['slug', 'service_id', 'client', 'year', 'cover', 'gallery', 'video_url', 'featured', 'sort', 'active', ...tr('title', 'location', 'summary', 'body')],
+    int: ['service_id', 'sort'], bool: ['featured', 'active'], json: ['gallery'], nullable: ['service_id'],
+    slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id DESC', timestamps: true,
+  },
+  clients: {
+    fields: ['name', 'logo', 'url', 'sort', 'active'],
+    int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
+  },
+  milestones: {
+    fields: ['year', 'sort', 'active', ...tr('place', 'text')],
+    int: ['sort'], bool: ['active'], json: [], required: ['year'], order: 'sort ASC, year ASC',
+  },
+  team: {
+    fields: ['name', 'photo', 'sort', 'active', ...tr('role', 'bio')],
+    int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
+  },
+  testimonials: {
+    fields: ['name', 'company', 'photo', 'sort', 'active', ...tr('quote')],
+    int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
+  },
+  productions: {
+    fields: ['slug', 'cover', 'logo', 'channel_url', 'video_url', 'gallery', 'sort', 'active', ...tr('title', 'kind', 'summary', 'body')],
+    int: ['sort'], bool: ['active'], json: ['gallery'],
+    slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id ASC', timestamps: true,
+  },
+  artists: {
+    fields: ['name', 'photo', 'url', 'sort', 'active', ...tr('genre')],
+    int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
+  },
+  posts: {
+    fields: ['slug', 'service_id', 'cover', 'published_at', 'sort', 'active', ...tr('title', 'excerpt', 'body')],
+    int: ['service_id', 'sort'], bool: ['active'], json: [], date: ['published_at'], nullable: ['service_id'],
+    slug_from: 'title_en', required: ['title_en'], order: 'published_at IS NULL, published_at DESC, sort ASC, id DESC', timestamps: true,
+  },
+  pages: {
+    fields: ['slug', 'sort', 'active', ...tr('title', 'body')],
+    int: ['sort'], bool: ['active'], json: [],
+    slug_from: 'title_en', required: ['title_en'],
+    // URLs already used by the website: a page cannot take them.
+    reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog'],
+    order: 'sort ASC, id ASC', timestamps: true,
+  },
+  messages: {
+    fields: ['is_read'], int: [], bool: ['is_read'], json: [], order: 'created_at DESC, id DESC', no_create: true,
+  },
+};
+
+const TABLES_WITH_UPDATED_AT = new Set(['services', 'projects', 'productions', 'posts', 'pages']);
+
+/** Cast DB values to proper JSON types. @param {string} resource @param {Record<string, any>} row */
+export function normalizeRow(resource, row) {
+  const def = RESOURCES[resource];
+  const out = { ...row };
+  if (out.id !== undefined) out.id = Number(out.id);
+  for (const f of def.int) if (out[f] !== undefined && out[f] !== null) out[f] = Number(out[f]);
+  for (const f of def.bool) if (out[f] !== undefined) out[f] = out[f] === true || out[f] === 1 || out[f] === '1' || out[f] === 't';
+  for (const f of def.json) {
+    if (out[f] !== undefined) {
+      try {
+        const d = JSON.parse(out[f] || '[]');
+        out[f] = Array.isArray(d) ? d : [];
+      } catch {
+        out[f] = [];
+      }
+    }
+  }
+  return out;
+}
+
+export async function listRows(/** @type {string} */ resource, onlyActive = false) {
+  const def = RESOURCES[resource];
+  const where = onlyActive && def.fields.includes('active') ? ' WHERE active = true' : '';
+  return (await rows(`SELECT * FROM ${resource}${where} ORDER BY ${def.order}`)).map((r) => normalizeRow(resource, r));
+}
+
+export async function getRow(/** @type {string} */ resource, /** @type {number} */ id) {
+  const row = await one(`SELECT * FROM ${resource} WHERE id = $1`, [id]);
+  return row ? normalizeRow(resource, row) : null;
+}
+
+async function uniqueSlug(/** @type {string} */ table, /** @type {string} */ slug, /** @type {number | null} */ ignoreId) {
+  const base = slug;
+  for (let i = 2; ; i++) {
+    const n = ignoreId
+      ? await scalar(`SELECT COUNT(*) FROM ${table} WHERE slug = $1 AND id <> $2`, [slug, ignoreId])
+      : await scalar(`SELECT COUNT(*) FROM ${table} WHERE slug = $1`, [slug]);
+    if (Number(n) === 0) return slug;
+    slug = `${base}-${i}`;
+  }
+}
+
+/**
+ * Validate + prepare values from the request body.
+ * @param {string} resource @param {Record<string, any>} input @param {number | null} [id]
+ */
+async function prepareValues(resource, input, id = null) {
+  const def = RESOURCES[resource];
+  /** @type {Record<string, any>} */
+  const values = {};
+  for (const f of def.fields) {
+    if (!(f in input)) continue;
+    let v = input[f];
+    if (def.json.includes(f)) {
+      v = JSON.stringify((Array.isArray(v) ? v : []).filter((x) => typeof x === 'string'));
+    } else if (def.date?.includes(f)) {
+      v = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
+    } else if (def.bool.includes(f)) {
+      v = !!v && v !== '0' && v !== 'false';
+    } else if (def.int.includes(f)) {
+      v = (v === '' || v === null || v === undefined) && def.nullable?.includes(f) ? null : Number.parseInt(String(v), 10) || 0;
+    } else {
+      v = ['string', 'number', 'boolean'].includes(typeof v) ? String(v === false ? '' : v === true ? '1' : v).trim() : '';
+    }
+    values[f] = v;
+  }
+  for (const req of def.required || []) {
+    if (id === null && (values[req] === undefined || values[req] === '')) throw new HttpError(422, 'validation', { field: req });
+    if (id !== null && req in values && values[req] === '') throw new HttpError(422, 'validation', { field: req });
+  }
+  if (def.slug_from) {
+    let source = values.slug || '';
+    if (source === '' && id === null) source = String(values[def.slug_from] || '');
+    if (source !== '') {
+      const slug = slugify(source);
+      if (def.reserved_slugs?.includes(slug)) throw new HttpError(422, 'validation', { field: 'slug', reason: 'reserved' });
+      values.slug = await uniqueSlug(resource, slug, id);
+    } else {
+      delete values.slug;
+    }
+  }
+  return values;
+}
+
+export async function createRow(/** @type {string} */ resource, /** @type {Record<string, any>} */ input) {
+  const values = await prepareValues(resource, input);
+  if (!('sort' in values) && RESOURCES[resource].fields.includes('sort')) {
+    values.sort = Number(await scalar(`SELECT COALESCE(MAX(sort), 0) + 1 FROM ${resource}`));
+  }
+  const cols = Object.keys(values);
+  const r = await query(
+    `INSERT INTO ${resource} (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING id`,
+    Object.values(values),
+  );
+  return getRow(resource, r.rows[0].id);
+}
+
+export async function updateRow(/** @type {string} */ resource, /** @type {number} */ id, /** @type {Record<string, any>} */ input) {
+  if (!(await getRow(resource, id))) throw new HttpError(404, 'not_found');
+  const values = await prepareValues(resource, input, id);
+  const cols = Object.keys(values);
+  const sets = cols.map((c, i) => `"${c}" = $${i + 1}`);
+  if (TABLES_WITH_UPDATED_AT.has(resource)) sets.push('updated_at = LOCALTIMESTAMP(0)');
+  if (sets.length) await query(`UPDATE ${resource} SET ${sets.join(', ')} WHERE id = $${cols.length + 1}`, [...Object.values(values), id]);
+  return getRow(resource, id);
+}
+
+export async function deleteRow(/** @type {string} */ resource, /** @type {number} */ id) {
+  if (resource === 'services') {
+    await query('UPDATE projects SET service_id = NULL WHERE service_id = $1', [id]);
+    await query('UPDATE posts SET service_id = NULL WHERE service_id = $1', [id]);
+  }
+  await query(`DELETE FROM ${resource} WHERE id = $1`, [id]);
+}
+
+export async function reorderRows(/** @type {string} */ resource, /** @type {unknown[]} */ ids) {
+  if (!RESOURCES[resource].fields.includes('sort')) throw new HttpError(400, 'not_sortable');
+  for (const [i, id] of ids.entries()) await query(`UPDATE ${resource} SET sort = $1 WHERE id = $2`, [i + 1, Number.parseInt(String(id), 10) || 0]);
+}
+
+/** Everything the public website needs, in one payload. */
+export async function publicSitePayload() {
+  const settings = await settingsAll();
+  delete settings.notify_email;
+  /** @type {Record<string, { en: string, fr: string, ar: string }>} */
+  const texts = {};
+  for (const t of await rows(`SELECT "key", en, fr, ar FROM texts`)) texts[t.key] = { en: t.en ?? '', fr: t.fr ?? '', ar: t.ar ?? '' };
+  const [services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages] = await Promise.all(
+    ['services', 'projects', 'clients', 'milestones', 'team', 'testimonials', 'productions', 'artists', 'posts', 'pages'].map((r) => listRows(r, true)),
+  );
+  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages };
+}

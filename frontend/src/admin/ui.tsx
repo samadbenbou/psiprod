@@ -381,6 +381,10 @@ const ERRORS: Record<string, string> = {
   upload_failed: "The upload failed. The file may be larger than the server limit.",
   upload_dir_not_writable: "The uploads folder is not writable on the server.",
   database_unavailable: "The database is not reachable.",
+  database_not_configured: "No database is connected yet. In Vercel, open the project → Storage → connect a Neon Postgres database, then redeploy.",
+  setup_required: "No admin account exists yet. In Vercel → Settings → Environment Variables, add ADMIN_EMAIL and ADMIN_PASSWORD, then redeploy.",
+  storage_not_configured: "File uploads are not set up. In Vercel, open the project → Storage → connect a Blob store, then redeploy.",
+  file_too_large: "This file is too large.",
   not_found: "This item no longer exists.",
   server_error: "Server error. Please try again.",
 };

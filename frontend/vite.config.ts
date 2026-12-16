@@ -9,6 +9,7 @@ export default defineConfig({
     proxy: {
       "/api": { target: process.env.PSI_API || "http://localhost:8080", changeOrigin: true },
       "/uploads": { target: process.env.PSI_API || "http://localhost:8080", changeOrigin: true },
+      "/sitemap.xml": { target: process.env.PSI_API || "http://localhost:8080", changeOrigin: true },
     },
   },
   build: {

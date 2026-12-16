@@ -26,13 +26,27 @@ const ACCEPT: Record<MediaKind, string> = {
   any: "image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,application/pdf",
 };
 
-/** Upload one file with progress reporting (XHR, so we get upload events). */
-function uploadFile(file: File, onProgress: (p: number) => void): Promise<MediaItem> {
+/**
+ * How files are uploaded, as reported by the API with the media list:
+ *  - "server": multipart upload to the PHP API (Hostinger), which converts images itself
+ *  - "blob":   straight from the browser to Vercel Blob, then recorded by the API (Vercel)
+ *  - "local":  raw upload to the local development server (npm run dev)
+ *  - "none":   no file storage connected (Vercel project without a Blob store)
+ */
+type UploadMode = "server" | "blob" | "local" | "none";
+let uploadMode: UploadMode = "server";
+function setUploadMode(mode: unknown) {
+  if (mode === "blob" || mode === "local" || mode === "none") uploadMode = mode;
+}
+
+/** XHR upload so we get progress events. */
+function xhrUpload(url: string, body: XMLHttpRequestBodyInit, headers: Record<string, string>, onProgress: (p: number) => void): Promise<MediaItem> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/admin/media");
+    xhr.open("POST", url);
     xhr.setRequestHeader("X-Requested-With", "psiprod");
     xhr.setRequestHeader("Accept", "application/json");
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
     xhr.withCredentials = true;
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
     xhr.onload = () => {
@@ -46,10 +60,81 @@ function uploadFile(file: File, onProgress: (p: number) => void): Promise<MediaI
       else reject(new ApiError(xhr.status, data));
     };
     xhr.onerror = () => reject(new Error("Network error during upload."));
+    xhr.send(body);
+  });
+}
+
+/** JPG/PNG -> WebP, at most 2400 px wide, in the browser (the PHP server does this itself). */
+async function prepareImage(file: File): Promise<{ file: File; width: number; height: number }> {
+  if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type)) return { file, width: 0, height: 0 };
+  try {
+    const bmp = await createImageBitmap(file);
+    let { width, height } = bmp;
+    if (file.type !== "image/jpeg" && file.type !== "image/png") {
+      bmp.close();
+      return { file, width, height };
+    }
+    const max = 2400;
+    if (width > max) {
+      height = Math.round((height * max) / width);
+      width = max;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d")?.drawImage(bmp, 0, 0, width, height);
+    bmp.close();
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", 0.82));
+    if (!blob || blob.type !== "image/webp") return { file, width, height }; // browser cannot encode WebP
+    return { file: new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" }), width, height };
+  } catch {
+    return { file, width: 0, height: 0 };
+  }
+}
+
+const fileSlug = (name: string) =>
+  name
+    .replace(/\.[^.]+$/, "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60) || "file";
+
+/** Upload one file with progress reporting. */
+async function uploadFile(file: File, onProgress: (p: number) => void): Promise<MediaItem> {
+  if (uploadMode === "server") {
     const fd = new FormData();
     fd.append("file", file);
-    xhr.send(fd);
+    return xhrUpload("/api/admin/media", fd, {}, onProgress);
+  }
+  if (uploadMode === "none") throw new ApiError(503, { error: "storage_not_configured" });
+  const p = await prepareImage(file);
+  if (uploadMode === "local") {
+    return xhrUpload("/api/admin/media/local", p.file, {
+      "Content-Type": p.file.type || "application/octet-stream",
+      "X-File-Name": encodeURIComponent(file.name),
+      "X-Width": String(p.width),
+      "X-Height": String(p.height),
+    }, onProgress);
+  }
+  const { upload } = await import("@vercel/blob/client");
+  const d = new Date();
+  const ext = (p.file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
+  const blob = await upload(`uploads/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${fileSlug(file.name)}.${ext}`, p.file, {
+    access: "public",
+    handleUploadUrl: "/api/admin/media/blob",
+    headers: { "X-Requested-With": "psiprod" },
+    contentType: p.file.type,
+    multipart: p.file.size > 20 * 1024 * 1024,
+    onUploadProgress: ({ percentage }) => onProgress(percentage / 100),
   });
+  const r = await api<{ item: MediaItem }>("admin/media", {
+    method: "POST",
+    json: { url: blob.url, name: file.name, mime: p.file.type, size: p.file.size, width: p.width, height: p.height },
+  });
+  return r.item;
 }
 
 type Upload = { key: string; name: string; progress: number; error?: string };
@@ -91,7 +176,8 @@ export function MediaLibrary({
 
   const load = useCallback(async () => {
     try {
-      const r = await api<{ items: MediaItem[] }>("admin/media");
+      const r = await api<{ items: MediaItem[]; upload?: { mode?: string } }>("admin/media");
+      setUploadMode(r.upload?.mode);
       setItems(r.items);
     } catch (e) {
       fb.error(e);

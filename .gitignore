@@ -15,3 +15,9 @@ Thumbs.db
 .idea/
 .vscode/
 *.tsbuildinfo
+
+# Vercel / local development
+.vercel
+.env
+.env*.local
+.local-uploads/
