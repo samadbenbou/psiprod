@@ -1,0 +1,69 @@
+# PSIPROD website - Apache / LiteSpeed (Hostinger)
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Never expose Git metadata (Hostinger Git deployments keep .git in public_html)
+  RewriteRule (^|/)\.git(/|$|ignore|attributes) - [F,L]
+
+  # Force HTTPS (requires the free SSL certificate to be active in hPanel)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} ^(www\.)?psiprod\.com$ [NC]
+  RewriteRule ^ https://www.psiprod.com%{REQUEST_URI} [L,R=301]
+
+  # Force www
+  RewriteCond %{HTTP_HOST} ^psiprod\.com$ [NC]
+  RewriteRule ^ https://www.psiprod.com%{REQUEST_URI} [L,R=301]
+
+  # Sitemap
+  RewriteRule ^sitemap\.xml$ api/sitemap.php [L]
+
+  # Real files and folders are served as-is (assets, media, uploads, api, install)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # API requests are handled by api/.htaccess
+  RewriteRule ^api/ - [L]
+
+  # Everything else -> React app (with SEO tags)
+  RewriteRule ^ index.php [L]
+</IfModule>
+
+# Never serve the raw app shell or source maps directly
+<FilesMatch "^(app\.html)$|\.(map|sql|md|lock|log|sh|ini)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  <FilesMatch "\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType video/mp4 "access plus 30 days"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/json application/javascript application/xml image/svg+xml
+</IfModule>
