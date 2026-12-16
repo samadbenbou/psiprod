@@ -26,3 +26,59 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
+
+export type TextBlock = { type: "h"; text: string } | { type: "p"; text: string } | { type: "ul"; items: string[] };
+
+/** Very small markup used by editable pages: "## Heading", "- item", blank line = new paragraph. */
+export function textBlocks(text: string | undefined | null): TextBlock[] {
+  const out: TextBlock[] = [];
+  let para: string[] = [];
+  const flush = () => {
+    if (para.length) out.push({ type: "p", text: para.join(" ") });
+    para = [];
+  };
+  for (const raw of (text || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) {
+      flush();
+      continue;
+    }
+    if (line.startsWith("#")) {
+      flush();
+      out.push({ type: "h", text: line.replace(/^#+\s*/, "") });
+    } else if (/^[-•*]\s+/.test(line)) {
+      flush();
+      const item = line.replace(/^[-•*]\s+/, "");
+      const last = out[out.length - 1];
+      if (last && last.type === "ul") last.items.push(item);
+      else out.push({ type: "ul", items: [item] });
+    } else {
+      para.push(line);
+    }
+  }
+  flush();
+  return out;
+}
+
+export function formatDate(date: string | null | undefined, lang: string) {
+  if (!date) return "";
+  const d = new Date(`${date.slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return "";
+  const locale = lang === "ar" ? "ar-MA" : lang === "fr" ? "fr-FR" : "en-GB";
+  return d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
+}
+
+/** Turn plain e-mail addresses in a text into mailto links (returns React-friendly parts). */
+export function splitEmails(text: string): { text: string; email?: boolean }[] {
+  const parts: { text: string; email?: boolean }[] = [];
+  const re = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push({ text: text.slice(last, m.index) });
+    parts.push({ text: m[0], email: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts;
+}

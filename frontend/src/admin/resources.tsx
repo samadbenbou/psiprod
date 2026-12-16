@@ -30,7 +30,7 @@ import {
 
 type Row = Record<string, unknown> & { id: number };
 
-type FieldType = "text" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon";
+type FieldType = "text" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "date";
 
 type FieldDef = {
   label: string;
@@ -128,6 +128,108 @@ export const RESOURCES: Record<string, ResourceDef> = {
     subtitle: (r) => String(r.summary_en || "").slice(0, 110),
     image: (r) => String(r.image || ""),
     viewUrl: (r) => `/en/services/${r.slug}`,
+  },
+  productions: {
+    key: "productions",
+    label: "Productions",
+    singular: "production",
+    icon: "video",
+    description: "PSIPROD's own channels and productions (PSI Records, documentaries, podcasts…), shown in the Productions menu.",
+    fields: {
+      title: { label: "Title", type: "text", tr: true, required: true },
+      kind: { label: "Type", type: "text", tr: true, placeholder: "YouTube channel, Podcast, Documentary…" },
+      summary: { label: "Short description", type: "textarea", tr: true, rows: 3 },
+      body: { label: "Page text", type: "textarea", tr: true, rows: 8, hint: "Leave an empty line between paragraphs." },
+      slug: { label: "URL slug", type: "text", hint: "Leave empty to generate it from the English title." },
+      active: { label: "Published", type: "toggle" },
+      channel_url: { label: "Channel link", type: "url", placeholder: "https://www.youtube.com/@…", hint: "Shows a “Visit the channel” button." },
+      cover: { label: "Cover image", type: "image" },
+      logo: { label: "Logo", type: "image", aspect: "aspect-[2/1]", hint: "Optional." },
+      video_url: { label: "Featured video", type: "video", hint: "YouTube or Vimeo link, or an uploaded MP4." },
+      gallery: { label: "Gallery", type: "gallery" },
+    },
+    main: [
+      { title: "Content", fields: ["title", "kind", "summary", "body"], translated: true },
+      { title: "Video & gallery", fields: ["video_url", "gallery"] },
+    ],
+    side: [
+      { title: "Publishing", fields: ["active", "slug", "channel_url"] },
+      { title: "Images", fields: ["cover", "logo"] },
+    ],
+    defaults: { slug: "", cover: "", logo: "", channel_url: "", video_url: "", gallery: [], active: true, ...trDefaults("title", "kind", "summary", "body") },
+    title: (r) => String(r.title_en || "Untitled"),
+    subtitle: (r) => [r.kind_en, r.summary_en].filter(Boolean).join(" — ").slice(0, 120),
+    image: (r) => String(r.cover || ""),
+    viewUrl: (r) => `/en/productions/${r.slug}`,
+  },
+  artists: {
+    key: "artists",
+    label: "Artists",
+    singular: "artist",
+    icon: "star",
+    description: "Music artists shown on the Artists page.",
+    fields: {
+      name: { label: "Name", type: "text", required: true },
+      genre: { label: "Genre / role", type: "text", tr: true, placeholder: "Pop music artist" },
+      url: { label: "Link", type: "url", placeholder: "https://…", hint: "Optional: YouTube, Instagram, Spotify…" },
+      photo: { label: "Photo", type: "image", aspect: "aspect-[3/4]", hint: "Portrait photo." },
+      active: { label: "Published", type: "toggle" },
+    },
+    main: [{ title: "Artist", fields: ["genre"], translated: true }],
+    side: [
+      { title: "Details", fields: ["name", "url", "active"] },
+      { title: "Photo", fields: ["photo"] },
+    ],
+    defaults: { name: "", photo: "", url: "", active: true, ...trDefaults("genre") },
+    title: (r) => String(r.name || "Untitled"),
+    subtitle: (r) => String(r.genre_en || ""),
+    image: (r) => String(r.photo || ""),
+  },
+  posts: {
+    key: "posts",
+    label: "Blog",
+    singular: "article",
+    icon: "texts",
+    description: "Articles shown on the Blog page and in the “Recent news” section of the home page.",
+    fields: {
+      title: { label: "Title", type: "text", tr: true, required: true },
+      excerpt: { label: "Excerpt", type: "textarea", tr: true, rows: 3, hint: "Short introduction shown on the blog cards." },
+      body: { label: "Article", type: "textarea", tr: true, rows: 14, hint: "Leave an empty line between paragraphs." },
+      slug: { label: "URL slug", type: "text", hint: "Leave empty to generate it from the English title." },
+      service_id: { label: "Category", type: "service" },
+      published_at: { label: "Publication date", type: "date" },
+      active: { label: "Published", type: "toggle", hint: "Unpublished articles are drafts." },
+      cover: { label: "Cover image", type: "image" },
+    },
+    main: [{ title: "Article", fields: ["title", "excerpt", "body"], translated: true }],
+    side: [
+      { title: "Publishing", fields: ["active", "published_at", "service_id", "slug"] },
+      { title: "Cover", fields: ["cover"] },
+    ],
+    defaults: { slug: "", service_id: null, cover: "", published_at: new Date().toISOString().slice(0, 10), active: true, ...trDefaults("title", "excerpt", "body") },
+    title: (r) => String(r.title_en || "Untitled"),
+    subtitle: (r, { services }) => [r.published_at, services.find((s) => s.id === r.service_id)?.title_en].filter(Boolean).join(" · "),
+    image: (r) => String(r.cover || ""),
+    viewUrl: (r) => `/en/blog/${r.slug}`,
+  },
+  pages: {
+    key: "pages",
+    label: "Pages",
+    singular: "page",
+    icon: "file",
+    description: "Simple text pages such as Join us, Privacy policy and Terms of use. Each page is available at /en/<slug>.",
+    fields: {
+      title: { label: "Title", type: "text", tr: true, required: true },
+      body: { label: "Text", type: "textarea", tr: true, rows: 22, hint: "Formatting: “## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph. E-mail addresses become links." },
+      slug: { label: "URL slug", type: "text", hint: "Leave empty to generate it from the English title. The footer links use join-us, privacy-policy and terms-and-use." },
+      active: { label: "Published", type: "toggle" },
+    },
+    main: [{ title: "Page", fields: ["title", "body"], translated: true }],
+    side: [{ title: "Publishing", fields: ["active", "slug"] }],
+    defaults: { slug: "", active: true, ...trDefaults("title", "body") },
+    title: (r) => String(r.title_en || "Untitled"),
+    subtitle: (r) => `/${r.slug}`,
+    viewUrl: (r) => `/en/${r.slug}`,
   },
   clients: {
     key: "clients",
@@ -553,6 +655,12 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
                 </option>
               ))}
             </Select>
+          </Field>
+        );
+      case "date":
+        return (
+          <Field key={name} label={f.label}>
+            <Input type="date" value={String(value ?? "")} onChange={(e) => set(key, e.target.value || null)} />
           </Field>
         );
       case "icon":

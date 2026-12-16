@@ -142,7 +142,14 @@ if (!$installed && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     return $row;
                 },
             ]);
-            foreach (['clients', 'milestones', 'team', 'testimonials'] as $table) {
+            seed_table($pdo, 'posts', $content['posts'] ?? [], [
+                'service' => function (array $row) use ($serviceIds) {
+                    $row['service_id'] = $serviceIds[$row['service']] ?? null;
+                    unset($row['service']);
+                    return $row;
+                },
+            ]);
+            foreach (['clients', 'milestones', 'team', 'testimonials', 'productions', 'artists', 'pages'] as $table) {
                 seed_table($pdo, $table, $content[$table] ?? []);
             }
 

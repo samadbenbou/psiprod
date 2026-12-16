@@ -6,11 +6,14 @@ require __DIR__ . '/lib/bootstrap.php';
 $scheme = is_https() ? 'https' : 'http';
 $host = preg_replace('/[^a-z0-9.\-:]/i', '', (string)($_SERVER['HTTP_HOST'] ?? 'www.psiprod.com'));
 $origin = "$scheme://$host";
-$paths = ['', '/about', '/services', '/works', '/clients', '/contact'];
+$paths = ['', '/about', '/services', '/works', '/productions', '/artists', '/blog', '/clients', '/contact'];
 if (psi_config()) {
     try {
         foreach (db()->query('SELECT slug FROM services WHERE active = 1 ORDER BY sort')->fetchAll() as $r) $paths[] = '/services/' . rawurlencode($r['slug']);
         foreach (db()->query('SELECT slug FROM projects WHERE active = 1 ORDER BY sort')->fetchAll() as $r) $paths[] = '/works/' . rawurlencode($r['slug']);
+        foreach (db()->query('SELECT slug FROM productions WHERE active = 1 ORDER BY sort')->fetchAll() as $r) $paths[] = '/productions/' . rawurlencode($r['slug']);
+        foreach (db()->query('SELECT slug FROM posts WHERE active = 1 ORDER BY published_at DESC')->fetchAll() as $r) $paths[] = '/blog/' . rawurlencode($r['slug']);
+        foreach (db()->query('SELECT slug FROM pages WHERE active = 1 ORDER BY sort')->fetchAll() as $r) $paths[] = '/' . rawurlencode($r['slug']);
     } catch (Throwable $e) {
     }
 }

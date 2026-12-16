@@ -6,16 +6,103 @@ import { LANGS, LANG_LABELS, LANG_NAMES } from "../lib/types";
 import { useSiteData } from "../lib/site";
 import { Logo } from "./Logo";
 import { Magnetic } from "./Magnetic";
-import { ArrowUpRight, SOCIAL_ORDER, SocialIcon, socialLabel } from "./Icons";
+import { ArrowUpRight, SOCIAL_ORDER, ServiceIcon, SocialIcon, socialLabel } from "./Icons";
 import { cn } from "../lib/utils";
 
-export const NAV = [
-  { key: "about", to: "/about" },
-  { key: "services", to: "/services" },
+/** Main navigation (desktop). Items with `menu` open a dropdown. */
+export const NAV: { key: string; to: string; menu?: "services" | "productions" }[] = [
+  { key: "services", to: "/services", menu: "services" },
+  { key: "productions", to: "/productions", menu: "productions" },
   { key: "works", to: "/works" },
-  { key: "clients", to: "/clients" },
+  { key: "artists", to: "/artists" },
+  { key: "about", to: "/about" },
+];
+
+/** Full list used by the mobile menu. */
+export const MOBILE_NAV = [
+  { key: "home", to: "" },
+  { key: "services", to: "/services" },
+  { key: "productions", to: "/productions" },
+  { key: "works", to: "/works" },
+  { key: "artists", to: "/artists" },
+  { key: "about", to: "/about" },
+  { key: "blog", to: "/blog" },
   { key: "contact", to: "/contact" },
 ];
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 12 12" className={cn("h-2.5 w-2.5 transition-transform duration-300", open && "rotate-180")} aria-hidden="true">
+      <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+type MenuItem = { to: string; title: string; sub?: string; icon?: string };
+
+function NavDropdown({ label, to, items, allLabel }: { label: string; to: string; items: MenuItem[]; allLabel: string }) {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  const active = pathname === to || pathname.startsWith(`${to}/`);
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+    >
+      <Link
+        to={to}
+        aria-haspopup="true"
+        aria-expanded={open}
+        className={cn("group relative flex items-center gap-1.5 py-2 text-[15px] font-medium transition-colors", active || open ? "text-white" : "text-white/70 hover:text-white")}
+      >
+        <RollText>{label}</RollText>
+        <Chevron open={open} />
+        <span className={cn("absolute -bottom-0.5 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand transition-opacity rtl:translate-x-1/2", active ? "opacity-100" : "opacity-0")} />
+      </Link>
+      <AnimatePresence>
+        {open && items.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute start-1/2 top-full -translate-x-1/2 pt-4 rtl:translate-x-1/2"
+          >
+            <div className="w-[360px] rounded-2xl border border-white/10 bg-ink-2/95 p-2 shadow-[0_30px_80px_rgba(0,0,0,0.5)] backdrop-blur-xl">
+              {items.map((it, i) => (
+                <motion.div key={it.to} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.03 * i, duration: 0.3 }}>
+                  <Link to={it.to} className="group/item flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/[0.06]">
+                    {it.icon !== undefined && (
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-white/70 transition-colors group-hover/item:bg-brand group-hover/item:text-white">
+                        <ServiceIcon name={it.icon} className="h-[18px] w-[18px]" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-medium text-white">{it.title}</span>
+                      {it.sub && <span className="block truncate text-xs text-white/45">{it.sub}</span>}
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-white/30 transition-all group-hover/item:rotate-45 group-hover/item:text-brand rtl:-scale-x-100" />
+                  </Link>
+                </motion.div>
+              ))}
+              <Link to={to} className="mt-1 flex items-center justify-between rounded-xl bg-white/[0.05] px-3 py-2.5 text-[13px] font-semibold text-white/80 hover:bg-brand hover:text-white">
+                {allLabel}
+                <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 /** Text that rolls up to a duplicate on hover. */
 export function RollText({ children, className = "" }: { children: string; className?: string }) {
@@ -59,7 +146,8 @@ export function LangSwitch({ className = "", onPick }: { className?: string; onP
 }
 
 export function Header() {
-  const { t, path } = useI18n();
+  const { t, tf, path } = useI18n();
+  const { services, productions } = useSiteData();
   const { pathname } = useLocation();
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
@@ -95,23 +183,37 @@ export function Header() {
               <Logo className="h-9 w-auto lg:h-10" />
             </Link>
 
-            <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
-              {NAV.map((n) => (
-                <NavLink
-                  key={n.key}
-                  to={path(n.to)}
-                  className={({ isActive }) =>
-                    cn("group relative py-2 text-[15px] font-medium transition-colors", isActive ? "text-white" : "text-white/70 hover:text-white")
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <RollText>{t(`nav.${n.key}`)}</RollText>
-                      <span className={cn("absolute -bottom-0.5 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand transition-opacity rtl:translate-x-1/2", isActive ? "opacity-100" : "opacity-0")} />
-                    </>
-                  )}
-                </NavLink>
-              ))}
+            <nav className="hidden items-center gap-8 lg:flex xl:gap-10" aria-label="Main">
+              {NAV.map((n) =>
+                n.menu ? (
+                  <NavDropdown
+                    key={n.key}
+                    label={t(`nav.${n.key}`)}
+                    to={path(n.to)}
+                    allLabel={t(n.menu === "services" ? "nav.all_services" : "nav.all_productions")}
+                    items={
+                      n.menu === "services"
+                        ? services.map((sv) => ({ to: path(`/services/${sv.slug}`), title: tf(sv, "title"), icon: sv.icon }))
+                        : productions.map((pr) => ({ to: path(`/productions/${pr.slug}`), title: tf(pr, "title"), sub: tf(pr, "kind") }))
+                    }
+                  />
+                ) : (
+                  <NavLink
+                    key={n.key}
+                    to={path(n.to)}
+                    className={({ isActive }) =>
+                      cn("group relative py-2 text-[15px] font-medium transition-colors", isActive ? "text-white" : "text-white/70 hover:text-white")
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <RollText>{t(`nav.${n.key}`)}</RollText>
+                        <span className={cn("absolute -bottom-0.5 start-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brand transition-opacity rtl:translate-x-1/2", isActive ? "opacity-100" : "opacity-0")} />
+                      </>
+                    )}
+                  </NavLink>
+                ),
+              )}
             </nav>
 
             <div className="flex items-center gap-3">
@@ -160,17 +262,17 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
         >
           <div className="pointer-events-none absolute -bottom-40 -end-40 h-[420px] w-[420px] rounded-full bg-brand/30 blur-[120px]" />
-          <nav className="container-x flex flex-1 flex-col justify-center gap-1" aria-label="Mobile">
-            {[{ key: "home", to: "" }, ...NAV].map((n, i) => (
+          <nav className="container-x flex flex-1 flex-col justify-center gap-0.5 overflow-y-auto py-4" aria-label="Mobile">
+            {MOBILE_NAV.map((n, i) => (
               <div key={n.key} className="overflow-hidden">
                 <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 + i * 0.06 }}>
                   <NavLink
                     to={path(n.to)}
                     end={n.to === ""}
                     onClick={onClose}
-                    className={({ isActive }) => cn("display flex items-baseline gap-4 py-1 text-[13vw] sm:text-7xl", isActive ? "text-brand" : "text-white")}
+                    className={({ isActive }) => cn("display flex items-baseline gap-4 py-1 text-[9.5vw] sm:text-6xl", isActive ? "text-brand" : "text-white")}
                   >
-                    <span className="text-sm font-medium text-white/40 tabular-nums">0{i + 1}</span>
+                    <span className="text-sm font-medium text-white/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                     {t(`nav.${n.key}`)}
                   </NavLink>
                 </motion.div>

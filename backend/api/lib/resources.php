@@ -55,6 +55,32 @@ function resources(): array
             'int' => ['sort'], 'bool' => ['active'], 'json' => [],
             'required' => ['name'], 'order' => 'sort ASC, id ASC',
         ],
+        'productions' => [
+            'fields' => array_merge(['slug', 'cover', 'logo', 'channel_url', 'video_url', 'gallery', 'sort', 'active'], tr_fields('title', 'kind', 'summary', 'body')),
+            'int' => ['sort'], 'bool' => ['active'], 'json' => ['gallery'],
+            'slug_from' => 'title_en', 'required' => ['title_en'],
+            'order' => 'sort ASC, id ASC',
+        ],
+        'artists' => [
+            'fields' => array_merge(['name', 'photo', 'url', 'sort', 'active'], tr_fields('genre')),
+            'int' => ['sort'], 'bool' => ['active'], 'json' => [],
+            'required' => ['name'], 'order' => 'sort ASC, id ASC',
+        ],
+        'posts' => [
+            'fields' => array_merge(['slug', 'service_id', 'cover', 'published_at', 'sort', 'active'], tr_fields('title', 'excerpt', 'body')),
+            'int' => ['service_id', 'sort'], 'bool' => ['active'], 'json' => [], 'date' => ['published_at'],
+            'nullable' => ['service_id'],
+            'slug_from' => 'title_en', 'required' => ['title_en'],
+            'order' => 'published_at IS NULL, published_at DESC, sort ASC, id DESC',
+        ],
+        'pages' => [
+            'fields' => array_merge(['slug', 'sort', 'active'], tr_fields('title', 'body')),
+            'int' => ['sort'], 'bool' => ['active'], 'json' => [],
+            'slug_from' => 'title_en', 'required' => ['title_en'],
+            // URLs already used by the website: a page cannot take them.
+            'reserved_slugs' => ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog'],
+            'order' => 'sort ASC, id ASC',
+        ],
         'messages' => [
             'fields' => ['is_read'],
             'int' => [], 'bool' => ['is_read'], 'json' => [],
@@ -118,6 +144,8 @@ function prepare_values(string $resource, array $input, ?int $id = null): array
         $v = $input[$f];
         if (in_array($f, $def['json'], true)) {
             $v = json_encode(array_values(array_filter(is_array($v) ? $v : [], 'is_string')), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        } elseif (in_array($f, $def['date'] ?? [], true)) {
+            $v = is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : null;
         } elseif (in_array($f, $def['bool'], true)) {
             $v = $v ? 1 : 0;
         } elseif (in_array($f, $def['int'], true)) {
@@ -141,7 +169,11 @@ function prepare_values(string $resource, array $input, ?int $id = null): array
             $slugSource = (string)($values[$def['slug_from']] ?? '');
         }
         if ($slugSource !== '') {
-            $values['slug'] = unique_slug($resource, slugify($slugSource), $id);
+            $slug = slugify($slugSource);
+            if (in_array($slug, $def['reserved_slugs'] ?? [], true)) {
+                json_error('validation', 422, ['field' => 'slug', 'reason' => 'reserved']);
+            }
+            $values['slug'] = unique_slug($resource, $slug, $id);
         } elseif (array_key_exists('slug', $values)) {
             unset($values['slug']);
         }
@@ -184,6 +216,7 @@ function delete_row(string $resource, int $id): void
 {
     if ($resource === 'services') {
         db()->prepare('UPDATE projects SET service_id = NULL WHERE service_id = ?')->execute([$id]);
+        db()->prepare('UPDATE posts SET service_id = NULL WHERE service_id = ?')->execute([$id]);
     }
     db()->prepare("DELETE FROM `$resource` WHERE id = ?")->execute([$id]);
 }
@@ -217,5 +250,9 @@ function public_site_payload(): array
         'milestones' => list_rows('milestones', true),
         'team' => list_rows('team', true),
         'testimonials' => list_rows('testimonials', true),
+        'productions' => list_rows('productions', true),
+        'artists' => list_rows('artists', true),
+        'posts' => list_rows('posts', true),
+        'pages' => list_rows('pages', true),
     ];
 }

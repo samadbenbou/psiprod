@@ -17,6 +17,9 @@ const NAV: { title?: string; items: { to: string; label: string; icon: string; e
     items: [
       { to: "/admin/projects", label: "Projects", icon: "projects" },
       { to: "/admin/services", label: "Services", icon: "services" },
+      { to: "/admin/productions", label: "Productions", icon: "video" },
+      { to: "/admin/artists", label: "Artists", icon: "star" },
+      { to: "/admin/posts", label: "Blog", icon: "texts" },
       { to: "/admin/clients", label: "Clients", icon: "clients" },
       { to: "/admin/milestones", label: "Timeline", icon: "milestones" },
       { to: "/admin/team", label: "Team", icon: "team" },
@@ -26,6 +29,7 @@ const NAV: { title?: string; items: { to: string; label: string; icon: string; e
   {
     title: "Website",
     items: [
+      { to: "/admin/pages", label: "Pages", icon: "file" },
       { to: "/admin/texts", label: "Website texts", icon: "texts" },
       { to: "/admin/media", label: "Media library", icon: "media" },
       { to: "/admin/settings", label: "Settings", icon: "settings" },

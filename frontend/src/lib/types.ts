@@ -28,6 +28,29 @@ export type Milestone = { id: number; year: string; sort: number; active: boolea
 export type TeamMember = { id: number; name: string; photo: string; sort: number; active: boolean } & Tr<"role" | "bio">;
 export type Testimonial = { id: number; name: string; company: string; photo: string; sort: number; active: boolean } & Tr<"quote">;
 
+export type Production = {
+  id: number;
+  slug: string;
+  cover: string;
+  logo: string;
+  channel_url: string;
+  video_url: string;
+  gallery: string[];
+  sort: number;
+  active: boolean;
+} & Tr<"title" | "kind" | "summary" | "body">;
+export type Artist = { id: number; name: string; photo: string; url: string; sort: number; active: boolean } & Tr<"genre">;
+export type Post = {
+  id: number;
+  slug: string;
+  service_id: number | null;
+  cover: string;
+  published_at: string | null;
+  sort: number;
+  active: boolean;
+} & Tr<"title" | "excerpt" | "body">;
+export type Page = { id: number; slug: string; sort: number; active: boolean } & Tr<"title" | "body">;
+
 export type Settings = {
   site_name?: string;
   contact_email?: string;
@@ -54,4 +77,8 @@ export type SiteData = {
   milestones: Milestone[];
   team: TeamMember[];
   testimonials: Testimonial[];
+  productions: Production[];
+  artists: Artist[];
+  posts: Post[];
+  pages: Page[];
 };

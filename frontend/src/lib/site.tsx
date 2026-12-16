@@ -21,8 +21,16 @@ async function loadFallback(): Promise<SiteData> {
     milestones: withIds(raw.milestones),
     team: withIds(raw.team),
     testimonials: withIds(raw.testimonials),
+    productions: withIds(raw.productions ?? []),
+    artists: withIds(raw.artists ?? []),
+    posts: withIds(raw.posts ?? [])
+      .filter((p: any) => p.active !== false)
+      .map((p: any) => ({ ...p, active: true, service_id: bySlug[p.service] ?? null })),
+    pages: withIds(raw.pages ?? []),
   };
 }
+
+const EMPTY_LISTS = { productions: [], artists: [], posts: [], pages: [] };
 
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<SiteData | null>(null);
@@ -32,7 +40,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     api<SiteData>("site")
-      .then((d) => alive && (setData(d), setError(false)))
+      .then((d) => alive && (setData({ ...EMPTY_LISTS, ...d }), setError(false)))
       .catch(async () => {
         const fb = await loadFallback();
         if (alive) {
@@ -65,6 +73,7 @@ export const useSiteData = () => {
       milestones: [],
       team: [],
       testimonials: [],
+      ...EMPTY_LISTS,
     }
   );
 };

@@ -10,6 +10,10 @@ import WorkDetail from "./pages/WorkDetail";
 import Clients from "./pages/Clients";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import Productions, { ProductionDetail } from "./pages/Productions";
+import Artists from "./pages/Artists";
+import Blog, { BlogPost } from "./pages/Blog";
+import CustomPage from "./pages/CustomPage";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 
@@ -43,6 +47,12 @@ const createRouter = () =>
             { path: "works/:slug", element: <WorkDetail /> },
             { path: "clients", element: <Clients /> },
             { path: "contact", element: <Contact /> },
+            { path: "productions", element: <Productions /> },
+            { path: "productions/:slug", element: <ProductionDetail /> },
+            { path: "artists", element: <Artists /> },
+            { path: "blog", element: <Blog /> },
+            { path: "blog/:slug", element: <BlogPost /> },
+            { path: ":page", element: <CustomPage /> },
             { path: "*", element: <NotFound /> },
           ],
         },

@@ -368,8 +368,9 @@ export function MediaField({ label, value, onChange, kind = "image", hint, aspec
   const [open, setOpen] = useState(false);
   return (
     <Field label={label} hint={hint}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <button type="button" onClick={() => setOpen(true)} className={cn("group relative w-full shrink-0 overflow-hidden rounded-xl border border-black/10 sm:w-56", aspect)}>
+      <div className="@container">
+      <div className="flex flex-col gap-3 @md:flex-row @md:items-start">
+        <button type="button" onClick={() => setOpen(true)} className={cn("group relative w-full shrink-0 overflow-hidden rounded-xl border border-black/10 @md:w-56", aspect)}>
           <MediaThumb path={value} className="absolute inset-0 h-full w-full" />
           <span className="absolute inset-0 grid place-items-center bg-ink/0 text-xs font-semibold text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
             {value ? "Replace" : "Choose"}
@@ -388,6 +389,7 @@ export function MediaField({ label, value, onChange, kind = "image", hint, aspec
             )}
           </div>
         </div>
+      </div>
       </div>
       <MediaPicker open={open} onClose={() => setOpen(false)} kind={kind} initial={value ? [value] : []} onPick={(p) => onChange(p[0] || "")} />
     </Field>

@@ -42,6 +42,11 @@ Go to **https://www.psiprod.com/admin** and sign in with the account you just cr
 
 > Never send hosting, database or admin passwords by e-mail or chat. If someone helps you, create a separate admin user for them in **Admin → Users** and delete it afterwards.
 
+### Updating an existing installation
+Upload the new files over the old ones (or let the Git deployment do it). Your `api/config.php`, `uploads/` and database are kept.
+When a new version adds database tables, delete `api/config.php` and open **/install/** again with the same database details: missing tables are created and filled with the starter content, existing content is never overwritten.
+To start again from the starter content instead, empty the database in hPanel → phpMyAdmin first.
+
 ---
 
 ## What you can edit in `/admin`
@@ -50,7 +55,11 @@ Go to **https://www.psiprod.com/admin** and sign in with the account you just cr
 | --- | --- |
 | **Projects** | Case studies: title, location, summary, story (EN/FR/AR), service, client, year, cover, gallery, video, *featured on home*, published/hidden, drag-and-drop order |
 | **Services** | 7 services with icon, image, description, page text and deliverables |
+| **Productions** | PSIPROD's own channels and productions (PSI Records, documentaries, podcasts, YouTube channels): cover, logo, channel link, video, gallery |
+| **Artists** | Music artists with photo, genre and an optional link |
+| **Blog** | Articles with category (service), publication date, cover, excerpt and text; unpublished articles stay drafts |
 | **Clients** | Logo wall (white logos on transparent background) |
+| **Pages** | Simple text pages such as *Join us*, *Privacy policy* and *Terms of use* (`/{lang}/{slug}`), with headings and bullet lists |
 | **Timeline** | History milestones 2018 → today |
 | **Team / Testimonials** | About-page team and client quotes (the testimonials section appears once one is published) |
 | **Website texts** | Every heading, paragraph, button label and SEO title/description, in the three languages, with a *missing translations* filter |
@@ -68,8 +77,12 @@ Go to **https://www.psiprod.com/admin** and sign in with the account you just cr
 /{lang}/about               About (story, vision & mission, timeline, team)
 /{lang}/services            Services  →  /{lang}/services/{slug}
 /{lang}/works               Works (filter by service)  →  /{lang}/works/{slug}
-/{lang}/clients             Clients
+/{lang}/productions         Productions  →  /{lang}/productions/{slug}
+/{lang}/artists             Artists
+/{lang}/blog                Blog (filter by category)  →  /{lang}/blog/{slug}
+/{lang}/clients             Clients (footer: Partners)
 /{lang}/contact             Contact form, details, map
+/{lang}/{page}              Pages from the admin: join-us, privacy-policy, terms-and-use…
 /admin                      Admin panel
 /sitemap.xml                Generated sitemap with hreflang
 ```
@@ -127,9 +140,9 @@ scripts/            build.sh, asset-extraction scripts used to cut images from t
 
 ### API (all JSON)
 
-- `GET /api/site` — public content (settings, texts, services, projects, clients, milestones, team, testimonials)
+- `GET /api/site` — public content (settings, texts, services, projects, productions, artists, posts, pages, clients, milestones, team, testimonials)
 - `POST /api/contact` — contact form (rate-limited, honeypot)
 - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
-- `/api/admin/*` — authenticated CRUD (`projects`, `services`, `clients`, `milestones`, `team`, `testimonials`, `messages`, `texts`, `settings`, `media`, `users`, `account`, `stats`). Write requests require the `X-Requested-With: psiprod` header (CSRF protection).
+- `/api/admin/*` — authenticated CRUD (`projects`, `services`, `productions`, `artists`, `posts`, `pages`, `clients`, `milestones`, `team`, `testimonials`, `messages`, `texts`, `settings`, `media`, `users`, `account`, `stats`). Write requests require the `X-Requested-With: psiprod` header (CSRF protection).
 
 Security: password hashing (`password_hash`), HttpOnly/SameSite session cookie, login rate limiting, upload MIME whitelist with no script execution in `uploads/`, private files (`config.php`, `.sql`, `.git`, `.ini`) blocked by `.htaccess`.

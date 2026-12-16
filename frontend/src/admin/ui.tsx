@@ -388,6 +388,9 @@ const ERRORS: Record<string, string> = {
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) {
     const code = String(e.data?.error || "");
+    if (code === "validation" && e.data?.reason === "reserved") {
+      return "This URL is already used by a section of the website. Choose another URL slug.";
+    }
     const base = ERRORS[code] || (code ? code.replace(/_/g, " ") : `Request failed (HTTP ${e.status}).`);
     const field = e.data?.field ? ` (${String(e.data.field).replace(/_(en|fr|ar)$/, " – $1").replace(/_/g, " ")})` : "";
     return base + field;

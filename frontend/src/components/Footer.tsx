@@ -4,13 +4,30 @@ import { Link } from "react-router";
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import { Logo, Wordmark } from "./Logo";
-import { NAV } from "./Header";
 import { SOCIAL_ORDER, SocialIcon, socialLabel, ArrowUpRight } from "./Icons";
 import { useLenis, scrollToTop } from "./SmoothScroll";
 
+const FOOTER_NAV = [
+  { key: "home", to: "" },
+  { key: "works", to: "/works" },
+  { key: "productions", to: "/productions" },
+  { key: "artists", to: "/artists" },
+  { key: "blog", to: "/blog" },
+];
+const FOOTER_COMPANY: { key: string; to: string; page?: string }[] = [
+  { key: "about", to: "/about" },
+  { key: "partners", to: "/clients" },
+  { key: "join", to: "/join-us", page: "join-us" },
+  { key: "contact", to: "/contact" },
+];
+const LEGAL = [
+  { key: "privacy", to: "/privacy-policy", page: "privacy-policy" },
+  { key: "terms", to: "/terms-and-use", page: "terms-and-use" },
+];
+
 export function Footer() {
   const { t, tf, path, lang } = useI18n();
-  const { settings, services } = useSiteData();
+  const { settings, services, pages } = useSiteData();
   const lenis = useLenis();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
@@ -20,7 +37,7 @@ export function Footer() {
 
   return (
     <footer ref={ref} className="relative overflow-hidden bg-ink pt-20 sm:pt-28">
-      <div className="container-x grid gap-12 border-b border-white/10 pb-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="container-x grid gap-12 border-b border-white/10 pb-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1fr_0.8fr_1.2fr]">
         <div>
           <Logo className="h-11 w-auto text-white" />
           <p className="mt-6 max-w-xs text-white/55">{t("footer.tagline")}</p>
@@ -44,7 +61,7 @@ export function Footer() {
         <div>
           <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.navigation")}</h3>
           <ul className="mt-6 space-y-3">
-            {[{ key: "home", to: "" }, ...NAV].map((n) => (
+            {FOOTER_NAV.map((n) => (
               <li key={n.key}>
                 <Link to={path(n.to)} className="link-underline text-white/80 hover:text-white">
                   {t(`nav.${n.key}`)}
@@ -61,6 +78,19 @@ export function Footer() {
               <li key={s.id}>
                 <Link to={path(`/services/${s.slug}`)} className="link-underline text-white/80 hover:text-white">
                   {tf(s, "title")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.company")}</h3>
+          <ul className="mt-6 space-y-3">
+            {FOOTER_COMPANY.filter((n) => !n.page || pages.some((pg) => pg.slug === n.page)).map((n) => (
+              <li key={n.key}>
+                <Link to={path(n.to)} className="link-underline text-white/80 hover:text-white">
+                  {t(`nav.${n.key}`)}
                 </Link>
               </li>
             ))}
@@ -92,7 +122,13 @@ export function Footer() {
         <p>
           © {year} PSIPROD. {t("footer.rights")}
         </p>
-        <p className="hidden md:block">{t("home.hero.cities")}</p>
+        <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Legal">
+          {LEGAL.filter((n) => pages.some((pg) => pg.slug === n.page)).map((n) => (
+            <Link key={n.key} to={path(n.to)} className="hover:text-white">
+              {t(`nav.${n.key}`)}
+            </Link>
+          ))}
+        </nav>
         <button type="button" onClick={() => scrollToTop(lenis.current, false)} className="group inline-flex items-center gap-2 text-white/70 hover:text-white">
           {t("common.back_to_top")}
           <span className="grid h-8 w-8 place-items-center rounded-full border border-white/20 transition-colors group-hover:border-brand group-hover:bg-brand">
