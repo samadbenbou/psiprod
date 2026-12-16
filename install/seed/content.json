@@ -2,8 +2,11 @@
   "settings": {
     "site_name": "PSIPROD",
     "contact_email": "contact@psiprod.com",
-    "phones": ["+212 (0) 661-488052", "+212 (0) 660-986693"],
-    "whatsapp": "+212661488052",
+    "phones": [
+      "+212 (0) 661-488052",
+      "+212 (0) 660-986693"
+    ],
+    "whatsapp": "+212660986693",
     "address": {
       "en": "46, Bd Zerktouni, Apt 6 — Casablanca 20500, Morocco",
       "fr": "46, Bd Zerktouni, Appt 6 — Casablanca 20500, Maroc",
@@ -16,18 +19,21 @@
       "facebook": "https://www.facebook.com/psiprodofficial",
       "linkedin": "https://www.linkedin.com/company/psiprodofficial",
       "tiktok": "https://www.tiktok.com/@psiprodofficial",
-      "x": "https://x.com/psiprodofficial",
       "youtube": "https://www.youtube.com/@psiprodofficial",
-      "pinterest": "https://www.pinterest.com/psiprodofficial"
+      "x": "",
+      "pinterest": ""
     },
     "showreel_url": "",
     "hero_video": ""
   },
-
   "services": [
     {
-      "slug": "branding", "icon": "branding", "image": "/media/works/ecohabitat-billboard.webp",
-      "title_en": "Branding", "title_fr": "Branding", "title_ar": "الهوية البصرية",
+      "slug": "branding",
+      "icon": "branding",
+      "image": "/media/works/ecohabitat-billboard.webp",
+      "title_en": "Branding",
+      "title_fr": "Branding",
+      "title_ar": "الهوية البصرية",
       "summary_en": "We create strong, cohesive visual identities that reflect each company's vision and highlight its distinction in the market.",
       "summary_fr": "Nous créons des identités visuelles fortes et cohérentes qui reflètent la vision de chaque entreprise et affirment sa singularité sur le marché.",
       "summary_ar": "نصمّم هويات بصرية قوية ومتماسكة تعكس رؤية كل شركة وتُبرز تميّزها في السوق.",
@@ -39,8 +45,12 @@
       "deliverables_ar": "استراتيجية العلامة وتموضعها\nالشعار والهوية البصرية\nدليل الهوية\nالمطبوعات والقرطاسية\nاللافتات والهدايا الدعائية\nالحملات الإعلانية واللوحات الخارجية"
     },
     {
-      "slug": "ux-ui-design", "icon": "uxui", "image": "/media/works/rooh-desktop.webp",
-      "title_en": "UX/UI Design", "title_fr": "Design UX/UI", "title_ar": "تصميم تجربة وواجهة المستخدم",
+      "slug": "ux-ui-design",
+      "icon": "uxui",
+      "image": "/media/works/rooh-desktop.webp",
+      "title_en": "UX/UI Design",
+      "title_fr": "Design UX/UI",
+      "title_ar": "تصميم تجربة وواجهة المستخدم",
       "summary_en": "We design engaging, user-friendly digital platforms that ensure seamless experiences and interfaces for websites and apps.",
       "summary_fr": "Nous concevons des plateformes digitales engageantes et intuitives qui garantissent des expériences et des interfaces fluides pour les sites et applications.",
       "summary_ar": "نصمّم منصات رقمية جذابة وسهلة الاستخدام تضمن تجربة وواجهة سلسة للمواقع والتطبيقات.",
@@ -52,8 +62,12 @@
       "deliverables_ar": "أبحاث تجربة المستخدم ورحلاته\nالمخططات الأولية والنماذج التفاعلية\nواجهات المواقع والتطبيقات\nأنظمة التصميم\nصفحات الهبوط\nاختبارات قابلية الاستخدام"
     },
     {
-      "slug": "media-production", "icon": "media", "image": "/media/works/autohall-interview.webp",
-      "title_en": "Media Production", "title_fr": "Production audiovisuelle", "title_ar": "الإنتاج الإعلامي",
+      "slug": "media-production",
+      "icon": "media",
+      "image": "/media/works/autohall-interview.webp",
+      "title_en": "Media Production",
+      "title_fr": "Production audiovisuelle",
+      "title_ar": "الإنتاج الإعلامي",
       "summary_en": "We deliver professional audiovisual content — video production, photography, editing and motion design — that reinforces brand personas.",
       "summary_fr": "Nous réalisons des contenus audiovisuels professionnels — vidéo, photographie, montage et motion design — qui renforcent l'image des marques.",
       "summary_ar": "نقدّم محتوى سمعياً بصرياً احترافياً — إنتاج الفيديو والتصوير والمونتاج والموشن جرافيك — يعزّز شخصية العلامة التجارية.",
@@ -65,8 +79,12 @@
       "deliverables_ar": "أفلام مؤسسية وتعريفية\nإعلانات تلفزيونية ورقمية\nمقابلات وشهادات\nالتصوير الفوتوغرافي\nالمونتاج وتصحيح الألوان\nالموشن جرافيك والرسوم المتحركة"
     },
     {
-      "slug": "stands-events", "icon": "events", "image": "/media/works/green-eyes-awards.webp",
-      "title_en": "Stands & Events", "title_fr": "Stands & Événements", "title_ar": "الأجنحة والفعاليات",
+      "slug": "stands-events",
+      "icon": "events",
+      "image": "/media/works/green-eyes-awards.webp",
+      "title_en": "Stands & Events",
+      "title_fr": "Stands & Événements",
+      "title_ar": "الأجنحة والفعاليات",
       "summary_en": "We design and produce exhibition stands and corporate events from A to Z, combining creativity with logistical precision.",
       "summary_fr": "Nous concevons et produisons stands d'exposition et événements d'entreprise de A à Z, en alliant créativité et précision logistique.",
       "summary_ar": "نصمّم وننفّذ أجنحة المعارض وفعاليات الشركات من الألف إلى الياء، بمزيج من الإبداع والدقة اللوجستية.",
@@ -78,8 +96,12 @@
       "deliverables_ar": "تصميم أجنحة المعارض\nتصنيع الأجنحة وتركيبها\nفعاليات الشركات والحفلات\nحفلات توزيع الجوائز\nالمنصة والإضاءة والصوت\nالتغطية المصوّرة للفعاليات"
     },
     {
-      "slug": "3d-design", "icon": "3d", "image": "/media/works/ecohabitat-hq-3d.webp",
-      "title_en": "3D Design", "title_fr": "Design 3D", "title_ar": "التصميم ثلاثي الأبعاد",
+      "slug": "3d-design",
+      "icon": "3d",
+      "image": "/media/works/ecohabitat-hq-3d.webp",
+      "title_en": "3D Design",
+      "title_fr": "Design 3D",
+      "title_ar": "التصميم ثلاثي الأبعاد",
       "summary_en": "We create high-quality 3D visuals and immersive environments — product visualization, architectural rendering and motion-ready assets.",
       "summary_fr": "Nous créons des visuels 3D de haute qualité et des environnements immersifs — visualisation de produits, rendu architectural et assets prêts pour l'animation.",
       "summary_ar": "نصنع مرئيات ثلاثية الأبعاد عالية الجودة وبيئات غامرة — تصوّر المنتجات، الإظهار المعماري وعناصر جاهزة للتحريك.",
@@ -91,8 +113,12 @@
       "deliverables_ar": "الإظهار المعماري الخارجي\nإظهار التصميم الداخلي\nتصوّر المنتجات\nنماذج ثلاثية الأبعاد للأجنحة\nعناصر ثلاثية الأبعاد جاهزة للتحريك"
     },
     {
-      "slug": "web-app-development", "icon": "web", "image": "/media/works/ecohabitat-website.webp",
-      "title_en": "Web & App Development", "title_fr": "Développement Web & Mobile", "title_ar": "تطوير المواقع والتطبيقات",
+      "slug": "web-app-development",
+      "icon": "web",
+      "image": "/media/works/ecohabitat-website.webp",
+      "title_en": "Web & App Development",
+      "title_fr": "Développement Web & Mobile",
+      "title_ar": "تطوير المواقع والتطبيقات",
       "summary_en": "We build innovative digital solutions — websites and mobile applications tailored to client needs and optimized for performance and usability.",
       "summary_fr": "Nous développons des solutions digitales innovantes — sites web et applications mobiles sur mesure, optimisés pour la performance et l'ergonomie.",
       "summary_ar": "نطوّر حلولاً رقمية مبتكرة — مواقع وتطبيقات جوّالة مصمّمة حسب احتياجات العملاء ومحسّنة للأداء وسهولة الاستخدام.",
@@ -104,8 +130,12 @@
       "deliverables_ar": "المواقع المؤسسية\nالمتاجر الإلكترونية\nتطبيقات الجوال (iOS وAndroid)\nالمنصات ولوحات المعلومات\nلوحات التحكم وأنظمة إدارة المحتوى\nتحسين محركات البحث والأداء"
     },
     {
-      "slug": "digital-marketing", "icon": "marketing", "image": "/media/works/music-video.webp",
-      "title_en": "Digital Marketing", "title_fr": "Marketing digital", "title_ar": "التسويق الرقمي",
+      "slug": "digital-marketing",
+      "icon": "marketing",
+      "image": "/media/works/music-video.webp",
+      "title_en": "Digital Marketing",
+      "title_fr": "Marketing digital",
+      "title_ar": "التسويق الرقمي",
       "summary_en": "We plan and run campaigns that turn attention into growth — content, social media and paid advertising from Morocco to the GCC.",
       "summary_fr": "Nous planifions et pilotons des campagnes qui transforment l'attention en croissance — contenus, réseaux sociaux et publicité payante, du Maroc au Golfe.",
       "summary_ar": "نخطّط وندير حملات تحوّل الاهتمام إلى نمو — محتوى ووسائل تواصل اجتماعي وإعلانات ممولة من المغرب إلى الخليج.",
@@ -117,12 +147,126 @@
       "deliverables_ar": "استراتيجية وإدارة وسائل التواصل الاجتماعي\nصناعة المحتوى\nالإعلانات الممولة (Meta وGoogle وTikTok)\nحملات المؤثرين\nالتحليلات والتقارير"
     }
   ],
-
   "projects": [
     {
-      "slug": "ecohabitat-lux-brand-identity", "service": "branding", "client": "EcoHabitatLux", "year": "2022", "featured": true,
-      "title_en": "EcoHabitatLux — Brand Identity", "title_fr": "EcoHabitatLux — Identité de marque", "title_ar": "EcoHabitatLux — الهوية البصرية",
-      "location_en": "Luxembourg", "location_fr": "Luxembourg", "location_ar": "لوكسمبورغ",
+      "slug": "proway-branding-guidelines",
+      "service": "branding",
+      "client": "Proway",
+      "year": "2025",
+      "featured": true,
+      "title_en": "Proway — Branding & Guidelines",
+      "title_fr": "Proway — Branding & charte graphique",
+      "title_ar": "Proway — الهوية البصرية ودليلها",
+      "location_en": "Casablanca, Morocco",
+      "location_fr": "Casablanca, Maroc",
+      "location_ar": "الدار البيضاء، المغرب",
+      "summary_en": "Visual identity and brand guidelines for a Casablanca technology company.",
+      "summary_fr": "Identité visuelle et charte graphique pour une entreprise technologique casablancaise.",
+      "summary_ar": "هوية بصرية ودليل استخدام لشركة تقنية في الدار البيضاء.",
+      "body_en": "Proway is a technology company based in Casablanca offering innovative digital solutions that simplify client evaluation, structure support processes and maximise client success.\n\nWe developed Proway's visual identity — colour palette and logo — to reflect their innovative, technology-driven approach, and delivered guidelines that keep the brand consistent and distinctive across every digital and physical touchpoint.",
+      "body_fr": "Proway est une entreprise technologique basée à Casablanca qui propose des solutions digitales innovantes pour simplifier l'évaluation des clients, structurer les processus d'accompagnement et maximiser leur réussite.\n\nNous avons développé l'identité visuelle de Proway — palette de couleurs et logo — pour traduire son approche innovante et technologique, avec une charte qui garantit une marque cohérente et distinctive sur tous les supports digitaux et physiques.",
+      "body_ar": "Proway شركة تقنية مقرّها الدار البيضاء تقدّم حلولاً رقمية مبتكرة لتبسيط تقييم العملاء وتنظيم مسارات المرافقة وتعظيم نجاحهم.\n\nطوّرنا الهوية البصرية لـ Proway — لوحة الألوان والشعار — لتعكس توجّهها المبتكر والتقني، مع دليل استخدام يضمن علامة متّسقة ومميّزة على جميع الوسائط الرقمية والمطبوعة.",
+      "cover": "/media/works/proway-cover.webp",
+      "gallery": [
+        "/media/works/proway-logo.webp",
+        "/media/works/proway-colours.webp",
+        "/media/works/proway-social.webp",
+        "/media/works/proway-signatures.webp"
+      ]
+    },
+    {
+      "slug": "oxima-digital-academy-branding",
+      "service": "branding",
+      "client": "Oxima Digital Academy",
+      "year": "2025",
+      "featured": true,
+      "title_en": "Oxima Digital Academy — Branding",
+      "title_fr": "Oxima Digital Academy — Branding",
+      "title_ar": "أوكسيما ديجيتال أكاديمي — الهوية البصرية",
+      "location_en": "Morocco",
+      "location_fr": "Maroc",
+      "location_ar": "المغرب",
+      "summary_en": "An identity for a digital e-commerce academy, built around a friendly graduation-cap mark.",
+      "summary_fr": "Une identité pour une académie digitale d'e-commerce, construite autour d'un symbole sympathique de toque de diplômé.",
+      "summary_ar": "هوية لأكاديمية رقمية متخصصة في التجارة الإلكترونية، مبنية حول رمز ودود لقبعة التخرّج.",
+      "body_en": "Oxima is a digital-focused company that provides practical training and support to help entrepreneurs build and grow their e-commerce businesses — from creating online stores to running ads and developing branding and sales strategies.\n\nWe developed Oxima's full visual identity, including the logo and a cohesive colour system that reflects their dynamic and innovative personality. The result is a strong, consistent visual language that enhances their presence and strengthens their connection with their audience.",
+      "body_fr": "Oxima est une entreprise orientée digital qui propose des formations pratiques et un accompagnement pour aider les entrepreneurs à créer et développer leur e-commerce — de la création de boutiques en ligne aux campagnes publicitaires, en passant par le branding et les stratégies de vente.\n\nNous avons conçu l'identité visuelle complète d'Oxima, dont le logo et un système de couleurs cohérent qui reflète sa personnalité dynamique et innovante. Le résultat : un langage visuel fort et constant qui renforce sa présence et le lien avec son public.",
+      "body_ar": "أوكسيما شركة رقمية تقدّم تدريباً عملياً ومرافقة لمساعدة روّاد الأعمال على إنشاء متاجرهم الإلكترونية وتنميتها — من إنشاء المتاجر إلى إدارة الإعلانات وتطوير استراتيجيات العلامة التجارية والمبيعات.\n\nصمّمنا الهوية البصرية الكاملة لأوكسيما، بما في ذلك الشعار ونظام ألوان متناسق يعكس شخصيتها الديناميكية والمبتكرة، لتحصل على لغة بصرية قوية ومتّسقة تعزّز حضورها وارتباطها بجمهورها.",
+      "cover": "/media/works/oxima-billboard.webp",
+      "gallery": [
+        "/media/works/oxima-brand-flag.webp",
+        "/media/works/oxima-website.webp",
+        "/media/works/oxima-cards.webp",
+        "/media/works/oxima-building.webp",
+        "/media/works/oxima-tshirts.webp"
+      ]
+    },
+    {
+      "slug": "rooh-website-experience",
+      "service": "ux-ui-design",
+      "client": "Rooh",
+      "year": "2021",
+      "featured": true,
+      "title_en": "Rooh — Website Experience",
+      "title_fr": "Rooh — Expérience web",
+      "title_ar": "Rooh — تجربة الموقع الإلكتروني",
+      "location_en": "Riyadh, Saudi Arabia",
+      "location_fr": "Riyad, Arabie saoudite",
+      "location_ar": "الرياض، المملكة العربية السعودية",
+      "summary_en": "A dark, premium web experience for a Saudi company specialised in awards, gifts, branding, media production and events.",
+      "summary_fr": "Une expérience web sombre et premium pour une société saoudienne spécialisée dans les trophées, cadeaux, branding, production média et événements.",
+      "summary_ar": "تجربة ويب داكنة وفاخرة لشركة سعودية متخصصة في الجوائز والهدايا والهوية البصرية والإنتاج الإعلامي والفعاليات.",
+      "body_en": "Rooh is a Saudi company specialised in designing awards, shields, sculptures, gifts and brand identities, as well as media production and event organisation, for both public and private clients.\n\nWe collaborated with Rooh on UX/UI design and web development, creating a user-centred digital experience that reflects their brand identity and showcases their services. Our work included structuring the site, designing intuitive interfaces and building a responsive, engaging platform that strengthens their digital presence.",
+      "body_fr": "Rooh est une entreprise saoudienne spécialisée dans la conception de trophées, plaques, sculptures, cadeaux et identités de marque, ainsi que dans la production média et l'organisation d'événements, pour des clients publics et privés.\n\nNous avons accompagné Rooh en design UX/UI et en développement web, en créant une expérience digitale centrée sur l'utilisateur qui reflète son identité et met en valeur ses services : structuration du site, interfaces intuitives et plateforme responsive et engageante qui renforce sa présence en ligne.",
+      "body_ar": "روح شركة سعودية متخصصة في تصميم الجوائز والدروع والمجسّمات والهدايا والهويات التجارية، إلى جانب الإنتاج الإعلامي وتنظيم الفعاليات، لعملاء من القطاعين العام والخاص.\n\nتعاونّا مع روح في تصميم واجهة وتجربة المستخدم وتطوير الموقع، فأنشأنا تجربة رقمية تتمحور حول المستخدم وتعكس هويتها وتبرز خدماتها: هيكلة الموقع وتصميم واجهات سهلة الاستخدام وبناء منصة متجاوبة وجذابة تعزّز حضورها الرقمي.",
+      "cover": "/media/works/rooh-screen.webp",
+      "gallery": [
+        "/media/works/rooh-mobile.webp",
+        "/media/works/rooh-desktop.webp",
+        "/media/works/rooh-phone.webp",
+        "/media/works/rooh-widgets.webp",
+        "/media/works/rooh-process.webp",
+        "/media/works/rooh-ui-kit.webp"
+      ]
+    },
+    {
+      "slug": "bauer-energie-brand-guidelines",
+      "service": "branding",
+      "client": "Bauer Energie",
+      "year": "2025",
+      "featured": true,
+      "title_en": "Bauer Energie — Brand Visuals & Guidelines",
+      "title_fr": "Bauer Energie — Visuels & charte de marque",
+      "title_ar": "Bauer Energie — المرئيات ودليل العلامة",
+      "location_en": "Luxembourg",
+      "location_fr": "Luxembourg",
+      "location_ar": "لوكسمبورغ",
+      "summary_en": "Brand visuals and guidelines for a Luxembourg solar and energy-renovation specialist.",
+      "summary_fr": "Visuels et charte de marque pour un spécialiste luxembourgeois du solaire et de la rénovation énergétique.",
+      "summary_ar": "مرئيات ودليل علامة لشركة لوكسمبورغية متخصصة في الطاقة الشمسية والتجديد الطاقي.",
+      "body_en": "Bauer Energie is a Luxembourg-based specialist in energy renovation and solar solutions, installing photovoltaic systems, heat pumps and other renewable technologies for residential and commercial projects.\n\nWe developed their brand visuals and guidelines, crafting a cohesive identity that reflects their commitment to innovation, sustainability and technical excellence.",
+      "body_fr": "Bauer Energie est un spécialiste luxembourgeois de la rénovation énergétique et du solaire, qui installe des panneaux photovoltaïques, des pompes à chaleur et d'autres technologies renouvelables pour les particuliers et les entreprises.\n\nNous avons créé ses visuels et sa charte de marque, une identité cohérente qui traduit son engagement pour l'innovation, la durabilité et l'excellence technique.",
+      "body_ar": "Bauer Energie شركة لوكسمبورغية متخصصة في التجديد الطاقي والطاقة الشمسية، تركّب الألواح الكهروضوئية والمضخات الحرارية وغيرها من تقنيات الطاقة المتجددة للمشاريع السكنية والتجارية.\n\nطوّرنا مرئيات العلامة ودليلها، بهوية متناسقة تعكس التزامها بالابتكار والاستدامة والتميّز التقني.",
+      "cover": "/media/works/bauer-noel-campaign.webp",
+      "gallery": [
+        "/media/works/bauer-noel-phone.webp",
+        "/media/works/bauer-app-phone.webp",
+        "/media/works/bauertechnik-website.webp",
+        "/media/works/bauertechnik-reviews.webp"
+      ]
+    },
+    {
+      "slug": "ecohabitat-lux-brand-identity",
+      "service": "branding",
+      "client": "EcoHabitatLux",
+      "year": "2022",
+      "featured": true,
+      "title_en": "EcoHabitatLux — Brand Identity",
+      "title_fr": "EcoHabitatLux — Identité de marque",
+      "title_ar": "EcoHabitatLux — الهوية البصرية",
+      "location_en": "Luxembourg",
+      "location_fr": "Luxembourg",
+      "location_ar": "لوكسمبورغ",
       "summary_en": "A complete identity for a Luxembourg energy-renovation company — logo, the “Rénovez sans disjoncter” campaign, stationery, signage, uniforms and outdoor advertising.",
       "summary_fr": "Une identité complète pour une entreprise luxembourgeoise de rénovation énergétique — logo, campagne « Rénovez sans disjoncter », papeterie, signalétique, uniformes et affichage.",
       "summary_ar": "هوية متكاملة لشركة لوكسمبورغية متخصصة في التجديد الطاقي — الشعار، حملة «Rénovez sans disjoncter»، المطبوعات، اللافتات، الأزياء الموحّدة واللوحات الإعلانية.",
@@ -130,38 +274,53 @@
       "body_fr": "Lors de l'expansion de PSIPROD au Luxembourg en 2022, EcoHabitatLux nous a confié l'ensemble de son système de marque. Nous avons dessiné un symbole maison-feuille accueillant, une palette vive du vert au bleu et une signature de campagne affirmée.\n\nL'identité a été déployée sur les affiches, roll-ups, badges, polos, casquettes, mugs, brochures, agenda, signalétique et canaux digitaux de l'entreprise.",
       "body_ar": "عندما توسّعت PSIPROD إلى لوكسمبورغ سنة 2022، أوكلت إلينا EcoHabitatLux منظومة علامتها بالكامل. صمّمنا رمزاً ودوداً يجمع البيت والورقة، ولوحة ألوان حيوية من الأخضر إلى الأزرق، وشعار حملة واثقاً.\n\nطُبّقت الهوية على اللوحات الإعلانية والرول-أب والبطاقات التعريفية والقمصان والقبعات والأكواب والكتيّبات والأجندة واللافتات والقنوات الرقمية للشركة.",
       "cover": "/media/works/ecohabitat-billboard.webp",
-      "gallery": ["/media/works/ecohabitat-stationery.webp", "/media/works/ecohabitat-rollups.webp", "/media/works/ecohabitat-merch.webp", "/media/works/ecohabitat-wall-sign.webp"]
+      "gallery": [
+        "/media/works/ecohabitat-stationery.webp",
+        "/media/works/ecohabitat-rollups.webp",
+        "/media/works/ecohabitat-merch.webp",
+        "/media/works/ecohabitat-wall-sign.webp"
+      ]
     },
     {
-      "slug": "rooh-website-experience", "service": "ux-ui-design", "client": "Rooh", "year": "2021", "featured": true,
-      "title_en": "Rooh — Website Experience", "title_fr": "Rooh — Expérience web", "title_ar": "Rooh — تجربة الموقع الإلكتروني",
-      "location_en": "Riyadh, Saudi Arabia", "location_fr": "Riyad, Arabie saoudite", "location_ar": "الرياض، المملكة العربية السعودية",
-      "summary_en": "A dark, premium web experience for a Saudi company specialised in awards, gifts, branding, media production and events.",
-      "summary_fr": "Une expérience web sombre et premium pour une société saoudienne spécialisée dans les trophées, cadeaux, branding, production média et événements.",
-      "summary_ar": "تجربة ويب داكنة وفاخرة لشركة سعودية متخصصة في الجوائز والهدايا والهوية البصرية والإنتاج الإعلامي والفعاليات.",
-      "body_en": "Our collaboration with Rooh agency opened the doors of international events and media production in 2021. For their website, we designed a cinematic interface — “We inspire the world” — with golden 3D trophies, glowing service cards and smooth interactions on desktop and mobile.",
-      "body_fr": "Notre collaboration avec l'agence Rooh nous a ouvert en 2021 les portes des événements internationaux et de la production média. Pour leur site, nous avons conçu une interface cinématographique — « We inspire the world » — avec des trophées 3D dorés, des cartes de services lumineuses et des interactions fluides sur desktop et mobile.",
-      "body_ar": "فتح لنا تعاوننا مع وكالة روح سنة 2021 أبواب الفعاليات الدولية والإنتاج الإعلامي. صمّمنا لموقعهم واجهة سينمائية — «We inspire the world» — بجوائز ذهبية ثلاثية الأبعاد وبطاقات خدمات مضيئة وتفاعلات سلسة على الحاسوب والجوال.",
-      "cover": "/media/works/rooh-mobile.webp",
-      "gallery": ["/media/works/rooh-desktop.webp"]
-    },
-    {
-      "slug": "green-eyes-awards-2023", "service": "stands-events", "client": "The Green Eyes Awards", "year": "2023", "featured": true,
-      "title_en": "The Green Eyes Awards", "title_fr": "The Green Eyes Awards", "title_ar": "جوائز The Green Eyes",
-      "location_en": "Khouribga, Morocco", "location_fr": "Khouribga, Maroc", "location_ar": "خريبكة، المغرب",
+      "slug": "green-eyes-awards-2023",
+      "service": "stands-events",
+      "client": "The Green Eyes Awards",
+      "year": "2023",
+      "featured": true,
+      "title_en": "The Green Eyes Awards",
+      "title_fr": "The Green Eyes Awards",
+      "title_ar": "جوائز The Green Eyes",
+      "location_en": "Khouribga, Morocco",
+      "location_fr": "Khouribga, Maroc",
+      "location_ar": "خريبكة، المغرب",
       "summary_en": "Organisation of the Green Eyes event in Khouribga with major Moroccan figures — stage design, production, lighting and full event coverage.",
       "summary_fr": "Organisation de l'événement Green Eyes à Khouribga avec de grandes personnalités marocaines — scénographie, production, lumière et couverture complète.",
       "summary_ar": "تنظيم حفل Green Eyes في خريبكة بحضور شخصيات مغربية بارزة — تصميم المنصة والإنتاج والإضاءة والتغطية الكاملة للحدث.",
-      "body_en": "“Ambition knows no bounds.” For this awards night at La Médiathèque in Khouribga, PSIPROD handled the full experience: visual identity of the event, stage and screen content, lighting, guest experience and photo & video coverage.",
-      "body_fr": "« Ambition knows no bounds. » Pour cette soirée de remise de prix à La Médiathèque de Khouribga, PSIPROD a géré l'expérience complète : identité visuelle de l'événement, scène et contenus écran, lumière, accueil des invités et couverture photo & vidéo.",
-      "body_ar": "«الطموح بلا حدود». في هذه الأمسية لتوزيع الجوائز بالمكتبة الوسائطية في خريبكة، تولّت PSIPROD التجربة كاملة: الهوية البصرية للحدث، والمنصة ومحتوى الشاشات، والإضاءة، واستقبال الضيوف، والتغطية بالصور والفيديو.",
+      "body_en": "Green Eyes organised a major event and PSIPROD was responsible for its full execution, from planning to on-site delivery.\n\nOur work covered logistics coordination, timeline management, technical set-up supervision and a smooth, seamless experience for every attendee — bringing the client's vision to life with precision and professionalism.",
+      "body_fr": "Green Eyes a organisé un événement majeur dont PSIPROD a assuré l'exécution complète, de la planification à la réalisation sur site.\n\nNotre mission : coordination logistique, gestion du planning, supervision des installations techniques et une expérience fluide pour chaque invité — pour donner vie à la vision du client avec précision et professionnalisme.",
+      "body_ar": "نظّمت Green Eyes فعالية كبرى تولّت PSIPROD تنفيذها بالكامل، من التخطيط حتى التنفيذ في الموقع.\n\nشمل عملنا تنسيق الخدمات اللوجستية وإدارة الجدول الزمني والإشراف على التجهيزات التقنية وضمان تجربة سلسة لكل الحضور — لتحويل رؤية العميل إلى واقع بدقة واحترافية.",
       "cover": "/media/works/green-eyes-awards.webp",
-      "gallery": ["/media/works/events-audience.webp"]
+      "gallery": [
+        "/media/works/events-audience.webp",
+        "/media/works/green-eyes-1.webp",
+        "/media/works/green-eyes-2.webp",
+        "/media/works/green-eyes-3.webp",
+        "/media/works/green-eyes-4.webp",
+        "/media/works/green-eyes-5.webp"
+      ]
     },
     {
-      "slug": "auto-hall-video-series", "service": "media-production", "client": "Auto Hall", "year": "", "featured": true,
-      "title_en": "Auto Hall — Showroom Video Series", "title_fr": "Auto Hall — Série vidéo showroom", "title_ar": "أوطوهول — سلسلة فيديوهات المعرض",
-      "location_en": "Beni Mellal, Morocco", "location_fr": "Béni Mellal, Maroc", "location_ar": "بني ملال، المغرب",
+      "slug": "auto-hall-video-series",
+      "service": "media-production",
+      "client": "Auto Hall",
+      "year": "",
+      "featured": true,
+      "title_en": "Auto Hall — Showroom Video Series",
+      "title_fr": "Auto Hall — Série vidéo showroom",
+      "title_ar": "أوطوهول — سلسلة فيديوهات المعرض",
+      "location_en": "Beni Mellal, Morocco",
+      "location_fr": "Béni Mellal, Maroc",
+      "location_ar": "بني ملال، المغرب",
       "summary_en": "Presenter-led videos for Auto Hall Beni Mellal — interviews, product walkthroughs and cinematic interior details.",
       "summary_fr": "Des vidéos incarnées pour Auto Hall Béni Mellal — interviews, présentations de véhicules et plans intérieurs cinématographiques.",
       "summary_ar": "فيديوهات بتقديم مباشر لأوطوهول بني ملال — مقابلات، جولات تعريفية بالسيارات ولقطات داخلية سينمائية.",
@@ -169,12 +328,23 @@
       "body_fr": "Nous avons produit une série de vidéos showroom avec l'équipe d'Auto Hall : présentateurs face caméra, interviews et plans de détails qui mettent en valeur chaque véhicule — montés pour les réseaux sociaux et les écrans en concession.",
       "body_ar": "أنتجنا سلسلة فيديوهات داخل المعرض مع فريق أوطوهول: مقدّمون أمام الكاميرا ومقابلات ولقطات تفصيلية تُبرز كل سيارة — مع مونتاج مخصّص لوسائل التواصل وشاشات المعرض.",
       "cover": "/media/works/autohall-interview.webp",
-      "gallery": ["/media/works/autohall-presenter.webp", "/media/works/autohall-interior.webp"]
+      "gallery": [
+        "/media/works/autohall-presenter.webp",
+        "/media/works/autohall-interior.webp"
+      ]
     },
     {
-      "slug": "yuron-trading-terminal", "service": "ux-ui-design", "client": "Yuron", "year": "", "featured": true,
-      "title_en": "Yuron — Multi-chain Trading Terminal", "title_fr": "Yuron — Terminal de trading multi-chain", "title_ar": "Yuron — منصة تداول متعددة السلاسل",
-      "location_en": "United States", "location_fr": "États-Unis", "location_ar": "الولايات المتحدة",
+      "slug": "yuron-trading-terminal",
+      "service": "ux-ui-design",
+      "client": "Yuron",
+      "year": "",
+      "featured": true,
+      "title_en": "Yuron — Multi-chain Trading Terminal",
+      "title_fr": "Yuron — Terminal de trading multi-chain",
+      "title_ar": "Yuron — منصة تداول متعددة السلاسل",
+      "location_en": "United States",
+      "location_fr": "États-Unis",
+      "location_ar": "الولايات المتحدة",
       "summary_en": "Product design for a high-performance on-chain trading terminal — real-time analytics, multi-chain execution and self-custodial security in one interface.",
       "summary_fr": "Design produit d'un terminal de trading on-chain haute performance — analyses en temps réel, exécution multi-chain et sécurité en auto-garde dans une seule interface.",
       "summary_ar": "تصميم منتج لمنصة تداول عالية الأداء على البلوكشين — تحليلات فورية وتنفيذ عبر سلاسل متعددة وأمان ذاتي الحفظ في واجهة واحدة.",
@@ -185,9 +355,17 @@
       "gallery": []
     },
     {
-      "slug": "ecohabitat-headquarters-3d", "service": "3d-design", "client": "EcoHabitatLux", "year": "", "featured": true,
-      "title_en": "EcoHabitatLux — Headquarters in 3D", "title_fr": "EcoHabitatLux — Siège en 3D", "title_ar": "EcoHabitatLux — المقر بتقنية ثلاثية الأبعاد",
-      "location_en": "Luxembourg", "location_fr": "Luxembourg", "location_ar": "لوكسمبورغ",
+      "slug": "ecohabitat-headquarters-3d",
+      "service": "3d-design",
+      "client": "EcoHabitatLux",
+      "year": "",
+      "featured": true,
+      "title_en": "EcoHabitatLux — Headquarters in 3D",
+      "title_fr": "EcoHabitatLux — Siège en 3D",
+      "title_ar": "EcoHabitatLux — المقر بتقنية ثلاثية الأبعاد",
+      "location_en": "Luxembourg",
+      "location_fr": "Luxembourg",
+      "location_ar": "لوكسمبورغ",
       "summary_en": "Photorealistic exterior and interior visualisation of the EcoHabitatLux offices — façade, reception and lounge.",
       "summary_fr": "Visualisation photoréaliste extérieure et intérieure des bureaux d'EcoHabitatLux — façade, accueil et lounge.",
       "summary_ar": "إظهار واقعي للواجهة الخارجية والمساحات الداخلية لمكاتب EcoHabitatLux — الواجهة والاستقبال وقاعة الانتظار.",
@@ -195,12 +373,23 @@
       "body_fr": "Avant le début des travaux, nous avons réalisé les rendus du futur siège : une façade habillée de bois aux couleurs de la marque, un comptoir d'accueil en marbre et un lounge vert affirmé — pour valider les matériaux et communiquer sur le projet.",
       "body_ar": "قبل بدء البناء، أنجزنا إظهاراً للمقر المستقبلي للعلامة: واجهة مكسوّة بالخشب بهوية الشركة، ومكتب استقبال من الرخام، وقاعة بلون أخضر جريء — لمساعدة الفريق على اعتماد المواد والتعريف بالمشروع.",
       "cover": "/media/works/ecohabitat-hq-3d.webp",
-      "gallery": ["/media/works/ecohabitat-reception-3d.webp", "/media/works/ecohabitat-lounge-3d.webp"]
+      "gallery": [
+        "/media/works/ecohabitat-reception-3d.webp",
+        "/media/works/ecohabitat-lounge-3d.webp"
+      ]
     },
     {
-      "slug": "ecohabitat-lux-website", "service": "web-app-development", "client": "EcoHabitatLux", "year": "", "featured": true,
-      "title_en": "EcoHabitatLux — Website", "title_fr": "EcoHabitatLux — Site web", "title_ar": "EcoHabitatLux — الموقع الإلكتروني",
-      "location_en": "Luxembourg", "location_fr": "Luxembourg", "location_ar": "لوكسمبورغ",
+      "slug": "ecohabitat-lux-website",
+      "service": "web-app-development",
+      "client": "EcoHabitatLux",
+      "year": "",
+      "featured": true,
+      "title_en": "EcoHabitatLux — Website",
+      "title_fr": "EcoHabitatLux — Site web",
+      "title_ar": "EcoHabitatLux — الموقع الإلكتروني",
+      "location_en": "Luxembourg",
+      "location_fr": "Luxembourg",
+      "location_ar": "لوكسمبورغ",
       "summary_en": "A lead-generation website for renewable energy and photovoltaics in Luxembourg, with free quote requests.",
       "summary_fr": "Un site de génération de leads pour les énergies renouvelables et le photovoltaïque au Luxembourg, avec demande de devis gratuit.",
       "summary_ar": "موقع لتوليد العملاء المحتملين في مجال الطاقة المتجددة والطاقة الشمسية في لوكسمبورغ، مع طلب عرض سعر مجاني.",
@@ -211,9 +400,17 @@
       "gallery": []
     },
     {
-      "slug": "matarat-annual-gala", "service": "stands-events", "client": "Matarat Holding", "year": "", "featured": true,
-      "title_en": "Matarat — Annual Gala", "title_fr": "Matarat — Gala annuel", "title_ar": "مطارات — الحفل السنوي",
-      "location_en": "Riyadh, Saudi Arabia", "location_fr": "Riyad, Arabie saoudite", "location_ar": "الرياض، المملكة العربية السعودية",
+      "slug": "matarat-annual-gala",
+      "service": "stands-events",
+      "client": "Matarat Holding",
+      "year": "",
+      "featured": true,
+      "title_en": "Matarat — Annual Gala",
+      "title_fr": "Matarat — Gala annuel",
+      "title_ar": "مطارات — الحفل السنوي",
+      "location_en": "Riyadh, Saudi Arabia",
+      "location_fr": "Riyad, Arabie saoudite",
+      "location_ar": "الرياض، المملكة العربية السعودية",
       "summary_en": "Technical production for Matarat Holding's annual ceremony — stage, lighting design and live show control.",
       "summary_fr": "Production technique de la cérémonie annuelle de Matarat Holding — scène, création lumière et régie en direct.",
       "summary_ar": "الإنتاج التقني للحفل السنوي لشركة مطارات القابضة — المنصة وتصميم الإضاءة والتحكم المباشر في العرض.",
@@ -224,22 +421,17 @@
       "gallery": []
     },
     {
-      "slug": "oxima-digital-academy-branding", "service": "branding", "client": "Oxima Digital Academy", "year": "", "featured": false,
-      "title_en": "Oxima Digital Academy — Branding", "title_fr": "Oxima Digital Academy — Branding", "title_ar": "أوكسيما ديجيتال أكاديمي — الهوية البصرية",
-      "location_en": "Morocco", "location_fr": "Maroc", "location_ar": "المغرب",
-      "summary_en": "An identity for a digital e-commerce academy, built around a friendly graduation-cap mark.",
-      "summary_fr": "Une identité pour une académie digitale d'e-commerce, construite autour d'un symbole sympathique de toque de diplômé.",
-      "summary_ar": "هوية لأكاديمية رقمية متخصصة في التجارة الإلكترونية، مبنية حول رمز ودود لقبعة التخرّج.",
-      "body_en": "We created Oxima's logo and visual system — from social media and course materials to merchandise and the academy's website.",
-      "body_fr": "Nous avons créé le logo et le système visuel d'Oxima — des réseaux sociaux aux supports de formation, en passant par les goodies et le site de l'académie.",
-      "body_ar": "صمّمنا شعار أوكسيما ونظامها البصري — من وسائل التواصل الاجتماعي والمواد التعليمية إلى الهدايا الدعائية وموقع الأكاديمية.",
-      "cover": "/media/works/oxima-brand-flag.webp",
-      "gallery": ["/media/works/oxima-website.webp"]
-    },
-    {
-      "slug": "oxima-learning-platform", "service": "ux-ui-design", "client": "Oxima Digital Academy", "year": "", "featured": false,
-      "title_en": "Oxima — Learning Platform UI", "title_fr": "Oxima — UI de la plateforme e-learning", "title_ar": "أوكسيما — واجهة منصة التعلّم",
-      "location_en": "Morocco", "location_fr": "Maroc", "location_ar": "المغرب",
+      "slug": "oxima-learning-platform",
+      "service": "ux-ui-design",
+      "client": "Oxima Digital Academy",
+      "year": "",
+      "featured": false,
+      "title_en": "Oxima — Learning Platform UI",
+      "title_fr": "Oxima — UI de la plateforme e-learning",
+      "title_ar": "أوكسيما — واجهة منصة التعلّم",
+      "location_en": "Morocco",
+      "location_fr": "Maroc",
+      "location_ar": "المغرب",
       "summary_en": "Landing pages and learning platform UI for a practical, real-world e-commerce training program.",
       "summary_fr": "Landing pages et interface de la plateforme de formation pour un programme e-commerce pratique et concret.",
       "summary_ar": "صفحات هبوط وواجهة منصة تعليمية لبرنامج تدريبي عملي في التجارة الإلكترونية.",
@@ -247,12 +439,22 @@
       "body_fr": "« Learn e-commerce, build your brand. » Une interface sombre et ludique avec illustrations 3D, profils des formateurs, témoignages et un parcours d'inscription clair.",
       "body_ar": "«تعلّم التجارة الإلكترونية وابنِ علامتك». واجهة داكنة ومرحة برسوم ثلاثية الأبعاد وملفات للمدرّبين وآراء المتدرّبين ومسار تسجيل واضح.",
       "cover": "/media/works/oxima-platform.webp",
-      "gallery": ["/media/works/oxima-website.webp"]
+      "gallery": [
+        "/media/works/oxima-website.webp"
+      ]
     },
     {
-      "slug": "plan-b-grow-up-campaign", "service": "branding", "client": "Plan B Group", "year": "", "featured": false,
-      "title_en": "Plan B — “Grow_up” Campaign", "title_fr": "Plan B — Campagne « Grow_up »", "title_ar": "Plan B — حملة «Grow_up»",
-      "location_en": "Morocco", "location_fr": "Maroc", "location_ar": "المغرب",
+      "slug": "plan-b-grow-up-campaign",
+      "service": "branding",
+      "client": "Plan B Group",
+      "year": "",
+      "featured": false,
+      "title_en": "Plan B — “Grow_up” Campaign",
+      "title_fr": "Plan B — Campagne « Grow_up »",
+      "title_ar": "Plan B — حملة «Grow_up»",
+      "location_en": "Morocco",
+      "location_fr": "Maroc",
+      "location_ar": "المغرب",
       "summary_en": "Brand campaign and large-format outdoor advertising for Plan B Group, an advertising & events company.",
       "summary_fr": "Campagne de marque et affichage grand format pour Plan B Group, société de publicité et d'événementiel.",
       "summary_ar": "حملة للعلامة وإعلانات خارجية كبيرة الحجم لمجموعة Plan B المتخصصة في الإعلان والفعاليات.",
@@ -263,9 +465,17 @@
       "gallery": []
     },
     {
-      "slug": "efca-school-film", "service": "media-production", "client": "École EFCA", "year": "", "featured": false,
-      "title_en": "École EFCA — Promotional Film", "title_fr": "École EFCA — Film promotionnel", "title_ar": "مدرسة EFCA — فيلم ترويجي",
-      "location_en": "Beni Mellal, Morocco", "location_fr": "Béni Mellal, Maroc", "location_ar": "بني ملال، المغرب",
+      "slug": "efca-school-film",
+      "service": "media-production",
+      "client": "École EFCA",
+      "year": "",
+      "featured": false,
+      "title_en": "École EFCA — Promotional Film",
+      "title_fr": "École EFCA — Film promotionnel",
+      "title_ar": "مدرسة EFCA — فيلم ترويجي",
+      "location_en": "Beni Mellal, Morocco",
+      "location_fr": "Béni Mellal, Maroc",
+      "location_ar": "بني ملال، المغرب",
       "summary_en": "Aerial and on-ground filming for a promotional film of École EFCA on Boulevard Hassan II, Beni Mellal.",
       "summary_fr": "Tournage aérien et au sol pour le film promotionnel de l'École EFCA, boulevard Hassan II à Béni Mellal.",
       "summary_ar": "تصوير جوي وأرضي لفيلم ترويجي لمدرسة EFCA بشارع الحسن الثاني في بني ملال.",
@@ -276,9 +486,17 @@
       "gallery": []
     },
     {
-      "slug": "cagor-generation-green", "service": "media-production", "client": "Cagor × Assetcom", "year": "2019", "featured": false,
-      "title_en": "Cagor Generation Green — Motion Design", "title_fr": "Cagor Generation Green — Motion design", "title_ar": "Cagor Generation Green — موشن جرافيك",
-      "location_en": "Oujda, Morocco", "location_fr": "Oujda, Maroc", "location_ar": "وجدة، المغرب",
+      "slug": "cagor-generation-green",
+      "service": "media-production",
+      "client": "Cagor × Assetcom",
+      "year": "2019",
+      "featured": false,
+      "title_en": "Cagor Generation Green — Motion Design",
+      "title_fr": "Cagor Generation Green — Motion design",
+      "title_ar": "Cagor Generation Green — موشن جرافيك",
+      "location_en": "Oujda, Morocco",
+      "location_fr": "Oujda, Maroc",
+      "location_ar": "وجدة، المغرب",
       "summary_en": "Animated explainer videos produced with Assetcom for the Cagor Generation Green programme.",
       "summary_fr": "Vidéos explicatives animées produites avec Assetcom pour le programme Cagor Generation Green.",
       "summary_ar": "فيديوهات توضيحية متحركة أُنتجت مع Assetcom لبرنامج Cagor Generation Green.",
@@ -289,9 +507,17 @@
       "gallery": []
     },
     {
-      "slug": "skoda-animated-spot", "service": "media-production", "client": "Škoda", "year": "", "featured": false,
-      "title_en": "Škoda — Animated Spot", "title_fr": "Škoda — Spot animé", "title_ar": "سكودا — إعلان متحرك",
-      "location_en": "", "location_fr": "", "location_ar": "",
+      "slug": "skoda-animated-spot",
+      "service": "media-production",
+      "client": "Škoda",
+      "year": "",
+      "featured": false,
+      "title_en": "Škoda — Animated Spot",
+      "title_fr": "Škoda — Spot animé",
+      "title_ar": "سكودا — إعلان متحرك",
+      "location_en": "",
+      "location_fr": "",
+      "location_ar": "",
       "summary_en": "A 2D animated advertising spot with a memorable character to explain an all-inclusive offer.",
       "summary_fr": "Un spot publicitaire animé en 2D avec un personnage mémorable pour expliquer une offre tout compris.",
       "summary_ar": "إعلان متحرك ثنائي الأبعاد بشخصية لا تُنسى لشرح عرض شامل.",
@@ -302,9 +528,17 @@
       "gallery": []
     },
     {
-      "slug": "music-video-productions", "service": "media-production", "client": "Music artists", "year": "2018", "featured": false,
-      "title_en": "Music Video Productions", "title_fr": "Clips musicaux", "title_ar": "إنتاج الكليبات الموسيقية",
-      "location_en": "Casablanca, Morocco", "location_fr": "Casablanca, Maroc", "location_ar": "الدار البيضاء، المغرب",
+      "slug": "music-video-productions",
+      "service": "media-production",
+      "client": "Music artists",
+      "year": "2018",
+      "featured": false,
+      "title_en": "Music Video Productions",
+      "title_fr": "Clips musicaux",
+      "title_ar": "إنتاج الكليبات الموسيقية",
+      "location_en": "Casablanca, Morocco",
+      "location_fr": "Casablanca, Maroc",
+      "location_ar": "الدار البيضاء، المغرب",
       "summary_en": "Where it all started: music video collaborations with artists, from creative direction to shooting and editing.",
       "summary_fr": "Là où tout a commencé : des collaborations avec des artistes pour leurs clips, de la direction artistique au tournage et au montage.",
       "summary_ar": "حيث بدأ كل شيء: تعاون مع فنانين في كليباتهم الموسيقية، من الإدارة الفنية إلى التصوير والمونتاج.",
@@ -315,9 +549,17 @@
       "gallery": []
     },
     {
-      "slug": "fairouz-exhibition-stand", "service": "stands-events", "client": "Fairouz", "year": "", "featured": false,
-      "title_en": "Fairouz — Exhibition Stand", "title_fr": "Fairouz — Stand d'exposition", "title_ar": "فيروز — جناح معرض",
-      "location_en": "", "location_fr": "", "location_ar": "",
+      "slug": "fairouz-exhibition-stand",
+      "service": "stands-events",
+      "client": "Fairouz",
+      "year": "",
+      "featured": false,
+      "title_en": "Fairouz — Exhibition Stand",
+      "title_fr": "Fairouz — Stand d'exposition",
+      "title_ar": "فيروز — جناح معرض",
+      "location_en": "",
+      "location_fr": "",
+      "location_ar": "",
       "summary_en": "Design and production of an illuminated exhibition stand for Fairouz, an AI-powered app, with branded displays and a lounge area.",
       "summary_fr": "Conception et fabrication d'un stand lumineux pour Fairouz, application propulsée par l'IA, avec supports de marque et espace lounge.",
       "summary_ar": "تصميم وتنفيذ جناح مضيء لتطبيق فيروز المدعوم بالذكاء الاصطناعي، مع لوحات تحمل الهوية وركن جلوس.",
@@ -328,9 +570,17 @@
       "gallery": []
     },
     {
-      "slug": "ecohabitat-belge-stand", "service": "stands-events", "client": "EcoHabitat Belge", "year": "", "featured": false,
-      "title_en": "EcoHabitat Belge — Stand Design", "title_fr": "EcoHabitat Belge — Design de stand", "title_ar": "EcoHabitat Belge — تصميم جناح",
-      "location_en": "", "location_fr": "", "location_ar": "",
+      "slug": "ecohabitat-belge-stand",
+      "service": "stands-events",
+      "client": "EcoHabitat Belge",
+      "year": "",
+      "featured": false,
+      "title_en": "EcoHabitat Belge — Stand Design",
+      "title_fr": "EcoHabitat Belge — Design de stand",
+      "title_ar": "EcoHabitat Belge — تصميم جناح",
+      "location_en": "",
+      "location_fr": "",
+      "location_ar": "",
       "summary_en": "3D concept for a modular exhibition stand with a branded arch, screens and brochure displays.",
       "summary_fr": "Concept 3D d'un stand modulaire avec arche de marque, écrans et présentoirs à brochures.",
       "summary_ar": "تصوّر ثلاثي الأبعاد لجناح معياري بقوس يحمل الهوية وشاشات ورفوف للكتيّبات.",
@@ -341,9 +591,17 @@
       "gallery": []
     },
     {
-      "slug": "cheikh-architect-residences", "service": "3d-design", "client": "Cheikh Architect", "year": "", "featured": false,
-      "title_en": "Cheikh Architect — Residential Renders", "title_fr": "Cheikh Architect — Rendus résidentiels", "title_ar": "Cheikh Architect — إظهار سكني",
-      "location_en": "Mauritania", "location_fr": "Mauritanie", "location_ar": "موريتانيا",
+      "slug": "cheikh-architect-residences",
+      "service": "3d-design",
+      "client": "Cheikh Architect",
+      "year": "",
+      "featured": false,
+      "title_en": "Cheikh Architect — Residential Renders",
+      "title_fr": "Cheikh Architect — Rendus résidentiels",
+      "title_ar": "Cheikh Architect — إظهار سكني",
+      "location_en": "Mauritania",
+      "location_fr": "Mauritanie",
+      "location_ar": "موريتانيا",
       "summary_en": "Architectural and interior renderings for residential projects — living spaces, kitchen and an exterior at dusk.",
       "summary_fr": "Rendus architecturaux et intérieurs pour des projets résidentiels — pièces de vie, cuisine et extérieur au crépuscule.",
       "summary_ar": "إظهار معماري وداخلي لمشاريع سكنية — مساحات المعيشة والمطبخ وواجهة خارجية عند الغروب.",
@@ -351,12 +609,23 @@
       "body_fr": "Lumière chaleureuse, matériaux réalistes et intérieurs soigneusement mis en scène aident l'architecte à présenter ses projets avant la pose de la première pierre.",
       "body_ar": "إضاءة دافئة ومواد واقعية ومساحات داخلية مُعدّة بعناية تساعد المهندس المعماري على عرض مشاريعه على العملاء قبل وضع الحجر الأول.",
       "cover": "/media/works/cheikh-house-3d.webp",
-      "gallery": ["/media/works/cheikh-kitchen-3d.webp", "/media/works/cheikh-bedroom-3d.webp"]
+      "gallery": [
+        "/media/works/cheikh-kitchen-3d.webp",
+        "/media/works/cheikh-bedroom-3d.webp"
+      ]
     },
     {
-      "slug": "bauer-energie-mobile-app", "service": "web-app-development", "client": "Bauer Energie", "year": "2022", "featured": false,
-      "title_en": "Bauer Energie — Mobile App", "title_fr": "Bauer Energie — Application mobile", "title_ar": "Bauer Energie — تطبيق جوال",
-      "location_en": "Luxembourg", "location_fr": "Luxembourg", "location_ar": "لوكسمبورغ",
+      "slug": "bauer-energie-mobile-app",
+      "service": "web-app-development",
+      "client": "Bauer Energie",
+      "year": "2022",
+      "featured": false,
+      "title_en": "Bauer Energie — Mobile App",
+      "title_fr": "Bauer Energie — Application mobile",
+      "title_ar": "Bauer Energie — تطبيق جوال",
+      "location_en": "Luxembourg",
+      "location_fr": "Luxembourg",
+      "location_ar": "لوكسمبورغ",
       "summary_en": "A customer app with a solar simulator, free quotes and project-tracking documents.",
       "summary_fr": "Une application client avec simulateur solaire, devis gratuit et documents de suivi de projet.",
       "summary_ar": "تطبيق للعملاء يضم محاكياً للطاقة الشمسية وطلب عرض سعر مجاني ووثائق لمتابعة المشاريع.",
@@ -367,9 +636,17 @@
       "gallery": []
     },
     {
-      "slug": "power-group-cod-platform", "service": "web-app-development", "client": "Power Group", "year": "", "featured": false,
-      "title_en": "Power Group — Cash-on-Delivery Platform", "title_fr": "Power Group — Plateforme de paiement à la livraison", "title_ar": "Power Group — منصة الدفع عند الاستلام",
-      "location_en": "", "location_fr": "", "location_ar": "",
+      "slug": "power-group-cod-platform",
+      "service": "web-app-development",
+      "client": "Power Group",
+      "year": "",
+      "featured": false,
+      "title_en": "Power Group — Cash-on-Delivery Platform",
+      "title_fr": "Power Group — Plateforme de paiement à la livraison",
+      "title_ar": "Power Group — منصة الدفع عند الاستلام",
+      "location_en": "",
+      "location_fr": "",
+      "location_ar": "",
       "summary_en": "Website and dashboards for an e-commerce cash-on-delivery service operating across Europe and beyond.",
       "summary_fr": "Site et tableaux de bord pour un service e-commerce de paiement à la livraison actif en Europe et au-delà.",
       "summary_ar": "موقع ولوحات تحكم لخدمة الدفع عند الاستلام للتجارة الإلكترونية تعمل في أوروبا وخارجها.",
@@ -380,9 +657,17 @@
       "gallery": []
     },
     {
-      "slug": "biples-community-app", "service": "ux-ui-design", "client": "Biples", "year": "", "featured": false,
-      "title_en": "Biples — Community App", "title_fr": "Biples — Application communautaire", "title_ar": "Biples — تطبيق مجتمعي",
-      "location_en": "", "location_fr": "", "location_ar": "",
+      "slug": "biples-community-app",
+      "service": "ux-ui-design",
+      "client": "Biples",
+      "year": "",
+      "featured": false,
+      "title_en": "Biples — Community App",
+      "title_fr": "Biples — Application communautaire",
+      "title_ar": "Biples — تطبيق مجتمعي",
+      "location_en": "",
+      "location_fr": "",
+      "location_ar": "",
       "summary_en": "Tablet and mobile interface for a creator community with chats, NFTs and a marketplace.",
       "summary_fr": "Interface tablette et mobile pour une communauté de créateurs avec messagerie, NFT et marketplace.",
       "summary_ar": "واجهة للأجهزة اللوحية والجوال لمجتمع صنّاع المحتوى تضم المحادثات والـ NFT وسوقاً إلكترونية.",
@@ -393,9 +678,17 @@
       "gallery": []
     },
     {
-      "slug": "hvac-expert-website", "service": "web-app-development", "client": "", "year": "", "featured": false,
-      "title_en": "HVAC & Electricity Expert — Website", "title_fr": "Expert CVC & électricité — Site web", "title_ar": "خبير التدفئة والتكييف والكهرباء — موقع إلكتروني",
-      "location_en": "Luxembourg", "location_fr": "Luxembourg", "location_ar": "لوكسمبورغ",
+      "slug": "hvac-expert-website",
+      "service": "web-app-development",
+      "client": "Bauertechnik",
+      "year": "",
+      "featured": false,
+      "title_en": "HVAC & Electricity Expert — Website",
+      "title_fr": "Expert CVC & électricité — Site web",
+      "title_ar": "خبير التدفئة والتكييف والكهرباء — موقع إلكتروني",
+      "location_en": "Luxembourg",
+      "location_fr": "Luxembourg",
+      "location_ar": "لوكسمبورغ",
       "summary_en": "A friendly, conversion-focused website for an HVAC, heating and electricity expert in Luxembourg, with a 3D mascot and quote requests.",
       "summary_fr": "Un site convivial orienté conversion pour un expert CVC, chauffage et électricité au Luxembourg, avec mascotte 3D et demandes de devis.",
       "summary_ar": "موقع ودود يركّز على التحويل لخبير في التدفئة والتكييف والكهرباء في لوكسمبورغ، مع شخصية ثلاثية الأبعاد وطلبات عروض الأسعار.",
@@ -403,51 +696,476 @@
       "body_fr": "Rapide, clair et rassurant : services, solutions, réalisations et aides financières, avec une demande de devis toujours à portée de clic.",
       "body_ar": "سريع وواضح ومطمئن: الخدمات والحلول والإنجازات ومعلومات التمويل، مع طلب عرض السعر على بُعد نقرة واحدة دائماً.",
       "cover": "/media/works/hvac-website.webp",
+      "gallery": [
+        "/media/works/bauertechnik-website.webp",
+        "/media/works/bauertechnik-reviews.webp"
+      ]
+    },
+    {
+      "slug": "petrostar-3d-stand",
+      "service": "3d-design",
+      "client": "Petrostar",
+      "year": "2024",
+      "featured": false,
+      "title_en": "Petrostar — 3D Stand Show",
+      "title_fr": "Petrostar — Stand 3D",
+      "title_ar": "Petrostar — جناح ثلاثي الأبعاد",
+      "location_en": "",
+      "location_fr": "",
+      "location_ar": "",
+      "summary_en": "3D design and visualisation of an exhibition stand for Petrostar.",
+      "summary_fr": "Conception et visualisation 3D d'un stand d'exposition pour Petrostar.",
+      "summary_ar": "تصميم وتصوّر ثلاثي الأبعاد لجناح عرض لشركة Petrostar.",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": "",
+      "cover": "/media/works/petrostar-stand-1.webp",
+      "gallery": [
+        "/media/works/petrostar-stand-2.webp",
+        "/media/works/petrostar-stand-3.webp",
+        "/media/works/petrostar-stand-4.webp",
+        "/media/works/petrostar-stand-5.webp",
+        "/media/works/petrostar-stand-6.webp"
+      ]
+    },
+    {
+      "slug": "ecohabitat-3d-interior-showroom",
+      "service": "3d-design",
+      "client": "EcoHabitatLux",
+      "year": "2026",
+      "featured": false,
+      "title_en": "EcoHabitatLux — 3D Interior Showroom",
+      "title_fr": "EcoHabitatLux — Showroom intérieur 3D",
+      "title_ar": "EcoHabitatLux — صالة عرض داخلية ثلاثية الأبعاد",
+      "location_en": "Luxembourg",
+      "location_fr": "Luxembourg",
+      "location_ar": "لوكسمبورغ",
+      "summary_en": "3D design of an interior showroom for EcoHabitatLux.",
+      "summary_fr": "Conception 3D d'un showroom intérieur pour EcoHabitatLux.",
+      "summary_ar": "تصميم ثلاثي الأبعاد لصالة عرض داخلية لشركة EcoHabitatLux.",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": "",
+      "cover": "/media/works/ecohabitat-showroom-reception.webp",
+      "gallery": [
+        "/media/works/ecohabitat-showroom-lounge.webp",
+        "/media/works/ecohabitat-showroom-products.webp",
+        "/media/works/ecohabitat-showroom-desk.webp"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "name": "Auto Hall",
+      "logo": "/media/clients/auto-hall.png",
+      "url": ""
+    },
+    {
+      "name": "Plan B",
+      "logo": "/media/clients/plan-b.png",
+      "url": ""
+    },
+    {
+      "name": "Bauer Energie",
+      "logo": "/media/clients/bauer-energie.png",
+      "url": ""
+    },
+    {
+      "name": "EcoHabitatLux",
+      "logo": "/media/clients/ecohabitat-lux.png",
+      "url": ""
+    },
+    {
+      "name": "Oxima Digital Academy",
+      "logo": "/media/clients/oxima.png",
+      "url": ""
+    },
+    {
+      "name": "Campus International Maroc",
+      "logo": "/media/clients/campus-international.png",
+      "url": ""
+    },
+    {
+      "name": "Proway",
+      "logo": "/media/clients/proway.png",
+      "url": ""
+    },
+    {
+      "name": "EFCA",
+      "logo": "/media/clients/efca.png",
+      "url": ""
+    },
+    {
+      "name": "Rooh",
+      "logo": "/media/clients/rooh.png",
+      "url": ""
+    },
+    {
+      "name": "Fairouz",
+      "logo": "/media/clients/fairouz.png",
+      "url": ""
+    },
+    {
+      "name": "Yuron",
+      "logo": "/media/clients/yuron.png",
+      "url": ""
+    },
+    {
+      "name": "Biples",
+      "logo": "/media/clients/biples.png",
+      "url": ""
+    }
+  ],
+  "milestones": [
+    {
+      "year": "2018",
+      "place_en": "Casablanca — Morocco",
+      "place_fr": "Casablanca — Maroc",
+      "place_ar": "الدار البيضاء — المغرب",
+      "text_en": "Founded in Casablanca, starting with music artist collaborations.",
+      "text_fr": "Création à Casablanca, avec des premières collaborations avec des artistes musicaux.",
+      "text_ar": "التأسيس في الدار البيضاء، والانطلاق بالتعاون مع فنانين موسيقيين."
+    },
+    {
+      "year": "2019",
+      "place_en": "Oujda — Morocco",
+      "place_fr": "Oujda — Maroc",
+      "place_ar": "وجدة — المغرب",
+      "text_en": "Produced motion graphics for Cagor Generation Green with Assetcom.",
+      "text_fr": "Production de motion graphics pour Cagor Generation Green avec Assetcom.",
+      "text_ar": "إنتاج موشن جرافيك لبرنامج Cagor Generation Green بالتعاون مع Assetcom."
+    },
+    {
+      "year": "2020",
+      "place_en": "Nationwide — Morocco",
+      "place_fr": "Tout le Maroc",
+      "place_ar": "على الصعيد الوطني — المغرب",
+      "text_en": "Delivered 10 websites and delivery mobile applications during the COVID-19 period.",
+      "text_fr": "Livraison de 10 sites web et applications mobiles de livraison pendant la période du COVID-19.",
+      "text_ar": "إنجاز 10 مواقع إلكترونية وتطبيقات جوال للتوصيل خلال فترة كورونا."
+    },
+    {
+      "year": "2021",
+      "place_en": "Riyadh, KSA — Dubai, UAE",
+      "place_fr": "Riyad, KSA — Dubaï, EAU",
+      "place_ar": "الرياض، السعودية — دبي، الإمارات",
+      "text_en": "Collaborated with Rooh agency to enter international events and media production.",
+      "text_fr": "Collaboration avec l'agence Rooh pour entrer dans l'événementiel international et la production média.",
+      "text_ar": "التعاون مع وكالة روح لدخول مجال الفعاليات الدولية والإنتاج الإعلامي."
+    },
+    {
+      "year": "2022",
+      "place_en": "Leudelange — Luxembourg",
+      "place_fr": "Leudelange — Luxembourg",
+      "place_ar": "ليوديلانج — لوكسمبورغ",
+      "text_en": "Expanded internationally with EcoHabitatLux & Bauer Energie (Luxembourg).",
+      "text_fr": "Expansion internationale avec EcoHabitatLux et Bauer Energie (Luxembourg).",
+      "text_ar": "التوسّع دولياً مع EcoHabitatLux وBauer Energie (لوكسمبورغ)."
+    },
+    {
+      "year": "2023",
+      "place_en": "Khouribga, Casablanca — Morocco",
+      "place_fr": "Khouribga, Casablanca — Maroc",
+      "place_ar": "خريبكة، الدار البيضاء — المغرب",
+      "text_en": "Organised the Green Eyes event with major Moroccan figures.",
+      "text_fr": "Organisation de l'événement Green Eyes avec de grandes personnalités marocaines.",
+      "text_ar": "تنظيم حفل Green Eyes بحضور شخصيات مغربية بارزة."
+    },
+    {
+      "year": "2024",
+      "place_en": "Riyadh, KSA — Dubai, UAE",
+      "place_fr": "Riyad, KSA — Dubaï, EAU",
+      "place_ar": "الرياض، السعودية — دبي، الإمارات",
+      "text_en": "Produced content and campaigns for 20+ clients, expanding marketing services and work to the GCC.",
+      "text_fr": "Production de contenus et de campagnes pour plus de 20 clients, avec l'extension des services marketing vers le Golfe.",
+      "text_ar": "إنتاج محتوى وحملات لأكثر من 20 عميلاً، وتوسيع خدمات التسويق والعمل نحو دول الخليج."
+    },
+    {
+      "year": "2025",
+      "place_en": "Casablanca — Morocco",
+      "place_fr": "Casablanca — Maroc",
+      "place_ar": "الدار البيضاء — المغرب",
+      "text_en": "Back to Morocco, celebrating 8 years of excellence, scaling globally and expanding innovation.",
+      "text_fr": "Retour au Maroc pour célébrer 8 ans d'excellence, avec une croissance internationale et toujours plus d'innovation.",
+      "text_ar": "العودة إلى المغرب للاحتفال بثماني سنوات من التميّز، مع التوسّع عالمياً وتعزيز الابتكار."
+    },
+    {
+      "year": "2026",
+      "place_en": "Marrakech — Morocco",
+      "place_fr": "Marrakech — Maroc",
+      "place_ar": "مراكش — المغرب",
+      "text_en": "Opening a new office in Marrakech.",
+      "text_fr": "Ouverture d'un nouveau bureau à Marrakech.",
+      "text_ar": "افتتاح مكتب جديد في مراكش."
+    }
+  ],
+  "team": [
+    {
+      "name": "Samad Benbou",
+      "photo": "/media/brand/founder.webp",
+      "role_en": "Founder & CEO",
+      "role_fr": "Fondateur & PDG",
+      "role_ar": "المؤسس والرئيس التنفيذي",
+      "bio_en": "Samad founded PSIPROD in Casablanca in 2018 and has grown it into a full-service creative agency working across Morocco, Europe and the Gulf.",
+      "bio_fr": "Samad a fondé PSIPROD à Casablanca en 2018 et en a fait une agence créative à service complet active au Maroc, en Europe et dans le Golfe.",
+      "bio_ar": "أسّس صمد PSIPROD في الدار البيضاء سنة 2018، وطوّرها لتصبح وكالة إبداعية متكاملة تعمل في المغرب وأوروبا والخليج."
+    }
+  ],
+  "testimonials": [
+    {
+      "name": "Oussama Saih",
+      "company": "CEO, Gerplus",
+      "photo": "",
+      "quote_en": "Very satisfied with our collaboration. Professionalism, creativity and respect for deadlines. I highly recommend them!",
+      "quote_fr": "Très satisfait de notre collaboration. Professionnalisme, créativité et respect des délais. Je les recommande vivement !",
+      "quote_ar": "راضٍ جداً عن تعاوننا. احترافية وإبداع واحترام للمواعيد. أنصح بهم بشدة!"
+    },
+    {
+      "name": "Anas Mobarak",
+      "company": "CEO, Campus International",
+      "photo": "",
+      "quote_en": "Professional, creative and always on time. PSIPROD is a reliable partner for any business looking for high-quality production.",
+      "quote_fr": "Professionnels, créatifs et toujours dans les délais. PSIPROD est un partenaire fiable pour toute entreprise à la recherche d'une production de haute qualité.",
+      "quote_ar": "محترفون ومبدعون وملتزمون دائماً بالمواعيد. PSIPROD شريك موثوق لكل شركة تبحث عن إنتاج عالي الجودة."
+    },
+    {
+      "name": "Viviane Rannou",
+      "company": "Marketing specialist, EHL",
+      "photo": "",
+      "quote_en": "The UX/UI design they created for our app was exceptional. The interface is intuitive, modern and perfectly aligned with our brand vision.",
+      "quote_fr": "Le design UX/UI qu'ils ont créé pour notre application était exceptionnel. L'interface est intuitive, moderne et parfaitement alignée avec la vision de notre marque.",
+      "quote_ar": "كان تصميم واجهة وتجربة المستخدم الذي أنجزوه لتطبيقنا استثنائياً. الواجهة سهلة الاستخدام وعصرية ومنسجمة تماماً مع رؤية علامتنا التجارية."
+    }
+  ],
+  "productions": [
+    {
+      "slug": "psi-records",
+      "title_en": "PSI Records",
+      "title_fr": "PSI Records",
+      "title_ar": "PSI Records",
+      "kind_en": "Music label",
+      "kind_fr": "Label musical",
+      "kind_ar": "شركة إنتاج موسيقي",
+      "summary_en": "PSIPROD's music label: recording, music videos and artist production.",
+      "summary_fr": "Le label musical de PSIPROD : enregistrement, clips et production d'artistes.",
+      "summary_ar": "العلامة الموسيقية لـ PSIPROD: تسجيل وفيديو كليب وإنتاج للفنانين.",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": "",
+      "cover": "/media/productions/psi-records.webp",
+      "logo": "",
+      "channel_url": "",
+      "video_url": "",
+      "gallery": []
+    },
+    {
+      "slug": "jinan-documentary",
+      "title_en": "Jinan Documentary",
+      "title_fr": "Jinan Documentaire",
+      "title_ar": "جنان — وثائقي",
+      "kind_en": "Documentary",
+      "kind_fr": "Documentaire",
+      "kind_ar": "وثائقي",
+      "summary_en": "A documentary series produced by PSIPROD for YouTube.",
+      "summary_fr": "Une série documentaire produite par PSIPROD pour YouTube.",
+      "summary_ar": "سلسلة وثائقية من إنتاج PSIPROD على يوتيوب.",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": "",
+      "cover": "/media/productions/jinan.webp",
+      "logo": "",
+      "channel_url": "",
+      "video_url": "",
+      "gallery": []
+    },
+    {
+      "slug": "elham-podcast",
+      "title_en": "Elham Podcast",
+      "title_fr": "Elham Podcast",
+      "title_ar": "بودكاست إلهام",
+      "kind_en": "Podcast",
+      "kind_fr": "Podcast",
+      "kind_ar": "بودكاست",
+      "summary_en": "A video podcast produced by PSIPROD.",
+      "summary_fr": "Un podcast vidéo produit par PSIPROD.",
+      "summary_ar": "بودكاست مصوّر من إنتاج PSIPROD.",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": "",
+      "cover": "/media/productions/elham-podcast.webp",
+      "logo": "",
+      "channel_url": "",
+      "video_url": "",
+      "gallery": []
+    },
+    {
+      "slug": "lulu-planet",
+      "title_en": "Lulu Planet",
+      "title_fr": "Lulu Planet",
+      "title_ar": "Lulu Planet",
+      "kind_en": "YouTube channel",
+      "kind_fr": "Chaîne YouTube",
+      "kind_ar": "قناة يوتيوب",
+      "summary_en": "A YouTube channel produced by PSIPROD.",
+      "summary_fr": "Une chaîne YouTube produite par PSIPROD.",
+      "summary_ar": "قناة يوتيوب من إنتاج PSIPROD.",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": "",
+      "cover": "/media/productions/lulu-planet.webp",
+      "logo": "",
+      "channel_url": "",
+      "video_url": "",
+      "gallery": []
+    },
+    {
+      "slug": "idriss-bourqia",
+      "title_en": "Idriss Bourqia",
+      "title_fr": "Idriss Bourqia",
+      "title_ar": "إدريس بورقية",
+      "kind_en": "YouTube channel",
+      "kind_fr": "Chaîne YouTube",
+      "kind_ar": "قناة يوتيوب",
+      "summary_en": "A YouTube channel produced by PSIPROD.",
+      "summary_fr": "Une chaîne YouTube produite par PSIPROD.",
+      "summary_ar": "قناة يوتيوب من إنتاج PSIPROD.",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": "",
+      "cover": "/media/productions/idriss-bourqia.webp",
+      "logo": "",
+      "channel_url": "",
+      "video_url": "",
       "gallery": []
     }
   ],
-
-  "clients": [
-    {"name": "Auto Hall", "logo": "/media/clients/auto-hall.png", "url": ""},
-    {"name": "Plan B", "logo": "/media/clients/plan-b.png", "url": ""},
-    {"name": "Bauer Energie", "logo": "/media/clients/bauer-energie.png", "url": ""},
-    {"name": "EcoHabitatLux", "logo": "/media/clients/ecohabitat-lux.png", "url": ""},
-    {"name": "Oxima Digital Academy", "logo": "/media/clients/oxima.png", "url": ""},
-    {"name": "Campus International Maroc", "logo": "/media/clients/campus-international.png", "url": ""},
-    {"name": "Proway", "logo": "/media/clients/proway.png", "url": ""},
-    {"name": "EFCA", "logo": "/media/clients/efca.png", "url": ""},
-    {"name": "Rooh", "logo": "/media/clients/rooh.png", "url": ""},
-    {"name": "Fairouz", "logo": "/media/clients/fairouz.png", "url": ""},
-    {"name": "Yuron", "logo": "/media/clients/yuron.png", "url": ""},
-    {"name": "Biples", "logo": "/media/clients/biples.png", "url": ""}
+  "artists": [
+    {
+      "name": "Laimae Said",
+      "genre_en": "Pop music artist",
+      "genre_fr": "Artiste pop",
+      "genre_ar": "فنانة موسيقى البوب",
+      "photo": "/media/artists/laimae-said.webp",
+      "url": ""
+    },
+    {
+      "name": "Souaila Boukou",
+      "genre_en": "Pop music artist",
+      "genre_fr": "Artiste pop",
+      "genre_ar": "فنانة موسيقى البوب",
+      "photo": "/media/artists/souaila-boukou.webp",
+      "url": ""
+    },
+    {
+      "name": "Mehdi Sellam",
+      "genre_en": "Pop music artist",
+      "genre_fr": "Artiste pop",
+      "genre_ar": "فنان موسيقى البوب",
+      "photo": "/media/artists/mehdi-sellam.webp",
+      "url": ""
+    },
+    {
+      "name": "Oussama Sami",
+      "genre_en": "Trap music artist",
+      "genre_fr": "Artiste trap",
+      "genre_ar": "فنان موسيقى التراب",
+      "photo": "/media/artists/oussama-sami.webp",
+      "url": ""
+    }
   ],
-
-  "milestones": [
-    {"year": "2018", "place_en": "Casablanca — Morocco", "place_fr": "Casablanca — Maroc", "place_ar": "الدار البيضاء — المغرب",
-     "text_en": "Founded in Casablanca, starting with music artist collaborations.", "text_fr": "Création à Casablanca, avec des premières collaborations avec des artistes musicaux.", "text_ar": "التأسيس في الدار البيضاء، والانطلاق بالتعاون مع فنانين موسيقيين."},
-    {"year": "2019", "place_en": "Oujda — Morocco", "place_fr": "Oujda — Maroc", "place_ar": "وجدة — المغرب",
-     "text_en": "Produced motion graphics for Cagor Generation Green with Assetcom.", "text_fr": "Production de motion graphics pour Cagor Generation Green avec Assetcom.", "text_ar": "إنتاج موشن جرافيك لبرنامج Cagor Generation Green بالتعاون مع Assetcom."},
-    {"year": "2020", "place_en": "Nationwide — Morocco", "place_fr": "Tout le Maroc", "place_ar": "على الصعيد الوطني — المغرب",
-     "text_en": "Delivered 10 websites and delivery mobile applications during the COVID-19 period.", "text_fr": "Livraison de 10 sites web et applications mobiles de livraison pendant la période du COVID-19.", "text_ar": "إنجاز 10 مواقع إلكترونية وتطبيقات جوال للتوصيل خلال فترة كورونا."},
-    {"year": "2021", "place_en": "Riyadh, KSA — Dubai, UAE", "place_fr": "Riyad, KSA — Dubaï, EAU", "place_ar": "الرياض، السعودية — دبي، الإمارات",
-     "text_en": "Collaborated with Rooh agency to enter international events and media production.", "text_fr": "Collaboration avec l'agence Rooh pour entrer dans l'événementiel international et la production média.", "text_ar": "التعاون مع وكالة روح لدخول مجال الفعاليات الدولية والإنتاج الإعلامي."},
-    {"year": "2022", "place_en": "Leudelange — Luxembourg", "place_fr": "Leudelange — Luxembourg", "place_ar": "ليوديلانج — لوكسمبورغ",
-     "text_en": "Expanded internationally with EcoHabitatLux & Bauer Energie (Luxembourg).", "text_fr": "Expansion internationale avec EcoHabitatLux et Bauer Energie (Luxembourg).", "text_ar": "التوسّع دولياً مع EcoHabitatLux وBauer Energie (لوكسمبورغ)."},
-    {"year": "2023", "place_en": "Khouribga, Casablanca — Morocco", "place_fr": "Khouribga, Casablanca — Maroc", "place_ar": "خريبكة، الدار البيضاء — المغرب",
-     "text_en": "Organised the Green Eyes event with major Moroccan figures.", "text_fr": "Organisation de l'événement Green Eyes avec de grandes personnalités marocaines.", "text_ar": "تنظيم حفل Green Eyes بحضور شخصيات مغربية بارزة."},
-    {"year": "2024", "place_en": "Riyadh, KSA — Dubai, UAE", "place_fr": "Riyad, KSA — Dubaï, EAU", "place_ar": "الرياض، السعودية — دبي، الإمارات",
-     "text_en": "Produced content and campaigns for 20+ clients, expanding marketing services and work to the GCC.", "text_fr": "Production de contenus et de campagnes pour plus de 20 clients, avec l'extension des services marketing vers le Golfe.", "text_ar": "إنتاج محتوى وحملات لأكثر من 20 عميلاً، وتوسيع خدمات التسويق والعمل نحو دول الخليج."},
-    {"year": "2025", "place_en": "Casablanca — Morocco", "place_fr": "Casablanca — Maroc", "place_ar": "الدار البيضاء — المغرب",
-     "text_en": "Back to Morocco, celebrating 8 years of excellence, scaling globally and expanding innovation.", "text_fr": "Retour au Maroc pour célébrer 8 ans d'excellence, avec une croissance internationale et toujours plus d'innovation.", "text_ar": "العودة إلى المغرب للاحتفال بثماني سنوات من التميّز، مع التوسّع عالمياً وتعزيز الابتكار."}
+  "posts": [
+    {
+      "slug": "how-technology-transforms-modern-events",
+      "service": "stands-events",
+      "published_at": "2026-03-20",
+      "active": true,
+      "cover": "/media/blog/technology-events.webp",
+      "title_en": "How technology transforms modern events",
+      "title_fr": "Comment la technologie transforme les événements modernes",
+      "title_ar": "كيف تُحدث التكنولوجيا تحوّلاً في الفعاليات الحديثة",
+      "excerpt_en": "Technology has shifted events from traditional gatherings to interactive experiences. LED screens, immersive audio, virtual reality, live streaming and digital registration enhance both engagement and efficiency — creating smoother operations and more captivating environments.",
+      "excerpt_fr": "La technologie a fait passer les événements de simples rassemblements à de véritables expériences interactives. Écrans LED, son immersif, réalité virtuelle, diffusion en direct et inscription digitale renforcent l'engagement comme l'efficacité — pour une organisation plus fluide et des espaces plus captivants.",
+      "excerpt_ar": "نقلت التكنولوجيا الفعاليات من تجمّعات تقليدية إلى تجارب تفاعلية؛ فشاشات LED والصوت الغامر والواقع الافتراضي والبث المباشر والتسجيل الرقمي ترفع مستوى التفاعل والكفاءة معاً، وتصنع تنظيماً أكثر سلاسة وأجواء أكثر جاذبية.",
+      "body_en": "Technology has shifted events from traditional gatherings to interactive experiences. LED screens, immersive audio, virtual reality, live streaming and digital registration enhance both engagement and efficiency — creating smoother operations and more captivating environments.",
+      "body_fr": "La technologie a fait passer les événements de simples rassemblements à de véritables expériences interactives. Écrans LED, son immersif, réalité virtuelle, diffusion en direct et inscription digitale renforcent l'engagement comme l'efficacité — pour une organisation plus fluide et des espaces plus captivants.",
+      "body_ar": "نقلت التكنولوجيا الفعاليات من تجمّعات تقليدية إلى تجارب تفاعلية؛ فشاشات LED والصوت الغامر والواقع الافتراضي والبث المباشر والتسجيل الرقمي ترفع مستوى التفاعل والكفاءة معاً، وتصنع تنظيماً أكثر سلاسة وأجواء أكثر جاذبية."
+    },
+    {
+      "slug": "common-event-mistakes-to-avoid",
+      "service": "stands-events",
+      "published_at": "2026-03-12",
+      "active": true,
+      "cover": "/media/works/events-audience.webp",
+      "title_en": "Common event mistakes to avoid",
+      "title_fr": "Les erreurs à éviter dans l'organisation d'un événement",
+      "title_ar": "أخطاء شائعة يجب تجنّبها في الفعاليات",
+      "excerpt_en": "A common mistake is overcomplicating the concept or adding elements that don't support the purpose. Too many activities, an unclear flow or unnecessary details can confuse guests and reduce the overall experience. Weak lighting, bad timing or poor organisation also break the event's rhythm.",
+      "excerpt_fr": "Une erreur fréquente consiste à complexifier le concept ou à ajouter des éléments qui ne servent pas l'objectif. Trop d'activités, un déroulé flou ou des détails superflus perdent les invités et appauvrissent l'expérience. Un éclairage faible, un mauvais timing ou une organisation approximative cassent aussi le rythme de l'événement.",
+      "excerpt_ar": "من الأخطاء الشائعة تعقيد الفكرة أو إضافة عناصر لا تخدم الهدف؛ فكثرة الأنشطة أو غموض التسلسل أو التفاصيل غير الضرورية تربك الضيوف وتُضعف التجربة. كما أن ضعف الإضاءة وسوء التوقيت أو التنظيم يكسر إيقاع الفعالية.",
+      "body_en": "A common mistake is overcomplicating the concept or adding elements that don't support the purpose. Too many activities, an unclear flow or unnecessary details can confuse guests and reduce the overall experience. Weak lighting, bad timing or poor organisation also break the event's rhythm.",
+      "body_fr": "Une erreur fréquente consiste à complexifier le concept ou à ajouter des éléments qui ne servent pas l'objectif. Trop d'activités, un déroulé flou ou des détails superflus perdent les invités et appauvrissent l'expérience. Un éclairage faible, un mauvais timing ou une organisation approximative cassent aussi le rythme de l'événement.",
+      "body_ar": "من الأخطاء الشائعة تعقيد الفكرة أو إضافة عناصر لا تخدم الهدف؛ فكثرة الأنشطة أو غموض التسلسل أو التفاصيل غير الضرورية تربك الضيوف وتُضعف التجربة. كما أن ضعف الإضاءة وسوء التوقيت أو التنظيم يكسر إيقاع الفعالية."
+    },
+    {
+      "slug": "what-are-events-and-why-they-matter",
+      "service": "stands-events",
+      "published_at": "2026-03-05",
+      "active": true,
+      "cover": "/media/blog/what-are-events.webp",
+      "title_en": "What are events and why they matter",
+      "title_fr": "Qu'est-ce qu'un événement et pourquoi est-ce important ?",
+      "title_ar": "ما هي الفعاليات ولماذا هي مهمة؟",
+      "excerpt_en": "Events are curated experiences that bring people together around a shared purpose — celebration, communication, learning, networking or brand connection. In a world dominated by digital interaction, events offer something unique: real human moments that create emotion, memory and impact.",
+      "excerpt_fr": "Les événements sont des expériences pensées pour rassembler autour d'un objectif commun — célébrer, communiquer, apprendre, développer son réseau ou créer un lien avec une marque. Dans un monde dominé par le digital, ils offrent quelque chose d'unique : de vrais moments humains qui créent de l'émotion, des souvenirs et de l'impact.",
+      "excerpt_ar": "الفعاليات تجارب مُعدّة بعناية تجمع الناس حول هدف مشترك — احتفال أو تواصل أو تعلّم أو بناء علاقات أو ارتباط بعلامة تجارية. وفي عالم يهيمن عليه التفاعل الرقمي، تمنح الفعاليات شيئاً فريداً: لحظات إنسانية حقيقية تصنع المشاعر والذكريات والأثر.",
+      "body_en": "Events are curated experiences that bring people together around a shared purpose — celebration, communication, learning, networking or brand connection. In a world dominated by digital interaction, events offer something unique: real human moments that create emotion, memory and impact.",
+      "body_fr": "Les événements sont des expériences pensées pour rassembler autour d'un objectif commun — célébrer, communiquer, apprendre, développer son réseau ou créer un lien avec une marque. Dans un monde dominé par le digital, ils offrent quelque chose d'unique : de vrais moments humains qui créent de l'émotion, des souvenirs et de l'impact.",
+      "body_ar": "الفعاليات تجارب مُعدّة بعناية تجمع الناس حول هدف مشترك — احتفال أو تواصل أو تعلّم أو بناء علاقات أو ارتباط بعلامة تجارية. وفي عالم يهيمن عليه التفاعل الرقمي، تمنح الفعاليات شيئاً فريداً: لحظات إنسانية حقيقية تصنع المشاعر والذكريات والأثر."
+    },
+    {
+      "slug": "3d-motion-graphics-persona",
+      "service": "3d-design",
+      "published_at": null,
+      "active": false,
+      "cover": "/media/blog/3d-persona.webp",
+      "title_en": "What is a 3D & motion graphics persona and why it matters",
+      "title_fr": "Qu'est-ce qu'un persona en 3D & motion design et pourquoi c'est important",
+      "title_ar": "ما هي الشخصية ثلاثية الأبعاد والموشن جرافيك ولماذا هي مهمة",
+      "excerpt_en": "",
+      "excerpt_fr": "",
+      "excerpt_ar": "",
+      "body_en": "",
+      "body_fr": "",
+      "body_ar": ""
+    }
   ],
-
-  "team": [
-    {"name": "Samad Benbou", "photo": "/media/brand/founder.webp",
-     "role_en": "Founder & CEO", "role_fr": "Fondateur & PDG", "role_ar": "المؤسس والرئيس التنفيذي",
-     "bio_en": "Samad founded PSIPROD in Casablanca in 2018 and has grown it into a full-service creative agency working across Morocco, Europe and the Gulf.",
-     "bio_fr": "Samad a fondé PSIPROD à Casablanca en 2018 et en a fait une agence créative à service complet active au Maroc, en Europe et dans le Golfe.",
-     "bio_ar": "أسّس صمد PSIPROD في الدار البيضاء سنة 2018، وطوّرها لتصبح وكالة إبداعية متكاملة تعمل في المغرب وأوروبا والخليج."}
-  ],
-
-  "testimonials": []
+  "pages": [
+    {
+      "slug": "join-us",
+      "title_en": "Join us",
+      "title_fr": "Nous rejoindre",
+      "title_ar": "انضم إلينا",
+      "body_en": "We are always looking for talented, curious people who love to create: designers, motion designers, filmmakers, photographers, developers, project managers and event producers.\n\n## How to apply\nSend your CV and your portfolio or showreel to contact@psiprod.com, with the position you are interested in as the subject. We read every application and will get back to you when a role matches your profile.\n\n## Internships\nWe also welcome interns in design, video production, web development and digital marketing.",
+      "body_fr": "Nous sommes toujours à la recherche de personnes talentueuses et curieuses qui aiment créer : designers, motion designers, réalisateurs, photographes, développeurs, chefs de projet et producteurs événementiels.\n\n## Comment postuler\nEnvoyez votre CV et votre portfolio ou showreel à contact@psiprod.com, en indiquant le poste qui vous intéresse en objet. Nous lisons chaque candidature et revenons vers vous dès qu'un poste correspond à votre profil.\n\n## Stages\nNous accueillons également des stagiaires en design, production vidéo, développement web et marketing digital.",
+      "body_ar": "نبحث دائماً عن أشخاص موهوبين وفضوليين يحبّون الإبداع: مصمّمون، ومصمّمو موشن، ومخرجون، ومصوّرون، ومطوّرون، ومديرو مشاريع، ومنتجو فعاليات.\n\n## طريقة التقديم\nأرسل سيرتك الذاتية وأعمالك أو فيديو أعمالك إلى contact@psiprod.com، مع ذكر الوظيفة التي تهمّك في عنوان الرسالة. نقرأ كل طلب وسنتواصل معك عندما تتوفّر فرصة تناسب ملفّك.\n\n## التدريب\nنستقبل أيضاً متدرّبين في التصميم وإنتاج الفيديو وتطوير المواقع والتسويق الرقمي."
+    },
+    {
+      "slug": "privacy-policy",
+      "title_en": "Privacy policy",
+      "title_fr": "Politique de confidentialité",
+      "title_ar": "سياسة الخصوصية",
+      "body_en": "Last updated: 26/03/2026\n\n## Information we collect\nWe may collect the following types of information:\n- Personal information, such as your name, e-mail address and phone number when you contact us.\n- Usage data, such as IP address, browser type, pages visited and time spent on the website.\n\n## How we use your information\nWe use the collected information to:\n- Improve our website and services\n- Respond to inquiries and communicate with users\n- Enhance the user experience\n- Ensure security and prevent fraud\n\n## Cookies and tracking technologies\nOur website may use cookies and similar technologies to improve functionality and analyse traffic. You can disable cookies in your browser settings, but some features may not work properly.\n\n## Data sharing\nWe do not sell, trade or rent your personal information. We may share data only when required by law or to protect our rights and security.\n\n## Data security\nWe implement appropriate technical and organisational measures to protect your data. However, no method of transmission over the internet is 100% secure.\n\n## Third-party services\nWe may use third-party tools or services (such as analytics or hosting providers). These providers have their own privacy policies governing how they use your data.\n\n## Your rights\nYou have the right to:\n- Access your personal data\n- Request correction or deletion\n- Withdraw consent where applicable\n\n## Changes to this policy\nWe may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated date.\n\n## Contact us\nIf you have any questions about this Privacy Policy, contact us at contact@psiprod.com.",
+      "body_fr": "Dernière mise à jour : 26/03/2026\n\n## Informations que nous collectons\nNous pouvons collecter les types d'informations suivants :\n- Informations personnelles, telles que votre nom, votre adresse e-mail et votre numéro de téléphone lorsque vous nous contactez.\n- Données d'utilisation, telles que l'adresse IP, le type de navigateur, les pages consultées et le temps passé sur le site.\n\n## Utilisation de vos informations\nNous utilisons les informations collectées pour :\n- Améliorer notre site et nos services\n- Répondre aux demandes et communiquer avec les utilisateurs\n- Améliorer l'expérience utilisateur\n- Assurer la sécurité et prévenir la fraude\n\n## Cookies et technologies de suivi\nNotre site peut utiliser des cookies et des technologies similaires pour améliorer son fonctionnement et analyser le trafic. Vous pouvez désactiver les cookies dans les paramètres de votre navigateur, mais certaines fonctionnalités pourraient ne plus fonctionner correctement.\n\n## Partage des données\nNous ne vendons, n'échangeons ni ne louons vos informations personnelles. Nous ne partageons des données que lorsque la loi l'exige ou pour protéger nos droits et notre sécurité.\n\n## Sécurité des données\nNous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger vos données. Toutefois, aucune méthode de transmission sur Internet n'est sûre à 100 %.\n\n## Services tiers\nNous pouvons utiliser des outils ou services tiers (outils d'analyse, hébergeurs…). Ces prestataires disposent de leurs propres politiques de confidentialité.\n\n## Vos droits\nVous avez le droit de :\n- Accéder à vos données personnelles\n- Demander leur rectification ou leur suppression\n- Retirer votre consentement le cas échéant\n\n## Modifications de cette politique\nNous pouvons mettre à jour cette politique de confidentialité. Toute modification sera publiée sur cette page avec une date de mise à jour.\n\n## Nous contacter\nPour toute question concernant cette politique, écrivez-nous à contact@psiprod.com.",
+      "body_ar": "آخر تحديث: 26/03/2026\n\n## المعلومات التي نجمعها\nقد نجمع أنواع المعلومات التالية:\n- معلومات شخصية، مثل الاسم والبريد الإلكتروني ورقم الهاتف عند تواصلك معنا.\n- بيانات الاستخدام، مثل عنوان IP ونوع المتصفح والصفحات التي تزورها والوقت الذي تقضيه في الموقع.\n\n## كيف نستخدم معلوماتك\nنستخدم المعلومات التي نجمعها من أجل:\n- تحسين موقعنا وخدماتنا\n- الرد على الاستفسارات والتواصل مع المستخدمين\n- تحسين تجربة المستخدم\n- ضمان الأمان ومنع الاحتيال\n\n## ملفات تعريف الارتباط وتقنيات التتبّع\nقد يستخدم موقعنا ملفات تعريف الارتباط وتقنيات مشابهة لتحسين الأداء وتحليل الزيارات. يمكنك تعطيلها من إعدادات المتصفح، لكن بعض الميزات قد لا تعمل بشكل صحيح.\n\n## مشاركة البيانات\nلا نبيع معلوماتك الشخصية ولا نتاجر بها ولا نؤجّرها. ولا نشاركها إلا عندما يفرض القانون ذلك أو لحماية حقوقنا وأمننا.\n\n## أمن البيانات\nنطبّق تدابير تقنية وتنظيمية مناسبة لحماية بياناتك، غير أنه لا توجد وسيلة نقل عبر الإنترنت آمنة بنسبة 100%.\n\n## خدمات الأطراف الثالثة\nقد نستخدم أدوات أو خدمات تابعة لأطراف ثالثة (مثل أدوات التحليل أو مزوّدي الاستضافة)، ولكلٍّ منها سياسة خصوصية خاصة بها.\n\n## حقوقك\nيحق لك:\n- الاطلاع على بياناتك الشخصية\n- طلب تصحيحها أو حذفها\n- سحب موافقتك عند الاقتضاء\n\n## التعديلات على هذه السياسة\nقد نقوم بتحديث سياسة الخصوصية هذه من حين لآخر، وسيتم نشر أي تعديل في هذه الصفحة مع تاريخ التحديث.\n\n## اتصل بنا\nلأي سؤال حول سياسة الخصوصية، راسلنا على contact@psiprod.com."
+    },
+    {
+      "slug": "terms-and-use",
+      "title_en": "Terms of use",
+      "title_fr": "Conditions d'utilisation",
+      "title_ar": "شروط الاستخدام",
+      "body_en": "Last updated: 26/03/2026\n\n## Acceptance of terms\nBy accessing and using this website, you agree to be bound by these Terms of Use. If you do not agree with any part of these terms, you must not use the website.\n\n## Use of the website\nYou agree to use this website only for lawful purposes. You must not use it in any way that may damage, disable or impair the website or interfere with any other user's experience.\n\n## Intellectual property\nAll content on this website — including text, images, graphics, logos, videos and designs — is the property of PSIPROD unless otherwise stated. You may not copy, reproduce, distribute or exploit any content without prior written permission.\n\n## Services and content\nAll services and content on this website are provided for information purposes. We reserve the right to modify or discontinue any part of the website or services at any time without notice.\n\n## Limitation of liability\nPSIPROD shall not be held responsible for any direct, indirect or consequential damages resulting from the use of, or inability to use, the website.\n\n## Third-party links\nThis website may contain links to third-party websites. We are not responsible for the content, privacy policies or practices of those sites.\n\n## Changes to these terms\nWe may update or modify these Terms at any time. Continued use of the website after changes constitutes acceptance of the updated Terms.\n\n## Governing law\nThese Terms are governed by and interpreted in accordance with applicable laws.\n\n## Contact us\nIf you have any questions about these Terms, contact us at contact@psiprod.com.",
+      "body_fr": "Dernière mise à jour : 26/03/2026\n\n## Acceptation des conditions\nEn accédant à ce site et en l'utilisant, vous acceptez d'être lié par les présentes conditions d'utilisation. Si vous n'acceptez pas tout ou partie de ces conditions, vous ne devez pas utiliser le site.\n\n## Utilisation du site\nVous vous engagez à utiliser ce site uniquement à des fins licites. Vous ne devez pas l'utiliser d'une manière susceptible d'endommager, de désactiver ou d'altérer le site, ou de gêner l'expérience des autres utilisateurs.\n\n## Propriété intellectuelle\nL'ensemble du contenu de ce site — textes, images, graphismes, logos, vidéos et créations — est la propriété de PSIPROD, sauf mention contraire. Toute copie, reproduction, distribution ou exploitation sans autorisation écrite préalable est interdite.\n\n## Services et contenus\nLes services et contenus présentés sur ce site le sont à titre informatif. Nous nous réservons le droit de modifier ou d'interrompre tout ou partie du site ou des services à tout moment et sans préavis.\n\n## Limitation de responsabilité\nPSIPROD ne saurait être tenue responsable des dommages directs, indirects ou consécutifs résultant de l'utilisation du site ou de l'impossibilité de l'utiliser.\n\n## Liens vers des sites tiers\nCe site peut contenir des liens vers des sites tiers. Nous ne sommes pas responsables de leur contenu, de leurs politiques de confidentialité ou de leurs pratiques.\n\n## Modification des conditions\nNous pouvons mettre à jour ces conditions à tout moment. La poursuite de l'utilisation du site après une modification vaut acceptation des nouvelles conditions.\n\n## Droit applicable\nLes présentes conditions sont régies et interprétées conformément aux lois applicables.\n\n## Nous contacter\nPour toute question concernant ces conditions, écrivez-nous à contact@psiprod.com.",
+      "body_ar": "آخر تحديث: 26/03/2026\n\n## قبول الشروط\nبدخولك إلى هذا الموقع واستخدامه، فإنك توافق على الالتزام بشروط الاستخدام هذه. وإذا لم توافق على أي جزء منها، فيجب عليك عدم استخدام الموقع.\n\n## استخدام الموقع\nتتعهّد باستخدام هذا الموقع لأغراض مشروعة فقط، وبعدم استخدامه بأي طريقة قد تُلحق الضرر به أو تعطّله أو تُضعفه أو تؤثر على تجربة المستخدمين الآخرين.\n\n## الملكية الفكرية\nجميع محتويات هذا الموقع — من نصوص وصور ورسومات وشعارات ومقاطع فيديو وتصاميم — هي ملك لـ PSIPROD ما لم يُذكر خلاف ذلك. ولا يجوز نسخ أي محتوى أو إعادة إنتاجه أو توزيعه أو استغلاله دون إذن كتابي مسبق.\n\n## الخدمات والمحتوى\nتُقدَّم جميع الخدمات والمحتويات في هذا الموقع لأغراض إعلامية. ونحتفظ بحق تعديل أي جزء من الموقع أو الخدمات أو إيقافه في أي وقت ودون إشعار مسبق.\n\n## حدود المسؤولية\nلا تتحمّل PSIPROD أي مسؤولية عن الأضرار المباشرة أو غير المباشرة أو التبعية الناتجة عن استخدام الموقع أو تعذّر استخدامه.\n\n## روابط الأطراف الثالثة\nقد يحتوي هذا الموقع على روابط لمواقع تابعة لأطراف ثالثة، ولسنا مسؤولين عن محتواها أو سياسات الخصوصية فيها أو ممارساتها.\n\n## تعديل الشروط\nيحق لنا تحديث هذه الشروط أو تعديلها في أي وقت، ويُعدّ استمرارك في استخدام الموقع بعد التعديل قبولاً للشروط المحدّثة.\n\n## القانون الواجب التطبيق\nتخضع هذه الشروط للقوانين المعمول بها وتُفسَّر وفقاً لها.\n\n## اتصل بنا\nلأي سؤال حول هذه الشروط، راسلنا على contact@psiprod.com."
+    }
+  ]
 }

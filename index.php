@@ -129,37 +129,53 @@ $title = psi_text('meta.home.title', $lang) ?: 'PSIPROD — Media Production & C
 $desc = psi_text('meta.home.description', $lang) ?: 'PSIPROD is a full-service media production and creative agency founded in 2018 in Casablanca.';
 $image = $origin . '/media/og-image.jpg';
 
-$pages = ['about', 'services', 'works', 'clients', 'contact'];
+$pages = ['about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog'];
+// Detail pages: URL section => [table, image column, description column]
+$details = [
+    'services' => ['services', 'image', 'summary'],
+    'works' => ['projects', 'cover', 'summary'],
+    'productions' => ['productions', 'cover', 'summary'],
+    'blog' => ['posts', 'cover', 'excerpt'],
+];
+$fetchRow = function (string $sql, array $args) {
+    $pdo = psi_db();
+    if (!$pdo) return false; // no database: let the app decide
+    try {
+        $st = $pdo->prepare($sql);
+        $st->execute($args);
+        return $st->fetch() ?: null;
+    } catch (Throwable $e) {
+        return false;
+    }
+};
+
 if ($page !== '' && !in_array($page, $pages, true)) {
-    $status = 404;
+    // Editable pages from the admin (privacy policy, terms, join us…)
+    $row = $slug === '' ? $fetchRow('SELECT title_en, title_fr, title_ar, body_en, body_fr, body_ar FROM pages WHERE slug = ? AND active = 1', [rawurldecode($page)]) : null;
+    if ($row === null) {
+        $status = 404;
+    } elseif ($row) {
+        $title = ($row["title_$lang"] ?: $row['title_en']) . ' — ' . $siteName;
+        $desc = (string)($row["body_$lang"] ?: $row['body_en'] ?: $desc);
+        $desc = preg_replace('/^#+\s*/m', '', $desc) ?? $desc;
+    }
 } elseif ($page !== '') {
     $t = psi_text("meta.$page.title", $lang);
     $d = psi_text("meta.$page.description", $lang);
     if ($t) $title = $t . ' — ' . $siteName;
     if ($d) $desc = $d;
 }
-if ($slug !== '' && in_array($page, ['services', 'works'], true)) {
-    $pdo = psi_db();
-    $row = null;
-    if ($pdo) {
-        try {
-            $table = $page === 'works' ? 'projects' : 'services';
-            $cols = $page === 'works' ? 'title_en, title_fr, title_ar, summary_en, summary_fr, summary_ar, cover AS img' : 'title_en, title_fr, title_ar, summary_en, summary_fr, summary_ar, image AS img';
-            $st = $pdo->prepare("SELECT $cols FROM $table WHERE slug = ? AND active = 1");
-            $st->execute([rawurldecode($slug)]);
-            $row = $st->fetch() ?: null;
-        } catch (Throwable $e) {
-            $row = null;
-        }
-        if (!$row) {
-            $status = 404;
-        } else {
-            $title = ($row["title_$lang"] ?: $row['title_en']) . ' — ' . $siteName;
-            $desc = (string)($row["summary_$lang"] ?: $row['summary_en'] ?: $desc);
-            if (!empty($row['img'])) $image = (str_starts_with($row['img'], 'http') ? '' : $origin) . $row['img'];
-        }
+if ($slug !== '' && isset($details[$page])) {
+    [$table, $imgCol, $descCol] = $details[$page];
+    $row = $fetchRow("SELECT title_en, title_fr, title_ar, {$descCol}_en AS d_en, {$descCol}_fr AS d_fr, {$descCol}_ar AS d_ar, $imgCol AS img FROM $table WHERE slug = ? AND active = 1", [rawurldecode($slug)]);
+    if ($row === null) {
+        $status = 404;
+    } elseif ($row) {
+        $title = ($row["title_$lang"] ?: $row['title_en']) . ' — ' . $siteName;
+        $desc = (string)($row["d_$lang"] ?: $row['d_en'] ?: $desc);
+        if (!empty($row['img'])) $image = (str_starts_with($row['img'], 'http') ? '' : $origin) . $row['img'];
     }
-} elseif (count($segments) > 2) {
+} elseif ($slug !== '' || count($segments) > 3) {
     $status = 404;
 }
 
