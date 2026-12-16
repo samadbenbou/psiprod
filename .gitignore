@@ -1,0 +1,17 @@
+# Dependencies & builds
+node_modules/
+frontend/dist/
+dist/
+
+# Server-side secrets and user content (created on the server, never committed)
+backend/api/config.php
+backend/uploads/*
+!backend/uploads/.htaccess
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.tsbuildinfo

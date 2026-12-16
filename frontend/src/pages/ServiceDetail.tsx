@@ -1,0 +1,69 @@
+import { useParams } from "react-router";
+import { useI18n } from "../lib/i18n";
+import { useSiteData } from "../lib/site";
+import { CTASection, PageHero, ProjectCard, SectionLabel, useTitle } from "../components/Common";
+import { ParallaxImage } from "../components/Parallax";
+import { FadeUp, RevealText } from "../components/Reveal";
+import { ServiceIcon, Star } from "../components/Icons";
+import { lines, paragraphs } from "../lib/utils";
+import NotFound from "./NotFound";
+
+export default function ServiceDetail() {
+  const { slug } = useParams();
+  const { t, tf } = useI18n();
+  const { services, projects } = useSiteData();
+  const service = services.find((s) => s.slug === slug);
+  useTitle(service ? tf(service, "title") : undefined);
+  if (!service) return <NotFound />;
+  const related = projects.filter((p) => p.service_id === service.id);
+
+  return (
+    <>
+      <PageHero label={t("nav.services")} title={tf(service, "title")} text={tf(service, "summary")}>
+        <FadeUp delay={0.4} className="mt-10 grid h-16 w-16 place-items-center rounded-full border border-white/15">
+          <ServiceIcon name={service.icon} className="h-7 w-7 text-brand" />
+        </FadeUp>
+      </PageHero>
+      <section className="container-x">
+        <ParallaxImage src={service.image} alt={tf(service, "title")} className="aspect-[16/10] rounded-[28px] sm:aspect-[21/9]" priority />
+      </section>
+
+      <section className="container-x grid gap-16 py-28 sm:py-36 lg:grid-cols-[1.4fr_1fr] lg:gap-24">
+        <div className="prose-psi space-y-6 text-lg leading-relaxed text-white/75 sm:text-xl">
+          {paragraphs(tf(service, "body")).map((p, i) => (
+            <FadeUp key={i} delay={i * 0.08}>
+              <p className={i === 0 ? "text-[clamp(1.4rem,2.2vw,2rem)] font-medium leading-snug text-white" : ""}>{p}</p>
+            </FadeUp>
+          ))}
+        </div>
+        <div className="rounded-[26px] border border-white/10 bg-ink-2 p-8 sm:p-10 lg:self-start">
+          <SectionLabel>{t("common.deliverables")}</SectionLabel>
+          <ul className="mt-8 divide-y divide-white/10">
+            {lines(tf(service, "deliverables")).map((d, i) => (
+              <FadeUp as="li" key={d} delay={i * 0.05} className="flex items-center gap-4 py-4 text-lg">
+                <Star className="h-3.5 w-3.5 shrink-0 text-brand" />
+                {d}
+              </FadeUp>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section className="pb-28 sm:pb-36">
+          <div className="container-x">
+            <RevealText as="h2" text={t("common.related_works")} className="display text-[clamp(2.2rem,5vw,4.5rem)]" />
+            <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((p, i) => (
+                <FadeUp key={p.id} delay={(i % 3) * 0.08}>
+                  <ProjectCard project={p} />
+                </FadeUp>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+      <CTASection />
+    </>
+  );
+}

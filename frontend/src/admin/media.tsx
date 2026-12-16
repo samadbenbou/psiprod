@@ -1,0 +1,437 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { api, ApiError } from "../lib/api";
+import { cn } from "../lib/utils";
+import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, errorMessage, formatBytes, useFeedback } from "./ui";
+
+export type MediaItem = {
+  id: number | null;
+  path: string;
+  name: string;
+  mime: string;
+  size: number;
+  width: number;
+  height: number;
+  created_at: string | null;
+  bundled: boolean;
+};
+
+export type MediaKind = "image" | "video" | "any";
+
+const isImage = (m: { mime?: string; path: string }) => (m.mime ? m.mime.startsWith("image/") : /\.(webp|png|jpe?g|gif|svg|avif)$/i.test(m.path));
+const isVideo = (m: { mime?: string; path: string }) => (m.mime ? m.mime.startsWith("video/") : /\.(mp4|webm)$/i.test(m.path));
+
+const ACCEPT: Record<MediaKind, string> = {
+  image: "image/jpeg,image/png,image/webp,image/gif,image/avif",
+  video: "video/mp4,video/webm",
+  any: "image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,application/pdf",
+};
+
+/** Upload one file with progress reporting (XHR, so we get upload events). */
+function uploadFile(file: File, onProgress: (p: number) => void): Promise<MediaItem> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/admin/media");
+    xhr.setRequestHeader("X-Requested-With", "psiprod");
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    xhr.onload = () => {
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        data = { error: xhr.status === 413 ? "upload_failed" : "invalid_response" };
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data.item as MediaItem);
+      else reject(new ApiError(xhr.status, data));
+    };
+    xhr.onerror = () => reject(new Error("Network error during upload."));
+    const fd = new FormData();
+    fd.append("file", file);
+    xhr.send(fd);
+  });
+}
+
+type Upload = { key: string; name: string; progress: number; error?: string };
+
+export function MediaThumb({ path, mime, className }: { path: string; mime?: string; className?: string }) {
+  if (!path) return <div className={cn("grid place-items-center bg-black/[0.04] text-ink/25", className)}><Icon name="media" className="h-6 w-6" /></div>;
+  if (isImage({ path, mime })) return <img src={path} alt="" loading="lazy" className={cn("bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:14px_14px] object-cover", className)} />;
+  if (isVideo({ path, mime })) return <video src={path} muted preload="metadata" className={cn("bg-ink object-cover", className)} />;
+  return (
+    <div className={cn("grid place-items-center bg-black/[0.04] text-ink/40", className)}>
+      <Icon name="file" className="h-7 w-7" />
+    </div>
+  );
+}
+
+/**
+ * Media library grid. Used for the Media page (manage mode) and inside the picker (select mode).
+ */
+export function MediaLibrary({
+  kind = "any",
+  selectMode,
+  multiple,
+  selected = [],
+  onToggle,
+}: {
+  kind?: MediaKind;
+  selectMode?: boolean;
+  multiple?: boolean;
+  selected?: string[];
+  onToggle?: (item: MediaItem) => void;
+}) {
+  const fb = useFeedback();
+  const [items, setItems] = useState<MediaItem[] | null>(null);
+  const [tab, setTab] = useState<"uploads" | "site">("uploads");
+  const [q, setQ] = useState("");
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const [drag, setDrag] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await api<{ items: MediaItem[] }>("admin/media");
+      setItems(r.items);
+    } catch (e) {
+      fb.error(e);
+      setItems([]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const uploaded = items?.filter((i) => !i.bundled) ?? [];
+  useEffect(() => {
+    // Open on bundled assets when nothing has been uploaded yet.
+    if (items && uploaded.length === 0) setTab("site");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items === null]);
+
+  const visible = useMemo(() => {
+    const list = (items ?? []).filter((i) => (tab === "uploads" ? !i.bundled : i.bundled));
+    return list.filter((i) => {
+      if (kind === "image" && !isImage(i)) return false;
+      if (kind === "video" && !isVideo(i)) return false;
+      if (q && !`${i.name} ${i.path}`.toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    });
+  }, [items, tab, kind, q]);
+
+  const handleFiles = async (files: FileList | File[]) => {
+    const list = Array.from(files);
+    if (!list.length) return;
+    setTab("uploads");
+    for (const file of list) {
+      const key = `${file.name}-${file.size}-${Math.random()}`;
+      setUploads((u) => [...u, { key, name: file.name, progress: 0 }]);
+      try {
+        const item = await uploadFile(file, (p) => setUploads((u) => u.map((x) => (x.key === key ? { ...x, progress: p } : x))));
+        setItems((cur) => [item, ...(cur ?? [])]);
+        setUploads((u) => u.filter((x) => x.key !== key));
+        if (selectMode && onToggle && (!selected.length || multiple)) onToggle(item);
+      } catch (e) {
+        setUploads((u) => u.map((x) => (x.key === key ? { ...x, error: errorMessage(e) } : x)));
+      }
+    }
+  };
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDrag(false);
+    if (e.dataTransfer.files?.length) void handleFiles(e.dataTransfer.files);
+  };
+
+  const remove = async (item: MediaItem) => {
+    if (!item.id) return;
+    const ok = await fb.confirm({ title: "Delete this file?", text: `“${item.name}” will be removed from the server. Pages that still use it will show a broken image.`, confirmLabel: "Delete", danger: true });
+    if (!ok) return;
+    try {
+      await api(`admin/media/${item.id}`, { method: "DELETE" });
+      setItems((cur) => (cur ?? []).filter((x) => x.path !== item.path));
+      fb.success("File deleted");
+    } catch (e) {
+      fb.error(e);
+    }
+  };
+
+  const copy = async (item: MediaItem) => {
+    try {
+      await navigator.clipboard.writeText(new URL(item.path, window.location.origin).href);
+      fb.success("Link copied");
+    } catch {
+      fb.success(item.path);
+    }
+  };
+
+  return (
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDrag(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDrag(false);
+      }}
+      onDrop={onDrop}
+      className="relative"
+    >
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="inline-flex rounded-xl bg-black/[0.05] p-1">
+          {(
+            [
+              ["uploads", "Uploads", uploaded.length],
+              ["site", "Site assets", (items?.length ?? 0) - uploaded.length],
+            ] as const
+          ).map(([k, label, n]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setTab(k)}
+              className={cn("rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors", tab === k ? "bg-white shadow-sm" : "text-ink/55 hover:text-ink")}
+            >
+              {label} <span className="text-ink/40">{items ? n : ""}</span>
+            </button>
+          ))}
+        </div>
+        <div className="relative min-w-[180px] flex-1">
+          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search files…" className="ps-9" />
+        </div>
+        <Button variant="dark" icon="upload" onClick={() => inputRef.current?.click()}>
+          Upload
+        </Button>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept={ACCEPT[kind]}
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files) void handleFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </div>
+
+      {uploads.length > 0 && (
+        <div className="mb-4 space-y-2">
+          {uploads.map((u) => (
+            <div key={u.key} className={cn("rounded-xl border px-4 py-3 text-sm", u.error ? "border-brand/30 bg-brand/5" : "border-black/10 bg-white")}>
+              <div className="flex items-center justify-between gap-3">
+                <span className="truncate font-medium">{u.name}</span>
+                {u.error ? (
+                  <IconButton icon="x" label="Dismiss" onClick={() => setUploads((list) => list.filter((x) => x.key !== u.key))} />
+                ) : (
+                  <span className="text-xs text-ink/50">{Math.round(u.progress * 100)}%</span>
+                )}
+              </div>
+              {u.error ? (
+                <p className="mt-1 text-xs text-brand-600">{u.error}</p>
+              ) : (
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/10">
+                  <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${u.progress * 100}%` }} />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {items === null ? (
+        <Loading />
+      ) : visible.length === 0 ? (
+        <Empty
+          icon="upload"
+          title={tab === "uploads" ? "No uploaded files yet" : "No files found"}
+          text={tab === "uploads" ? "Drag & drop images or videos here, or use the Upload button. JPG and PNG images are converted to optimised WEBP automatically." : undefined}
+          action={tab === "uploads" ? <Button icon="upload" onClick={() => inputRef.current?.click()}>Choose files</Button> : undefined}
+        />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+          {visible.map((item) => {
+            const isSel = selected.includes(item.path);
+            return (
+              <div
+                key={item.path}
+                className={cn(
+                  "group relative overflow-hidden rounded-xl border bg-white transition-shadow",
+                  isSel ? "border-brand ring-2 ring-brand/30" : "border-black/[0.08] hover:shadow-md",
+                  selectMode && "cursor-pointer",
+                )}
+                onClick={selectMode ? () => onToggle?.(item) : undefined}
+              >
+                <MediaThumb path={item.path} mime={item.mime} className="aspect-[4/3] w-full" />
+                {selectMode && (
+                  <span className={cn("absolute end-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 transition-colors", isSel ? "border-brand bg-brand text-white" : "border-white bg-black/20 text-transparent")}>
+                    <Icon name="check" className="h-3.5 w-3.5" />
+                  </span>
+                )}
+                <div className="flex items-center justify-between gap-2 px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium" title={item.path}>
+                      {item.name}
+                    </p>
+                    <p className="text-[11px] text-ink/40">
+                      {formatBytes(item.size)}
+                      {item.width ? ` · ${item.width}×${item.height}` : ""}
+                    </p>
+                  </div>
+                  {!selectMode && (
+                    <div className="flex shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                      <IconButton icon="copy" label="Copy link" onClick={() => void copy(item)} />
+                      <a href={item.path} target="_blank" rel="noreferrer" title="Open" className="grid h-8 w-8 place-items-center rounded-lg text-ink/55 hover:bg-black/5 hover:text-ink">
+                        <Icon name="external" className="h-4 w-4" />
+                      </a>
+                      {!item.bundled && <IconButton icon="trash" label="Delete" onClick={() => void remove(item)} className="hover:text-brand" />}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {drag && (
+        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl border-2 border-dashed border-brand bg-brand/5 text-sm font-semibold text-brand-600">
+          Drop files to upload
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Modal that lets the user pick one or several files from the library. */
+export function MediaPicker({
+  open,
+  onClose,
+  onPick,
+  kind = "image",
+  multiple = false,
+  initial = [],
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPick: (paths: string[]) => void;
+  kind?: MediaKind;
+  multiple?: boolean;
+  initial?: string[];
+}) {
+  const [sel, setSel] = useState<string[]>(initial);
+  useEffect(() => {
+    if (open) setSel(multiple ? [] : initial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const toggle = (item: MediaItem) => {
+    if (!multiple) {
+      setSel([item.path]);
+      return;
+    }
+    setSel((s) => (s.includes(item.path) ? s.filter((p) => p !== item.path) : [...s, item.path]));
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="xl"
+      title={multiple ? "Add files" : kind === "video" ? "Choose a video" : "Choose an image"}
+      footer={
+        <>
+          <span className="me-auto self-center text-sm text-ink/50">{sel.length ? `${sel.length} selected` : "Nothing selected"}</span>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            variant="primary"
+            disabled={!sel.length}
+            onClick={() => {
+              onPick(sel);
+              onClose();
+            }}
+          >
+            {multiple ? "Add selected" : "Use this file"}
+          </Button>
+        </>
+      }
+    >
+      {open && <MediaLibrary kind={kind} selectMode multiple={multiple} selected={sel} onToggle={toggle} />}
+    </Modal>
+  );
+}
+
+/** Single file field: preview + choose / replace / remove + manual URL. */
+export function MediaField({ label, value, onChange, kind = "image", hint, aspect = "aspect-[16/10]" }: { label: string; value: string; onChange: (v: string) => void; kind?: MediaKind; hint?: string; aspect?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Field label={label} hint={hint}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <button type="button" onClick={() => setOpen(true)} className={cn("group relative w-full shrink-0 overflow-hidden rounded-xl border border-black/10 sm:w-56", aspect)}>
+          <MediaThumb path={value} className="absolute inset-0 h-full w-full" />
+          <span className="absolute inset-0 grid place-items-center bg-ink/0 text-xs font-semibold text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
+            {value ? "Replace" : "Choose"}
+          </span>
+        </button>
+        <div className="min-w-0 flex-1 space-y-2">
+          <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={kind === "video" ? "/uploads/… or https://…" : "/uploads/…"} />
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" icon="media" onClick={() => setOpen(true)}>
+              {value ? "Replace" : "Choose from library"}
+            </Button>
+            {value && (
+              <Button size="sm" variant="ghost" icon="x" onClick={() => onChange("")}>
+                Remove
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+      <MediaPicker open={open} onClose={() => setOpen(false)} kind={kind} initial={value ? [value] : []} onPick={(p) => onChange(p[0] || "")} />
+    </Field>
+  );
+}
+
+/** Ordered list of images (project galleries). */
+export function GalleryField({ label, value, onChange, hint }: { label: string; value: string[]; onChange: (v: string[]) => void; hint?: string }) {
+  const [open, setOpen] = useState(false);
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= value.length) return;
+    const next = [...value];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  return (
+    <Field label={label} hint={hint}>
+      {value.length === 0 ? (
+        <button type="button" onClick={() => setOpen(true)} className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-black/15 py-10 text-sm text-ink/50 hover:border-brand hover:text-brand">
+          <Icon name="plus" className="h-5 w-5" /> Add gallery images
+        </button>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {value.map((p, i) => (
+            <div key={`${p}-${i}`} className="group relative overflow-hidden rounded-xl border border-black/10 bg-white">
+              <MediaThumb path={p} className="aspect-[4/3] w-full" />
+              <span className="absolute start-2 top-2 rounded-md bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">{i + 1}</span>
+              <div className="flex items-center justify-between px-1 py-1">
+                <div className="flex">
+                  <IconButton icon="back" label="Move left" onClick={() => move(i, -1)} disabled={i === 0} />
+                  <IconButton icon="back" label="Move right" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="[&_svg]:rotate-180" />
+                </div>
+                <IconButton icon="trash" label="Remove from gallery" onClick={() => onChange(value.filter((_, k) => k !== i))} className="hover:text-brand" />
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={() => setOpen(true)} className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-black/15 text-xs text-ink/50 hover:border-brand hover:text-brand">
+            <Icon name="plus" className="h-5 w-5" /> Add images
+          </button>
+        </div>
+      )}
+      <MediaPicker open={open} onClose={() => setOpen(false)} multiple kind="image" onPick={(paths) => onChange([...value, ...paths.filter((p) => !value.includes(p))])} />
+    </Field>
+  );
+}
+

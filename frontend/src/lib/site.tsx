@@ -1,0 +1,70 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { SiteData } from "./types";
+import { api } from "./api";
+
+type SiteState = { data: SiteData | null; ready: boolean; error: boolean; reload: () => void };
+const SiteContext = createContext<SiteState>({ data: null, ready: false, error: false, reload: () => {} });
+
+/** Bundled portfolio content, used only if the API is unreachable (e.g. before install). */
+async function loadFallback(): Promise<SiteData> {
+  const raw = (await import("../content/content.json")).default as unknown as Record<string, any>;
+  let id = 1;
+  const services = raw.services.map((s: any, i: number) => ({ ...s, id: i + 1, sort: i + 1, active: true }));
+  const bySlug = Object.fromEntries(services.map((s: any) => [s.slug, s.id]));
+  const withIds = (rows: any[]) => rows.map((r, i) => ({ ...r, id: id++, sort: i + 1, active: true }));
+  return {
+    settings: raw.settings,
+    texts: {},
+    services,
+    projects: raw.projects.map((p: any, i: number) => ({ ...p, id: 1000 + i, sort: i + 1, active: true, video_url: p.video_url || "", service_id: bySlug[p.service] ?? null })),
+    clients: withIds(raw.clients),
+    milestones: withIds(raw.milestones),
+    team: withIds(raw.team),
+    testimonials: withIds(raw.testimonials),
+  };
+}
+
+export function SiteProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<SiteData | null>(null);
+  const [error, setError] = useState(false);
+  const [nonce, setNonce] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    api<SiteData>("site")
+      .then((d) => alive && (setData(d), setError(false)))
+      .catch(async () => {
+        const fb = await loadFallback();
+        if (alive) {
+          setData(fb);
+          setError(true);
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [nonce]);
+
+  return (
+    <SiteContext.Provider value={{ data, ready: !!data, error, reload: () => setNonce((n) => n + 1) }}>
+      {children}
+    </SiteContext.Provider>
+  );
+}
+
+export const useSite = () => useContext(SiteContext);
+export const useSiteData = () => {
+  const { data } = useContext(SiteContext);
+  return (
+    data ?? {
+      settings: {},
+      texts: {},
+      services: [],
+      projects: [],
+      clients: [],
+      milestones: [],
+      team: [],
+      testimonials: [],
+    }
+  );
+};

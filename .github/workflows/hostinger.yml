@@ -1,0 +1,69 @@
+# Builds the website on every push to main and publishes the ready-to-serve files
+# to the `hostinger` branch. In hPanel → Advanced → Git, deploy branch `hostinger`
+# into public_html (see README). The zip is also kept as a downloadable artifact.
+name: Build for Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostinger-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build and assemble public_html
+        run: bash scripts/build.sh
+
+      - name: Upload zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: psiprod-hostinger
+          path: dist/psiprod-hostinger.zip
+
+      - name: Publish to the hostinger branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          DEPLOY="$RUNNER_TEMP/deploy"
+          if git ls-remote --exit-code --heads "$REMOTE" hostinger >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch hostinger "$REMOTE" "$DEPLOY"
+          else
+            mkdir -p "$DEPLOY"
+            git -C "$DEPLOY" init -q -b hostinger
+            git -C "$DEPLOY" remote add origin "$REMOTE"
+          fi
+          # Replace the branch content with the new build (history is kept so `git pull` works on Hostinger).
+          find "$DEPLOY" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a dist/public_html/. "$DEPLOY/"
+          cd "$DEPLOY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -q -m "Build ${GITHUB_SHA::7}"
+          git push -q origin hostinger
