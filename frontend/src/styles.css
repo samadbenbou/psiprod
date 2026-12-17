@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+/* Admin dark mode: <html class="admin-dark"> (toggle in the admin top bar). */
+@custom-variant dark (&:where(.admin-dark, .admin-dark *));
 
 @theme {
   --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
@@ -15,6 +17,22 @@
   --color-ink-4: #2a2b2f;
   --color-paper: #f4f3ef;
   --color-mute: #8d8d94;
+
+  /* Admin semantic tokens (light values; html.admin-dark redefines them). */
+  --color-fg: #0b0b0c;        /* text & hairlines (used with opacity: text-fg/50, border-fg/10) */
+  --color-surface: #ffffff;   /* cards, inputs, menus */
+  --color-canvas: #f4f4f5;    /* page background */
+  --color-raised: #fafafa;    /* subtle raised zones (table headers, footers) */
+
+  /* Chart series (validated categorical order: blue, orange, aqua, yellow, magenta, green). */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-series-6: #008a17;
+  --color-grid: #e7e7e7;
+  --color-axis: #c2c2c2;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -50,9 +68,35 @@
     overflow-x: clip;
   }
   [dir="rtl"] body { font-family: var(--font-arabic); }
-  /* Admin panel: light UI */
-  html.admin-mode, html.admin-mode body { background: #f4f4f5; color: var(--color-ink); }
+  /* Admin panel: light UI by default, dark UI with html.admin-dark */
+  html.admin-mode, html.admin-mode body { background: var(--color-canvas); color: var(--color-fg); }
   html.admin-mode ::selection { background: rgba(237, 33, 35, 0.18); color: inherit; }
+  html.admin-dark {
+    color-scheme: dark;
+    --color-fg: #ececee;
+    --color-surface: #17181b;
+    --color-canvas: #0e0f11;
+    --color-raised: #1d1e22;
+    --color-series-1: #338ced;
+    --color-series-2: #e76624;
+    --color-series-3: #00a888;
+    --color-series-4: #d28e05;
+    --color-series-5: #e24d8b;
+    --color-series-6: #0aac23;
+    --color-grid: #2a2b30;
+    --color-axis: #44454c;
+  }
+  /* Dark "contrast" elements (dark buttons, selected pills, logo tiles) lift off the dark canvas. */
+  html.admin-dark .bg-ink { background-color: #2a2b31; }
+  html.admin-dark .hover\:bg-ink-4:hover { background-color: #3a3b42; }
+  html.admin-dark .text-emerald-700 { color: #4ade80; }
+  html.admin-dark .text-amber-700, html.admin-dark .text-amber-800 { color: #fbbf24; }
+  html.admin-dark .text-brand-600 { color: #ff6b6d; }
+  html.admin-dark .text-sky-700 { color: #7dd3fc; }
+  html.admin-dark .text-violet-700 { color: #c4b5fd; }
+  html.admin-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
+  html.admin-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+  html.admin-mode ::-webkit-scrollbar-track { background: transparent; }
   /* Arabic letters must stay connected: never add tracking in RTL */
   [dir="rtl"] * { letter-spacing: 0 !important; }
 

@@ -12,12 +12,15 @@ import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import { attachDatabasePool } from '@vercel/functions';
 import { HttpError } from './http.js';
+import { DATA_MIGRATIONS, EXTRA_DDL } from './schema.js';
+import { BIZ_ITEMS_SEED } from './biz-seed.js';
 
 // Return DATE / TIMESTAMP columns as plain strings (same format as the MySQL version) and counts as numbers.
 pg.types.setTypeParser(1082, (v) => v);
 pg.types.setTypeParser(1114, (v) => v.slice(0, 19));
 pg.types.setTypeParser(1184, (v) => v.slice(0, 19));
 pg.types.setTypeParser(20, (v) => parseInt(v, 10));
+pg.types.setTypeParser(1700, (v) => Number.parseFloat(v)); // NUMERIC (money, quantities)
 
 /** Connection string from the Neon / Vercel Postgres integration (custom prefixes included). */
 export function databaseUrl() {
@@ -193,6 +196,37 @@ async function migrate(c, content, texts) {
   }
 }
 
+/** Fingerprint of the additional DDL (schema.js): it runs again whenever a deployment changes it. */
+const extraDdlHash = () =>
+  crypto.createHash('sha256').update(EXTRA_DDL.join(';') + '|' + DATA_MIGRATIONS.map((m) => m.id).join(',')).digest('hex').slice(0, 32);
+
+/**
+ * Tables and columns added after the first release, plus one-time starter data for them.
+ * @param {pg.PoolClient} c
+ */
+async function migrateExtra(c) {
+  for (const sql of EXTRA_DDL) await c.query(sql);
+  const flag = (await c.query(`SELECT value FROM meta WHERE "key" = 'seeded_biz_items'`)).rows[0];
+  if (!flag) {
+    const n = (await c.query('SELECT COUNT(*) AS n FROM biz_items')).rows[0].n;
+    if (n === 0) {
+      for (const it of BIZ_ITEMS_SEED) {
+        await c.query(
+          'INSERT INTO biz_items (ref, name, kind, category, description, unit, price, tax_rate, track_stock, stock_initial, stock_min) VALUES ($1,$2,$3,$4,$5,$6,$7,20,$8,$9,$10)',
+          [it.ref, it.name, it.kind, it.category, it.description || '', it.unit, it.price, !!it.track_stock, it.stock_initial || 0, it.stock_min || 0],
+        );
+      }
+    }
+    await c.query(`INSERT INTO meta ("key", value) VALUES ('seeded_biz_items', '1') ON CONFLICT ("key") DO NOTHING`);
+  }
+  for (const m of DATA_MIGRATIONS) {
+    const key = `data_migration_${m.id}`;
+    if ((await c.query(`SELECT 1 FROM meta WHERE "key" = $1`, [key])).rows.length) continue;
+    await m.run(c);
+    await c.query(`INSERT INTO meta ("key", value) VALUES ($1, '1')`, [key]);
+  }
+}
+
 /** First admin account, from the ADMIN_EMAIL / ADMIN_PASSWORD environment variables. @param {pg.PoolClient} c */
 async function ensureAdmin(c) {
   const users = (await c.query('SELECT COUNT(*) AS n FROM users')).rows[0].n;
@@ -236,6 +270,11 @@ export function ready() {
         }
         if (storedHash !== hash) {
           await c.query(`INSERT INTO meta ("key", value) VALUES ('seed_hash', $1) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`, [hash]);
+        }
+        const ddlHash = extraDdlHash();
+        if ((await c.query(`SELECT value FROM meta WHERE "key" = 'extra_ddl_hash'`)).rows[0]?.value !== ddlHash) {
+          await migrateExtra(c);
+          await c.query(`INSERT INTO meta ("key", value) VALUES ('extra_ddl_hash', $1) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`, [ddlHash]);
         }
         let secret = (await c.query(`SELECT value FROM meta WHERE "key" = 'session_secret'`)).rows[0]?.value;
         if (!secret) {

@@ -21,6 +21,7 @@ export const UPLOAD_TYPES = {
   'image/webp': 'webp',
   'image/gif': 'gif',
   'image/avif': 'avif',
+  'image/svg+xml': 'svg',
   'video/mp4': 'mp4',
   'video/webm': 'webm',
   'application/pdf': 'pdf',
@@ -98,8 +99,9 @@ export async function localUpload(req) {
   if (uploadMode() !== 'local') throw new HttpError(503, 'storage_not_configured');
   const mime = header(req, 'content-type').split(';')[0].trim();
   if (!(mime in UPLOAD_TYPES)) throw new HttpError(415, 'file_type_not_allowed', { mime });
-  const data = await readRaw(req, MAX_UPLOAD);
+  let data = await readRaw(req, MAX_UPLOAD);
   if (!data.length) throw new HttpError(400, 'upload_failed');
+  if (mime === 'image/svg+xml') data = Buffer.from(sanitizeSvg(data.toString('utf8')), 'utf8');
   let name = 'file';
   try {
     name = decodeURIComponent(header(req, 'x-file-name')) || 'file';
@@ -113,6 +115,22 @@ export async function localUpload(req) {
   fs.mkdirSync(path.join(LOCAL_UPLOAD_DIR, sub), { recursive: true });
   fs.writeFileSync(path.join(LOCAL_UPLOAD_DIR, sub, `${base}.${ext}`), data);
   return insertMedia(`/uploads/${sub}/${base}.${ext}`, name.slice(0, 250), mime, data.length, Number(header(req, 'x-width')) || 0, Number(header(req, 'x-height')) || 0);
+}
+
+/**
+ * Remove active content from an SVG (scripts, event handlers, javascript: links, embedded HTML).
+ * Logos are shown with <img>, where scripts never run, but a sanitised file is also safe to open directly.
+ * @param {string} svg
+ */
+export function sanitizeSvg(svg) {
+  let out = String(svg)
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .replace(/<(script|foreignObject|iframe|object|embed)[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(script|foreignObject|iframe|object|embed)\b[^>]*\/?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|xlink:href)\s*=\s*("|')\s*(javascript|data:text\/html)[^"']*\2/gi, '');
+  if (!/<svg[\s>]/i.test(out)) throw new HttpError(415, 'file_type_not_allowed', { mime: 'image/svg+xml' });
+  return out;
 }
 
 /** @param {string} p @param {string} name @param {string} mime @param {number} size @param {number} width @param {number} height */

@@ -7,22 +7,27 @@ const tr = (/** @type {string[]} */ ...names) => names.flatMap((n) => LANGS.map(
 
 /**
  * @typedef {{
- *   fields: string[], int: string[], bool: string[], json: string[], date?: string[], nullable?: string[],
+ *   fields: string[], int: string[], bool: string[], json: string[], jsonobj?: string[], date?: string[], nullable?: string[],
  *   slug_from?: string, required?: string[], reserved_slugs?: string[], order: string, no_create?: boolean,
  *   timestamps?: boolean
  * }} ResourceDef
  */
 
+const SEO = tr('seo_title', 'seo_description');
+
 /** @type {Record<string, ResourceDef>} */
 export const RESOURCES = {
   services: {
-    fields: ['slug', 'icon', 'image', 'sort', 'active', ...tr('title', 'summary', 'body', 'deliverables')],
+    fields: ['slug', 'icon', 'image', 'sort', 'active', ...tr('title', 'summary', 'body', 'deliverables'), ...SEO],
     int: ['sort'], bool: ['active'], json: [],
     slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id ASC', timestamps: true,
   },
   projects: {
-    fields: ['slug', 'service_id', 'client', 'year', 'cover', 'gallery', 'video_url', 'featured', 'sort', 'active', ...tr('title', 'location', 'summary', 'body')],
-    int: ['service_id', 'sort'], bool: ['featured', 'active'], json: ['gallery'], nullable: ['service_id'],
+    fields: [
+      'slug', 'service_id', 'client', 'year', 'cover', 'gallery', 'gallery_captions', 'video_url', 'behance_url', 'tools', 'featured', 'sort', 'active',
+      ...tr('title', 'location', 'summary', 'body', 'scope'), ...SEO,
+    ],
+    int: ['service_id', 'sort'], bool: ['featured', 'active'], json: ['gallery'], jsonobj: ['gallery_captions'], nullable: ['service_id'],
     slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id DESC', timestamps: true,
   },
   clients: {
@@ -34,15 +39,15 @@ export const RESOURCES = {
     int: ['sort'], bool: ['active'], json: [], required: ['year'], order: 'sort ASC, year ASC',
   },
   team: {
-    fields: ['name', 'photo', 'sort', 'active', ...tr('role', 'bio')],
-    int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
+    fields: ['name', 'photo', 'department', 'linkedin', 'portfolio', 'skills', 'featured', 'sort', 'active', ...tr('role', 'bio')],
+    int: ['sort'], bool: ['active', 'featured'], json: [], required: ['name'], order: 'sort ASC, id ASC',
   },
   testimonials: {
     fields: ['name', 'company', 'photo', 'sort', 'active', ...tr('quote')],
     int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
   },
   productions: {
-    fields: ['slug', 'cover', 'logo', 'channel_url', 'video_url', 'gallery', 'sort', 'active', ...tr('title', 'kind', 'summary', 'body')],
+    fields: ['slug', 'cover', 'logo', 'channel_url', 'video_url', 'gallery', 'sort', 'active', ...tr('title', 'kind', 'summary', 'body'), ...SEO],
     int: ['sort'], bool: ['active'], json: ['gallery'],
     slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id ASC', timestamps: true,
   },
@@ -51,8 +56,8 @@ export const RESOURCES = {
     int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
   },
   posts: {
-    fields: ['slug', 'service_id', 'cover', 'published_at', 'sort', 'active', ...tr('title', 'excerpt', 'body')],
-    int: ['service_id', 'sort'], bool: ['active'], json: [], date: ['published_at'], nullable: ['service_id'],
+    fields: ['slug', 'service_id', 'cover', 'published_at', 'author', 'tags', 'featured', 'sort', 'active', ...tr('title', 'excerpt', 'body'), ...SEO],
+    int: ['service_id', 'sort'], bool: ['active', 'featured'], json: [], date: ['published_at'], nullable: ['service_id'],
     slug_from: 'title_en', required: ['title_en'], order: 'published_at IS NULL, published_at DESC, sort ASC, id DESC', timestamps: true,
   },
   pages: {
@@ -60,15 +65,23 @@ export const RESOURCES = {
     int: ['sort'], bool: ['active'], json: [],
     slug_from: 'title_en', required: ['title_en'],
     // URLs already used by the website: a page cannot take them.
-    reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog'],
+    reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'team', 'careers', 'doc'],
     order: 'sort ASC, id ASC', timestamps: true,
+  },
+  jobs: {
+    fields: [
+      'slug', 'department', 'city', 'location_type', 'contract', 'experience', 'salary', 'deadline', 'featured', 'sort', 'active',
+      ...tr('title', 'summary', 'body', 'requirements', 'benefits'), ...SEO,
+    ],
+    int: ['sort'], bool: ['featured', 'active'], json: [], date: ['deadline'],
+    slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id DESC', timestamps: true,
   },
   messages: {
     fields: ['is_read'], int: [], bool: ['is_read'], json: [], order: 'created_at DESC, id DESC', no_create: true,
   },
 };
 
-const TABLES_WITH_UPDATED_AT = new Set(['services', 'projects', 'productions', 'posts', 'pages']);
+const TABLES_WITH_UPDATED_AT = new Set(['services', 'projects', 'productions', 'posts', 'pages', 'jobs']);
 
 /** Cast DB values to proper JSON types. @param {string} resource @param {Record<string, any>} row */
 export function normalizeRow(resource, row) {
@@ -84,6 +97,16 @@ export function normalizeRow(resource, row) {
         out[f] = Array.isArray(d) ? d : [];
       } catch {
         out[f] = [];
+      }
+    }
+  }
+  for (const f of def.jsonobj || []) {
+    if (out[f] !== undefined) {
+      try {
+        const d = JSON.parse(out[f] || '{}');
+        out[f] = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+      } catch {
+        out[f] = {};
       }
     }
   }
@@ -125,6 +148,21 @@ async function prepareValues(resource, input, id = null) {
     let v = input[f];
     if (def.json.includes(f)) {
       v = JSON.stringify((Array.isArray(v) ? v : []).filter((x) => typeof x === 'string'));
+    } else if (def.jsonobj?.includes(f)) {
+      // { key: string | { en, fr, ar } } — e.g. gallery image captions keyed by image path.
+      /** @type {Record<string, unknown>} */
+      const clean = {};
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        for (const [k, val] of Object.entries(v).slice(0, 300)) {
+          if (typeof val === 'string') clean[k.slice(0, 500)] = val.slice(0, 2000);
+          else if (val && typeof val === 'object') {
+            clean[k.slice(0, 500)] = Object.fromEntries(
+              Object.entries(val).filter(([, x]) => typeof x === 'string').map(([l, x]) => [l.slice(0, 5), String(x).slice(0, 2000)]),
+            );
+          }
+        }
+      }
+      v = JSON.stringify(clean);
     } else if (def.date?.includes(f)) {
       v = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null;
     } else if (def.bool.includes(f)) {
@@ -194,11 +232,15 @@ export async function reorderRows(/** @type {string} */ resource, /** @type {unk
 export async function publicSitePayload() {
   const settings = await settingsAll();
   delete settings.notify_email;
+  delete settings.biz; // commercial module settings are private
   /** @type {Record<string, { en: string, fr: string, ar: string }>} */
   const texts = {};
   for (const t of await rows(`SELECT "key", en, fr, ar FROM texts`)) texts[t.key] = { en: t.en ?? '', fr: t.fr ?? '', ar: t.ar ?? '' };
   const [services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages] = await Promise.all(
     ['services', 'projects', 'clients', 'milestones', 'team', 'testimonials', 'productions', 'artists', 'posts', 'pages'].map((r) => listRows(r, true)),
   );
-  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages };
+  // Open job offers only: published and not past their deadline.
+  const today = new Date().toISOString().slice(0, 10);
+  const jobs = (await listRows('jobs', true)).filter((j) => !j.deadline || String(j.deadline) >= today);
+  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages, jobs };
 }

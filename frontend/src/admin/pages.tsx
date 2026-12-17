@@ -4,7 +4,8 @@ import { api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { MediaLibrary } from "./media";
 import { useAdmin } from "./context";
-import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, formatDate, useFeedback, useLoad } from "./ui";
+import { ROLES, roleLabel } from "./roles";
+import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "./ui";
 
 export type Message = {
   id: number;
@@ -51,22 +52,22 @@ export function Dashboard() {
         title={`${hello}, ${user?.name?.split(" ")[0] || ""}`}
         description="Here is what's happening on psiprod.com."
         actions={
-          <a href="/" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-black/10 bg-white px-4 text-sm font-medium hover:bg-black/[0.03]">
+          <a href="/" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">
             <Icon name="external" className="h-4 w-4" /> View website
           </a>
         }
       />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {cards.map((c) => (
-          <Link key={c.label} to={c.to} className={cn("group rounded-2xl border p-5 transition-shadow hover:shadow-lg", c.accent ? "border-brand bg-brand text-white" : "border-black/[0.07] bg-white")}>
+          <Link key={c.label} to={c.to} className={cn("group rounded-2xl border p-5 transition-shadow hover:shadow-lg", c.accent ? "border-brand bg-brand text-white" : "border-fg/[0.07] bg-surface")}>
             <div className="flex items-center justify-between">
-              <span className={cn("grid h-10 w-10 place-items-center rounded-xl", c.accent ? "bg-white/15" : "bg-black/[0.04] text-ink/60")}>
+              <span className={cn("grid h-10 w-10 place-items-center rounded-xl", c.accent ? "bg-white/15" : "bg-fg/[0.04] text-fg/60")}>
                 <Icon name={c.icon} />
               </span>
               <Icon name="external" className={cn("h-4 w-4 opacity-0 transition-opacity group-hover:opacity-60")} />
             </div>
             <p className="mt-5 text-3xl font-bold tabular-nums">{data ? c.value : "–"}</p>
-            <p className={cn("mt-1 text-sm", c.accent ? "text-white/80" : "text-ink/50")}>{c.label}</p>
+            <p className={cn("mt-1 text-sm", c.accent ? "text-white/80" : "text-fg/50")}>{c.label}</p>
           </Link>
         ))}
       </div>
@@ -82,16 +83,16 @@ export function Dashboard() {
           ) : (
             <ul>
               {data.recent.map((m) => (
-                <li key={m.id} className="border-b border-black/[0.06] last:border-0">
-                  <Link to={`/admin/messages?id=${m.id}`} className="flex items-start gap-4 px-5 py-4 hover:bg-black/[0.02] sm:px-6">
+                <li key={m.id} className="border-b border-fg/[0.06] last:border-0">
+                  <Link to={`/admin/messages?id=${m.id}`} className="flex items-start gap-4 px-5 py-4 hover:bg-fg/[0.02] sm:px-6">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold uppercase text-white">{m.name.slice(0, 1)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-2">
                         <span className={cn("truncate", !m.is_read && "font-semibold")}>{m.name}</span>
                         {!m.is_read && <Badge tone="red">New</Badge>}
-                        <span className="ms-auto shrink-0 text-xs text-ink/40">{formatDate(m.created_at)}</span>
+                        <span className="ms-auto shrink-0 text-xs text-fg/40">{formatDate(m.created_at)}</span>
                       </span>
-                      <span className="mt-0.5 block truncate text-sm text-ink/50">{m.message}</span>
+                      <span className="mt-0.5 block truncate text-sm text-fg/50">{m.message}</span>
                     </span>
                   </Link>
                 </li>
@@ -102,14 +103,14 @@ export function Dashboard() {
         <Card title="Quick actions" padded={false}>
           <ul>
             {actions.map((a) => (
-              <li key={a.label} className="border-b border-black/[0.06] last:border-0">
-                <Link to={a.to} className="flex items-center gap-4 px-5 py-4 hover:bg-black/[0.02]">
+              <li key={a.label} className="border-b border-fg/[0.06] last:border-0">
+                <Link to={a.to} className="flex items-center gap-4 px-5 py-4 hover:bg-fg/[0.02]">
                   <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand/10 text-brand">
                     <Icon name={a.icon} className="h-4 w-4" />
                   </span>
                   <span>
                     <span className="block text-sm font-medium">{a.label}</span>
-                    <span className="block text-xs text-ink/45">{a.text}</span>
+                    <span className="block text-xs text-fg/45">{a.text}</span>
                   </span>
                 </Link>
               </li>
@@ -175,11 +176,11 @@ export function MessagesPage() {
       {items.length === 0 ? (
         <Empty icon="messages" title="Your inbox is empty" text="When someone fills in the contact form, the message appears here and is also e-mailed to the notification address set in Settings." />
       ) : (
-        <div className="grid min-h-[60vh] overflow-hidden rounded-2xl border border-black/[0.07] bg-white lg:grid-cols-[380px_minmax(0,1fr)]">
-          <div className={cn("border-black/[0.07] lg:border-e", active && "hidden lg:block")}>
-            <div className="flex gap-1 border-b border-black/[0.06] p-2">
+        <div className="grid min-h-[60vh] overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface lg:grid-cols-[380px_minmax(0,1fr)]">
+          <div className={cn("border-fg/[0.07] lg:border-e", active && "hidden lg:block")}>
+            <div className="flex gap-1 border-b border-fg/[0.06] p-2">
               {(["all", "unread"] as const).map((f) => (
-                <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-lg px-3 py-1.5 text-[13px] font-medium", filter === f ? "bg-ink text-white" : "text-ink/55 hover:bg-black/5")}>
+                <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-lg px-3 py-1.5 text-[13px] font-medium", filter === f ? "bg-ink text-white" : "text-fg/55 hover:bg-fg/5")}>
                   {f === "all" ? `All (${items.length})` : `Unread (${unread})`}
                 </button>
               ))}
@@ -190,30 +191,30 @@ export function MessagesPage() {
                   <button
                     type="button"
                     onClick={() => setActiveId(m.id)}
-                    className={cn("flex w-full items-start gap-3 border-b border-black/[0.05] px-4 py-3.5 text-start transition-colors", activeId === m.id ? "bg-brand/[0.06]" : "hover:bg-black/[0.02]")}
+                    className={cn("flex w-full items-start gap-3 border-b border-fg/[0.05] px-4 py-3.5 text-start transition-colors", activeId === m.id ? "bg-brand/[0.06]" : "hover:bg-fg/[0.02]")}
                   >
                     <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", m.is_read ? "bg-transparent" : "bg-brand")} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className={cn("truncate text-sm", !m.is_read && "font-semibold")}>{m.name}</span>
-                        <span className="shrink-0 text-[11px] text-ink/40">{formatDate(m.created_at, false)}</span>
+                        <span className="shrink-0 text-[11px] text-fg/40">{formatDate(m.created_at, false)}</span>
                       </span>
-                      <span className="block truncate text-xs text-ink/50">{[m.company, m.service].filter(Boolean).join(" · ") || m.email}</span>
-                      <span className="mt-1 line-clamp-2 block text-[13px] text-ink/60">{m.message}</span>
+                      <span className="block truncate text-xs text-fg/50">{[m.company, m.service].filter(Boolean).join(" · ") || m.email}</span>
+                      <span className="mt-1 line-clamp-2 block text-[13px] text-fg/60">{m.message}</span>
                     </span>
                   </button>
                 </li>
               ))}
-              {list.length === 0 && <li className="px-4 py-10 text-center text-sm text-ink/45">No unread messages.</li>}
+              {list.length === 0 && <li className="px-4 py-10 text-center text-sm text-fg/45">No unread messages.</li>}
             </ul>
           </div>
           <div className={cn("min-w-0", !active && "hidden lg:block")}>
             {!active ? (
-              <div className="grid h-full place-items-center p-10 text-sm text-ink/40">Select a message to read it.</div>
+              <div className="grid h-full place-items-center p-10 text-sm text-fg/40">Select a message to read it.</div>
             ) : (
               <article className="p-5 sm:p-8">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                  <button type="button" onClick={() => setActiveId(null)} className="inline-flex items-center gap-1.5 text-sm text-ink/50 hover:text-ink lg:hidden">
+                  <button type="button" onClick={() => setActiveId(null)} className="inline-flex items-center gap-1.5 text-sm text-fg/50 hover:text-fg lg:hidden">
                     <Icon name="back" className="h-4 w-4" /> All messages
                   </button>
                   <div className="ms-auto flex gap-1">
@@ -222,8 +223,8 @@ export function MessagesPage() {
                   </div>
                 </div>
                 <h2 className="text-xl font-bold">{active.name}</h2>
-                <p className="mt-1 text-sm text-ink/45">{formatDate(active.created_at)}</p>
-                <dl className="mt-6 grid gap-x-6 gap-y-4 rounded-xl bg-black/[0.025] p-5 text-sm sm:grid-cols-2">
+                <p className="mt-1 text-sm text-fg/45">{formatDate(active.created_at)}</p>
+                <dl className="mt-6 grid gap-x-6 gap-y-4 rounded-xl bg-fg/[0.025] p-5 text-sm sm:grid-cols-2">
                   {(
                     [
                       ["E-mail", <a href={`mailto:${active.email}`} className="text-brand hover:underline">{active.email}</a>],
@@ -236,7 +237,7 @@ export function MessagesPage() {
                   ).map(([k, v]) =>
                     v ? (
                       <div key={k}>
-                        <dt className="text-xs text-ink/45">{k}</dt>
+                        <dt className="text-xs text-fg/45">{k}</dt>
                         <dd className="mt-0.5 font-medium">{v}</dd>
                       </div>
                     ) : null,
@@ -253,7 +254,7 @@ export function MessagesPage() {
                     <Icon name="reply" className="h-4 w-4" /> Reply by e-mail
                   </a>
                   {active.phone && (
-                    <a href={`https://wa.me/${active.phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-black/10 px-4 text-sm font-medium hover:bg-black/[0.03]">
+                    <a href={`https://wa.me/${active.phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 px-4 text-sm font-medium hover:bg-fg/[0.03]">
                       WhatsApp
                     </a>
                   )}
@@ -289,7 +290,7 @@ export function UsersPage() {
   const { user } = useAdmin();
   const { data, loading, reload } = useLoad<{ items: AdminUser[] }>("admin/users");
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: "editor" });
   const [saving, setSaving] = useState(false);
 
   const create = async () => {
@@ -298,12 +299,22 @@ export function UsersPage() {
       await api("admin/users", { method: "POST", json: form });
       fb.success("User created");
       setOpen(false);
-      setForm({ name: "", email: "", password: "" });
+      setForm({ name: "", email: "", password: "", role: "editor" });
       void reload();
     } catch (e) {
       fb.error(e);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const changeRole = async (u: AdminUser, role: string) => {
+    try {
+      await api(`admin/users/${u.id}`, { method: "PUT", json: { role } });
+      fb.success(`${u.name} is now ${roleLabel(role)}`);
+      void reload();
+    } catch (e) {
+      fb.error(e);
     }
   };
 
@@ -322,8 +333,8 @@ export function UsersPage() {
   return (
     <>
       <PageHeader
-        title="Users"
-        description="People who can sign in to this admin panel."
+        title="Users & roles"
+        description="People who can sign in to this admin panel. The role decides which sections each person sees: commercial module, recruitment, content or marketing."
         actions={
           <Button variant="primary" icon="plus" onClick={() => setOpen(true)}>
             Add user
@@ -333,24 +344,38 @@ export function UsersPage() {
       {loading && !data ? (
         <Loading />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-black/[0.07] bg-white">
-          <table className="w-full min-w-[560px] text-sm">
+        <div className="overflow-x-auto rounded-2xl border border-fg/[0.07] bg-surface">
+          <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-black/[0.06] text-start text-xs text-ink/45">
+              <tr className="border-b border-fg/[0.06] text-start text-xs text-fg/45">
                 <th className="px-5 py-3 text-start font-medium">Name</th>
                 <th className="px-5 py-3 text-start font-medium">E-mail</th>
+                <th className="px-5 py-3 text-start font-medium">Role</th>
                 <th className="px-5 py-3 text-start font-medium">Last sign-in</th>
                 <th className="w-12" />
               </tr>
             </thead>
             <tbody>
               {(data?.items ?? []).map((u) => (
-                <tr key={u.id} className="border-b border-black/[0.05] last:border-0">
+                <tr key={u.id} className="border-b border-fg/[0.05] last:border-0">
                   <td className="px-5 py-3.5 font-medium">
                     {u.name} {u.id === user?.id && <Badge>You</Badge>}
                   </td>
-                  <td className="px-5 py-3.5 text-ink/60">{u.email}</td>
-                  <td className="px-5 py-3.5 text-ink/60">{formatDate(u.last_login_at)}</td>
+                  <td className="px-5 py-3.5 text-fg/60">{u.email}</td>
+                  <td className="px-5 py-2.5">
+                    {u.id === user?.id ? (
+                      <Badge>{roleLabel(u.role)}</Badge>
+                    ) : (
+                      <Select value={u.role || "admin"} onChange={(e) => void changeRole(u, e.target.value)} className="h-9 w-auto min-w-[190px] text-[13px]" aria-label={`Role of ${u.name}`}>
+                        {ROLES.map((r) => (
+                          <option key={r.value} value={r.value}>
+                            {r.label}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5 text-fg/60">{formatDate(u.last_login_at)}</td>
                   <td className="px-3">{u.id !== user?.id && <IconButton icon="trash" label="Remove user" onClick={() => void remove(u)} className="hover:text-brand" />}</td>
                 </tr>
               ))}
@@ -384,6 +409,15 @@ export function UsersPage() {
           </Field>
           <Field label="E-mail" required>
             <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" />
+          </Field>
+          <Field label="Role" hint={ROLES.find((r) => r.value === form.role)?.text}>
+            <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+              {ROLES.map((r) => (
+                <option key={r.value} value={r.value}>
+                  {r.label}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field label="Password" required hint="At least 8 characters. Share it with the person privately; they can change it in My account.">
             <PasswordInput value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="new-password" />
@@ -440,7 +474,7 @@ export function AccountPage() {
             <Field label="E-mail">
               <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </Field>
-            <hr className="border-black/[0.06]" />
+            <hr className="border-fg/[0.06]" />
             <Field label="New password" hint="Leave empty to keep your current password. At least 8 characters.">
               <PasswordInput value={form.new_password} onChange={(e) => setForm({ ...form, new_password: e.target.value })} autoComplete="new-password" />
             </Field>
@@ -450,7 +484,7 @@ export function AccountPage() {
                 {mismatch && form.confirm && <p className="mt-1 text-xs text-brand-600">The passwords do not match.</p>}
               </Field>
             )}
-            <hr className="border-black/[0.06]" />
+            <hr className="border-fg/[0.06]" />
             <Field label="Current password" required hint="Required to confirm any change.">
               <PasswordInput value={form.current_password} onChange={(e) => setForm({ ...form, current_password: e.target.value })} autoComplete="current-password" />
             </Field>

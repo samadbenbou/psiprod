@@ -4,6 +4,10 @@
  *
  * Public:  GET  /api/site           all website content (3 languages)
  *          POST /api/contact        contact form
+ *          POST /api/track          first-party analytics beacon
+ *          POST /api/newsletter     newsletter sign-up
+ *          /api/careers/...         job applications (CV upload + form)
+ *          GET  /api/doc/<token>    shared commercial document (read-only link)
  *          GET  /sitemap.xml
  * Auth:    POST /api/auth/login | /api/auth/logout, GET /api/auth/me
  * Admin:   /api/admin/...           (session cookie + X-Requested-With: psiprod)
@@ -17,6 +21,12 @@ import { HttpError, LANGS, charLength, clientIp, escapeHtml, fail, header, isEma
 import { mailConfigured, sendMail } from './_lib/mail.js';
 import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, uploadMode } from './_lib/media.js';
 import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
+import { FEATURES, can, isRole, requireSection } from './_lib/roles.js';
+import { logActivity, recentActivity } from './_lib/activity.js';
+import { bizRoute, publicDocRoute } from './_lib/business.js';
+import { applicationsAdminRoute, careersPublicRoute } from './_lib/careers.js';
+import { analyticsAdminRoute, recordEvent, trackRoute } from './_lib/analytics.js';
+import { marketingAdminRoute, newsletterRoute } from './_lib/marketing.js';
 
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -75,6 +85,10 @@ async function route(req, res) {
   }
 
   if (path === 'sitemap' && method === 'GET') return sitemap(req, res);
+  if (path === 'track') return trackRoute(req, res, method);
+  if (path === 'newsletter') return newsletterRoute(req, res, method);
+  if (seg[0] === 'careers') return careersPublicRoute(req, res, seg, method);
+  if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
 
   if (path === 'contact' && method === 'POST') {
     const input = await jsonBody(req);
@@ -105,6 +119,7 @@ async function route(req, res) {
         waitUntil(sendMail({ to, subject: `New website enquiry - ${name}`, text, replyTo: email }).catch((e) => console.error('PSIPROD mail failed:', e?.message)));
       }
     }
+    waitUntil(recordEvent(req, 'contact', '/contact').catch(() => {}));
     return sendJson(res, 201, { ok: true });
   }
 
@@ -126,7 +141,7 @@ async function route(req, res) {
       await rateLimitClear('login', ip);
       await query('UPDATE users SET last_login_at = LOCALTIMESTAMP(0) WHERE id = $1', [user.id]);
       await startSession(req, res, user);
-      return sendJson(res, 200, { user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+      return sendJson(res, 200, { user: { id: user.id, name: user.name, email: user.email, role: user.role }, features: FEATURES });
     }
     if (action === 'logout' && method === 'POST') {
       endSession(req, res);
@@ -134,7 +149,7 @@ async function route(req, res) {
     }
     if (action === 'me' && method === 'GET') {
       const user = await currentUser(req, res);
-      return user ? sendJson(res, 200, { user }) : fail(401, 'unauthorized');
+      return user ? sendJson(res, 200, { user, features: FEATURES }) : fail(401, 'unauthorized');
     }
     fail(404, 'not_found');
   }
@@ -142,8 +157,15 @@ async function route(req, res) {
   // ------------------------------------------------------------ admin
   if (seg[0] === 'admin') {
     const me = await requireAuth(req, res);
+    requireSection(me, seg, method);
     const res2 = seg[1] || '';
     const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
+
+    // Modules with their own routers (they read the request body themselves).
+    if (res2 === 'biz') return bizRoute(req, res, me, seg, method);
+    if (res2 === 'applications') return applicationsAdminRoute(req, res, me, seg, method);
+    if (res2 === 'analytics') return analyticsAdminRoute(req, res, me, seg, method);
+    if (res2 === 'subscribers' || res2 === 'marketing') return marketingAdminRoute(req, res, me, seg, method);
     const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && seg[2] === 'local') ? {} : await jsonBody(req);
 
     switch (res2) {
@@ -158,6 +180,17 @@ async function route(req, res) {
           media: await count('SELECT COUNT(*) FROM media'),
           recent: (await rows('SELECT * FROM messages ORDER BY created_at DESC, id DESC LIMIT 5')).map((r) => normalizeRow('messages', r)),
         });
+      }
+
+      case 'activity': {
+        // Audit trail, limited to what the user's role can see.
+        /** @type {Record<string, string>} */
+        const sectionOfEntity = {
+          invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
+          client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers',
+        };
+        const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
+        return sendJson(res, 200, { items: list });
       }
 
       case 'texts':
@@ -220,11 +253,22 @@ async function route(req, res) {
           const name = str(input.name).trim();
           const email = str(input.email).trim().toLowerCase();
           const pw = str(input.password);
+          const role = isRole(input.role) ? str(input.role) : 'admin';
           if (!name || !isEmail(email)) fail(422, 'validation');
           if (pw.length < 8) fail(422, 'password_too_short');
           if (Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1', [email])) > 0) fail(409, 'email_taken');
-          await query('INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3)', [name, email, await bcrypt.hash(pw, 12)]);
+          await query('INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)', [name, email, await bcrypt.hash(pw, 12), role]);
           return sendJson(res, 201, { ok: true });
+        }
+        if ((method === 'PUT' || method === 'PATCH') && id) {
+          // Change a user's role. The last administrator cannot lose the admin role.
+          if (!isRole(input.role)) fail(422, 'validation', { field: 'role' });
+          const target = await one('SELECT id, role FROM users WHERE id = $1', [id]);
+          if (!target) fail(404, 'not_found');
+          if (target.role === 'admin' && input.role !== 'admin' && Number(await scalar(`SELECT COUNT(*) FROM users WHERE role = 'admin'`)) <= 1) fail(400, 'last_admin');
+          await query('UPDATE users SET role = $1 WHERE id = $2', [str(input.role), id]);
+          await logActivity(me, 'role', 'user', id, `${str(input.role)}`);
+          return sendJson(res, 200, { item: await one('SELECT id, name, email, role, last_login_at, created_at FROM users WHERE id = $1', [id]) });
         }
         if (method === 'DELETE' && id) {
           if (id === Number(me.id)) fail(400, 'cannot_delete_self');
@@ -265,7 +309,7 @@ async function route(req, res) {
 /** Dynamic XML sitemap with hreflang alternates. */
 async function sitemap(req, res) {
   const origin = originOf(req);
-  const paths = ['', '/about', '/services', '/works', '/productions', '/artists', '/blog', '/clients', '/contact'];
+  const paths = ['', '/about', '/team', '/services', '/works', '/productions', '/artists', '/blog', '/careers', '/clients', '/contact'];
   try {
     const add = async (/** @type {string} */ sql, /** @type {string} */ prefix) => {
       for (const r of await rows(sql)) paths.push(prefix + encodeURIComponent(r.slug));
@@ -274,6 +318,7 @@ async function sitemap(req, res) {
     await add('SELECT slug FROM projects WHERE active = true ORDER BY sort', '/works/');
     await add('SELECT slug FROM productions WHERE active = true ORDER BY sort', '/productions/');
     await add('SELECT slug FROM posts WHERE active = true ORDER BY published_at DESC NULLS LAST', '/blog/');
+    await add('SELECT slug FROM jobs WHERE active = true AND (deadline IS NULL OR deadline >= CURRENT_DATE) ORDER BY sort', '/careers/');
     await add('SELECT slug FROM pages WHERE active = true ORDER BY sort', '/');
   } catch {
     /* no database yet: static pages only */

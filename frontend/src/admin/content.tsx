@@ -82,7 +82,7 @@ export function TextsPage() {
       <PageHeader title="Website texts" description="Every heading, paragraph, button and SEO description of the website, in English, French and Arabic. Changes go live as soon as you save." />
       <div className="mb-5 flex flex-wrap items-center gap-4">
         <div className="relative min-w-[220px] flex-1">
-          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" />
+          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all texts in every language…" className="ps-9" />
         </div>
         <Toggle checked={onlyMissing} onChange={setOnlyMissing} label="Only missing translations" />
@@ -99,11 +99,11 @@ export function TextsPage() {
               }}
               className={cn(
                 "flex shrink-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-start text-sm transition-colors",
-                group === g.name && !q ? "bg-ink font-medium text-white" : "text-ink/65 hover:bg-black/5 hover:text-ink",
+                group === g.name && !q ? "bg-ink font-medium text-white" : "text-fg/65 hover:bg-fg/5 hover:text-fg",
               )}
             >
               <span>{g.name}</span>
-              <span className={cn("text-xs", group === g.name && !q ? "text-white/50" : "text-ink/35")}>
+              <span className={cn("text-xs", group === g.name && !q ? "text-white/50" : "text-fg/35")}>
                 {g.missing > 0 && <span className="me-1.5 inline-block h-1.5 w-1.5 rounded-full bg-amber-400 align-middle" />}
                 {g.count}
               </span>
@@ -111,18 +111,18 @@ export function TextsPage() {
           ))}
         </nav>
         <div className="min-w-0 space-y-3">
-          {visible.length === 0 && <p className="rounded-2xl border border-dashed border-black/10 py-14 text-center text-sm text-ink/45">No text matches.</p>}
+          {visible.length === 0 && <p className="rounded-2xl border border-dashed border-fg/10 py-14 text-center text-sm text-fg/45">No text matches.</p>}
           {visible.map((it) => {
             const v = edits[it.key] ?? it;
             const long = it.kind === "textarea" || Math.max(...ADMIN_LANGS.map((l) => String(v[l.code] ?? "").length)) > 70;
             return (
-              <div key={it.key} className={cn("rounded-2xl border bg-white p-4 sm:p-5", edits[it.key] ? "border-amber-400/60 shadow-[0_0_0_3px_rgba(251,191,36,0.12)]" : "border-black/[0.07]")}>
+              <div key={it.key} className={cn("rounded-2xl border bg-surface p-4 sm:p-5", edits[it.key] ? "border-amber-400/60 shadow-[0_0_0_3px_rgba(251,191,36,0.12)]" : "border-fg/[0.07]")}>
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-sm font-semibold">
                     {it.label || it.key}
-                    {q && <span className="ms-2 font-normal text-ink/40">· {it.grp}</span>}
+                    {q && <span className="ms-2 font-normal text-fg/40">· {it.grp}</span>}
                   </p>
-                  <code className="text-[11px] text-ink/35">{it.key}</code>
+                  <code className="text-[11px] text-fg/35">{it.key}</code>
                 </div>
                 <div className="grid gap-3 md:grid-cols-3">
                   {ADMIN_LANGS.map((l) => {
@@ -136,7 +136,7 @@ export function TextsPage() {
                     } as const;
                     return (
                       <div key={l.code}>
-                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-ink/40">{l.short}</span>
+                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-fg/40">{l.short}</span>
                         {long ? <Textarea {...props} rows={Math.min(8, Math.max(3, Math.ceil(val.length / 55)))} /> : <Input {...props} />}
                       </div>
                     );
@@ -317,7 +317,7 @@ export function SettingsPage() {
         </Card>
       </div>
       <SaveBar dirty={dirty} saving={saving} onSave={() => void save()} onReset={() => setForm(JSON.parse(saved))} />
-      <p className="mt-6 text-xs text-ink/40">
+      <p className="mt-6 text-xs text-fg/40">
         Tip: languages, page titles and Google descriptions are edited in <Badge>Website texts → SEO</Badge>.
       </p>
     </>

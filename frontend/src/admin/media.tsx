@@ -140,11 +140,11 @@ async function uploadFile(file: File, onProgress: (p: number) => void): Promise<
 type Upload = { key: string; name: string; progress: number; error?: string };
 
 export function MediaThumb({ path, mime, className }: { path: string; mime?: string; className?: string }) {
-  if (!path) return <div className={cn("grid place-items-center bg-black/[0.04] text-ink/25", className)}><Icon name="media" className="h-6 w-6" /></div>;
+  if (!path) return <div className={cn("grid place-items-center bg-fg/[0.04] text-fg/25", className)}><Icon name="media" className="h-6 w-6" /></div>;
   if (isImage({ path, mime })) return <img src={path} alt="" loading="lazy" className={cn("bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:14px_14px] object-cover", className)} />;
   if (isVideo({ path, mime })) return <video src={path} muted preload="metadata" className={cn("bg-ink object-cover", className)} />;
   return (
-    <div className={cn("grid place-items-center bg-black/[0.04] text-ink/40", className)}>
+    <div className={cn("grid place-items-center bg-fg/[0.04] text-fg/40", className)}>
       <Icon name="file" className="h-7 w-7" />
     </div>
   );
@@ -266,7 +266,7 @@ export function MediaLibrary({
       className="relative"
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="inline-flex rounded-xl bg-black/[0.05] p-1">
+        <div className="inline-flex rounded-xl bg-fg/[0.05] p-1">
           {(
             [
               ["uploads", "Uploads", uploaded.length],
@@ -277,14 +277,14 @@ export function MediaLibrary({
               key={k}
               type="button"
               onClick={() => setTab(k)}
-              className={cn("rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors", tab === k ? "bg-white shadow-sm" : "text-ink/55 hover:text-ink")}
+              className={cn("rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors", tab === k ? "bg-surface shadow-sm" : "text-fg/55 hover:text-fg")}
             >
-              {label} <span className="text-ink/40">{items ? n : ""}</span>
+              {label} <span className="text-fg/40">{items ? n : ""}</span>
             </button>
           ))}
         </div>
         <div className="relative min-w-[180px] flex-1">
-          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" />
+          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search files…" className="ps-9" />
         </div>
         <Button variant="dark" icon="upload" onClick={() => inputRef.current?.click()}>
@@ -306,19 +306,19 @@ export function MediaLibrary({
       {uploads.length > 0 && (
         <div className="mb-4 space-y-2">
           {uploads.map((u) => (
-            <div key={u.key} className={cn("rounded-xl border px-4 py-3 text-sm", u.error ? "border-brand/30 bg-brand/5" : "border-black/10 bg-white")}>
+            <div key={u.key} className={cn("rounded-xl border px-4 py-3 text-sm", u.error ? "border-brand/30 bg-brand/5" : "border-fg/10 bg-surface")}>
               <div className="flex items-center justify-between gap-3">
                 <span className="truncate font-medium">{u.name}</span>
                 {u.error ? (
                   <IconButton icon="x" label="Dismiss" onClick={() => setUploads((list) => list.filter((x) => x.key !== u.key))} />
                 ) : (
-                  <span className="text-xs text-ink/50">{Math.round(u.progress * 100)}%</span>
+                  <span className="text-xs text-fg/50">{Math.round(u.progress * 100)}%</span>
                 )}
               </div>
               {u.error ? (
                 <p className="mt-1 text-xs text-brand-600">{u.error}</p>
               ) : (
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-black/10">
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-fg/10">
                   <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${u.progress * 100}%` }} />
                 </div>
               )}
@@ -344,15 +344,15 @@ export function MediaLibrary({
               <div
                 key={item.path}
                 className={cn(
-                  "group relative overflow-hidden rounded-xl border bg-white transition-shadow",
-                  isSel ? "border-brand ring-2 ring-brand/30" : "border-black/[0.08] hover:shadow-md",
+                  "group relative overflow-hidden rounded-xl border bg-surface transition-shadow",
+                  isSel ? "border-brand ring-2 ring-brand/30" : "border-fg/[0.08] hover:shadow-md",
                   selectMode && "cursor-pointer",
                 )}
                 onClick={selectMode ? () => onToggle?.(item) : undefined}
               >
                 <MediaThumb path={item.path} mime={item.mime} className="aspect-[4/3] w-full" />
                 {selectMode && (
-                  <span className={cn("absolute end-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 transition-colors", isSel ? "border-brand bg-brand text-white" : "border-white bg-black/20 text-transparent")}>
+                  <span className={cn("absolute end-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 transition-colors", isSel ? "border-brand bg-brand text-white" : "border-white bg-fg/20 text-transparent")}>
                     <Icon name="check" className="h-3.5 w-3.5" />
                   </span>
                 )}
@@ -361,7 +361,7 @@ export function MediaLibrary({
                     <p className="truncate text-xs font-medium" title={item.path}>
                       {item.name}
                     </p>
-                    <p className="text-[11px] text-ink/40">
+                    <p className="text-[11px] text-fg/40">
                       {formatBytes(item.size)}
                       {item.width ? ` · ${item.width}×${item.height}` : ""}
                     </p>
@@ -369,7 +369,7 @@ export function MediaLibrary({
                   {!selectMode && (
                     <div className="flex shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
                       <IconButton icon="copy" label="Copy link" onClick={() => void copy(item)} />
-                      <a href={item.path} target="_blank" rel="noreferrer" title="Open" className="grid h-8 w-8 place-items-center rounded-lg text-ink/55 hover:bg-black/5 hover:text-ink">
+                      <a href={item.path} target="_blank" rel="noreferrer" title="Open" className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 hover:bg-fg/5 hover:text-fg">
                         <Icon name="external" className="h-4 w-4" />
                       </a>
                       {!item.bundled && <IconButton icon="trash" label="Delete" onClick={() => void remove(item)} className="hover:text-brand" />}
@@ -429,7 +429,7 @@ export function MediaPicker({
       title={multiple ? "Add files" : kind === "video" ? "Choose a video" : "Choose an image"}
       footer={
         <>
-          <span className="me-auto self-center text-sm text-ink/50">{sel.length ? `${sel.length} selected` : "Nothing selected"}</span>
+          <span className="me-auto self-center text-sm text-fg/50">{sel.length ? `${sel.length} selected` : "Nothing selected"}</span>
           <Button onClick={onClose}>Cancel</Button>
           <Button
             variant="primary"
@@ -456,7 +456,7 @@ export function MediaField({ label, value, onChange, kind = "image", hint, aspec
     <Field label={label} hint={hint}>
       <div className="@container">
       <div className="flex flex-col gap-3 @md:flex-row @md:items-start">
-        <button type="button" onClick={() => setOpen(true)} className={cn("group relative w-full shrink-0 overflow-hidden rounded-xl border border-black/10 @md:w-56", aspect)}>
+        <button type="button" onClick={() => setOpen(true)} className={cn("group relative w-full shrink-0 overflow-hidden rounded-xl border border-fg/10 @md:w-56", aspect)}>
           <MediaThumb path={value} className="absolute inset-0 h-full w-full" />
           <span className="absolute inset-0 grid place-items-center bg-ink/0 text-xs font-semibold text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
             {value ? "Replace" : "Choose"}
@@ -495,13 +495,13 @@ export function GalleryField({ label, value, onChange, hint }: { label: string; 
   return (
     <Field label={label} hint={hint}>
       {value.length === 0 ? (
-        <button type="button" onClick={() => setOpen(true)} className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-black/15 py-10 text-sm text-ink/50 hover:border-brand hover:text-brand">
+        <button type="button" onClick={() => setOpen(true)} className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-fg/15 py-10 text-sm text-fg/50 hover:border-brand hover:text-brand">
           <Icon name="plus" className="h-5 w-5" /> Add gallery images
         </button>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {value.map((p, i) => (
-            <div key={`${p}-${i}`} className="group relative overflow-hidden rounded-xl border border-black/10 bg-white">
+            <div key={`${p}-${i}`} className="group relative overflow-hidden rounded-xl border border-fg/10 bg-surface">
               <MediaThumb path={p} className="aspect-[4/3] w-full" />
               <span className="absolute start-2 top-2 rounded-md bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">{i + 1}</span>
               <div className="flex items-center justify-between px-1 py-1">
@@ -513,7 +513,7 @@ export function GalleryField({ label, value, onChange, hint }: { label: string; 
               </div>
             </div>
           ))}
-          <button type="button" onClick={() => setOpen(true)} className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-black/15 text-xs text-ink/50 hover:border-brand hover:text-brand">
+          <button type="button" onClick={() => setOpen(true)} className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-fg/15 text-xs text-fg/50 hover:border-brand hover:text-brand">
             <Icon name="plus" className="h-5 w-5" /> Add images
           </button>
         </div>

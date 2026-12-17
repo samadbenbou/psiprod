@@ -68,7 +68,7 @@ function preferredLang(req, defaultLang) {
 // Last path segment that looks like a file name (slugs never contain a dot).
 const FILE_EXT = /\.(js|mjs|css|map|json|txt|xml|png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|mp3|pdf|woff2?|ttf|otf)$/i;
 
-const PAGES = ['about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog'];
+const PAGES = ['about', 'team', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'careers'];
 /** Detail pages: URL section => [table, image column, description column] */
 const DETAILS = /** @type {Record<string, [string, string, string]>} */ ({
   services: ['services', 'image', 'summary'],
@@ -121,13 +121,15 @@ export default async function handler(req, res) {
     () => false,
   );
 
-  // ---- Admin panel: plain shell, never indexed or cached.
-  if (segments[0] === 'admin') {
+  // ---- Admin panel and shared documents (/doc/<token>): plain shell, never indexed or cached.
+  if (segments[0] === 'admin' || segments[0] === 'doc') {
+    const title = segments[0] === 'doc' ? 'Document — PSIPROD' : 'PSIPROD Admin';
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Cache-Control', 'no-cache');
-    res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', '<title>PSIPROD Admin</title><meta name="robots" content="noindex, nofollow">'));
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', `<title>${title}</title><meta name="robots" content="noindex, nofollow">`));
     return;
   }
 

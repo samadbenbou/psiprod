@@ -60,6 +60,8 @@ export type ResourceDef = {
   image?: (r: Row) => string;
   imageFit?: "cover" | "contain";
   viewUrl?: (r: Row) => string;
+  /** Module required on the API (see AdminCtx.has). */
+  feature?: string;
 };
 
 const tr = (name: string) => ADMIN_LANGS.map((l) => `${name}_${l.code}`);
@@ -329,16 +331,16 @@ function ListRow({ def, row, services, canDrag, onDragEnd, onToggle, onDelete }:
       dragListener={false}
       dragControls={controls}
       onDragEnd={onDragEnd}
-      className="relative flex items-center gap-3 border-b border-black/[0.06] bg-white px-3 py-2.5 last:border-b-0 sm:gap-4 sm:px-4"
+      className="relative flex items-center gap-3 border-b border-fg/[0.06] bg-surface px-3 py-2.5 last:border-b-0 sm:gap-4 sm:px-4"
       whileDrag={{ scale: 1.01, boxShadow: "0 12px 30px rgba(0,0,0,0.12)", zIndex: 10 }}
     >
       {canDrag && (
-        <button type="button" className="hidden cursor-grab touch-none text-ink/25 hover:text-ink/60 active:cursor-grabbing sm:block" onPointerDown={(e) => controls.start(e)} aria-label="Drag to reorder">
+        <button type="button" className="hidden cursor-grab touch-none text-fg/25 hover:text-fg/60 active:cursor-grabbing sm:block" onPointerDown={(e) => controls.start(e)} aria-label="Drag to reorder">
           <Icon name="grip" className="h-5 w-5" />
         </button>
       )}
       {def.image && (
-        <Link to={`/admin/${def.key}/${row.id}`} className={cn("block h-12 w-16 shrink-0 overflow-hidden rounded-lg", def.imageFit === "contain" ? "bg-ink p-1.5" : "bg-black/5")}>
+        <Link to={`/admin/${def.key}/${row.id}`} className={cn("block h-12 w-16 shrink-0 overflow-hidden rounded-lg", def.imageFit === "contain" ? "bg-ink p-1.5" : "bg-fg/5")}>
           {img ? <img src={img} alt="" loading="lazy" className={cn("h-full w-full", def.imageFit === "contain" ? "object-contain" : "object-cover")} /> : <MediaThumb path="" className="h-full w-full" />}
         </Link>
       )}
@@ -349,15 +351,15 @@ function ListRow({ def, row, services, canDrag, onDragEnd, onToggle, onDelete }:
       )}
       <Link to={`/admin/${def.key}/${row.id}`} className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className={cn("truncate font-medium", !row.active && "text-ink/45")}>{def.title(row)}</span>
+          <span className={cn("truncate font-medium", !row.active && "text-fg/45")}>{def.title(row)}</span>
           {row.featured === true && <Badge tone="red">Featured</Badge>}
           {row.active === false && <Badge>Hidden</Badge>}
         </span>
-        {sub && <span className="mt-0.5 block truncate text-[13px] text-ink/45">{sub}</span>}
+        {sub && <span className="mt-0.5 block truncate text-[13px] text-fg/45">{sub}</span>}
       </Link>
       <div className="flex shrink-0 items-center">
         <IconButton icon={row.active ? "eye" : "eyeOff"} label={row.active ? "Hide from website" : "Publish on website"} onClick={onToggle} />
-        <Link to={`/admin/${def.key}/${row.id}`} title="Edit" className="grid h-8 w-8 place-items-center rounded-lg text-ink/55 hover:bg-black/5 hover:text-ink">
+        <Link to={`/admin/${def.key}/${row.id}`} title="Edit" className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 hover:bg-fg/5 hover:text-fg">
           <Icon name="edit" className="h-4 w-4" />
         </Link>
         <IconButton icon="trash" label="Delete" onClick={onDelete} className="hover:text-brand" />
@@ -437,7 +439,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
           {items.length > 6 && (
             <div className="mb-4 flex flex-wrap gap-3">
               <div className="relative min-w-[200px] flex-1">
-                <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35" />
+                <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
                 <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${def.label.toLowerCase()}…`} className="ps-9" />
               </div>
               {def.key === "projects" && (
@@ -452,7 +454,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
               )}
             </div>
           )}
-          <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white">
+          <div className="overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface">
             {canDrag ? (
               <Reorder.Group axis="y" values={items} onReorder={(next) => setData({ items: next })} as="div">
                 {items.map((row) => (
@@ -466,10 +468,10 @@ export function ResourceList({ def }: { def: ResourceDef }) {
                 ))}
               </Reorder.Group>
             ) : (
-              <p className="px-4 py-10 text-center text-sm text-ink/45">No result.</p>
+              <p className="px-4 py-10 text-center text-sm text-fg/45">No result.</p>
             )}
           </div>
-          <p className="mt-3 text-xs text-ink/40">
+          <p className="mt-3 text-xs text-fg/40">
             {items.length} {items.length === 1 ? def.singular : def.label.toLowerCase()}
             {canDrag && items.length > 1 ? " · drag the handle to change the order on the website" : ""}
           </p>
@@ -490,7 +492,7 @@ function IconPicker({ value, onChange }: { value: string; onChange: (v: string) 
           type="button"
           title={n}
           onClick={() => onChange(n)}
-          className={cn("grid aspect-square place-items-center rounded-xl border transition-colors", value === n ? "border-brand bg-brand text-white" : "border-black/10 text-ink/60 hover:border-ink/30 hover:text-ink")}
+          className={cn("grid aspect-square place-items-center rounded-xl border transition-colors", value === n ? "border-brand bg-brand text-white" : "border-fg/10 text-fg/60 hover:border-fg/30 hover:text-fg")}
         >
           <ServiceIcon name={n} className="h-6 w-6" />
         </button>
@@ -616,7 +618,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
     const label = (
       <>
         {f.label}
-        {f.tr && translated && <span className="ms-1.5 text-[11px] font-normal uppercase tracking-wide text-ink/35">{lang}</span>}
+        {f.tr && translated && <span className="ms-1.5 text-[11px] font-normal uppercase tracking-wide text-fg/35">{lang}</span>}
       </>
     );
     const required = f.required && (!f.tr || lang === "en");
@@ -692,7 +694,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
         actions={
           <>
             {viewUrl && (
-              <a href={viewUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-ink/60 hover:bg-black/5 hover:text-ink">
+              <a href={viewUrl} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-fg/60 hover:bg-fg/5 hover:text-fg">
                 <Icon name="external" className="h-4 w-4" /> View on site
               </a>
             )}

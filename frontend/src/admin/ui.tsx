@@ -63,6 +63,60 @@ const ICON_PATHS: Record<string, string> = {
   down: "M6 9l6 6 6-6",
   globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10Z",
   inbox: "M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13L22 12v7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7l3.5-7Z",
+  invoice: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8M9 9h3",
+  quote: "M6 2h9l5 5v15H6zM14 2v6h6M9 12h3M9 16h8M15 11.5l1.5 1.5 3-3",
+  credit: "M6 2h9l5 5v15H6zM14 2v6h6M9 15h8",
+  truck: "M1 4h14v12H1zM15 9h4l3 3v4h-7zM5.5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18.5 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  cart: "M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM17 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
+  wallet: "M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v13H5a2 2 0 0 1-2-2V5M16 13.5h.01",
+  receipt: "M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2zM9 7h6M9 11h6M9 15h4",
+  box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
+  chart: "M3 3v18h18M7 15l4-4 3 3 6-7",
+  bars: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  pie: "M21.2 15.9A10 10 0 1 1 8 2.8M22 12A10 10 0 0 0 12 2v10z",
+  briefcase: "M3 7h18v13H3zM8 7V4h8v3M3 13h18",
+  userCheck: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM16 11l2 2 4-4",
+  idcard: "M2 5h20v14H2zM8 13a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM4.5 17a3.5 3.5 0 0 1 7 0M14 9h5M14 13h4",
+  megaphone: "M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
+  seo: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3M8 11l2 2 4-4",
+  mail: "M3 5h18v14H3zM3 7l9 6 9-6",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+  moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z",
+  monitor: "M2 3h20v14H2zM8 21h8M12 17v4",
+  collapse: "M11 17l-5-5 5-5M18 17l-5-5 5-5",
+  expand: "M13 17l5-5-5-5M6 17l5-5-5-5",
+  chevronRight: "M9 18l6-6-6-6",
+  printer: "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
+  share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
+  download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  whatsapp: "M3 21l1.7-5A9 9 0 1 1 8 19.3L3 21ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 1c-1.2-.5-2.5-1.8-3-3l1-1-1-2L9 8.5Z",
+  alert: "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01",
+  calendar: "M3 5h18v16H3zM16 3v4M8 3v4M3 10h18",
+  filter: "M22 3H2l8 9.5V19l4 2v-8.5z",
+  more: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
+  tag: "M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8ZM7 7h.01",
+  coins: "M8 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8",
+  trendUp: "M23 6l-9.5 9.5-5-5L1 18M17 6h6v6",
+  trendDown: "M23 18l-9.5-9.5-5 5L1 6M17 18h6v-6",
+  refresh: "M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15",
+  command: "M18 3a3 3 0 0 0-3 3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 0 0 0-6Z",
+  layers: "M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5",
+  percent: "M19 5 5 19M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2",
+  activity: "M22 12h-4l-3 9L9 3l-3 9H2",
+  bell: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
+  duplicate: "M8 8h12v12H8zM4 16V4h12",
+  convert: "M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3",
+  stamp: "M5 22h14M5 18h14v-3a2 2 0 0 0-2-2h-3l1-6a3 3 0 1 0-6 0l1 6H7a2 2 0 0 0-2 2z",
+  palette: "M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3-4 3h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22ZM7.5 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM11 7.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM16 8.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
+  hash: "M4 9h16M4 15h16M10 3 8 21M16 3l-2 18",
+  columns: "M3 3h18v18H3zM9 3v18M15 3v18",
+  table: "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18",
+  graduation: "M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 3 9 3 12 0v-5",
+  pin: "M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  utm: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  shield: "M12 2l8 3.5v6c0 5-3.4 9.3-8 10.5-4.6-1.2-8-5.5-8-10.5v-6L12 2ZM9 12l2 2 4-4",
 };
 
 export function Icon({ name, className = "h-[18px] w-[18px]" }: { name: string; className?: string }) {
@@ -103,9 +157,9 @@ export function Button({
         size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
         variant === "primary" && "bg-brand text-white hover:bg-brand-600",
         variant === "dark" && "bg-ink text-white hover:bg-ink-4",
-        variant === "secondary" && "border border-black/10 bg-white text-ink hover:bg-black/[0.03]",
-        variant === "ghost" && "text-ink/70 hover:bg-black/5 hover:text-ink",
-        variant === "danger" && "border border-brand/20 bg-white text-brand-600 hover:bg-brand hover:text-white",
+        variant === "secondary" && "border border-fg/10 bg-surface text-fg hover:bg-fg/[0.03]",
+        variant === "ghost" && "text-fg/70 hover:bg-fg/5 hover:text-fg",
+        variant === "danger" && "border border-brand/20 bg-surface text-brand-600 hover:bg-brand hover:text-white",
         className,
       )}
     >
@@ -122,7 +176,7 @@ export function IconButton({ icon, label, className, ...rest }: ButtonHTMLAttrib
       title={label}
       aria-label={label}
       {...rest}
-      className={cn("grid h-8 w-8 place-items-center rounded-lg text-ink/55 transition-colors hover:bg-black/5 hover:text-ink disabled:opacity-30", className)}
+      className={cn("grid h-8 w-8 place-items-center rounded-lg text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-30", className)}
     >
       <Icon name={icon} className="h-4 w-4" />
     </button>
@@ -140,7 +194,7 @@ export function Spinner({ className = "h-5 w-5" }: { className?: string }) {
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-24 text-sm text-ink/50">
+    <div className="flex items-center justify-center gap-3 py-24 text-sm text-fg/50">
       <Spinner /> {label}
     </div>
   );
@@ -148,12 +202,12 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 
 export function Empty({ icon = "inbox", title, text, action }: { icon?: string; title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-black/10 px-6 py-16 text-center">
-      <div className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-black/[0.04] text-ink/40">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-fg/10 px-6 py-16 text-center">
+      <div className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-fg/[0.04] text-fg/40">
         <Icon name={icon} className="h-6 w-6" />
       </div>
       <p className="font-semibold">{title}</p>
-      {text && <p className="mt-1 max-w-sm text-sm text-ink/50">{text}</p>}
+      {text && <p className="mt-1 max-w-sm text-sm text-fg/50">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -164,7 +218,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
-        tone === "neutral" && "bg-black/[0.06] text-ink/60",
+        tone === "neutral" && "bg-fg/[0.06] text-fg/60",
         tone === "red" && "bg-brand/10 text-brand-600",
         tone === "green" && "bg-emerald-500/10 text-emerald-700",
         tone === "amber" && "bg-amber-500/15 text-amber-700",
@@ -182,12 +236,12 @@ export function PageHeader({ title, description, actions, back }: { title: strin
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {back && (
-          <Link to={back} className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink/50 hover:text-ink">
+          <Link to={back} className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg/50 hover:text-fg">
             <Icon name="back" className="h-4 w-4" /> Back
           </Link>
         )}
         <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-ink/55">{description}</p>}
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-fg/55">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -196,12 +250,12 @@ export function PageHeader({ title, description, actions, back }: { title: strin
 
 export function Card({ title, description, actions, children, className, padded = true }: { title?: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string; padded?: boolean }) {
   return (
-    <section className={cn("rounded-2xl border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]", className)}>
+    <section className={cn("rounded-2xl border border-fg/[0.07] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)]", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.06] px-5 py-4 sm:px-6">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-fg/[0.06] px-5 py-4 sm:px-6">
           <div>
             {title && <h2 className="font-semibold">{title}</h2>}
-            {description && <p className="mt-0.5 text-[13px] text-ink/50">{description}</p>}
+            {description && <p className="mt-0.5 text-[13px] text-fg/50">{description}</p>}
           </div>
           {actions}
         </header>
@@ -217,19 +271,19 @@ export function Field({ label, hint, required, children, className, htmlFor }: {
   return (
     <div className={cn("min-w-0", className)}>
       {label && (
-        <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-ink/75">
+        <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-fg/75">
           {label}
           {required && <span className="ms-0.5 text-brand">*</span>}
         </label>
       )}
       {children}
-      {hint && <p className="mt-1.5 text-xs text-ink/45">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs text-fg/45">{hint}</p>}
     </div>
   );
 }
 
 const inputBase =
-  "w-full rounded-lg border border-black/[0.12] bg-white px-3 text-sm text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink/30 focus:border-brand focus:shadow-[0_0_0_3px_rgba(237,33,35,0.12)] disabled:bg-black/[0.03]";
+  "w-full rounded-lg border border-fg/[0.12] bg-surface px-3 text-sm text-fg outline-none transition-[border-color,box-shadow] placeholder:text-fg/30 focus:border-brand focus:shadow-[0_0_0_3px_rgba(237,33,35,0.12)] disabled:bg-fg/[0.03]";
 
 export function Input({ className, dir, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...rest} dir={dir} className={cn(inputBase, "h-10", dir === "rtl" && "font-arabic", className)} />;
@@ -252,7 +306,7 @@ export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div className="relative">
       <Input {...props} type={show ? "text" : "password"} className="pe-10" />
-      <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 end-0 grid w-10 place-items-center text-ink/40 hover:text-ink" aria-label={show ? "Hide password" : "Show password"}>
+      <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 end-0 grid w-10 place-items-center text-fg/40 hover:text-fg" aria-label={show ? "Hide password" : "Show password"}>
         <Icon name={show ? "eyeOff" : "eye"} className="h-4 w-4" />
       </button>
     </div>
@@ -267,13 +321,13 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cn("relative mt-0.5 h-6 w-10 shrink-0 rounded-full transition-colors", checked ? "bg-brand" : "bg-black/15")}
+        className={cn("relative mt-0.5 h-6 w-10 shrink-0 rounded-full transition-colors", checked ? "bg-brand" : "bg-fg/15")}
       >
         <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[inset-inline-start]", checked ? "start-[18px]" : "start-0.5")} />
       </button>
       <span>
         <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="block text-xs text-ink/45">{hint}</span>}
+        {hint && <span className="block text-xs text-fg/45">{hint}</span>}
       </span>
     </label>
   );
@@ -282,7 +336,7 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 /** Language tabs used by every translated form. `missing` shows how many fields are empty per language. */
 export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: (l: Lang) => void; missing?: Partial<Record<Lang, number>> }) {
   return (
-    <div className="inline-flex rounded-xl bg-black/[0.05] p-1" role="tablist">
+    <div className="inline-flex rounded-xl bg-fg/[0.05] p-1" role="tablist">
       {ADMIN_LANGS.map((l) => (
         <button
           key={l.code}
@@ -292,7 +346,7 @@ export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: 
           onClick={() => onChange(l.code)}
           className={cn(
             "relative flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors",
-            value === l.code ? "bg-white text-ink shadow-sm" : "text-ink/55 hover:text-ink",
+            value === l.code ? "bg-surface text-fg shadow-sm" : "text-fg/55 hover:text-fg",
           )}
         >
           <span className={l.code === "ar" ? "font-arabic" : ""}>{l.label}</span>
@@ -335,19 +389,19 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }: {
             exit={{ y: 24, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl",
+              "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl",
               size === "sm" && "sm:max-w-md",
               size === "md" && "sm:max-w-xl",
               size === "lg" && "sm:max-w-3xl",
               size === "xl" && "sm:max-w-6xl",
             )}
           >
-            <header className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-5 py-4">
+            <header className="flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4">
               <h3 className="font-semibold">{title}</h3>
               <IconButton icon="x" label="Close" onClick={onClose} />
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-            {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-black/[0.06] bg-black/[0.015] px-5 py-3">{footer}</footer>}
+            {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
           </motion.div>
         </motion.div>
       )}
@@ -386,6 +440,10 @@ const ERRORS: Record<string, string> = {
   storage_not_configured: "File uploads are not set up. In Vercel, open the project → Storage → connect a Blob store, then redeploy.",
   file_too_large: "This file is too large.",
   not_found: "This item no longer exists.",
+  forbidden: "Your role does not give access to this section.",
+  last_admin: "At least one user must keep the Administrator role.",
+  duplicate_number: "Ce numéro de document existe déjà. Choisissez-en un autre.",
+  mail_not_configured: "L'envoi d'e-mails n'est pas configuré (variables SMTP_* sur Vercel).",
   server_error: "Server error. Please try again.",
 };
 
@@ -466,7 +524,7 @@ export function FeedbackProvider({ children, onUnauthorized }: { children: React
           </>
         }
       >
-        <p className="text-sm text-ink/65">{confirmState?.text}</p>
+        <p className="text-sm text-fg/65">{confirmState?.text}</p>
       </Modal>
     </FeedbackCtx.Provider>
   );

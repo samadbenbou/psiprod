@@ -5,7 +5,7 @@ import { SiteProvider } from "./lib/site";
 import "./styles.css";
 
 const path = window.location.pathname;
-const isAdmin = path === "/admin" || path.startsWith("/admin/");
+const isAdmin = path === "/admin" || path.startsWith("/admin/") || path.startsWith("/doc/");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
