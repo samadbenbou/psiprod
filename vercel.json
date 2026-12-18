@@ -1,35 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --no-audit --no-fund",
-  "buildCommand": "npm run build",
-  "outputDirectory": "frontend/dist",
-  "regions": ["fra1"],
-  "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/api/main?__route=sitemap" },
-    { "source": "/api/(.*)", "destination": "/api/main?__route=$1" },
-    { "source": "/(.*)", "destination": "/api/render?__path=$1" }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-    },
-    {
-      "source": "/media/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
-    },
-    {
-      "source": "/app.html",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
-    }
-  ]
+  "installCommand": "npm install --no-audit --no-fund && npm --prefix frontend install --no-audit --no-fund",
+  "buildCommand": "node scripts/vercel-build.mjs",
+  "outputDirectory": "frontend/dist"
 }
