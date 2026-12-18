@@ -27,10 +27,11 @@ async function loadFallback(): Promise<SiteData> {
       .filter((p: any) => p.active !== false)
       .map((p: any) => ({ ...p, active: true, service_id: bySlug[p.service] ?? null })),
     pages: withIds(raw.pages ?? []),
+    jobs: [],
   };
 }
 
-const EMPTY_LISTS = { productions: [], artists: [], posts: [], pages: [] };
+const EMPTY_LISTS = { productions: [], artists: [], posts: [], pages: [], jobs: [] };
 
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<SiteData | null>(null);

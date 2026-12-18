@@ -8,7 +8,10 @@ import nodemailer from 'nodemailer';
 
 export const mailConfigured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
-/** @param {{ to: string, subject: string, text: string, replyTo?: string }} msg */
+/**
+ * @param {{ to: string, subject: string, text: string, replyTo?: string, cc?: string, html?: string, from?: string,
+ *   attachments?: Array<{ filename: string, content: Buffer, contentType?: string }> }} msg
+ */
 export async function sendMail(msg) {
   if (!mailConfigured()) return;
   const port = Number(process.env.SMTP_PORT || 465);
@@ -22,5 +25,14 @@ export async function sendMail(msg) {
     socketTimeout: 15_000,
   });
   const from = process.env.SMTP_FROM || `PSIPROD Website <${process.env.SMTP_USER}>`;
-  await transport.sendMail({ from, to: msg.to, subject: msg.subject, text: msg.text, replyTo: msg.replyTo });
+  await transport.sendMail({
+    from: msg.from || from,
+    to: msg.to,
+    cc: msg.cc || undefined,
+    subject: msg.subject,
+    text: msg.text,
+    html: msg.html || undefined,
+    replyTo: msg.replyTo,
+    attachments: msg.attachments,
+  });
 }

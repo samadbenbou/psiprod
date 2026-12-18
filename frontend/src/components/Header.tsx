@@ -26,6 +26,8 @@ export const MOBILE_NAV = [
   { key: "works", to: "/works" },
   { key: "artists", to: "/artists" },
   { key: "about", to: "/about" },
+  { key: "team", to: "/team" },
+  { key: "careers", to: "/careers" },
   { key: "blog", to: "/blog" },
   { key: "contact", to: "/contact" },
 ];

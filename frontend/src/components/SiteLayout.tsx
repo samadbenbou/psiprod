@@ -1,15 +1,19 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, useLocation, useOutlet, useParams } from "react-router";
 import { I18nProvider, isLang, preferredLang } from "../lib/i18n";
 import { useSite } from "../lib/site";
 import { Cursor } from "./Cursor";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { SiteTracking } from "./marketing/Tracking";
 import { Preloader } from "./Preloader";
 import { SmoothScroll, scrollToTop, useLenis } from "./SmoothScroll";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
+
+/** Live chat widget: its own chunk, loaded once the site data is ready. */
+const LiveChat = lazy(() => import("./LiveChat"));
 
 export const IntroContext = { done: false };
 
@@ -60,6 +64,7 @@ function Shell({ lang }: { lang: string }) {
         />
       )}
       <Header />
+      {ready && <SiteTracking />}
       <AnimatePresence mode="wait" initial={false} onExitComplete={() => scrollToTop(lenis.current)}>
         <motion.div key={location.pathname} className="relative">
           <motion.div
@@ -80,6 +85,11 @@ function Shell({ lang }: { lang: string }) {
           {ready && <Footer />}
         </motion.div>
       </AnimatePresence>
+      {ready && (
+        <Suspense fallback={null}>
+          <LiveChat />
+        </Suspense>
+      )}
       <div className="grain" aria-hidden="true" />
     </>
   );

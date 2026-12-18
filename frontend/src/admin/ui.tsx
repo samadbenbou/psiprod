@@ -86,11 +86,14 @@ const ICON_PATHS: Record<string, string> = {
   collapse: "M11 17l-5-5 5-5M18 17l-5-5 5-5",
   expand: "M13 17l5-5-5-5M6 17l5-5-5-5",
   chevronRight: "M9 18l6-6-6-6",
+  chevronDown: "M6 9l6 6 6-6",
   printer: "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
   share: "M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",
   download: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",
   link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   whatsapp: "M3 21l1.7-5A9 9 0 1 1 8 19.3L3 21ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1.5-1.5-2-1-1 1c-1.2-.5-2.5-1.8-3-3l1-1-1-2L9 8.5Z",
+  phone: "M5 4h3.5l1.5 4.5-2.2 1.3a11 11 0 0 0 6.4 6.4l1.3-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z",
+  bot: "M12 3v3M7 8h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3ZM9.5 13h.01M14.5 13h.01M9.5 16.5h5M2 13v2M22 13v2",
   alert: "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01",
   calendar: "M3 5h18v16H3zM16 3v4M8 3v4M3 10h18",
   filter: "M22 3H2l8 9.5V19l4 2v-8.5z",
@@ -285,8 +288,11 @@ export function Field({ label, hint, required, children, className, htmlFor }: {
 const inputBase =
   "w-full rounded-lg border border-fg/[0.12] bg-surface px-3 text-sm text-fg outline-none transition-[border-color,box-shadow] placeholder:text-fg/30 focus:border-brand focus:shadow-[0_0_0_3px_rgba(237,33,35,0.12)] disabled:bg-fg/[0.03]";
 
+/** `cn` does not merge Tailwind classes: drop the default `w-full` when the caller sets its own width. */
+const sized = (className?: string) => (className && /(^|\s)w-/.test(className) ? inputBase.replace("w-full ", "") : inputBase);
+
 export function Input({ className, dir, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...rest} dir={dir} className={cn(inputBase, "h-10", dir === "rtl" && "font-arabic", className)} />;
+  return <input {...rest} dir={dir} className={cn(sized(className), "h-10", dir === "rtl" && "font-arabic", className)} />;
 }
 
 export function Textarea({ className, dir, rows = 4, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -295,7 +301,7 @@ export function Textarea({ className, dir, rows = 4, ...rest }: TextareaHTMLAttr
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...rest} className={cn(inputBase, "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pe-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")" }}>
+    <select {...rest} className={cn(sized(className), "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pe-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")" }}>
       {children}
     </select>
   );
@@ -444,6 +450,25 @@ const ERRORS: Record<string, string> = {
   last_admin: "At least one user must keep the Administrator role.",
   duplicate_number: "Ce numéro de document existe déjà. Choisissez-en un autre.",
   mail_not_configured: "L'envoi d'e-mails n'est pas configuré (variables SMTP_* sur Vercel).",
+  client_required: "Choisissez un client.",
+  supplier_required: "Choisissez un fournisseur.",
+  invalid_lines: "Ajoutez au moins une ligne (article ou prestation).",
+  amount_exceeds_balance: "Le montant dépasse le reste à payer.",
+  invalid_amount: "Saisissez un montant supérieur à zéro.",
+  not_payable: "Ce document ne peut pas recevoir de paiement (brouillon ou annulé).",
+  has_payments: "Ce document a des paiements enregistrés. Supprimez-les d'abord.",
+  in_use: "Ce document est lié à d'autres documents (avoirs…).",
+  not_convertible: "Cette conversion n'est pas possible pour ce document.",
+  already_invoiced: "Ce bon de livraison est déjà facturé.",
+  mixed_clients: "Les bons de livraison sélectionnés doivent appartenir au même client.",
+  mixed_currencies: "Les bons de livraison sélectionnés doivent être dans la même devise.",
+  nothing_selected: "Sélectionnez au moins un élément.",
+  invalid_email: "Adresse e-mail invalide.",
+  invalid_attachment: "La pièce jointe PDF est invalide ou trop lourde.",
+  invalid_quantity: "Quantité invalide.",
+  field_required: "Champ obligatoire manquant",
+  document_required: "Choisissez un document.",
+  invalid_rate: "Taux invalide.",
   server_error: "Server error. Please try again.",
 };
 

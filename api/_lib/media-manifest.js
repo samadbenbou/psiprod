@@ -53,48 +53,96 @@ export default [
   "size": 22063
  },
  {
+  "path": "/media/clients/auto-hall.svg",
+  "size": 20216
+ },
+ {
   "path": "/media/clients/bauer-energie.png",
   "size": 15308
+ },
+ {
+  "path": "/media/clients/bauer-energie.svg",
+  "size": 10537
  },
  {
   "path": "/media/clients/biples.png",
   "size": 13533
  },
  {
+  "path": "/media/clients/biples.svg",
+  "size": 8682
+ },
+ {
   "path": "/media/clients/campus-international.png",
   "size": 16149
+ },
+ {
+  "path": "/media/clients/campus-international.svg",
+  "size": 21813
  },
  {
   "path": "/media/clients/ecohabitat-lux.png",
   "size": 12629
  },
  {
+  "path": "/media/clients/ecohabitat-lux.svg",
+  "size": 11030
+ },
+ {
   "path": "/media/clients/efca.png",
   "size": 19697
+ },
+ {
+  "path": "/media/clients/efca.svg",
+  "size": 9336
  },
  {
   "path": "/media/clients/fairouz.png",
   "size": 13350
  },
  {
+  "path": "/media/clients/fairouz.svg",
+  "size": 8771
+ },
+ {
   "path": "/media/clients/oxima.png",
   "size": 18424
+ },
+ {
+  "path": "/media/clients/oxima.svg",
+  "size": 17071
  },
  {
   "path": "/media/clients/plan-b.png",
   "size": 11075
  },
  {
+  "path": "/media/clients/plan-b.svg",
+  "size": 7487
+ },
+ {
   "path": "/media/clients/proway.png",
   "size": 11592
+ },
+ {
+  "path": "/media/clients/proway.svg",
+  "size": 9225
  },
  {
   "path": "/media/clients/rooh.png",
   "size": 14134
  },
  {
+  "path": "/media/clients/rooh.svg",
+  "size": 14777
+ },
+ {
   "path": "/media/clients/yuron.png",
   "size": 11913
+ },
+ {
+  "path": "/media/clients/yuron.svg",
+  "size": 7161
  },
  {
   "path": "/media/og-image.jpg",

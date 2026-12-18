@@ -5,6 +5,7 @@ import { SERVICE_ICON_NAMES, ServiceIcon } from "../components/Icons";
 import { api } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
+import { CaptionsField, SeoField, TrTextField } from "./marketing/fields";
 import { GalleryField, MediaField, MediaThumb } from "./media";
 import {
   ADMIN_LANGS,
@@ -30,11 +31,13 @@ import {
 
 type Row = Record<string, unknown> & { id: number };
 
-type FieldType = "text" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "date";
+type FieldType = "text" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "date" | "select" | "seo" | "captions" | "trtext";
 
 type FieldDef = {
   label: string;
   type: FieldType;
+  /** Choices of a "select" field. */
+  options?: { value: string; label: string }[];
   tr?: boolean;
   required?: boolean;
   hint?: string;
@@ -67,6 +70,33 @@ export type ResourceDef = {
 const tr = (name: string) => ADMIN_LANGS.map((l) => `${name}_${l.code}`);
 const trDefaults = (...names: string[]) => Object.fromEntries(names.flatMap((n) => tr(n).map((k) => [k, ""])));
 
+/**
+ * Optional translated fields edited by a custom field ("seo", "trtext"): stored as plain per-language
+ * fields so they are saved, but never counted as missing translations.
+ */
+const hiddenTr = (...names: string[]): Record<string, FieldDef> => Object.fromEntries(names.flatMap((n) => tr(n).map((k) => [k, { label: k, type: "text" as FieldType }])));
+/** SEO card fields: meta title + description per language, edited by the "seo" field. */
+const SEO_FIELDS: Record<string, FieldDef> = {
+  seo: { label: "Search engine (SEO)", type: "seo" },
+  ...hiddenTr("seo_title", "seo_description"),
+};
+const SEO_CARD: CardDef = { title: "Search engine (SEO)", description: "Google title & description. Leave empty to use the title and summary.", fields: ["seo"], translated: true };
+
+/** Disciplines (team.department / jobs.department), labelled on the website by texts team.dept.<value>. */
+export const TEAM_DEPARTMENTS = [
+  { value: "", label: "— None —" },
+  { value: "direction", label: "Creative direction" },
+  { value: "design", label: "Design (graphic, UI/UX)" },
+  { value: "development", label: "Development (web & apps)" },
+  { value: "film", label: "Film & photography" },
+  { value: "3d", label: "3D & motion" },
+  { value: "content", label: "Content writing" },
+  { value: "marketing", label: "Marketing" },
+  { value: "sound", label: "Sound & music" },
+  { value: "events", label: "Events" },
+  { value: "production", label: "Production" },
+];
+
 export const RESOURCES: Record<string, ResourceDef> = {
   projects: {
     key: "projects",
@@ -86,19 +116,27 @@ export const RESOURCES: Record<string, ResourceDef> = {
       featured: { label: "Featured on home page", type: "toggle" },
       active: { label: "Published", type: "toggle", hint: "Hidden projects are not shown on the website." },
       cover: { label: "Cover image", type: "image", hint: "Landscape image, ideally 1600 px wide or more." },
-      gallery: { label: "Gallery", type: "gallery", hint: "Images shown on the project page, in this order." },
+      gallery: { label: "Gallery", type: "gallery", hint: "Images shown on the project page, in this order. Visitors can open them full screen." },
+      gallery_captions: { label: "Image captions", type: "captions", hint: "Optional. Shown under each image and in the full-screen viewer (also used as image descriptions for Google)." },
       video_url: { label: "Video", type: "video", hint: "YouTube or Vimeo link, or an uploaded MP4." },
+      scope: { label: "Scope of work", type: "trtext", rows: 6, placeholder: "Brand strategy\nLogo & visual identity\nBrand guidelines", hint: "Optional. One deliverable per line, shown as a numbered list on the project page." },
+      ...hiddenTr("scope"),
+      tools: { label: "Tools & software", type: "text", placeholder: "Illustrator, Photoshop, Cinema 4D, Blender", hint: "Comma-separated, shown as tags." },
+      behance_url: { label: "Behance link", type: "url", placeholder: "https://www.behance.net/gallery/…", hint: "Adds a “View on Behance” button." },
+      ...SEO_FIELDS,
     },
     main: [
-      { title: "Content", fields: ["title", "location", "summary", "body"], translated: true },
-      { title: "Gallery & video", fields: ["gallery", "video_url"] },
+      { title: "Content", fields: ["title", "location", "summary", "body", "scope"], translated: true },
+      { title: "Gallery & video", fields: ["gallery", "gallery_captions", "video_url"] },
+      SEO_CARD,
     ],
     side: [
       { title: "Publishing", fields: ["active", "featured"] },
       { title: "Details", fields: ["service_id", "client", "year", "slug"] },
+      { title: "Tools & links", fields: ["tools", "behance_url"] },
       { title: "Cover", fields: ["cover"] },
     ],
-    defaults: { slug: "", service_id: null, client: "", year: String(new Date().getFullYear()), cover: "", gallery: [], video_url: "", featured: false, active: true, ...trDefaults("title", "location", "summary", "body") },
+    defaults: { slug: "", service_id: null, client: "", year: String(new Date().getFullYear()), cover: "", gallery: [], gallery_captions: {}, video_url: "", tools: "", behance_url: "", featured: false, active: true, ...trDefaults("title", "location", "summary", "body", "scope", "seo_title", "seo_description") },
     title: (r) => String(r.title_en || "Untitled"),
     subtitle: (r, { services }) => [r.client, services.find((s) => s.id === r.service_id)?.title_en, r.year].filter(Boolean).join(" · "),
     image: (r) => String(r.cover || ""),
@@ -119,13 +157,14 @@ export const RESOURCES: Record<string, ResourceDef> = {
       icon: { label: "Icon", type: "icon" },
       image: { label: "Image", type: "image" },
       active: { label: "Published", type: "toggle" },
+      ...SEO_FIELDS,
     },
-    main: [{ title: "Content", fields: ["title", "summary", "body", "deliverables"], translated: true }],
+    main: [{ title: "Content", fields: ["title", "summary", "body", "deliverables"], translated: true }, SEO_CARD],
     side: [
       { title: "Publishing", fields: ["active", "slug"] },
       { title: "Appearance", fields: ["icon", "image"] },
     ],
-    defaults: { slug: "", icon: "branding", image: "", active: true, ...trDefaults("title", "summary", "body", "deliverables") },
+    defaults: { slug: "", icon: "branding", image: "", active: true, ...trDefaults("title", "summary", "body", "deliverables", "seo_title", "seo_description") },
     title: (r) => String(r.title_en || "Untitled"),
     subtitle: (r) => String(r.summary_en || "").slice(0, 110),
     image: (r) => String(r.image || ""),
@@ -149,16 +188,18 @@ export const RESOURCES: Record<string, ResourceDef> = {
       logo: { label: "Logo", type: "image", aspect: "aspect-[2/1]", hint: "Optional." },
       video_url: { label: "Featured video", type: "video", hint: "YouTube or Vimeo link, or an uploaded MP4." },
       gallery: { label: "Gallery", type: "gallery" },
+      ...SEO_FIELDS,
     },
     main: [
       { title: "Content", fields: ["title", "kind", "summary", "body"], translated: true },
       { title: "Video & gallery", fields: ["video_url", "gallery"] },
+      SEO_CARD,
     ],
     side: [
       { title: "Publishing", fields: ["active", "slug", "channel_url"] },
       { title: "Images", fields: ["cover", "logo"] },
     ],
-    defaults: { slug: "", cover: "", logo: "", channel_url: "", video_url: "", gallery: [], active: true, ...trDefaults("title", "kind", "summary", "body") },
+    defaults: { slug: "", cover: "", logo: "", channel_url: "", video_url: "", gallery: [], active: true, ...trDefaults("title", "kind", "summary", "body", "seo_title", "seo_description") },
     title: (r) => String(r.title_en || "Untitled"),
     subtitle: (r) => [r.kind_en, r.summary_en].filter(Boolean).join(" — ").slice(0, 120),
     image: (r) => String(r.cover || ""),
@@ -196,19 +237,24 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: {
       title: { label: "Title", type: "text", tr: true, required: true },
       excerpt: { label: "Excerpt", type: "textarea", tr: true, rows: 3, hint: "Short introduction shown on the blog cards." },
-      body: { label: "Article", type: "textarea", tr: true, rows: 14, hint: "Leave an empty line between paragraphs." },
+      body: { label: "Article", type: "textarea", tr: true, rows: 16, hint: "Formatting: “## ” at the start of a line makes a heading (2 headings or more add a table of contents), “- ” makes a bullet point, an empty line starts a new paragraph." },
       slug: { label: "URL slug", type: "text", hint: "Leave empty to generate it from the English title." },
       service_id: { label: "Category", type: "service" },
       published_at: { label: "Publication date", type: "date" },
       active: { label: "Published", type: "toggle", hint: "Unpublished articles are drafts." },
-      cover: { label: "Cover image", type: "image" },
+      featured: { label: "Featured article", type: "toggle", hint: "Shown large at the top of the blog." },
+      cover: { label: "Cover image", type: "image", hint: "Also used when the article is shared on social media (1200×630 works best)." },
+      author: { label: "Author", type: "text", placeholder: "Name of the writer", hint: "Shown on the article and given to Google." },
+      tags: { label: "Tags", type: "text", placeholder: "Branding, 3D, Events", hint: "Comma-separated. Used for related articles and search." },
+      ...SEO_FIELDS,
     },
-    main: [{ title: "Article", fields: ["title", "excerpt", "body"], translated: true }],
+    main: [{ title: "Article", fields: ["title", "excerpt", "body"], translated: true }, SEO_CARD],
     side: [
-      { title: "Publishing", fields: ["active", "published_at", "service_id", "slug"] },
+      { title: "Publishing", fields: ["active", "featured", "published_at", "service_id", "slug"] },
+      { title: "Author & tags", fields: ["author", "tags"] },
       { title: "Cover", fields: ["cover"] },
     ],
-    defaults: { slug: "", service_id: null, cover: "", published_at: new Date().toISOString().slice(0, 10), active: true, ...trDefaults("title", "excerpt", "body") },
+    defaults: { slug: "", service_id: null, cover: "", author: "", tags: "", featured: false, published_at: new Date().toISOString().slice(0, 10), active: true, ...trDefaults("title", "excerpt", "body", "seo_title", "seo_description") },
     title: (r) => String(r.title_en || "Untitled"),
     subtitle: (r, { services }) => [r.published_at, services.find((s) => s.id === r.service_id)?.title_en].filter(Boolean).join(" · "),
     image: (r) => String(r.cover || ""),
@@ -276,23 +322,88 @@ export const RESOURCES: Record<string, ResourceDef> = {
     label: "Team",
     singular: "team member",
     icon: "team",
-    description: "People shown on the About page.",
+    description: "People shown on the About and Team pages, grouped by discipline on the Team page. Drag to reorder.",
     fields: {
       name: { label: "Name", type: "text", required: true },
-      role: { label: "Role", type: "text", tr: true },
+      role: { label: "Role", type: "text", tr: true, placeholder: "Creative director, Filmmaker, Content writer…" },
       bio: { label: "Short bio", type: "textarea", tr: true, rows: 4 },
+      department: { label: "Discipline", type: "select", options: TEAM_DEPARTMENTS, hint: "The Team page groups people by discipline." },
+      skills: { label: "Skills & tools", type: "text", placeholder: "Cinema 4D, Blender, After Effects", hint: "Comma-separated." },
+      linkedin: { label: "LinkedIn", type: "url", placeholder: "https://www.linkedin.com/in/…" },
+      portfolio: { label: "Portfolio", type: "url", placeholder: "https://www.behance.net/…" },
       photo: { label: "Photo", type: "image", aspect: "aspect-square" },
+      featured: { label: "Featured", type: "toggle", hint: "Shown first on the Team page." },
       active: { label: "Published", type: "toggle" },
     },
     main: [{ title: "Profile", fields: ["role", "bio"], translated: true }],
     side: [
-      { title: "Details", fields: ["name", "active"] },
+      { title: "Details", fields: ["name", "department", "active", "featured"] },
+      { title: "Links & skills", fields: ["skills", "linkedin", "portfolio"] },
       { title: "Photo", fields: ["photo"] },
     ],
-    defaults: { name: "", photo: "", active: true, ...trDefaults("role", "bio") },
+    defaults: { name: "", photo: "", department: "", skills: "", linkedin: "", portfolio: "", featured: false, active: true, ...trDefaults("role", "bio") },
     title: (r) => String(r.name || "Untitled"),
-    subtitle: (r) => String(r.role_en || ""),
+    subtitle: (r) => [r.role_en, TEAM_DEPARTMENTS.find((d) => d.value === r.department && d.value)?.label].filter(Boolean).join(" · "),
     image: (r) => String(r.photo || ""),
+  },
+  jobs: {
+    key: "jobs",
+    label: "Job openings",
+    singular: "job opening",
+    icon: "briefcase",
+    description: "Positions shown on the Careers page. Applications arrive in Applications. Unpublished offers are drafts; offers past their deadline disappear from the website automatically.",
+    feature: "careers",
+    fields: {
+      title: { label: "Position", type: "text", tr: true, required: true, placeholder: "3D & Motion Designer" },
+      summary: { label: "Short summary", type: "textarea", tr: true, rows: 3, hint: "One or two sentences, shown in the list of openings." },
+      body: { label: "Description", type: "textarea", tr: true, rows: 12, hint: "“## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph." },
+      requirements: { label: "Profile & requirements", type: "textarea", tr: true, rows: 7, hint: "One item per line, starting with “- ”." },
+      benefits: { label: "What we offer", type: "textarea", tr: true, rows: 5, hint: "One item per line, starting with “- ”." },
+      ...SEO_FIELDS,
+      department: { label: "Team", type: "select", options: TEAM_DEPARTMENTS },
+      city: { label: "City", type: "text", placeholder: "Casablanca" },
+      location_type: { label: "Work mode", type: "select", options: [{ value: "onsite", label: "On site" }, { value: "hybrid", label: "Hybrid" }, { value: "remote", label: "Remote" }] },
+      contract: {
+        label: "Contract",
+        type: "select",
+        options: [
+          { value: "cdi", label: "CDI (permanent)" },
+          { value: "cdd", label: "CDD (fixed-term)" },
+          { value: "freelance", label: "Freelance" },
+          { value: "internship", label: "Internship (stage)" },
+          { value: "part_time", label: "Part-time" },
+        ],
+      },
+      experience: { label: "Experience", type: "text", placeholder: "2+ years" },
+      salary: { label: "Salary", type: "text", placeholder: "Optional — e.g. 8 000 – 12 000 MAD / month", hint: "Leave empty to hide it." },
+      deadline: { label: "Application deadline", type: "date", hint: "Optional. The offer is hidden from the website after this date." },
+      slug: { label: "URL slug", type: "text", hint: "Leave empty to generate it from the English title." },
+      featured: { label: "Highlight", type: "toggle", hint: "Shown first, with a “Hiring now” badge." },
+      active: { label: "Published", type: "toggle", hint: "Unpublished offers are drafts." },
+    },
+    main: [
+      { title: "Offer", fields: ["title", "summary", "body", "requirements", "benefits"], translated: true },
+      SEO_CARD,
+    ],
+    side: [
+      { title: "Publishing", fields: ["active", "featured", "deadline", "slug"] },
+      { title: "Details", fields: ["department", "city", "location_type", "contract", "experience", "salary"] },
+    ],
+    defaults: {
+      slug: "", department: "", city: "Casablanca", location_type: "onsite", contract: "cdi", experience: "", salary: "", deadline: null, featured: false, active: true,
+      ...trDefaults("title", "summary", "body", "requirements", "benefits", "seo_title", "seo_description"),
+    },
+    title: (r) => String(r.title_en || "Untitled"),
+    subtitle: (r) =>
+      [
+        TEAM_DEPARTMENTS.find((d) => d.value === r.department && d.value)?.label,
+        r.city,
+        String(r.contract || "").toUpperCase().replace("_", "-"),
+        r.deadline ? `until ${String(r.deadline).slice(0, 10)}` : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    viewUrl: (r) => `/en/careers/${r.slug}`,
   },
   testimonials: {
     key: "testimonials",
@@ -316,6 +427,36 @@ export const RESOURCES: Record<string, ResourceDef> = {
     title: (r) => String(r.name || "Untitled"),
     subtitle: (r) => [r.company, String(r.quote_en || "").slice(0, 90)].filter(Boolean).join(" — "),
     image: (r) => String(r.photo || ""),
+  },
+  faqs: {
+    key: "faqs",
+    feature: "chat",
+    label: "FAQ & chat answers",
+    singular: "question",
+    icon: "messages",
+    description:
+      "General questions answered automatically by the website chat assistant. Write the question as visitors would ask it, and add keywords (any language) to help the assistant recognise it. Drag to reorder: the first four are suggested when the chat opens.",
+    fields: {
+      question: { label: "Question", type: "text", tr: true, required: true },
+      answer: { label: "Answer", type: "textarea", tr: true, rows: 6, hint: "Plain text. E-mail addresses, phone numbers and links become clickable in the chat." },
+      category: { label: "Category", type: "text", placeholder: "Services, Quotes & pricing, Process…" },
+      keywords: {
+        label: "Keywords",
+        type: "textarea",
+        rows: 4,
+        hint: "Comma-separated words or phrases visitors may type, in any language — e.g. price, tarif, devis, سعر. Synonyms such as cost/prix/ثمن are already understood.",
+      },
+      link: { label: "“Learn more” link", type: "text", placeholder: "/services", hint: "Optional page shown under the answer, e.g. /contact or /services/branding (the language is added automatically)." },
+      active: { label: "Active", type: "toggle", hint: "Inactive questions are never used by the assistant." },
+    },
+    main: [{ title: "Question & answer", fields: ["question", "answer"], translated: true }],
+    side: [
+      { title: "Publishing", fields: ["active", "category"] },
+      { title: "Matching", description: "Test how the assistant answers in Live chat → Settings.", fields: ["keywords", "link"] },
+    ],
+    defaults: { category: "", keywords: "", link: "", active: true, ...trDefaults("question", "answer") },
+    title: (r) => String(r.question_en || "Untitled"),
+    subtitle: (r) => [r.category, Number(r.hits) ? `answered ${r.hits}×` : "", String(r.answer_en || "").slice(0, 80)].filter(Boolean).join(" · "),
   },
 };
 
@@ -501,12 +642,21 @@ function IconPicker({ value, onChange }: { value: string; onChange: (v: string) 
   );
 }
 
+/** Defaults of a new item, with text fields prefilled from the URL (e.g. /admin/faqs/new?question_fr=…). */
+function newDefaults(def: ResourceDef): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...def.defaults };
+  for (const [k, v] of new URLSearchParams(window.location.search)) {
+    if (k in def.defaults && typeof def.defaults[k] === "string") out[k] = v.slice(0, 2000);
+  }
+  return out;
+}
+
 export function ResourceEditor({ def }: { def: ResourceDef }) {
   const { id } = useParams();
   const isNew = id === "new";
   const navigate = useNavigate();
   const fb = useFeedback();
-  const [form, setForm] = useState<Record<string, unknown> | null>(isNew ? { ...def.defaults } : null);
+  const [form, setForm] = useState<Record<string, unknown> | null>(isNew ? newDefaults(def) : null);
   const [saved, setSaved] = useState<string>(isNew ? JSON.stringify(def.defaults) : "");
   const [lang, setLang] = useState<Lang>("en");
   const [saving, setSaving] = useState(false);
@@ -515,7 +665,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
 
   useEffect(() => {
     if (isNew) {
-      setForm({ ...def.defaults });
+      setForm(newDefaults(def));
       setSaved(JSON.stringify(def.defaults));
       return;
     }
@@ -659,6 +809,18 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
             </Select>
           </Field>
         );
+      case "select":
+        return (
+          <Field key={name} label={f.label} hint={f.hint}>
+            <Select value={String(value ?? "")} onChange={(e) => set(key, e.target.value)}>
+              {(f.options ?? []).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        );
       case "date":
         return (
           <Field key={name} label={f.label}>
@@ -671,6 +833,12 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
             <IconPicker value={String(value ?? "")} onChange={(v) => set(key, v)} />
           </Field>
         );
+      case "seo":
+        return <SeoField key={name} resource={def.key} form={form} lang={lang} set={set} />;
+      case "captions":
+        return <CaptionsField key={name} label={f.label} hint={f.hint} gallery={Array.isArray(form.gallery) ? (form.gallery as string[]) : []} value={value} onChange={(v) => set(key, v)} />;
+      case "trtext":
+        return <TrTextField key={name} name={name} label={f.label} hint={f.hint} placeholder={f.placeholder} rows={f.rows} lang={lang} form={form} set={set} />;
     }
   };
 

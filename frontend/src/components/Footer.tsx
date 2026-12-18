@@ -6,6 +6,9 @@ import { useSiteData } from "../lib/site";
 import { Logo, Wordmark } from "./Logo";
 import { SOCIAL_ORDER, SocialIcon, socialLabel, ArrowUpRight } from "./Icons";
 import { useLenis, scrollToTop } from "./SmoothScroll";
+import { NewsletterBand } from "./marketing/Newsletter";
+import { openCookieSettings } from "./marketing/Tracking";
+import { hasTags } from "./marketing/tags";
 
 const FOOTER_NAV = [
   { key: "home", to: "" },
@@ -16,8 +19,9 @@ const FOOTER_NAV = [
 ];
 const FOOTER_COMPANY: { key: string; to: string; page?: string }[] = [
   { key: "about", to: "/about" },
+  { key: "team", to: "/team" },
   { key: "partners", to: "/clients" },
-  { key: "join", to: "/join-us", page: "join-us" },
+  { key: "careers", to: "/careers" },
   { key: "contact", to: "/contact" },
 ];
 const LEGAL = [
@@ -37,6 +41,9 @@ export function Footer() {
 
   return (
     <footer ref={ref} className="relative overflow-hidden bg-ink pt-20 sm:pt-28">
+      <div className="container-x mb-16 sm:mb-20">
+        <NewsletterBand />
+      </div>
       <div className="container-x grid gap-12 border-b border-white/10 pb-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1fr_0.8fr_1.2fr]">
         <div>
           <Logo className="h-11 w-auto text-white" />
@@ -128,6 +135,11 @@ export function Footer() {
               {t(`nav.${n.key}`)}
             </Link>
           ))}
+          {hasTags(settings.marketing) && settings.marketing?.consent_banner !== false && (
+            <button type="button" onClick={openCookieSettings} className="hover:text-white">
+              {t("cookies.settings")}
+            </button>
+          )}
         </nav>
         <button type="button" onClick={() => scrollToTop(lenis.current, false)} className="group inline-flex items-center gap-2 text-white/70 hover:text-white">
           {t("common.back_to_top")}

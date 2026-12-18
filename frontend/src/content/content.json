@@ -24,7 +24,108 @@
       "pinterest": ""
     },
     "showreel_url": "",
-    "hero_video": ""
+    "hero_video": "",
+    "marketing": {
+      "ga4_id": "",
+      "gtm_id": "",
+      "meta_pixel_id": "",
+      "linkedin_partner_id": "",
+      "tiktok_pixel_id": "",
+      "clarity_id": "",
+      "hotjar_id": "",
+      "google_site_verification": "",
+      "bing_site_verification": "",
+      "facebook_domain_verification": "",
+      "pinterest_verification": "",
+      "consent_banner": true,
+      "newsletter": true,
+      "noindex": false,
+      "og_image": "",
+      "twitter_handle": "",
+      "keywords": {
+        "en": "creative agency Casablanca, media production Morocco, video production, branding, 3D, web development, events",
+        "fr": "agence créative Casablanca, production audiovisuelle Maroc, production vidéo, branding, 3D, développement web, événementiel",
+        "ar": "وكالة إبداعية الدار البيضاء, إنتاج سمعي بصري المغرب, إنتاج الفيديو, الهوية البصرية, ثلاثي الأبعاد, تطوير المواقع, الفعاليات"
+      }
+    },
+    "tools": [
+      {
+        "name": "Adobe Photoshop",
+        "short": "Ps",
+        "category": "Design",
+        "logo": ""
+      },
+      {
+        "name": "Adobe Illustrator",
+        "short": "Ai",
+        "category": "Design",
+        "logo": ""
+      },
+      {
+        "name": "Adobe InDesign",
+        "short": "Id",
+        "category": "Design",
+        "logo": ""
+      },
+      {
+        "name": "Adobe Premiere Pro",
+        "short": "Pr",
+        "category": "Video",
+        "logo": ""
+      },
+      {
+        "name": "Adobe After Effects",
+        "short": "Ae",
+        "category": "Motion",
+        "logo": ""
+      },
+      {
+        "name": "Adobe Lightroom",
+        "short": "Lr",
+        "category": "Photo",
+        "logo": ""
+      },
+      {
+        "name": "Adobe Audition",
+        "short": "Au",
+        "category": "Audio",
+        "logo": ""
+      },
+      {
+        "name": "Cinema 4D",
+        "short": "C4D",
+        "category": "3D",
+        "logo": ""
+      },
+      {
+        "name": "Blender",
+        "short": "Bl",
+        "category": "3D",
+        "logo": ""
+      },
+      {
+        "name": "3ds Max",
+        "short": "3ds",
+        "category": "3D",
+        "logo": ""
+      }
+    ],
+    "credentials": {
+      "ccm": {
+        "enabled": true,
+        "authority": "Centre Cinématographique Marocain (CCM)",
+        "city": "Rabat",
+        "number": "",
+        "year": "",
+        "document": "",
+        "title_en": "",
+        "title_fr": "",
+        "title_ar": "",
+        "text_en": "",
+        "text_fr": "",
+        "text_ar": ""
+      }
+    }
   },
   "services": [
     {
@@ -757,62 +858,62 @@
   "clients": [
     {
       "name": "Auto Hall",
-      "logo": "/media/clients/auto-hall.png",
+      "logo": "/media/clients/auto-hall.svg",
       "url": ""
     },
     {
       "name": "Plan B",
-      "logo": "/media/clients/plan-b.png",
+      "logo": "/media/clients/plan-b.svg",
       "url": ""
     },
     {
       "name": "Bauer Energie",
-      "logo": "/media/clients/bauer-energie.png",
+      "logo": "/media/clients/bauer-energie.svg",
       "url": ""
     },
     {
       "name": "EcoHabitatLux",
-      "logo": "/media/clients/ecohabitat-lux.png",
+      "logo": "/media/clients/ecohabitat-lux.svg",
       "url": ""
     },
     {
       "name": "Oxima Digital Academy",
-      "logo": "/media/clients/oxima.png",
+      "logo": "/media/clients/oxima.svg",
       "url": ""
     },
     {
       "name": "Campus International Maroc",
-      "logo": "/media/clients/campus-international.png",
+      "logo": "/media/clients/campus-international.svg",
       "url": ""
     },
     {
       "name": "Proway",
-      "logo": "/media/clients/proway.png",
+      "logo": "/media/clients/proway.svg",
       "url": ""
     },
     {
       "name": "EFCA",
-      "logo": "/media/clients/efca.png",
+      "logo": "/media/clients/efca.svg",
       "url": ""
     },
     {
       "name": "Rooh",
-      "logo": "/media/clients/rooh.png",
+      "logo": "/media/clients/rooh.svg",
       "url": ""
     },
     {
       "name": "Fairouz",
-      "logo": "/media/clients/fairouz.png",
+      "logo": "/media/clients/fairouz.svg",
       "url": ""
     },
     {
       "name": "Yuron",
-      "logo": "/media/clients/yuron.png",
+      "logo": "/media/clients/yuron.svg",
       "url": ""
     },
     {
       "name": "Biples",
-      "logo": "/media/clients/biples.png",
+      "logo": "/media/clients/biples.svg",
       "url": ""
     }
   ],
@@ -908,7 +1009,9 @@
       "role_ar": "المؤسس والرئيس التنفيذي",
       "bio_en": "Samad founded PSIPROD in Casablanca in 2018 and has grown it into a full-service creative agency working across Morocco, Europe and the Gulf.",
       "bio_fr": "Samad a fondé PSIPROD à Casablanca en 2018 et en a fait une agence créative à service complet active au Maroc, en Europe et dans le Golfe.",
-      "bio_ar": "أسّس صمد PSIPROD في الدار البيضاء سنة 2018، وطوّرها لتصبح وكالة إبداعية متكاملة تعمل في المغرب وأوروبا والخليج."
+      "bio_ar": "أسّس صمد PSIPROD في الدار البيضاء سنة 2018، وطوّرها لتصبح وكالة إبداعية متكاملة تعمل في المغرب وأوروبا والخليج.",
+      "department": "direction",
+      "featured": true
     }
   ],
   "testimonials": [

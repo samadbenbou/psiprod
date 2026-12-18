@@ -21,11 +21,61 @@ export type Project = {
   featured: boolean;
   sort: number;
   active: boolean;
-} & Tr<"title" | "location" | "summary" | "body">;
+  /** Per-image captions keyed by gallery path: { "/media/x.webp": { en, fr, ar } }. */
+  gallery_captions?: Record<string, Partial<Record<Lang, string>> | string>;
+  behance_url?: string;
+  /** Comma-separated software / tools used on the project. */
+  tools?: string;
+} & Tr<"title" | "location" | "summary" | "body"> &
+  Partial<Tr<"scope" | "seo_title" | "seo_description">>;
 
 export type Client = { id: number; name: string; logo: string; url: string; sort: number; active: boolean };
 export type Milestone = { id: number; year: string; sort: number; active: boolean } & Tr<"place" | "text">;
-export type TeamMember = { id: number; name: string; photo: string; sort: number; active: boolean } & Tr<"role" | "bio">;
+export type TeamMember = {
+  id: number;
+  name: string;
+  photo: string;
+  /** Discipline on the Team page: direction, design, development, film, 3d, content, sound, marketing, events, production. */
+  department?: string;
+  linkedin?: string;
+  portfolio?: string;
+  /** Comma-separated skills / tools. */
+  skills?: string;
+  featured?: boolean;
+  sort: number;
+  active: boolean;
+} & Tr<"role" | "bio">;
+
+export type Job = {
+  id: number;
+  slug: string;
+  department: string;
+  city: string;
+  location_type: "onsite" | "hybrid" | "remote" | string;
+  contract: "cdi" | "cdd" | "freelance" | "internship" | "part_time" | string;
+  experience: string;
+  salary: string;
+  deadline: string | null;
+  featured: boolean;
+  sort: number;
+  active: boolean;
+  created_at?: string;
+  updated_at?: string;
+} & Tr<"title" | "summary" | "body" | "requirements" | "benefits"> &
+  Partial<Tr<"seo_title" | "seo_description">>;
+
+/** Software shown on the Team / About pages (settings.tools). */
+export type Tool = { name: string; short?: string; category?: string; logo?: string };
+
+/** Filming authorization and other official credentials (settings.credentials). */
+export type Credential = {
+  enabled?: boolean;
+  authority?: string;
+  city?: string;
+  number?: string;
+  year?: string;
+  document?: string;
+} & Partial<Tr<"title" | "text">>;
 export type Testimonial = { id: number; name: string; company: string; photo: string; sort: number; active: boolean } & Tr<"quote">;
 
 export type Production = {
@@ -48,7 +98,14 @@ export type Post = {
   published_at: string | null;
   sort: number;
   active: boolean;
-} & Tr<"title" | "excerpt" | "body">;
+  author?: string;
+  /** Comma-separated tags. */
+  tags?: string;
+  featured?: boolean;
+  created_at?: string;
+  updated_at?: string;
+} & Tr<"title" | "excerpt" | "body"> &
+  Partial<Tr<"seo_title" | "seo_description">>;
 export type Page = { id: number; slug: string; sort: number; active: boolean } & Tr<"title" | "body">;
 
 export type Settings = {
@@ -63,8 +120,35 @@ export type Settings = {
   showreel_url?: string;
   hero_video?: string;
   default_lang?: Lang;
+  tools?: Tool[];
+  credentials?: { ccm?: Credential; [key: string]: Credential | undefined };
+  marketing?: MarketingSettings;
   [key: string]: unknown;
 };
+
+/** settings.marketing: tracking tags (loaded only after cookie consent), verification codes, SEO defaults. */
+export type MarketingSettings = {
+  ga4_id?: string;
+  gtm_id?: string;
+  meta_pixel_id?: string;
+  linkedin_partner_id?: string;
+  tiktok_pixel_id?: string;
+  clarity_id?: string;
+  hotjar_id?: string;
+  google_site_verification?: string;
+  bing_site_verification?: string;
+  facebook_domain_verification?: string;
+  pinterest_verification?: string;
+  consent_banner?: boolean;
+  newsletter?: boolean;
+  noindex?: boolean;
+  og_image?: string;
+  twitter_handle?: string;
+  keywords?: Partial<Record<Lang, string>>;
+};
+
+/** FAQ entry, managed in /admin/faqs. */
+export type Faq = { id: number; category: string; link: string; sort: number } & Tr<"question" | "answer">;
 
 export type TextsMap = Record<string, Partial<Record<Lang, string>>>;
 
@@ -81,4 +165,7 @@ export type SiteData = {
   artists: Artist[];
   posts: Post[];
   pages: Page[];
+  jobs: Job[];
+  /** General questions (also answered by the live chat assistant). Absent on the PHP API. */
+  faqs?: Faq[];
 };

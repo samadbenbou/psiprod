@@ -49,8 +49,8 @@ export const NAV: NavGroup[] = [
     title: "Équipe & Recrutement",
     items: [
       { to: "/admin/staff", label: "Personnel", icon: "idcard", section: "staff", feature: "biz", keywords: "staff employees team hr" },
-      { to: "/admin/jobs", label: "Offres d'emploi", icon: "briefcase", section: "careers", feature: "careers", keywords: "jobs openings careers positions" },
-      { to: "/admin/applications", label: "Candidatures", icon: "userCheck", section: "careers", feature: "careers", keywords: "applications candidates cv resumes" },
+      { to: "/admin/jobs", label: "Job openings", icon: "briefcase", section: "careers", feature: "careers", keywords: "jobs openings careers positions" },
+      { to: "/admin/applications", label: "Applications", icon: "userCheck", section: "careers", feature: "careers", keywords: "applications candidates cv resumes" },
     ],
   },
   {
@@ -92,11 +92,19 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/admin/pages", label: "Pages", icon: "file", section: "website" },
       { to: "/admin/texts", label: "Website texts", icon: "texts", section: "website" },
+      { to: "/admin/faqs", label: "FAQ & chat answers", icon: "messages", section: "website", feature: "chat", keywords: "faq questions answers chat assistant" },
       { to: "/admin/media", label: "Media library", icon: "media", section: "media" },
       { to: "/admin/settings", label: "Settings", icon: "settings", section: "website" },
     ],
   },
-  { id: "inbox", title: "Inbox", items: [{ to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox" }] },
+  {
+    id: "inbox",
+    title: "Inbox",
+    items: [
+      { to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox" },
+      { to: "/admin/chat", label: "Live chat", icon: "bell", section: "inbox", feature: "chat", keywords: "live chat conversations visitors" },
+    ],
+  },
   {
     id: "access",
     title: "Access",

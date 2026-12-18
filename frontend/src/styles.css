@@ -184,3 +184,38 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------ documents (devis, factures…) */
+/* Off-screen copy used for PDF export; the only thing printed while body.psi-printing is set. */
+#psi-print {
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  pointer-events: none;
+}
+.doc-paper {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media print {
+  body.psi-printing > *:not(#psi-print) {
+    display: none !important;
+  }
+  body.psi-printing,
+  html.admin-mode body.psi-printing {
+    background: #fff !important;
+  }
+  body.psi-printing #psi-print {
+    position: static;
+    left: auto;
+  }
+  body.psi-printing .doc-paper {
+    box-shadow: none !important;
+  }
+  body.psi-printing .doc-paper:not(.doc-ticket) {
+    min-height: 296mm !important;
+  }
+  .doc-row {
+    break-inside: avoid;
+  }
+}

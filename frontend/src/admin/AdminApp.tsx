@@ -9,18 +9,20 @@ import { CAREERS_ROUTES } from "./careers/routes";
 import { TextsPage, SettingsPage } from "./content";
 import { AdminCtx, useAdmin, type AdminUser } from "./context";
 import { MARKETING_ROUTES } from "./marketing/routes";
+import { CHAT_ROUTES } from "./chat/routes";
 import { NAV, QUICK_CREATE, type NavItem } from "./nav";
-import { AccountPage, Dashboard, MediaPage, MessagesPage, UsersPage } from "./pages";
+import { Dashboard } from "./DashboardPage";
+import { AccountPage, MediaPage, MessagesPage, UsersPage } from "./pages";
 import { RESOURCES, ResourceEditor, ResourceList } from "./resources";
 import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
 import { useStoredState, useTheme, type ThemePref } from "./theme";
 import { Button, Field, FeedbackProvider, Icon, Input, Loading, PasswordInput, Spinner, errorMessage, useFeedback } from "./ui";
 
-const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES];
+const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...CHAT_ROUTES];
 
 /** Section of each generic content resource (route guard). */
-const RESOURCE_SECTION: Record<string, Section> = { posts: "blog", pages: "website", jobs: "careers" };
+const RESOURCE_SECTION: Record<string, Section> = { posts: "blog", pages: "website", jobs: "careers", faqs: "website" };
 
 /* ================================================================ login */
 

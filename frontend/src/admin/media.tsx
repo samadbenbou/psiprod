@@ -21,9 +21,9 @@ const isImage = (m: { mime?: string; path: string }) => (m.mime ? m.mime.startsW
 const isVideo = (m: { mime?: string; path: string }) => (m.mime ? m.mime.startsWith("video/") : /\.(mp4|webm)$/i.test(m.path));
 
 const ACCEPT: Record<MediaKind, string> = {
-  image: "image/jpeg,image/png,image/webp,image/gif,image/avif",
+  image: "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg",
   video: "video/mp4,video/webm",
-  any: "image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,application/pdf",
+  any: "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg,video/mp4,video/webm,application/pdf",
 };
 
 /**
@@ -65,7 +65,33 @@ function xhrUpload(url: string, body: XMLHttpRequestBodyInit, headers: Record<st
 }
 
 /** JPG/PNG -> WebP, at most 2400 px wide, in the browser (the PHP server does this itself). */
+/**
+ * Strip active content from an SVG before it is stored (scripts, foreignObject, event handlers,
+ * javascript: links). Logos are shown through <img>, where scripts never run, but a clean file is
+ * also safe to open on its own. The server repeats this for uploads that pass through it.
+ */
+async function prepareSvg(file: File): Promise<{ file: File; width: number; height: number }> {
+  const text = await file.text();
+  const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+  const root = doc.documentElement;
+  if (!root || root.nodeName.toLowerCase() !== "svg" || doc.querySelector("parsererror")) throw new ApiError(415, { error: "file_type_not_allowed" });
+  doc.querySelectorAll("script,foreignObject,iframe,object,embed").forEach((n) => n.remove());
+  doc.querySelectorAll("*").forEach((el) => {
+    for (const a of Array.from(el.attributes)) {
+      const v = a.value.trim().toLowerCase();
+      if (/^on/i.test(a.name) || ((a.name === "href" || a.name === "xlink:href") && (v.startsWith("javascript:") || v.startsWith("data:text/html")))) el.removeAttribute(a.name);
+    }
+  });
+  const vb = (root.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+  const width = Math.round(parseFloat(root.getAttribute("width") || "") || vb[2] || 0);
+  const height = Math.round(parseFloat(root.getAttribute("height") || "") || vb[3] || 0);
+  const clean = new XMLSerializer().serializeToString(doc);
+  const name = file.name.replace(/\.[^.]+$/, "") + ".svg";
+  return { file: new File([clean], name, { type: "image/svg+xml" }), width, height };
+}
+
 async function prepareImage(file: File): Promise<{ file: File; width: number; height: number }> {
+  if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name)) return prepareSvg(file);
   if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type)) return { file, width: 0, height: 0 };
   try {
     const bmp = await createImageBitmap(file);
@@ -141,7 +167,7 @@ type Upload = { key: string; name: string; progress: number; error?: string };
 
 export function MediaThumb({ path, mime, className }: { path: string; mime?: string; className?: string }) {
   if (!path) return <div className={cn("grid place-items-center bg-fg/[0.04] text-fg/25", className)}><Icon name="media" className="h-6 w-6" /></div>;
-  if (isImage({ path, mime })) return <img src={path} alt="" loading="lazy" className={cn("bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:14px_14px] object-cover", className)} />;
+  if (isImage({ path, mime })) return <img src={path} alt="" loading="lazy" className={cn("bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:14px_14px]", className?.includes("object-contain") ? "" : "object-cover", className)} />;
   if (isVideo({ path, mime })) return <video src={path} muted preload="metadata" className={cn("bg-ink object-cover", className)} />;
   return (
     <div className={cn("grid place-items-center bg-fg/[0.04] text-fg/40", className)}>
@@ -450,14 +476,14 @@ export function MediaPicker({
 }
 
 /** Single file field: preview + choose / replace / remove + manual URL. */
-export function MediaField({ label, value, onChange, kind = "image", hint, aspect = "aspect-[16/10]" }: { label: string; value: string; onChange: (v: string) => void; kind?: MediaKind; hint?: string; aspect?: string }) {
+export function MediaField({ label, value, onChange, kind = "image", hint, aspect = "aspect-[16/10]", fit = "cover" }: { label: string; value: string; onChange: (v: string) => void; kind?: MediaKind; hint?: string; aspect?: string; /** "contain" for logos, stamps and documents. */ fit?: "cover" | "contain" }) {
   const [open, setOpen] = useState(false);
   return (
     <Field label={label} hint={hint}>
       <div className="@container">
       <div className="flex flex-col gap-3 @md:flex-row @md:items-start">
         <button type="button" onClick={() => setOpen(true)} className={cn("group relative w-full shrink-0 overflow-hidden rounded-xl border border-fg/10 @md:w-56", aspect)}>
-          <MediaThumb path={value} className="absolute inset-0 h-full w-full" />
+          <MediaThumb path={value} className={cn("absolute inset-0 h-full w-full", fit === "contain" && "object-contain p-2")} />
           <span className="absolute inset-0 grid place-items-center bg-ink/0 text-xs font-semibold text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
             {value ? "Replace" : "Choose"}
           </span>

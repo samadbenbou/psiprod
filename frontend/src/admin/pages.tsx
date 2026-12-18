@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
 import { api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { MediaLibrary } from "./media";
@@ -21,106 +20,6 @@ export type Message = {
   is_read: boolean;
   created_at: string;
 };
-
-type Stats = { projects: number; services: number; clients: number; messages: number; unread: number; media: number; recent: Message[] };
-
-/* ============================================================ dashboard */
-
-export function Dashboard() {
-  const { user } = useAdmin();
-  const { data } = useLoad<Stats>("admin/stats");
-  const hour = new Date().getHours();
-  const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-
-  const cards = [
-    { label: "Projects", value: data?.projects, to: "/admin/projects", icon: "projects" },
-    { label: "Services", value: data?.services, to: "/admin/services", icon: "services" },
-    { label: "Clients", value: data?.clients, to: "/admin/clients", icon: "clients" },
-    { label: "Unread messages", value: data?.unread, to: "/admin/messages", icon: "messages", accent: !!data?.unread },
-  ];
-
-  const actions = [
-    { label: "Add a project", text: "Publish a new case study", to: "/admin/projects/new", icon: "plus" },
-    { label: "Edit website texts", text: "Headings, paragraphs & SEO", to: "/admin/texts", icon: "texts" },
-    { label: "Upload media", text: "Images and videos", to: "/admin/media", icon: "upload" },
-    { label: "Contact details", text: "Phones, address, socials", to: "/admin/settings", icon: "settings" },
-  ];
-
-  return (
-    <>
-      <PageHeader
-        title={`${hello}, ${user?.name?.split(" ")[0] || ""}`}
-        description="Here is what's happening on psiprod.com."
-        actions={
-          <a href="/" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">
-            <Icon name="external" className="h-4 w-4" /> View website
-          </a>
-        }
-      />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map((c) => (
-          <Link key={c.label} to={c.to} className={cn("group rounded-2xl border p-5 transition-shadow hover:shadow-lg", c.accent ? "border-brand bg-brand text-white" : "border-fg/[0.07] bg-surface")}>
-            <div className="flex items-center justify-between">
-              <span className={cn("grid h-10 w-10 place-items-center rounded-xl", c.accent ? "bg-white/15" : "bg-fg/[0.04] text-fg/60")}>
-                <Icon name={c.icon} />
-              </span>
-              <Icon name="external" className={cn("h-4 w-4 opacity-0 transition-opacity group-hover:opacity-60")} />
-            </div>
-            <p className="mt-5 text-3xl font-bold tabular-nums">{data ? c.value : "–"}</p>
-            <p className={cn("mt-1 text-sm", c.accent ? "text-white/80" : "text-fg/50")}>{c.label}</p>
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Card title="Latest messages" actions={<Link to="/admin/messages" className="text-sm font-medium text-brand hover:underline">Open inbox</Link>} padded={false}>
-          {!data ? (
-            <Loading />
-          ) : data.recent.length === 0 ? (
-            <div className="p-6">
-              <Empty icon="messages" title="No messages yet" text="Messages sent through the contact form will appear here." />
-            </div>
-          ) : (
-            <ul>
-              {data.recent.map((m) => (
-                <li key={m.id} className="border-b border-fg/[0.06] last:border-0">
-                  <Link to={`/admin/messages?id=${m.id}`} className="flex items-start gap-4 px-5 py-4 hover:bg-fg/[0.02] sm:px-6">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold uppercase text-white">{m.name.slice(0, 1)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className={cn("truncate", !m.is_read && "font-semibold")}>{m.name}</span>
-                        {!m.is_read && <Badge tone="red">New</Badge>}
-                        <span className="ms-auto shrink-0 text-xs text-fg/40">{formatDate(m.created_at)}</span>
-                      </span>
-                      <span className="mt-0.5 block truncate text-sm text-fg/50">{m.message}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-        <Card title="Quick actions" padded={false}>
-          <ul>
-            {actions.map((a) => (
-              <li key={a.label} className="border-b border-fg/[0.06] last:border-0">
-                <Link to={a.to} className="flex items-center gap-4 px-5 py-4 hover:bg-fg/[0.02]">
-                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand/10 text-brand">
-                    <Icon name={a.icon} className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-medium">{a.label}</span>
-                    <span className="block text-xs text-fg/45">{a.text}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
-    </>
-  );
-}
 
 /* ============================================================= messages */
 

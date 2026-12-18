@@ -133,7 +133,33 @@ To start again from the starter content instead, empty the database in hPanel �
 | **Media library** | Upload images (JPG/PNG are converted to optimised WEBP) and videos (MP4/WEBM) |
 | **Settings** | E-mail, phones, WhatsApp, address (×3 languages), map, social networks, showreel video, home background video, default language, notification e-mail |
 | **Messages** | Contact-form inbox (also e-mailed to the notification address) |
-| **Users / My account** | Admin accounts and password change |
+| **Users / My account** | Admin accounts, **roles** and password change |
+
+### Business suite, careers, marketing and live chat (Vercel back end only)
+
+These modules run on the Node.js/Postgres back end (`api/`). The PHP back end (`backend/`, Hostinger) does not implement them: the admin hides them automatically there (`features` returned by `GET /api/auth/me`).
+
+| Module | Where | What it does |
+| --- | --- | --- |
+| **Tableau de bord** | `/admin` | Role-aware home: revenue, expenses, unpaid invoices, total collected, amount still due, 12-month chart, overdue/due-soon invoices, stock alerts, website visitors, new applications, live-chat queue, messages and an activity log |
+| **Ventes** | `/admin/sales/*` | Quotes (*Devis*), invoices (*Factures*), credit notes (*Avoirs*), delivery notes (*BL*); convert quote → invoice/BL, BL → invoice, invoice → credit note; group several BL into one invoice; statuses *En attente, Payée, Non payée, Partielle, En retard*; *Rapport* tab; clients with balances and history; *Suivi paiements* (full/partial payments, next due date, remaining balances) |
+| **Achats & dépenses** | `/admin/purchases/*` | Purchase orders (*Bons de commande*, received → stock in), expenses with receipts and partial payments, suppliers with debt and overdue alerts |
+| **Stock & catalogue** | `/admin/catalog`, `/admin/stock` | Services (never tracked in stock) and products (quantity tracked from BL, invoices, credit notes with return, received purchase orders); out-of-stock and critical tabs; manual adjustments with history |
+| **Personnel** | `/admin/staff` | Team members, role, department, contract, status, contact, monthly cost, linked admin account, permission notes |
+| **Statistiques** | `/admin/statistics` | Revenue vs expenses, year-on-year, paid vs unpaid, top clients and services, revenue/expenses by category, quote conversion, average payment delay, VAT collected/deductible, payroll |
+| **Paramètres & modèles** | `/admin/business-settings` | Company details, I.C.E / R.C / I.F / T.P / CNSS, bank details, logo, watermark, stamp, colours, numbering (`Fac-2026-055`), HT or TTC price mode, compact print, PDF table columns (show/hide, rename, reorder), footer and payment terms, currencies (MAD by default, EUR, USD, GBP, DZD) and exchange rates, default VAT (20 %; 0, 5.5, 7, 10, 14, 20 % or exempt) and *apply a rate to the catalogue*, e-mail template, expense categories — with a live document preview |
+| **Documents** | every document | A4 view with logo, watermark, stamp, discounts, VAT per rate and amount in French words; **PDF** download, **print** (A4 or 80 mm ticket), **share link** (`/doc/<token>`, revocable, not indexed), **WhatsApp**, **e-mail** with the PDF attached |
+| **Careers** | `/admin/jobs`, `/admin/applications` | Job openings (city, position, contract, description, deadline, SEO) published on `/{lang}/careers`; applications with CV and cover letter, status pipeline, rating, notes, CSV export |
+| **Team & studio** | `/admin/team`, `/admin/studio` | Team page by department, software and tools (Adobe, Cinema 4D, Blender, 3ds Max…), CCM filming authorisation card |
+| **Analytics** | `/admin/analytics` | Cookie-less visitor statistics (pages, sources, countries, devices) and conversions (contact, application, newsletter) |
+| **Marketing & SEO** | `/admin/seo`, `/admin/marketing`, `/admin/subscribers` | SEO audit and page titles/descriptions with Google preview; GA4, GTM, Meta, LinkedIn, TikTok, Clarity, Hotjar IDs (loaded only after cookie consent); site verification codes; UTM link builder; newsletter subscribers |
+| **Live chat** | `/admin/chat`, `/admin/faqs` | Sticky chat button on every public page; the assistant answers from the FAQ; visitors can ask for a person; the team replies from the inbox; unanswered questions are listed so the FAQ can be improved |
+
+**Roles** (`/admin/users`): *Administrator* (everything), *Finance / Commercial* (business suite and staff), *HR / Recruitment* (careers, staff, inbox), *Content writer* (projects, blog, pages, texts, media), *Marketing* (blog, SEO, marketing, analytics, texts, inbox). The API enforces them; the menu only shows what a role can use.
+
+**Database:** nothing to run by hand. New tables and columns are created automatically on the first request after a deployment (`api/_lib/schema.js`, re-run whenever that list changes), and one-time data updates run once each (for example the catalogue of PSIPROD services and products, the FAQ and an example draft job offer). The **catalogue prices are indicative**: check them in *Produits & Services* before sending real quotes.
+
+**E-mail:** the `SMTP_*` variables above are also used to send documents to clients, to notify HR of new applications and to notify the team of live-chat requests. Without them, documents open in your own mail app instead and everything else still works.
 
 ---
 
@@ -149,7 +175,10 @@ To start again from the starter content instead, empty the database in hPanel �
 /{lang}/blog                Blog (filter by category)  →  /{lang}/blog/{slug}
 /{lang}/clients             Clients (footer: Partners)
 /{lang}/contact             Contact form, details, map
+/{lang}/team                Team by department, tools & software, CCM filming authorisation
+/{lang}/careers             Job openings  →  /{lang}/careers/{slug} (apply with CV + cover letter)
 /{lang}/{page}              Pages from the admin: join-us, privacy-policy, terms-and-use…
+/doc/{token}                Shared commercial document (read-only, PDF/print, not indexed)
 /admin                      Admin panel
 /sitemap.xml                Generated sitemap with hreflang
 ```
@@ -241,7 +270,12 @@ scripts/            vercel-build.mjs, dev.mjs + local-server.mjs (local Vercel e
 - `GET /api/site` — public content (settings, texts, services, projects, productions, artists, posts, pages, clients, milestones, team, testimonials)
 - `POST /api/contact` — contact form (rate-limited, honeypot)
 - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
-- `/api/admin/*` — authenticated CRUD (`projects`, `services`, `productions`, `artists`, `posts`, `pages`, `clients`, `milestones`, `team`, `testimonials`, `messages`, `texts`, `settings`, `media`, `users`, `account`, `stats`). Write requests require the `X-Requested-With: psiprod` header (CSRF protection).
+- `POST /api/careers/upload`, `POST /api/careers/apply` — job applications (CV/cover letter: PDF, DOC, DOCX up to 4 MB)
+- `POST /api/track`, `POST /api/newsletter` — first-party analytics and newsletter sign-up
+- `GET /api/chat/config`, `POST /api/chat/message`, `GET /api/chat/messages`, `POST /api/chat/handoff|contact|assistant` — live chat
+- `GET /api/doc/{token}` — shared commercial document
+- `/api/admin/biz/*` (documents, payments, clients, suppliers, items, staff, expenses, overview, stats, settings), `/api/admin/applications/*`, `/api/admin/analytics/*`, `/api/admin/marketing/*`, `/api/admin/subscribers/*`, `/api/admin/chat/*`, `/api/admin/activity` — Vercel back end only
+- `/api/admin/*` — authenticated CRUD (`projects`, `services`, `productions`, `artists`, `posts`, `pages`, `clients`, `milestones`, `team`, `testimonials`, `jobs`, `faqs`, `messages`, `texts`, `settings`, `media`, `users`, `account`, `stats`). Write requests require the `X-Requested-With: psiprod` header (CSRF protection).
 
 Security:
 - **Both:** bcrypt password hashing, HttpOnly + SameSite=Strict session cookie, login and contact-form rate limiting, CSRF header check, upload type whitelist.

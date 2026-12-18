@@ -27,6 +27,7 @@ import { bizRoute, publicDocRoute } from './_lib/business.js';
 import { applicationsAdminRoute, careersPublicRoute } from './_lib/careers.js';
 import { analyticsAdminRoute, recordEvent, trackRoute } from './_lib/analytics.js';
 import { marketingAdminRoute, newsletterRoute } from './_lib/marketing.js';
+import { chatAdminRoute, chatPublicRoute } from './_lib/chat.js';
 
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -89,6 +90,7 @@ async function route(req, res) {
   if (path === 'newsletter') return newsletterRoute(req, res, method);
   if (seg[0] === 'careers') return careersPublicRoute(req, res, seg, method);
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
+  if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
 
   if (path === 'contact' && method === 'POST') {
     const input = await jsonBody(req);
@@ -166,6 +168,7 @@ async function route(req, res) {
     if (res2 === 'applications') return applicationsAdminRoute(req, res, me, seg, method);
     if (res2 === 'analytics') return analyticsAdminRoute(req, res, me, seg, method);
     if (res2 === 'subscribers' || res2 === 'marketing') return marketingAdminRoute(req, res, me, seg, method);
+    if (res2 === 'chat') return chatAdminRoute(req, res, me, seg, method);
     const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && seg[2] === 'local') ? {} : await jsonBody(req);
 
     switch (res2) {
@@ -176,9 +179,10 @@ async function route(req, res) {
           services: await count('SELECT COUNT(*) FROM services'),
           clients: await count('SELECT COUNT(*) FROM clients'),
           messages: await count('SELECT COUNT(*) FROM messages'),
-          unread: await count('SELECT COUNT(*) FROM messages WHERE is_read = false'),
+          // Contact messages are personal data: only roles with the inbox see them.
+          unread: can(me.role, 'inbox') ? await count('SELECT COUNT(*) FROM messages WHERE is_read = false') : 0,
           media: await count('SELECT COUNT(*) FROM media'),
-          recent: (await rows('SELECT * FROM messages ORDER BY created_at DESC, id DESC LIMIT 5')).map((r) => normalizeRow('messages', r)),
+          recent: can(me.role, 'inbox') ? (await rows('SELECT * FROM messages ORDER BY created_at DESC, id DESC LIMIT 5')).map((r) => normalizeRow('messages', r)) : [],
         });
       }
 

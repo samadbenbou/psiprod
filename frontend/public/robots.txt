@@ -1,0 +1,8 @@
+# PSIPROD — https://www.psiprod.com
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /doc/
+
+Sitemap: https://www.psiprod.com/sitemap.xml

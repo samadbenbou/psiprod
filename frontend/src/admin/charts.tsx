@@ -5,6 +5,7 @@
  * Colours come from the validated --color-series-N tokens (light & dark).
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link } from "react-router";
 import { cn } from "../lib/utils";
 import { Icon } from "./ui";
 
@@ -174,7 +175,7 @@ export function LineChart({ labels, series, format = compact, height = 260, area
           </g>
         ))}
         {labels.map((l, i) =>
-          i % every === 0 || i === labels.length - 1 ? (
+          (i % every === 0 && labels.length - 1 - i >= every / 2) || i === labels.length - 1 ? (
             <text key={i} x={x(i)} y={height - 6} textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"} className="fill-fg/45 text-[11px]">
               {l}
             </text>
@@ -414,7 +415,12 @@ export function StatTile({ label, value, sub, icon, delta, upIsGood = true, tren
     </>
   );
   const cls = cn("block rounded-2xl border p-5 text-start transition-shadow", tone === "brand" ? "border-brand bg-brand text-white" : "border-fg/[0.07] bg-surface", (to || onClick) && "hover:shadow-lg");
-  if (to) return <a href={to} className={cls}>{body}</a>;
+  if (to)
+    return (
+      <Link to={to} className={cls}>
+        {body}
+      </Link>
+    );
   if (onClick) return <button type="button" onClick={onClick} className={cn(cls, "w-full")}>{body}</button>;
   return <div className={cls}>{body}</div>;
 }

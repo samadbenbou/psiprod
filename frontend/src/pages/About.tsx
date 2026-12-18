@@ -1,6 +1,7 @@
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
-import { CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
+import { ButtonLink, CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
+import { CcmCard, ToolTile, useStudio } from "../components/careers/studio";
 import { ParallaxImage, RevealImage } from "../components/Parallax";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { Stats } from "../components/sections/Overview";
@@ -9,8 +10,9 @@ import { ClientsSection } from "../components/sections/ClientsSection";
 import { paragraphs } from "../lib/utils";
 
 export default function About() {
-  const { t, tf } = useI18n();
+  const { t, tf, path } = useI18n();
   const { team } = useSiteData();
+  const { tools } = useStudio();
   useTitle(t("meta.about.title"));
   return (
     <>
@@ -56,9 +58,33 @@ export default function About() {
                 </FadeUp>
               ))}
             </div>
+            <FadeUp className="mt-16">
+              <ButtonLink to={path("/team")} variant="ghost">
+                {t("about.team.more")}
+              </ButtonLink>
+            </FadeUp>
           </div>
         </section>
       )}
+
+      {/* Tools & filming authorization (edited in /admin/studio) */}
+      <section className="container-x grid gap-14 pb-28 sm:pb-36 lg:grid-cols-2 lg:gap-20">
+        {tools.length > 0 && (
+          <div>
+            <SectionLabel>{t("team.tools.label")}</SectionLabel>
+            <h2 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">{t("team.tools.title")}</h2>
+            <p className="mt-4 max-w-lg text-white/60">{t("team.tools.text")}</p>
+            <FadeUp className="mt-10 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              {tools.map((tool) => (
+                <ToolTile key={tool.name} tool={tool} size="sm" />
+              ))}
+            </FadeUp>
+          </div>
+        )}
+        <FadeUp className="lg:pt-2">
+          <CcmCard compact />
+        </FadeUp>
+      </section>
 
       <ClientsSection />
       <CTASection />

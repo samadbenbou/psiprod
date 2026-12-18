@@ -1,4 +1,50 @@
+import { lazy, type ComponentType } from "react";
 import type { AdminRoute } from "../routes";
+import type { DocType } from "./types";
 
-/** Commercial module pages. */
-export const BIZ_ROUTES: AdminRoute[] = [];
+/** Lazy-load a named export, so each page of the module is its own chunk. */
+const named = <P extends object>(load: () => Promise<Record<string, unknown>>, key: string) => lazy(() => load().then((m) => ({ default: m[key] as ComponentType<P> })));
+
+const DocumentList = named<{ type: DocType }>(() => import("./DocumentList"), "DocumentList");
+const DocumentForm = named<{ type: DocType }>(() => import("./DocumentForm"), "DocumentForm");
+const DocumentPage = named<{ type: DocType }>(() => import("./DocumentPage"), "DocumentPage");
+const PartiesPage = named<{ kind: "clients" | "suppliers" }>(() => import("./PartiesPage"), "PartiesPage");
+const PartyDetail = named<{ kind: "clients" | "suppliers" }>(() => import("./PartiesPage"), "PartyDetail");
+const CatalogPage = named<object>(() => import("./CatalogPage"), "CatalogPage");
+const StockPage = named<object>(() => import("./CatalogPage"), "StockPage");
+const StaffPage = named<object>(() => import("./StaffPage"), "StaffPage");
+const ExpensesPage = named<object>(() => import("./ExpensesPage"), "ExpensesPage");
+const PaymentsPage = named<object>(() => import("./PaymentsPage"), "PaymentsPage");
+const StatisticsPage = named<object>(() => import("./StatisticsPage"), "StatisticsPage");
+const SettingsPage = named<object>(() => import("./SettingsPage"), "SettingsPage");
+
+const DOC_PATHS: [DocType, string][] = [
+  ["quote", "sales/quotes"],
+  ["invoice", "sales/invoices"],
+  ["credit", "sales/credit-notes"],
+  ["delivery", "sales/delivery-notes"],
+  ["purchase", "purchases/orders"],
+];
+
+const biz = (path: string, element: AdminRoute["element"], section: AdminRoute["section"] = "biz"): AdminRoute => ({ path, element, section, feature: "biz" });
+
+/** Commercial module pages (paths are relative to /admin). Keyed elements so switching type remounts state. */
+export const BIZ_ROUTES: AdminRoute[] = [
+  ...DOC_PATHS.flatMap(([type, p]) => [
+    biz(p, <DocumentList key={`l-${type}`} type={type} />),
+    biz(`${p}/new`, <DocumentForm key={`n-${type}`} type={type} />),
+    biz(`${p}/:id`, <DocumentPage key={`v-${type}`} type={type} />),
+    biz(`${p}/:id/edit`, <DocumentForm key={`e-${type}`} type={type} />),
+  ]),
+  biz("sales/clients", <PartiesPage key="clients" kind="clients" />),
+  biz("sales/clients/:id", <PartyDetail key="client" kind="clients" />),
+  biz("purchases/suppliers", <PartiesPage key="suppliers" kind="suppliers" />),
+  biz("purchases/suppliers/:id", <PartyDetail key="supplier" kind="suppliers" />),
+  biz("sales/payments", <PaymentsPage />),
+  biz("purchases/expenses", <ExpensesPage />),
+  biz("catalog", <CatalogPage />),
+  biz("stock", <StockPage />),
+  biz("staff", <StaffPage />, "staff"),
+  biz("statistics", <StatisticsPage />),
+  biz("business-settings", <SettingsPage />),
+];

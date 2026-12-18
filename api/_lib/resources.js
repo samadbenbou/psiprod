@@ -76,12 +76,17 @@ export const RESOURCES = {
     int: ['sort'], bool: ['featured', 'active'], json: [], date: ['deadline'],
     slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id DESC', timestamps: true,
   },
+  faqs: {
+    // Questions answered by the website chat assistant (see chat.js); keywords help the matching.
+    fields: ['category', 'keywords', 'link', 'sort', 'active', ...tr('question', 'answer')],
+    int: ['sort'], bool: ['active'], json: [], required: ['question_en'], order: 'sort ASC, id ASC', timestamps: true,
+  },
   messages: {
     fields: ['is_read'], int: [], bool: ['is_read'], json: [], order: 'created_at DESC, id DESC', no_create: true,
   },
 };
 
-const TABLES_WITH_UPDATED_AT = new Set(['services', 'projects', 'productions', 'posts', 'pages', 'jobs']);
+const TABLES_WITH_UPDATED_AT = new Set(['services', 'projects', 'productions', 'posts', 'pages', 'jobs', 'faqs']);
 
 /** Cast DB values to proper JSON types. @param {string} resource @param {Record<string, any>} row */
 export function normalizeRow(resource, row) {
@@ -233,6 +238,9 @@ export async function publicSitePayload() {
   const settings = await settingsAll();
   delete settings.notify_email;
   delete settings.biz; // commercial module settings are private
+  delete settings.careers_email; // HR inbox address: private
+  delete settings.careers_autoreply;
+  delete settings.chat; // live chat settings: served by /api/chat/config
   /** @type {Record<string, { en: string, fr: string, ar: string }>} */
   const texts = {};
   for (const t of await rows(`SELECT "key", en, fr, ar FROM texts`)) texts[t.key] = { en: t.en ?? '', fr: t.fr ?? '', ar: t.ar ?? '' };
@@ -242,5 +250,11 @@ export async function publicSitePayload() {
   // Open job offers only: published and not past their deadline.
   const today = new Date().toISOString().slice(0, 10);
   const jobs = (await listRows('jobs', true)).filter((j) => !j.deadline || String(j.deadline) >= today);
-  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages, jobs };
+  // FAQ (also answered by the chat assistant): public fields only.
+  const faqs = (await listRows('faqs', true)).map((f) => ({
+    id: f.id, category: f.category, link: f.link, sort: f.sort,
+    question_en: f.question_en, question_fr: f.question_fr, question_ar: f.question_ar,
+    answer_en: f.answer_en, answer_fr: f.answer_fr, answer_ar: f.answer_ar,
+  }));
+  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages, jobs, faqs };
 }

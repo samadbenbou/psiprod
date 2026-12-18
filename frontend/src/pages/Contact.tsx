@@ -36,6 +36,7 @@ export default function Contact() {
     try {
       await api("contact", { method: "POST", json: { ...data, service, budget, lang } });
       setStatus("sent");
+      window.psiTrack?.("contact", { service });
       form.reset();
       setService("");
       setBudget("");

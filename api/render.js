@@ -3,6 +3,12 @@
  * Serves the React app shell (app.html) with per-page SEO tags, language/direction attributes,
  * language redirects (/works -> /fr/works) and real 404 status codes. vercel.json sends every
  * request that is not a static file or /api/* here, with ?__path=...
+ *
+ * SEO head: title / description (per-item overrides from the admin), canonical + hreflang,
+ * Open Graph + Twitter cards, verification metas (Search Console, Bing, Meta, Pinterest),
+ * optional site-wide noindex, and schema.org JSON-LD (Organization/ProfessionalService, WebSite,
+ * WebPage, BreadcrumbList, BlogPosting, CreativeWork, Service, JobPosting).
+ * Texts, settings and the detail row are read in a single database round trip.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,15 +42,11 @@ const safe = async (/** @type {() => Promise<any>} */ fn, fallback = /** @type {
   if (!dbOk) return fallback;
   try {
     return await fn();
-  } catch {
+  } catch (e) {
+    console.error('PSIPROD render query:', /** @type {any} */ (e)?.message);
     return fallback; // no database (yet): fall back to generic tags and let the app decide
   }
 };
-
-async function text(/** @type {string} */ key, /** @type {string} */ lang) {
-  const r = await safe(() => one(`SELECT en, fr, ar FROM texts WHERE "key" = $1`, [key]), null);
-  return r ? String(r[lang] || r.en || '') : '';
-}
 
 function preferredLang(req, defaultLang) {
   const c = cookies(req).psi_lang;
@@ -69,14 +71,121 @@ function preferredLang(req, defaultLang) {
 const FILE_EXT = /\.(js|mjs|css|map|json|txt|xml|png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|mp3|pdf|woff2?|ttf|otf)$/i;
 
 const PAGES = ['about', 'team', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'careers'];
-/** Detail pages: URL section => [table, image column, description column] */
-const DETAILS = /** @type {Record<string, [string, string, string]>} */ ({
-  services: ['services', 'image', 'summary'],
-  works: ['projects', 'cover', 'summary'],
-  productions: ['productions', 'cover', 'summary'],
-  blog: ['posts', 'cover', 'excerpt'],
-});
+
+/**
+ * Detail pages: URL section => table, image column, description column, extra SQL condition.
+ * @type {Record<string, { table: string, img: string, desc: string, where?: string }>}
+ */
+const DETAILS = {
+  services: { table: 'services', img: 'image', desc: 'summary' },
+  works: { table: 'projects', img: 'cover', desc: 'summary' },
+  productions: { table: 'productions', img: 'cover', desc: 'summary' },
+  blog: { table: 'posts', img: 'cover', desc: 'excerpt' },
+  careers: { table: 'jobs', img: '', desc: 'summary', where: ' AND (deadline IS NULL OR deadline >= CURRENT_DATE)' },
+};
 const LOCALES = /** @type {Record<string, string>} */ ({ en: 'en_US', fr: 'fr_FR', ar: 'ar_MA' });
+const LANG_NAMES = ['English', 'French', 'Arabic'];
+
+/** schema.org WebPage subtype of each section. */
+const PAGE_TYPES = /** @type {Record<string, string>} */ ({
+  about: 'AboutPage',
+  team: 'AboutPage',
+  contact: 'ContactPage',
+  services: 'CollectionPage',
+  works: 'CollectionPage',
+  productions: 'CollectionPage',
+  artists: 'CollectionPage',
+  blog: 'CollectionPage',
+  careers: 'CollectionPage',
+  clients: 'CollectionPage',
+});
+
+/** Contract type (admin) => schema.org employmentType. */
+const EMPLOYMENT = /** @type {Record<string, string>} */ ({
+  cdi: 'FULL_TIME',
+  full_time: 'FULL_TIME',
+  cdd: 'TEMPORARY',
+  interim: 'TEMPORARY',
+  freelance: 'CONTRACTOR',
+  contractor: 'CONTRACTOR',
+  internship: 'INTERN',
+  stage: 'INTERN',
+  alternance: 'INTERN',
+  part_time: 'PART_TIME',
+});
+
+const SETTING_KEYS = ['site_name', 'contact_email', 'phones', 'address', 'socials', 'social_handle', 'marketing'];
+
+/** JSON for a <script type="application/ld+json"> block (cannot close the script tag). */
+const ldJson = (/** @type {unknown} */ data) =>
+  JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+/** Plain text: no tags, no "## " / "- " markup, collapsed spaces. */
+const plain = (/** @type {unknown} */ s) =>
+  str(s)
+    .replace(/<[^>]*>/g, '')
+    .replace(/^\s*#+\s*/gm, '')
+    .replace(/^\s*[-•*]\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const cut = (/** @type {string} */ s, /** @type {number} */ n) => {
+  const chars = [...s];
+  return chars.length > n ? `${chars.slice(0, n - 1).join('').replace(/\s+\S*$/, '')}…` : s;
+};
+
+/** Small text markup ("## h", "- item", blank line) to the simple HTML Google accepts in JobPosting.description. */
+function textToHtml(/** @type {unknown} */ text) {
+  let html = '';
+  /** @type {string[]} */
+  let list = [];
+  const flush = () => {
+    if (list.length) html += `<ul>${list.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`;
+    list = [];
+  };
+  for (const block of str(text).split(/\n\s*\n/)) {
+    for (const raw of block.split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (/^[-•*]\s+/.test(line)) list.push(line.replace(/^[-•*]\s+/, ''));
+      else {
+        flush();
+        html += line.startsWith('#') ? `<h3>${escapeHtml(line.replace(/^#+\s*/, ''))}</h3>` : `<p>${escapeHtml(line)}</p>`;
+      }
+    }
+    flush();
+  }
+  return html;
+}
+
+/** "8 000 - 12 000 MAD / mois" => schema.org MonetaryAmount, or undefined. */
+function salaryOf(/** @type {string} */ salary) {
+  const nums = (salary.replace(/(\d)[\s.,](?=\d{3}\b)/g, '$1').match(/\d+/g) || []).map(Number).filter((n) => n >= 500);
+  if (!nums.length || nums.length > 2) return undefined;
+  const currency = /€|eur/i.test(salary) ? 'EUR' : /\$|usd/i.test(salary) ? 'USD' : 'MAD';
+  const unitText = /an\b|year|annuel|annual|سنو/i.test(salary) ? 'YEAR' : /heure|hour|ساعة/i.test(salary) ? 'HOUR' : /jour|day|يوم/i.test(salary) ? 'DAY' : 'MONTH';
+  const value = nums.length === 2 ? { '@type': 'QuantitativeValue', minValue: Math.min(...nums), maxValue: Math.max(...nums), unitText } : { '@type': 'QuantitativeValue', value: nums[0], unitText };
+  return { '@type': 'MonetaryAmount', currency, value };
+}
+
+/** Postal address from the free-text address setting ("46, Bd Zerktouni, Apt 6 — Casablanca 20500, Morocco"). */
+function postalAddress(/** @type {string} */ address) {
+  if (!address) return undefined;
+  const [street, rest = ''] = address.split(/\s+[—–-]\s+/);
+  const postal = rest.match(/\b\d{5}\b/)?.[0];
+  const locality = rest.split(/[\d,]/)[0].trim();
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: street.replace(/,\s*$/, '').trim() || undefined,
+    addressLocality: locality || undefined,
+    postalCode: postal,
+    addressCountry: 'MA',
+  };
+}
 
 /**
  * @param {import('node:http').IncomingMessage} req
@@ -158,65 +267,267 @@ export default async function handler(req, res) {
   const page = segments[1] || '';
   const slug = segments[2] || '';
   let status = 200;
+  if (segments.length > 3) status = 404;
 
-  const siteName = 'PSIPROD';
-  let title = (await text('meta.home.title', lang)) || 'PSIPROD — Media Production & Creative Agency';
-  let desc = (await text('meta.home.description', lang)) || 'PSIPROD is a full-service media production and creative agency founded in 2018 in Casablanca.';
-  let image = `${origin}/media/og-image.jpg`;
+  // ---- One round trip: texts, settings, and the detail row (or editable page).
+  const detail = slug !== '' && status === 200 ? DETAILS[page] : undefined;
+  const custom = page !== '' && !PAGES.includes(page) && slug === '';
+  const textKeys = ['meta.home.title', 'meta.home.description'];
+  if (PAGES.includes(page)) textKeys.push(`meta.${page}.title`, `meta.${page}.description`);
+  let sql = `SELECT (SELECT json_object_agg("key", json_build_object('en', en, 'fr', fr, 'ar', ar)) FROM texts WHERE "key" = ANY($1::text[])) AS texts,
+                    (SELECT json_object_agg("key", value) FROM settings WHERE "key" = ANY($2::text[])) AS settings`;
+  /** @type {unknown[]} */
+  const args = [textKeys, SETTING_KEYS];
+  if (detail) {
+    sql += `, (SELECT row_to_json(x) FROM (SELECT * FROM ${detail.table} WHERE slug = $3 AND active = true${detail.where || ''} LIMIT 1) x) AS item`;
+    args.push(slug);
+  } else if (custom) {
+    sql += `, (SELECT row_to_json(x) FROM (SELECT slug, title_en, title_fr, title_ar, body_en, body_fr, body_ar, updated_at FROM pages WHERE slug = $3 AND active = true LIMIT 1) x) AS item`;
+    args.push(page);
+  }
+  /** @type {any} */
+  const data = await safe(() => one(sql, args), false);
 
-  /** null = not found, false = database unavailable, row otherwise */
-  const fetchRow = (/** @type {string} */ sql, /** @type {unknown[]} */ args) => safe(async () => (await one(sql, args)) || null, false);
+  /** @type {Record<string, Record<string, string>>} */
+  const texts = (data && data.texts) || {};
+  /** @type {Record<string, any>} */
+  const settings = {};
+  for (const [k, v] of Object.entries((data && data.settings) || {})) {
+    try {
+      settings[k] = JSON.parse(String(v));
+    } catch {
+      settings[k] = v;
+    }
+  }
+  const mk = /** @type {Record<string, any>} */ (settings.marketing && typeof settings.marketing === 'object' ? settings.marketing : {});
+  const text = (/** @type {string} */ key) => {
+    const t = texts[key];
+    return t ? String(t[lang] || t.en || '') : '';
+  };
+  /** null = not found, false = database unavailable (generic tags, no 404), row otherwise */
+  /** @type {Record<string, any> | null | false} */
+  const item = data === false ? false : data?.item || null;
+  const tf = (/** @type {Record<string, any>} */ row, /** @type {string} */ f) => str(row[`${f}_${lang}`] || row[`${f}_en`]);
+  const abs = (/** @type {string} */ src) => (!src ? '' : /^https?:\/\//.test(src) ? src : `${origin}${src.startsWith('/') ? '' : '/'}${src}`);
+
+  const siteName = str(settings.site_name) || 'PSIPROD';
+  const homeTitle = text('meta.home.title') || 'PSIPROD — Media Production & Creative Agency';
+  const homeDesc = text('meta.home.description') || 'PSIPROD is a full-service media production and creative agency founded in 2018 in Casablanca.';
+  let title = homeTitle;
+  let desc = homeDesc;
+  let image = abs(str(mk.og_image)) || `${origin}/media/og-image.jpg`;
+  let imageAlt = siteName;
+  let ogType = 'website';
+  let sectionName = '';
+  /** @type {string[]} */
+  let keywords = str(mk.keywords?.[lang]).split(',').map((k) => k.trim()).filter(Boolean);
+  /** @type {Record<string, any> | null} */
+  let entity = null;
 
   if (page !== '' && !PAGES.includes(page)) {
     // Editable pages from the admin (privacy policy, terms, join us…)
-    const row = slug === '' ? await fetchRow('SELECT title_en, title_fr, title_ar, body_en, body_fr, body_ar FROM pages WHERE slug = $1 AND active = true', [page]) : null;
-    if (row === null) status = 404;
-    else if (row) {
-      title = `${row[`title_${lang}`] || row.title_en} — ${siteName}`;
-      desc = String(row[`body_${lang}`] || row.body_en || desc).replace(/^#+\s*/gm, '');
+    if (slug !== '' || item === null) status = 404;
+    else if (item) {
+      title = `${tf(item, 'title')} — ${siteName}`;
+      desc = plain(tf(item, 'body')) || desc;
+      sectionName = tf(item, 'title');
     }
   } else if (page !== '') {
-    const t = await text(`meta.${page}.title`, lang);
-    const d = await text(`meta.${page}.description`, lang);
-    if (t) title = `${t} — ${siteName}`;
-    if (d) desc = d;
-  }
-  if (slug !== '' && DETAILS[page]) {
-    const [table, imgCol, descCol] = DETAILS[page];
-    const row = await fetchRow(
-      `SELECT title_en, title_fr, title_ar, ${descCol}_en AS d_en, ${descCol}_fr AS d_fr, ${descCol}_ar AS d_ar, ${imgCol} AS img FROM ${table} WHERE slug = $1 AND active = true`,
-      [slug],
-    );
-    if (row === null) status = 404;
-    else if (row) {
-      title = `${row[`title_${lang}`] || row.title_en} — ${siteName}`;
-      desc = String(row[`d_${lang}`] || row.d_en || desc);
-      if (row.img) image = (String(row.img).startsWith('http') ? '' : origin) + row.img;
-    }
-  } else if (slug !== '' || segments.length > 3) {
-    status = 404;
+    sectionName = text(`meta.${page}.title`) || page[0].toUpperCase() + page.slice(1);
+    title = `${sectionName} — ${siteName}`;
+    desc = text(`meta.${page}.description`) || desc;
   }
 
   const rest = segments.slice(1).map(encodeURIComponent).join('/');
   const url = (/** @type {string} */ l) => `${origin}/${l}${rest ? `/${rest}` : ''}`;
-  desc = [...desc.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()].slice(0, 300).join('');
+  const pageUrl = url(lang);
+  const orgId = `${origin}/#organization`;
+  const websiteId = `${origin}/#website`;
 
+  if (slug !== '' && status === 200) {
+    if (!DETAILS[page]) status = 404;
+    else if (item === null) status = 404;
+    else if (item) {
+      const d = DETAILS[page];
+      const itemTitle = tf(item, 'title');
+      title = str(item[`seo_title_${lang}`]).trim() || `${itemTitle} — ${siteName}`;
+      desc = str(item[`seo_description_${lang}`]).trim() || plain(tf(item, d.desc)) || plain(tf(item, 'body')) || desc;
+      imageAlt = itemTitle;
+      if (d.img && item[d.img]) image = abs(str(item[d.img]));
+
+      if (page === 'blog') {
+        ogType = 'article';
+        keywords = [...keywords, ...str(item.tags).split(',').map((t) => t.trim()).filter(Boolean)];
+        entity = {
+          '@type': 'BlogPosting',
+          '@id': `${pageUrl}#article`,
+          headline: cut(itemTitle, 110),
+          description: desc,
+          image: [image],
+          datePublished: str(item.published_at || item.created_at).slice(0, 10) || undefined,
+          dateModified: str(item.updated_at || item.published_at).slice(0, 19) || undefined,
+          author: str(item.author).trim() ? { '@type': 'Person', name: str(item.author).trim() } : { '@id': orgId },
+          publisher: { '@id': orgId },
+          mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+          inLanguage: lang,
+          keywords: str(item.tags).trim() || undefined,
+        };
+      } else if (page === 'works' || page === 'productions') {
+        let gallery = [];
+        try {
+          gallery = JSON.parse(str(item.gallery) || '[]');
+        } catch {
+          /* none */
+        }
+        entity = {
+          '@type': 'CreativeWork',
+          '@id': `${pageUrl}#work`,
+          name: itemTitle,
+          description: desc,
+          url: pageUrl,
+          image: [image, ...(Array.isArray(gallery) ? gallery : []).slice(0, 6).map((g) => abs(str(g)))].filter((v, i, a) => v && a.indexOf(v) === i),
+          creator: { '@id': orgId },
+          dateCreated: /^\d{4}$/.test(str(item.year)) ? str(item.year) : undefined,
+          genre: page === 'productions' ? tf(item, 'kind') || undefined : undefined,
+          keywords: str(item.tools).trim() || undefined,
+          locationCreated: tf(item, 'location') ? { '@type': 'Place', name: tf(item, 'location') } : undefined,
+          sameAs: str(item.behance_url).startsWith('https://') ? str(item.behance_url) : undefined,
+          inLanguage: lang,
+        };
+      } else if (page === 'services') {
+        entity = {
+          '@type': 'Service',
+          '@id': `${pageUrl}#service`,
+          name: itemTitle,
+          serviceType: itemTitle,
+          description: desc,
+          url: pageUrl,
+          image,
+          provider: { '@id': orgId },
+          areaServed: [{ '@type': 'Country', name: 'Morocco' }, 'Worldwide'],
+        };
+      } else if (page === 'careers') {
+        const remote = str(item.location_type) === 'remote';
+        const body = [tf(item, 'summary'), tf(item, 'body'), tf(item, 'requirements'), tf(item, 'benefits')].filter(Boolean).join('\n\n');
+        entity = {
+          '@type': 'JobPosting',
+          '@id': `${pageUrl}#job`,
+          title: itemTitle,
+          description: textToHtml(body) || escapeHtml(desc),
+          datePosted: str(item.created_at).slice(0, 10) || undefined,
+          validThrough: item.deadline ? `${str(item.deadline).slice(0, 10)}T23:59:59` : undefined,
+          employmentType: EMPLOYMENT[str(item.contract)] || 'FULL_TIME',
+          hiringOrganization: { '@type': 'Organization', name: siteName, sameAs: `${origin}/`, logo: `${origin}/media/brand/apple-touch-icon.png` },
+          jobLocation: {
+            '@type': 'Place',
+            address: { '@type': 'PostalAddress', addressLocality: str(item.city).trim() || 'Casablanca', addressCountry: 'MA' },
+          },
+          jobLocationType: remote ? 'TELECOMMUTE' : undefined,
+          applicantLocationRequirements: remote ? { '@type': 'Country', name: 'Morocco' } : undefined,
+          baseSalary: salaryOf(str(item.salary)),
+          occupationalCategory: str(item.department).trim() || undefined,
+          experienceRequirements: str(item.experience).trim() || undefined,
+          industry: 'Media production & creative services',
+          directApply: true,
+          identifier: { '@type': 'PropertyValue', name: siteName, value: String(item.id) },
+          url: pageUrl,
+        };
+      }
+    }
+  }
+
+  desc = cut(plain(desc), 300);
+  const noindex = status === 404 || !!mk.noindex;
+
+  // ---- JSON-LD graph
+  const socials = settings.socials && typeof settings.socials === 'object' ? Object.values(settings.socials).filter((u) => typeof u === 'string' && /^https:\/\//.test(u)) : [];
+  const phones = Array.isArray(settings.phones) ? settings.phones.map(String) : [];
+  const address = settings.address && typeof settings.address === 'object' ? str(settings.address.en || settings.address[lang]) : '';
+  const email = str(settings.contact_email);
+  /** @type {any[]} */
+  const graph = [
+    {
+      '@type': ['Organization', 'ProfessionalService'],
+      '@id': orgId,
+      name: siteName,
+      url: `${origin}/`,
+      logo: { '@type': 'ImageObject', url: `${origin}/media/brand/apple-touch-icon.png`, width: 180, height: 180 },
+      image: `${origin}/media/og-image.jpg`,
+      description: cut(plain(homeDesc), 300),
+      email: email || undefined,
+      telephone: phones[0] || undefined,
+      address: postalAddress(address),
+      foundingDate: '2018',
+      areaServed: [{ '@type': 'Country', name: 'Morocco' }, 'Worldwide'],
+      knowsLanguage: LANG_NAMES,
+      sameAs: socials.length ? socials : undefined,
+      contactPoint: email || phones[0] ? { '@type': 'ContactPoint', contactType: 'customer service', email: email || undefined, telephone: phones[0] || undefined, availableLanguage: LANG_NAMES } : undefined,
+    },
+  ];
+  if (status === 200) {
+    if (page === '') graph.push({ '@type': 'WebSite', '@id': websiteId, url: `${origin}/`, name: siteName, inLanguage: LANGS, publisher: { '@id': orgId } });
+    /** @type {any[]} */
+    const crumbs = [{ '@type': 'ListItem', position: 1, name: siteName, item: `${origin}/${lang}` }];
+    if (page !== '') crumbs.push({ '@type': 'ListItem', position: 2, name: sectionName || page, item: `${origin}/${lang}/${encodeURIComponent(page)}` });
+    if (slug !== '' && item) crumbs.push({ '@type': 'ListItem', position: 3, name: tf(item, 'title'), item: pageUrl });
+    graph.push({
+      '@type': slug !== '' ? 'WebPage' : PAGE_TYPES[page] || 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description: desc,
+      inLanguage: lang,
+      isPartOf: { '@type': 'WebSite', '@id': websiteId, url: `${origin}/`, name: siteName },
+      primaryImageOfPage: { '@type': 'ImageObject', url: image },
+      breadcrumb: crumbs.length > 1 ? { '@id': `${pageUrl}#breadcrumb` } : undefined,
+      about: page === '' ? { '@id': orgId } : undefined,
+    });
+    if (crumbs.length > 1) graph.push({ '@type': 'BreadcrumbList', '@id': `${pageUrl}#breadcrumb`, itemListElement: crumbs });
+    if (entity) graph.push(entity);
+  }
+
+  // ---- Head tags
   let head =
     `<title>${escapeHtml(title)}</title>` +
     `<meta name="description" content="${escapeHtml(desc)}">` +
-    `<link rel="canonical" href="${escapeHtml(url(lang))}">`;
+    `<link rel="canonical" href="${escapeHtml(pageUrl)}">`;
   for (const l of LANGS) head += `<link rel="alternate" hreflang="${l}" href="${escapeHtml(url(l))}">`;
   head +=
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml(url('en'))}">` +
-    '<meta property="og:type" content="website">' +
-    `<meta property="og:site_name" content="${siteName}">` +
+    `<meta property="og:type" content="${ogType}">` +
+    `<meta property="og:site_name" content="${escapeHtml(siteName)}">` +
     `<meta property="og:title" content="${escapeHtml(title)}">` +
     `<meta property="og:description" content="${escapeHtml(desc)}">` +
-    `<meta property="og:url" content="${escapeHtml(url(lang))}">` +
+    `<meta property="og:url" content="${escapeHtml(pageUrl)}">` +
     `<meta property="og:image" content="${escapeHtml(image)}">` +
-    `<meta property="og:locale" content="${LOCALES[lang]}">` +
-    '<meta name="twitter:card" content="summary_large_image">';
-  if (status === 404) head += '<meta name="robots" content="noindex">';
+    `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}">` +
+    `<meta property="og:locale" content="${LOCALES[lang]}">`;
+  for (const l of LANGS) if (l !== lang) head += `<meta property="og:locale:alternate" content="${LOCALES[l]}">`;
+  if (ogType === 'article' && item) {
+    if (item.published_at || item.created_at) head += `<meta property="article:published_time" content="${escapeHtml(str(item.published_at || item.created_at).slice(0, 10))}">`;
+    if (item.updated_at) head += `<meta property="article:modified_time" content="${escapeHtml(str(item.updated_at).slice(0, 19))}">`;
+    if (str(item.author).trim()) head += `<meta property="article:author" content="${escapeHtml(str(item.author).trim())}">`;
+    for (const tag of str(item.tags).split(',').map((t) => t.trim()).filter(Boolean).slice(0, 8)) head += `<meta property="article:tag" content="${escapeHtml(tag)}">`;
+  }
+  head +=
+    '<meta name="twitter:card" content="summary_large_image">' +
+    `<meta name="twitter:title" content="${escapeHtml(title)}">` +
+    `<meta name="twitter:description" content="${escapeHtml(desc)}">` +
+    `<meta name="twitter:image" content="${escapeHtml(image)}">` +
+    `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}">`;
+  if (/^@\w{1,30}$/.test(str(mk.twitter_handle))) head += `<meta name="twitter:site" content="${escapeHtml(mk.twitter_handle)}">`;
+  if (keywords.length) head += `<meta name="keywords" content="${escapeHtml([...new Set(keywords)].slice(0, 20).join(', '))}">`;
+  /** @type {Array<[string, string, RegExp]>} */
+  const verifications = [
+    ['google-site-verification', 'google_site_verification', /^[A-Za-z0-9_-]{10,100}$/],
+    ['msvalidate.01', 'bing_site_verification', /^[A-Za-z0-9]{8,64}$/],
+    ['facebook-domain-verification', 'facebook_domain_verification', /^[a-z0-9]{10,64}$/i],
+    ['p:domain_verify', 'pinterest_verification', /^[a-z0-9]{10,64}$/i],
+  ];
+  for (const [name, key, re] of verifications) if (re.test(str(mk[key]))) head += `<meta name="${name}" content="${escapeHtml(mk[key])}">`;
+  if (noindex) head += `<meta name="robots" content="${status === 404 ? 'noindex' : 'noindex, nofollow'}">`;
+  else head += '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">';
+  head += `<script type="application/ld+json">${ldJson({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
 
   const out = html
     .replace(/<title>[\s\S]*?<\/title>/, '')
@@ -225,6 +536,7 @@ export default async function handler(req, res) {
 
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  if (mk.noindex) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   // Cached briefly at Vercel's edge: SEO tags follow admin edits within a minute.
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
   res.end(out);
