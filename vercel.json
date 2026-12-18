@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install --no-audit --no-fund && npm --prefix frontend install --no-audit --no-fund",
-  "buildCommand": "node scripts/vercel-build.mjs",
-  "outputDirectory": "frontend/dist"
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/main?__route=sitemap" },
+    { "source": "/api/(.*)", "destination": "/api/main?__route=$1" },
+    { "source": "/(.*)", "destination": "/api/render?__path=$1" }
+  ]
 }
