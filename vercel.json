@@ -1,20 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "npm install --no-audit --no-fund"
+  "installCommand": "npm install --no-audit --no-fund",
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "regions": ["fra1"],
-  "functions": {
-    "api/main.js": {
-      "maxDuration": 60,
-      "includeFiles": "frontend/src/content/*.json"
-    },
-    "api/render.js": {
-      "maxDuration": 30,
-      "includeFiles": "{frontend/dist/app.html,frontend/src/content/*.json}"
-    }
-  },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/main?__route=sitemap" },
     { "source": "/api/(.*)", "destination": "/api/main?__route=$1" },
