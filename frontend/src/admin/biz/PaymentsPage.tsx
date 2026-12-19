@@ -8,6 +8,7 @@ import { Button, Empty, IconButton, PageHeader, useFeedback } from "../ui";
 import { METHODS, dateFr, docPath, downloadCsv, money, money0, round2 } from "./calc";
 import { Alert, DocLink, DueCell, Menu, PartySelect, PayPill, PaymentModal, PeriodSelect, SearchInput, SkeletonRows, TableWrap, Tabs, Td, Th, Toolbar, periodOf, useSort, type Period } from "./components";
 import type { BizDoc, Payment } from "./types";
+import { tr, trn } from "../i18n";
 
 type Tab = "payments" | "open" | "partial";
 
@@ -107,15 +108,15 @@ export function PaymentsPage() {
   return (
     <div>
       <PageHeader
-        title="Suivi des paiements"
-        description={kind === "in" ? "Encaissements clients, soldes restants et paiements partiels." : "Règlements fournisseurs et bons de commande à payer."}
+        title={tr("Suivi des paiements")}
+        description={kind === "in" ? tr("Encaissements clients, soldes restants et paiements partiels.") : tr("Règlements fournisseurs et bons de commande à payer.")}
         actions={
           <>
             <Button icon="download" onClick={exportCsv}>
-              Export CSV
+              {tr("Export CSV")}
             </Button>
             <Button variant="primary" icon="plus" onClick={() => setPay({ doc: null })}>
-              {kind === "in" ? "Enregistrer un encaissement" : "Enregistrer un règlement"}
+              {kind === "in" ? tr("Enregistrer un encaissement") : tr("Enregistrer un règlement")}
             </Button>
           </>
         }
@@ -129,22 +130,22 @@ export function PaymentsPage() {
           ] as const
         ).map(([k, l]) => (
           <button key={k} type="button" onClick={() => update({ kind: k === "in" ? null : "out", client: null, supplier: null })} className={cn("h-9 rounded-lg px-5 text-sm font-medium", kind === k ? "bg-surface shadow-sm" : "text-fg/55 hover:text-fg")}>
-            {l}
+            {tr(l)}
           </button>
         ))}
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label={kind === "in" ? "Total encaissé" : "Total réglé"} value={money0(collected)} icon="wallet" tone="success" sub={`${payments?.length ?? 0} paiement(s) · ${period.key === "all" ? "toutes dates" : "période"}`} onClick={() => update({ tab: null })} />
-        <StatTile label={kind === "in" ? "Reste à recouvrer" : "Reste à payer"} value={money0(outstanding)} icon="coins" tone="warning" sub={`${docs?.length ?? 0} document(s) ouverts`} onClick={() => update({ tab: "open" })} />
-        <StatTile label="Reste sur partiel" value={money0(partialRest)} icon="pie" sub={`${partials.length} paiement(s) partiel(s)`} onClick={() => update({ tab: "partial" })} />
-        <StatTile label="En retard" value={money0(overdueAmt)} icon="alert" tone="danger" sub={`${overdue.length} document(s) échu(s)`} onClick={() => update({ tab: "open" })} />
+        <StatTile label={kind === "in" ? tr("Total encaissé") : tr("Total réglé")} value={money0(collected)} icon="wallet" tone="success" sub={trn(payments?.length ?? 0, "{n} paiement · {period}", "{n} paiements · {period}", { period: tr(period.key === "all" ? "toutes dates" : "période") })} onClick={() => update({ tab: null })} />
+        <StatTile label={kind === "in" ? tr("Reste à recouvrer") : tr("Reste à payer")} value={money0(outstanding)} icon="coins" tone="warning" sub={trn(docs?.length ?? 0, "{n} document ouvert", "{n} documents ouverts")} onClick={() => update({ tab: "open" })} />
+        <StatTile label={tr("Reste sur partiel")} value={money0(partialRest)} icon="pie" sub={trn(partials.length, "{n} paiement partiel", "{n} paiements partiels")} onClick={() => update({ tab: "partial" })} />
+        <StatTile label={tr("En retard")} value={money0(overdueAmt)} icon="alert" tone="danger" sub={trn(overdue.length, "{n} document échu", "{n} documents échus")} onClick={() => update({ tab: "open" })} />
       </div>
 
       {overdue.length > 0 && tab !== "payments" && (
         <div className="mb-5">
-          <Alert title={`${overdue.length} ${kind === "in" ? "facture(s)" : "bon(s) de commande"} en retard de paiement`}>
-            Le plus ancien : {overdue.sort((a, b) => b.days_overdue - a.days_overdue)[0].number} — {overdue[0].days_overdue} jours de retard.
+          <Alert title={kind === "in" ? trn(overdue.length, "{n} facture en retard de paiement", "{n} factures en retard de paiement") : trn(overdue.length, "{n} bon de commande en retard de paiement", "{n} bons de commande en retard de paiement")}>
+            {tr("Le plus ancien :")} {overdue.sort((a, b) => b.days_overdue - a.days_overdue)[0].number} — {overdue[0].days_overdue} {tr("jours de retard.")}
           </Alert>
         </div>
       )}
@@ -160,9 +161,9 @@ export function PaymentsPage() {
         ]}
       />
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder={`${kind === "in" ? "Client" : "Fournisseur"} ou N° de document…`} className="w-full sm:w-72" />
+        <SearchInput value={q} onChange={setQ} placeholder={kind === "in" ? tr("Client ou N° de document…") : tr("Fournisseur ou N° de document…")} className="w-full sm:w-72" />
         <div className="w-full sm:w-64">
-          <PartySelect kind={kind === "in" ? "clients" : "suppliers"} value={partyId} onChange={(id) => update({ [kind === "in" ? "client" : "supplier"]: id ? String(id) : null })} allowEmpty={kind === "in" ? "Tous les clients" : "Tous les fournisseurs"} placeholder={kind === "in" ? "Tous les clients" : "Tous les fournisseurs"} />
+          <PartySelect kind={kind === "in" ? "clients" : "suppliers"} value={partyId} onChange={(id) => update({ [kind === "in" ? "client" : "supplier"]: id ? String(id) : null })} allowEmpty={kind === "in" ? "Tous les clients" : "Tous les fournisseurs"} placeholder={kind === "in" ? tr("Tous les clients") : tr("Tous les fournisseurs")} />
         </div>
         {tab === "payments" && (
           <PeriodSelect
@@ -177,12 +178,12 @@ export function PaymentsPage() {
 
       {tab === "payments" ? (
         payments !== null && !fPayments.length ? (
-          <Empty icon="wallet" title="Aucun paiement" text="Aucun paiement enregistré pour ces critères." />
+          <Empty icon="wallet" title={tr("Aucun paiement")} text={tr("Aucun paiement enregistré pour ces critères.")} />
         ) : (
           <PaymentsTable rows={fPayments} loading={payments === null} kind={kind} onDelete={removePayment} />
         )
       ) : docs !== null && !fDocs.length ? (
-        <Empty icon="check" title={tab === "open" ? "Aucun solde restant" : "Aucun paiement partiel"} text={kind === "in" ? "Toutes les factures sont réglées. 🎉" : "Tous les bons de commande sont réglés."} />
+        <Empty icon="check" title={tab === "open" ? tr("Aucun solde restant") : tr("Aucun paiement partiel")} text={kind === "in" ? tr("Toutes les factures sont réglées. 🎉") : tr("Tous les bons de commande sont réglés.")} />
       ) : (
         <BalancesTable rows={fDocs} loading={docs === null} kind={kind} onPay={(d) => setPay({ doc: d })} />
       )}
@@ -209,13 +210,13 @@ function PaymentsTable({ rows, loading, kind, onDelete }: { rows: Payment[]; loa
     <TableWrap minWidth={780}>
       <thead>
         <tr>
-          <Th {...by("date")}>Date</Th>
-          <Th>Document</Th>
-          <Th {...by("party")}>{kind === "in" ? "Client" : "Fournisseur"}</Th>
-          <Th>Mode</Th>
-          <Th>Référence</Th>
+          <Th {...by("date")}>{tr("Date")}</Th>
+          <Th>{tr("Document")}</Th>
+          <Th {...by("party")}>{kind === "in" ? tr("Client") : tr("Fournisseur")}</Th>
+          <Th>{tr("Mode")}</Th>
+          <Th>{tr("Référence")}</Th>
           <Th align="right" {...by("amount")}>
-            Montant
+            {tr("Montant")}
           </Th>
           <Th align="right" className="w-[60px]" />
         </tr>
@@ -238,20 +239,20 @@ function PaymentsTable({ rows, loading, kind, onDelete }: { rows: Payment[]; loa
                     p.party_name
                   )}
                 </Td>
-                <Td className="text-[13px] text-fg/65">{METHODS[p.method] || p.method}</Td>
+                <Td className="text-[13px] text-fg/65">{METHODS[p.method] ? tr(METHODS[p.method]) : p.method}</Td>
                 <Td className="max-w-[160px] truncate text-[13px] text-fg/55">{p.reference || "—"}</Td>
                 <Td align="right" className="whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-400">
                   {money(p.amount, p.currency)}
                 </Td>
                 <Td align="right">
-                  <IconButton icon="trash" label="Supprimer le paiement" onClick={() => onDelete(p)} />
+                  <IconButton icon="trash" label={tr("Supprimer le paiement")} onClick={() => onDelete(p)} />
                 </Td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr className="border-t border-fg/[0.08] bg-fg/[0.02] font-semibold">
-              <Td colSpan={5}>Total ({rows.length})</Td>
+              <Td colSpan={5}>{tr("Total (")}{rows.length})</Td>
               <Td align="right" className="whitespace-nowrap">
                 {money(total)}
               </Td>
@@ -271,17 +272,17 @@ function BalancesTable({ rows, loading, kind, onPay }: { rows: BizDoc[]; loading
     <TableWrap minWidth={900}>
       <thead>
         <tr>
-          <Th>Document</Th>
-          <Th {...by("party")}>{kind === "in" ? "Client" : "Fournisseur"}</Th>
-          <Th {...by("date")}>Date</Th>
-          <Th {...by("due")}>Échéance</Th>
-          <Th align="right">Total TTC</Th>
-          <Th>Progression</Th>
+          <Th>{tr("Document")}</Th>
+          <Th {...by("party")}>{kind === "in" ? tr("Client") : tr("Fournisseur")}</Th>
+          <Th {...by("date")}>{tr("Date")}</Th>
+          <Th {...by("due")}>{tr("Échéance")}</Th>
+          <Th align="right">{tr("Total TTC")}</Th>
+          <Th>{tr("Progression")}</Th>
           <Th align="right" {...by("remaining")}>
-            Reste à payer
+            {tr("Reste à payer")}
           </Th>
           <Th align="right" className="w-[110px]">
-            Actions
+            {tr("Actions")}
           </Th>
         </tr>
       </thead>
@@ -310,10 +311,10 @@ function BalancesTable({ rows, loading, kind, onPay }: { rows: BizDoc[]; loading
                   </Td>
                   <Td className="min-w-[120px]">
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/[0.08]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Part réglée">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/[0.08]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={tr("Part réglée")}>
                         <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
                       </div>
-                      <span className="w-9 text-right text-xs tabular-nums text-fg/50">{pct}%</span>
+                      <span className="w-9 text-end text-xs tabular-nums text-fg/50">{pct}%</span>
                     </div>
                   </Td>
                   <Td align="right" className={cn("whitespace-nowrap font-semibold", d.days_overdue > 0 ? "text-brand-600" : "")}>
@@ -322,7 +323,7 @@ function BalancesTable({ rows, loading, kind, onPay }: { rows: BizDoc[]; loading
                   <Td align="right">
                     <div className="flex justify-end gap-1">
                       <Button size="sm" variant="primary" onClick={() => onPay(d)}>
-                        Régler
+                        {tr("Régler")}
                       </Button>
                       <Menu
                         items={[
@@ -338,7 +339,7 @@ function BalancesTable({ rows, loading, kind, onPay }: { rows: BizDoc[]; loading
           </tbody>
           <tfoot>
             <tr className="border-t border-fg/[0.08] bg-fg/[0.02] font-semibold">
-              <Td colSpan={6}>Total ({rows.length}) · en MAD</Td>
+              <Td colSpan={6}>{tr("Total (")}{rows.length}{tr(") · en MAD")}</Td>
               <Td align="right" className="whitespace-nowrap">
                 {money(total)}
               </Td>

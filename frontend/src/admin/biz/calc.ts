@@ -76,12 +76,19 @@ const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const nfq = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 });
 const spaces = (s: string) => s.replace(/[\u202f\u00a0]/g, " ");
 
+/**
+ * In the Arabic (right-to-left) admin an amount is isolated as one left-to-right run, so "21 667,60 MAD" keeps its order
+ * instead of being split at its spaces. The isolate marks are invisible; `plain()` removes them for e-mails and exports.
+ */
+const ltr = (s: string) => (typeof document !== "undefined" && document.documentElement.dir === "rtl" ? `\u2066${s}\u2069` : s);
+export const plain = (s: string) => s.replace(/[\u2066-\u2069]/g, "");
+
 /** 21 667,60 MAD */
-export const money = (v: number | null | undefined, cur: string = "MAD") => `${spaces(nf2.format(v || 0))} ${cur}`;
+export const money = (v: number | null | undefined, cur: string = "MAD") => ltr(`${spaces(nf2.format(v || 0))} ${cur}`);
 /** 21 668 MAD (no decimals, for KPIs) */
-export const money0 = (v: number | null | undefined, cur: string = "MAD") => `${spaces(nf0.format(Math.round(v || 0)))} ${cur}`;
-export const amount = (v: number | null | undefined) => spaces(nf2.format(v || 0));
-export const qty = (v: number | null | undefined) => spaces(nfq.format(v || 0));
+export const money0 = (v: number | null | undefined, cur: string = "MAD") => ltr(`${spaces(nf0.format(Math.round(v || 0)))} ${cur}`);
+export const amount = (v: number | null | undefined) => ltr(spaces(nf2.format(v || 0)));
+export const qty = (v: number | null | undefined) => ltr(spaces(nfq.format(v || 0)));
 export const pct = (v: number) => `${String(Math.round(v * 100) / 100).replace(".", ",")} %`;
 
 /** 2026-03-12 → 12/03/2026 */
@@ -278,7 +285,7 @@ export const docPath = (d: Pick<BizDoc, "type" | "id">) => `${DOC_META[d.type].p
 /** CSV download (Excel-friendly: UTF-8 BOM, semicolons). */
 export function downloadCsv(filename: string, head: string[], rows: (string | number | null | undefined)[][]) {
   const esc = (v: unknown) => {
-    const s = v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : String(v);
+    const s = v == null ? "" : typeof v === "number" ? String(v).replace(".", ",") : plain(String(v));
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const csv = "\ufeff" + [head, ...rows].map((r) => r.map(esc).join(";")).join("\n");

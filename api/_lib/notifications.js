@@ -1,0 +1,123 @@
+// @ts-check
+/**
+ * Admin notifications: what arrived recently for the signed-in user's role.
+ *
+ *   GET /api/admin/notifications  → { now, items[], counts }
+ *
+ * The admin polls this every ~20 s while it is open, plays a sound and shows a toast for every
+ * new item. Each item has a stable `key` that changes when something new happens (a new contact
+ * message, a new visitor message in a live-chat conversation, a new job application), so the
+ * browser can tell new from already-seen without any server-side "seen" state.
+ *
+ * Roles: contact messages and live chat need the inbox section, applications the careers section.
+ */
+import { sendJson } from './http.js';
+import { rows, one } from './db.js';
+import { can } from './roles.js';
+
+const clip = (/** @type {unknown} */ s, n = 140) => {
+  const t = String(s ?? '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+};
+
+/** Tables a module creates: a missing one (e.g. careers disabled) must not break the bell. */
+async function safe(/** @type {() => Promise<any>} */ fn, /** @type {any} */ fallback) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (/** @type {any} */ (e)?.code === '42P01') return fallback; // undefined_table
+    throw e;
+  }
+}
+
+/**
+ * @param {import('http').IncomingMessage} req
+ * @param {import('http').ServerResponse} res
+ * @param {{ id: number, role: string }} me
+ */
+export async function notificationsRoute(req, res, me) {
+  const inbox = can(me.role, 'inbox');
+  const careers = can(me.role, 'careers');
+  /** @type {{ key: string, kind: string, id: number, title: string, text: string, at: string, unread: boolean, to: string, lang?: string, urgent?: boolean }[]} */
+  const items = [];
+  const counts = { messages: 0, chat: 0, applications: 0 };
+
+  if (inbox) {
+    const msgs = await rows(
+      `SELECT id, name, email, service, message, is_read, created_at FROM messages
+        WHERE created_at > LOCALTIMESTAMP(0) - INTERVAL '14 days' ORDER BY id DESC LIMIT 15`,
+    );
+    for (const m of msgs) {
+      items.push({
+        key: `msg:${m.id}`,
+        kind: 'message',
+        id: Number(m.id),
+        title: clip(m.name || m.email, 80),
+        text: clip(m.service ? `${m.service} — ${m.message}` : m.message),
+        at: m.created_at,
+        unread: !m.is_read,
+        to: `/admin/messages?id=${m.id}`,
+      });
+    }
+    counts.messages = Number((await one('SELECT COUNT(*) AS n FROM messages WHERE is_read = false'))?.n || 0);
+
+    const convs = await safe(
+      () =>
+        rows(
+          `SELECT c.id, c.name, c.email, c.lang, c.needs_reply, c.unread_admin, c.status, m.id AS mid, m.body, m.created_at
+             FROM chat_conversations c
+             JOIN LATERAL (SELECT id, body, created_at FROM chat_messages
+                            WHERE conversation_id = c.id AND sender = 'visitor' ORDER BY id DESC LIMIT 1) m ON true
+            WHERE c.last_visitor_at > LOCALTIMESTAMP(0) - INTERVAL '7 days'
+            ORDER BY m.id DESC LIMIT 15`,
+        ),
+      [],
+    );
+    for (const c of convs) {
+      const urgent = !!c.needs_reply && c.status === 'open';
+      items.push({
+        key: `chat:${c.id}:${c.mid}`,
+        kind: 'chat',
+        id: Number(c.id),
+        title: clip(c.name || c.email || '', 80),
+        text: clip(c.body),
+        at: c.created_at,
+        unread: Number(c.unread_admin || 0) > 0 || urgent,
+        urgent,
+        lang: c.lang,
+        to: `/admin/chat?c=${c.id}`,
+      });
+    }
+    counts.chat = Number(
+      (await safe(() => one(`SELECT COUNT(*) AS n FROM chat_conversations WHERE status = 'open' AND needs_reply`), { n: 0 }))?.n || 0,
+    );
+  }
+
+  if (careers) {
+    const apps = await safe(
+      () =>
+        rows(
+          `SELECT id, name, job_title, city, status, created_at FROM applications
+            WHERE created_at > LOCALTIMESTAMP(0) - INTERVAL '14 days' ORDER BY id DESC LIMIT 10`,
+        ),
+      [],
+    );
+    for (const a of apps) {
+      items.push({
+        key: `app:${a.id}`,
+        kind: 'application',
+        id: Number(a.id),
+        title: clip(a.name, 80),
+        text: clip([a.job_title, a.city].filter(Boolean).join(' · ')),
+        at: a.created_at,
+        unread: a.status === 'new',
+        to: `/admin/applications?id=${a.id}`,
+      });
+    }
+    counts.applications = Number((await safe(() => one(`SELECT COUNT(*) AS n FROM applications WHERE status = 'new'`), { n: 0 }))?.n || 0);
+  }
+
+  items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  const now = (await one(`SELECT to_char(LOCALTIMESTAMP(0), 'YYYY-MM-DD HH24:MI:SS') AS now`))?.now;
+  return sendJson(res, 200, { now, items: items.slice(0, 30), counts }, { 'Cache-Control': 'no-store' });
+}

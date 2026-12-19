@@ -1,14 +1,12 @@
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import type { Lang, Project } from "../lib/types";
 import { SectionLabel, useTitle } from "../components/Common";
-import { RevealImage } from "../components/Parallax";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { ArrowUpRight } from "../components/Icons";
-import { Lightbox } from "../components/marketing/Lightbox";
 import { ShareButtons } from "../components/marketing/Share";
 import { cn, lines, pad2, paragraphs, videoEmbed } from "../lib/utils";
 import NotFound from "./NotFound";
@@ -19,6 +17,40 @@ function captionOf(project: Project, src: string, lang: Lang) {
   if (!c) return "";
   if (typeof c === "string") return c;
   return c[lang] || c.en || "";
+}
+
+/**
+ * One project image, shown whole at the full width of the page (no crop, no click). Keeps a
+ * 16:10 placeholder until the file loads so lazy loading works and the page does not jump much.
+ * Portrait images are limited to the screen height on large screens so they can be seen at once.
+ */
+function StackedImage({ src, alt }: { src: string; alt: string }) {
+  const img = useRef<HTMLImageElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const measure = (el: HTMLImageElement | null) => {
+    if (el?.complete && el.naturalWidth) setSize({ w: el.naturalWidth, h: el.naturalHeight });
+  };
+  useEffect(() => measure(img.current), [src]);
+  if (failed) return null;
+  const ratio = size ? size.w / size.h : 16 / 10;
+  return (
+    <div
+      className={cn("mx-auto w-full overflow-hidden rounded-[20px] bg-ink-3 sm:rounded-[28px]", size && ratio < 1 && "lg:max-w-[var(--max-w)]")}
+      style={{ aspectRatio: size ? `${size.w} / ${size.h}` : "16 / 10", ["--max-w" as string]: `calc(88svh * ${ratio.toFixed(4)})` }}
+    >
+      <img
+        ref={img}
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onLoad={(e) => measure(e.currentTarget)}
+        onError={() => setFailed(true)}
+        className={cn("block h-full w-full object-cover transition-opacity duration-700", size ? "opacity-100" : "opacity-0")}
+      />
+    </div>
+  );
 }
 
 export default function WorkDetail() {
@@ -32,7 +64,6 @@ export default function WorkDetail() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.25]);
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
-  const [open, setOpen] = useState<number | null>(null);
   if (!project) return <NotFound />;
 
   const title = tf(project, "title");
@@ -149,27 +180,15 @@ export default function WorkDetail() {
 
       {gallery.length > 0 && (
         <section className="container-x pb-24 sm:pb-32" aria-label={t("work.gallery")}>
-          <div className="mb-10 flex items-end justify-between gap-6 border-t border-white/12 pt-8">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("work.gallery")}</h2>
-            <span className="text-sm tabular-nums text-white/40">{pad2(gallery.length)}</span>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2 sm:gap-8">
-            {gallery.map((img, i) => {
-              const wide = gallery.length % 2 === 1 && i === 0;
-              return (
-                <figure key={img.src + i} className={cn(wide && "sm:col-span-2")}>
-                  <button type="button" onClick={() => setOpen(i)} className="group relative block w-full overflow-hidden rounded-[24px] text-start" data-cursor={t("common.view")} aria-label={`${img.alt} — ${i + 1} / ${gallery.length}`}>
-                    <RevealImage src={img.src} alt={img.alt} className={cn("transition-transform duration-700 group-hover:scale-[1.02]", wide ? "aspect-[16/9] rounded-[24px]" : "aspect-[4/5] rounded-[24px] sm:aspect-[1/1]")} />
-                    <span className="pointer-events-none absolute end-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-                      </svg>
-                    </span>
-                  </button>
-                  {img.caption && <figcaption className="mt-3 text-sm leading-relaxed text-white/55">{img.caption}</figcaption>}
+          <div className="space-y-8 sm:space-y-14">
+            {gallery.map((img, i) => (
+              <FadeUp key={img.src + i}>
+                <figure>
+                  <StackedImage src={img.src} alt={img.alt} />
+                  {img.caption && <figcaption className="mx-auto mt-4 max-w-3xl text-center text-sm leading-relaxed text-white/55 sm:text-base">{img.caption}</figcaption>}
                 </figure>
-              );
-            })}
+              </FadeUp>
+            ))}
           </div>
         </section>
       )}
@@ -177,8 +196,6 @@ export default function WorkDetail() {
       <section className="container-x pb-20">
         <ShareButtons title={title} label={t("work.share")} className="border-t border-white/12 pt-8" />
       </section>
-
-      <Lightbox images={gallery} index={open} onClose={() => setOpen(null)} onIndex={setOpen} />
 
       {next && next.id !== project.id && (
         <Link to={path(`/works/${next.slug}`)} className="group relative block overflow-hidden border-t border-white/10" data-cursor={t("common.view")}>

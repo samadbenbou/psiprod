@@ -1,0 +1,2262 @@
+{
+ "Save": {
+  "fr": "Enregistrer",
+  "en": "Save",
+  "ar": "حفظ"
+ },
+ "City": {
+  "fr": "Ville",
+  "en": "City",
+  "ar": "المدينة"
+ },
+ "Source": {
+  "fr": "Source",
+  "en": "Source",
+  "ar": "المصدر"
+ },
+ "Export CSV": {
+  "fr": "Exporter en CSV",
+  "en": "Export CSV",
+  "ar": "تصدير CSV"
+ },
+ "Language": {
+  "fr": "Langue",
+  "en": "Language",
+  "ar": "اللغة"
+ },
+ "Experience": {
+  "fr": "Expérience",
+  "en": "Experience",
+  "ar": "الخبرة"
+ },
+ "LinkedIn": {
+  "fr": "LinkedIn",
+  "en": "LinkedIn",
+  "ar": "LinkedIn"
+ },
+ "Offer": {
+  "fr": "Offre",
+  "en": "Offer",
+  "ar": "العرض"
+ },
+ "Portfolio": {
+  "fr": "Portfolio",
+  "en": "Portfolio",
+  "ar": "معرض الأعمال"
+ },
+ "Position": {
+  "fr": "Poste",
+  "en": "Position",
+  "ar": "المنصب"
+ },
+ "Profile": {
+  "fr": "Profil",
+  "en": "Profile",
+  "ar": "الملف الشخصي"
+ },
+ "Title": {
+  "fr": "Titre",
+  "en": "Title",
+  "ar": "العنوان"
+ },
+ "Name": {
+  "fr": "Nom",
+  "en": "Name",
+  "ar": "الاسم"
+ },
+ "Category": {
+  "fr": "Catégorie",
+  "en": "Category",
+  "ar": "الفئة"
+ },
+ "Text": {
+  "fr": "Texte",
+  "en": "Text",
+  "ar": "النص"
+ },
+ "Tools & software": {
+  "fr": "Outils et logiciels",
+  "en": "Tools & software",
+  "ar": "الأدوات والبرامج"
+ },
+ "Year": {
+  "fr": "Année",
+  "en": "Year",
+  "ar": "السنة"
+ },
+ "WhatsApp number": {
+  "fr": "Numéro WhatsApp",
+  "en": "WhatsApp number",
+  "ar": "رقم WhatsApp"
+ },
+ "Period": {
+  "fr": "Période",
+  "en": "Period",
+  "ar": "الفترة"
+ },
+ "Contact": {
+  "fr": "Contact",
+  "en": "Contact",
+  "ar": "التواصل"
+ },
+ "Question": {
+  "fr": "Question",
+  "en": "Question",
+  "ar": "السؤال"
+ },
+ "Add a number": {
+  "fr": "Ajouter un numéro",
+  "en": "Add a number",
+  "ar": "إضافة رقم"
+ },
+ "Address used for the map on the Contact page.": {
+  "fr": "Adresse utilisée pour la carte de la page Contact.",
+  "en": "Address used for the map on the Contact page.",
+  "ar": "العنوان المستخدم للخريطة في صفحة اتصل بنا."
+ },
+ "Contact details": {
+  "fr": "Coordonnées",
+  "en": "Contact details",
+  "ar": "معلومات الاتصال"
+ },
+ "Contact details, social networks, videos and general options of the website.": {
+  "fr": "Coordonnées, réseaux sociaux, vidéos et options générales du site.",
+  "en": "Contact details, social networks, videos and general options of the website.",
+  "ar": "معلومات الاتصال وشبكات التواصل الاجتماعي والفيديوهات والخيارات العامة للموقع."
+ },
+ "Default language": {
+  "fr": "Langue par défaut",
+  "en": "Default language",
+  "ar": "اللغة الافتراضية"
+ },
+ "Displayed next to the icons.": {
+  "fr": "Affiché à côté des icônes.",
+  "en": "Displayed next to the icons.",
+  "ar": "يظهر بجانب الأيقونات."
+ },
+ "Every heading, paragraph, button and SEO description of the website, in English, French and Arabic. Changes go live as soon as you save.": {
+  "fr": "Tous les titres, paragraphes, boutons et descriptions SEO du site, en anglais, en français et en arabe. Les modifications sont en ligne dès que vous enregistrez.",
+  "en": "Every heading, paragraph, button and SEO description of the website, in English, French and Arabic. Changes go live as soon as you save.",
+  "ar": "كل العناوين والفقرات والأزرار وأوصاف SEO في الموقع، بالإنجليزية والفرنسية والعربية. تنشر التعديلات فور الحفظ."
+ },
+ "General": {
+  "fr": "Général",
+  "en": "General",
+  "ar": "عام"
+ },
+ "Google Maps search": {
+  "fr": "Recherche Google Maps",
+  "en": "Google Maps search",
+  "ar": "البحث في Google Maps"
+ },
+ "Handle": {
+  "fr": "Identifiant",
+  "en": "Handle",
+  "ar": "اسم المستخدم"
+ },
+ "Home hero background video": {
+  "fr": "Vidéo d'arrière-plan de l'en-tête de l'accueil",
+  "en": "Home hero background video",
+  "ar": "فيديو خلفية واجهة الصفحة الرئيسية"
+ },
+ "International format, digits only, e.g. +212661488052. Leave empty to hide the WhatsApp button.": {
+  "fr": "Format international, chiffres uniquement, par ex. +212661488052. Laissez vide pour masquer le bouton WhatsApp.",
+  "en": "International format, digits only, e.g. +212661488052. Leave empty to hide the WhatsApp button.",
+  "ar": "بالصيغة الدولية، أرقام فقط، مثل +212661488052. اتركه فارغا لإخفاء زر WhatsApp."
+ },
+ "Leave a field empty to hide that network.": {
+  "fr": "Laissez un champ vide pour masquer ce réseau.",
+  "en": "Leave a field empty to hide that network.",
+  "ar": "اترك الحقل فارغا لإخفاء تلك الشبكة."
+ },
+ "Messages sent through the contact form are forwarded to this address. They are always saved in the Messages inbox too.": {
+  "fr": "Les messages envoyés via le formulaire de contact sont transférés à cette adresse. Ils sont aussi toujours enregistrés dans la boîte Messages.",
+  "en": "Messages sent through the contact form are forwarded to this address. They are always saved in the Messages inbox too.",
+  "ar": "تحول الرسائل المرسلة عبر نموذج الاتصال إلى هذا العنوان، وتحفظ دائما أيضا في صندوق الرسائل."
+ },
+ "No text matches.": {
+  "fr": "Aucun texte ne correspond.",
+  "en": "No text matches.",
+  "ar": "لا يوجد نص مطابق."
+ },
+ "Notification e-mail": {
+  "fr": "E-mail de notification",
+  "en": "Notification e-mail",
+  "ar": "بريد الإشعارات"
+ },
+ "Only missing translations": {
+  "fr": "Traductions manquantes uniquement",
+  "en": "Only missing translations",
+  "ar": "الترجمات الناقصة فقط"
+ },
+ "Optional short, muted MP4 loop (under 10 MB) played behind the home title.": {
+  "fr": "Boucle MP4 courte et muette, facultative (moins de 10 Mo), lue derrière le titre de l'accueil.",
+  "en": "Optional short, muted MP4 loop (under 10 MB) played behind the home title.",
+  "ar": "مقطع MP4 قصير وصامت يتكرر خلف عنوان الصفحة الرئيسية، اختياري (أقل من 10 ميغابايت)."
+ },
+ "Phone numbers": {
+  "fr": "Numéros de téléphone",
+  "en": "Phone numbers",
+  "ar": "أرقام الهاتف"
+ },
+ "Public e-mail": {
+  "fr": "E-mail public",
+  "en": "Public e-mail",
+  "ar": "البريد الإلكتروني العام"
+ },
+ "Remove number": {
+  "fr": "Retirer le numéro",
+  "en": "Remove number",
+  "ar": "إزالة الرقم"
+ },
+ "Search all texts in every language…": {
+  "fr": "Rechercher dans tous les textes, toutes langues confondues…",
+  "en": "Search all texts in every language…",
+  "ar": "ابحث في جميع النصوص بكل اللغات…"
+ },
+ "Settings saved": {
+  "fr": "Paramètres enregistrés",
+  "en": "Settings saved",
+  "ar": "تم حفظ الإعدادات"
+ },
+ "Shown on the Contact page and in the footer.": {
+  "fr": "Affiché sur la page Contact et dans le pied de page.",
+  "en": "Shown on the Contact page and in the footer.",
+  "ar": "يظهر في صفحة اتصل بنا وفي تذييل الموقع."
+ },
+ "Showreel (Play button on the home page)": {
+  "fr": "Showreel (bouton Lecture de la page d'accueil)",
+  "en": "Showreel (Play button on the home page)",
+  "ar": "الفيديو التعريفي (زر التشغيل في الصفحة الرئيسية)"
+ },
+ "Site name": {
+  "fr": "Nom du site",
+  "en": "Site name",
+  "ar": "اسم الموقع"
+ },
+ "Social networks": {
+  "fr": "Réseaux sociaux",
+  "en": "Social networks",
+  "ar": "شبكات التواصل الاجتماعي"
+ },
+ "Tip: languages, page titles and Google descriptions are edited in": {
+  "fr": "Astuce : les langues, les titres de page et les descriptions Google se modifient dans",
+  "en": "Tip: languages, page titles and Google descriptions are edited in",
+  "ar": "نصيحة: تعدل اللغات وعناوين الصفحات وأوصاف Google في"
+ },
+ "Upload MP4 files in Media, or paste a YouTube / Vimeo link.": {
+  "fr": "Importez des fichiers MP4 dans la Médiathèque, ou collez un lien YouTube / Vimeo.",
+  "en": "Upload MP4 files in Media, or paste a YouTube / Vimeo link.",
+  "ar": "ارفع ملفات MP4 في مكتبة الوسائط، أو الصق رابط YouTube / Vimeo."
+ },
+ "Used when the visitor's browser language is not English, French or Arabic.": {
+  "fr": "Utilisée quand la langue du navigateur du visiteur n'est ni l'anglais, ni le français, ni l'arabe.",
+  "en": "Used when the visitor's browser language is not English, French or Arabic.",
+  "ar": "تستخدم عندما لا تكون لغة متصفح الزائر الإنجليزية أو الفرنسية أو العربية."
+ },
+ "Website texts → SEO": {
+  "fr": "Textes du site → SEO",
+  "en": "Website texts → SEO",
+  "ar": "نصوص الموقع → SEO"
+ },
+ "YouTube, Vimeo or MP4. Leave empty to hide the Play showreel button.": {
+  "fr": "YouTube, Vimeo ou MP4. Laissez vide pour masquer le bouton Lecture du showreel.",
+  "en": "YouTube, Vimeo or MP4. Leave empty to hide the Play showreel button.",
+  "ar": "YouTube أو Vimeo أو MP4. اتركه فارغا لإخفاء زر تشغيل الفيديو التعريفي."
+ },
+ "@psiprodofficial": {
+  "fr": "@psiprodofficial",
+  "en": "@psiprodofficial",
+  "ar": "@psiprodofficial"
+ },
+ "12 months": {
+  "fr": "12 mois",
+  "en": "12 months",
+  "ar": "12 شهرا"
+ },
+ "30 days": {
+  "fr": "30 jours",
+  "en": "30 days",
+  "ar": "30 يوما"
+ },
+ "7 days": {
+  "fr": "7 jours",
+  "en": "7 days",
+  "ar": "7 أيام"
+ },
+ "90 days": {
+  "fr": "90 jours",
+  "en": "90 days",
+  "ar": "90 يوما"
+ },
+ "Bounce rate": {
+  "fr": "Taux de rebond",
+  "en": "Bounce rate",
+  "ar": "معدل الارتداد"
+ },
+ "Browsers": {
+  "fr": "Navigateurs",
+  "en": "Browsers",
+  "ar": "المتصفحات"
+ },
+ "Campaigns": {
+  "fr": "Campagnes",
+  "en": "Campaigns",
+  "ar": "الحملات"
+ },
+ "Cities": {
+  "fr": "Villes",
+  "en": "Cities",
+  "ar": "المدن"
+ },
+ "City is detected on the live website only": {
+  "fr": "La ville n'est détectée que sur le site en ligne",
+  "en": "City is detected on the live website only",
+  "ar": "لا تكتشف المدينة إلا على الموقع المنشور"
+ },
+ "Contact form": {
+  "fr": "Formulaire de contact",
+  "en": "Contact form",
+  "ar": "نموذج الاتصال"
+ },
+ "Countries": {
+  "fr": "Pays",
+  "en": "Countries",
+  "ar": "الدول"
+ },
+ "Country is detected on the live website only": {
+  "fr": "Le pays n'est détecté que sur le site en ligne",
+  "en": "Country is detected on the live website only",
+  "ar": "لا تكتشف الدولة إلا على الموقع المنشور"
+ },
+ "Desktop": {
+  "fr": "Ordinateur",
+  "en": "Desktop",
+  "ar": "الحاسوب المكتبي"
+ },
+ "Devices": {
+  "fr": "Appareils",
+  "en": "Devices",
+  "ar": "الأجهزة"
+ },
+ "Direct visits only": {
+  "fr": "Visites directes uniquement",
+  "en": "Direct visits only",
+  "ar": "زيارات مباشرة فقط"
+ },
+ "Entry pages": {
+  "fr": "Pages d'entrée",
+  "en": "Entry pages",
+  "ar": "صفحات الدخول"
+ },
+ "First page of each visit": {
+  "fr": "Première page de chaque visite",
+  "en": "First page of each visit",
+  "ar": "أول صفحة في كل زيارة"
+ },
+ "Forms sent on the website": {
+  "fr": "Formulaires envoyés sur le site",
+  "en": "Forms sent on the website",
+  "ar": "النماذج المرسلة على الموقع"
+ },
+ "Job applications": {
+  "fr": "Candidatures",
+  "en": "Job applications",
+  "ar": "طلبات التوظيف"
+ },
+ "Mobile": {
+  "fr": "Mobile",
+  "en": "Mobile",
+  "ar": "الهاتف المحمول"
+ },
+ "Most visited pages": {
+  "fr": "Pages les plus visitées",
+  "en": "Most visited pages",
+  "ar": "الصفحات الأكثر زيارة"
+ },
+ "Newsletter sign-ups": {
+  "fr": "Inscriptions à la newsletter",
+  "en": "Newsletter sign-ups",
+  "ar": "الاشتراكات في النشرة الإخبارية"
+ },
+ "No campaign links yet — build one in Marketing tools": {
+  "fr": "Aucun lien de campagne pour l'instant — créez-en un dans Outils marketing",
+  "en": "No campaign links yet — build one in Marketing tools",
+  "ar": "لا توجد روابط حملات بعد — أنشئ رابطا في أدوات التسويق"
+ },
+ "No conversion in this period": {
+  "fr": "Aucune conversion sur cette période",
+  "en": "No conversion in this period",
+  "ar": "لا توجد تحويلات في هذه الفترة"
+ },
+ "No data for this period": {
+  "fr": "Aucune donnée pour cette période",
+  "en": "No data for this period",
+  "ar": "لا توجد بيانات لهذه الفترة"
+ },
+ "No tagged links yet": {
+  "fr": "Aucun lien balisé pour l'instant",
+  "en": "No tagged links yet",
+  "ar": "لا توجد روابط موسومة بعد"
+ },
+ "No visits recorded yet for this period. Statistics fill in automatically as soon as people visit the website (your own visits from the admin are not counted).": {
+  "fr": "Aucune visite enregistrée pour cette période. Les statistiques se remplissent automatiquement dès que des personnes visitent le site (vos propres visites depuis l'administration ne sont pas comptées).",
+  "en": "No visits recorded yet for this period. Statistics fill in automatically as soon as people visit the website (your own visits from the admin are not counted).",
+  "ar": "لم تسجل أي زيارة بعد في هذه الفترة. تمتلئ الإحصائيات تلقائيا بمجرد أن يزور الناس الموقع (لا تحتسب زياراتك من لوحة الإدارة)."
+ },
+ "Nobody on the website right now.": {
+  "fr": "Personne sur le site en ce moment.",
+  "en": "Nobody on the website right now.",
+  "ar": "لا أحد على الموقع حاليا."
+ },
+ "online now": {
+  "fr": "en ligne maintenant",
+  "en": "online now",
+  "ar": "متصل الآن"
+ },
+ "Operating systems": {
+  "fr": "Systèmes d'exploitation",
+  "en": "Operating systems",
+  "ar": "أنظمة التشغيل"
+ },
+ "Page views": {
+  "fr": "Pages vues",
+  "en": "Page views",
+  "ar": "مشاهدات الصفحات"
+ },
+ "Pages / visit": {
+  "fr": "Pages / visite",
+  "en": "Pages / visit",
+  "ar": "الصفحات / الزيارة"
+ },
+ "Pages open in the last 5 minutes": {
+  "fr": "Pages ouvertes au cours des 5 dernières minutes",
+  "en": "Pages open in the last 5 minutes",
+  "ar": "الصفحات المفتوحة في آخر 5 دقائق"
+ },
+ "Privacy-friendly website statistics: no cookies, no personal data. Visitors are counted once per day.": {
+  "fr": "Statistiques du site respectueuses de la vie privée : sans cookies, sans données personnelles. Chaque visiteur est compté une fois par jour.",
+  "en": "Privacy-friendly website statistics: no cookies, no personal data. Visitors are counted once per day.",
+  "ar": "إحصائيات للموقع تحترم الخصوصية: بدون ملفات تعريف الارتباط وبدون بيانات شخصية. يحتسب كل زائر مرة واحدة في اليوم."
+ },
+ "Referrers": {
+  "fr": "Sites référents",
+  "en": "Referrers",
+  "ar": "المواقع المحيلة"
+ },
+ "Right now": {
+  "fr": "En ce moment",
+  "en": "Right now",
+  "ar": "الآن"
+ },
+ "Sources": {
+  "fr": "Sources",
+  "en": "Sources",
+  "ar": "المصادر"
+ },
+ "Tablet": {
+  "fr": "Tablette",
+  "en": "Tablet",
+  "ar": "الجهاز اللوحي"
+ },
+ "Top pages": {
+  "fr": "Pages populaires",
+  "en": "Top pages",
+  "ar": "أهم الصفحات"
+ },
+ "utm_source (and Google / Meta ad clicks)": {
+  "fr": "utm_source (et clics sur les annonces Google / Meta)",
+  "en": "utm_source (and Google / Meta ad clicks)",
+  "ar": "utm_source (ونقرات إعلانات Google / Meta)"
+ },
+ "Visitors": {
+  "fr": "Visiteurs",
+  "en": "Visitors",
+  "ar": "الزوار"
+ },
+ "Visitors & page views": {
+  "fr": "Visiteurs et pages vues",
+  "en": "Visitors & page views",
+  "ar": "الزوار ومشاهدات الصفحات"
+ },
+ "Visitors in the last 5 minutes": {
+  "fr": "Visiteurs des 5 dernières minutes",
+  "en": "Visitors in the last 5 minutes",
+  "ar": "الزوار في آخر 5 دقائق"
+ },
+ "Visits with a single page": {
+  "fr": "Visites d'une seule page",
+  "en": "Visits with a single page",
+  "ar": "زيارات بصفحة واحدة"
+ },
+ "Website language": {
+  "fr": "Langue du site",
+  "en": "Website language",
+  "ar": "لغة الموقع"
+ },
+ "Websites that sent visitors": {
+  "fr": "Sites qui ont envoyé des visiteurs",
+  "en": "Websites that sent visitors",
+  "ar": "المواقع التي أرسلت الزوار"
+ },
+ "(all languages)": {
+  "fr": "(toutes les langues)",
+  "en": "(all languages)",
+  "ar": "(كل اللغات)"
+ },
+ "Add images to the gallery first.": {
+  "fr": "Ajoutez d'abord des images à la galerie.",
+  "en": "Add images to the gallery first.",
+  "ar": "أضف صورا إلى المعرض أولا."
+ },
+ "Canonical URL": {
+  "fr": "URL canonique",
+  "en": "Canonical URL",
+  "ar": "عنوان URL الأساسي (canonical)"
+ },
+ "Caption (optional)": {
+  "fr": "Légende (facultatif)",
+  "en": "Caption (optional)",
+  "ar": "تعليق (اختياري)"
+ },
+ "Google preview": {
+  "fr": "Aperçu Google",
+  "en": "Google preview",
+  "ar": "معاينة Google"
+ },
+ "Hide from search engines (noindex)": {
+  "fr": "Masquer aux moteurs de recherche (noindex)",
+  "en": "Hide from search engines (noindex)",
+  "ar": "إخفاء عن محركات البحث (noindex)"
+ },
+ "Légende (facultatif)": {
+  "fr": "Légende (facultatif)",
+  "en": "Caption (optional)",
+  "ar": "تعليق (اختياري)"
+ },
+ "Meta description": {
+  "fr": "Méta description",
+  "en": "Meta description",
+  "ar": "وصف الميتا"
+ },
+ "Meta keywords": {
+  "fr": "Méta mots-clés",
+  "en": "Meta keywords",
+  "ar": "كلمات الميتا المفتاحية"
+ },
+ "Meta title": {
+  "fr": "Méta titre",
+  "en": "Meta title",
+  "ar": "عنوان الميتا"
+ },
+ "No description yet: Google will pick some text from the page.": {
+  "fr": "Pas encore de description : Google choisira un extrait de la page.",
+  "en": "No description yet: Google will pick some text from the page.",
+  "ar": "لا يوجد وصف بعد: سيختار Google نصا من الصفحة."
+ },
+ "No title yet": {
+  "fr": "Pas encore de titre",
+  "en": "No title yet",
+  "ar": "لا يوجد عنوان بعد"
+ },
+ "Only if this content is published first elsewhere. Leave empty: the page's own address is used.": {
+  "fr": "Uniquement si ce contenu est d'abord publié ailleurs. Laissez vide : l'adresse de la page elle-même est utilisée.",
+  "en": "Only if this content is published first elsewhere. Leave empty: the page's own address is used.",
+  "ar": "فقط إذا نشر هذا المحتوى أولا في مكان آخر. اتركه فارغا ليستخدم عنوان الصفحة نفسها."
+ },
+ "Separated by commas, most important first. Added to the site-wide keywords (Marketing → SEO).": {
+  "fr": "Séparés par des virgules, les plus importants d'abord. Ajoutés aux mots-clés de l'ensemble du site (Marketing → SEO).",
+  "en": "Separated by commas, most important first. Added to the site-wide keywords (Marketing → SEO).",
+  "ar": "مفصولة بفواصل (,)، الأهم أولا. تضاف إلى الكلمات المفتاحية العامة للموقع (التسويق → SEO)."
+ },
+ "Share image (og:image)": {
+  "fr": "Image de partage (og:image)",
+  "en": "Share image (og:image)",
+  "ar": "صورة المشاركة (og:image)"
+ },
+ "Shown in Google and in the browser tab. Leave empty to use the title. Aim for 50–60 characters with the main keyword first.": {
+  "fr": "Affiché dans Google et dans l'onglet du navigateur. Laissez vide pour utiliser le titre. Visez 50–60 caractères, avec le mot-clé principal en tête.",
+  "en": "Shown in Google and in the browser tab. Leave empty to use the title. Aim for 50–60 characters with the main keyword first.",
+  "ar": "يظهر في Google وفي علامة تبويب المتصفح. اتركه فارغا لاستخدام العنوان. استهدف 50–60 حرفا مع وضع الكلمة المفتاحية الرئيسية أولا."
+ },
+ "Shown on Facebook, LinkedIn, WhatsApp and X. 1200 × 630 px. Leave empty to use the cover image.": {
+  "fr": "Affichée sur Facebook, LinkedIn, WhatsApp et X. 1200 × 630 px. Laissez vide pour utiliser l'image de couverture.",
+  "en": "Shown on Facebook, LinkedIn, WhatsApp and X. 1200 × 630 px. Leave empty to use the cover image.",
+  "ar": "تظهر على Facebook وLinkedIn وWhatsApp وX. المقاس 1200 × 630 px. اتركها فارغة لاستخدام صورة الغلاف."
+ },
+ "Social sharing & indexing": {
+  "fr": "Partage social et indexation",
+  "en": "Social sharing & indexing",
+  "ar": "المشاركة الاجتماعية والفهرسة"
+ },
+ "The page stays visible on the site but Google, Bing… won't list it, and it leaves the sitemap.": {
+  "fr": "La page reste visible sur le site, mais Google, Bing… ne l'afficheront pas dans leurs résultats, et elle est retirée du sitemap.",
+  "en": "The page stays visible on the site but Google, Bing… won't list it, and it leaves the sitemap.",
+  "ar": "تبقى الصفحة ظاهرة على الموقع، لكن Google وBing… لن تدرجها في نتائجها، وتحذف من خريطة الموقع (sitemap)."
+ },
+ "Titre, description et mots-clés optimisés pour Google, rédigés à partir du contenu de la page.": {
+  "fr": "Titre, description et mots-clés optimisés pour Google, rédigés à partir du contenu de la page.",
+  "en": "Title, description and keywords optimised for Google, written from the page content.",
+  "ar": "عنوان ووصف وكلمات مفتاحية محسنة لـ Google، مكتوبة انطلاقا من محتوى الصفحة."
+ },
+ "agence video casablanca": {
+  "fr": "agence video casablanca",
+  "en": "video agency casablanca",
+  "ar": "وكالة فيديو الدار البيضاء"
+ },
+ "Always on, without cookies.": {
+  "fr": "Toujours actives, sans cookies.",
+  "en": "Always on, without cookies.",
+  "ar": "مفعلة دائما، بدون ملفات تعريف الارتباط."
+ },
+ "Analytics & advertising tags": {
+  "fr": "Balises d'analyse et de publicité",
+  "en": "Analytics & advertising tags",
+  "ar": "وسوم التحليلات والإعلانات"
+ },
+ "Audiences & ad conversions": {
+  "fr": "Audiences et conversions publicitaires",
+  "en": "Audiences & ad conversions",
+  "ar": "الجماهير وتحويلات الإعلانات"
+ },
+ "B2B campaigns": {
+  "fr": "Campagnes B2B",
+  "en": "B2B campaigns",
+  "ar": "حملات B2B"
+ },
+ "Bing & ChatGPT search indexing": {
+  "fr": "Indexation dans Bing et la recherche ChatGPT",
+  "en": "Bing & ChatGPT search indexing",
+  "ar": "الفهرسة في Bing وبحث ChatGPT"
+ },
+ "Built-in statistics": {
+  "fr": "Statistiques intégrées",
+  "en": "Built-in statistics",
+  "ar": "الإحصائيات المدمجة"
+ },
+ "Campaign": {
+  "fr": "Campagne",
+  "en": "Campaign",
+  "ar": "الحملة"
+ },
+ "Campaign link builder (UTM)": {
+  "fr": "Générateur de liens de campagne (UTM)",
+  "en": "Campaign link builder (UTM)",
+  "ar": "منشئ روابط الحملات (UTM)"
+ },
+ "Check the structured data (JSON-LD)": {
+  "fr": "Vérifier les données structurées (JSON-LD)",
+  "en": "Check the structured data (JSON-LD)",
+  "ar": "التحقق من البيانات المنظمة (JSON-LD)"
+ },
+ "Code from content=\"…\"": {
+  "fr": "Code issu de content=\"…\"",
+  "en": "Code from content=\"…\"",
+  "ar": "الرمز من content=\"…\""
+ },
+ "Code from facebook-domain-verification": {
+  "fr": "Code issu de facebook-domain-verification",
+  "en": "Code from facebook-domain-verification",
+  "ar": "الرمز من facebook-domain-verification"
+ },
+ "Code from msvalidate.01": {
+  "fr": "Code issu de msvalidate.01",
+  "en": "Code from msvalidate.01",
+  "ar": "الرمز من msvalidate.01"
+ },
+ "Code from p:domain_verify": {
+  "fr": "Code issu de p:domain_verify",
+  "en": "Code from p:domain_verify",
+  "ar": "الرمز من p:domain_verify"
+ },
+ "Container ID": {
+  "fr": "ID du conteneur",
+  "en": "Container ID",
+  "ar": "ID الحاوية"
+ },
+ "Cookie consent banner": {
+  "fr": "Bannière de consentement aux cookies",
+  "en": "Cookie consent banner",
+  "ar": "شريط الموافقة على ملفات تعريف الارتباط"
+ },
+ "e.g. ramadan-2026, rentree, salon-auto": {
+  "fr": "par ex. ramadan-2026, rentree, salon-auto",
+  "en": "e.g. ramadan-2026, rentree, salon-auto",
+  "ar": "مثل ramadan-2026، rentree، salon-auto"
+ },
+ "Facebook & Instagram posts, ads, inbox": {
+  "fr": "Publications, publicités et messagerie Facebook et Instagram",
+  "en": "Facebook & Instagram posts, ads, inbox",
+  "ar": "منشورات وإعلانات ورسائل Facebook وInstagram"
+ },
+ "Facebook ad": {
+  "fr": "Publicité Facebook",
+  "en": "Facebook ad",
+  "ar": "إعلان Facebook"
+ },
+ "G-XXXXXXXXXX": {
+  "fr": "G-XXXXXXXXXX",
+  "en": "G-XXXXXXXXXX",
+  "ar": "G-XXXXXXXXXX"
+ },
+ "Google Ads": {
+  "fr": "Google Ads",
+  "en": "Google Ads",
+  "ar": "Google Ads"
+ },
+ "GTM-XXXXXXX": {
+  "fr": "GTM-XXXXXXX",
+  "en": "GTM-XXXXXXX",
+  "ar": "GTM-XXXXXXX"
+ },
+ "HTML tag method": {
+  "fr": "Méthode de la balise HTML",
+  "en": "HTML tag method",
+  "ar": "طريقة وسم HTML"
+ },
+ "Indexing, keywords, clicks": {
+  "fr": "Indexation, mots-clés, clics",
+  "en": "Indexing, keywords, clicks",
+  "ar": "الفهرسة والكلمات المفتاحية والنقرات"
+ },
+ "Instagram bio": {
+  "fr": "Bio Instagram",
+  "en": "Instagram bio",
+  "ar": "نبذة Instagram"
+ },
+ "Keyword (paid search)": {
+  "fr": "Mot-clé (recherche payante)",
+  "en": "Keyword (paid search)",
+  "ar": "الكلمة المفتاحية (البحث المدفوع)"
+ },
+ "LinkedIn post": {
+  "fr": "Publication LinkedIn",
+  "en": "LinkedIn post",
+  "ar": "منشور LinkedIn"
+ },
+ "Maps listing & reviews": {
+  "fr": "Fiche Maps et avis",
+  "en": "Maps listing & reviews",
+  "ar": "بطاقة Maps والتقييمات"
+ },
+ "Measurement ID": {
+  "fr": "ID de mesure",
+  "en": "Measurement ID",
+  "ar": "ID القياس"
+ },
+ "Medium": {
+  "fr": "Support",
+  "en": "Medium",
+  "ar": "الوسيلة"
+ },
+ "Meta tag method": {
+  "fr": "Méthode de la balise meta",
+  "en": "Meta tag method",
+  "ar": "طريقة وسم meta"
+ },
+ "Newsletter form in the footer": {
+  "fr": "Formulaire de newsletter dans le pied de page",
+  "en": "Newsletter form in the footer",
+  "ar": "نموذج النشرة الإخبارية في تذييل الموقع"
+ },
+ "Open Analytics": {
+  "fr": "Ouvrir Analytics",
+  "en": "Open Analytics",
+  "ar": "فتح التحليلات"
+ },
+ "Optional: which visual or button (A/B tests)": {
+  "fr": "Facultatif : quel visuel ou quel bouton (tests A/B)",
+  "en": "Optional: which visual or button (A/B tests)",
+  "ar": "اختياري: أي تصميم أو زر (اختبارات A/B)"
+ },
+ "Page URL": {
+  "fr": "URL de la page",
+  "en": "Page URL",
+  "ar": "URL الصفحة"
+ },
+ "PageSpeed Insights": {
+  "fr": "PageSpeed Insights",
+  "en": "PageSpeed Insights",
+  "ar": "PageSpeed Insights"
+ },
+ "Partner ID": {
+  "fr": "ID partenaire",
+  "en": "Partner ID",
+  "ar": "ID الشريك"
+ },
+ "Paste the IDs only — the website adds the official code. Tags load only after the visitor accepts cookies.": {
+  "fr": "Collez uniquement les ID — le site ajoute le code officiel. Les balises ne se chargent qu'après l'acceptation des cookies par le visiteur.",
+  "en": "Paste the IDs only — the website adds the official code. Tags load only after the visitor accepts cookies.",
+  "ar": "الصق قيم ID فقط — يضيف الموقع الرمز الرسمي. لا تحمل الوسوم إلا بعد أن يقبل الزائر ملفات تعريف الارتباط."
+ },
+ "Pixel / dataset ID": {
+  "fr": "ID du pixel / de l'ensemble de données",
+  "en": "Pixel / dataset ID",
+  "ar": "ID البكسل / مجموعة البيانات"
+ },
+ "Pixel ID": {
+  "fr": "ID du pixel",
+  "en": "Pixel ID",
+  "ar": "ID البكسل"
+ },
+ "Privacy & newsletter": {
+  "fr": "Confidentialité et newsletter",
+  "en": "Privacy & newsletter",
+  "ar": "الخصوصية والنشرة الإخبارية"
+ },
+ "Project ID": {
+  "fr": "ID du projet",
+  "en": "Project ID",
+  "ar": "ID المشروع"
+ },
+ "Prove to Google, Bing, Meta and Pinterest that you own psiprod.com (you can paste the whole meta tag).": {
+  "fr": "Prouvez à Google, Bing, Meta et Pinterest que psiprod.com vous appartient (vous pouvez coller la balise meta entière).",
+  "en": "Prove to Google, Bing, Meta and Pinterest that you own psiprod.com (you can paste the whole meta tag).",
+  "ar": "أثبت لـ Google وBing وMeta وPinterest أنك مالك psiprod.com (يمكنك لصق وسم meta كاملا)."
+ },
+ "QR code (print)": {
+  "fr": "QR code (imprimé)",
+  "en": "QR code (print)",
+  "ar": "رمز QR (مطبوع)"
+ },
+ "Quick links": {
+  "fr": "Liens rapides",
+  "en": "Quick links",
+  "ar": "روابط سريعة"
+ },
+ "Recommended (Moroccan law 09-08, GDPR for European visitors). Shown only when at least one tag above is set. When off, the tags load without asking.": {
+  "fr": "Recommandé (loi marocaine 09-08, RGPD pour les visiteurs européens). Affichée uniquement si au moins une balise ci-dessus est renseignée. Désactivée, les balises se chargent sans demander.",
+  "en": "Recommended (Moroccan law 09-08, GDPR for European visitors). Shown only when at least one tag above is set. When off, the tags load without asking.",
+  "ar": "موصى به (القانون المغربي 09-08، واللائحة العامة لحماية البيانات GDPR للزوار الأوروبيين). يظهر فقط عند ضبط وسم واحد على الأقل أعلاه. عند إيقافه، تحمل الوسوم دون طلب الموافقة."
+ },
+ "Rich Results Test": {
+  "fr": "Test des résultats enrichis",
+  "en": "Rich Results Test",
+  "ar": "اختبار النتائج الغنية"
+ },
+ "Saved — the website uses the new settings on the next page load": {
+  "fr": "Enregistré — le site utilise les nouveaux réglages au prochain chargement de page",
+  "en": "Saved — the website uses the new settings on the next page load",
+  "ar": "تم الحفظ — يستخدم الموقع الإعدادات الجديدة عند تحميل الصفحة التالي"
+ },
+ "Search & YouTube campaigns": {
+  "fr": "Campagnes Recherche et YouTube",
+  "en": "Search & YouTube campaigns",
+  "ar": "حملات البحث وYouTube"
+ },
+ "Sign-ups appear in Marketing → Newsletter.": {
+  "fr": "Les inscriptions apparaissent dans Marketing → Newsletter.",
+  "en": "Sign-ups appear in Marketing → Newsletter.",
+  "ar": "تظهر الاشتراكات في التسويق → النشرة الإخبارية."
+ },
+ "Site ID": {
+  "fr": "ID du site",
+  "en": "Site ID",
+  "ar": "ID الموقع"
+ },
+ "Site verification": {
+  "fr": "Vérification du site",
+  "en": "Site verification",
+  "ar": "التحقق من الموقع"
+ },
+ "Speed & Core Web Vitals of the website": {
+  "fr": "Vitesse et Core Web Vitals du site",
+  "en": "Speed & Core Web Vitals of the website",
+  "ar": "سرعة الموقع ومؤشرات Core Web Vitals"
+ },
+ "Tag the links you share so Analytics shows which post, ad or QR code brought each visitor.": {
+  "fr": "Balisez les liens que vous partagez pour qu'Analytics indique quelle publication, quelle publicité ou quel QR code a amené chaque visiteur.",
+  "en": "Tag the links you share so Analytics shows which post, ad or QR code brought each visitor.",
+  "ar": "أضف وسوما إلى الروابط التي تشاركها لتظهر التحليلات أي منشور أو إعلان أو رمز QR جلب كل زائر."
+ },
+ "This does not look like a valid": {
+  "fr": "Ce format ne semble pas valide pour le champ",
+  "en": "This does not look like a valid",
+  "ar": "لا يبدو هذا التنسيق صالحا لحقل"
+ },
+ "TikTok campaigns": {
+  "fr": "Campagnes TikTok",
+  "en": "TikTok campaigns",
+  "ar": "حملات TikTok"
+ },
+ "Tracking tags, site verification, privacy banner, newsletter and campaign links.": {
+  "fr": "Balises de suivi, vérification du site, bannière de confidentialité, newsletter et liens de campagne.",
+  "en": "Tracking tags, site verification, privacy banner, newsletter and campaign links.",
+  "ar": "وسوم التتبع والتحقق من الموقع وشريط الخصوصية والنشرة الإخبارية وروابط الحملات."
+ },
+ "Type of channel": {
+  "fr": "Type de canal",
+  "en": "Type of channel",
+  "ar": "نوع القناة"
+ },
+ "Where the link is posted: instagram, facebook, newsletter…": {
+  "fr": "Où le lien est publié : instagram, facebook, newsletter…",
+  "en": "Where the link is posted: instagram, facebook, newsletter…",
+  "ar": "مكان نشر الرابط: instagram، facebook، newsletter…"
+ },
+ "Active": {
+  "fr": "Active",
+  "en": "Active",
+  "ar": "مفعل"
+ },
+ "” is added)": {
+  "fr": "” est ajouté)",
+  "en": "” is added)",
+  "ar": "” يضاف)"
+ },
+ "1200 × 630 px. Used for pages without their own image. Leave empty for the built-in image.": {
+  "fr": "1200 × 630 px. Utilisée pour les pages sans image propre. Laissez vide pour utiliser l'image intégrée.",
+  "en": "1200 × 630 px. Used for pages without their own image. Leave empty for the built-in image.",
+  "ar": "المقاس 1200 × 630 px. تستخدم للصفحات التي ليست لها صورة خاصة. اتركها فارغة لاستخدام الصورة المدمجة."
+ },
+ "About": {
+  "fr": "À propos",
+  "en": "About",
+  "ar": "من نحن"
+ },
+ "All content": {
+  "fr": "Tout le contenu",
+  "en": "All content",
+  "ar": "كل المحتوى"
+ },
+ "Automatic review of every published page, in English, French and Arabic.": {
+  "fr": "Analyse automatique de chaque page publiée, en anglais, en français et en arabe.",
+  "en": "Automatic review of every published page, in English, French and Arabic.",
+  "ar": "مراجعة تلقائية لكل صفحة منشورة، بالإنجليزية والفرنسية والعربية."
+ },
+ "Careers": {
+  "fr": "Carrières",
+  "en": "Careers",
+  "ar": "الوظائف"
+ },
+ "Checks": {
+  "fr": "Vérifications",
+  "en": "Checks",
+  "ar": "الفحوصات"
+ },
+ "Comma-separated. Use them in titles, descriptions and articles — Google reads the text, not this list (it is still added as a meta keywords tag for other engines).": {
+  "fr": "Séparés par des virgules. Utilisez-les dans les titres, les descriptions et les articles — Google lit le texte, pas cette liste (elle est tout de même ajoutée en balise meta keywords pour les autres moteurs).",
+  "en": "Comma-separated. Use them in titles, descriptions and articles — Google reads the text, not this list (it is still added as a meta keywords tag for other engines).",
+  "ar": "مفصولة بفواصل (,). استخدمها في العناوين والأوصاف والمقالات — Google يقرأ النص لا هذه القائمة (ومع ذلك تضاف كوسم meta keywords لمحركات البحث الأخرى)."
+ },
+ "Default image and X (Twitter) account used when a page is shared.": {
+  "fr": "Image par défaut et compte X (Twitter) utilisés lors du partage d'une page.",
+  "en": "Default image and X (Twitter) account used when a page is shared.",
+  "ar": "الصورة الافتراضية وحساب X (Twitter) المستخدمان عند مشاركة صفحة."
+ },
+ "Default share image": {
+  "fr": "Image de partage par défaut",
+  "en": "Default share image",
+  "ar": "صورة المشاركة الافتراضية"
+ },
+ "Description too long": {
+  "fr": "Description trop longue",
+  "en": "Description too long",
+  "ar": "الوصف طويل جدا"
+ },
+ "Description too short": {
+  "fr": "Description trop courte",
+  "en": "Description too short",
+  "ar": "الوصف قصير جدا"
+ },
+ "Errors": {
+  "fr": "Erreurs",
+  "en": "Errors",
+  "ar": "الأخطاء"
+ },
+ "Fix": {
+  "fr": "Corriger",
+  "en": "Fix",
+  "ar": "إصلاح"
+ },
+ "Google Search Console is not verified": {
+  "fr": "Google Search Console n'est pas vérifié",
+  "en": "Google Search Console is not verified",
+  "ar": "لم يتم التحقق من Google Search Console"
+ },
+ "Hide the whole website from search engines": {
+  "fr": "Masquer tout le site aux moteurs de recherche",
+  "en": "Hide the whole website from search engines",
+  "ar": "إخفاء الموقع بالكامل عن محركات البحث"
+ },
+ "Home": {
+  "fr": "Accueil",
+  "en": "Home",
+  "ar": "الرئيسية"
+ },
+ "How the website appears in Google: health check, page titles & descriptions, and global search settings.": {
+  "fr": "Comment le site apparaît dans Google : bilan de santé, titres et descriptions des pages, et réglages généraux de référencement.",
+  "en": "How the website appears in Google: health check, page titles & descriptions, and global search settings.",
+  "ar": "كيف يظهر الموقع في Google: فحص الحالة، وعناوين الصفحات وأوصافها، وإعدادات البحث العامة."
+ },
+ "Job opening": {
+  "fr": "Offre d'emploi",
+  "en": "Job opening",
+  "ar": "عرض عمل"
+ },
+ "Keywords & indexing": {
+  "fr": "Mots-clés et indexation",
+  "en": "Keywords & indexing",
+  "ar": "الكلمات المفتاحية والفهرسة"
+ },
+ "Main keywords": {
+  "fr": "Mots-clés principaux",
+  "en": "Main keywords",
+  "ar": "الكلمات المفتاحية الرئيسية"
+ },
+ "Missing description": {
+  "fr": "Description manquante",
+  "en": "Missing description",
+  "ar": "الوصف مفقود"
+ },
+ "Missing title": {
+  "fr": "Titre manquant",
+  "en": "Missing title",
+  "ar": "العنوان مفقود"
+ },
+ "No gallery images": {
+  "fr": "Aucune image dans la galerie",
+  "en": "No gallery images",
+  "ar": "لا توجد صور في المعرض"
+ },
+ "No Google Analytics or Tag Manager ID": {
+  "fr": "Aucun ID Google Analytics ou Tag Manager",
+  "en": "No Google Analytics or Tag Manager ID",
+  "ar": "لا يوجد ID لـ Google Analytics أو Tag Manager"
+ },
+ "No image (used when shared on social media)": {
+  "fr": "Aucune image (utilisée lors du partage sur les réseaux sociaux)",
+  "en": "No image (used when shared on social media)",
+  "ar": "لا توجد صورة (تستخدم عند المشاركة على وسائل التواصل الاجتماعي)"
+ },
+ "No social media profiles in Settings": {
+  "fr": "Aucun profil de réseau social dans Paramètres",
+  "en": "No social media profiles in Settings",
+  "ar": "لا توجد حسابات تواصل اجتماعي في الإعدادات"
+ },
+ "No text on the page": {
+  "fr": "Aucun texte sur la page",
+  "en": "No text on the page",
+  "ar": "لا يوجد نص في الصفحة"
+ },
+ "Nothing to fix here.": {
+  "fr": "Rien à corriger ici.",
+  "en": "Nothing to fix here.",
+  "ar": "لا شيء يحتاج إلى إصلاح هنا."
+ },
+ "Only for a staging copy or maintenance. When on, Google removes the website from its results.": {
+  "fr": "Uniquement pour une copie de test ou une maintenance. Activé, Google retire le site de ses résultats.",
+  "en": "Only for a staging copy or maintenance. When on, Google removes the website from its results.",
+  "ar": "فقط لنسخة تجريبية أو أثناء الصيانة. عند تفعيله، يزيل Google الموقع من نتائجه."
+ },
+ "Page titles & descriptions": {
+  "fr": "Titres et descriptions des pages",
+  "en": "Page titles & descriptions",
+  "ar": "عناوين الصفحات وأوصافها"
+ },
+ "Project": {
+  "fr": "Projet",
+  "en": "Project",
+  "ar": "مشروع"
+ },
+ "Re-check": {
+  "fr": "Revérifier",
+  "en": "Re-check",
+  "ar": "إعادة الفحص"
+ },
+ "robots.txt": {
+  "fr": "robots.txt",
+  "en": "robots.txt",
+  "ar": "robots.txt"
+ },
+ "Search Console": {
+  "fr": "Search Console",
+  "en": "Search Console",
+  "ar": "Search Console"
+ },
+ "SEO health check": {
+  "fr": "Bilan SEO",
+  "en": "SEO health check",
+  "ar": "فحص حالة SEO"
+ },
+ "SEO settings saved — Google picks up changes at its next visit": {
+  "fr": "Réglages SEO enregistrés — Google prend en compte les changements lors de son prochain passage",
+  "en": "SEO settings saved — Google picks up changes at its next visit",
+  "ar": "تم حفظ إعدادات SEO — يأخذ Google التغييرات بعين الاعتبار في زيارته القادمة"
+ },
+ "Shown as the site's account on X cards.": {
+  "fr": "Affiché comme compte du site sur les cartes X.",
+  "en": "Shown as the site's account on X cards.",
+  "ar": "يظهر كحساب الموقع في بطاقات X."
+ },
+ "sitemap.xml": {
+  "fr": "sitemap.xml",
+  "en": "sitemap.xml",
+  "ar": "sitemap.xml"
+ },
+ "Social sharing": {
+  "fr": "Partage sur les réseaux sociaux",
+  "en": "Social sharing",
+  "ar": "المشاركة على وسائل التواصل"
+ },
+ "Text not translated": {
+  "fr": "Texte non traduit",
+  "en": "Text not translated",
+  "ar": "نص غير مترجم"
+ },
+ "The whole website is hidden from Google (noindex is on)": {
+  "fr": "Tout le site est masqué pour Google (noindex activé)",
+  "en": "The whole website is hidden from Google (noindex is on)",
+  "ar": "الموقع بالكامل مخفي عن Google (noindex مفعل)"
+ },
+ "Title too long": {
+  "fr": "Titre trop long",
+  "en": "Title too long",
+  "ar": "العنوان طويل جدا"
+ },
+ "View on the website": {
+  "fr": "Voir sur le site",
+  "en": "View on the website",
+  "ar": "عرض على الموقع"
+ },
+ "View page": {
+  "fr": "Voir la page",
+  "en": "View page",
+  "ar": "عرض الصفحة"
+ },
+ "Warnings": {
+  "fr": "Avertissements",
+  "en": "Warnings",
+  "ar": "التحذيرات"
+ },
+ "What Google shows for each main page. Projects, articles, services and jobs have their own SEO card in their editor.": {
+  "fr": "Ce que Google affiche pour chaque page principale. Les projets, articles, services et offres d'emploi ont leur propre carte SEO dans leur éditeur.",
+  "en": "What Google shows for each main page. Projects, articles, services and jobs have their own SEO card in their editor.",
+  "ar": "ما يعرضه Google لكل صفحة رئيسية. للمشاريع والمقالات والخدمات وعروض العمل بطاقة SEO خاصة في محررها."
+ },
+ "Works": {
+  "fr": "Réalisations",
+  "en": "Works",
+  "ar": "الأعمال"
+ },
+ "X (Twitter) account": {
+  "fr": "Compte X (Twitter)",
+  "en": "X (Twitter) account",
+  "ar": "حساب X (Twitter)"
+ },
+ "Article": {
+  "fr": "Article",
+  "en": "Article",
+  "ar": "مقال"
+ },
+ "Description": {
+  "fr": "Description",
+  "en": "Description",
+  "ar": "الوصف"
+ },
+ "Page": {
+  "fr": "Page",
+  "en": "Page",
+  "ar": "الصفحة"
+ },
+ "Service": {
+  "fr": "Service",
+  "en": "Service",
+  "ar": "خدمة"
+ },
+ "Production": {
+  "fr": "Production",
+  "en": "Production",
+  "ar": "إنتاج"
+ },
+ "Add": {
+  "fr": "Ajouter",
+  "en": "Add",
+  "ar": "إضافة"
+ },
+ "Add a subscriber": {
+  "fr": "Ajouter un abonné",
+  "en": "Add a subscriber",
+  "ar": "إضافة مشترك"
+ },
+ "Add subscriber": {
+  "fr": "Ajouter l'abonné",
+  "en": "Add subscriber",
+  "ar": "إضافة المشترك"
+ },
+ "All statuses": {
+  "fr": "Tous les statuts",
+  "en": "All statuses",
+  "ar": "كل الحالات"
+ },
+ "Delete this subscriber?": {
+  "fr": "Supprimer cet abonné ?",
+  "en": "Delete this subscriber?",
+  "ar": "حذف هذا المشترك؟"
+ },
+ "in total": {
+  "fr": "au total",
+  "en": "in total",
+  "ar": "في المجموع"
+ },
+ "Languages": {
+  "fr": "Langues",
+  "en": "Languages",
+  "ar": "اللغات"
+ },
+ "New in the last 30 days": {
+  "fr": "Nouveaux sur les 30 derniers jours",
+  "en": "New in the last 30 days",
+  "ar": "جدد في آخر 30 يوما"
+ },
+ "Only add people who agreed to receive your e-mails.": {
+  "fr": "N'ajoutez que des personnes qui ont accepté de recevoir vos e-mails.",
+  "en": "Only add people who agreed to receive your e-mails.",
+  "ar": "لا تضف إلا الأشخاص الذين وافقوا على تلقي رسائلك الإلكترونية."
+ },
+ "People who signed up from the website footer. Export the list to Brevo, Mailchimp or any e-mailing tool.": {
+  "fr": "Personnes inscrites depuis le pied de page du site. Exportez la liste vers Brevo, Mailchimp ou tout autre outil d'e-mailing.",
+  "en": "People who signed up from the website footer. Export the list to Brevo, Mailchimp or any e-mailing tool.",
+  "ar": "الأشخاص الذين اشتركوا من تذييل الموقع. صدر القائمة إلى Brevo أو Mailchimp أو أي أداة للبريد الإلكتروني."
+ },
+ "Search by e-mail or name…": {
+  "fr": "Rechercher par e-mail ou par nom…",
+  "en": "Search by e-mail or name…",
+  "ar": "ابحث بالبريد الإلكتروني أو الاسم…"
+ },
+ "shown ·": {
+  "fr": "affichés ·",
+  "en": "shown ·",
+  "ar": "معروضة ·"
+ },
+ "Signed up": {
+  "fr": "Inscription",
+  "en": "Signed up",
+  "ar": "تاريخ الاشتراك"
+ },
+ "Status": {
+  "fr": "Statut",
+  "en": "Status",
+  "ar": "الحالة"
+ },
+ "Subscribed": {
+  "fr": "Abonné",
+  "en": "Subscribed",
+  "ar": "مشترك"
+ },
+ "Subscribed again": {
+  "fr": "Abonné à nouveau",
+  "en": "Subscribed again",
+  "ar": "تمت إعادة الاشتراك"
+ },
+ "Subscriber added": {
+  "fr": "Abonné ajouté",
+  "en": "Subscriber added",
+  "ar": "تمت إضافة المشترك"
+ },
+ "Unsubscribed": {
+  "fr": "Désabonné",
+  "en": "Unsubscribed",
+  "ar": "تم إلغاء الاشتراك"
+ },
+ "Deleted": {
+  "fr": "Supprimé",
+  "en": "Deleted",
+  "ar": "تم الحذف"
+ },
+ "— Choose —": {
+  "fr": "— Choisir —",
+  "en": "— Choose —",
+  "ar": "— اختر —"
+ },
+ "— None —": {
+  "fr": "— Aucun —",
+  "en": "— None —",
+  "ar": "— لا شيء —"
+ },
+ "“## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph.": {
+  "fr": "“## ” en début de ligne crée un intertitre, “- ” crée une puce, une ligne vide commence un nouveau paragraphe.",
+  "en": "“## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph.",
+  "ar": "“## ” في بداية السطر ينشئ عنوانا، و“- ” ينشئ نقطة تعداد، والسطر الفارغ يبدأ فقرة جديدة."
+ },
+ "“Learn more” link": {
+  "fr": "Lien « En savoir plus »",
+  "en": "“Learn more” link",
+  "ar": "رابط «اعرف المزيد»"
+ },
+ "2+ years": {
+  "fr": "2+ ans",
+  "en": "2+ years",
+  "ar": "سنتان فأكثر"
+ },
+ "3D & motion": {
+  "fr": "3D et motion design",
+  "en": "3D & motion",
+  "ar": "3D والتصميم المتحرك"
+ },
+ "3D & Motion Designer": {
+  "fr": "Motion designer 3D",
+  "en": "3D & Motion Designer",
+  "ar": "مصمم 3D وموشن ديزاين"
+ },
+ "A YouTube channel link adds “Watch on YouTube” and “Subscribe” buttons; any other link shows “Visit the channel”.": {
+  "fr": "Un lien de chaîne YouTube ajoute les boutons « Regarder sur YouTube » et « S'abonner » ; tout autre lien affiche « Voir la chaîne ».",
+  "en": "A YouTube channel link adds “Watch on YouTube” and “Subscribe” buttons; any other link shows “Visit the channel”.",
+  "ar": "رابط قناة YouTube يضيف زري «شاهد على YouTube» و«اشترك»؛ وأي رابط آخر يعرض «زيارة القناة»."
+ },
+ "Adds a “View on Behance” button.": {
+  "fr": "Ajoute un bouton « Voir sur Behance ».",
+  "en": "Adds a “View on Behance” button.",
+  "ar": "يضيف زر «عرض على Behance»."
+ },
+ "All services": {
+  "fr": "Tous les services",
+  "en": "All services",
+  "ar": "كل الخدمات"
+ },
+ "Also used when the article is shared on social media (1200×630 works best).": {
+  "fr": "Également utilisée lors du partage de l'article sur les réseaux sociaux (idéalement 1200×630).",
+  "en": "Also used when the article is shared on social media (1200×630 works best).",
+  "ar": "تستخدم أيضا عند مشاركة المقال على وسائل التواصل الاجتماعي (الأفضل 1200×630)."
+ },
+ "Answer": {
+  "fr": "Réponse",
+  "en": "Answer",
+  "ar": "الإجابة"
+ },
+ "Appearance": {
+  "fr": "Apparence",
+  "en": "Appearance",
+  "ar": "المظهر"
+ },
+ "Application deadline": {
+  "fr": "Date limite de candidature",
+  "en": "Application deadline",
+  "ar": "آخر أجل للتقديم"
+ },
+ "Articles shown on the Blog page and in the “Recent news” section of the home page.": {
+  "fr": "Articles affichés sur la page Blog et dans la section « Actualités récentes » de la page d'accueil.",
+  "en": "Articles shown on the Blog page and in the “Recent news” section of the home page.",
+  "ar": "المقالات المعروضة في صفحة المدونة وفي قسم «آخر الأخبار» في الصفحة الرئيسية."
+ },
+ "Artist": {
+  "fr": "Artiste",
+  "en": "Artist",
+  "ar": "الفنان"
+ },
+ "Author": {
+  "fr": "Auteur",
+  "en": "Author",
+  "ar": "الكاتب"
+ },
+ "Author & tags": {
+  "fr": "Auteur et tags",
+  "en": "Author & tags",
+  "ar": "الكاتب والوسوم"
+ },
+ "Behance link": {
+  "fr": "Lien Behance",
+  "en": "Behance link",
+  "ar": "رابط Behance"
+ },
+ "Brand strategy\nLogo & visual identity\nBrand guidelines": {
+  "fr": "Stratégie de marque\nLogo et identité visuelle\nCharte graphique",
+  "en": "Brand strategy\nLogo & visual identity\nBrand guidelines",
+  "ar": "استراتيجية العلامة التجارية\nالشعار والهوية البصرية\nدليل العلامة التجارية"
+ },
+ "Branding, 3D, Events": {
+  "fr": "Branding, 3D, Événements",
+  "en": "Branding, 3D, Events",
+  "ar": "الهوية البصرية, 3D, الفعاليات"
+ },
+ "Casablanca": {
+  "fr": "Casablanca",
+  "en": "Casablanca",
+  "ar": "الدار البيضاء"
+ },
+ "Casablanca, Morocco": {
+  "fr": "Casablanca, Maroc",
+  "en": "Casablanca, Morocco",
+  "ar": "الدار البيضاء، المغرب"
+ },
+ "Case studies shown on the Works pages. Drag to reorder; featured projects appear in the home page slider.": {
+  "fr": "Études de cas affichées sur les pages Réalisations. Glissez pour réordonner ; les projets mis en avant apparaissent dans le carrousel de la page d'accueil.",
+  "en": "Case studies shown on the Works pages. Drag to reorder; featured projects appear in the home page slider.",
+  "ar": "دراسات الحالة المعروضة في صفحات الأعمال. اسحب لإعادة الترتيب؛ تظهر المشاريع المميزة في شريط العرض بالصفحة الرئيسية."
+ },
+ "CDD (fixed-term)": {
+  "fr": "CDD (durée déterminée)",
+  "en": "CDD (fixed-term)",
+  "ar": "عقد محدد المدة (CDD)"
+ },
+ "CDI (permanent)": {
+  "fr": "CDI (durée indéterminée)",
+  "en": "CDI (permanent)",
+  "ar": "عقد غير محدد المدة (CDI)"
+ },
+ "Changes saved": {
+  "fr": "Modifications enregistrées",
+  "en": "Changes saved",
+  "ar": "تم حفظ التعديلات"
+ },
+ "Channel link": {
+  "fr": "Lien de la chaîne",
+  "en": "Channel link",
+  "ar": "رابط القناة"
+ },
+ "Channel videos": {
+  "fr": "Vidéos de la chaîne",
+  "en": "Channel videos",
+  "ar": "فيديوهات القناة"
+ },
+ "Cinema 4D, Blender, After Effects": {
+  "fr": "Cinema 4D, Blender, After Effects",
+  "en": "Cinema 4D, Blender, After Effects",
+  "ar": "Cinema 4D, Blender, After Effects"
+ },
+ "Client": {
+  "fr": "Client",
+  "en": "Client",
+  "ar": "العميل"
+ },
+ "Client logos shown in the logo wall and the Clients page.": {
+  "fr": "Logos clients affichés dans le mur de logos et sur la page Clients.",
+  "en": "Client logos shown in the logo wall and the Clients page.",
+  "ar": "شعارات العملاء المعروضة في جدار الشعارات وفي صفحة العملاء."
+ },
+ "Client quotes. The testimonials section appears on the website as soon as one is published.": {
+  "fr": "Citations de clients. La section témoignages apparaît sur le site dès qu'un témoignage est publié.",
+  "en": "Client quotes. The testimonials section appears on the website as soon as one is published.",
+  "ar": "أقوال العملاء. يظهر قسم آراء العملاء على الموقع بمجرد نشر رأي واحد."
+ },
+ "Comma-separated words or phrases visitors may type, in any language — e.g. price, tarif, devis, سعر. Synonyms such as cost/prix/ثمن are already understood.": {
+  "fr": "Mots ou expressions que les visiteurs peuvent taper, séparés par des virgules, dans n'importe quelle langue — par ex. price, tarif, devis, سعر. Les synonymes comme cost/prix/ثمن sont déjà compris.",
+  "en": "Comma-separated words or phrases visitors may type, in any language — e.g. price, tarif, devis, سعر. Synonyms such as cost/prix/ثمن are already understood.",
+  "ar": "كلمات أو عبارات مفصولة بفواصل (,) قد يكتبها الزوار بأي لغة — مثل price, tarif, devis, سعر. المرادفات مثل cost/prix/ثمن مفهومة مسبقا."
+ },
+ "Comma-separated, shown as tags.": {
+  "fr": "Séparés par des virgules, affichés sous forme de tags.",
+  "en": "Comma-separated, shown as tags.",
+  "ar": "مفصولة بفواصل (,)، وتظهر كوسوم."
+ },
+ "Comma-separated.": {
+  "fr": "Séparés par des virgules.",
+  "en": "Comma-separated.",
+  "ar": "مفصولة بفواصل (,)."
+ },
+ "Comma-separated. Used for related articles and search.": {
+  "fr": "Séparés par des virgules. Utilisés pour les articles similaires et la recherche.",
+  "en": "Comma-separated. Used for related articles and search.",
+  "ar": "مفصولة بفواصل (,). تستخدم للمقالات ذات الصلة والبحث."
+ },
+ "Company / role": {
+  "fr": "Entreprise / fonction",
+  "en": "Company / role",
+  "ar": "الشركة / المنصب"
+ },
+ "Content writing": {
+  "fr": "Rédaction de contenu",
+  "en": "Content writing",
+  "ar": "كتابة المحتوى"
+ },
+ "Contract": {
+  "fr": "Contrat",
+  "en": "Contract",
+  "ar": "العقد"
+ },
+ "Cover": {
+  "fr": "Couverture",
+  "en": "Cover",
+  "ar": "الغلاف"
+ },
+ "Cover image": {
+  "fr": "Image de couverture",
+  "en": "Cover image",
+  "ar": "صورة الغلاف"
+ },
+ "Create the first one →": {
+  "fr": "Créer le premier élément →",
+  "en": "Create the first one →",
+  "ar": "أنشئ أول عنصر →"
+ },
+ "Creative direction": {
+  "fr": "Direction de création",
+  "en": "Creative direction",
+  "ar": "الإدارة الإبداعية"
+ },
+ "Creative director, Filmmaker, Content writer…": {
+  "fr": "Directeur de création, Réalisateur, Rédacteur…",
+  "en": "Creative director, Filmmaker, Content writer…",
+  "ar": "مدير إبداعي، مخرج أفلام، كاتب محتوى…"
+ },
+ "Design (graphic, UI/UX)": {
+  "fr": "Design (graphique, UI/UX)",
+  "en": "Design (graphic, UI/UX)",
+  "ar": "التصميم (الجرافيكي، UI/UX)"
+ },
+ "Details": {
+  "fr": "Détails",
+  "en": "Details",
+  "ar": "التفاصيل"
+ },
+ "Development (web & apps)": {
+  "fr": "Développement (web et applis)",
+  "en": "Development (web & apps)",
+  "ar": "التطوير (المواقع والتطبيقات)"
+ },
+ "Discipline": {
+  "fr": "Pôle",
+  "en": "Discipline",
+  "ar": "التخصص"
+ },
+ "Drag to reorder": {
+  "fr": "Glissez pour réordonner",
+  "en": "Drag to reorder",
+  "ar": "اسحب لإعادة الترتيب"
+ },
+ "Duration": {
+  "fr": "Durée",
+  "en": "Duration",
+  "ar": "المدة"
+ },
+ "Edit": {
+  "fr": "Modifier",
+  "en": "Edit",
+  "ar": "تعديل"
+ },
+ "Events": {
+  "fr": "Événements",
+  "en": "Events",
+  "ar": "الفعاليات"
+ },
+ "Excerpt": {
+  "fr": "Extrait",
+  "en": "Excerpt",
+  "ar": "المقتطف"
+ },
+ "Featured": {
+  "fr": "Mis en avant",
+  "en": "Featured",
+  "ar": "مميز"
+ },
+ "Featured article": {
+  "fr": "Article à la une",
+  "en": "Featured article",
+  "ar": "مقال مميز"
+ },
+ "Featured on home page": {
+  "fr": "Mis en avant sur la page d'accueil",
+  "en": "Featured on home page",
+  "ar": "مميز في الصفحة الرئيسية"
+ },
+ "Featured video": {
+  "fr": "Vidéo mise en avant",
+  "en": "Featured video",
+  "ar": "فيديو مميز"
+ },
+ "Filled automatically from YouTube links; left empty, the YouTube thumbnail is used. For uploaded videos, choose a 16:9 image.": {
+  "fr": "Remplie automatiquement à partir des liens YouTube ; si elle reste vide, la miniature YouTube est utilisée. Pour les vidéos importées, choisissez une image 16:9.",
+  "en": "Filled automatically from YouTube links; left empty, the YouTube thumbnail is used. For uploaded videos, choose a 16:9 image.",
+  "ar": "تملأ تلقائيا من روابط YouTube؛ وإذا بقيت فارغة تستخدم الصورة المصغرة من YouTube. للفيديوهات المرفوعة، اختر صورة بنسبة 16:9."
+ },
+ "Film & photography": {
+  "fr": "Film et photographie",
+  "en": "Film & photography",
+  "ar": "الأفلام والتصوير الفوتوغرافي"
+ },
+ "Formatting: “## ” at the start of a line makes a heading (2 headings or more add a table of contents), “- ” makes a bullet point, an empty line starts a new paragraph.": {
+  "fr": "Mise en forme : “## ” en début de ligne crée un intertitre (à partir de 2 intertitres, une table des matières est ajoutée), “- ” crée une puce, une ligne vide commence un nouveau paragraphe.",
+  "en": "Formatting: “## ” at the start of a line makes a heading (2 headings or more add a table of contents), “- ” makes a bullet point, an empty line starts a new paragraph.",
+  "ar": "التنسيق: “## ” في بداية السطر ينشئ عنوانا (عنوانان أو أكثر يضيفان فهرسا للمحتوى)، و“- ” ينشئ نقطة تعداد، والسطر الفارغ يبدأ فقرة جديدة."
+ },
+ "Formatting: “## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph. E-mail addresses become links.": {
+  "fr": "Mise en forme : “## ” en début de ligne crée un intertitre, “- ” crée une puce, une ligne vide commence un nouveau paragraphe. Les adresses e-mail deviennent des liens.",
+  "en": "Formatting: “## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph. E-mail addresses become links.",
+  "ar": "التنسيق: “## ” في بداية السطر ينشئ عنوانا، و“- ” ينشئ نقطة تعداد، والسطر الفارغ يبدأ فقرة جديدة. تتحول عناوين البريد الإلكتروني إلى روابط."
+ },
+ "Freelance": {
+  "fr": "Freelance",
+  "en": "Freelance",
+  "ar": "عمل حر"
+ },
+ "Gallery": {
+  "fr": "Galerie",
+  "en": "Gallery",
+  "ar": "المعرض"
+ },
+ "Gallery & video": {
+  "fr": "Galerie et vidéo",
+  "en": "Gallery & video",
+  "ar": "المعرض والفيديو"
+ },
+ "General questions answered automatically by the website chat assistant. Write the question as visitors would ask it, and add keywords (any language) to help the assistant recognise it. Drag to reorder: the first four are suggested when the chat opens.": {
+  "fr": "Questions générales auxquelles l'assistant du chat du site répond automatiquement. Rédigez la question comme les visiteurs la poseraient, et ajoutez des mots-clés (dans n'importe quelle langue) pour aider l'assistant à la reconnaître. Glissez pour réordonner : les quatre premières sont suggérées à l'ouverture du chat.",
+  "en": "General questions answered automatically by the website chat assistant. Write the question as visitors would ask it, and add keywords (any language) to help the assistant recognise it. Drag to reorder: the first four are suggested when the chat opens.",
+  "ar": "أسئلة عامة يجيب عنها مساعد الدردشة في الموقع تلقائيا. اكتب السؤال كما قد يطرحه الزوار، وأضف كلمات مفتاحية (بأي لغة) لمساعدة المساعد على التعرف عليه. اسحب لإعادة الترتيب: تقترح الأسئلة الأربعة الأولى عند فتح الدردشة."
+ },
+ "Genre / role": {
+  "fr": "Genre / rôle",
+  "en": "Genre / role",
+  "ar": "النوع / الدور"
+ },
+ "Google title & description. Leave empty to use the title and summary.": {
+  "fr": "Titre et description pour Google. Laissez vide pour utiliser le titre et le résumé.",
+  "en": "Google title & description. Leave empty to use the title and summary.",
+  "ar": "العنوان والوصف في Google. اتركهما فارغين لاستخدام العنوان والملخص."
+ },
+ "Hidden": {
+  "fr": "Masqué",
+  "en": "Hidden",
+  "ar": "مخفي"
+ },
+ "Hidden from the website": {
+  "fr": "Masqué sur le site",
+  "en": "Hidden from the website",
+  "ar": "مخفي من الموقع"
+ },
+ "Hidden projects are not shown on the website.": {
+  "fr": "Les projets masqués ne sont pas affichés sur le site.",
+  "en": "Hidden projects are not shown on the website.",
+  "ar": "المشاريع المخفية لا تظهر على الموقع."
+ },
+ "Highlight": {
+  "fr": "Mise en avant",
+  "en": "Highlight",
+  "ar": "إبراز"
+ },
+ "Hybrid": {
+  "fr": "Hybride",
+  "en": "Hybrid",
+  "ar": "هجين"
+ },
+ "Icon": {
+  "fr": "Icône",
+  "en": "Icon",
+  "ar": "الأيقونة"
+ },
+ "Illustrator, Photoshop, Cinema 4D, Blender": {
+  "fr": "Illustrator, Photoshop, Cinema 4D, Blender",
+  "en": "Illustrator, Photoshop, Cinema 4D, Blender",
+  "ar": "Illustrator, Photoshop, Cinema 4D, Blender"
+ },
+ "Image": {
+  "fr": "Image",
+  "en": "Image",
+  "ar": "الصورة"
+ },
+ "Image captions": {
+  "fr": "Légendes des images",
+  "en": "Image captions",
+  "ar": "تعليقات الصور"
+ },
+ "Images": {
+  "fr": "Images",
+  "en": "Images",
+  "ar": "الصور"
+ },
+ "Images shown on the project page, in this order. Visitors can open them full screen.": {
+  "fr": "Images affichées sur la page du projet, dans cet ordre. Les visiteurs peuvent les ouvrir en plein écran.",
+  "en": "Images shown on the project page, in this order. Visitors can open them full screen.",
+  "ar": "الصور المعروضة في صفحة المشروع بهذا الترتيب. يمكن للزوار فتحها بملء الشاشة."
+ },
+ "Inactive questions are never used by the assistant.": {
+  "fr": "Les questions inactives ne sont jamais utilisées par l'assistant.",
+  "en": "Inactive questions are never used by the assistant.",
+  "ar": "لا يستخدم المساعد الأسئلة غير المفعلة أبدا."
+ },
+ "Internship (stage)": {
+  "fr": "Stage",
+  "en": "Internship (stage)",
+  "ar": "تدريب (stage)"
+ },
+ "job opening": {
+  "fr": "offre d'emploi",
+  "en": "job opening",
+  "ar": "عرض عمل"
+ },
+ "Keywords": {
+  "fr": "Mots-clés",
+  "en": "Keywords",
+  "ar": "الكلمات المفتاحية"
+ },
+ "Landscape image, ideally 1600 px wide or more.": {
+  "fr": "Image au format paysage, idéalement d'au moins 1600 px de large.",
+  "en": "Landscape image, ideally 1600 px wide or more.",
+  "ar": "صورة أفقية، يفضل أن يكون عرضها 1600 px أو أكثر."
+ },
+ "Leave an empty line between paragraphs.": {
+  "fr": "Laissez une ligne vide entre les paragraphes.",
+  "en": "Leave an empty line between paragraphs.",
+  "ar": "اترك سطرا فارغا بين الفقرات."
+ },
+ "Leave empty to generate it from the English title.": {
+  "fr": "Laissez vide pour le générer à partir du titre anglais.",
+  "en": "Leave empty to generate it from the English title.",
+  "ar": "اتركه فارغا لإنشائه من العنوان الإنجليزي."
+ },
+ "Leave empty to generate it from the English title. The footer links use join-us, privacy-policy and terms-and-use.": {
+  "fr": "Laissez vide pour le générer à partir du titre anglais. Les liens du pied de page utilisent join-us, privacy-policy et terms-and-use.",
+  "en": "Leave empty to generate it from the English title. The footer links use join-us, privacy-policy and terms-and-use.",
+  "ar": "اتركه فارغا لإنشائه من العنوان الإنجليزي. تستخدم روابط التذييل join-us وprivacy-policy وterms-and-use."
+ },
+ "Leave empty to hide it.": {
+  "fr": "Laissez vide pour le masquer.",
+  "en": "Leave empty to hide it.",
+  "ar": "اتركه فارغا لإخفائه."
+ },
+ "Link": {
+  "fr": "Lien",
+  "en": "Link",
+  "ar": "الرابط"
+ },
+ "Links & skills": {
+  "fr": "Liens et compétences",
+  "en": "Links & skills",
+  "ar": "الروابط والمهارات"
+ },
+ "Location": {
+  "fr": "Lieu",
+  "en": "Location",
+  "ar": "المكان"
+ },
+ "Logo": {
+  "fr": "Logo",
+  "en": "Logo",
+  "ar": "الشعار"
+ },
+ "Matching": {
+  "fr": "Correspondance",
+  "en": "Matching",
+  "ar": "المطابقة"
+ },
+ "Milestone": {
+  "fr": "Étape",
+  "en": "Milestone",
+  "ar": "المحطة"
+ },
+ "Music artists shown on the Artists page.": {
+  "fr": "Artistes musicaux affichés sur la page Artistes.",
+  "en": "Music artists shown on the Artists page.",
+  "ar": "الفنانون الموسيقيون المعروضون في صفحة الفنانين."
+ },
+ "Name of the writer": {
+  "fr": "Nom du rédacteur",
+  "en": "Name of the writer",
+  "ar": "اسم الكاتب"
+ },
+ "No result.": {
+  "fr": "Aucun résultat.",
+  "en": "No result.",
+  "ar": "لا توجد نتائج."
+ },
+ "On site": {
+  "fr": "Sur site",
+  "en": "On site",
+  "ar": "حضوري"
+ },
+ "One item per line, starting with “- ”.": {
+  "fr": "Un élément par ligne, commençant par “- ”.",
+  "en": "One item per line, starting with “- ”.",
+  "ar": "عنصر واحد في كل سطر، يبدأ بـ “- ”."
+ },
+ "One item per line.": {
+  "fr": "Un élément par ligne.",
+  "en": "One item per line.",
+  "ar": "عنصر واحد في كل سطر."
+ },
+ "One or two sentences, shown in the list of openings.": {
+  "fr": "Une ou deux phrases, affichées dans la liste des offres.",
+  "en": "One or two sentences, shown in the list of openings.",
+  "ar": "جملة أو جملتان، تظهران في قائمة عروض العمل."
+ },
+ "One or two sentences, shown on the project page intro.": {
+  "fr": "Une ou deux phrases, affichées en introduction de la page du projet.",
+  "en": "One or two sentences, shown on the project page intro.",
+  "ar": "جملة أو جملتان، تظهران في مقدمة صفحة المشروع."
+ },
+ "Opens the production page instead of the first video.": {
+  "fr": "Affichée à l'ouverture de la page de la production, à la place de la première vidéo.",
+  "en": "Opens the production page instead of the first video.",
+  "ar": "يعرض عند فتح صفحة الإنتاج بدلا من أول فيديو."
+ },
+ "Optional — e.g. 8 000 – 12 000 MAD / month": {
+  "fr": "Facultatif — par ex. 8 000 – 12 000 MAD / mois",
+  "en": "Optional — e.g. 8 000 – 12 000 MAD / month",
+  "ar": "اختياري — مثل 8 000 – 12 000 درهم / الشهر"
+ },
+ "Optional page shown under the answer, e.g. /contact or /services/branding (the language is added automatically).": {
+  "fr": "Page facultative affichée sous la réponse, par ex. /contact ou /services/branding (la langue est ajoutée automatiquement).",
+  "en": "Optional page shown under the answer, e.g. /contact or /services/branding (the language is added automatically).",
+  "ar": "صفحة اختيارية تظهر تحت الإجابة، مثل /contact أو /services/branding (تضاف اللغة تلقائيا)."
+ },
+ "Optional: YouTube, Instagram, Spotify…": {
+  "fr": "Facultatif : YouTube, Instagram, Spotify…",
+  "en": "Optional: YouTube, Instagram, Spotify…",
+  "ar": "اختياري: YouTube، Instagram، Spotify…"
+ },
+ "Optional.": {
+  "fr": "Facultatif.",
+  "en": "Optional.",
+  "ar": "اختياري."
+ },
+ "Optional. One deliverable per line, shown as a numbered list on the project page.": {
+  "fr": "Facultatif. Un livrable par ligne, affiché sous forme de liste numérotée sur la page du projet.",
+  "en": "Optional. One deliverable per line, shown as a numbered list on the project page.",
+  "ar": "اختياري. عنصر واحد من المخرجات في كل سطر، يعرض كقائمة مرقمة في صفحة المشروع."
+ },
+ "Optional. Shown under each image and in the full-screen viewer (also used as image descriptions for Google).": {
+  "fr": "Facultatif. Affichées sous chaque image et dans la visionneuse plein écran (également utilisées comme descriptions des images pour Google).",
+  "en": "Optional. Shown under each image and in the full-screen viewer (also used as image descriptions for Google).",
+  "ar": "اختياري. تظهر تحت كل صورة وفي العارض بملء الشاشة (وتستخدم أيضا كأوصاف للصور لدى Google)."
+ },
+ "Optional. The offer is hidden from the website after this date.": {
+  "fr": "Facultatif. L'offre est masquée sur le site après cette date.",
+  "en": "Optional. The offer is hidden from the website after this date.",
+  "ar": "اختياري. يخفى العرض من الموقع بعد هذا التاريخ."
+ },
+ "Order saved": {
+  "fr": "Ordre enregistré",
+  "en": "Order saved",
+  "ar": "تم حفظ الترتيب"
+ },
+ "Other": {
+  "fr": "Autre",
+  "en": "Other",
+  "ar": "أخرى"
+ },
+ "Page text": {
+  "fr": "Texte de la page",
+  "en": "Page text",
+  "ar": "نص الصفحة"
+ },
+ "Part-time": {
+  "fr": "Temps partiel",
+  "en": "Part-time",
+  "ar": "دوام جزئي"
+ },
+ "People shown on the About and Team pages, grouped by discipline on the Team page. Drag to reorder.": {
+  "fr": "Personnes affichées sur les pages À propos et Équipe, regroupées par pôle sur la page Équipe. Glissez pour réordonner.",
+  "en": "People shown on the About and Team pages, grouped by discipline on the Team page. Drag to reorder.",
+  "ar": "الأشخاص المعروضون في صفحتي من نحن والفريق، مجمعين حسب التخصص في صفحة الفريق. اسحب لإعادة الترتيب."
+ },
+ "Person": {
+  "fr": "Personne",
+  "en": "Person",
+  "ar": "الشخص"
+ },
+ "Photo": {
+  "fr": "Photo",
+  "en": "Photo",
+  "ar": "الصورة"
+ },
+ "Place": {
+  "fr": "Lieu",
+  "en": "Place",
+  "ar": "المكان"
+ },
+ "Plain text. E-mail addresses, phone numbers and links become clickable in the chat.": {
+  "fr": "Texte brut. Les adresses e-mail, numéros de téléphone et liens deviennent cliquables dans le chat.",
+  "en": "Plain text. E-mail addresses, phone numbers and links become clickable in the chat.",
+  "ar": "نص عادي. تصبح عناوين البريد الإلكتروني وأرقام الهاتف والروابط قابلة للنقر في الدردشة."
+ },
+ "Pop music artist": {
+  "fr": "Artiste de musique pop",
+  "en": "Pop music artist",
+  "ar": "فنان موسيقى بوب"
+ },
+ "Portrait photo.": {
+  "fr": "Photo au format portrait.",
+  "en": "Portrait photo.",
+  "ar": "صورة عمودية."
+ },
+ "Positions shown on the Careers page. Applications arrive in Applications. Unpublished offers are drafts; offers past their deadline disappear from the website automatically.": {
+  "fr": "Postes affichés sur la page Carrières. Les candidatures arrivent dans Candidatures. Les offres non publiées sont des brouillons ; les offres dont la date limite est passée disparaissent automatiquement du site.",
+  "en": "Positions shown on the Careers page. Applications arrive in Applications. Unpublished offers are drafts; offers past their deadline disappear from the website automatically.",
+  "ar": "المناصب المعروضة في صفحة الوظائف. تصل الطلبات إلى قسم طلبات التوظيف. العروض غير المنشورة مسودات؛ والعروض التي انتهى أجلها تختفي من الموقع تلقائيا."
+ },
+ "Profile & requirements": {
+  "fr": "Profil et prérequis",
+  "en": "Profile & requirements",
+  "ar": "الملف المطلوب والمتطلبات"
+ },
+ "PSIPROD's own channels and productions (PSI Records, documentaries, podcasts…), shown in the Productions menu.": {
+  "fr": "Les chaînes et productions propres à PSIPROD (PSI Records, documentaires, podcasts…), affichées dans le menu Productions.",
+  "en": "PSIPROD's own channels and productions (PSI Records, documentaries, podcasts…), shown in the Productions menu.",
+  "ar": "قنوات PSIPROD وإنتاجاتها الخاصة (PSI Records، أفلام وثائقية، بودكاست…)، المعروضة في قائمة الإنتاجات."
+ },
+ "Publication date": {
+  "fr": "Date de publication",
+  "en": "Publication date",
+  "ar": "تاريخ النشر"
+ },
+ "Published": {
+  "fr": "Publié",
+  "en": "Published",
+  "ar": "منشور"
+ },
+ "Publishing": {
+  "fr": "Publication",
+  "en": "Publishing",
+  "ar": "النشر"
+ },
+ "Question & answer": {
+  "fr": "Question et réponse",
+  "en": "Question & answer",
+  "ar": "السؤال والإجابة"
+ },
+ "Quote": {
+  "fr": "Citation",
+  "en": "Quote",
+  "ar": "الاقتباس"
+ },
+ "Remote": {
+  "fr": "Télétravail",
+  "en": "Remote",
+  "ar": "عن بعد"
+ },
+ "Role": {
+  "fr": "Fonction",
+  "en": "Role",
+  "ar": "المسمى الوظيفي"
+ },
+ "Salary": {
+  "fr": "Salaire",
+  "en": "Salary",
+  "ar": "الراتب"
+ },
+ "Scope of work": {
+  "fr": "Périmètre de la mission",
+  "en": "Scope of work",
+  "ar": "نطاق العمل"
+ },
+ "Search engine (SEO)": {
+  "fr": "Référencement (SEO)",
+  "en": "Search engine (SEO)",
+  "ar": "تحسين محركات البحث (SEO)"
+ },
+ "Services, Quotes & pricing, Process…": {
+  "fr": "Services, Devis et tarifs, Méthode…",
+  "en": "Services, Quotes & pricing, Process…",
+  "ar": "الخدمات، عروض الأسعار والتسعير، طريقة العمل…"
+ },
+ "Short bio": {
+  "fr": "Courte biographie",
+  "en": "Short bio",
+  "ar": "نبذة قصيرة"
+ },
+ "Short description": {
+  "fr": "Description courte",
+  "en": "Short description",
+  "ar": "وصف قصير"
+ },
+ "Short introduction shown on the blog cards.": {
+  "fr": "Courte introduction affichée sur les cartes du blog.",
+  "en": "Short introduction shown on the blog cards.",
+  "ar": "مقدمة قصيرة تظهر في بطاقات المدونة."
+ },
+ "Short summary": {
+  "fr": "Résumé court",
+  "en": "Short summary",
+  "ar": "ملخص قصير"
+ },
+ "Show only · reorder": {
+  "fr": "Afficher seul · réordonner",
+  "en": "Show only · reorder",
+  "ar": "عرض هذا فقط · إعادة الترتيب"
+ },
+ "Shown first on the Team page.": {
+  "fr": "Affiché en premier sur la page Équipe.",
+  "en": "Shown first on the Team page.",
+  "ar": "يظهر أولا في صفحة الفريق."
+ },
+ "Shown first, with a “Hiring now” badge.": {
+  "fr": "Affichée en premier, avec un badge « On recrute ».",
+  "en": "Shown first, with a “Hiring now” badge.",
+  "ar": "يظهر أولا مع شارة «نوظف الآن»."
+ },
+ "Shown large at the top of the blog.": {
+  "fr": "Affiché en grand en haut du blog.",
+  "en": "Shown large at the top of the blog.",
+  "ar": "يظهر بحجم كبير في أعلى المدونة."
+ },
+ "Shown next to the player. Links become clickable.": {
+  "fr": "Affiché à côté du lecteur. Les liens deviennent cliquables.",
+  "en": "Shown next to the player. Links become clickable.",
+  "ar": "يظهر بجانب المشغل. تصبح الروابط قابلة للنقر."
+ },
+ "Shown on the article and given to Google.": {
+  "fr": "Affiché sur l'article et transmis à Google.",
+  "en": "Shown on the article and given to Google.",
+  "ar": "يظهر في المقال ويرسل إلى Google."
+ },
+ "Shown on the video card (min:sec or h:mm:ss).": {
+  "fr": "Affichée sur la carte de la vidéo (min:sec ou h:mm:ss).",
+  "en": "Shown on the video card (min:sec or h:mm:ss).",
+  "ar": "تظهر على بطاقة الفيديو (min:sec أو h:mm:ss)."
+ },
+ "Simple text pages such as Join us, Privacy policy and Terms of use. Each page is available at /en/<slug>.": {
+  "fr": "Pages de texte simples, comme Nous rejoindre, Politique de confidentialité et Conditions d'utilisation. Chaque page est accessible à l'adresse /en/<slug>.",
+  "en": "Simple text pages such as Join us, Privacy policy and Terms of use. Each page is available at /en/<slug>.",
+  "ar": "صفحات نصية بسيطة مثل انضم إلينا وسياسة الخصوصية وشروط الاستخدام. كل صفحة متاحة على /en/<slug>."
+ },
+ "Skills & tools": {
+  "fr": "Compétences et outils",
+  "en": "Skills & tools",
+  "ar": "المهارات والأدوات"
+ },
+ "Sound & music": {
+  "fr": "Son et musique",
+  "en": "Sound & music",
+  "ar": "الصوت والموسيقى"
+ },
+ "Story": {
+  "fr": "Récit",
+  "en": "Story",
+  "ar": "القصة"
+ },
+ "Tags": {
+  "fr": "Tags",
+  "en": "Tags",
+  "ar": "الوسوم"
+ },
+ "team member": {
+  "fr": "membre de l'équipe",
+  "en": "team member",
+  "ar": "عضو في الفريق"
+ },
+ "Test how the assistant answers in Live chat → Settings.": {
+  "fr": "Testez les réponses de l'assistant dans Chat en direct → Paramètres.",
+  "en": "Test how the assistant answers in Live chat → Settings.",
+  "ar": "اختبر إجابات المساعد في الدردشة المباشرة → الإعدادات."
+ },
+ "The agency's services, shown on the home page and the Services pages.": {
+  "fr": "Les services de l'agence, affichés sur la page d'accueil et les pages Services.",
+  "en": "The agency's services, shown on the home page and the Services pages.",
+  "ar": "خدمات الوكالة، المعروضة في الصفحة الرئيسية وصفحات الخدمات."
+ },
+ "The history timeline on the home and About pages.": {
+  "fr": "La chronologie de l'agence sur les pages Accueil et À propos.",
+  "en": "The history timeline on the home and About pages.",
+  "ar": "المسار الزمني لتاريخ الوكالة في الصفحة الرئيسية وصفحة من نحن."
+ },
+ "The Team page groups people by discipline.": {
+  "fr": "La page Équipe regroupe les personnes par pôle.",
+  "en": "The Team page groups people by discipline.",
+  "ar": "تجمع صفحة الفريق الأشخاص حسب التخصص."
+ },
+ "This cannot be undone.": {
+  "fr": "Cette action est irréversible.",
+  "en": "This cannot be undone.",
+  "ar": "لا يمكن التراجع عن هذا الإجراء."
+ },
+ "This field is required.": {
+  "fr": "Ce champ est obligatoire.",
+  "en": "This field is required.",
+  "ar": "هذا الحقل مطلوب."
+ },
+ "Thumbnail": {
+  "fr": "Miniature",
+  "en": "Thumbnail",
+  "ar": "الصورة المصغرة"
+ },
+ "Title & description": {
+  "fr": "Titre et description",
+  "en": "Title & description",
+  "ar": "العنوان والوصف"
+ },
+ "Tools & links": {
+  "fr": "Outils et liens",
+  "en": "Tools & links",
+  "ar": "الأدوات والروابط"
+ },
+ "Type": {
+  "fr": "Type",
+  "en": "Type",
+  "ar": "النوع"
+ },
+ "Unpublished articles are drafts.": {
+  "fr": "Les articles non publiés sont des brouillons.",
+  "en": "Unpublished articles are drafts.",
+  "ar": "المقالات غير المنشورة مسودات."
+ },
+ "Unpublished offers are drafts.": {
+  "fr": "Les offres non publiées sont des brouillons.",
+  "en": "Unpublished offers are drafts.",
+  "ar": "العروض غير المنشورة مسودات."
+ },
+ "URL slug": {
+  "fr": "Slug de l'URL",
+  "en": "URL slug",
+  "ar": "الرابط المختصر (slug)"
+ },
+ "Used in the share link (…?v=slug). Leave empty to generate it from the English title.": {
+  "fr": "Utilisé dans le lien de partage (…?v=slug). Laissez vide pour le générer à partir du titre anglais.",
+  "en": "Used in the share link (…?v=slug). Leave empty to generate it from the English title.",
+  "ar": "يستخدم في رابط المشاركة (…?v=slug). اتركه فارغا لإنشائه من العنوان الإنجليزي."
+ },
+ "Video": {
+  "fr": "Vidéo",
+  "en": "Video",
+  "ar": "الفيديو"
+ },
+ "Video & gallery": {
+  "fr": "Vidéo et galerie",
+  "en": "Video & gallery",
+  "ar": "الفيديو والمعرض"
+ },
+ "Videos of each production, played on its page like a YouTube channel: paste a YouTube or Vimeo link, or upload an MP4. Choose a production to reorder its videos. The featured video (otherwise the first one) opens the page.": {
+  "fr": "Les vidéos de chaque production, lues sur sa page comme une chaîne YouTube : collez un lien YouTube ou Vimeo, ou importez un MP4. Choisissez une production pour réordonner ses vidéos. La vidéo mise en avant (sinon la première) s'affiche à l'ouverture de la page.",
+  "en": "Videos of each production, played on its page like a YouTube channel: paste a YouTube or Vimeo link, or upload an MP4. Choose a production to reorder its videos. The featured video (otherwise the first one) opens the page.",
+  "ar": "فيديوهات كل إنتاج، تعرض في صفحته مثل قناة YouTube: الصق رابط YouTube أو Vimeo، أو ارفع ملف MP4. اختر إنتاجا لإعادة ترتيب فيديوهاته. يعرض الفيديو المميز (وإلا فالأول) عند فتح الصفحة."
+ },
+ "Videos played on the production page, like a YouTube channel.": {
+  "fr": "Vidéos lues sur la page de la production, comme une chaîne YouTube.",
+  "en": "Videos played on the production page, like a YouTube channel.",
+  "ar": "الفيديوهات المعروضة في صفحة الإنتاج، مثل قناة YouTube."
+ },
+ "View on site": {
+  "fr": "Voir sur le site",
+  "en": "View on site",
+  "ar": "عرض على الموقع"
+ },
+ "What we deliver": {
+  "fr": "Ce que nous livrons",
+  "en": "What we deliver",
+  "ar": "ما ننجزه"
+ },
+ "What we offer": {
+  "fr": "Ce que nous offrons",
+  "en": "What we offer",
+  "ar": "ما نوفره"
+ },
+ "White logo on a transparent background (PNG, WEBP or SVG) — it is displayed on dark backgrounds.": {
+  "fr": "Logo blanc sur fond transparent (PNG, WEBP ou SVG) — il est affiché sur des fonds sombres.",
+  "en": "White logo on a transparent background (PNG, WEBP or SVG) — it is displayed on dark backgrounds.",
+  "ar": "شعار أبيض على خلفية شفافة (PNG أو WEBP أو SVG) — يعرض على خلفيات داكنة."
+ },
+ "Work mode": {
+  "fr": "Mode de travail",
+  "en": "Work mode",
+  "ar": "نمط العمل"
+ },
+ "YouTube channel, Podcast, Documentary…": {
+  "fr": "Chaîne YouTube, Podcast, Documentaire…",
+  "en": "YouTube channel, Podcast, Documentary…",
+  "ar": "قناة YouTube، بودكاست، فيلم وثائقي…"
+ },
+ "YouTube link (watch, youtu.be, shorts), Vimeo link, or an MP4/WebM from the media library.": {
+  "fr": "Lien YouTube (watch, youtu.be, shorts), lien Vimeo, ou un MP4/WebM de la Médiathèque.",
+  "en": "YouTube link (watch, youtu.be, shorts), Vimeo link, or an MP4/WebM from the media library.",
+  "ar": "رابط YouTube (watch، youtu.be، shorts)، أو رابط Vimeo، أو ملف MP4/WebM من مكتبة الوسائط."
+ },
+ "YouTube or Vimeo link, or an uploaded MP4.": {
+  "fr": "Lien YouTube ou Vimeo, ou un MP4 importé.",
+  "en": "YouTube or Vimeo link, or an uploaded MP4.",
+  "ar": "رابط YouTube أو Vimeo، أو ملف MP4 مرفوع."
+ },
+ "Add a video": {
+  "fr": "Ajouter une vidéo",
+  "en": "Add a video",
+  "ar": "إضافة فيديو"
+ },
+ "Enter a channel ID (it starts with UC…), a link such as youtube.com/channel/UC…, or a playlist link (…?list=…). Links with @name cannot be read: on YouTube open the channel → About → Share channel → Copy channel ID.": {
+  "fr": "Saisissez un ID de chaîne (il commence par UC…), un lien comme youtube.com/channel/UC…, ou un lien de playlist (…?list=…). Les liens avec @name ne peuvent pas être lus : sur YouTube, ouvrez la chaîne → À propos → Partager la chaîne → Copier l'ID de la chaîne.",
+  "en": "Enter a channel ID (it starts with UC…), a link such as youtube.com/channel/UC…, or a playlist link (…?list=…). Links with @name cannot be read: on YouTube open the channel → About → Share channel → Copy channel ID.",
+  "ar": "أدخل ID القناة (يبدأ بـ UC…)، أو رابطا مثل youtube.com/channel/UC…، أو رابط قائمة تشغيل (…?list=…). لا يمكن قراءة الروابط التي تحتوي على @name: في YouTube افتح القناة → حول → مشاركة القناة → نسخ ID القناة."
+ },
+ "Fill the English title from YouTube": {
+  "fr": "Remplir le titre anglais depuis YouTube",
+  "en": "Fill the English title from YouTube",
+  "ar": "ملء العنوان الإنجليزي من YouTube"
+ },
+ "Import": {
+  "fr": "Importer",
+  "en": "Import",
+  "ar": "استيراد"
+ },
+ "Import from YouTube": {
+  "fr": "Importer depuis YouTube",
+  "en": "Import from YouTube",
+  "ar": "استيراد من YouTube"
+ },
+ "Import the latest videos from YouTube": {
+  "fr": "Importer les dernières vidéos depuis YouTube",
+  "en": "Import the latest videos from YouTube",
+  "ar": "استيراد أحدث الفيديوهات من YouTube"
+ },
+ "Manage videos": {
+  "fr": "Gérer les vidéos",
+  "en": "Manage videos",
+  "ar": "إدارة الفيديوهات"
+ },
+ "Off: they are added hidden, so you can review them first.": {
+  "fr": "Désactivé : elles sont ajoutées masquées, pour que vous puissiez d'abord les vérifier.",
+  "en": "Off: they are added hidden, so you can review them first.",
+  "ar": "عند الإيقاف: تضاف مخفية لتتمكن من مراجعتها أولا."
+ },
+ "Publish the imported videos": {
+  "fr": "Publier les vidéos importées",
+  "en": "Publish the imported videos",
+  "ar": "نشر الفيديوهات المستوردة"
+ },
+ "Reads the public YouTube feed of a channel or playlist (its 15 latest videos) and adds the videos this production does not have yet, with their title, description and date. You can translate the titles afterwards.": {
+  "fr": "Lit le flux YouTube public d'une chaîne ou d'une playlist (ses 15 dernières vidéos) et ajoute les vidéos que cette production n'a pas encore, avec leur titre, leur description et leur date. Vous pourrez traduire les titres ensuite.",
+  "en": "Reads the public YouTube feed of a channel or playlist (its 15 latest videos) and adds the videos this production does not have yet, with their title, description and date. You can translate the titles afterwards.",
+  "ar": "يقرأ موجز YouTube العام لقناة أو قائمة تشغيل (أحدث 15 فيديو) ويضيف الفيديوهات غير الموجودة بعد في هذا الإنتاج، مع عناوينها وأوصافها وتواريخها. يمكنك ترجمة العناوين لاحقا."
+ },
+ "Save the production first, then add its videos (YouTube links or uploaded MP4).": {
+  "fr": "Enregistrez d'abord la production, puis ajoutez ses vidéos (liens YouTube ou MP4 importés).",
+  "en": "Save the production first, then add its videos (YouTube links or uploaded MP4).",
+  "ar": "احفظ الإنتاج أولا، ثم أضف فيديوهاته (روابط YouTube أو ملفات MP4 مرفوعة)."
+ },
+ "This link is not a YouTube / Vimeo video or an MP4/WebM file: it will open in a new tab.": {
+  "fr": "Ce lien n'est pas une vidéo YouTube / Vimeo ni un fichier MP4/WebM : il s'ouvrira dans un nouvel onglet.",
+  "en": "This link is not a YouTube / Vimeo video or an MP4/WebM file: it will open in a new tab.",
+  "ar": "هذا الرابط ليس فيديو YouTube / Vimeo ولا ملف MP4/WebM: سيفتح في علامة تبويب جديدة."
+ },
+ "This video or playlist is private, or YouTube does not allow it to be read.": {
+  "fr": "Cette vidéo ou playlist est privée, ou YouTube n'en autorise pas la lecture.",
+  "en": "This video or playlist is private, or YouTube does not allow it to be read.",
+  "ar": "هذا الفيديو أو قائمة التشغيل خاص، أو لا يسمح YouTube بقراءته."
+ },
+ "Title filled from YouTube": {
+  "fr": "Titre rempli depuis YouTube",
+  "en": "Title filled from YouTube",
+  "ar": "تم ملء العنوان من YouTube"
+ },
+ "UCxxxxxxxxxxxxxxxxxxxxxx or https://www.youtube.com/playlist?list=…": {
+  "fr": "UCxxxxxxxxxxxxxxxxxxxxxx ou https://www.youtube.com/playlist?list=…",
+  "en": "UCxxxxxxxxxxxxxxxxxxxxxx or https://www.youtube.com/playlist?list=…",
+  "ar": "UCxxxxxxxxxxxxxxxxxxxxxx أو https://www.youtube.com/playlist?list=…"
+ },
+ "YouTube channel or playlist": {
+  "fr": "Chaîne ou playlist YouTube",
+  "en": "YouTube channel or playlist",
+  "ar": "قناة أو قائمة تشغيل YouTube"
+ },
+ "YouTube could not be reached from the server. Try again in a moment.": {
+  "fr": "Impossible de joindre YouTube depuis le serveur. Réessayez dans un instant.",
+  "en": "YouTube could not be reached from the server. Try again in a moment.",
+  "ar": "تعذر الوصول إلى YouTube من الخادم. حاول مرة أخرى بعد قليل."
+ },
+ "YouTube did not find this channel or playlist. Check the ID or link.": {
+  "fr": "YouTube n'a pas trouvé cette chaîne ou playlist. Vérifiez l'ID ou le lien.",
+  "en": "YouTube did not find this channel or playlist. Check the ID or link.",
+  "ar": "لم يعثر YouTube على هذه القناة أو قائمة التشغيل. تحقق من ID أو الرابط."
+ },
+ "YouTube returned an unexpected answer. Check the link and try again.": {
+  "fr": "YouTube a renvoyé une réponse inattendue. Vérifiez le lien et réessayez.",
+  "en": "YouTube returned an unexpected answer. Check the link and try again.",
+  "ar": "أعاد YouTube استجابة غير متوقعة. تحقق من الرابط وحاول مرة أخرى."
+ },
+ "YouTube returned no title": {
+  "fr": "YouTube n'a renvoyé aucun titre",
+  "en": "YouTube returned no title",
+  "ar": "لم يرجع YouTube أي عنوان"
+ },
+ "YouTube took too long to answer. Try again in a moment.": {
+  "fr": "YouTube a mis trop de temps à répondre. Réessayez dans un instant.",
+  "en": "YouTube took too long to answer. Try again in a moment.",
+  "ar": "استغرق YouTube وقتا طويلا للرد. حاول مرة أخرى بعد قليل."
+ }
+}

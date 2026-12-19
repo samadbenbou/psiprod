@@ -1,0 +1,2362 @@
+{
+ "« Rester connecté » garde la session 30 jours sur l'appareil. Déconnectez les autres appareils si vous avez oublié de vous déconnecter ailleurs.": {
+  "fr": "« Rester connecté » garde la session 30 jours sur l'appareil. Déconnectez les autres appareils si vous avez oublié de vous déconnecter ailleurs.",
+  "en": "« Stay signed in » keeps the session open for 30 days on the device. Sign out other devices if you forgot to sign out elsewhere.",
+  "ar": "«البقاء متصلا» يبقي الجلسة مفتوحة 30 يوما على الجهاز. سجل الخروج من الأجهزة الأخرى إذا نسيت تسجيل الخروج في مكان آخر."
+ },
+ "1. Scannez ce QR code": {
+  "fr": "1. Scannez ce QR code",
+  "en": "1. Scan this QR code",
+  "ar": "1. امسح رمز QR هذا"
+ },
+ "2. Saisissez le code à 6 chiffres affiché": {
+  "fr": "2. Saisissez le code à 6 chiffres affiché",
+  "en": "2. Enter the 6-digit code shown",
+  "ar": "2. أدخل الرمز المعروض المكون من 6 أرقام"
+ },
+ "3. Confirmez avec votre mot de passe": {
+  "fr": "3. Confirmez avec votre mot de passe",
+  "en": "3. Confirm with your password",
+  "ar": "3. أكد باستخدام كلمة المرور"
+ },
+ "Activée": {
+  "fr": "Activée",
+  "en": "Enabled",
+  "ar": "مفعلة"
+ },
+ "Activer": {
+  "fr": "Activer",
+  "en": "Enable",
+  "ar": "تفعيل"
+ },
+ "Activité de connexion": {
+  "fr": "Activité de connexion",
+  "en": "Sign-in activity",
+  "ar": "نشاط تسجيل الدخول"
+ },
+ "Afficher la clé": {
+  "fr": "Afficher la clé",
+  "en": "Show key",
+  "ar": "إظهار المفتاح"
+ },
+ "Ajoutée le": {
+  "fr": "Ajoutée le",
+  "en": "Added on",
+  "ar": "أضيف في"
+ },
+ "Ajouter cet appareil": {
+  "fr": "Ajouter cet appareil",
+  "en": "Add this device",
+  "ar": "إضافة هذا الجهاز"
+ },
+ "Aucune": {
+  "fr": "Aucune",
+  "en": "None",
+  "ar": "لا يوجد"
+ },
+ "Aucune connexion enregistrée.": {
+  "fr": "Aucune connexion enregistrée.",
+  "en": "No sign-ins recorded.",
+  "ar": "لا توجد عمليات تسجيل دخول مسجلة."
+ },
+ "Avec Google Authenticator, Microsoft Authenticator, 1Password, Authy… (application gratuite sur votre téléphone).": {
+  "fr": "Avec Google Authenticator, Microsoft Authenticator, 1Password, Authy… (application gratuite sur votre téléphone).",
+  "en": "With Google Authenticator, Microsoft Authenticator, 1Password, Authy… (a free app on your phone).",
+  "ar": "باستخدام Google Authenticator أو Microsoft Authenticator أو 1Password أو Authy… (تطبيق مجاني على هاتفك)."
+ },
+ "C'est votre première connexion enregistrée.": {
+  "fr": "C'est votre première connexion enregistrée.",
+  "en": "This is your first recorded sign-in.",
+  "ar": "هذا أول تسجيل دخول مسجل لك."
+ },
+ "Changer la photo": {
+  "fr": "Changer la photo",
+  "en": "Change photo",
+  "ar": "تغيير الصورة"
+ },
+ "Changer le mot de passe": {
+  "fr": "Changer le mot de passe",
+  "en": "Change password",
+  "ar": "تغيير كلمة المرور"
+ },
+ "Clé d'accès supprimée": {
+  "fr": "Clé d'accès supprimée",
+  "en": "Passkey deleted",
+  "ar": "تم حذف مفتاح المرور"
+ },
+ "Codes copiés": {
+  "fr": "Codes copiés",
+  "en": "Codes copied",
+  "ar": "تم نسخ الرموز"
+ },
+ "Confirmer": {
+  "fr": "Confirmer",
+  "en": "Confirm",
+  "ar": "تأكيد"
+ },
+ "Copier": {
+  "fr": "Copier",
+  "en": "Copy",
+  "ar": "نسخ"
+ },
+ "de connexion échouée": {
+  "fr": "de connexion échouée",
+  "en": "with failed sign-in",
+  "ar": "دخول فاشلة"
+ },
+ "Déconnecter": {
+  "fr": "Déconnecter",
+  "en": "Sign out",
+  "ar": "تسجيل الخروج"
+ },
+ "Déconnecter les autres appareils": {
+  "fr": "Déconnecter les autres appareils",
+  "en": "Sign out other devices",
+  "ar": "تسجيل الخروج من الأجهزة الأخرى"
+ },
+ "Déconnecter les autres appareils ?": {
+  "fr": "Déconnecter les autres appareils ?",
+  "en": "Sign out other devices?",
+  "ar": "تسجيل الخروج من الأجهزة الأخرى؟"
+ },
+ "Désactivée": {
+  "fr": "Désactivée",
+  "en": "Disabled",
+  "ar": "معطلة"
+ },
+ "Désactiver": {
+  "fr": "Désactiver",
+  "en": "Disable",
+  "ar": "تعطيل"
+ },
+ "Désactiver la double authentification ?": {
+  "fr": "Désactiver la double authentification ?",
+  "en": "Disable two-factor authentication?",
+  "ar": "تعطيل المصادقة الثنائية؟"
+ },
+ "Double authentification (code)": {
+  "fr": "Double authentification (code)",
+  "en": "Two-factor authentication (code)",
+  "ar": "المصادقة الثنائية (رمز)"
+ },
+ "Double authentification activée": {
+  "fr": "Double authentification activée",
+  "en": "Two-factor authentication enabled",
+  "ar": "تم تفعيل المصادقة الثنائية"
+ },
+ "Double authentification désactivée": {
+  "fr": "Double authentification désactivée",
+  "en": "Two-factor authentication disabled",
+  "ar": "تم تعطيل المصادقة الثنائية"
+ },
+ "E-mail de connexion": {
+  "fr": "E-mail de connexion",
+  "en": "Sign-in e-mail",
+  "ar": "البريد الإلكتروني لتسجيل الدخول"
+ },
+ "Enregistrer": {
+  "fr": "Enregistrer",
+  "en": "Save",
+  "ar": "حفظ"
+ },
+ "Face ID / clé d'accès ajoutée. Vous pouvez l'utiliser à la prochaine connexion.": {
+  "fr": "Face ID / clé d'accès ajoutée. Vous pouvez l'utiliser à la prochaine connexion.",
+  "en": "Face ID / passkey added. You can use it the next time you sign in.",
+  "ar": "تمت إضافة Face ID / مفتاح المرور. يمكنك استخدامه عند تسجيل الدخول القادم."
+ },
+ "Face ID, Touch ID et clés d'accès": {
+  "fr": "Face ID, Touch ID et clés d'accès",
+  "en": "Face ID, Touch ID and passkeys",
+  "ar": "Face ID و Touch ID ومفاتيح المرور"
+ },
+ "Gardez-les dans un endroit sûr (gestionnaire de mots de passe). Ils permettent de vous connecter si vous perdez votre téléphone.": {
+  "fr": "Gardez-les dans un endroit sûr (gestionnaire de mots de passe). Ils permettent de vous connecter si vous perdez votre téléphone.",
+  "en": "Keep them somewhere safe (a password manager). They let you sign in if you lose your phone.",
+  "ar": "احتفظ بها في مكان آمن (مدير كلمات المرور). تتيح لك تسجيل الدخول إذا فقدت هاتفك."
+ },
+ "Générer de nouveaux codes de secours ?": {
+  "fr": "Générer de nouveaux codes de secours ?",
+  "en": "Generate new recovery codes?",
+  "ar": "إنشاء رموز استرداد جديدة؟"
+ },
+ "Image carrée, au moins 256 × 256 px (JPG, PNG ou WEBP).": {
+  "fr": "Image carrée, au moins 256 × 256 px (JPG, PNG ou WEBP).",
+  "en": "Square image, at least 256 × 256 px (JPG, PNG or WEBP).",
+  "ar": "صورة مربعة، 256 × 256 px على الأقل (JPG أو PNG أو WEBP)."
+ },
+ "Impossible de scanner ? Saisissez cette clé dans l'application :": {
+  "fr": "Impossible de scanner ? Saisissez cette clé dans l'application :",
+  "en": "Can't scan? Enter this key in the app:",
+  "ar": "لا يمكنك المسح؟ أدخل هذا المفتاح في التطبيق:"
+ },
+ "IP": {
+  "fr": "IP",
+  "en": "IP",
+  "ar": "عنوان IP"
+ },
+ "J'ai enregistré mes codes": {
+  "fr": "J'ai enregistré mes codes",
+  "en": "I've saved my codes",
+  "ar": "لقد حفظت الرموز"
+ },
+ "Les 12 dernières connexions à votre compte.": {
+  "fr": "Les 12 dernières connexions à votre compte.",
+  "en": "The last 12 sign-ins to your account.",
+  "ar": "آخر 12 عملية تسجيل دخول إلى حسابك."
+ },
+ "Les anciens codes ne fonctionneront plus. Confirmez avec votre mot de passe.": {
+  "fr": "Les anciens codes ne fonctionneront plus. Confirmez avec votre mot de passe.",
+  "en": "Your old codes will stop working. Confirm with your password.",
+  "ar": "لن تعمل الرموز القديمة بعد الآن. أكد باستخدام كلمة المرور."
+ },
+ "Les autres sessions ont été déconnectées": {
+  "fr": "Les autres sessions ont été déconnectées",
+  "en": "Other sessions have been signed out",
+  "ar": "تم تسجيل الخروج من الجلسات الأخرى"
+ },
+ "Les mots de passe ne correspondent pas.": {
+  "fr": "Les mots de passe ne correspondent pas.",
+  "en": "Passwords do not match.",
+  "ar": "كلمتا المرور غير متطابقتين."
+ },
+ "Mot de passe actuel": {
+  "fr": "Mot de passe actuel",
+  "en": "Current password",
+  "ar": "كلمة المرور الحالية"
+ },
+ "Mot de passe modifié. Vos autres sessions ont été déconnectées.": {
+  "fr": "Mot de passe modifié. Vos autres sessions ont été déconnectées.",
+  "en": "Password changed. Your other sessions have been signed out.",
+  "ar": "تم تغيير كلمة المرور. تم تسجيل الخروج من جلساتك الأخرى."
+ },
+ "Nécessaire pour changer l'e-mail de connexion.": {
+  "fr": "Nécessaire pour changer l'e-mail de connexion.",
+  "en": "Required to change the sign-in e-mail.",
+  "ar": "مطلوبة لتغيير البريد الإلكتروني لتسجيل الدخول."
+ },
+ "Nouveaux codes de secours": {
+  "fr": "Nouveaux codes de secours",
+  "en": "New recovery codes",
+  "ar": "رموز استرداد جديدة"
+ },
+ "Ouvrir dans l'application": {
+  "fr": "Ouvrir dans l'application",
+  "en": "Open in the app",
+  "ar": "فتح في التطبيق"
+ },
+ "Profil": {
+  "fr": "Profil",
+  "en": "Profile",
+  "ar": "الملف الشخصي"
+ },
+ "Profil enregistré": {
+  "fr": "Profil enregistré",
+  "en": "Profile saved",
+  "ar": "تم حفظ الملف الشخصي"
+ },
+ "Protégez votre compte même si votre mot de passe est découvert.": {
+  "fr": "Protégez votre compte même si votre mot de passe est découvert.",
+  "en": "Protect your account even if your password is compromised.",
+  "ar": "احم حسابك حتى لو تم كشف كلمة المرور."
+ },
+ "QR code de configuration": {
+  "fr": "QR code de configuration",
+  "en": "Setup QR code",
+  "ar": "رمز QR للإعداد"
+ },
+ "Retirer": {
+  "fr": "Retirer",
+  "en": "Remove",
+  "ar": "إزالة"
+ },
+ "Rôle :": {
+  "fr": "Rôle :",
+  "en": "Role:",
+  "ar": "الدور:"
+ },
+ "Sécurité de connexion": {
+  "fr": "Sécurité de connexion",
+  "en": "Sign-in security",
+  "ar": "أمان تسجيل الدخول"
+ },
+ "Sessions ouvertes": {
+  "fr": "Sessions ouvertes",
+  "en": "Active sessions",
+  "ar": "الجلسات المفتوحة"
+ },
+ "Supprimer cette clé d'accès ?": {
+  "fr": "Supprimer cette clé d'accès ?",
+  "en": "Delete this passkey?",
+  "ar": "حذف مفتاح المرور هذا؟"
+ },
+ "sur votre compte ces 30 derniers jours.": {
+  "fr": "sur votre compte ces 30 derniers jours.",
+  "en": "on your account in the last 30 days.",
+  "ar": "على حسابك خلال آخر 30 يوما."
+ },
+ "Télécharger": {
+  "fr": "Télécharger",
+  "en": "Download",
+  "ar": "تنزيل"
+ },
+ "Toutes vos autres sessions (autres navigateurs, téléphone…) seront fermées. Cette session reste ouverte.": {
+  "fr": "Toutes vos autres sessions (autres navigateurs, téléphone…) seront fermées. Cette session reste ouverte.",
+  "en": "All your other sessions (other browsers, phone…) will be closed. This session stays open.",
+  "ar": "سيتم إغلاق جميع جلساتك الأخرى (متصفحات أخرى، الهاتف…). تبقى هذه الجلسة مفتوحة."
+ },
+ "Vos nouveaux codes de secours": {
+  "fr": "Vos nouveaux codes de secours",
+  "en": "Your new recovery codes",
+  "ar": "رموز الاسترداد الجديدة الخاصة بك"
+ },
+ "Votre compte ne sera plus protégé par un code. Confirmez avec votre mot de passe.": {
+  "fr": "Votre compte ne sera plus protégé par un code. Confirmez avec votre mot de passe.",
+  "en": "Your account will no longer be protected by a code. Confirm with your password.",
+  "ar": "لن يعود حسابك محميا برمز. أكد باستخدام كلمة المرور."
+ },
+ "Votre nom et votre photo apparaissent dans le menu, le journal d'activité et le chat.": {
+  "fr": "Votre nom et votre photo apparaissent dans le menu, le journal d'activité et le chat.",
+  "en": "Your name and photo appear in the menu, the activity log and the chat.",
+  "ar": "يظهر اسمك وصورتك في القائمة وسجل النشاط والدردشة."
+ },
+ "Votre profil, votre mot de passe et la sécurité de votre connexion.": {
+  "fr": "Votre profil, votre mot de passe et la sécurité de votre connexion.",
+  "en": "Your profile, your password and your sign-in security.",
+  "ar": "ملفك الشخصي وكلمة المرور وأمان تسجيل الدخول."
+ },
+ "Mon compte": {
+  "fr": "Mon compte",
+  "en": "My account",
+  "ar": "حسابي"
+ },
+ "Nouveau mot de passe": {
+  "fr": "Nouveau mot de passe",
+  "en": "New password",
+  "ar": "كلمة المرور الجديدة"
+ },
+ "Mot de passe": {
+  "fr": "Mot de passe",
+  "en": "Password",
+  "ar": "كلمة المرور"
+ },
+ "Dernière connexion": {
+  "fr": "Dernière connexion",
+  "en": "Last sign-in",
+  "ar": "آخر تسجيل دخول"
+ },
+ "Générer": {
+  "fr": "Générer",
+  "en": "Generate",
+  "ar": "إنشاء"
+ },
+ "Nom": {
+  "fr": "Nom",
+  "en": "Name",
+  "ar": "الاسم"
+ },
+ "Supprimer": {
+  "fr": "Supprimer",
+  "en": "Delete",
+  "ar": "حذف"
+ },
+ "Annuler": {
+  "fr": "Annuler",
+  "en": "Cancel",
+  "ar": "إلغاء"
+ },
+ "Accès restreint": {
+  "fr": "Accès restreint",
+  "en": "Restricted access",
+  "ar": "وصول مقيد"
+ },
+ "Admin": {
+  "fr": "Admin",
+  "en": "Admin",
+  "ar": "الإدارة"
+ },
+ "Agrandir le menu": {
+  "fr": "Agrandir le menu",
+  "en": "Expand menu",
+  "ar": "توسيع القائمة"
+ },
+ "Apparence": {
+  "fr": "Apparence",
+  "en": "Appearance",
+  "ar": "المظهر"
+ },
+ "Aucun résultat.": {
+  "fr": "Aucun résultat.",
+  "en": "No results.",
+  "ar": "لا توجد نتائج."
+ },
+ "Changer de thème": {
+  "fr": "Changer de thème",
+  "en": "Change theme",
+  "ar": "تغيير السمة"
+ },
+ "Clair": {
+  "fr": "Clair",
+  "en": "Light",
+  "ar": "فاتح"
+ },
+ "Compte": {
+  "fr": "Compte",
+  "en": "Account",
+  "ar": "الحساب"
+ },
+ "Créer": {
+  "fr": "Créer",
+  "en": "Create",
+  "ar": "إنشاء"
+ },
+ "Dashboard": {
+  "fr": "Tableau de bord",
+  "en": "Dashboard",
+  "ar": "لوحة التحكم"
+ },
+ "ESC": {
+  "fr": "ESC",
+  "en": "ESC",
+  "ar": "ESC"
+ },
+ "Général": {
+  "fr": "Général",
+  "en": "General",
+  "ar": "عام"
+ },
+ "Nouveau": {
+  "fr": "Nouveau",
+  "en": "New",
+  "ar": "جديد"
+ },
+ "Ouvrir le menu": {
+  "fr": "Ouvrir le menu",
+  "en": "Open menu",
+  "ar": "فتح القائمة"
+ },
+ "Rechercher": {
+  "fr": "Rechercher",
+  "en": "Search",
+  "ar": "بحث"
+ },
+ "Rechercher une page ou une action… (factures, SEO, candidatures)": {
+  "fr": "Rechercher une page ou une action… (factures, SEO, candidatures)",
+  "en": "Search for a page or an action… (invoices, SEO, applications)",
+  "ar": "ابحث عن صفحة أو إجراء… (الفواتير، SEO، طلبات التوظيف)"
+ },
+ "Rechercher…": {
+  "fr": "Rechercher…",
+  "en": "Search…",
+  "ar": "بحث…"
+ },
+ "Réduire le menu": {
+  "fr": "Réduire le menu",
+  "en": "Collapse menu",
+  "ar": "طي القائمة"
+ },
+ "Retour au tableau de bord →": {
+  "fr": "Retour au tableau de bord →",
+  "en": "Back to dashboard →",
+  "ar": "العودة إلى لوحة التحكم →"
+ },
+ "Se déconnecter": {
+  "fr": "Se déconnecter",
+  "en": "Sign out",
+  "ar": "تسجيل الخروج"
+ },
+ "Search the admin": {
+  "fr": "Rechercher dans l'administration",
+  "en": "Search the admin",
+  "ar": "البحث في لوحة التحكم"
+ },
+ "Sombre": {
+  "fr": "Sombre",
+  "en": "Dark",
+  "ar": "داكن"
+ },
+ "Système": {
+  "fr": "Système",
+  "en": "System",
+  "ar": "النظام"
+ },
+ "Thème": {
+  "fr": "Thème",
+  "en": "Theme",
+  "ar": "السمة"
+ },
+ "Votre rôle ne donne pas accès à cette section. Demandez à un administrateur de modifier votre rôle dans Users & roles.": {
+  "fr": "Votre rôle ne donne pas accès à cette section. Demandez à un administrateur de modifier votre rôle dans Users & roles.",
+  "en": "Your role does not give access to this section. Ask an administrator to change your role in Users & roles.",
+  "ar": "دورك لا يتيح الوصول إلى هذا القسم. اطلب من أحد المسؤولين تعديل دورك في «المستخدمون والأدوار»."
+ },
+ "Vous avez des modifications non enregistrées. Changer de langue les annulera. Continuer ?": {
+  "fr": "Vous avez des modifications non enregistrées. Changer de langue les annulera. Continuer ?",
+  "en": "You have unsaved changes. Changing the language will discard them. Continue?",
+  "ar": "لديك تغييرات غير محفوظة. تغيير اللغة سيلغيها. هل تريد المتابعة؟"
+ },
+ "Voir le site": {
+  "fr": "Voir le site",
+  "en": "View website",
+  "ar": "عرض الموقع"
+ },
+ "Langue de l'interface": {
+  "fr": "Langue de l'interface",
+  "en": "Interface language",
+  "ar": "لغة الواجهة"
+ },
+ "Tableau de bord": {
+  "fr": "Tableau de bord",
+  "en": "Dashboard",
+  "ar": "لوحة التحكم"
+ },
+ "(clé de console.anthropic.com) dans Vercel → Settings → Environment Variables, puis redéployez.": {
+  "fr": "(clé de console.anthropic.com) dans Vercel → Settings → Environment Variables, puis redéployez.",
+  "en": "(key from console.anthropic.com) in Vercel → Settings → Environment Variables, then redeploy.",
+  "ar": "(مفتاح من console.anthropic.com) في Vercel → Settings → Environment Variables، ثم أعد النشر."
+ },
+ "Ajouter à la suite": {
+  "fr": "Ajouter à la suite",
+  "en": "Append",
+  "ar": "إضافة بعد النص"
+ },
+ "Ajoutez la variable": {
+  "fr": "Ajoutez la variable",
+  "en": "Add the variable",
+  "ar": "أضف المتغير"
+ },
+ "Améliorer le texte": {
+  "fr": "Améliorer le texte",
+  "en": "Improve text",
+  "ar": "تحسين النص"
+ },
+ "Anglais": {
+  "fr": "Anglais",
+  "en": "English",
+  "ar": "الإنجليزية"
+ },
+ "Arabe": {
+  "fr": "Arabe",
+  "en": "Arabic",
+  "ar": "العربية"
+ },
+ "Assistant IA": {
+  "fr": "Assistant IA",
+  "en": "AI assistant",
+  "ar": "مساعد الذكاء الاصطناعي"
+ },
+ "Autre proposition": {
+  "fr": "Autre proposition",
+  "en": "Another suggestion",
+  "ar": "اقتراح آخر"
+ },
+ "Chaleureux": {
+  "fr": "Chaleureux",
+  "en": "Warm",
+  "ar": "ودي"
+ },
+ "Corriger l'orthographe": {
+  "fr": "Corriger l'orthographe",
+  "en": "Fix spelling",
+  "ar": "تصحيح الإملاء"
+ },
+ "Demandez à un administrateur de l'activer.": {
+  "fr": "Demandez à un administrateur de l'activer.",
+  "en": "Ask an administrator to enable it.",
+  "ar": "اطلب من أحد المسؤولين تفعيله."
+ },
+ "Développer": {
+  "fr": "Développer",
+  "en": "Expand",
+  "ar": "توسيع"
+ },
+ "Envoyer la consigne": {
+  "fr": "Envoyer la consigne",
+  "en": "Send instruction",
+  "ar": "إرسال التعليمات"
+ },
+ "Formel": {
+  "fr": "Formel",
+  "en": "Formal",
+  "ar": "رسمي"
+ },
+ "Générer titre, description et mots-clés": {
+  "fr": "Générer titre, description et mots-clés",
+  "en": "Generate title, description and keywords",
+  "ar": "إنشاء العنوان والوصف والكلمات المفتاحية"
+ },
+ "L'assistant IA n'est pas encore activé.": {
+  "fr": "L'assistant IA n'est pas encore activé.",
+  "en": "The AI assistant is not enabled yet.",
+  "ar": "مساعد الذكاء الاصطناعي غير مفعل بعد."
+ },
+ "Percutant": {
+  "fr": "Percutant",
+  "en": "Punchy",
+  "ar": "مؤثر"
+ },
+ "Professionnel": {
+  "fr": "Professionnel",
+  "en": "Professional",
+  "ar": "احترافي"
+ },
+ "Raccourcir": {
+  "fr": "Raccourcir",
+  "en": "Shorten",
+  "ar": "اختصار"
+ },
+ "Rédiger ce champ": {
+  "fr": "Rédiger ce champ",
+  "en": "Write this field",
+  "ar": "كتابة هذا الحقل"
+ },
+ "Réécrire à partir des infos": {
+  "fr": "Réécrire à partir des infos",
+  "en": "Rewrite from the details",
+  "ar": "إعادة الكتابة انطلاقا من المعلومات"
+ },
+ "Remplace le texte actuel de ces langues. Relisez avant d'enregistrer.": {
+  "fr": "Remplace le texte actuel de ces langues. Relisez avant d'enregistrer.",
+  "en": "Replaces the current text in these languages. Review it before saving.",
+  "ar": "يستبدل النص الحالي في هذه اللغات. راجعه قبل الحفظ."
+ },
+ "Retour": {
+  "fr": "Retour",
+  "en": "Back",
+  "ar": "رجوع"
+ },
+ "Simple": {
+  "fr": "Simple",
+  "en": "Simple",
+  "ar": "بسيط"
+ },
+ "Suggérer une réponse": {
+  "fr": "Suggérer une réponse",
+  "en": "Suggest a reply",
+  "ar": "اقتراح رد"
+ },
+ "Ton": {
+  "fr": "Ton",
+  "en": "Tone",
+  "ar": "النبرة"
+ },
+ "Français": {
+  "fr": "Français",
+  "en": "Français",
+  "ar": "الفرنسية"
+ },
+ "Fermer": {
+  "fr": "Fermer",
+  "en": "Close",
+  "ar": "إغلاق"
+ },
+ "WhatsApp": {
+  "fr": "WhatsApp",
+  "en": "WhatsApp",
+  "ar": "WhatsApp"
+ },
+ "Delete": {
+  "fr": "Supprimer",
+  "en": "Delete",
+  "ar": "حذف"
+ },
+ "Cancel": {
+  "fr": "Annuler",
+  "en": "Cancel",
+  "ar": "إلغاء"
+ },
+ "Applications": {
+  "fr": "Candidatures",
+  "en": "Applications",
+  "ar": "طلبات التوظيف"
+ },
+ "Job openings": {
+  "fr": "Offres d'emploi",
+  "en": "Job openings",
+  "ar": "عروض العمل"
+ },
+ "Reply by e-mail": {
+  "fr": "Répondre par e-mail",
+  "en": "Reply by e-mail",
+  "ar": "الرد عبر البريد الإلكتروني"
+ },
+ "Remove": {
+  "fr": "Retirer",
+  "en": "Remove",
+  "ar": "إزالة"
+ },
+ "Studio & tools": {
+  "fr": "Studio & outils",
+  "en": "Studio & tools",
+  "ar": "الاستوديو والأدوات"
+ },
+ "Aucune donnée": {
+  "fr": "Aucune donnée",
+  "en": "No data",
+  "ar": "لا توجد بيانات"
+ },
+ "English": {
+  "fr": "English",
+  "en": "English",
+  "ar": "الإنجليزية"
+ },
+ "العربية": {
+  "fr": "العربية",
+  "en": "العربية",
+  "ar": "العربية"
+ },
+ "Dismiss": {
+  "fr": "Ignorer",
+  "en": "Dismiss",
+  "ar": "تجاهل"
+ },
+ "Open": {
+  "fr": "Ouvertes",
+  "en": "Open",
+  "ar": "مفتوحة"
+ },
+ "Notifications": {
+  "fr": "Notifications",
+  "en": "Notifications",
+  "ar": "الإشعارات"
+ },
+ "Close": {
+  "fr": "Fermer",
+  "en": "Close",
+  "ar": "إغلاق"
+ },
+ "Settings": {
+  "fr": "Paramètres",
+  "en": "Settings",
+  "ar": "الإعدادات"
+ },
+ "Website texts": {
+  "fr": "Textes du site",
+  "en": "Website texts",
+  "ar": "نصوص الموقع"
+ },
+ "Videos": {
+  "fr": "Vidéos",
+  "en": "Videos",
+  "ar": "الفيديوهات"
+ },
+ "12 derniers mois": {
+  "fr": "12 derniers mois",
+  "en": "Last 12 months",
+  "ar": "آخر 12 شهرا"
+ },
+ "30 jours": {
+  "fr": "30 jours",
+  "en": "30 days",
+  "ar": "30 يوما"
+ },
+ "a changé le rôle de": {
+  "fr": "a changé le rôle de",
+  "en": "changed the role of",
+  "ar": "قام بتغيير دور"
+ },
+ "a changé le statut de": {
+  "fr": "a changé le statut de",
+  "en": "changed the status of",
+  "ar": "قام بتغيير حالة"
+ },
+ "a converti": {
+  "fr": "a converti",
+  "en": "converted",
+  "ar": "قام بتحويل"
+ },
+ "a créé": {
+  "fr": "a créé",
+  "en": "created",
+  "ar": "قام بإنشاء"
+ },
+ "a enregistré un paiement": {
+  "fr": "a enregistré un paiement",
+  "en": "recorded a payment",
+  "ar": "قام بتسجيل أداء"
+ },
+ "a envoyé": {
+  "fr": "a envoyé",
+  "en": "sent",
+  "ar": "قام بإرسال"
+ },
+ "a modifié": {
+  "fr": "a modifié",
+  "en": "edited",
+  "ar": "قام بتعديل"
+ },
+ "a partagé": {
+  "fr": "a partagé",
+  "en": "shared",
+  "ar": "قام بمشاركة"
+ },
+ "À répondre": {
+  "fr": "À répondre",
+  "en": "Needs reply",
+  "ar": "بانتظار الرد"
+ },
+ "a supprimé": {
+  "fr": "a supprimé",
+  "en": "deleted",
+  "ar": "قام بحذف"
+ },
+ "Actions rapides": {
+  "fr": "Actions rapides",
+  "en": "Quick actions",
+  "ar": "إجراءات سريعة"
+ },
+ "Activité récente": {
+  "fr": "Activité récente",
+  "en": "Recent activity",
+  "ar": "النشاط الأخير"
+ },
+ "Analytics indisponibles": {
+  "fr": "Analytics indisponibles",
+  "en": "Analytics unavailable",
+  "ar": "التحليلات غير متاحة"
+ },
+ "Aucun message": {
+  "fr": "Aucun message",
+  "en": "No messages",
+  "ar": "لا توجد رسائل"
+ },
+ "Aucune activité": {
+  "fr": "Aucune activité",
+  "en": "No activity",
+  "ar": "لا يوجد نشاط"
+ },
+ "Aucune candidature pour l’instant.": {
+  "fr": "Aucune candidature pour l’instant.",
+  "en": "No applications yet.",
+  "ar": "لا توجد طلبات توظيف حاليا."
+ },
+ "Aucune facture en retard. 👌": {
+  "fr": "Aucune facture en retard. 👌",
+  "en": "No overdue invoices. 👌",
+  "ar": "لا توجد فواتير متأخرة. 👌"
+ },
+ "Aujourd’hui": {
+  "fr": "Aujourd’hui",
+  "en": "Today",
+  "ar": "اليوم"
+ },
+ "Boîte de réception": {
+  "fr": "Boîte de réception",
+  "en": "Inbox",
+  "ar": "صندوق الوارد"
+ },
+ "Bons de commande ouverts": {
+  "fr": "Bons de commande ouverts",
+  "en": "Open purchase orders",
+  "ar": "سندات الطلب المفتوحة"
+ },
+ "Chargement…": {
+  "fr": "Chargement…",
+  "en": "Loading…",
+  "ar": "جار التحميل…"
+ },
+ "Charges non soldées": {
+  "fr": "Charges non soldées",
+  "en": "Outstanding costs",
+  "ar": "مصاريف غير مسددة"
+ },
+ "Dépense": {
+  "fr": "Dépense",
+  "en": "Expense",
+  "ar": "مصروف"
+ },
+ "Dépenses à payer": {
+  "fr": "Dépenses à payer",
+  "en": "Expenses to pay",
+  "ar": "مصاريف مستحقة الدفع"
+ },
+ "Derniers documents": {
+  "fr": "Derniers documents",
+  "en": "Latest documents",
+  "ar": "أحدث الوثائق"
+ },
+ "Derniers messages": {
+  "fr": "Derniers messages",
+  "en": "Latest messages",
+  "ar": "أحدث الرسائل"
+ },
+ "Devis en attente": {
+  "fr": "Devis en attente",
+  "en": "Pending quotes",
+  "ar": "عروض الأسعار المعلقة"
+ },
+ "Échéances à venir (15 j)": {
+  "fr": "Échéances à venir (15 j)",
+  "en": "Upcoming due dates (15 days)",
+  "ar": "الاستحقاقات القادمة (15 يوما)"
+ },
+ "En ce moment": {
+  "fr": "En ce moment",
+  "en": "Right now",
+  "ar": "الآن"
+ },
+ "Encaissement": {
+  "fr": "Encaissement",
+  "en": "Payment received",
+  "ar": "تحصيل"
+ },
+ "Facturé (avoirs déduits), encaissé et dépensé — en MAD TTC.": {
+  "fr": "Facturé (avoirs déduits), encaissé et dépensé — en MAD TTC.",
+  "en": "Invoiced (credit notes deducted), collected and spent — in MAD incl. tax.",
+  "ar": "المفوتر (بعد خصم الإشعارات الدائنة) والمحصل والمصروف — بالدرهم مع احتساب الضريبة."
+ },
+ "Factures en retard": {
+  "fr": "Factures en retard",
+  "en": "Overdue invoices",
+  "ar": "الفواتير المتأخرة"
+ },
+ "Factures impayées": {
+  "fr": "Factures impayées",
+  "en": "Unpaid invoices",
+  "ar": "الفواتير غير المدفوعة"
+ },
+ "Fournisseurs à payer": {
+  "fr": "Fournisseurs à payer",
+  "en": "Suppliers to pay",
+  "ar": "مستحقات الموردين"
+ },
+ "le stock": {
+  "fr": "le stock",
+  "en": "the stock",
+  "ar": "المخزون"
+ },
+ "Les créations, paiements et changements de statut s’afficheront ici.": {
+  "fr": "Les créations, paiements et changements de statut s’afficheront ici.",
+  "en": "New items, payments and status changes will appear here.",
+  "ar": "ستظهر هنا عمليات الإنشاء والأداءات وتغييرات الحالة."
+ },
+ "Les messages du formulaire de contact apparaîtront ici.": {
+  "fr": "Les messages du formulaire de contact apparaîtront ici.",
+  "en": "Messages from the contact form will appear here.",
+  "ar": "ستظهر هنا رسائل نموذج الاتصال."
+ },
+ "les paramètres": {
+  "fr": "les paramètres",
+  "en": "the settings",
+  "ar": "الإعدادات"
+ },
+ "Logos clients": {
+  "fr": "Logos clients",
+  "en": "Client logos",
+  "ar": "شعارات العملاء"
+ },
+ "Médias": {
+  "fr": "Médias",
+  "en": "Media",
+  "ar": "الوسائط"
+ },
+ "Nouveau projet": {
+  "fr": "Nouveau projet",
+  "en": "New project",
+  "ar": "مشروع جديد"
+ },
+ "Nouvel article": {
+  "fr": "Nouvel article",
+  "en": "New article",
+  "ar": "مقال جديد"
+ },
+ "Nouvelle offre": {
+  "fr": "Nouvelle offre",
+  "en": "New job opening",
+  "ar": "عرض عمل جديد"
+ },
+ "Nouvelles": {
+  "fr": "Nouvelles",
+  "en": "New",
+  "ar": "جديدة"
+ },
+ "Offres actives": {
+  "fr": "Offres actives",
+  "en": "Active openings",
+  "ar": "عروض العمل النشطة"
+ },
+ "Ouvertes": {
+  "fr": "Ouvertes",
+  "en": "Open",
+  "ar": "مفتوحة"
+ },
+ "Ouvrir": {
+  "fr": "Ouvrir",
+  "en": "Open",
+  "ar": "فتح"
+ },
+ "Pages vues": {
+  "fr": "Pages vues",
+  "en": "Page views",
+  "ar": "مشاهدات الصفحات"
+ },
+ "Projets": {
+  "fr": "Projets",
+  "en": "Projects",
+  "ar": "المشاريع"
+ },
+ "Qui a fait quoi, et quand.": {
+  "fr": "Qui a fait quoi, et quand.",
+  "en": "Who did what, and when.",
+  "ar": "من فعل ماذا، ومتى."
+ },
+ "Recrutement": {
+  "fr": "Recrutement",
+  "en": "Recruitment",
+  "ar": "التوظيف"
+ },
+ "Reste à recouvrer": {
+  "fr": "Reste à recouvrer",
+  "en": "Outstanding receivables",
+  "ar": "المتبقي للتحصيل"
+ },
+ "Revenu total (TTC)": {
+  "fr": "Revenu total (TTC)",
+  "en": "Total revenue (incl. tax)",
+  "ar": "إجمالي الإيرادات (مع احتساب الضريبة)"
+ },
+ "Rien à encaisser dans les 15 prochains jours.": {
+  "fr": "Rien à encaisser dans les 15 prochains jours.",
+  "en": "Nothing to collect in the next 15 days.",
+  "ar": "لا توجد مبالغ للتحصيل خلال 15 يوما القادمة."
+ },
+ "Sans réponse FAQ (7 j)": {
+  "fr": "Sans réponse FAQ (7 j)",
+  "en": "No FAQ answer (7 days)",
+  "ar": "دون إجابة في الأسئلة الشائعة (7 أيام)"
+ },
+ "Site web & candidats": {
+  "fr": "Site web & candidats",
+  "en": "Website & candidates",
+  "ar": "الموقع والمرشحون"
+ },
+ "Statistiques du site, sans cookies.": {
+  "fr": "Statistiques du site, sans cookies.",
+  "en": "Website statistics, cookie-free.",
+  "ar": "إحصائيات الموقع، دون ملفات تعريف الارتباط."
+ },
+ "Total encaissé": {
+  "fr": "Total encaissé",
+  "en": "Total collected",
+  "ar": "إجمالي المحصل"
+ },
+ "Tout voir": {
+  "fr": "Tout voir",
+  "en": "View all",
+  "ar": "عرض الكل"
+ },
+ "un article": {
+  "fr": "un article",
+  "en": "an item",
+  "ar": "منتج"
+ },
+ "un avoir": {
+  "fr": "un avoir",
+  "en": "a credit note",
+  "ar": "إشعار دائن"
+ },
+ "un bon de commande": {
+  "fr": "un bon de commande",
+  "en": "a purchase order",
+  "ar": "سند طلب"
+ },
+ "un bon de livraison": {
+  "fr": "un bon de livraison",
+  "en": "a delivery note",
+  "ar": "سند تسليم"
+ },
+ "un client": {
+  "fr": "un client",
+  "en": "a client",
+  "ar": "عميل"
+ },
+ "un devis": {
+  "fr": "un devis",
+  "en": "a quote",
+  "ar": "عرض أسعار"
+ },
+ "un fournisseur": {
+  "fr": "un fournisseur",
+  "en": "a supplier",
+  "ar": "مورد"
+ },
+ "un membre du personnel": {
+  "fr": "un membre du personnel",
+  "en": "a staff member",
+  "ar": "موظف"
+ },
+ "un utilisateur": {
+  "fr": "un utilisateur",
+  "en": "a user",
+  "ar": "مستخدم"
+ },
+ "une candidature": {
+  "fr": "une candidature",
+  "en": "an application",
+  "ar": "طلب توظيف"
+ },
+ "une dépense": {
+  "fr": "une dépense",
+  "en": "an expense",
+  "ar": "مصروف"
+ },
+ "une facture": {
+  "fr": "une facture",
+  "en": "an invoice",
+  "ar": "فاتورة"
+ },
+ "une offre d’emploi": {
+  "fr": "une offre d’emploi",
+  "en": "a job opening",
+  "ar": "عرض عمل"
+ },
+ "Visiteurs": {
+  "fr": "Visiteurs",
+  "en": "Visitors",
+  "ar": "الزوار"
+ },
+ "Visiteurs (30 jours)": {
+  "fr": "Visiteurs (30 jours)",
+  "en": "Visitors (30 days)",
+  "ar": "الزوار (30 يوما)"
+ },
+ "visiteurs actifs": {
+  "fr": "visiteurs actifs",
+  "en": "active visitors",
+  "ar": "زوار نشطون"
+ },
+ "New": {
+  "fr": "Nouveau",
+  "en": "New",
+  "ar": "جديد"
+ },
+ "Live chat": {
+  "fr": "Live chat",
+  "en": "Live chat",
+  "ar": "الدردشة المباشرة"
+ },
+ "Conversions": {
+  "fr": "Conversions",
+  "en": "Conversions",
+  "ar": "التحويلات"
+ },
+ "Analytics": {
+  "fr": "Analytics",
+  "en": "Analytics",
+  "ar": "التحليلات"
+ },
+ "Services": {
+  "fr": "Services",
+  "en": "Services",
+  "ar": "الخدمات"
+ },
+ "Dépenses": {
+  "fr": "Dépenses",
+  "en": "Expenses",
+  "ar": "المصاريف"
+ },
+ "Factures": {
+  "fr": "Factures",
+  "en": "Invoices",
+  "ar": "الفواتير"
+ },
+ "Nouveau devis": {
+  "fr": "Nouveau devis",
+  "en": "New quote",
+  "ar": "عرض أسعار جديد"
+ },
+ "Nouvelle facture": {
+  "fr": "Nouvelle facture",
+  "en": "New invoice",
+  "ar": "فاتورة جديدة"
+ },
+ "Candidatures": {
+  "fr": "Candidatures",
+  "en": "Applications",
+  "ar": "طلبات التوظيف"
+ },
+ ", un e-mail avec un lien de réinitialisation vient d'être envoyé. Le lien est valable 1 heure. Pensez à vérifier les spams.": {
+  "fr": ", un e-mail avec un lien de réinitialisation vient d'être envoyé. Le lien est valable 1 heure. Pensez à vérifier les spams.",
+  "en": ", an e-mail with a reset link has just been sent. The link is valid for 1 hour. Remember to check your spam folder.",
+  "ar": "، فقد تم إرسال رسالة تحتوي على رابط إعادة التعيين. الرابط صالح لمدة ساعة واحدة. لا تنس التحقق من مجلد الرسائل غير المرغوب فيها."
+ },
+ ". Choisissez au moins 8 caractères, idéalement une phrase facile à retenir.": {
+  "fr": ". Choisissez au moins 8 caractères, idéalement une phrase facile à retenir.",
+  "en": ". Choose at least 8 characters, ideally a phrase that is easy to remember.",
+  "ar": ". اختر 8 أحرف على الأقل، ويفضل أن تكون عبارة سهلة التذكر."
+ },
+ "← Retour": {
+  "fr": "← Retour",
+  "en": "← Back",
+  "ar": "← رجوع"
+ },
+ "← Retour à la connexion": {
+  "fr": "← Retour à la connexion",
+  "en": "← Back to sign-in",
+  "ar": "← العودة إلى تسجيل الدخول"
+ },
+ "Activez-le d'abord dans Mon compte → Sécurité.": {
+  "fr": "Activez-le d'abord dans Mon compte → Sécurité.",
+  "en": "Enable it first in My account → Security.",
+  "ar": "فعله أولا في حسابي → الأمان."
+ },
+ "Ce lien de réinitialisation n'est plus valable : il a expiré (1 heure) ou a déjà été utilisé.": {
+  "fr": "Ce lien de réinitialisation n'est plus valable : il a expiré (1 heure) ou a déjà été utilisé.",
+  "en": "This reset link is no longer valid: it has expired (1 hour) or has already been used.",
+  "ar": "رابط إعادة التعيين هذا لم يعد صالحا: انتهت صلاحيته (ساعة واحدة) أو تم استخدامه من قبل."
+ },
+ "Changer de compte": {
+  "fr": "Changer de compte",
+  "en": "Switch account",
+  "ar": "تبديل الحساب"
+ },
+ "Confirmer le mot de passe": {
+  "fr": "Confirmer le mot de passe",
+  "en": "Confirm password",
+  "ar": "تأكيد كلمة المرور"
+ },
+ "Connexion": {
+  "fr": "Connexion",
+  "en": "Sign in",
+  "ar": "تسجيل الدخول"
+ },
+ "Demander un nouveau lien": {
+  "fr": "Demander un nouveau lien",
+  "en": "Request a new link",
+  "ar": "طلب رابط جديد"
+ },
+ "Enregistrer le mot de passe": {
+  "fr": "Enregistrer le mot de passe",
+  "en": "Save password",
+  "ar": "حفظ كلمة المرور"
+ },
+ "Envoyer le lien": {
+  "fr": "Envoyer le lien",
+  "en": "Send link",
+  "ar": "إرسال الرابط"
+ },
+ "font grandir les marques.": {
+  "fr": "font grandir les marques.",
+  "en": "help brands grow.",
+  "ar": "ترتقي بالعلامات التجارية."
+ },
+ "Gérez psiprod.com, les ventes, le recrutement et le marketing.": {
+  "fr": "Gérez psiprod.com, les ventes, le recrutement et le marketing.",
+  "en": "Manage psiprod.com, sales, recruitment and marketing.",
+  "ar": "أدر psiprod.com والمبيعات والتوظيف والتسويق."
+ },
+ "L'envoi d'e-mails n'est pas encore configuré sur ce site. Demandez à un administrateur de définir un nouveau mot de passe pour vous dans": {
+  "fr": "L'envoi d'e-mails n'est pas encore configuré sur ce site. Demandez à un administrateur de définir un nouveau mot de passe pour vous dans",
+  "en": "E-mail sending is not set up on this website yet. Ask an administrator to set a new password for you in",
+  "ar": "لم يتم إعداد إرسال البريد الإلكتروني على هذا الموقع بعد. اطلب من أحد المسؤولين تعيين كلمة مرور جديدة لك في"
+ },
+ "Les deux mots de passe ne correspondent pas.": {
+  "fr": "Les deux mots de passe ne correspondent pas.",
+  "en": "The two passwords do not match.",
+  "ar": "كلمتا المرور غير متطابقتين."
+ },
+ "Lien expiré": {
+  "fr": "Lien expiré",
+  "en": "Link expired",
+  "ar": "انتهت صلاحية الرابط"
+ },
+ "Mot de passe modifié": {
+  "fr": "Mot de passe modifié",
+  "en": "Password changed",
+  "ar": "تم تغيير كلمة المرور"
+ },
+ "Mot de passe oublié": {
+  "fr": "Mot de passe oublié",
+  "en": "Forgotten password",
+  "ar": "نسيت كلمة المرور"
+ },
+ "Mot de passe oublié ?": {
+  "fr": "Mot de passe oublié ?",
+  "en": "Forgot your password?",
+  "ar": "نسيت كلمة المرور؟"
+ },
+ "Nous créons des histoires visuelles qui": {
+  "fr": "Nous créons des histoires visuelles qui",
+  "en": "We create visual stories that",
+  "ar": "نصنع قصصا بصرية"
+ },
+ "Pour": {
+  "fr": "Pour",
+  "en": "For",
+  "ar": "للحساب"
+ },
+ "PSIPROD — studio, gestion commerciale et contenus": {
+  "fr": "PSIPROD — studio, gestion commerciale et contenus",
+  "en": "PSIPROD — studio, business management and content",
+  "ar": "PSIPROD — الاستوديو والإدارة التجارية والمحتوى"
+ },
+ "Rester connecté et se souvenir de moi (30 jours)": {
+  "fr": "Rester connecté et se souvenir de moi (30 jours)",
+  "en": "Stay signed in and remember me (30 days)",
+  "ar": "البقاء متصلا وتذكرني (30 يوما)"
+ },
+ "Retour à la connexion": {
+  "fr": "Retour à la connexion",
+  "en": "Back to sign-in",
+  "ar": "العودة إلى تسجيل الدخول"
+ },
+ "Retour au site": {
+  "fr": "Retour au site",
+  "en": "Back to website",
+  "ar": "العودة إلى الموقع"
+ },
+ "Saisissez l'e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe (valable 1 heure).": {
+  "fr": "Saisissez l'e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe (valable 1 heure).",
+  "en": "Enter your account e-mail: you will receive a link to choose a new password (valid for 1 hour).",
+  "ar": "أدخل البريد الإلكتروني لحسابك: ستتلقى رابطا لاختيار كلمة مرور جديدة (صالح لمدة ساعة واحدة)."
+ },
+ "Se connecter": {
+  "fr": "Se connecter",
+  "en": "Sign in",
+  "ar": "تسجيل الدخول"
+ },
+ "Se connecter avec Face ID / Touch ID": {
+  "fr": "Se connecter avec Face ID / Touch ID",
+  "en": "Sign in with Face ID / Touch ID",
+  "ar": "تسجيل الدخول باستخدام Face ID / Touch ID"
+ },
+ "Si un compte existe pour": {
+  "fr": "Si un compte existe pour",
+  "en": "If an account exists for",
+  "ar": "إذا كان هناك حساب مرتبط بالبريد"
+ },
+ "Vérification en deux étapes": {
+  "fr": "Vérification en deux étapes",
+  "en": "Two-step verification",
+  "ar": "التحقق بخطوتين"
+ },
+ "Vérifier": {
+  "fr": "Vérifier",
+  "en": "Verify",
+  "ar": "تحقق"
+ },
+ "Vérifiez votre boîte mail": {
+  "fr": "Vérifiez votre boîte mail",
+  "en": "Check your inbox",
+  "ar": "تحقق من بريدك الإلكتروني"
+ },
+ "Votre nouveau mot de passe est enregistré et vos autres sessions ont été fermées. Connectez-vous maintenant.": {
+  "fr": "Votre nouveau mot de passe est enregistré et vos autres sessions ont été fermées. Connectez-vous maintenant.",
+  "en": "Your new password is saved and your other sessions have been closed. Sign in now.",
+  "ar": "تم حفظ كلمة المرور الجديدة وإغلاق جلساتك الأخرى. سجل الدخول الآن."
+ },
+ "Code de secours": {
+  "fr": "Code de secours",
+  "en": "Recovery code",
+  "ar": "رمز الاسترداد"
+ },
+ "Utilisateurs & rôles": {
+  "fr": "Utilisateurs & rôles",
+  "en": "Users & roles",
+  "ar": "المستخدمون والأدوار"
+ },
+ "E-mail": {
+  "fr": "E-mail",
+  "en": "E-mail",
+  "ar": "البريد الإلكتروني"
+ },
+ "Newsletter": {
+  "fr": "Newsletter",
+  "en": "Newsletter",
+  "ar": "النشرة البريدية"
+ },
+ "Marketing tools": {
+  "fr": "Outils marketing",
+  "en": "Marketing tools",
+  "ar": "أدوات التسويق"
+ },
+ "Content": {
+  "fr": "Contenu",
+  "en": "Content",
+  "ar": "المحتوى"
+ },
+ "SEO": {
+  "fr": "SEO",
+  "en": "SEO",
+  "ar": "SEO"
+ },
+ "Artists": {
+  "fr": "Artistes",
+  "en": "Artists",
+  "ar": "الفنانون"
+ },
+ "Blog": {
+  "fr": "Blog",
+  "en": "Blog",
+  "ar": "المدونة"
+ },
+ "Clients": {
+  "fr": "Clients",
+  "en": "Clients",
+  "ar": "العملاء"
+ },
+ "Productions": {
+  "fr": "Productions",
+  "en": "Productions",
+  "ar": "الإنتاجات"
+ },
+ "Team": {
+  "fr": "Équipe",
+  "en": "Team",
+  "ar": "الفريق"
+ },
+ "Website": {
+  "fr": "Site web",
+  "en": "Website",
+  "ar": "الموقع"
+ },
+ "Add gallery images": {
+  "fr": "Ajouter des images à la galerie",
+  "en": "Add gallery images",
+  "ar": "إضافة صور إلى المعرض"
+ },
+ "Add images": {
+  "fr": "Ajouter des images",
+  "en": "Add images",
+  "ar": "إضافة صور"
+ },
+ "Choose files": {
+  "fr": "Choisir des fichiers",
+  "en": "Choose files",
+  "ar": "اختيار ملفات"
+ },
+ "Copy link": {
+  "fr": "Copier le lien",
+  "en": "Copy link",
+  "ar": "نسخ الرابط"
+ },
+ "Delete this file?": {
+  "fr": "Supprimer ce fichier ?",
+  "en": "Delete this file?",
+  "ar": "حذف هذا الملف؟"
+ },
+ "Drop files to upload": {
+  "fr": "Déposez des fichiers pour les importer",
+  "en": "Drop files to upload",
+  "ar": "أفلت الملفات هنا لرفعها"
+ },
+ "File deleted": {
+  "fr": "Fichier supprimé",
+  "en": "File deleted",
+  "ar": "تم حذف الملف"
+ },
+ "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg": {
+  "fr": "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg",
+  "en": "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg",
+  "ar": "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg"
+ },
+ "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg,video/mp4,video/webm,application/pdf": {
+  "fr": "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg,video/mp4,video/webm,application/pdf",
+  "en": "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg,video/mp4,video/webm,application/pdf",
+  "ar": "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg,video/mp4,video/webm,application/pdf"
+ },
+ "Link copied": {
+  "fr": "Lien copié",
+  "en": "Link copied",
+  "ar": "تم نسخ الرابط"
+ },
+ "Move left": {
+  "fr": "Déplacer à gauche",
+  "en": "Move left",
+  "ar": "تحريك لليسار"
+ },
+ "Move right": {
+  "fr": "Déplacer à droite",
+  "en": "Move right",
+  "ar": "تحريك لليمين"
+ },
+ "Remove from gallery": {
+  "fr": "Retirer de la galerie",
+  "en": "Remove from gallery",
+  "ar": "إزالة من المعرض"
+ },
+ "Search files…": {
+  "fr": "Rechercher des fichiers…",
+  "en": "Search files…",
+  "ar": "البحث في الملفات…"
+ },
+ "Upload": {
+  "fr": "Importer",
+  "en": "Upload",
+  "ar": "رفع"
+ },
+ "video/mp4,video/webm": {
+  "fr": "video/mp4,video/webm",
+  "en": "video/mp4,video/webm",
+  "ar": "video/mp4,video/webm"
+ },
+ "Access": {
+  "fr": "Accès",
+  "en": "Access",
+  "ar": "الوصول"
+ },
+ "Achats & Dépenses": {
+  "fr": "Achats & Dépenses",
+  "en": "Purchases & expenses",
+  "ar": "المشتريات والمصاريف"
+ },
+ "Avoirs": {
+  "fr": "Avoirs",
+  "en": "Credit notes",
+  "ar": "الإشعارات الدائنة"
+ },
+ "Bons de commande": {
+  "fr": "Bons de commande",
+  "en": "Purchase orders",
+  "ar": "سندات الطلب"
+ },
+ "Bons de livraison": {
+  "fr": "Bons de livraison",
+  "en": "Delivery notes",
+  "ar": "سندات التسليم"
+ },
+ "Client logos": {
+  "fr": "Logos clients",
+  "en": "Client logos",
+  "ar": "شعارات العملاء"
+ },
+ "Contrats": {
+  "fr": "Contrats",
+  "en": "Contracts",
+  "ar": "العقود"
+ },
+ "Devis": {
+  "fr": "Devis",
+  "en": "Quotes",
+  "ar": "عروض الأسعار"
+ },
+ "Documents RH": {
+  "fr": "Documents RH",
+  "en": "HR documents",
+  "ar": "وثائق الموارد البشرية"
+ },
+ "Enregistrer un paiement": {
+  "fr": "Enregistrer un paiement",
+  "en": "Record a payment",
+  "ar": "تسجيل أداء"
+ },
+ "Équipe & Recrutement": {
+  "fr": "Équipe & Recrutement",
+  "en": "Team & recruitment",
+  "ar": "الفريق والتوظيف"
+ },
+ "Fournisseurs": {
+  "fr": "Fournisseurs",
+  "en": "Suppliers",
+  "ar": "الموردون"
+ },
+ "Inbox": {
+  "fr": "Boîte de réception",
+  "en": "Inbox",
+  "ar": "صندوق الوارد"
+ },
+ "Marketing & SEO": {
+  "fr": "Marketing & SEO",
+  "en": "Marketing & SEO",
+  "ar": "التسويق و SEO"
+ },
+ "My account": {
+  "fr": "Mon compte",
+  "en": "My account",
+  "ar": "حسابي"
+ },
+ "New blog article": {
+  "fr": "Nouvel article de blog",
+  "en": "New blog article",
+  "ar": "مقال جديد في المدونة"
+ },
+ "New job opening": {
+  "fr": "Nouvelle offre d'emploi",
+  "en": "New job opening",
+  "ar": "عرض عمل جديد"
+ },
+ "New project": {
+  "fr": "Nouveau projet",
+  "en": "New project",
+  "ar": "مشروع جديد"
+ },
+ "Nouvelle dépense": {
+  "fr": "Nouvelle dépense",
+  "en": "New expense",
+  "ar": "مصروف جديد"
+ },
+ "Paramètres & Modèles": {
+  "fr": "Paramètres & Modèles",
+  "en": "Settings & templates",
+  "ar": "الإعدادات والقوالب"
+ },
+ "Personnel": {
+  "fr": "Personnel",
+  "en": "Staff",
+  "ar": "الموظفون"
+ },
+ "Pilotage": {
+  "fr": "Pilotage",
+  "en": "Insights",
+  "ar": "المتابعة والتحليل"
+ },
+ "Produits & Services": {
+  "fr": "Produits & Services",
+  "en": "Products & services",
+  "ar": "المنتجات والخدمات"
+ },
+ "Statistiques": {
+  "fr": "Statistiques",
+  "en": "Statistics",
+  "ar": "الإحصائيات"
+ },
+ "Stock": {
+  "fr": "Stock",
+  "en": "Stock",
+  "ar": "المخزون"
+ },
+ "Stock & Catalogue": {
+  "fr": "Stock & Catalogue",
+  "en": "Stock & catalogue",
+  "ar": "المخزون والكتالوج"
+ },
+ "Suivi paiements": {
+  "fr": "Suivi paiements",
+  "en": "Payment tracking",
+  "ar": "تتبع الأداءات"
+ },
+ "Users & roles": {
+  "fr": "Utilisateurs & rôles",
+  "en": "Users & roles",
+  "ar": "المستخدمون والأدوار"
+ },
+ "Ventes": {
+  "fr": "Ventes",
+  "en": "Sales",
+  "ar": "المبيعات"
+ },
+ "Media library": {
+  "fr": "Médiathèque",
+  "en": "Media library",
+  "ar": "مكتبة الوسائط"
+ },
+ "Messages": {
+  "fr": "Messages",
+  "en": "Messages",
+  "ar": "الرسائل"
+ },
+ "FAQ & chat answers": {
+  "fr": "FAQ & réponses du chat",
+  "en": "FAQ & chat answers",
+  "ar": "الأسئلة الشائعة وردود الدردشة"
+ },
+ "Pages": {
+  "fr": "Pages",
+  "en": "Pages",
+  "ar": "الصفحات"
+ },
+ "Projects": {
+  "fr": "Projets",
+  "en": "Projects",
+  "ar": "المشاريع"
+ },
+ "Testimonials": {
+  "fr": "Témoignages",
+  "en": "Testimonials",
+  "ar": "آراء العملاء"
+ },
+ "Timeline": {
+  "fr": "Chronologie",
+  "en": "Timeline",
+  "ar": "الخط الزمني"
+ },
+ "· réponse demandée": {
+  "fr": "· réponse demandée",
+  "en": "· reply requested",
+  "ar": "· مطلوب الرد"
+ },
+ "Chats à répondre": {
+  "fr": "Chats à répondre",
+  "en": "Chats to answer",
+  "ar": "محادثات بانتظار الرد"
+ },
+ "Les messages, chats et candidatures des 14 derniers jours apparaissent ici.": {
+  "fr": "Les messages, chats et candidatures des 14 derniers jours apparaissent ici.",
+  "en": "Messages, chats and applications from the last 14 days appear here.",
+  "ar": "تظهر هنا الرسائل والمحادثات وطلبات التوظيف خلال آخر 14 يوما."
+ },
+ "Live chat : seulement si une réponse est demandée": {
+  "fr": "Live chat : seulement si une réponse est demandée",
+  "en": "Live chat: only when a reply is requested",
+  "ar": "الدردشة المباشرة: فقط عند طلب الرد"
+ },
+ "Messages non lus": {
+  "fr": "Messages non lus",
+  "en": "Unread messages",
+  "ar": "الرسائل غير المقروءة"
+ },
+ "Non lu": {
+  "fr": "Non lu",
+  "en": "Unread",
+  "ar": "غير مقروء"
+ },
+ "Notifications du navigateur": {
+  "fr": "Notifications du navigateur",
+  "en": "Browser notifications",
+  "ar": "إشعارات المتصفح"
+ },
+ "Nouveau message": {
+  "fr": "Nouveau message",
+  "en": "New message",
+  "ar": "رسالة جديدة"
+ },
+ "Nouvelle candidature": {
+  "fr": "Nouvelle candidature",
+  "en": "New application",
+  "ar": "طلب توظيف جديد"
+ },
+ "Préférences": {
+  "fr": "Préférences",
+  "en": "Preferences",
+  "ar": "التفضيلات"
+ },
+ "Préférences de notification": {
+  "fr": "Préférences de notification",
+  "en": "Notification preferences",
+  "ar": "تفضيلات الإشعارات"
+ },
+ "Réponse demandée": {
+  "fr": "Réponse demandée",
+  "en": "Reply requested",
+  "ar": "مطلوب الرد"
+ },
+ "Sinon, chaque message de visiteur sonne, même ceux auxquels l'assistant FAQ a répondu.": {
+  "fr": "Sinon, chaque message de visiteur sonne, même ceux auxquels l'assistant FAQ a répondu.",
+  "en": "Otherwise, every visitor message plays a sound, even those the FAQ assistant has answered.",
+  "ar": "وإلا فستصدر كل رسالة زائر صوتا، حتى تلك التي رد عليها مساعد الأسئلة الشائعة."
+ },
+ "Son d'alerte": {
+  "fr": "Son d'alerte",
+  "en": "Alert sound",
+  "ar": "صوت التنبيه"
+ },
+ "Tester le son": {
+  "fr": "Tester le son",
+  "en": "Test sound",
+  "ar": "تجربة الصوت"
+ },
+ "Un carillon à chaque nouveau message, chat ou candidature.": {
+  "fr": "Un carillon à chaque nouveau message, chat ou candidature.",
+  "en": "A chime for every new message, chat or application.",
+  "ar": "رنين عند كل رسالة أو محادثة أو طلب توظيف جديد."
+ },
+ "All messages": {
+  "fr": "Tous les messages",
+  "en": "All messages",
+  "ar": "كل الرسائل"
+ },
+ "Delete this message?": {
+  "fr": "Supprimer ce message ?",
+  "en": "Delete this message?",
+  "ar": "حذف هذه الرسالة؟"
+ },
+ "Images and videos used on the website. JPG and PNG uploads are resized and converted to WEBP automatically. Site assets are the images that ship with the website (read-only).": {
+  "fr": "Images et vidéos utilisées sur le site. Les fichiers JPG et PNG importés sont redimensionnés et convertis en WEBP automatiquement. Les ressources du site sont les images livrées avec le site (lecture seule).",
+  "en": "Images and videos used on the website. JPG and PNG uploads are resized and converted to WEBP automatically. Site assets are the images that ship with the website (read-only).",
+  "ar": "الصور والفيديوهات المستخدمة على الموقع. يتم تغيير حجم ملفات JPG و PNG المرفوعة وتحويلها إلى WEBP تلقائيا. أصول الموقع هي الصور المضمنة في الموقع (للقراءة فقط)."
+ },
+ "Mark as unread": {
+  "fr": "Marquer comme non lu",
+  "en": "Mark as unread",
+  "ar": "تحديد كغير مقروء"
+ },
+ "Message deleted": {
+  "fr": "Message supprimé",
+  "en": "Message deleted",
+  "ar": "تم حذف الرسالة"
+ },
+ "No unread messages.": {
+  "fr": "Aucun message non lu.",
+  "en": "No unread messages.",
+  "ar": "لا توجد رسائل غير مقروءة."
+ },
+ "Requests sent through the website contact form.": {
+  "fr": "Demandes envoyées via le formulaire de contact du site.",
+  "en": "Requests sent through the website contact form.",
+  "ar": "الطلبات المرسلة عبر نموذج الاتصال في الموقع."
+ },
+ "Select a message to read it.": {
+  "fr": "Sélectionnez un message pour le lire.",
+  "en": "Select a message to read it.",
+  "ar": "اختر رسالة لقراءتها."
+ },
+ "When someone fills in the contact form, the message appears here and is also e-mailed to the notification address set in Settings.": {
+  "fr": "Quand quelqu'un remplit le formulaire de contact, le message apparaît ici et est aussi envoyé par e-mail à l'adresse de notification définie dans Paramètres.",
+  "en": "When someone fills in the contact form, the message appears here and is also e-mailed to the notification address set in Settings.",
+  "ar": "عندما يملأ أحدهم نموذج الاتصال، تظهر الرسالة هنا وترسل أيضا عبر البريد الإلكتروني إلى عنوان الإشعارات المحدد في الإعدادات."
+ },
+ "Your inbox is empty": {
+  "fr": "Votre boîte de réception est vide",
+  "en": "Your inbox is empty",
+  "ar": "صندوق الوارد فارغ"
+ },
+ "Marketing": {
+  "fr": "Marketing",
+  "en": "Marketing",
+  "ar": "التسويق"
+ },
+ "Administrator": {
+  "fr": "Administrateur",
+  "en": "Administrator",
+  "ar": "مسؤول"
+ },
+ "Blog, SEO, marketing tools, analytics, website texts and the inbox.": {
+  "fr": "Blog, SEO, outils marketing, analytics, textes du site et boîte de réception.",
+  "en": "Blog, SEO, marketing tools, analytics, website texts and the inbox.",
+  "ar": "المدونة، SEO، أدوات التسويق، التحليلات، نصوص الموقع وصندوق الوارد."
+ },
+ "Content writer": {
+  "fr": "Rédacteur de contenu",
+  "en": "Content writer",
+  "ar": "كاتب محتوى"
+ },
+ "Everything, including users and roles.": {
+  "fr": "Tout, y compris les utilisateurs et les rôles.",
+  "en": "Everything, including users and roles.",
+  "ar": "كل شيء، بما في ذلك المستخدمون والأدوار."
+ },
+ "Finance / Commercial": {
+  "fr": "Finance / Commercial",
+  "en": "Finance / Commercial",
+  "ar": "المالية / التجارة"
+ },
+ "HR / Recruitment": {
+  "fr": "RH / Recrutement",
+  "en": "HR / Recruitment",
+  "ar": "الموارد البشرية / التوظيف"
+ },
+ "Job openings, applications, staff and the inbox.": {
+  "fr": "Offres d'emploi, candidatures, personnel et boîte de réception.",
+  "en": "Job openings, applications, staff and the inbox.",
+  "ar": "عروض العمل، طلبات التوظيف، الموظفون وصندوق الوارد."
+ },
+ "Projects, blog, pages, website texts and media.": {
+  "fr": "Projets, blog, pages, textes du site et médias.",
+  "en": "Projects, blog, pages, website texts and media.",
+  "ar": "المشاريع، المدونة، الصفحات، نصوص الموقع والوسائط."
+ },
+ "Sales, purchases, stock, payments, statistics and staff.": {
+  "fr": "Ventes, achats, stock, paiements, statistiques et personnel.",
+  "en": "Sales, purchases, stock, payments, statistics and staff.",
+  "ar": "المبيعات، المشتريات، المخزون، الأداءات، الإحصائيات والموظفون."
+ },
+ "Code à 6 chiffres": {
+  "fr": "Code à 6 chiffres",
+  "en": "6-digit code",
+  "ar": "رمز من 6 أرقام"
+ },
+ "Face ID / clé d'accès": {
+  "fr": "Face ID / clé d'accès",
+  "en": "Face ID / passkey",
+  "ar": "Face ID / مفتاح المرور"
+ },
+ "Mot de passe + code": {
+  "fr": "Mot de passe + code",
+  "en": "Password + code",
+  "ar": "كلمة المرور + رمز"
+ },
+ "Mot de passe réinitialisé": {
+  "fr": "Mot de passe réinitialisé",
+  "en": "Password reset",
+  "ar": "تمت إعادة تعيين كلمة المرور"
+ },
+ "{n} empty field(s)": {
+  "fr": "{n} champ(s) vide(s)",
+  "en": "{n} empty field(s)",
+  "ar": "حقول فارغة: {n}"
+ },
+ "2fa_not_enabled": {
+  "fr": "2fa_not_enabled",
+  "en": "2fa_not_enabled",
+  "ar": "2fa_not_enabled"
+ },
+ "Adresse du site non reconnue pour les clés d'accès.": {
+  "fr": "Adresse du site non reconnue pour les clés d'accès.",
+  "en": "Website address not recognised for passkeys.",
+  "ar": "عنوان الموقع غير معترف به لمفاتيح المرور."
+ },
+ "Adresse e-mail invalide.": {
+  "fr": "Adresse e-mail invalide.",
+  "en": "Invalid e-mail address.",
+  "ar": "عنوان البريد الإلكتروني غير صالح."
+ },
+ "Ajoutez au moins une ligne (article ou prestation).": {
+  "fr": "Ajoutez au moins une ligne (article ou prestation).",
+  "en": "Add at least one line (product or service).",
+  "ar": "أضف سطرا واحدا على الأقل (منتج أو خدمة)."
+ },
+ "At least one user must keep the Administrator role.": {
+  "fr": "Au moins un utilisateur doit conserver le rôle Administrateur.",
+  "en": "At least one user must keep the Administrator role.",
+  "ar": "يجب أن يحتفظ مستخدم واحد على الأقل بدور المسؤول."
+ },
+ "Aucun compte ne correspond à cette clé d'accès sur ce site.": {
+  "fr": "Aucun compte ne correspond à cette clé d'accès sur ce site.",
+  "en": "No account matches this passkey on this website.",
+  "ar": "لا يوجد حساب مطابق لمفتاح المرور هذا على هذا الموقع."
+ },
+ "Back": {
+  "fr": "Retour",
+  "en": "Back",
+  "ar": "رجوع"
+ },
+ "Ce bon de livraison est déjà facturé.": {
+  "fr": "Ce bon de livraison est déjà facturé.",
+  "en": "This delivery note has already been invoiced.",
+  "ar": "تمت فوترة سند التسليم هذا مسبقا."
+ },
+ "Ce document a des paiements enregistrés. Supprimez-les d'abord.": {
+  "fr": "Ce document a des paiements enregistrés. Supprimez-les d'abord.",
+  "en": "This document has recorded payments. Delete them first.",
+  "ar": "لهذه الوثيقة أداءات مسجلة. احذفها أولا."
+ },
+ "Ce document est lié à d'autres documents (avoirs…).": {
+  "fr": "Ce document est lié à d'autres documents (avoirs…).",
+  "en": "This document is linked to other documents (credit notes…).",
+  "ar": "هذه الوثيقة مرتبطة بوثائق أخرى (إشعارات دائنة…)."
+ },
+ "Ce document ne peut pas recevoir de paiement (brouillon ou annulé).": {
+  "fr": "Ce document ne peut pas recevoir de paiement (brouillon ou annulé).",
+  "en": "This document cannot receive a payment (draft or cancelled).",
+  "ar": "لا يمكن تسجيل أداء على هذه الوثيقة (مسودة أو ملغاة)."
+ },
+ "Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien.": {
+  "fr": "Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien.",
+  "en": "This link has expired or has already been used. Request a new link.",
+  "ar": "انتهت صلاحية هذا الرابط أو تم استخدامه من قبل. اطلب رابطا جديدا."
+ },
+ "Ce numéro de document existe déjà. Choisissez-en un autre.": {
+  "fr": "Ce numéro de document existe déjà. Choisissez-en un autre.",
+  "en": "This document number already exists. Choose another one.",
+  "ar": "رقم الوثيقة هذا موجود مسبقا. اختر رقما آخر."
+ },
+ "Cette clé d'accès est déjà enregistrée.": {
+  "fr": "Cette clé d'accès est déjà enregistrée.",
+  "en": "This passkey is already registered.",
+  "ar": "مفتاح المرور هذا مسجل مسبقا."
+ },
+ "Cette conversion n'est pas possible pour ce document.": {
+  "fr": "Cette conversion n'est pas possible pour ce document.",
+  "en": "This conversion is not possible for this document.",
+  "ar": "هذا التحويل غير ممكن لهذه الوثيقة."
+ },
+ "Champ obligatoire manquant": {
+  "fr": "Champ obligatoire manquant",
+  "en": "Required field missing",
+  "ar": "حقل إلزامي مفقود"
+ },
+ "Choisissez un client.": {
+  "fr": "Choisissez un client.",
+  "en": "Choose a client.",
+  "ar": "اختر عميلا."
+ },
+ "Choisissez un document.": {
+  "fr": "Choisissez un document.",
+  "en": "Choose a document.",
+  "ar": "اختر وثيقة."
+ },
+ "Choisissez un fournisseur.": {
+  "fr": "Choisissez un fournisseur.",
+  "en": "Choose a supplier.",
+  "ar": "اختر موردا."
+ },
+ "Code incorrect. Vérifiez l'heure de votre téléphone et réessayez.": {
+  "fr": "Code incorrect. Vérifiez l'heure de votre téléphone et réessayez.",
+  "en": "Incorrect code. Check the time on your phone and try again.",
+  "ar": "رمز غير صحيح. تحقق من الوقت على هاتفك وحاول مرة أخرى."
+ },
+ "Confirm": {
+  "fr": "Confirmer",
+  "en": "Confirm",
+  "ar": "تأكيد"
+ },
+ "Discard": {
+  "fr": "Abandonner",
+  "en": "Discard",
+  "ar": "تجاهل التغييرات"
+ },
+ "Écrivez d'abord un texte dans ce champ.": {
+  "fr": "Écrivez d'abord un texte dans ce champ.",
+  "en": "Write some text in this field first.",
+  "ar": "اكتب نصا في هذا الحقل أولا."
+ },
+ "Face ID / clé d'accès non reconnue. Réessayez ou utilisez votre mot de passe.": {
+  "fr": "Face ID / clé d'accès non reconnue. Réessayez ou utilisez votre mot de passe.",
+  "en": "Face ID / passkey not recognised. Try again or use your password.",
+  "ar": "لم يتم التعرف على Face ID / مفتاح المرور. حاول مرة أخرى أو استخدم كلمة المرور."
+ },
+ "Face ID / clés d'accès nécessitent un nom de domaine (pas une adresse IP).": {
+  "fr": "Face ID / clés d'accès nécessitent un nom de domaine (pas une adresse IP).",
+  "en": "Face ID / passkeys require a domain name (not an IP address).",
+  "ar": "يتطلب Face ID / مفاتيح المرور اسم نطاق (وليس عنوان IP)."
+ },
+ "File uploads are not set up. In Vercel, open the project → Storage → connect a Blob store, then redeploy.": {
+  "fr": "L'import de fichiers n'est pas configuré. Dans Vercel, ouvrez le projet → Storage → connectez un store Blob, puis redéployez.",
+  "en": "File uploads are not set up. In Vercel, open the project → Storage → connect a Blob store, then redeploy.",
+  "ar": "رفع الملفات غير مهيأ. في Vercel، افتح المشروع → Storage → اربط مخزن Blob، ثم أعد النشر."
+ },
+ "Impossible de joindre l'assistant IA.": {
+  "fr": "Impossible de joindre l'assistant IA.",
+  "en": "Could not reach the AI assistant.",
+  "ar": "تعذر الاتصال بمساعد الذكاء الاصطناعي."
+ },
+ "L'assistant IA a mis trop de temps à répondre. Réessayez.": {
+  "fr": "L'assistant IA a mis trop de temps à répondre. Réessayez.",
+  "en": "The AI assistant took too long to respond. Try again.",
+  "ar": "استغرق مساعد الذكاء الاصطناعي وقتا طويلا للرد. حاول مرة أخرى."
+ },
+ "L'assistant IA a refusé cette demande. Reformulez-la.": {
+  "fr": "L'assistant IA a refusé cette demande. Reformulez-la.",
+  "en": "The AI assistant declined this request. Rephrase it.",
+  "ar": "رفض مساعد الذكاء الاصطناعي هذا الطلب. أعد صياغته."
+ },
+ "L'assistant IA est très sollicité. Réessayez dans un instant.": {
+  "fr": "L'assistant IA est très sollicité. Réessayez dans un instant.",
+  "en": "The AI assistant is very busy. Try again in a moment.",
+  "ar": "مساعد الذكاء الاصطناعي مشغول جدا. حاول مرة أخرى بعد قليل."
+ },
+ "L'assistant IA n'a pas pu répondre. Réessayez.": {
+  "fr": "L'assistant IA n'a pas pu répondre. Réessayez.",
+  "en": "The AI assistant could not respond. Try again.",
+  "ar": "تعذر على مساعد الذكاء الاصطناعي الرد. حاول مرة أخرى."
+ },
+ "L'assistant IA n'est pas configuré (clé ANTHROPIC_API_KEY manquante).": {
+  "fr": "L'assistant IA n'est pas configuré (clé ANTHROPIC_API_KEY manquante).",
+  "en": "The AI assistant is not configured (missing ANTHROPIC_API_KEY key).",
+  "ar": "مساعد الذكاء الاصطناعي غير مهيأ (المفتاح ANTHROPIC_API_KEY مفقود)."
+ },
+ "L'envoi d'e-mails n'est pas configuré (variables SMTP_* sur Vercel).": {
+  "fr": "L'envoi d'e-mails n'est pas configuré (variables SMTP_* sur Vercel).",
+  "en": "E-mail sending is not configured (SMTP_* variables on Vercel).",
+  "ar": "إرسال البريد الإلكتروني غير مهيأ (متغيرات SMTP_* على Vercel)."
+ },
+ "La clé de l'assistant IA est refusée. Vérifiez ANTHROPIC_API_KEY.": {
+  "fr": "La clé de l'assistant IA est refusée. Vérifiez ANTHROPIC_API_KEY.",
+  "en": "The AI assistant key was rejected. Check ANTHROPIC_API_KEY.",
+  "ar": "تم رفض مفتاح مساعد الذكاء الاصطناعي. تحقق من ANTHROPIC_API_KEY."
+ },
+ "La configuration a expiré. Recommencez.": {
+  "fr": "La configuration a expiré. Recommencez.",
+  "en": "The setup has expired. Start again.",
+  "ar": "انتهت صلاحية الإعداد. ابدأ من جديد."
+ },
+ "La demande a expiré. Réessayez.": {
+  "fr": "La demande a expiré. Réessayez.",
+  "en": "The request has expired. Try again.",
+  "ar": "انتهت صلاحية الطلب. حاول مرة أخرى."
+ },
+ "La double authentification n'est pas activée.": {
+  "fr": "La double authentification n'est pas activée.",
+  "en": "Two-factor authentication is not enabled.",
+  "ar": "المصادقة الثنائية غير مفعلة."
+ },
+ "La pièce jointe PDF est invalide ou trop lourde.": {
+  "fr": "La pièce jointe PDF est invalide ou trop lourde.",
+  "en": "The PDF attachment is invalid or too large.",
+  "ar": "مرفق PDF غير صالح أو كبير جدا."
+ },
+ "La vérification a expiré. Saisissez à nouveau votre mot de passe.": {
+  "fr": "La vérification a expiré. Saisissez à nouveau votre mot de passe.",
+  "en": "The verification has expired. Enter your password again.",
+  "ar": "انتهت صلاحية التحقق. أدخل كلمة المرور مرة أخرى."
+ },
+ "Le montant dépasse le reste à payer.": {
+  "fr": "Le montant dépasse le reste à payer.",
+  "en": "The amount exceeds the balance due.",
+  "ar": "المبلغ يتجاوز المتبقي للأداء."
+ },
+ "Le mot de passe est trop long (200 caractères maximum).": {
+  "fr": "Le mot de passe est trop long (200 caractères maximum).",
+  "en": "The password is too long (200 characters maximum).",
+  "ar": "كلمة المرور طويلة جدا (200 حرف كحد أقصى)."
+ },
+ "Le texte demandé est trop long. Essayez sur une partie du texte.": {
+  "fr": "Le texte demandé est trop long. Essayez sur une partie du texte.",
+  "en": "The requested text is too long. Try it on part of the text.",
+  "ar": "النص المطلوب طويل جدا. جرب على جزء من النص."
+ },
+ "Les bons de livraison sélectionnés doivent appartenir au même client.": {
+  "fr": "Les bons de livraison sélectionnés doivent appartenir au même client.",
+  "en": "The selected delivery notes must belong to the same client.",
+  "ar": "يجب أن تنتمي سندات التسليم المحددة إلى العميل نفسه."
+ },
+ "Les bons de livraison sélectionnés doivent être dans la même devise.": {
+  "fr": "Les bons de livraison sélectionnés doivent être dans la même devise.",
+  "en": "The selected delivery notes must be in the same currency.",
+  "ar": "يجب أن تكون سندات التسليم المحددة بالعملة نفسها."
+ },
+ "Loading…": {
+  "fr": "Chargement…",
+  "en": "Loading…",
+  "ar": "جار التحميل…"
+ },
+ "Network error. Check your connection.": {
+  "fr": "Erreur réseau. Vérifiez votre connexion.",
+  "en": "Network error. Check your connection.",
+  "ar": "خطأ في الشبكة. تحقق من اتصالك."
+ },
+ "No admin account exists yet. In Vercel → Settings → Environment Variables, add ADMIN_EMAIL and ADMIN_PASSWORD, then redeploy.": {
+  "fr": "Aucun compte administrateur n'existe encore. Dans Vercel → Settings → Environment Variables, ajoutez ADMIN_EMAIL et ADMIN_PASSWORD, puis redéployez.",
+  "en": "No admin account exists yet. In Vercel → Settings → Environment Variables, add ADMIN_EMAIL and ADMIN_PASSWORD, then redeploy.",
+  "ar": "لا يوجد حساب مسؤول بعد. في Vercel → Settings → Environment Variables، أضف ADMIN_EMAIL و ADMIN_PASSWORD، ثم أعد النشر."
+ },
+ "No database is connected yet. In Vercel, open the project → Storage → connect a Neon Postgres database, then redeploy.": {
+  "fr": "Aucune base de données n'est encore connectée. Dans Vercel, ouvrez le projet → Storage → connectez une base de données Neon Postgres, puis redéployez.",
+  "en": "No database is connected yet. In Vercel, open the project → Storage → connect a Neon Postgres database, then redeploy.",
+  "ar": "لا توجد قاعدة بيانات متصلة بعد. في Vercel، افتح المشروع → Storage → اربط قاعدة بيانات Neon Postgres، ثم أعد النشر."
+ },
+ "Please fill in all required fields correctly.": {
+  "fr": "Veuillez remplir correctement tous les champs obligatoires.",
+  "en": "Please fill in all required fields correctly.",
+  "ar": "يرجى ملء جميع الحقول الإلزامية بشكل صحيح."
+ },
+ "Quantité invalide.": {
+  "fr": "Quantité invalide.",
+  "en": "Invalid quantity.",
+  "ar": "كمية غير صالحة."
+ },
+ "Request failed (HTTP {status}).": {
+  "fr": "La requête a échoué (HTTP {status}).",
+  "en": "Request failed (HTTP {status}).",
+  "ar": "فشل الطلب (HTTP {status})."
+ },
+ "Saisissez un montant supérieur à zéro.": {
+  "fr": "Saisissez un montant supérieur à zéro.",
+  "en": "Enter an amount greater than zero.",
+  "ar": "أدخل مبلغا أكبر من الصفر."
+ },
+ "Save changes": {
+  "fr": "Enregistrer les modifications",
+  "en": "Save changes",
+  "ar": "حفظ التغييرات"
+ },
+ "Security check failed. Reload the page and try again.": {
+  "fr": "Échec de la vérification de sécurité. Rechargez la page et réessayez.",
+  "en": "Security check failed. Reload the page and try again.",
+  "ar": "فشل التحقق الأمني. أعد تحميل الصفحة وحاول مرة أخرى."
+ },
+ "Sélectionnez au moins un élément.": {
+  "fr": "Sélectionnez au moins un élément.",
+  "en": "Select at least one item.",
+  "ar": "حدد عنصرا واحدا على الأقل."
+ },
+ "Server error. Please try again.": {
+  "fr": "Erreur serveur. Veuillez réessayer.",
+  "en": "Server error. Please try again.",
+  "ar": "خطأ في الخادم. يرجى المحاولة مرة أخرى."
+ },
+ "Something went wrong.": {
+  "fr": "Une erreur est survenue.",
+  "en": "Something went wrong.",
+  "ar": "حدث خطأ ما."
+ },
+ "Taux invalide.": {
+  "fr": "Taux invalide.",
+  "en": "Invalid rate.",
+  "ar": "نسبة غير صالحة."
+ },
+ "The database is not reachable.": {
+  "fr": "La base de données est injoignable.",
+  "en": "The database is not reachable.",
+  "ar": "تعذر الوصول إلى قاعدة البيانات."
+ },
+ "The password must contain at least 8 characters.": {
+  "fr": "Le mot de passe doit contenir au moins 8 caractères.",
+  "en": "The password must contain at least 8 characters.",
+  "ar": "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل."
+ },
+ "The upload failed. The file may be larger than the server limit.": {
+  "fr": "L'import a échoué. Le fichier dépasse peut-être la limite du serveur.",
+  "en": "The upload failed. The file may be larger than the server limit.",
+  "ar": "فشل الرفع. قد يكون الملف أكبر من الحد المسموح به على الخادم."
+ },
+ "The uploads folder is not writable on the server.": {
+  "fr": "Le dossier d'import n'est pas accessible en écriture sur le serveur.",
+  "en": "The uploads folder is not writable on the server.",
+  "ar": "مجلد الرفع غير قابل للكتابة على الخادم."
+ },
+ "This e-mail address is already used by another account.": {
+  "fr": "Cette adresse e-mail est déjà utilisée par un autre compte.",
+  "en": "This e-mail address is already used by another account.",
+  "ar": "عنوان البريد الإلكتروني هذا مستخدم من قبل حساب آخر."
+ },
+ "This file is too large.": {
+  "fr": "Ce fichier est trop volumineux.",
+  "en": "This file is too large.",
+  "ar": "هذا الملف كبير جدا."
+ },
+ "This file type is not allowed. Use JPG, PNG, WEBP, GIF, AVIF, MP4, WEBM or PDF.": {
+  "fr": "Ce type de fichier n'est pas autorisé. Utilisez JPG, PNG, WEBP, GIF, AVIF, MP4, WEBM ou PDF.",
+  "en": "This file type is not allowed. Use JPG, PNG, WEBP, GIF, AVIF, MP4, WEBM or PDF.",
+  "ar": "نوع الملف هذا غير مسموح به. استخدم JPG أو PNG أو WEBP أو GIF أو AVIF أو MP4 أو WEBM أو PDF."
+ },
+ "This item no longer exists.": {
+  "fr": "Cet élément n'existe plus.",
+  "en": "This item no longer exists.",
+  "ar": "هذا العنصر لم يعد موجودا."
+ },
+ "This URL is already used by a section of the website. Choose another URL slug.": {
+  "fr": "Cette URL est déjà utilisée par une section du site. Choisissez un autre slug d'URL.",
+  "en": "This URL is already used by a section of the website. Choose another URL slug.",
+  "ar": "عنوان URL هذا مستخدم من قبل قسم في الموقع. اختر معرف URL آخر (slug)."
+ },
+ "Too many attempts. Please wait 15 minutes and try again.": {
+  "fr": "Trop de tentatives. Veuillez patienter 15 minutes et réessayer.",
+  "en": "Too many attempts. Please wait 15 minutes and try again.",
+  "ar": "محاولات كثيرة جدا. يرجى الانتظار 15 دقيقة ثم المحاولة مرة أخرى."
+ },
+ "Too many requests. Please wait a moment.": {
+  "fr": "Trop de requêtes. Veuillez patienter un instant.",
+  "en": "Too many requests. Please wait a moment.",
+  "ar": "طلبات كثيرة جدا. يرجى الانتظار قليلا."
+ },
+ "Vous ne pouvez pas modifier votre propre rôle.": {
+  "fr": "Vous ne pouvez pas modifier votre propre rôle.",
+  "en": "You cannot change your own role.",
+  "ar": "لا يمكنك تعديل دورك الخاص."
+ },
+ "Wrong e-mail or password.": {
+  "fr": "E-mail ou mot de passe incorrect.",
+  "en": "Wrong e-mail or password.",
+  "ar": "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+ },
+ "You cannot delete your own account.": {
+  "fr": "Vous ne pouvez pas supprimer votre propre compte.",
+  "en": "You cannot delete your own account.",
+  "ar": "لا يمكنك حذف حسابك الخاص."
+ },
+ "You have unsaved changes": {
+  "fr": "Vous avez des modifications non enregistrées",
+  "en": "You have unsaved changes",
+  "ar": "لديك تغييرات غير محفوظة"
+ },
+ "Your current password is not correct.": {
+  "fr": "Votre mot de passe actuel est incorrect.",
+  "en": "Your current password is not correct.",
+  "ar": "كلمة المرور الحالية غير صحيحة."
+ },
+ "Your role does not give access to this section.": {
+  "fr": "Votre rôle ne donne pas accès à cette section.",
+  "en": "Your role does not give access to this section.",
+  "ar": "دورك لا يتيح الوصول إلى هذا القسم."
+ },
+ "Your session has expired. Please sign in again.": {
+  "fr": "Votre session a expiré. Veuillez vous reconnecter.",
+  "en": "Your session has expired. Please sign in again.",
+  "ar": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى."
+ },
+ "Ajouter un utilisateur": {
+  "fr": "Ajouter un utilisateur",
+  "en": "Add user",
+  "ar": "إضافة مستخدم"
+ },
+ "Code 2FA": {
+  "fr": "Code 2FA",
+  "en": "2FA code",
+  "ar": "رمز 2FA"
+ },
+ "Copier le mot de passe": {
+  "fr": "Copier le mot de passe",
+  "en": "Copy password",
+  "ar": "نسخ كلمة المرور"
+ },
+ "Envoyer un lien de réinitialisation": {
+  "fr": "Envoyer un lien de réinitialisation",
+  "en": "Send a reset link",
+  "ar": "إرسال رابط إعادة التعيين"
+ },
+ "Face ID ×": {
+  "fr": "Face ID ×",
+  "en": "Face ID ×",
+  "ar": "Face ID ×"
+ },
+ "Générer un mot de passe fort": {
+  "fr": "Générer un mot de passe fort",
+  "en": "Generate a strong password",
+  "ar": "إنشاء كلمة مرور قوية"
+ },
+ "Les personnes qui peuvent se connecter à l'administration. Le rôle décide des sections visibles : module commercial, recrutement, contenus ou marketing.": {
+  "fr": "Les personnes qui peuvent se connecter à l'administration. Le rôle décide des sections visibles : module commercial, recrutement, contenus ou marketing.",
+  "en": "The people who can sign in to the admin. The role decides which sections are visible: sales module, recruitment, content or marketing.",
+  "ar": "الأشخاص الذين يمكنهم تسجيل الدخول إلى لوحة التحكم. يحدد الدور الأقسام الظاهرة: الوحدة التجارية أو التوظيف أو المحتوى أو التسويق."
+ },
+ "Mot de passe copié": {
+  "fr": "Mot de passe copié",
+  "en": "Password copied",
+  "ar": "تم نسخ كلمة المرور"
+ },
+ "Mot de passe seul": {
+  "fr": "Mot de passe seul",
+  "en": "Password only",
+  "ar": "كلمة المرور فقط"
+ },
+ "Réinitialiser": {
+  "fr": "Réinitialiser",
+  "en": "Reset",
+  "ar": "إعادة التعيين"
+ },
+ "Réinitialiser 2FA et Face ID": {
+  "fr": "Réinitialiser 2FA et Face ID",
+  "en": "Reset 2FA and Face ID",
+  "ar": "إعادة تعيين 2FA و Face ID"
+ },
+ "Réinitialiser la sécurité ?": {
+  "fr": "Réinitialiser la sécurité ?",
+  "en": "Reset security?",
+  "ar": "إعادة تعيين الأمان؟"
+ },
+ "Rôle": {
+  "fr": "Rôle",
+  "en": "Role",
+  "ar": "الدور"
+ },
+ "Sécurité": {
+  "fr": "Sécurité",
+  "en": "Security",
+  "ar": "الأمان"
+ },
+ "Sécurité du compte": {
+  "fr": "Sécurité du compte",
+  "en": "Account security",
+  "ar": "أمان الحساب"
+ },
+ "Sécurité réinitialisée": {
+  "fr": "Sécurité réinitialisée",
+  "en": "Security reset",
+  "ar": "تمت إعادة تعيين الأمان"
+ },
+ "Supprimer cet utilisateur ?": {
+  "fr": "Supprimer cet utilisateur ?",
+  "en": "Delete this user?",
+  "ar": "حذف هذا المستخدم؟"
+ },
+ "Utilisateur": {
+  "fr": "Utilisateur",
+  "en": "User",
+  "ar": "المستخدم"
+ },
+ "Utilisateur enregistré": {
+  "fr": "Utilisateur enregistré",
+  "en": "User saved",
+  "ar": "تم حفظ المستخدم"
+ },
+ "Utilisateur supprimé": {
+  "fr": "Utilisateur supprimé",
+  "en": "User deleted",
+  "ar": "تم حذف المستخدم"
+ },
+ "Vous": {
+  "fr": "Vous",
+  "en": "You",
+  "ar": "أنت"
+ }
+}

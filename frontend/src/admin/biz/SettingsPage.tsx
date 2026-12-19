@@ -8,9 +8,11 @@ import { CURRENCY_LABEL, DOC_META, TAX_OPTIONS, computeTotals, formatNumber, tod
 import { Alert } from "./components";
 import { DocumentView, ScaledPaper } from "./DocumentView";
 import { setBizSettings, useBiz } from "./store";
-import type { BizSettings, DocRenderData, DocType, Line, Numbering } from "./types";
+import type { BizSettings, DocRenderData, DocType, Line, Numbering, NumberingKey } from "./types";
+import { ContractsSection } from "./ContractSettings";
+import { tr, trNode } from "../i18n";
 
-type Section = "company" | "legal" | "branding" | "numbering" | "columns" | "footer" | "tax" | "email";
+type Section = "company" | "legal" | "branding" | "numbering" | "columns" | "footer" | "tax" | "email" | "contracts";
 
 const SECTIONS: { id: Section; label: string; icon: string; hint: string }[] = [
   { id: "company", label: "Coordonnées & Contact", icon: "idcard", hint: "Raison sociale, adresse, téléphones" },
@@ -21,6 +23,7 @@ const SECTIONS: { id: Section; label: string; icon: string; hint: string }[] = [
   { id: "footer", label: "Pied de page & conditions", icon: "file", hint: "Conditions de règlement, mentions" },
   { id: "tax", label: "Devises & TVA", icon: "percent", hint: "Devise, taux par défaut, taux de change" },
   { id: "email", label: "E-mail & dépenses", icon: "mail", hint: "Modèle d’envoi, catégories" },
+  { id: "contracts", label: "Contrats", icon: "stamp", hint: "Signataire, conditions, bibliothèque de clauses FR / AR / EN" },
 ];
 
 const PREVIEW_SECTIONS: Section[] = ["company", "legal", "branding", "numbering", "columns", "footer"];
@@ -69,7 +72,7 @@ export function SettingsPage() {
     history.replaceState(null, "", `#${s}`);
   };
 
-  if (error) return <Alert title="Paramètres indisponibles">Impossible de charger les paramètres commerciaux.</Alert>;
+  if (error) return <Alert title={tr("Paramètres indisponibles")}>{tr("Impossible de charger les paramètres commerciaux.")}</Alert>;
   if (!f || !defaults || !meta) return <div className="h-96 animate-pulse rounded-2xl bg-fg/[0.04]" />;
 
   const set = <K extends keyof BizSettings>(k: K, v: BizSettings[K]) => setF((x) => (x ? { ...x, [k]: v } : x));
@@ -93,9 +96,9 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Paramètres & modèles" description="Ces réglages s’appliquent aux devis, factures, avoirs, bons de livraison et bons de commande — à l’écran, en PDF, à l’impression et sur les liens partagés." />
-      <div className="grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <nav aria-label="Sections des paramètres" className="lg:sticky lg:top-20 lg:self-start">
+      <PageHeader title={tr("Paramètres & modèles")} description={tr("Ces réglages s’appliquent aux devis, factures, avoirs, bons de livraison et bons de commande — à l’écran, en PDF, à l’impression et sur les liens partagés.")} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <nav aria-label={tr("Sections des paramètres")} className="min-w-0 lg:sticky lg:top-20 lg:self-start">
           <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
             {SECTIONS.map((s) => (
               <li key={s.id} className="shrink-0">
@@ -103,12 +106,12 @@ export function SettingsPage() {
                   type="button"
                   onClick={() => go(s.id)}
                   aria-current={section === s.id ? "page" : undefined}
-                  className={cn("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors", section === s.id ? "bg-surface shadow-sm ring-1 ring-fg/[0.07]" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}
+                  className={cn("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start transition-colors", section === s.id ? "bg-surface shadow-sm ring-1 ring-fg/[0.07]" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}
                 >
                   <Icon name={s.icon} className={cn("mt-0.5 h-[18px] w-[18px] shrink-0", section === s.id && "text-brand-600")} />
                   <span className="min-w-0">
-                    <span className="block whitespace-nowrap text-sm font-medium lg:whitespace-normal">{s.label}</span>
-                    <span className="hidden text-xs text-fg/45 lg:block">{s.hint}</span>
+                    <span className="block whitespace-nowrap text-sm font-medium lg:whitespace-normal">{trNode(s.label)}</span>
+                    <span className="hidden text-xs text-fg/45 lg:block">{trNode(s.hint)}</span>
                   </span>
                 </button>
               </li>
@@ -126,17 +129,18 @@ export function SettingsPage() {
             {section === "footer" && <FooterSection f={f} patch={patch} defaults={defaults} />}
             {section === "tax" && <TaxSection f={f} set={set} meta={meta} />}
             {section === "email" && <EmailSection f={f} patch={patch} set={set} mail={meta.mail} />}
+            {section === "contracts" && <ContractsSection f={f} set={set} />}
           </div>
           {showPreview && (
             <aside className="min-w-0 2xl:sticky 2xl:top-20 2xl:self-start">
               <Card
-                title="Aperçu en direct"
-                description="Exemple de document avec vos réglages non enregistrés."
+                title={tr("Aperçu en direct")}
+                description={tr("Exemple de document avec vos réglages non enregistrés.")}
                 actions={
-                  <Select value={previewType} onChange={(e) => setPreviewType(e.target.value as DocType)} className="h-8 w-auto text-[13px]" aria-label="Type de document de l’aperçu">
+                  <Select value={previewType} onChange={(e) => setPreviewType(e.target.value as DocType)} className="h-8 w-auto text-[13px]" aria-label={tr("Type de document de l’aperçu")}>
                     {(["invoice", "quote", "delivery", "credit", "purchase"] as DocType[]).map((t) => (
                       <option key={t} value={t}>
-                        {DOC_META[t].label}
+                        {tr(DOC_META[t].label)}
                       </option>
                     ))}
                   </Select>
@@ -152,7 +156,7 @@ export function SettingsPage() {
           )}
         </div>
       </div>
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={() => biz && setF(clone(biz))} label="Modifications non enregistrées" />
+      <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={() => biz && setF(clone(biz))} label={tr("Modifications non enregistrées")} />
     </div>
   );
 }
@@ -171,7 +175,7 @@ function CompanySection({ f, patch, set }: { f: BizSettings; patch: Patch; set: 
   );
   return (
     <>
-      <Card title="Coordonnées de l’entreprise" description="Affichées dans l’en-tête de chaque document.">
+      <Card title={tr("Coordonnées de l’entreprise")} description={tr("Affichées dans l’en-tête de chaque document.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {inp("name", "Raison sociale", { required: true })}
           {inp("tagline", "Activité / slogan", { placeholder: "Agence créative, production & 3D" })}
@@ -182,7 +186,7 @@ function CompanySection({ f, patch, set }: { f: BizSettings; patch: Patch; set: 
           {inp("capital", "Capital social", { placeholder: "100 000 MAD" })}
         </div>
       </Card>
-      <Card title="Contact">
+      <Card title={tr("Contact")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {inp("phone", "Téléphone", { type: "tel" })}
           {inp("phone2", "Téléphone 2 / WhatsApp", { type: "tel" })}
@@ -190,12 +194,12 @@ function CompanySection({ f, patch, set }: { f: BizSettings; patch: Patch; set: 
           {inp("website", "Site web")}
         </div>
       </Card>
-      <Card title="Délais par défaut" description="Pré-remplis à la création d’un document ; modifiables document par document.">
+      <Card title={tr("Délais par défaut")} description={tr("Pré-remplis à la création d’un document ; modifiables document par document.")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Échéance des factures (jours)" hint="0 = paiement à réception">
+          <Field label={tr("Échéance des factures (jours)")} hint={tr("0 = paiement à réception")}>
             <Input type="number" min={0} max={365} value={f.payment_terms} onChange={(e) => set("payment_terms", Math.max(0, Number(e.target.value) || 0))} />
           </Field>
-          <Field label="Validité des devis (jours)">
+          <Field label={tr("Validité des devis (jours)")}>
             <Input type="number" min={1} max={365} value={f.quote_validity} onChange={(e) => set("quote_validity", Math.max(1, Number(e.target.value) || 1))} />
           </Field>
         </div>
@@ -209,50 +213,50 @@ function LegalSection({ f, patch }: { f: BizSettings; patch: Patch }) {
   const b = f.bank;
   return (
     <>
-      <Card title="Identifiants fiscaux & légaux" description="Repris dans les mentions légales du pied de page des PDF (obligatoires sur les factures au Maroc).">
+      <Card title={tr("Identifiants fiscaux & légaux")} description={tr("Repris dans les mentions légales du pied de page des PDF (obligatoires sur les factures au Maroc).")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="I.C.E" hint="Identifiant Commun de l’Entreprise — 15 chiffres">
+          <Field label="I.C.E" hint={tr("Identifiant Commun de l’Entreprise — 15 chiffres")}>
             <Input value={l.ice} inputMode="numeric" onChange={(e) => patch("legal", { ice: e.target.value })} />
           </Field>
-          <Field label="R.C" hint="Registre du commerce">
+          <Field label="R.C" hint={tr("Registre du commerce")}>
             <Input value={l.rc} onChange={(e) => patch("legal", { rc: e.target.value })} />
           </Field>
-          <Field label="I.F" hint="Identifiant fiscal">
+          <Field label="I.F" hint={tr("Identifiant fiscal")}>
             <Input value={l.if_number} onChange={(e) => patch("legal", { if_number: e.target.value })} />
           </Field>
-          <Field label="T.P / Patente">
+          <Field label={tr("T.P / Patente")}>
             <Input value={l.tp} onChange={(e) => patch("legal", { tp: e.target.value })} />
           </Field>
-          <Field label="N° CNSS">
+          <Field label={tr("N° CNSS")}>
             <Input value={l.cnss} onChange={(e) => patch("legal", { cnss: e.target.value })} />
           </Field>
         </div>
-        {l.ice && !/^\d{15}$/.test(l.ice.replace(/\s/g, "")) && <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">L’ICE comporte normalement 15 chiffres.</p>}
+        {l.ice && !/^\d{15}$/.test(l.ice.replace(/\s/g, "")) && <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">{tr("L’ICE comporte normalement 15 chiffres.")}</p>}
         <div className="mt-5 grid gap-3 border-t border-fg/[0.06] pt-5">
-          <Toggle checked={f.print.show_legal} onChange={(v) => patch("print", { show_legal: v })} label="Afficher les mentions légales en pied de page" />
-          <Toggle checked={f.print.show_client_ice} onChange={(v) => patch("print", { show_client_ice: v })} label="Afficher l’ICE du client dans le bloc client" />
+          <Toggle checked={f.print.show_legal} onChange={(v) => patch("print", { show_legal: v })} label={tr("Afficher les mentions légales en pied de page")} />
+          <Toggle checked={f.print.show_client_ice} onChange={(v) => patch("print", { show_client_ice: v })} label={tr("Afficher l’ICE du client dans le bloc client")} />
         </div>
       </Card>
-      <Card title="Coordonnées bancaires" description="Affichées sous les totaux des factures et devis pour faciliter le virement.">
+      <Card title={tr("Coordonnées bancaires")} description={tr("Affichées sous les totaux des factures et devis pour faciliter le virement.")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Banque">
+          <Field label={tr("Banque")}>
             <Input value={b.name} onChange={(e) => patch("bank", { name: e.target.value })} />
           </Field>
-          <Field label="Titulaire du compte">
+          <Field label={tr("Titulaire du compte")}>
             <Input value={b.account_name} onChange={(e) => patch("bank", { account_name: e.target.value })} />
           </Field>
-          <Field label="RIB (24 chiffres)" className="sm:col-span-2">
+          <Field label={tr("RIB (24 chiffres)")} className="sm:col-span-2">
             <Input value={b.rib} inputMode="numeric" onChange={(e) => patch("bank", { rib: e.target.value })} />
           </Field>
           <Field label="IBAN">
             <Input value={b.iban} onChange={(e) => patch("bank", { iban: e.target.value })} />
           </Field>
-          <Field label="SWIFT / BIC">
+          <Field label={tr("SWIFT / BIC")}>
             <Input value={b.swift} onChange={(e) => patch("bank", { swift: e.target.value })} />
           </Field>
         </div>
         <div className="mt-5 border-t border-fg/[0.06] pt-5">
-          <Toggle checked={f.print.show_bank} onChange={(v) => patch("print", { show_bank: v })} label="Afficher les coordonnées bancaires sur les documents" />
+          <Toggle checked={f.print.show_bank} onChange={(v) => patch("print", { show_bank: v })} label={tr("Afficher les coordonnées bancaires sur les documents")} />
         </div>
       </Card>
     </>
@@ -302,47 +306,47 @@ function BrandingSection({ f, patch, defaults }: { f: BizSettings; patch: Patch;
   const br = f.branding;
   return (
     <>
-      <Card title="Logo">
+      <Card title={tr("Logo")}>
         <div className="grid gap-5 sm:grid-cols-2">
-          <MediaField label="Logo des documents" value={br.logo} onChange={(v) => patch("branding", { logo: v })} aspect="aspect-[3/1]" fit="contain" hint="SVG ou PNG transparent, version foncée (fond blanc)." />
+          <MediaField label={tr("Logo des documents")} value={br.logo} onChange={(v) => patch("branding", { logo: v })} aspect="aspect-[3/1]" fit="contain" hint={tr("SVG ou PNG transparent, version foncée (fond blanc).")} />
           <div className="space-y-4">
-            <Slider label="Largeur du logo" value={br.logo_width} min={40} max={320} unit=" px" onChange={(v) => patch("branding", { logo_width: v })} />
+            <Slider label={tr("Largeur du logo")} value={br.logo_width} min={40} max={320} unit=" px" onChange={(v) => patch("branding", { logo_width: v })} />
             <Button size="sm" variant="ghost" icon="refresh" onClick={() => patch("branding", { logo: defaults.branding.logo, logo_width: defaults.branding.logo_width })}>
-              Logo PSIPROD par défaut
+              {tr("Logo PSIPROD par défaut")}
             </Button>
           </div>
         </div>
       </Card>
-      <Card title="Filigrane" description="Image très légère placée au centre de la page, derrière le contenu.">
-        <Toggle checked={br.watermark_enabled} onChange={(v) => patch("branding", { watermark_enabled: v, watermark: v && !br.watermark ? br.logo : br.watermark })} label="Activer le filigrane" />
+      <Card title={tr("Filigrane")} description={tr("Image très légère placée au centre de la page, derrière le contenu.")}>
+        <Toggle checked={br.watermark_enabled} onChange={(v) => patch("branding", { watermark_enabled: v, watermark: v && !br.watermark ? br.logo : br.watermark })} label={tr("Activer le filigrane")} />
         {br.watermark_enabled && (
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
-              <MediaField label="Image du filigrane" value={br.watermark} onChange={(v) => patch("branding", { watermark: v })} aspect="aspect-[3/2]" fit="contain" />
+              <MediaField label={tr("Image du filigrane")} value={br.watermark} onChange={(v) => patch("branding", { watermark: v })} aspect="aspect-[3/2]" fit="contain" />
               {br.watermark !== br.logo && (
                 <Button size="sm" variant="ghost" className="mt-2" onClick={() => patch("branding", { watermark: br.logo })}>
-                  Utiliser le logo
+                  {tr("Utiliser le logo")}
                 </Button>
               )}
             </div>
             <div className="space-y-4">
-              <Slider label="Taille (largeur de page)" value={br.watermark_size} min={10} max={100} unit=" %" onChange={(v) => patch("branding", { watermark_size: v })} />
-              <Slider label="Opacité" value={br.watermark_opacity} min={1} max={40} unit=" %" onChange={(v) => patch("branding", { watermark_opacity: v })} />
-              <p className="text-xs text-fg/45">Conseil : 4 à 8 % d’opacité reste lisible à l’impression.</p>
+              <Slider label={tr("Taille (largeur de page)")} value={br.watermark_size} min={10} max={100} unit=" %" onChange={(v) => patch("branding", { watermark_size: v })} />
+              <Slider label={tr("Opacité")} value={br.watermark_opacity} min={1} max={40} unit=" %" onChange={(v) => patch("branding", { watermark_opacity: v })} />
+              <p className="text-xs text-fg/45">{tr("Conseil : 4 à 8 % d’opacité reste lisible à l’impression.")}</p>
             </div>
           </div>
         )}
       </Card>
-      <Card title="Cachet & signature" description="Image du cachet commercial signé, placée dans le bloc « Cachet et signature ».">
+      <Card title={tr("Cachet & signature")} description={tr("Image du cachet commercial signé, placée dans le bloc « Cachet et signature ».")}>
         <div className="grid gap-5 sm:grid-cols-2">
-          <MediaField label="Cachet (PNG transparent)" value={br.stamp} onChange={(v) => patch("branding", { stamp: v })} aspect="aspect-[3/2]" fit="contain" />
+          <MediaField label={tr("Cachet (PNG transparent)")} value={br.stamp} onChange={(v) => patch("branding", { stamp: v })} aspect="aspect-[3/2]" fit="contain" />
           <div className="space-y-4">
-            <Slider label="Largeur du cachet" value={br.stamp_width} min={60} max={320} unit=" px" onChange={(v) => patch("branding", { stamp_width: v })} />
-            <Toggle checked={f.print.show_signature} onChange={(v) => patch("print", { show_signature: v })} label="Afficher le bloc signatures" hint="Bon pour accord (devis), reçu conforme (BL) et cachet de l’entreprise." />
+            <Slider label={tr("Largeur du cachet")} value={br.stamp_width} min={60} max={320} unit=" px" onChange={(v) => patch("branding", { stamp_width: v })} />
+            <Toggle checked={f.print.show_signature} onChange={(v) => patch("print", { show_signature: v })} label={tr("Afficher le bloc signatures")} hint={tr("Bon pour accord (devis), reçu conforme (BL) et cachet de l’entreprise.")} />
           </div>
         </div>
       </Card>
-      <Card title="Couleurs" description="Couleur principale (titres, total TTC) et en-tête du tableau.">
+      <Card title={tr("Couleurs")} description={tr("Couleur principale (titres, total TTC) et en-tête du tableau.")}>
         <div className="mb-5 flex flex-wrap gap-2">
           {PRESETS.map((p) => {
             const active = p.primary === br.primary && p.head_bg === br.head_bg && p.head_text === br.head_text;
@@ -352,7 +356,7 @@ function BrandingSection({ f, patch, defaults }: { f: BizSettings; patch: Patch;
                 type="button"
                 onClick={() => patch("branding", { primary: p.primary, head_bg: p.head_bg, head_text: p.head_text })}
                 aria-pressed={active}
-                className={cn("flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-[13px] transition-colors", active ? "border-fg/40 bg-fg/[0.05] font-medium" : "border-fg/10 hover:border-fg/25")}
+                className={cn("flex items-center gap-2 rounded-full border py-1 ps-1 pe-3 text-[13px] transition-colors", active ? "border-fg/40 bg-fg/[0.05] font-medium" : "border-fg/10 hover:border-fg/25")}
               >
                 <span className="flex overflow-hidden rounded-full ring-1 ring-fg/10">
                   <span className="h-5 w-3" style={{ background: p.primary }} />
@@ -364,20 +368,20 @@ function BrandingSection({ f, patch, defaults }: { f: BizSettings; patch: Patch;
           })}
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <ColorField label="Couleur principale" value={br.primary} onChange={(v) => patch("branding", { primary: v })} />
-          <ColorField label="Fond en-tête tableau" value={br.head_bg} onChange={(v) => patch("branding", { head_bg: v })} />
-          <ColorField label="Texte en-tête tableau" value={br.head_text} onChange={(v) => patch("branding", { head_text: v })} />
+          <ColorField label={tr("Couleur principale")} value={br.primary} onChange={(v) => patch("branding", { primary: v })} />
+          <ColorField label={tr("Fond en-tête tableau")} value={br.head_bg} onChange={(v) => patch("branding", { head_bg: v })} />
+          <ColorField label={tr("Texte en-tête tableau")} value={br.head_text} onChange={(v) => patch("branding", { head_text: v })} />
         </div>
         <div className="mt-4 overflow-hidden rounded-lg border border-fg/10 text-[12px]">
           <div className="flex px-3 py-2 font-semibold" style={{ background: br.head_bg, color: br.head_text }}>
-            <span className="flex-1">Désignation</span>
-            <span className="w-14 text-right">Qté</span>
-            <span className="w-24 text-right">Total HT</span>
+            <span className="flex-1">{tr("Désignation")}</span>
+            <span className="w-14 text-end">{tr("Qté")}</span>
+            <span className="w-24 text-end">{tr("Total HT")}</span>
           </div>
           <div className="flex bg-white px-3 py-2 text-[#222]">
-            <span className="flex-1">Film corporate 90 s</span>
-            <span className="w-14 text-right">1</span>
-            <span className="w-24 text-right font-bold" style={{ color: br.primary }}>
+            <span className="flex-1">{tr("Film corporate 90 s")}</span>
+            <span className="w-14 text-end">1</span>
+            <span className="w-24 text-end font-bold" style={{ color: br.primary }}>
               24 000,00
             </span>
           </div>
@@ -388,51 +392,54 @@ function BrandingSection({ f, patch, defaults }: { f: BizSettings; patch: Patch;
 }
 
 const TYPES: DocType[] = ["quote", "invoice", "credit", "delivery", "purchase"];
+const NUMBERED: NumberingKey[] = [...TYPES, "contract", "hr"];
 
 function NumberingSection({ f, set, patch }: { f: BizSettings; set: SetFn; patch: Patch }) {
   const y = Number(today().slice(0, 4));
-  const upd = (t: DocType, v: Partial<Numbering>) => set("numbering", { ...f.numbering, [t]: { ...f.numbering[t], ...v } });
+  const upd = (t: NumberingKey, v: Partial<Numbering>) => set("numbering", { ...f.numbering, [t]: { ...f.numbering[t], ...v } });
   return (
     <>
-      <Card title="Numérotation des documents" description="Le compteur reprend à « Départ » chaque année (ou jamais). Un numéro peut toujours être saisi à la main sur un document.">
+      <Card title={tr("Numérotation des documents")} description={tr("Le compteur reprend à « Départ » chaque année (ou jamais). Un numéro peut toujours être saisi à la main sur un document.")}>
         <div className="space-y-4">
-          {TYPES.map((t) => {
+          {NUMBERED.map((t) => {
             const n = f.numbering[t];
+            if (!n) return null;
+            const nm = t === "contract" ? { icon: "stamp", plural: "Contrats" } : t === "hr" ? { icon: "file", plural: "Documents RH (attestations, bulletins de paie…)" } : DOC_META[t];
             return (
               <div key={t} className="rounded-xl border border-fg/[0.07] p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-semibold">
-                    <Icon name={DOC_META[t].icon} className="h-4 w-4 text-fg/50" />
-                    {DOC_META[t].plural}
+                    <Icon name={nm.icon} className="h-4 w-4 text-fg/50" />
+                    {trNode(nm.plural)}
                   </span>
-                  <span className="rounded-md bg-fg/[0.05] px-2 py-1 font-mono text-[13px]" aria-label="Aperçu du prochain numéro">
+                  <span className="rounded-md bg-fg/[0.05] px-2 py-1 font-mono text-[13px]" aria-label={tr("Aperçu du prochain numéro")}>
                     {formatNumber(n, y, n.start)} · {formatNumber(n, y, 55)}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-                  <Field label="Préfixe">
+                  <Field label={tr("Préfixe")}>
                     <Input value={n.prefix} maxLength={12} onChange={(e) => upd(t, { prefix: e.target.value.replace(/\s/g, "") })} />
                   </Field>
-                  <Field label="Séparateur">
+                  <Field label={tr("Séparateur")}>
                     <Select value={n.sep} onChange={(e) => upd(t, { sep: e.target.value })}>
-                      <option value="-">Tiret -</option>
-                      <option value="/">Barre /</option>
-                      <option value=".">Point .</option>
-                      <option value="_">Souligné _</option>
-                      <option value="">Aucun</option>
+                      <option value="-">{tr("Tiret -")}</option>
+                      <option value="/">{tr("Barre /")}</option>
+                      <option value=".">{tr("Point .")}</option>
+                      <option value="_">{tr("Souligné _")}</option>
+                      <option value="">{tr("Aucun")}</option>
                     </Select>
                   </Field>
-                  <Field label="Année">
+                  <Field label={tr("Année")}>
                     <Select value={n.year} onChange={(e) => upd(t, { year: e.target.value as Numbering["year"] })}>
                       <option value="YYYY">{y}</option>
                       <option value="YY">{String(y).slice(2)}</option>
-                      <option value="none">Sans</option>
+                      <option value="none">{tr("Sans")}</option>
                     </Select>
                   </Field>
-                  <Field label="Départ">
+                  <Field label={tr("Départ")}>
                     <Input type="number" min={1} value={n.start} onChange={(e) => upd(t, { start: Math.max(1, Number(e.target.value) || 1) })} />
                   </Field>
-                  <Field label="Chiffres">
+                  <Field label={tr("Chiffres")}>
                     <Select value={n.pad} onChange={(e) => upd(t, { pad: Number(e.target.value) })}>
                       {[1, 2, 3, 4, 5, 6].map((p) => (
                         <option key={p} value={p}>
@@ -441,10 +448,10 @@ function NumberingSection({ f, set, patch }: { f: BizSettings; set: SetFn; patch
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Remise à zéro">
+                  <Field label={tr("Remise à zéro")}>
                     <Select value={n.reset} onChange={(e) => upd(t, { reset: e.target.value as Numbering["reset"] })}>
-                      <option value="yearly">Chaque année</option>
-                      <option value="never">Jamais</option>
+                      <option value="yearly">{tr("Chaque année")}</option>
+                      <option value="never">{tr("Jamais")}</option>
                     </Select>
                   </Field>
                 </div>
@@ -453,8 +460,8 @@ function NumberingSection({ f, set, patch }: { f: BizSettings; set: SetFn; patch
           })}
         </div>
       </Card>
-      <Card title="Mode de prix & impression">
-        <Field label="Saisie des prix par défaut">
+      <Card title={tr("Mode de prix & impression")}>
+        <Field label={tr("Saisie des prix par défaut")}>
           <div className="grid gap-2 sm:grid-cols-2">
             {(
               [
@@ -462,19 +469,19 @@ function NumberingSection({ f, set, patch }: { f: BizSettings; set: SetFn; patch
                 ["ttc", "Mode simplifié (TTC)", "Prix saisis toutes taxes comprises ; la TVA est extraite."],
               ] as const
             ).map(([k, l, d]) => (
-              <button key={k} type="button" onClick={() => set("price_mode", k)} aria-pressed={f.price_mode === k} className={cn("rounded-xl border p-3 text-left transition-colors", f.price_mode === k ? "border-fg/40 bg-fg/[0.04]" : "border-fg/10 hover:border-fg/25")}>
+              <button key={k} type="button" onClick={() => set("price_mode", k)} aria-pressed={f.price_mode === k} className={cn("rounded-xl border p-3 text-start transition-colors", f.price_mode === k ? "border-fg/40 bg-fg/[0.04]" : "border-fg/10 hover:border-fg/25")}>
                 <span className="flex items-center gap-2 text-sm font-semibold">
                   <span className={cn("grid h-4 w-4 place-items-center rounded-full border-2", f.price_mode === k ? "border-brand" : "border-fg/25")}>{f.price_mode === k && <span className="h-1.5 w-1.5 rounded-full bg-brand" />}</span>
                   {l}
                 </span>
-                <span className="mt-1 block pl-6 text-xs text-fg/50">{d}</span>
+                <span className="mt-1 block ps-6 text-xs text-fg/50">{d}</span>
               </button>
             ))}
           </div>
         </Field>
         <div className="mt-5 grid gap-3 border-t border-fg/[0.06] pt-5">
-          <Toggle checked={f.print.compact} onChange={(v) => patch("print", { compact: v })} label="Impression compacte" hint="Marges et interlignes réduits pour faire tenir plus de lignes par page." />
-          <Toggle checked={f.print.show_amount_words} onChange={(v) => patch("print", { show_amount_words: v })} label="Montant en toutes lettres" hint="« Arrêtée la présente facture à la somme de … »" />
+          <Toggle checked={f.print.compact} onChange={(v) => patch("print", { compact: v })} label={tr("Impression compacte")} hint={tr("Marges et interlignes réduits pour faire tenir plus de lignes par page.")} />
+          <Toggle checked={f.print.show_amount_words} onChange={(v) => patch("print", { show_amount_words: v })} label={tr("Montant en toutes lettres")} hint={tr("« Arrêtée la présente facture à la somme de … »")} />
         </div>
       </Card>
     </>
@@ -493,11 +500,11 @@ function ColumnsSection({ f, set, defaults }: { f: BizSettings; set: SetFn; defa
   const upd = (i: number, v: Partial<BizSettings["columns"][number]>) => set("columns", cols.map((c, k) => (k === i ? { ...c, ...v } : c)));
   return (
     <Card
-      title="Colonnes du tableau PDF"
-      description="Choisissez les colonnes visibles, leur ordre et leur intitulé. La désignation reste toujours affichée."
+      title={tr("Colonnes du tableau PDF")}
+      description={tr("Choisissez les colonnes visibles, leur ordre et leur intitulé. La désignation reste toujours affichée.")}
       actions={
         <Button size="sm" variant="ghost" icon="refresh" onClick={() => set("columns", clone(defaults.columns))}>
-          Réinitialiser
+          {tr("Réinitialiser")}
         </Button>
       }
     >
@@ -505,23 +512,23 @@ function ColumnsSection({ f, set, defaults }: { f: BizSettings; set: SetFn; defa
         {cols.map((c, i) => (
           <li key={c.key} className={cn("flex flex-wrap items-center gap-3 px-3 py-2.5 sm:flex-nowrap", !c.visible && "bg-fg/[0.02]")}>
             <div className="flex shrink-0 flex-col">
-              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="grid h-4 w-6 place-items-center rounded text-fg/40 hover:text-fg disabled:opacity-25" aria-label={`Monter ${c.label}`}>
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="grid h-4 w-6 place-items-center rounded text-fg/40 hover:text-fg disabled:opacity-25" aria-label={`Monter ${trNode(c.label)}`}>
                 <Icon name="up" className="h-3.5 w-3.5" />
               </button>
-              <button type="button" onClick={() => move(i, 1)} disabled={i === cols.length - 1} className="grid h-4 w-6 place-items-center rounded text-fg/40 hover:text-fg disabled:opacity-25" aria-label={`Descendre ${c.label}`}>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === cols.length - 1} className="grid h-4 w-6 place-items-center rounded text-fg/40 hover:text-fg disabled:opacity-25" aria-label={`Descendre ${trNode(c.label)}`}>
                 <Icon name="down" className="h-3.5 w-3.5" />
               </button>
             </div>
             <label className="flex shrink-0 cursor-pointer items-center gap-2">
-              <input type="checkbox" checked={c.visible || c.key === "designation"} disabled={c.key === "designation"} onChange={(e) => upd(i, { visible: e.target.checked })} className="h-4 w-4 accent-brand" aria-label={`Afficher ${c.label}`} />
+              <input type="checkbox" checked={c.visible || c.key === "designation"} disabled={c.key === "designation"} onChange={(e) => upd(i, { visible: e.target.checked })} className="h-4 w-4 accent-brand" aria-label={`Afficher ${trNode(c.label)}`} />
             </label>
-            <Input value={c.label} maxLength={30} onChange={(e) => upd(i, { label: e.target.value })} className={cn("h-9 max-w-[220px]", !c.visible && "text-fg/45")} aria-label={`Intitulé de la colonne ${COLUMN_HINT[c.key]}`} />
+            <Input value={trNode(c.label)} maxLength={30} onChange={(e) => upd(i, { label: e.target.value })} className={cn("h-9 max-w-[220px]", !c.visible && "text-fg/45")} aria-label={`Intitulé de la colonne ${COLUMN_HINT[c.key]}`} />
             <span className="min-w-0 flex-1 truncate text-xs text-fg/45">{COLUMN_HINT[c.key]}</span>
             <span className="font-mono text-[11px] text-fg/30">{c.key}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs text-fg/45">Sur les bons de livraison « sans prix », seules les colonnes Réf., Désignation, Qté et Unité sont imprimées.</p>
+      <p className="mt-3 text-xs text-fg/45">{tr("Sur les bons de livraison « sans prix », seules les colonnes Réf., Désignation, Qté et Unité sont imprimées.")}</p>
     </Card>
   );
 }
@@ -531,10 +538,10 @@ function FooterSection({ f, patch, defaults }: { f: BizSettings; patch: Patch; d
     <Field
       label={
         <span className="flex w-full items-center justify-between gap-2">
-          {label}
+          {tr(label)}
           {f.footer[k] !== defaults.footer[k] && (
             <button type="button" className="text-xs font-normal text-fg/45 hover:text-fg" onClick={() => patch("footer", { [k]: defaults.footer[k] })}>
-              Texte par défaut
+              {tr("Texte par défaut")}
             </button>
           )}
         </span>
@@ -545,7 +552,7 @@ function FooterSection({ f, patch, defaults }: { f: BizSettings; patch: Patch; d
     </Field>
   );
   return (
-    <Card title="Pied de page & conditions de règlement" description="Textes pré-remplis sur chaque nouveau document ; modifiables document par document.">
+    <Card title={tr("Pied de page & conditions de règlement")} description={tr("Textes pré-remplis sur chaque nouveau document ; modifiables document par document.")}>
       <div className="space-y-5">
         {area("terms", "Conditions de règlement (factures)", "Délai, moyens de paiement, pénalités de retard.")}
         {area("quote_terms", "Conditions des devis", "Validité, acompte, droits de diffusion, nombre d’allers-retours inclus…")}
@@ -577,63 +584,63 @@ function TaxSection({ f, set, meta }: { f: BizSettings; set: SetFn; meta: { curr
   const rates = TAX_OPTIONS.filter((o) => o.value !== "x");
   return (
     <>
-      <Card title="Devise & TVA par défaut">
+      <Card title={tr("Devise & TVA par défaut")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Devise par défaut">
+          <Field label={tr("Devise par défaut")}>
             <Select value={f.currency} onChange={(e) => set("currency", e.target.value as BizSettings["currency"])}>
               {meta.currencies.map((c) => (
                 <option key={c} value={c}>
-                  {CURRENCY_LABEL[c] || c}
+                  {tr(CURRENCY_LABEL[c] || c)}
                 </option>
               ))}
             </Select>
           </Field>
-          <Field label="Taux de TVA par défaut" hint="Proposé sur les nouvelles lignes libres et les nouveaux articles.">
+          <Field label={tr("Taux de TVA par défaut")} hint={tr("Proposé sur les nouvelles lignes libres et les nouveaux articles.")}>
             <Select value={String(f.tax_rate)} onChange={(e) => set("tax_rate", Number(e.target.value))}>
               {rates.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {trNode(o.label)}
                 </option>
               ))}
             </Select>
           </Field>
         </div>
       </Card>
-      <Card title="Appliquer un taux au catalogue" description="Met à jour le taux de TVA des produits & services (hors articles exonérés).">
+      <Card title={tr("Appliquer un taux au catalogue")} description={tr("Met à jour le taux de TVA des produits & services (hors articles exonérés).")}>
         <div className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]">
-          <Field label="Articles concernés">
+          <Field label={tr("Articles concernés")}>
             <Select value={fromRate} onChange={(e) => setFromRate(e.target.value)}>
-              <option value="">Tous les articles</option>
+              <option value="">{tr("Tous les articles")}</option>
               {rates.map((o) => (
                 <option key={o.value} value={o.value}>
-                  Seulement ceux à {o.label}
+                  {tr("Seulement ceux à")} {trNode(o.label)}
                 </option>
               ))}
             </Select>
           </Field>
-          <Field label="Nouveau taux">
+          <Field label={tr("Nouveau taux")}>
             <Select value={applyRate} onChange={(e) => setApplyRate(e.target.value)}>
               {rates.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {trNode(o.label)}
                 </option>
               ))}
             </Select>
           </Field>
           <Button icon="percent" loading={busy} onClick={apply}>
-            Appliquer
+            {tr("Appliquer")}
           </Button>
         </div>
       </Card>
-      <Card title="Taux de change" description="Valeur d’une unité en MAD. Utilisés pour convertir les montants en devise dans les tableaux de bord et statistiques ; modifiables sur chaque document.">
+      <Card title={tr("Taux de change")} description={tr("Valeur d’une unité en MAD. Utilisés pour convertir les montants en devise dans les tableaux de bord et statistiques ; modifiables sur chaque document.")}>
         <div className="grid gap-4 sm:grid-cols-2">
           {meta.currencies
             .filter((c) => c !== "MAD")
             .map((c) => (
               <Field key={c} label={`1 ${c} =`}>
                 <div className="relative">
-                  <Input type="number" min={0} step="0.0001" value={f.fx[c] ?? ""} onChange={(e) => set("fx", { ...f.fx, [c]: Number(e.target.value) })} className="pr-14" />
-                  <span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-sm text-fg/45">MAD</span>
+                  <Input type="number" min={0} step="0.0001" value={f.fx[c] ?? ""} onChange={(e) => set("fx", { ...f.fx, [c]: Number(e.target.value) })} className="pe-14" />
+                  <span className="pointer-events-none absolute inset-y-0 end-3 grid place-items-center text-sm text-fg/45">{tr("MAD")}</span>
                 </div>
               </Field>
             ))}
@@ -653,23 +660,23 @@ function EmailSection({ f, patch, set, mail }: { f: BizSettings; patch: Patch; s
   };
   return (
     <>
-      <Card title="Modèle d’e-mail" description="Utilisé par « Partager → E-mail » sur les documents.">
+      <Card title={tr("Modèle d’e-mail")} description={tr("Utilisé par « Partager → E-mail » sur les documents.")}>
         {!mail && (
           <div className="mb-4">
-            <Alert tone="amber" title="Envoi direct non configuré">
-              Ajoutez les variables SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS et SMTP_FROM sur Vercel pour envoyer les documents depuis le tableau de bord. En attendant, l’e-mail s’ouvre dans votre messagerie.
+            <Alert tone="amber" title={tr("Envoi direct non configuré")}>
+              {tr("Ajoutez les variables SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS et SMTP_FROM sur Vercel pour envoyer les documents depuis le tableau de bord. En attendant, l’e-mail s’ouvre dans votre messagerie.")}
             </Alert>
           </div>
         )}
         <div className="space-y-4">
-          <Field label="Objet">
+          <Field label={tr("Objet")}>
             <Input value={f.email.subject} onChange={(e) => patch("email", { subject: e.target.value })} />
           </Field>
-          <Field label="Message">
+          <Field label={tr("Message")}>
             <Textarea rows={7} value={f.email.body} onChange={(e) => patch("email", { body: e.target.value })} />
           </Field>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg/50">
-            Variables :
+            {tr("Variables :")}
             {EMAIL_VARS.map((v) => (
               <button key={v} type="button" onClick={() => patch("email", { body: `${f.email.body}${v}` })} className="rounded-md bg-fg/[0.06] px-1.5 py-0.5 font-mono text-fg/70 hover:bg-fg/[0.1]">
                 {v}
@@ -678,10 +685,10 @@ function EmailSection({ f, patch, set, mail }: { f: BizSettings; patch: Patch; s
           </div>
         </div>
       </Card>
-      <Card title="Catégories de dépenses">
+      <Card title={tr("Catégories de dépenses")}>
         <div className="flex flex-wrap gap-2">
           {f.expense_categories.map((c) => (
-            <span key={c} className="inline-flex items-center gap-1 rounded-full bg-fg/[0.06] py-1 pl-3 pr-1 text-[13px]">
+            <span key={c} className="inline-flex items-center gap-1 rounded-full bg-fg/[0.06] py-1 ps-3 pe-1 text-[13px]">
               {c}
               <IconButton icon="x" label={`Retirer ${c}`} className="h-6 w-6" onClick={() => set("expense_categories", f.expense_categories.filter((x) => x !== c))} />
             </span>
@@ -697,11 +704,11 @@ function EmailSection({ f, patch, set, mail }: { f: BizSettings; patch: Patch; s
                 add();
               }
             }}
-            placeholder="Nouvelle catégorie…"
+            placeholder={tr("Nouvelle catégorie…")}
             className="max-w-xs"
           />
           <Button icon="plus" onClick={add} disabled={!cat.trim()}>
-            Ajouter
+            {tr("Ajouter")}
           </Button>
         </div>
       </Card>

@@ -12,7 +12,7 @@ async function loadFallback(): Promise<SiteData> {
   const services = raw.services.map((s: any, i: number) => ({ ...s, id: i + 1, sort: i + 1, active: true }));
   const bySlug = Object.fromEntries(services.map((s: any) => [s.slug, s.id]));
   const withIds = (rows: any[]) => rows.map((r, i) => ({ ...r, id: id++, sort: i + 1, active: true }));
-  return {
+  const data: SiteData = {
     settings: raw.settings,
     texts: {},
     services,
@@ -29,9 +29,15 @@ async function loadFallback(): Promise<SiteData> {
     pages: withIds(raw.pages ?? []),
     jobs: [],
   };
+  // Channel videos: { "production": "<production slug>", "title_en": …, "video_url": … }
+  data.production_videos = (raw.production_videos ?? []).map((v: any, i: number) => ({
+    thumbnail: "", duration: "", published_at: null, featured: false, ...v, id: 5000 + i, sort: i + 1,
+    production_id: data.productions.find((p) => p.slug === v.production)?.id ?? 0,
+  }));
+  return data;
 }
 
-const EMPTY_LISTS = { productions: [], artists: [], posts: [], pages: [], jobs: [] };
+const EMPTY_LISTS = { productions: [], artists: [], posts: [], pages: [], jobs: [], production_videos: [] };
 
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<SiteData | null>(null);

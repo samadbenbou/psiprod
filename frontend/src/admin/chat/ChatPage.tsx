@@ -4,7 +4,11 @@ import { api } from "../../lib/api";
 import type { Lang } from "../../lib/types";
 import { cn } from "../../lib/utils";
 import { useAdmin } from "../context";
+import { AiAssist } from "../ai";
 import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, LangTabs, Loading, PageHeader, SaveBar, Select, Spinner, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { FaqLanguages } from "./FaqLanguages";
+import { tr, trNode, uiLocale } from "../i18n";
+import { timeAgo } from "../notifications";
 
 /* ------------------------------------------------------------------ types */
 
@@ -44,6 +48,8 @@ type Msg = {
   meta: Meta;
   created_at: string;
   matched?: boolean | null;
+  /** Visitor messages: the language the visitor was chatting in. */
+  lang?: string;
 };
 
 type ListData = { items: Conv[]; counts: Record<Status, number> };
@@ -65,23 +71,23 @@ function toDate(s?: string | null): Date | null {
 
 function clock(s?: string | null) {
   const d = toDate(s);
-  return d ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+  return d ? d.toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" }) : "";
 }
 
 function ago(s?: string | null) {
   const d = toDate(s);
   if (!d) return "—";
   const sec = Math.max(0, (Date.now() - d.getTime()) / 1000);
-  if (sec < 60) return "now";
-  if (sec < 3600) return `${Math.floor(sec / 60)} min`;
-  if (sec < 86400) return `${Math.floor(sec / 3600)} h`;
-  if (sec < 7 * 86400) return d.toLocaleDateString("en-GB", { weekday: "short" });
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+  if (sec < 60) return tr("now");
+  if (sec < 3600) return tr("{n} min", { n: Math.floor(sec / 60) });
+  if (sec < 86400) return tr("{n} h", { n: Math.floor(sec / 3600) });
+  if (sec < 7 * 86400) return d.toLocaleDateString(uiLocale(), { weekday: "short" });
+  return d.toLocaleDateString(uiLocale(), { day: "2-digit", month: "short" });
 }
 
 function fullDate(s?: string | null) {
   const d = toDate(s);
-  return d ? d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+  return d ? d.toLocaleString(uiLocale(), { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 }
 
 function dayLabel(s: string) {
@@ -90,15 +96,15 @@ function dayLabel(s: string) {
   const today = new Date();
   const y = new Date(today);
   y.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return "Today";
-  if (d.toDateString() === y.toDateString()) return "Yesterday";
-  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  if (d.toDateString() === today.toDateString()) return tr("Today");
+  if (d.toDateString() === y.toDateString()) return tr("Yesterday");
+  return d.toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long" });
 }
 
 const flag = (cc?: string | null) =>
   cc && /^[A-Z]{2}$/i.test(cc) ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "";
 
-const displayName = (c: Pick<Conv, "id" | "name">) => c.name?.trim() || `Visitor #${c.id}`;
+const displayName = (c: Pick<Conv, "id" | "name">) => c.name?.trim() || tr("Visitor #{n}", { n: c.id });
 
 function initials(c: Pick<Conv, "id" | "name">) {
   const n = c.name?.trim();
@@ -130,7 +136,8 @@ function linkify(text: string, linkClass: string): ReactNode[] {
   return out;
 }
 
-const newFaqUrl = (text: string, lang?: string | null) => `/admin/faqs/new?question_${asLang(lang)}=${encodeURIComponent(text.trim().slice(0, 250))}`;
+/** New FAQ entry with the question prefilled in the language it was asked in (the editor opens on that language). */
+const newFaqUrl = (text: string, lang?: string | null) => `/admin/faqs/new?question_${asLang(lang)}=${encodeURIComponent(text.trim().slice(0, 250))}&lang=${asLang(lang)}`;
 
 /** setInterval that pauses while the tab is hidden and fires again when it becomes visible. */
 function usePoll(fn: () => void, ms: number | null) {
@@ -157,6 +164,7 @@ function usePoll(fn: () => void, ms: number | null) {
 const TABS = [
   { id: "inbox", label: "Conversations", icon: "messages" },
   { id: "unanswered", label: "Unanswered questions", icon: "alert" },
+  { id: "languages", label: "FAQ languages", icon: "globe" },
   { id: "settings", label: "Assistant settings", icon: "settings" },
 ] as const;
 
@@ -178,28 +186,29 @@ export default function ChatPage() {
     if (id === "inbox") next.delete("tab");
     else next.set("tab", id);
     if (id !== "inbox") next.delete("c");
+    next.delete("missing");
     setParams(next, { replace: true });
   };
 
   return (
     <>
       <PageHeader
-        title="Live chat"
-        description="Conversations from the chat button on the website. The assistant answers general questions from the FAQ; step in whenever a visitor needs a person."
+        title={tr("Live chat")}
+        description={tr("Conversations from the chat button on the website. The assistant answers general questions from the FAQ; step in whenever a visitor needs a person.")}
         actions={
           <>
             <a href="/en?chat=open" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">
-              <Icon name="external" className="h-4 w-4" /> Open on website
+              <Icon name="external" className="h-4 w-4" /> {tr("Open on website")}
             </a>
             <Link to="/admin/faqs" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600">
-              <Icon name="messages" className="h-4 w-4" /> Manage FAQ
+              <Icon name="messages" className="h-4 w-4" /> {tr("Manage FAQ")}
             </Link>
           </>
         }
       />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-fg/[0.05] p-1" role="tablist" aria-label="Live chat">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-fg/[0.05] p-1" role="tablist" aria-label={tr("Live chat")}>
           {TABS.map((t) => {
             const n = t.id === "inbox" ? summary?.needs_reply : t.id === "unanswered" ? summary?.unanswered_7d : 0;
             return (
@@ -212,7 +221,7 @@ export default function ChatPage() {
                 className={cn("flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors", tab === t.id ? "bg-surface text-fg shadow-sm" : "text-fg/55 hover:text-fg")}
               >
                 <Icon name={t.icon} className="h-4 w-4" />
-                {t.label}
+                {trNode(t.label)}
                 {!!n && (
                   <span className={cn("grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[10px] font-bold tabular-nums", t.id === "inbox" ? "bg-brand text-white" : "bg-amber-500/15 text-amber-700 dark:text-amber-300")}>{n}</span>
                 )}
@@ -222,13 +231,14 @@ export default function ChatPage() {
         </div>
         {summary && (
           <p className="text-[13px] text-fg/50">
-            <span className="font-semibold tabular-nums text-fg">{summary.open}</span> open · <span className="font-semibold tabular-nums text-fg">{summary.today}</span> started today
+            <span className="font-semibold tabular-nums text-fg">{summary.open}</span> {tr("open ·")} <span className="font-semibold tabular-nums text-fg">{summary.today}</span> {tr("started today")}
           </p>
         )}
       </div>
 
       {tab === "inbox" && <Inbox onChange={loadSummary} />}
       {tab === "unanswered" && <Unanswered onChange={loadSummary} />}
+      {tab === "languages" && <FaqLanguages initialFilter={params.get("missing")} />}
       {tab === "settings" && <ChatSettings />}
     </>
   );
@@ -311,7 +321,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
   };
 
   if (!data && !failed) return <Loading />;
-  if (!data) return <Empty icon="alert" title="Live chat is not available" text="The chat module could not be loaded on this server. It needs the Node.js API (Vercel) and its database." />;
+  if (!data) return <Empty icon="alert" title={tr("Live chat is not available")} text={tr("The chat module could not be loaded on this server. It needs the Node.js API (Vercel) and its database.")} />;
 
   const items = data.items;
 
@@ -322,7 +332,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
         <div className="space-y-2 border-b border-fg/[0.06] p-3">
           <div className="relative">
             <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, e-mail, message…" className="h-9 ps-9" aria-label="Search conversations" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Search name, e-mail, message…")} className="h-9 ps-9" aria-label={tr("Search conversations")} />
           </div>
           <div className="flex gap-1 overflow-x-auto">
             {FILTERS.map((f) => (
@@ -333,13 +343,13 @@ function Inbox({ onChange }: { onChange: () => void }) {
                 aria-pressed={status === f.id}
                 className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium", status === f.id ? "bg-ink text-white" : "text-fg/55 hover:bg-fg/5")}
               >
-                {f.label}
+                {trNode(f.label)}
                 <span className={cn("tabular-nums", status === f.id ? "text-white/60" : f.id === "needs_reply" && data.counts.needs_reply ? "font-bold text-brand" : "text-fg/35")}>{data.counts[f.id]}</span>
               </button>
             ))}
           </div>
         </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto" aria-label="Conversations">
+        <ul className="min-h-0 flex-1 overflow-y-auto" aria-label={tr("Conversations")}>
           {items.map((c) => (
             <li key={c.id}>
               <button
@@ -358,18 +368,18 @@ function Inbox({ onChange }: { onChange: () => void }) {
                     <span className="shrink-0 text-[11px] tabular-nums text-fg/40">{ago(c.last_message_at)}</span>
                   </span>
                   <span className={cn("mt-0.5 line-clamp-2 text-[13px]", c.unread_admin > 0 ? "text-fg/80" : "text-fg/50")} dir="auto">
-                    {c.last_sender === "agent" ? "You: " : c.last_sender === "bot" ? "Assistant: " : ""}
+                    {c.last_sender === "agent" ? tr("You: ") : c.last_sender === "bot" ? tr("Assistant: ") : ""}
                     {c.last_body || "—"}
                   </span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-1">
-                    {c.needs_reply && c.status === "open" && <Badge tone="red">Needs reply</Badge>}
-                    {c.status === "closed" && <Badge>Closed</Badge>}
-                    {c.bot_paused && c.status === "open" && <Badge tone="green">With team</Badge>}
+                    {c.needs_reply && c.status === "open" && <Badge tone="red">{tr("Needs reply")}</Badge>}
+                    {c.status === "closed" && <Badge>{tr("Closed")}</Badge>}
+                    {c.bot_paused && c.status === "open" && <Badge tone="green">{tr("With team")}</Badge>}
                     <span className="text-[11px] uppercase text-fg/35">{c.lang}</span>
                   </span>
                 </span>
                 {c.unread_admin > 0 && (
-                  <span className="mt-1 grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white" aria-label={`${c.unread_admin} unread`}>
+                  <span className="mt-1 grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white" aria-label={tr("{n} unread", { n: c.unread_admin })}>
                     {c.unread_admin}
                   </span>
                 )}
@@ -379,8 +389,8 @@ function Inbox({ onChange }: { onChange: () => void }) {
           {items.length === 0 && (
             <li className="px-6 py-14 text-center">
               <Icon name="messages" className="mx-auto mb-3 h-7 w-7 text-fg/25" />
-              <p className="text-sm font-medium">{q ? "No conversation matches your search" : status === "needs_reply" ? "Nobody is waiting for a reply" : "No conversations yet"}</p>
-              <p className="mt-1 text-xs text-fg/45">{q || status === "needs_reply" ? "" : "Chats started from the website will appear here."}</p>
+              <p className="text-sm font-medium">{q ? tr("No conversation matches your search") : status === "needs_reply" ? tr("Nobody is waiting for a reply") : tr("No conversations yet")}</p>
+              <p className="mt-1 text-xs text-fg/45">{q || status === "needs_reply" ? "" : tr("Chats started from the website will appear here.")}</p>
             </li>
           )}
         </ul>
@@ -396,8 +406,8 @@ function Inbox({ onChange }: { onChange: () => void }) {
               <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-fg/[0.04] text-fg/40">
                 <Icon name="messages" className="h-6 w-6" />
               </div>
-              <p className="font-semibold">Select a conversation</p>
-              <p className="mt-1 max-w-xs text-sm text-fg/50">Replies appear instantly in the visitor's chat window. If they have left, they also get your reply by e-mail.</p>
+              <p className="font-semibold">{tr("Select a conversation")}</p>
+              <p className="mt-1 max-w-xs text-sm text-fg/50">{tr("Replies appear instantly in the visitor's chat window. If they have left, they also get your reply by e-mail.")}</p>
             </div>
           </div>
         )}
@@ -410,7 +420,7 @@ function Avatar({ conv, size = "md" }: { conv: Conv; size?: "md" | "lg" }) {
   return (
     <span className={cn("relative grid shrink-0 place-items-center rounded-full bg-fg/[0.07] font-semibold text-fg/70", size === "lg" ? "h-14 w-14 text-lg" : "h-9 w-9 text-[13px]")}>
       {initials(conv)}
-      {conv.online && <span className={cn("absolute bottom-0 end-0 rounded-full border-2 border-surface bg-emerald-500", size === "lg" ? "h-3.5 w-3.5" : "h-2.5 w-2.5")} title="Online now" />}
+      {conv.online && <span className={cn("absolute bottom-0 end-0 rounded-full border-2 border-surface bg-emerald-500", size === "lg" ? "h-3.5 w-3.5" : "h-2.5 w-2.5")} title={tr("Online now")} />}
     </span>
   );
 }
@@ -506,7 +516,7 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
     if (r.emailed) fb.success(`Reply sent — also e-mailed to ${r.item.email}`);
   };
 
-  if (error) return <div className="grid h-full place-items-center p-10 text-sm text-fg/45">This conversation could not be loaded.</div>;
+  if (error) return <div className="grid h-full place-items-center p-10 text-sm text-fg/45">{tr("This conversation could not be loaded.")}</div>;
   if (!item) return <Loading />;
 
   const lang = asLang(item.lang);
@@ -516,35 +526,35 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* header */}
         <header className="flex items-center gap-3 border-b border-fg/[0.06] px-4 py-3 sm:px-5">
-          <IconButton icon="back" label="All conversations" onClick={onBack} className="lg:hidden" />
+          <IconButton icon="back" label={tr("All conversations")} onClick={onBack} className="lg:hidden" />
           <Avatar conv={item} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{displayName(item)}</p>
             <p className="truncate text-xs text-fg/45">
-              {item.online ? <span className="font-medium text-emerald-700 dark:text-emerald-400">Online now</span> : <>Last seen {item.last_visitor_at ? `${ago(item.last_visitor_at)}${ago(item.last_visitor_at) === "now" ? "" : " ago"}` : "—"}</>}
+              {item.online ? <span className="font-medium text-emerald-700 dark:text-emerald-400">{tr("Online now")}</span> : <>{item.last_visitor_at ? tr("Last seen {when}", { when: timeAgo(item.last_visitor_at) }) : tr("Last seen")}</>}
               {" · "}
-              {item.bot_paused ? "Assistant paused" : "Assistant answering"}
+              {item.bot_paused ? tr("Assistant paused") : tr("Assistant answering")}
             </p>
           </div>
           <div className="flex items-center gap-1">
             {item.needs_reply && item.status === "open" && (
               <span className="hidden sm:block">
                 <Button size="sm" variant="ghost" icon="check" loading={busy === "handled"} onClick={() => void patch({ needs_reply: false }, "handled", "Marked as handled")}>
-                  Mark handled
+                  {tr("Mark handled")}
                 </Button>
               </span>
             )}
             {item.status === "open" ? (
               <Button size="sm" icon="check" loading={busy === "close"} onClick={() => void patch({ status: "closed" }, "close", "Conversation closed")}>
-                Close
+                {tr("Close")}
               </Button>
             ) : (
               <Button size="sm" icon="refresh" loading={busy === "reopen"} onClick={() => void patch({ status: "open" }, "reopen", "Conversation reopened")}>
-                Reopen
+                {tr("Reopen")}
               </Button>
             )}
-            <IconButton icon="idcard" label="Visitor details" onClick={() => setShowInfo((v) => !v)} className={cn("xl:hidden", showInfo && "bg-fg/5 text-fg")} />
-            <IconButton icon="trash" label="Delete conversation" onClick={() => void remove()} className="hover:text-brand" />
+            <IconButton icon="idcard" label={tr("Visitor details")} onClick={() => setShowInfo((v) => !v)} className={cn("xl:hidden", showInfo && "bg-fg/5 text-fg")} />
+            <IconButton icon="trash" label={tr("Delete conversation")} onClick={() => void remove()} className="hover:text-brand" />
           </div>
         </header>
 
@@ -579,10 +589,10 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
               </div>
             );
           })}
-          {msgs.length === 0 && <p className="py-10 text-center text-sm text-fg/40">No messages.</p>}
+          {msgs.length === 0 && <p className="py-10 text-center text-sm text-fg/40">{tr("No messages.")}</p>}
         </div>
 
-        <Composer conv={item} onSent={sent} />
+        <Composer conv={item} msgs={msgs} onSent={sent} />
       </div>
 
       <aside className="hidden w-[280px] shrink-0 overflow-y-auto border-s border-fg/[0.07] xl:block">
@@ -599,6 +609,7 @@ const KIND_NOTE: Record<string, string> = {
   handoff: "Asked for contact details",
   handoff_done: "Team notified",
   smalltalk: "Small talk",
+  lang: "Visitor switched language",
 };
 
 function Bubble({ m, lang }: { m: Msg; lang: Lang }) {
@@ -607,7 +618,7 @@ function Bubble({ m, lang }: { m: Msg; lang: Lang }) {
       <div className="flex items-center gap-3 py-1 text-[11.5px] text-fg/40">
         <span className="h-px flex-1 bg-fg/[0.08]" />
         <span>
-          <span className="font-semibold text-fg/60">{m.agent_name || m.body}</span> joined · {clock(m.created_at)}
+          <span className="font-semibold text-fg/60">{m.agent_name || m.body}</span> {tr("joined ·")} {clock(m.created_at)}
         </span>
         <span className="h-px flex-1 bg-fg/[0.08]" />
       </div>
@@ -642,8 +653,8 @@ function Bubble({ m, lang }: { m: Msg; lang: Lang }) {
       <div className={cn("mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[11px] text-fg/40", mine && "justify-end")}>
         {m.sender === "bot" && (
           <span className="inline-flex items-center gap-1">
-            <Icon name="bot" className="h-3 w-3" /> Assistant
-            {kind && KIND_NOTE[kind] && <> · {KIND_NOTE[kind]}</>}
+            <Icon name="bot" className="h-3 w-3" /> {tr("Assistant")}
+            {kind && KIND_NOTE[kind] && <> · {tr(KIND_NOTE[kind])}</>}
             {m.faq_id && (
               <>
                 {" · "}
@@ -658,13 +669,18 @@ function Bubble({ m, lang }: { m: Msg; lang: Lang }) {
         <span className="tabular-nums" title={fullDate(m.created_at)}>
           {clock(m.created_at)}
         </span>
+        {m.sender === "visitor" && m.lang && m.lang !== lang && (
+          <span className="rounded bg-fg/[0.06] px-1.5 py-px text-[10px] font-semibold uppercase text-fg/55" title={`Written in ${LANG_NAMES[m.lang] || m.lang}`}>
+            {m.lang}
+          </span>
+        )}
         {m.sender === "visitor" && m.matched === false && (
           <>
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
-              <Icon name="alert" className="h-3 w-3" /> Not in the FAQ
+              <Icon name="alert" className="h-3 w-3" /> {tr("Not in the FAQ")}
             </span>
-            <Link to={newFaqUrl(m.body, lang)} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
-              <Icon name="plus" className="h-3 w-3" /> Create FAQ
+            <Link to={newFaqUrl(m.body, m.lang || lang)} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+              <Icon name="plus" className="h-3 w-3" /> {tr("Create FAQ")}
             </Link>
           </>
         )}
@@ -708,12 +724,12 @@ function VisitorInfo({
         <div className="flex flex-col items-center text-center">
           <Avatar conv={item} size="lg" />
           <p className="mt-3 font-semibold">{displayName(item)}</p>
-          <p className="text-xs text-fg/45">{item.online ? "Online now" : item.last_visitor_at ? `Last seen ${fullDate(item.last_visitor_at)}` : "Visitor"}</p>
+          <p className="text-xs text-fg/45">{item.online ? tr("Online now") : item.last_visitor_at ? tr("Last seen {when}", { when: fullDate(item.last_visitor_at) }) : tr("Visitor")}</p>
         </div>
       )}
 
       <div>
-        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg/40">Contact</p>
+        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg/40">{tr("Contact")}</p>
         {item.email || item.phone ? (
           <div className="space-y-1.5 text-sm">
             {item.email && (
@@ -727,13 +743,13 @@ function VisitorInfo({
                   <Icon name="phone" className="h-4 w-4 shrink-0 text-fg/40" /> {item.phone}
                 </a>
                 <a href={waLink(item.phone)} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-emerald-700 hover:underline dark:text-emerald-400">
-                  <Icon name="whatsapp" className="h-4 w-4 shrink-0" /> WhatsApp
+                  <Icon name="whatsapp" className="h-4 w-4 shrink-0" /> {tr("WhatsApp")}
                 </a>
               </>
             )}
           </div>
         ) : (
-          <p className="text-[13px] text-fg/45">No contact details yet. The visitor is asked for them when they request the team.</p>
+          <p className="text-[13px] text-fg/45">{tr("No contact details yet. The visitor is asked for them when they request the team.")}</p>
         )}
       </div>
 
@@ -741,7 +757,7 @@ function VisitorInfo({
         {rows.map(([k, v]) =>
           v ? (
             <div key={k} className="min-w-0">
-              <dt className="text-xs text-fg/45">{k}</dt>
+              <dt className="text-xs text-fg/45">{tr(k)}</dt>
               <dd className="mt-0.5 font-medium">{v}</dd>
             </div>
           ) : null,
@@ -752,13 +768,13 @@ function VisitorInfo({
         <Toggle
           checked={!item.bot_paused}
           onChange={(v) => void patch({ bot_paused: !v }, "bot", v ? "The assistant answers again" : "Assistant paused")}
-          label="Assistant answers"
-          hint={item.bot_paused ? "Paused: the team is handling this chat." : "Pauses automatically when you reply."}
+          label={tr("Assistant answers")}
+          hint={item.bot_paused ? tr("Paused: the team is handling this chat.") : tr("Pauses automatically when you reply.")}
         />
-        <Toggle checked={item.needs_reply} onChange={(v) => void patch({ needs_reply: v }, "flag", v ? "Flagged as needing a reply" : "Marked as handled")} label="Needs a reply" hint="Shown in the Needs reply filter." />
+        <Toggle checked={item.needs_reply} onChange={(v) => void patch({ needs_reply: v }, "flag", v ? "Flagged as needing a reply" : "Marked as handled")} label={tr("Needs a reply")} hint={tr("Shown in the Needs reply filter.")} />
         {busy && (
           <p className="flex items-center gap-2 text-xs text-fg/45">
-            <Spinner className="h-3.5 w-3.5" /> Saving…
+            <Spinner className="h-3.5 w-3.5" /> {tr("Saving…")}
           </p>
         )}
       </div>
@@ -768,7 +784,16 @@ function VisitorInfo({
 
 /* --------------------------------------------------------------- composer */
 
-function Composer({ conv, onSent }: { conv: Conv; onSent: (r: { messages: Msg[]; item: Conv; emailed: boolean }) => void }) {
+/** The end of a conversation as plain text, for the AI reply suggestion. */
+function chatTranscript(msgs: Msg[]) {
+  const who: Record<Msg["sender"], string> = { visitor: "Visitor", bot: "Assistant (FAQ bot)", agent: "PSIPROD team", system: "System" };
+  const lines = msgs.filter((m) => m.sender !== "system" && m.body.trim()).map((m) => `${who[m.sender]}: ${m.body.replace(/\s+/g, " ").trim()}`);
+  let out = "";
+  for (let i = lines.length - 1; i >= 0 && out.length < 2800; i--) out = `${lines[i]}\n${out}`;
+  return out.trim();
+}
+
+function Composer({ conv, msgs, onSent }: { conv: Conv; msgs: Msg[]; onSent: (r: { messages: Msg[]; item: Conv; emailed: boolean }) => void }) {
   const fb = useFeedback();
   const { user } = useAdmin();
   const [text, setText] = useState("");
@@ -828,10 +853,26 @@ function Composer({ conv, onSent }: { conv: Conv; onSent: (r: { messages: Msg[];
 
   return (
     <div className="relative border-t border-fg/[0.06] bg-surface p-3 sm:p-4">
-      {conv.status === "closed" && <p className="mb-2 text-xs text-fg/45">This conversation is closed. Sending a reply reopens it.</p>}
+      {conv.status === "closed" && <p className="mb-2 text-xs text-fg/45">{tr("This conversation is closed. Sending a reply reopens it.")}</p>}
       {picker && <FaqPicker lang={asLang(conv.lang)} onPick={insert} onClose={() => setPicker(false)} />}
       <div className="flex items-end gap-2 rounded-xl border border-fg/[0.12] bg-surface p-1.5 transition-[border-color,box-shadow] focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]">
-        <IconButton icon="texts" label="Insert an FAQ answer" onClick={() => setPicker((v) => !v)} className={cn("h-9 w-9 shrink-0", picker && "bg-fg/5 text-fg")} aria-expanded={picker} />
+        <IconButton icon="texts" label={tr("Insert an FAQ answer")} onClick={() => setPicker((v) => !v)} className={cn("h-9 w-9 shrink-0", picker && "bg-fg/5 text-fg")} aria-expanded={picker} />
+        <AiAssist
+          field="chat_reply"
+          label={tr("Réponse au visiteur")}
+          lang={asLang(conv.lang)}
+          value={text}
+          resource="live_chat"
+          up
+          alignStart
+          multiline
+          className="self-center"
+          context={() => ({ visitor: displayName(conv), page: conv.page || "", conversation: chatTranscript(msgs) })}
+          onApply={(t) => {
+            setText(t);
+            requestAnimationFrame(() => ref.current?.focus());
+          }}
+        />
         <textarea
           ref={ref}
           value={text}
@@ -840,17 +881,17 @@ function Composer({ conv, onSent }: { conv: Conv; onSent: (r: { messages: Msg[];
           rows={1}
           dir="auto"
           maxLength={4000}
-          placeholder={`Reply to ${displayName(conv)} as ${user?.name || "PSIPROD"}…`}
-          aria-label="Reply"
+          placeholder={tr("Reply to {visitor} as {name}…", { visitor: displayName(conv), name: user?.name || "PSIPROD" })}
+          aria-label={tr("Reply")}
           className="max-h-[200px] min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-sm leading-relaxed text-fg outline-none placeholder:text-fg/35"
         />
         <Button variant="primary" size="sm" icon="reply" loading={sending} disabled={!text.trim()} onClick={() => void send()} className="h-9 shrink-0">
-          Send
+          {tr("Send")}
         </Button>
       </div>
       <p className="mt-1.5 hidden px-1 text-[11px] text-fg/40 sm:block">
-        <kbd className="font-sans font-semibold">Enter</kbd> to send · <kbd className="font-sans font-semibold">Shift + Enter</kbd> for a new line
-        {conv.email && !conv.online && <> · the visitor is away: your reply is also e-mailed to {conv.email}</>}
+        <kbd className="font-sans font-semibold">{tr("Enter")}</kbd> {tr("to send ·")} <kbd className="font-sans font-semibold">{tr("Shift + Enter")}</kbd> {tr("for a new line")}
+        {conv.email && !conv.online && <> {tr("· the visitor is away: your reply is also e-mailed to")} {conv.email}</>}
       </p>
     </div>
   );
@@ -885,7 +926,7 @@ function FaqPicker({ lang, onPick, onClose }: { lang: Lang; onPick: (s: string) 
       <div className="flex items-center gap-2 border-b border-fg/[0.06] p-2.5">
         <div className="relative flex-1">
           <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the FAQ…" className="h-9 ps-9" aria-label="Search the FAQ" />
+          <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search the FAQ…")} className="h-9 ps-9" aria-label={tr("Search the FAQ")} />
         </div>
         <div className="flex rounded-lg bg-fg/[0.05] p-0.5">
           {LANGS.map((x) => (
@@ -894,7 +935,7 @@ function FaqPicker({ lang, onPick, onClose }: { lang: Lang; onPick: (s: string) 
             </button>
           ))}
         </div>
-        <IconButton icon="x" label="Close" onClick={onClose} />
+        <IconButton icon="x" label={tr("Close")} onClick={onClose} />
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto p-1.5" data-lenis-prevent>
         {loading && !data && (
@@ -909,14 +950,14 @@ function FaqPicker({ lang, onPick, onClose }: { lang: Lang; onPick: (s: string) 
               <button type="button" onClick={() => onPick(answer)} className="w-full rounded-xl px-3 py-2.5 text-start hover:bg-fg/[0.04]" dir={l === "ar" ? "rtl" : "ltr"}>
                 <span className="flex items-center gap-2 text-[13px] font-semibold">
                   <span className={cn("truncate", l === "ar" && "font-arabic")}>{f[`question_${l}`] || f.question_en}</span>
-                  {!f.active && <Badge>Inactive</Badge>}
+                  {!f.active && <Badge>{tr("Inactive")}</Badge>}
                 </span>
                 <span className={cn("mt-0.5 line-clamp-2 text-xs text-fg/50", l === "ar" && "font-arabic")}>{answer}</span>
               </button>
             </li>
           );
         })}
-        {data && list.length === 0 && <li className="p-6 text-center text-sm text-fg/45">No FAQ matches “{q}”.</li>}
+        {data && list.length === 0 && <li className="p-6 text-center text-sm text-fg/45">{tr("No FAQ matches “")}{q}”.</li>}
       </ul>
     </div>
   );
@@ -946,14 +987,14 @@ function Unanswered({ onChange }: { onChange: () => void }) {
   return (
     <Card
       padded={false}
-      title="Questions the assistant could not answer"
-      description="Turn the frequent ones into FAQ entries: the assistant will answer them automatically next time."
+      title={tr("Questions the assistant could not answer")}
+      description={tr("Turn the frequent ones into FAQ entries: the assistant will answer them automatically next time.")}
       actions={
-        <Select value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-9 w-auto" aria-label="Period">
-          <option value={7}>Last 7 days</option>
-          <option value={30}>Last 30 days</option>
-          <option value={90}>Last 90 days</option>
-          <option value={365}>Last 12 months</option>
+        <Select value={days} onChange={(e) => setDays(Number(e.target.value))} className="h-9 w-auto" aria-label={tr("Period")}>
+          <option value={7}>{tr("Last 7 days")}</option>
+          <option value={30}>{tr("Last 30 days")}</option>
+          <option value={90}>{tr("Last 90 days")}</option>
+          <option value={365}>{tr("Last 12 months")}</option>
         </Select>
       }
     >
@@ -961,19 +1002,19 @@ function Unanswered({ onChange }: { onChange: () => void }) {
         <Loading />
       ) : items.length === 0 ? (
         <div className="p-6">
-          <Empty icon="check" title="All questions were answered" text="When the assistant cannot find an answer in the FAQ, the visitor's question is listed here." />
+          <Empty icon="check" title={tr("All questions were answered")} text={tr("When the assistant cannot find an answer in the FAQ, the visitor's question is listed here.")} />
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-fg/[0.06] bg-raised text-start text-xs text-fg/50">
-                <th className="px-5 py-2.5 text-start font-medium">Question</th>
-                <th className="px-3 py-2.5 text-end font-medium">Asked</th>
-                <th className="px-3 py-2.5 text-start font-medium">Lang.</th>
-                <th className="px-3 py-2.5 text-start font-medium">Last</th>
+                <th className="px-5 py-2.5 text-start font-medium">{tr("Question")}</th>
+                <th className="px-3 py-2.5 text-end font-medium">{tr("Asked")}</th>
+                <th className="px-3 py-2.5 text-start font-medium">{tr("Lang.")}</th>
+                <th className="px-3 py-2.5 text-start font-medium">{tr("Last")}</th>
                 <th className="px-5 py-2.5 text-end font-medium">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{tr("Actions")}</span>
                 </th>
               </tr>
             </thead>
@@ -991,12 +1032,12 @@ function Unanswered({ onChange }: { onChange: () => void }) {
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-1">
                       <Link to={newFaqUrl(r.text, r.lang)} className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13px] font-medium text-white hover:bg-brand-600">
-                        <Icon name="plus" className="h-4 w-4" /> Create FAQ
+                        <Icon name="plus" className="h-4 w-4" /> {tr("Create FAQ")}
                       </Link>
-                      <Link to={`/admin/chat?c=${r.conversation_id}`} title="View conversation" aria-label="View conversation" className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 hover:bg-fg/5 hover:text-fg">
+                      <Link to={`/admin/chat?c=${r.conversation_id}`} title={tr("View conversation")} aria-label={tr("View conversation")} className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 hover:bg-fg/5 hover:text-fg">
                         <Icon name="eye" className="h-4 w-4" />
                       </Link>
-                      <IconButton icon="x" label="Dismiss" onClick={() => void dismiss(r)} />
+                      <IconButton icon="x" label={tr("Dismiss")} onClick={() => void dismiss(r)} />
                     </div>
                   </td>
                 </tr>
@@ -1052,7 +1093,7 @@ function ChatSettings() {
   }, [form]);
 
   if (loading && !data) return <Loading />;
-  if (!data || !form) return <Empty icon="alert" title="Settings unavailable" text="The chat settings could not be loaded." />;
+  if (!data || !form) return <Empty icon="alert" title={tr("Settings unavailable")} text={tr("The chat settings could not be loaded.")} />;
 
   const set = (k: string, v: string | boolean) => setForm((f) => (f ? { ...f, [k]: v } : f));
 
@@ -1075,39 +1116,39 @@ function ChatSettings() {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="space-y-6">
-        <Card title="Chat button" description="The floating chat button appears on every page of the website.">
+        <Card title={tr("Chat button")} description={tr("The floating chat button appears on every page of the website.")}>
           <div className="space-y-5">
-            <Toggle checked={!!form.enabled} onChange={(v) => set("enabled", v)} label="Show the chat on the website" hint="When off, the button is hidden; existing conversations stay here." />
+            <Toggle checked={!!form.enabled} onChange={(v) => set("enabled", v)} label={tr("Show the chat on the website")} hint={tr("When off, the button is hidden; existing conversations stay here.")} />
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Name shown in the chat header" hint="Your own name is shown on the replies you send.">
+              <Field label={tr("Name shown in the chat header")} hint={tr("Your own name is shown on the replies you send.")}>
                 <Input value={String(form.agent_name || "")} onChange={(e) => set("agent_name", e.target.value)} maxLength={60} />
               </Field>
-              <Field label="WhatsApp number" hint={data.site_whatsapp ? `Leave empty to use the number from Settings (${data.site_whatsapp}).` : "International format, e.g. +212 6…"}>
+              <Field label={tr("WhatsApp number")} hint={data.site_whatsapp ? `Leave empty to use the number from Settings (${data.site_whatsapp}).` : tr("International format, e.g. +212 6…")}>
                 <Input value={String(form.whatsapp || "")} onChange={(e) => set("whatsapp", e.target.value)} placeholder={data.site_whatsapp || "+212…"} dir="ltr" inputMode="tel" />
               </Field>
             </div>
           </div>
         </Card>
 
-        <Card title="Notifications">
+        <Card title={tr("Notifications")}>
           {!data.mail && (
             <div className="mb-5 flex gap-3 rounded-xl bg-amber-500/10 p-3.5 text-[13px] text-amber-800 dark:text-amber-300">
               <Icon name="alert" className="h-4 w-4 shrink-0" />
-              <span>E-mail sending is not configured (SMTP_* variables on Vercel), so these e-mails are not sent yet. Conversations still arrive here.</span>
+              <span>{tr("E-mail sending is not configured (SMTP_* variables on Vercel), so these e-mails are not sent yet. Conversations still arrive here.")}</span>
             </div>
           )}
           <div className="space-y-4">
             <Toggle
               checked={!!form.notify}
               onChange={(v) => set("notify", v)}
-              label="E-mail the team when a visitor asks for a person"
-              hint={data.notify_to ? `Sent to ${data.notify_to} (notification address in Settings).` : "Set a notification or contact e-mail in Settings."}
+              label={tr("E-mail the team when a visitor asks for a person")}
+              hint={data.notify_to ? `Sent to ${data.notify_to} (notification address in Settings).` : tr("Set a notification or contact e-mail in Settings.")}
             />
-            <Toggle checked={!!form.email_replies} onChange={(v) => set("email_replies", v)} label="E-mail your replies to visitors who left the website" hint="Only when the visitor gave an e-mail address. The e-mail links back to the conversation." />
+            <Toggle checked={!!form.email_replies} onChange={(v) => set("email_replies", v)} label={tr("E-mail your replies to visitors who left the website")} hint={tr("Only when the visitor gave an e-mail address. The e-mail links back to the conversation.")} />
           </div>
         </Card>
 
-        <Card title="Assistant messages" description="Texts of the automatic replies, in each language. Answers to questions come from the FAQ." actions={<LangTabs value={lang} onChange={setLang} missing={missing} />}>
+        <Card title={tr("Assistant messages")} description={tr("Texts of the automatic replies, in each language. Answers to questions come from the FAQ.")} actions={<LangTabs value={lang} onChange={setLang} missing={missing} />}>
           <div className="space-y-5">
             {TEXT_FIELDS.map((f) => {
               const k = `${f.key}_${lang}`;
@@ -1118,15 +1159,15 @@ function ChatSettings() {
                   key={k}
                   label={
                     <span className="flex items-center justify-between gap-3">
-                      {f.label}
+                      {trNode(f.label)}
                       {def && value !== def && (
                         <button type="button" onClick={() => set(k, def)} className="text-xs font-normal text-fg/45 hover:text-brand">
-                          Restore default
+                          {tr("Restore default")}
                         </button>
                       )}
                     </span>
                   }
-                  hint={f.hint}
+                  hint={trNode(f.hint)}
                 >
                   {f.rows === 1 ? (
                     <Input value={value} onChange={(e) => set(k, e.target.value)} placeholder={def} dir={rtl ? "rtl" : "ltr"} maxLength={600} />
@@ -1198,7 +1239,7 @@ function TestBox() {
   const label = res ? RESULT_LABEL[res.result] || [res.result, "neutral"] : null;
 
   return (
-    <Card title="Test the assistant" description="Type a question as a visitor would to see which FAQ answer the assistant picks (saved FAQ entries).">
+    <Card title={tr("Test the assistant")} description={tr("Type a question as a visitor would to see which FAQ answer the assistant picks (saved FAQ entries).")}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -1206,14 +1247,14 @@ function TestBox() {
         }}
         className="space-y-3"
       >
-        <Textarea value={q} onChange={(e) => setQ(e.target.value)} rows={2} placeholder="e.g. How much does a logo cost?" dir="auto" aria-label="Visitor question" onKeyDown={(e) => {
+        <Textarea value={q} onChange={(e) => setQ(e.target.value)} rows={2} placeholder={tr("e.g. How much does a logo cost?")} dir="auto" aria-label={tr("Visitor question")} onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             void run();
           }
         }} />
         <div className="flex gap-2">
-          <Select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="w-auto" aria-label="Answer language">
+          <Select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="w-auto" aria-label={tr("Answer language")}>
             {LANGS.map((l) => (
               <option key={l} value={l}>
                 {LANG_NAMES[l]}
@@ -1221,7 +1262,7 @@ function TestBox() {
             ))}
           </Select>
           <Button type="submit" variant="dark" icon="search" loading={busy} disabled={!q.trim()} className="flex-1">
-            Test
+            {tr("Test")}
           </Button>
         </div>
       </form>
@@ -1232,18 +1273,18 @@ function TestBox() {
             <Badge tone={label[1]}>{label[0]}</Badge>
             {res.faq_id && (
               <Link to={`/admin/faqs/${res.faq_id}`} className="text-[13px] font-medium text-brand hover:underline">
-                Edit this answer
+                {tr("Edit this answer")}
               </Link>
             )}
             {res.result === "fallback" && (
               <Link to={newFaqUrl(q, lang)} className="text-[13px] font-medium text-brand hover:underline">
-                Create an FAQ for it
+                {tr("Create an FAQ for it")}
               </Link>
             )}
           </div>
           {res.top.length > 0 && (
             <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg/40">Closest FAQ entries</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg/40">{tr("Closest FAQ entries")}</p>
               <ul className="space-y-2.5">
                 {res.top.map((t) => {
                   const chosen = t.id === res.faq_id || res.suggestions.includes(t.id);
@@ -1256,19 +1297,19 @@ function TestBox() {
                         </span>
                         <span className="relative mt-1 block h-1.5 overflow-hidden rounded-full bg-fg/[0.06]">
                           <span className={cn("absolute inset-y-0 start-0 rounded-full", t.score >= res.thresholds.confident ? "bg-emerald-500" : t.score >= res.thresholds.possible ? "bg-amber-400" : "bg-fg/25")} style={{ width: `${Math.min(100, (t.score / max) * 100)}%` }} />
-                          <span className="absolute inset-y-0 w-px bg-fg/40" style={{ insetInlineStart: `${(res.thresholds.confident / max) * 100}%` }} title="Answer threshold" />
+                          <span className="absolute inset-y-0 w-px bg-fg/40" style={{ insetInlineStart: `${(res.thresholds.confident / max) * 100}%` }} title={tr("Answer threshold")} />
                         </span>
                       </Link>
                     </li>
                   );
                 })}
               </ul>
-              <p className="mt-2 text-[11px] text-fg/40">The line marks the score needed to answer directly. Add keywords to an entry to raise its score.</p>
+              <p className="mt-2 text-[11px] text-fg/40">{tr("The line marks the score needed to answer directly. Add keywords to an entry to raise its score.")}</p>
             </div>
           )}
           {res.tokens.length > 0 && (
             <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg/40">Understood as</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fg/40">{tr("Understood as")}</p>
               <div className="flex flex-wrap gap-1">
                 {res.tokens.map((t, i) => (
                   <span key={`${t}-${i}`} className={cn("rounded-md px-1.5 py-0.5 text-[11px]", t.startsWith("zz") ? "bg-brand/10 font-semibold text-brand-600 dark:text-brand-300" : "bg-fg/[0.06] text-fg/60")} dir="auto">

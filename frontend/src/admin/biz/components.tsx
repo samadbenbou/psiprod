@@ -8,6 +8,7 @@ import { Button, Field, Icon, IconButton, Input, Modal, Select, Textarea, Toggle
 import { CURRENCY_LABEL, DOC_META, METHODS, PAY_STATUS, STATUS_META, dateFr, money, round2, statusLabel, today, type Tone } from "./calc";
 import { useBiz } from "./store";
 import type { BizDoc, DocType, Party } from "./types";
+import { tr, trNode } from "../i18n";
 
 /* ------------------------------------------------------------------ pills & small bits */
 
@@ -25,7 +26,7 @@ export function Pill({ tone = "neutral", children, dot = true, className }: { to
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-semibold", TONES[tone], className)}>
       {dot && <span className={cn("h-1.5 w-1.5 rounded-full", DOTS[tone])} />}
-      {children}
+      {trNode(children)}
     </span>
   );
 }
@@ -38,7 +39,7 @@ export function StatusPill({ status, type }: { status: string; type?: DocType })
 export function PayPill({ status }: { status: string | null }) {
   if (!status) return <span className="text-fg/30">—</span>;
   const m = PAY_STATUS[status] || { label: status, tone: "neutral" as Tone };
-  return <Pill tone={m.tone}>{m.label}</Pill>;
+  return <Pill tone={m.tone}>{trNode(m.label)}</Pill>;
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange, className }: { tabs: { id: T; label: string; count?: number; icon?: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
@@ -56,7 +57,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: { t
           )}
         >
           {t.icon && <Icon name={t.icon} className="h-4 w-4" />}
-          {t.label}
+          {trNode(t.label)}
           {t.count !== undefined && (
             <span className={cn("min-w-5 rounded-full px-1.5 text-[11px] font-semibold tabular-nums", value === t.id ? "bg-surface/20" : "bg-fg/[0.07]")}>{t.count}</span>
           )}
@@ -95,8 +96,8 @@ export function Alert({ tone = "red", icon = "alert", title, children, action }:
     >
       <Icon name={icon} className={cn("mt-0.5 h-5 w-5 shrink-0", tone === "red" ? "text-brand-600" : tone === "amber" ? "text-amber-700" : tone === "blue" ? "text-sky-700" : "text-emerald-700")} />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-semibold">{title}</p>
-        {children && <div className="mt-0.5 text-fg/65">{children}</div>}
+        <p className="font-semibold">{trNode(title)}</p>
+        {children && <div className="mt-0.5 text-fg/65">{trNode(children)}</div>}
       </div>
       {action}
     </div>
@@ -108,7 +109,7 @@ export function Alert({ tone = "red", icon = "alert", title, children, action }:
 export function TableWrap({ children, className, minWidth = 860 }: { children: ReactNode; className?: string; minWidth?: number }) {
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface", className)}>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-sm" style={{ minWidth }}>
           {children}
         </table>
@@ -117,13 +118,16 @@ export function TableWrap({ children, className, minWidth = 860 }: { children: R
   );
 }
 
+/** Singular name of a document type in the interface language ("Devis" is also the French plural). */
+export const docLabel = (type: DocType) => (type === "quote" ? tr("Devis (singulier)") : tr(DOC_META[type].label));
+
 export function Th({ children, className, align = "left", onClick, sorted }: { children?: ReactNode; className?: string; align?: "left" | "right" | "center"; onClick?: () => void; sorted?: "asc" | "desc" | null }) {
   return (
     <th
       scope="col"
       className={cn(
         "border-b border-fg/[0.07] bg-fg/[0.02] px-3 py-2.5 text-[11.5px] font-semibold uppercase tracking-wide text-fg/50 first:ps-5 last:pe-5",
-        align === "right" && "text-right",
+        align === "right" && "text-end",
         align === "center" && "text-center",
         onClick && "cursor-pointer select-none hover:text-fg",
         className,
@@ -132,7 +136,7 @@ export function Th({ children, className, align = "left", onClick, sorted }: { c
       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
     >
       <span className={cn("inline-flex items-center gap-1", align === "right" && "flex-row-reverse")}>
-        {children}
+        {trNode(children)}
         {sorted && <Icon name="chevronDown" className={cn("h-3 w-3", sorted === "asc" && "rotate-180")} />}
       </span>
     </th>
@@ -141,7 +145,7 @@ export function Th({ children, className, align = "left", onClick, sorted }: { c
 
 export function Td({ children, className, align = "left", colSpan }: { children?: ReactNode; className?: string; align?: "left" | "right" | "center"; colSpan?: number }) {
   return (
-    <td colSpan={colSpan} className={cn("border-b border-fg/[0.05] px-3 py-3 align-middle first:ps-5 last:pe-5", align === "right" && "text-right tabular-nums", align === "center" && "text-center", className)}>
+    <td colSpan={colSpan} className={cn("border-b border-fg/[0.05] px-3 py-3 align-middle first:ps-5 last:pe-5", align === "right" && "text-end tabular-nums", align === "center" && "text-center", className)}>
       {children}
     </td>
   );
@@ -201,7 +205,7 @@ export function Menu({ items, label = "Plus d’actions", trigger, align = "end"
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.12 }}
-            className={cn("absolute z-50 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-fg/10 bg-surface p-1 text-left shadow-xl", align === "end" ? "end-0" : "start-0")}
+            className={cn("absolute z-50 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-fg/10 bg-surface p-1 text-start shadow-xl", align === "end" ? "end-0" : "start-0")}
           >
             {items.map((it, i) =>
               it.divider ? (
@@ -209,7 +213,7 @@ export function Menu({ items, label = "Plus d’actions", trigger, align = "end"
               ) : it.to ? (
                 <Link key={i} role="menuitem" to={it.to} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-fg/5">
                   {it.icon && <Icon name={it.icon} className="h-4 w-4 text-fg/50" />}
-                  {it.label}
+                  {trNode(it.label)}
                 </Link>
               ) : (
                 <button
@@ -221,10 +225,10 @@ export function Menu({ items, label = "Plus d’actions", trigger, align = "end"
                     setOpen(false);
                     it.onClick?.();
                   }}
-                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-fg/5 disabled:opacity-40", it.danger && "text-brand-600")}
+                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm hover:bg-fg/5 disabled:opacity-40", it.danger && "text-brand-600")}
                 >
                   {it.icon && <Icon name={it.icon} className={cn("h-4 w-4", it.danger ? "text-brand-600" : "text-fg/50")} />}
-                  {it.label}
+                  {trNode(it.label)}
                 </button>
               ),
             )}
@@ -280,10 +284,10 @@ export const PERIODS = [
 
 export function PeriodSelect({ value, onChange, className }: { value: string; onChange: (p: Period) => void; className?: string }) {
   return (
-    <Select value={value} onChange={(e) => onChange(periodOf(e.target.value))} className={cn("w-auto min-w-[170px]", className)} aria-label="Période">
+    <Select value={value} onChange={(e) => onChange(periodOf(e.target.value))} className={cn("w-auto min-w-[170px]", className)} aria-label={tr("Période")}>
       {PERIODS.map((p) => (
         <option key={p.key} value={p.key}>
-          {p.label}
+          {trNode(p.label)}
         </option>
       ))}
     </Select>
@@ -360,7 +364,7 @@ export function PartySelect({
         aria-required={required}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-surface px-3 text-left text-sm outline-none transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]",
+          "flex h-10 w-full items-center justify-between gap-2 rounded-lg border bg-surface px-3 text-start text-sm outline-none transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]",
           invalid ? "border-brand" : "border-fg/[0.12]",
         )}
       >
@@ -371,7 +375,7 @@ export function PartySelect({
               {selected.code && <span className="ms-2 text-xs text-fg/40">{selected.code}</span>}
             </>
           ) : (
-            placeholder || (kind === "clients" ? "Choisir un client…" : "Choisir un fournisseur…")
+            placeholder || (kind === "clients" ? tr("Choisir un client…") : tr("Choisir un fournisseur…"))
           )}
         </span>
         <Icon name="chevronDown" className="h-4 w-4 shrink-0 text-fg/40" />
@@ -382,7 +386,7 @@ export function PartySelect({
             <Input
               autoFocus
               value={q}
-              placeholder="Rechercher par nom, code, ICE…"
+              placeholder={tr("Rechercher par nom, code, ICE…")}
               onChange={(e) => {
                 setQ(e.target.value);
                 setActive(0);
@@ -406,31 +410,31 @@ export function PartySelect({
           <ul id={listId} role="listbox" className="max-h-64 overflow-y-auto p-1">
             {allowEmpty && (
               <li role="option" aria-selected={value === null}>
-                <button type="button" onClick={() => pick(null)} className="w-full rounded-lg px-3 py-2 text-left text-sm text-fg/55 hover:bg-fg/5">
+                <button type="button" onClick={() => pick(null)} className="w-full rounded-lg px-3 py-2 text-start text-sm text-fg/55 hover:bg-fg/5">
                   {allowEmpty}
                 </button>
               </li>
             )}
-            {items === null && <li className="px-3 py-2 text-sm text-fg/45">Chargement…</li>}
+            {items === null && <li className="px-3 py-2 text-sm text-fg/45">{tr("Chargement…")}</li>}
             {list.map((p, i) => (
               <li key={p.id} role="option" aria-selected={p.id === value}>
                 <button
                   type="button"
                   onMouseEnter={() => setActive(i)}
                   onClick={() => pick(p)}
-                  className={cn("flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm", i === active ? "bg-fg/5" : "", p.id === value && "font-semibold")}
+                  className={cn("flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-start text-sm", i === active ? "bg-fg/5" : "", p.id === value && "font-semibold")}
                 >
                   <span className="min-w-0 truncate">{p.name}</span>
                   <span className="shrink-0 text-xs text-fg/40">{[p.code, p.city].filter(Boolean).join(" · ")}</span>
                 </button>
               </li>
             ))}
-            {items !== null && !list.length && <li className="px-3 py-2 text-sm text-fg/45">Aucun résultat.</li>}
+            {items !== null && !list.length && <li className="px-3 py-2 text-sm text-fg/45">{tr("Aucun résultat.")}</li>}
           </ul>
           <div className="border-t border-fg/[0.07] p-1">
             <button type="button" onClick={() => setCreating(q.trim() || "")} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-brand-600 hover:bg-brand/5">
               <Icon name="plus" className="h-4 w-4" />
-              {q.trim() ? `Créer « ${q.trim()} »` : kind === "clients" ? "Nouveau client" : "Nouveau fournisseur"}
+              {q.trim() ? `Créer « ${q.trim()} »` : kind === "clients" ? tr("Nouveau client") : tr("Nouveau fournisseur")}
             </button>
           </div>
         </div>
@@ -519,20 +523,20 @@ export function PartyModal({
       open={open}
       onClose={onClose}
       size="lg"
-      title={f.id ? f.name : isClient ? "Nouveau client" : "Nouveau fournisseur"}
+      title={f.id ? f.name : isClient ? tr("Nouveau client") : tr("Nouveau fournisseur")}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Annuler
+            {tr("Annuler")}
           </Button>
           <Button variant="primary" loading={saving} onClick={save} icon="check">
-            Enregistrer
+            {tr("Enregistrer")}
           </Button>
         </>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Type">
+        <Field label={tr("Type")}>
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-fg/[0.05] p-1">
             {(["company", "individual"] as const).map((t) => (
               <button
@@ -541,43 +545,43 @@ export function PartyModal({
                 onClick={() => set("type", t)}
                 className={cn("h-8 rounded-md text-sm font-medium", f.type === t ? "bg-surface shadow-sm" : "text-fg/55 hover:text-fg")}
               >
-                {t === "company" ? "Entreprise" : "Particulier"}
+                {t === "company" ? tr("Entreprise") : tr("Particulier")}
               </button>
             ))}
           </div>
         </Field>
-        <Field label="Code" hint="Laisser vide pour une numérotation automatique.">
-          <Input value={f.code || ""} onChange={(e) => set("code", e.target.value)} placeholder={isClient ? "CLT-001" : "FRS-001"} />
+        <Field label={tr("Code")} hint={tr("Laisser vide pour une numérotation automatique.")}>
+          <Input value={f.code || ""} onChange={(e) => set("code", e.target.value)} placeholder={isClient ? tr("CLT-001") : tr("FRS-001")} />
         </Field>
-        <Field label={f.type === "company" ? "Raison sociale" : "Nom complet"} required className="sm:col-span-2">
+        <Field label={f.type === "company" ? tr("Raison sociale") : tr("Nom complet")} required className="sm:col-span-2">
           <Input value={f.name || ""} onChange={(e) => set("name", e.target.value)} aria-invalid={tried && !f.name?.trim()} className={tried && !f.name?.trim() ? "border-brand" : ""} autoFocus />
         </Field>
         {f.type === "company" && (
-          <Field label="Contact">
-            <Input value={f.contact_name || ""} onChange={(e) => set("contact_name", e.target.value)} placeholder="Nom de l’interlocuteur" />
+          <Field label={tr("Contact")}>
+            <Input value={f.contact_name || ""} onChange={(e) => set("contact_name", e.target.value)} placeholder={tr("Nom de l’interlocuteur")} />
           </Field>
         )}
-        <Field label="E-mail">
+        <Field label={tr("E-mail")}>
           <Input type="email" value={f.email || ""} onChange={(e) => set("email", e.target.value)} />
         </Field>
-        <Field label="Téléphone / WhatsApp">
+        <Field label={tr("Téléphone / WhatsApp")}>
           <Input type="tel" value={f.phone || ""} onChange={(e) => set("phone", e.target.value)} placeholder="+212 6…" />
         </Field>
         {!isClient && (
-          <Field label="Catégorie">
-            <Input value={f.category || ""} onChange={(e) => set("category", e.target.value)} placeholder="Impression, location matériel, freelance…" />
+          <Field label={tr("Catégorie")}>
+            <Input value={f.category || ""} onChange={(e) => set("category", e.target.value)} placeholder={tr("Impression, location matériel, freelance…")} />
           </Field>
         )}
-        <Field label="Adresse" className="sm:col-span-2">
+        <Field label={tr("Adresse")} className="sm:col-span-2">
           <Textarea rows={2} value={f.address || ""} onChange={(e) => set("address", e.target.value)} />
         </Field>
-        <Field label="Ville">
+        <Field label={tr("Ville")}>
           <Input value={f.city || ""} onChange={(e) => set("city", e.target.value)} />
         </Field>
-        <Field label="Pays">
+        <Field label={tr("Pays")}>
           <Input value={f.country || ""} onChange={(e) => set("country", e.target.value)} />
         </Field>
-        <Field label="I.C.E" hint="Identifiant Commun de l’Entreprise (15 chiffres).">
+        <Field label="I.C.E" hint={tr("Identifiant Commun de l’Entreprise (15 chiffres).")}>
           <Input value={f.ice || ""} onChange={(e) => set("ice", e.target.value)} inputMode="numeric" />
         </Field>
         {isClient && (
@@ -588,9 +592,9 @@ export function PartyModal({
             <Field label="I.F">
               <Input value={f.if_number || ""} onChange={(e) => set("if_number", e.target.value)} />
             </Field>
-            <Field label="Devise de facturation">
+            <Field label={tr("Devise de facturation")}>
               <Select value={f.currency || "MAD"} onChange={(e) => set("currency", e.target.value as Party["currency"])}>
-                {Object.entries(CURRENCY_LABEL).map(([k, v]) => (
+                {Object.entries(CURRENCY_LABEL).map(([k, v0]) => [k, tr(v0)] as const).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
                   </option>
@@ -599,20 +603,20 @@ export function PartyModal({
             </Field>
           </>
         )}
-        <Field label="Délai de paiement (jours)">
+        <Field label={tr("Délai de paiement (jours)")}>
           <Input type="number" min={0} max={365} value={f.payment_terms ?? 30} onChange={(e) => set("payment_terms", Number(e.target.value))} />
         </Field>
         {!isClient && (
-          <Field label="Solde d’ouverture (dette, MAD)" hint="Montant déjà dû à ce fournisseur avant l’utilisation du module.">
+          <Field label={tr("Solde d’ouverture (dette, MAD)")} hint={tr("Montant déjà dû à ce fournisseur avant l’utilisation du module.")}>
             <Input type="number" step="0.01" value={f.opening_balance ?? 0} onChange={(e) => set("opening_balance", Number(e.target.value))} />
           </Field>
         )}
-        <Field label="Notes internes" className="sm:col-span-2">
+        <Field label={tr("Notes internes")} className="sm:col-span-2">
           <Textarea rows={2} value={f.notes || ""} onChange={(e) => set("notes", e.target.value)} />
         </Field>
         {f.id && (
           <div className="sm:col-span-2">
-            <Toggle checked={!!f.active} onChange={(v) => set("active", v)} label="Fiche active" hint="Les fiches archivées n’apparaissent plus dans les sélecteurs." />
+            <Toggle checked={!!f.active} onChange={(v) => set("active", v)} label={tr("Fiche active")} hint={tr("Les fiches archivées n’apparaissent plus dans les sélecteurs.")} />
           </div>
         )}
       </div>
@@ -707,20 +711,20 @@ export function PaymentModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={kind === "out" ? "Enregistrer un règlement fournisseur" : "Enregistrer un paiement"}
+      title={kind === "out" ? tr("Enregistrer un règlement fournisseur") : tr("Enregistrer un paiement")}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Annuler
+            {tr("Annuler")}
           </Button>
           <Button variant="primary" icon="check" loading={saving} disabled={!current || value <= 0 || tooMuch} onClick={save}>
-            Enregistrer
+            {tr("Enregistrer")}
           </Button>
         </>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={kind === "out" ? "Bon de commande" : "Facture"} required className="sm:col-span-2">
+        <Field label={kind === "out" ? tr("Bon de commande") : tr("Facture")} required className="sm:col-span-2">
           {doc ? (
             <div className="flex h-10 items-center rounded-lg bg-fg/[0.04] px-3 text-sm">
               <span className="font-semibold">{doc.number}</span>
@@ -728,10 +732,10 @@ export function PaymentModal({
             </div>
           ) : (
             <Select value={docId ?? ""} onChange={(e) => setDocId(Number(e.target.value) || null)}>
-              <option value="">{docs === null ? "Chargement…" : docs.length ? "Choisir…" : "Aucun document en attente de paiement"}</option>
+              <option value="">{docs === null ? tr("Chargement…") : docs.length ? tr("Choisir…") : tr("Aucun document en attente de paiement")}</option>
               {docs?.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.number} — {d.party_name} — reste {money(d.remaining, d.currency)}
+                  {d.number} — {d.party_name} {tr("— reste")} {money(d.remaining, d.currency)}
                 </option>
               ))}
             </Select>
@@ -740,20 +744,20 @@ export function PaymentModal({
         {current && (
           <div className="grid grid-cols-3 gap-2 rounded-xl bg-fg/[0.03] p-3 text-center text-xs sm:col-span-2">
             <div>
-              <p className="text-fg/45">Montant</p>
+              <p className="text-fg/45">{tr("Montant")}</p>
               <p className="mt-0.5 font-semibold tabular-nums">{money(current.total, current.currency)}</p>
             </div>
             <div>
-              <p className="text-fg/45">Déjà réglé</p>
+              <p className="text-fg/45">{tr("Déjà réglé")}</p>
               <p className="mt-0.5 font-semibold tabular-nums">{money(current.paid + current.credited, current.currency)}</p>
             </div>
             <div>
-              <p className="text-fg/45">Reste à payer</p>
+              <p className="text-fg/45">{tr("Reste à payer")}</p>
               <p className="mt-0.5 font-semibold tabular-nums text-brand-600">{money(current.remaining, current.currency)}</p>
             </div>
           </div>
         )}
-        <Field label="Type de paiement" className="sm:col-span-2">
+        <Field label={tr("Type de paiement")} className="sm:col-span-2">
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-fg/[0.05] p-1">
             {[
               { v: true, l: "Paiement total" },
@@ -765,13 +769,13 @@ export function PaymentModal({
             ))}
           </div>
         </Field>
-        <Field label={`Montant (${current?.currency || "MAD"})`} required hint={tooMuch ? <span className="text-brand-600">Le montant dépasse le reste à payer.</span> : undefined}>
+        <Field label={`Montant (${current?.currency || "MAD"})`} required hint={tooMuch ? <span className="text-brand-600">{tr("Le montant dépasse le reste à payer.")}</span> : undefined}>
           <Input type="number" step="0.01" min={0} value={amount} disabled={full} onChange={(e) => setAmount(e.target.value)} className="tabular-nums" />
         </Field>
-        <Field label="Date du paiement" required>
+        <Field label={tr("Date du paiement")} required>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        <Field label="Mode de paiement">
+        <Field label={tr("Mode de paiement")}>
           <Select value={method} onChange={(e) => setMethod(e.target.value)}>
             {Object.entries(METHODS).map(([k, v]) => (
               <option key={k} value={k}>
@@ -780,15 +784,15 @@ export function PaymentModal({
             ))}
           </Select>
         </Field>
-        <Field label="Référence" hint="N° de chèque, de virement…">
+        <Field label={tr("Référence")} hint={tr("N° de chèque, de virement…")}>
           <Input value={reference} onChange={(e) => setReference(e.target.value)} />
         </Field>
         {!full && current && left > 0 && (
-          <Field label="Prochaine échéance (reste)" hint={`Reste après ce paiement : ${money(left, current.currency)}`} className="sm:col-span-2">
+          <Field label={tr("Prochaine échéance (reste)")} hint={`Reste après ce paiement : ${money(left, current.currency)}`} className="sm:col-span-2">
             <Input type="date" value={dueDate} min={date} onChange={(e) => setDueDate(e.target.value)} />
           </Field>
         )}
-        <Field label="Note" className="sm:col-span-2">
+        <Field label={tr("Note")} className="sm:col-span-2">
           <Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </Field>
       </div>
@@ -811,7 +815,7 @@ export function DueCell({ d }: { d: Pick<BizDoc, "due_date" | "days_overdue" | "
   return (
     <span className={cn("whitespace-nowrap", d.days_overdue > 0 && "font-medium text-brand-600")}>
       {dateFr(d.due_date)}
-      {d.days_overdue > 0 && <span className="block text-[11px] font-normal">+{d.days_overdue} j de retard</span>}
+      {d.days_overdue > 0 && <span className="block text-[11px] font-normal">+{d.days_overdue} {tr("j de retard")}</span>}
     </span>
   );
 }
@@ -845,12 +849,12 @@ export function SelectionBar({ count, children, onClear }: { count: number; chil
           className="sticky bottom-4 z-40 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-2xl"
         >
           <span className="text-sm">
-            <b>{count}</b> sélectionné{count > 1 ? "s" : ""}
+            <b>{count}</b> {count > 1 ? tr("sélectionnés") : tr("sélectionné")}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {children}
             <button type="button" onClick={onClear} className="h-9 rounded-lg px-3 text-sm text-white/70 hover:bg-white/10 hover:text-white">
-              Annuler
+              {tr("Annuler")}
             </button>
           </div>
         </motion.div>

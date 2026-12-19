@@ -152,8 +152,26 @@ export type Staff = {
   permissions: string | null;
   notes: string | null;
   documents?: number;
+  hr_documents?: number;
   user_email?: string | null;
   user_role?: string | null;
+  // Dossier RH
+  matricule?: string;
+  gender?: "" | "m" | "f";
+  cin?: string;
+  cnss_number?: string;
+  birth_date?: string | null;
+  birth_place?: string;
+  nationality?: string;
+  address?: string | null;
+  city?: string;
+  category?: string;
+  base_salary?: number | null;
+  end_date?: string | null;
+  family_status?: "" | "single" | "married" | "divorced" | "widowed";
+  children?: number;
+  bank_name?: string;
+  rib?: string;
 };
 
 export type Expense = {
@@ -196,6 +214,88 @@ export type Payment = {
   client_id?: number | null;
 };
 
+/** Numbering series: the five commercial documents, contracts and HR documents. */
+export type NumberingKey = DocType | "contract" | "hr";
+export type ContractLang = "fr" | "ar" | "en";
+export type Lang3<T = string> = Record<ContractLang, T>;
+/** A clause of the contract library, as stored in the settings (only the clauses changed from the defaults) or on a contract. */
+export type ClauseOverride = { key: string; lang: ContractLang; title: string; body: string; enabled: boolean; custom: boolean };
+export type ContractClause = { key: string; enabled: boolean; title: string; body: string; custom?: boolean };
+export type ContractSettings = {
+  representative: string;
+  representative_title: Lang3;
+  place: Lang3;
+  revisions: number;
+  extra_rate: number;
+  extra_unit: "hour" | "day" | "flat";
+  approval_days: number;
+  acceptance_days: number;
+  notice_days: number;
+  show_initials: boolean;
+  clauses: ClauseOverride[];
+};
+
+export type ContractStatus = "draft" | "sent" | "signed" | "cancelled";
+export type Milestone = { phase: string; deliverable: string; due: string; _k?: string };
+export type PaymentStep = { label: string; percent: number; amount: number; due: string; _k?: string };
+export type ContractOptions = { pricing?: "lines" | "total"; approval_days?: number; acceptance_days?: number; notice_days?: number; payment_days?: number; show_initials?: boolean; show_words?: boolean };
+
+export type Contract = {
+  id: number;
+  number: string;
+  client_id: number | null;
+  quote_id: number | null;
+  invoice_id: number | null;
+  lang: ContractLang;
+  title: string;
+  subject: string;
+  status: ContractStatus;
+  date: string;
+  start_date: string | null;
+  end_date: string | null;
+  scope: string;
+  milestones: Milestone[];
+  currency: Currency;
+  fx_rate: number;
+  tax_mode: TaxMode;
+  lines: Line[];
+  discount_type: "percent" | "amount";
+  discount_value: number;
+  subtotal: number;
+  discount_total: number;
+  total_ht: number;
+  total_tax: number;
+  total: number;
+  payment_schedule: PaymentStep[];
+  revisions: number;
+  extra_rate: number;
+  extra_unit: "hour" | "day" | "flat";
+  clauses: ContractClause[] | null;
+  options: ContractOptions;
+  client_signatory: string;
+  client_signatory_title: string;
+  signed_at: string | null;
+  signer_name: string;
+  signer_title: string;
+  share_token: string | null;
+  sent_at: string | null;
+  notes: string;
+  client_name?: string | null;
+  client_email?: string | null;
+  client_phone?: string | null;
+  quote_number?: string | null;
+  invoice_number?: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** What the contract renderer needs (admin preview, PDF, public link). */
+export type ContractRenderData = {
+  contract: Omit<Contract, "id" | "client_id" | "quote_id" | "invoice_id" | "share_token" | "sent_at" | "notes" | "created_at" | "updated_at" | "fx_rate"> & { quote_number?: string | null };
+  party: Partial<Party> | null;
+  biz: Pick<BizSettings, "company" | "legal" | "bank" | "branding" | "print" | "footer"> & { contract: Pick<ContractSettings, "representative" | "representative_title" | "place" | "show_initials" | "clauses"> };
+};
+
 export type Numbering = { prefix: string; sep: string; year: "YYYY" | "YY" | "none"; start: number; pad: number; reset: "yearly" | "never" };
 export type PdfColumn = { key: string; label: string; visible: boolean };
 
@@ -222,7 +322,8 @@ export type BizSettings = {
     head_bg: string;
     head_text: string;
   };
-  numbering: Record<DocType, Numbering>;
+  numbering: Record<NumberingKey, Numbering>;
+  contract: ContractSettings;
   print: { compact: boolean; show_amount_words: boolean; show_bank: boolean; show_signature: boolean; show_legal: boolean; show_client_ice: boolean };
   columns: PdfColumn[];
   footer: { terms: string; quote_terms: string; notes: string; text: string };

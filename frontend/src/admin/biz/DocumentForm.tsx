@@ -23,9 +23,10 @@ import {
   taxValue,
   today,
 } from "./calc";
-import { PartySelect, Pill } from "./components";
+import { PartySelect, Pill, docLabel } from "./components";
 import { useBiz } from "./store";
 import type { BizDoc, Currency, DocOptions, DocType, Item, Line, Party, Staff, TaxMode } from "./types";
+import { tr, trn, trNode } from "../i18n";
 
 type Form = {
   number: string;
@@ -264,7 +265,7 @@ export function DocumentForm({ type }: { type: DocType }) {
     if (!form) return;
     setTried(true);
     if (errors.length) {
-      fb.error(new Error(`À compléter : ${errors.join(", ")}.`));
+      fb.error(new Error(tr("À compléter : {list}.", { list: errors.map((x) => tr(x)).join(", ") })));
       return;
     }
     setSaving(true);
@@ -280,7 +281,7 @@ export function DocumentForm({ type }: { type: DocType }) {
         ? await api<{ item: BizDoc }>(`admin/biz/documents/${editId}`, { method: "PUT", json: body })
         : await api<{ item: BizDoc }>("admin/biz/documents", { method: "POST", json: body });
       setInitial(JSON.stringify(form));
-      fb.success(editId ? `${m.label} ${r.item.number} mise à jour.` : `${m.label} ${r.item.number} créé${type === "invoice" ? "e" : ""}.`);
+      fb.success(tr(editId ? "Document enregistré : {doc} {number}" : "Document créé : {doc} {number}", { doc: docLabel(type), number: r.item.number }));
       nav(andView || !editId ? `${m.path}/${r.item.id}` : `${m.path}/${r.item.id}`, { replace: !editId });
     } catch (e) {
       fb.error(e);
@@ -303,9 +304,9 @@ export function DocumentForm({ type }: { type: DocType }) {
     return () => window.removeEventListener("keydown", h);
   }, []);
 
-  if (!biz || !meta || !form || !totals) return <Loading label="Chargement du formulaire…" />;
+  if (!biz || !meta || !form || !totals) return <Loading label={tr("Chargement du formulaire…")} />;
 
-  const title = editId ? `${m.label} ${existing?.number || ""}` : `Nouveau${type === "invoice" ? "elle" : ""} ${m.label.toLowerCase()}`.replace("Nouveauelle", "Nouvelle");
+  const title = editId ? `${docLabel(type)} ${existing?.number || ""}` : `Nouveau${type === "invoice" ? "elle" : ""} ${m.label.toLowerCase()}`.replace("Nouveauelle", "Nouvelle");
   const partyMissing = tried && (isPurchase ? !form.supplier_id : !form.client_id);
   const hidePrices = type === "delivery" && !!form.options.hide_prices;
   const stockOut = type === "invoice" || type === "delivery";
@@ -315,14 +316,14 @@ export function DocumentForm({ type }: { type: DocType }) {
       <PageHeader
         title={title}
         back={editId ? `${m.path}/${editId}` : m.path}
-        description={editId ? "Modifiez le document puis enregistrez. Les paiements déjà enregistrés sont conservés." : "Les totaux, la TVA et le montant en lettres sont calculés en direct."}
+        description={editId ? tr("Modifiez le document puis enregistrez. Les paiements déjà enregistrés sont conservés.") : tr("Les totaux, la TVA et le montant en lettres sont calculés en direct.")}
         actions={
           <>
             <Button variant="ghost" onClick={() => nav(editId ? `${m.path}/${editId}` : m.path)}>
-              Annuler
+              {tr("Annuler")}
             </Button>
             <Button variant="primary" icon="check" loading={saving} onClick={() => save(true)}>
-              Enregistrer
+              {tr("Enregistrer")}
             </Button>
           </>
         }
@@ -331,9 +332,9 @@ export function DocumentForm({ type }: { type: DocType }) {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           {/* ---------------------------------------------------- header fields */}
-          <Card title="Informations">
+          <Card title={tr("Informations")}>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Numéro" hint={!editId && !editNumber ? "Attribué automatiquement à l’enregistrement." : undefined}>
+              <Field label={tr("Numéro")} hint={!editId && !editNumber ? tr("Attribué automatiquement à l’enregistrement.") : undefined}>
                 <div className="flex gap-1.5">
                   <Input
                     value={editId || editNumber ? form.number : autoNumber}
@@ -344,7 +345,7 @@ export function DocumentForm({ type }: { type: DocType }) {
                   {!editId && (
                     <IconButton
                       icon={editNumber ? "refresh" : "edit"}
-                      label={editNumber ? "Revenir à la numérotation automatique" : "Saisir un numéro manuellement"}
+                      label={editNumber ? tr("Revenir à la numérotation automatique") : tr("Saisir un numéro manuellement")}
                       className="h-10 w-10 shrink-0 border border-fg/[0.12]"
                       onClick={() => {
                         setEditNumber((v) => !v);
@@ -354,7 +355,7 @@ export function DocumentForm({ type }: { type: DocType }) {
                   )}
                 </div>
               </Field>
-              <Field label={isPurchase ? "Fournisseur" : "Client"} required className="lg:col-span-2" hint={partyMissing ? <span className="text-brand-600">Ce champ est obligatoire.</span> : undefined}>
+              <Field label={isPurchase ? tr("Fournisseur") : tr("Client")} required className="lg:col-span-2" hint={partyMissing ? <span className="text-brand-600">{tr("Ce champ est obligatoire.")}</span> : undefined}>
                 <PartySelect
                   kind={isPurchase ? "suppliers" : "clients"}
                   value={isPurchase ? form.supplier_id : form.client_id}
@@ -377,7 +378,7 @@ export function DocumentForm({ type }: { type: DocType }) {
                   }}
                 />
               </Field>
-              <Field label="Date" required>
+              <Field label={tr("Date")} required>
                 <Input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} />
               </Field>
               <div className="sm:col-span-2">
@@ -385,9 +386,9 @@ export function DocumentForm({ type }: { type: DocType }) {
                   <Field
                     label={
                       <span className="flex items-center justify-between gap-2">
-                        {type === "quote" ? "Valable jusqu’au" : type === "delivery" ? "Date de livraison" : "Échéance"}
+                        {type === "quote" ? tr("Valable jusqu’au") : type === "delivery" ? tr("Date de livraison") : tr("Échéance")}
                         <button type="button" className="text-xs font-normal text-fg/45 hover:text-fg" onClick={() => setShowDue(false)}>
-                          Retirer
+                          {tr("Retirer")}
                         </button>
                       </span>
                     }
@@ -407,11 +408,11 @@ export function DocumentForm({ type }: { type: DocType }) {
                           onClick={() => set("due_date", addDays(form.date, Number(d)))}
                           className={cn("h-10 rounded-lg border border-fg/[0.1] px-2.5 text-[13px] hover:bg-fg/5", form.due_date === addDays(form.date, Number(d)) && "border-fg bg-fg text-surface hover:bg-fg")}
                         >
-                          {label}
+                          {Number(d) ? tr("{n} j", { n: Number(d) }) : tr(String(label))}
                         </button>
                       ))}
                       <button type="button" onClick={() => set("due_date", endOfMonth(addDays(form.date, 30)))} className="h-10 rounded-lg border border-fg/[0.1] px-2.5 text-[13px] hover:bg-fg/5">
-                        30 j fin de mois
+                        {tr("30 j fin de mois")}
                       </button>
                     </div>
                   </Field>
@@ -425,39 +426,39 @@ export function DocumentForm({ type }: { type: DocType }) {
                       }}
                       className="inline-flex h-10 items-center gap-2 rounded-lg border border-dashed border-fg/20 px-3 text-sm text-fg/60 hover:border-fg/40 hover:text-fg"
                     >
-                      <Icon name="calendar" className="h-4 w-4" /> Ajouter {type === "quote" ? "une date de validité" : type === "delivery" ? "une date de livraison" : "une échéance"}
+                      <Icon name="calendar" className="h-4 w-4" /> {tr("Ajouter")} {type === "quote" ? tr("une date de validité") : type === "delivery" ? tr("une date de livraison") : tr("une échéance")}
                     </button>
                   </Field>
                 )}
               </div>
-              <Field label="Objet" className="sm:col-span-2 lg:col-span-3">
-                <Input value={form.subject} onChange={(e) => set("subject", e.target.value)} placeholder="Ex. Tournage film institutionnel — 2 jours" />
+              <Field label={tr("Objet")} className="sm:col-span-2 lg:col-span-3">
+                <Input value={form.subject} onChange={(e) => set("subject", e.target.value)} placeholder={tr("Ex. Tournage film institutionnel — 2 jours")} />
               </Field>
-              <Field label={isPurchase ? "Réf. fournisseur" : "N° bon de commande client"}>
+              <Field label={isPurchase ? tr("Réf. fournisseur") : tr("N° bon de commande client")}>
                 <Input value={form.po_number} onChange={(e) => set("po_number", e.target.value)} />
               </Field>
               {type !== "delivery" && (
-                <Field label="Mode de paiement">
+                <Field label={tr("Mode de paiement")}>
                   <Select value={form.payment_method} onChange={(e) => set("payment_method", e.target.value)}>
                     <option value="">—</option>
                     {Object.entries(METHODS).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v}
+                        {tr(v)}
                       </option>
                     ))}
                   </Select>
                 </Field>
               )}
-              <Field label="Statut">
+              <Field label={tr("Statut")}>
                 <Select value={form.status} onChange={(e) => set("status", e.target.value)}>
                   {STATUS_CHOICES[type].map((s) => (
                     <option key={s.value} value={s.value}>
-                      {s.label}
+                      {trNode(s.label)}
                     </option>
                   ))}
                 </Select>
               </Field>
-              <Field label="Devise">
+              <Field label={tr("Devise")}>
                 <Select
                   value={form.currency}
                   onChange={(e) => {
@@ -467,18 +468,18 @@ export function DocumentForm({ type }: { type: DocType }) {
                 >
                   {meta.currencies.map((c) => (
                     <option key={c} value={c}>
-                      {CURRENCY_LABEL[c] || c}
+                      {tr(CURRENCY_LABEL[c] || c)}
                     </option>
                   ))}
                 </Select>
               </Field>
               {form.currency !== "MAD" && (
-                <Field label={`Taux : 1 ${form.currency} = … MAD`} hint="Sert à convertir le chiffre d’affaires en MAD dans les statistiques.">
+                <Field label={`Taux : 1 ${form.currency} = … MAD`} hint={tr("Sert à convertir le chiffre d’affaires en MAD dans les statistiques.")}>
                   <Input type="number" step="0.0001" min={0} value={form.fx_rate} onChange={(e) => set("fx_rate", Number(e.target.value))} />
                 </Field>
               )}
               {staff.length > 0 && (
-                <Field label="Responsable du dossier">
+                <Field label={tr("Responsable du dossier")}>
                   <Select value={form.staff_id ?? ""} onChange={(e) => set("staff_id", Number(e.target.value) || null)}>
                     <option value="">—</option>
                     {staff.map((s) => (
@@ -491,12 +492,12 @@ export function DocumentForm({ type }: { type: DocType }) {
                 </Field>
               )}
               {type === "credit" && (
-                <Field label="Facture d’origine" hint="L’avoir validé vient en déduction du reste à payer de cette facture." className="sm:col-span-2">
+                <Field label={tr("Facture d’origine")} hint={tr("L’avoir validé vient en déduction du reste à payer de cette facture.")} className="sm:col-span-2">
                   <Select value={form.invoice_id ?? ""} onChange={(e) => set("invoice_id", Number(e.target.value) || null)}>
-                    <option value="">— Avoir non rattaché (crédit client) —</option>
+                    <option value="">{tr("— Avoir non rattaché (crédit client) —")}</option>
                     {invoices.map((d) => (
                       <option key={d.id} value={d.id}>
-                        {d.number} — {money(d.total, d.currency)} — reste {money(d.remaining, d.currency)}
+                        {d.number} — {money(d.total, d.currency)} {tr("— reste")} {money(d.remaining, d.currency)}
                       </option>
                     ))}
                   </Select>
@@ -507,13 +508,13 @@ export function DocumentForm({ type }: { type: DocType }) {
 
           {/* ---------------------------------------------------- lines */}
           <Card
-            title="Lignes"
-            description={form.tax_mode === "ttc" ? "Mode simplifié — prix unitaires TTC (TVA incluse)." : "Mode classique — prix unitaires HT."}
+            title={tr("Lignes")}
+            description={form.tax_mode === "ttc" ? tr("Mode simplifié — prix unitaires TTC (TVA incluse).") : tr("Mode classique — prix unitaires HT.")}
             actions={
               <div className="grid grid-cols-2 gap-1 rounded-lg bg-fg/[0.05] p-1 text-[13px]">
                 {(["ht", "ttc"] as const).map((mo) => (
                   <button key={mo} type="button" onClick={() => switchMode(mo)} className={cn("h-7 rounded-md px-3 font-medium", form.tax_mode === mo ? "bg-surface shadow-sm" : "text-fg/55 hover:text-fg")}>
-                    {mo === "ht" ? "Prix HT" : "Prix TTC"}
+                    {mo === "ht" ? tr("Prix HT") : tr("Prix TTC")}
                   </button>
                 ))}
               </div>
@@ -529,10 +530,10 @@ export function DocumentForm({ type }: { type: DocType }) {
                     <li key={l._k || i} className="flex items-center gap-2 bg-fg/[0.015] px-3 py-2.5 sm:px-4">
                       <Mover i={i} n={form.lines.length} move={moveLine} />
                       <Pill tone={l.kind === "section" ? "violet" : "neutral"} dot={false}>
-                        {l.kind === "section" ? "Titre" : "Note"}
+                        {l.kind === "section" ? tr("Titre") : tr("Note")}
                       </Pill>
-                      <Input value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder={l.kind === "section" ? "Ex. Phase 1 — Pré-production" : "Texte libre affiché sur le document"} className={cn("h-9 min-w-0 flex-1", l.kind === "section" && "font-semibold")} aria-label={l.kind === "section" ? "Titre de section" : "Note"} />
-                      <IconButton icon="trash" label="Supprimer la ligne" onClick={() => removeLine(i)} />
+                      <Input value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder={l.kind === "section" ? tr("Ex. Phase 1 — Pré-production") : tr("Texte libre affiché sur le document")} className={cn("h-9 min-w-0 flex-1", l.kind === "section" && "font-semibold")} aria-label={l.kind === "section" ? tr("Titre de section") : tr("Note")} />
+                      <IconButton icon="trash" label={tr("Supprimer la ligne")} onClick={() => removeLine(i)} />
                     </li>
                   );
                 }
@@ -543,50 +544,50 @@ export function DocumentForm({ type }: { type: DocType }) {
                   <li key={l._k || i} className="flex gap-2 px-3 py-3.5 sm:px-4">
                     <Mover i={i} n={form.lines.length} move={moveLine} />
                     <div className="min-w-0 flex-1">
-                      <Input value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder="Désignation de l’article ou de la prestation" className={cn("h-10 font-medium", nameMissing && "border-brand")} aria-label="Désignation" aria-invalid={nameMissing || undefined} />
-                      <Textarea rows={1} value={l.description || ""} onChange={(e) => setLine(i, { description: e.target.value })} placeholder="Description / remarque de ligne (facultatif)" className="mt-1.5 min-h-[36px] text-[13px]" aria-label="Description de la ligne" />
+                      <Input value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder={tr("Désignation de l’article ou de la prestation")} className={cn("h-10 font-medium", nameMissing && "border-brand")} aria-label={tr("Désignation")} aria-invalid={nameMissing || undefined} />
+                      <Textarea rows={1} value={l.description || ""} onChange={(e) => setLine(i, { description: e.target.value })} placeholder={tr("Description / remarque de ligne (facultatif)")} className="mt-1.5 min-h-[36px] text-[13px]" aria-label={tr("Description de la ligne")} />
                       {(l.ref || it?.track_stock) && (
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-fg/45">
                           {l.ref && <span className="font-mono">{l.ref}</span>}
                           {it?.track_stock && (
                             <span className={cn(short && "font-semibold text-brand-600")}>
-                              Stock : {fmtQty(it.stock)} {it.unit}
-                              {short && " — insuffisant"}
+                              {tr("Stock :")} {fmtQty(it.stock)} {it.unit}
+                              {short && tr(" — insuffisant")}
                             </span>
                           )}
                         </div>
                       )}
                       <div className={cn("mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3", !hidePrices && "lg:grid-cols-[90px_110px_minmax(110px,1fr)_90px_120px_minmax(110px,1fr)]")}>
                         <label className="block">
-                          <span className={lbl}>Qté</span>
-                          <Input type="number" step="any" min={0} value={l.qty ?? 0} onChange={(e) => setLine(i, { qty: Number(e.target.value) })} className="h-9 text-right tabular-nums" />
+                          <span className={lbl}>{tr("Qté")}</span>
+                          <Input type="number" step="any" min={0} value={l.qty ?? 0} onChange={(e) => setLine(i, { qty: Number(e.target.value) })} className="h-9 text-end tabular-nums" />
                         </label>
                         <label className="block">
-                          <span className={lbl}>Unité</span>
-                          <Input value={l.unit || ""} onChange={(e) => setLine(i, { unit: e.target.value })} placeholder="u., jour…" className="h-9" />
+                          <span className={lbl}>{tr("Unité")}</span>
+                          <Input value={l.unit || ""} onChange={(e) => setLine(i, { unit: e.target.value })} placeholder={tr("u., jour…")} className="h-9" />
                         </label>
                         {!hidePrices && (
                           <>
                             <label className="block">
-                              <span className={lbl}>P.U. {form.tax_mode === "ttc" ? "TTC" : "HT"}</span>
-                              <Input type="number" step="0.01" value={l.price ?? 0} onChange={(e) => setLine(i, { price: Number(e.target.value) })} className="h-9 text-right tabular-nums" />
+                              <span className={lbl}>P.U. {form.tax_mode === "ttc" ? tr("TTC") : tr("HT")}</span>
+                              <Input type="number" step="0.01" value={l.price ?? 0} onChange={(e) => setLine(i, { price: Number(e.target.value) })} className="h-9 text-end tabular-nums" />
                             </label>
                             <label className="block">
-                              <span className={lbl}>Remise %</span>
-                              <Input type="number" step="any" min={0} max={100} value={l.discount ?? 0} onChange={(e) => setLine(i, { discount: Math.min(100, Math.max(0, Number(e.target.value))) })} className="h-9 text-right tabular-nums" />
+                              <span className={lbl}>{tr("Remise %")}</span>
+                              <Input type="number" step="any" min={0} max={100} value={l.discount ?? 0} onChange={(e) => setLine(i, { discount: Math.min(100, Math.max(0, Number(e.target.value))) })} className="h-9 text-end tabular-nums" />
                             </label>
                             <label className="block">
-                              <span className={lbl}>TVA</span>
+                              <span className={lbl}>{tr("TVA")}</span>
                               <Select value={taxValue(l)} onChange={(e) => (e.target.value === "x" ? setLine(i, { exempt: true, tax_rate: 0 }) : setLine(i, { exempt: false, tax_rate: Number(e.target.value) }))} className="h-9">
                                 {TAX_OPTIONS.map((o) => (
                                   <option key={o.value} value={o.value}>
-                                    {o.label}
+                                    {trNode(o.label)}
                                   </option>
                                 ))}
                               </Select>
                             </label>
                             <div>
-                              <span className={lbl}>Total {form.tax_mode === "ttc" ? "TTC" : "HT"}</span>
+                              <span className={lbl}>{tr("Total")} {form.tax_mode === "ttc" ? tr("TTC") : tr("HT")}</span>
                               <p className="flex h-9 items-center justify-end rounded-lg bg-fg/[0.04] px-3 font-semibold tabular-nums" aria-live="polite">
                                 {amount(lineTotal)}
                               </p>
@@ -596,7 +597,7 @@ export function DocumentForm({ type }: { type: DocType }) {
                       </div>
                     </div>
                     <div className="pt-1">
-                      <IconButton icon="trash" label="Supprimer la ligne" onClick={() => removeLine(i)} disabled={form.lines.length === 1} />
+                      <IconButton icon="trash" label={tr("Supprimer la ligne")} onClick={() => removeLine(i)} disabled={form.lines.length === 1} />
                     </div>
                   </li>
                 );
@@ -604,36 +605,36 @@ export function DocumentForm({ type }: { type: DocType }) {
             </ol>
             <div className="flex flex-wrap gap-2 border-t border-fg/[0.06] p-4">
               <Button variant="dark" icon="box" onClick={() => setPicker(true)}>
-                Ajouter depuis le catalogue
+                {tr("Ajouter depuis le catalogue")}
               </Button>
               <Button icon="plus" onClick={() => addLine(emptyLine(biz.tax_rate))}>
-                Ligne libre
+                {tr("Ligne libre")}
               </Button>
               <Button variant="ghost" icon="hash" onClick={() => addLine({ kind: "section", name: "" })}>
-                Titre de section
+                {tr("Titre de section")}
               </Button>
               <Button variant="ghost" icon="texts" onClick={() => addLine({ kind: "note", name: "" })}>
-                Note
+                {tr("Note")}
               </Button>
             </div>
           </Card>
 
           {/* ---------------------------------------------------- remarks */}
-          <Card title="Remarques & conditions">
+          <Card title={tr("Remarques & conditions")}>
             <div className="grid gap-4 lg:grid-cols-2">
-              <Field label="Remarques" hint="Affichées sur le document.">
+              <Field label={tr("Remarques")} hint={tr("Affichées sur le document.")}>
                 <Textarea rows={4} value={form.notes} onChange={(e) => set("notes", e.target.value)} />
               </Field>
-              <Field label={type === "quote" ? "Conditions" : "Conditions de règlement"}>
+              <Field label={type === "quote" ? tr("Conditions") : tr("Conditions de règlement")}>
                 <Textarea rows={4} value={form.terms} onChange={(e) => set("terms", e.target.value)} />
               </Field>
             </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Toggle checked={form.options.show_signature !== false} onChange={(v) => set("options", { ...form.options, show_signature: v })} label="Zone cachet & signature" />
-              {type === "delivery" && <Toggle checked={!!form.options.hide_prices} onChange={(v) => set("options", { ...form.options, hide_prices: v })} label="Masquer les prix" hint="BL sans montants (bon de livraison chiffré ou non)." />}
-              {type === "credit" && <Toggle checked={!!form.options.restock} onChange={(v) => set("options", { ...form.options, restock: v })} label="Remettre les articles en stock" hint="Retour de marchandise : les quantités reviennent en stock." />}
+              <Toggle checked={form.options.show_signature !== false} onChange={(v) => set("options", { ...form.options, show_signature: v })} label={tr("Zone cachet & signature")} />
+              {type === "delivery" && <Toggle checked={!!form.options.hide_prices} onChange={(v) => set("options", { ...form.options, hide_prices: v })} label={tr("Masquer les prix")} hint={tr("BL sans montants (bon de livraison chiffré ou non).")} />}
+              {type === "credit" && <Toggle checked={!!form.options.restock} onChange={(v) => set("options", { ...form.options, restock: v })} label={tr("Remettre les articles en stock")} hint={tr("Retour de marchandise : les quantités reviennent en stock.")} />}
               {type === "quote" && (
-                <Field label="Acompte demandé (%)">
+                <Field label={tr("Acompte demandé (%)")}>
                   <Input type="number" min={0} max={100} value={form.options.deposit || 0} onChange={(e) => set("options", { ...form.options, deposit: Number(e.target.value) })} />
                 </Field>
               )}
@@ -643,7 +644,7 @@ export function DocumentForm({ type }: { type: DocType }) {
 
         {/* ---------------------------------------------------- summary */}
         <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
-          <Card title="Remise globale">
+          <Card title={tr("Remise globale")}>
             <div className="flex gap-2">
               <div className="grid shrink-0 grid-cols-2 gap-1 rounded-lg bg-fg/[0.05] p-1">
                 {(["percent", "amount"] as const).map((t) => (
@@ -652,39 +653,39 @@ export function DocumentForm({ type }: { type: DocType }) {
                   </button>
                 ))}
               </div>
-              <Input type="number" min={0} step="0.01" value={form.discount_value} onChange={(e) => set("discount_value", Math.max(0, Number(e.target.value)))} className="text-right tabular-nums" />
+              <Input type="number" min={0} step="0.01" value={form.discount_value} onChange={(e) => set("discount_value", Math.max(0, Number(e.target.value)))} className="text-end tabular-nums" />
             </div>
           </Card>
           {!hidePrices && (
-            <Card title="Totaux">
+            <Card title={tr("Totaux")}>
               <dl className="space-y-2 text-sm">
                 {totals.discount_total > 0 && (
                   <>
-                    <Row k={`Total brut ${form.tax_mode.toUpperCase()}`} v={amount(totals.subtotal)} />
+                    <Row k={tr("Total brut {mode}", { mode: tr(form.tax_mode.toUpperCase()) })} v={amount(totals.subtotal)} />
                     {totals.line_discounts > 0 && <Row k="Remises de lignes" v={`− ${amount(totals.line_discounts)}`} />}
-                    {totals.global_discount > 0 && <Row k={`Remise globale${form.discount_type === "percent" ? ` (${pct(form.discount_value)})` : ""}`} v={`− ${amount(totals.global_discount)}`} />}
+                    {totals.global_discount > 0 && <Row k={`${tr("Remise globale")}${form.discount_type === "percent" ? ` (${pct(form.discount_value)})` : ""}`} v={`− ${amount(totals.global_discount)}`} />}
                   </>
                 )}
                 <Row k="Total HT" v={amount(totals.total_ht)} strong />
                 {totals.taxes.map((t) => (
-                  <Row key={t.exempt ? "x" : t.rate} k={t.exempt ? `Exonéré (base ${amount(t.base)})` : `TVA ${pct(t.rate)} (base ${amount(t.base)})`} v={amount(t.amount)} />
+                  <Row key={t.exempt ? "x" : t.rate} k={t.exempt ? tr("Exonéré (base {base})", { base: amount(t.base) }) : tr("TVA {rate} (base {base})", { rate: pct(t.rate), base: amount(t.base) })} v={amount(t.amount)} />
                 ))}
                 <div className="!mt-3 flex items-baseline justify-between rounded-xl bg-fg px-3 py-2.5 text-surface">
-                  <dt className="text-sm font-semibold">Net à payer TTC</dt>
+                  <dt className="text-sm font-semibold">{tr("Net à payer TTC")}</dt>
                   <dd className="text-lg font-bold tabular-nums">{money(totals.total, form.currency)}</dd>
                 </div>
-                {form.currency !== "MAD" && <p className="text-right text-xs text-fg/45">≈ {money(totals.total * form.fx_rate, "MAD")}</p>}
-                {type === "quote" && (form.options.deposit || 0) > 0 && <Row k={`Acompte (${pct(form.options.deposit || 0)})`} v={money((totals.total * (form.options.deposit || 0)) / 100, form.currency)} />}
+                {form.currency !== "MAD" && <p className="text-end text-xs text-fg/45">≈ {money(totals.total * form.fx_rate, "MAD")}</p>}
+                {type === "quote" && (form.options.deposit || 0) > 0 && <Row k={tr("Acompte ({pct})", { pct: pct(form.options.deposit || 0) })} v={money((totals.total * (form.options.deposit || 0)) / 100, form.currency)} />}
               </dl>
               <p className="mt-4 rounded-lg bg-fg/[0.03] px-3 py-2 text-[12.5px] leading-relaxed text-fg/60">{amountInWords(totals.total, form.currency)}</p>
             </Card>
           )}
           <div className="flex flex-col gap-2">
             <Button variant="primary" icon="check" loading={saving} onClick={() => save(true)} className="w-full">
-              Enregistrer {editId ? "les modifications" : m.article}
+              {editId ? tr("Enregistrer les modifications") : tr("Enregistrer {article}", { article: tr(m.article) })}
             </Button>
-            {tried && errors.length > 0 && <p className="text-center text-[13px] text-brand-600">À compléter : {errors.join(", ")}.</p>}
-            <p className="text-center text-xs text-fg/40">Astuce : Ctrl / ⌘ + S pour enregistrer.</p>
+            {tried && errors.length > 0 && <p className="text-center text-[13px] text-brand-600">{tr("À compléter : {list}.", { list: errors.map((x) => tr(x)).join(", ") })}</p>}
+            <p className="text-center text-xs text-fg/40">{tr("Astuce : Ctrl / ⌘ + S pour enregistrer.")}</p>
           </div>
         </aside>
       </div>
@@ -710,7 +711,7 @@ export function DocumentForm({ type }: { type: DocType }) {
 function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className={cn("text-fg/55", strong && "font-semibold text-fg")}>{k}</dt>
+      <dt className={cn("text-fg/55", strong && "font-semibold text-fg")}>{tr(k)}</dt>
       <dd className={cn("tabular-nums", strong && "font-semibold")}>{v}</dd>
     </div>
   );
@@ -719,11 +720,11 @@ function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
 function Mover({ i, n, move }: { i: number; n: number; move: (i: number, d: number) => void }) {
   return (
     <div className="flex flex-col items-center pt-1">
-      <button type="button" aria-label="Monter" disabled={i === 0} onClick={() => move(i, -1)} className="grid h-5 w-6 place-items-center rounded text-fg/35 hover:bg-fg/5 hover:text-fg disabled:opacity-20">
+      <button type="button" aria-label={tr("Monter")} disabled={i === 0} onClick={() => move(i, -1)} className="grid h-5 w-6 place-items-center rounded text-fg/35 hover:bg-fg/5 hover:text-fg disabled:opacity-20">
         <Icon name="up" className="h-3.5 w-3.5" />
       </button>
       <span className="text-[11px] tabular-nums text-fg/35">{i + 1}</span>
-      <button type="button" aria-label="Descendre" disabled={i === n - 1} onClick={() => move(i, 1)} className="grid h-5 w-6 place-items-center rounded text-fg/35 hover:bg-fg/5 hover:text-fg disabled:opacity-20">
+      <button type="button" aria-label={tr("Descendre")} disabled={i === n - 1} onClick={() => move(i, 1)} className="grid h-5 w-6 place-items-center rounded text-fg/35 hover:bg-fg/5 hover:text-fg disabled:opacity-20">
         <Icon name="down" className="h-3.5 w-3.5" />
       </button>
     </div>
@@ -755,16 +756,16 @@ function ItemPicker({ open, onClose, items, onPick, onCustom, purchase }: { open
       open={open}
       onClose={onClose}
       size="lg"
-      title="Catalogue — produits & services"
+      title={tr("Catalogue — produits & services")}
       footer={
         <>
           {q.trim() && !list.length && (
             <Button icon="plus" onClick={() => onCustom(q.trim())}>
-              Ligne libre « {q.trim()} »
+              {tr("Ligne libre « {text} »", { text: q.trim() })}
             </Button>
           )}
           <Button variant="primary" onClick={onClose}>
-            Terminé{count ? ` (${count} ajouté${count > 1 ? "s" : ""})` : ""}
+            {tr("Terminé")}{count ? ` (${trn(count, "{n} ajouté", "{n} ajoutés")})` : ""}
           </Button>
         </>
       }
@@ -772,15 +773,15 @@ function ItemPicker({ open, onClose, items, onPick, onCustom, purchase }: { open
       <div className="mb-3 flex flex-wrap gap-2">
         <div className="relative min-w-[200px] flex-1">
           <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom, référence, catégorie…" className="ps-9" />
+          <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Nom, référence, catégorie…")} className="ps-9" />
         </div>
         <Select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto">
-          <option value="all">Tout</option>
-          <option value="service">Services</option>
-          <option value="product">Produits</option>
+          <option value="all">{tr("Tout")}</option>
+          <option value="service">{tr("Services")}</option>
+          <option value="product">{tr("Produits")}</option>
         </Select>
         <Select value={cat} onChange={(e) => setCat(e.target.value)} className="w-auto max-w-[220px]">
-          <option value="">Toutes catégories</option>
+          <option value="">{tr("Toutes catégories")}</option>
           {cats.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -797,7 +798,7 @@ function ItemPicker({ open, onClose, items, onPick, onCustom, purchase }: { open
                 onPick(it);
                 setAdded((a) => ({ ...a, [it.id]: (a[it.id] || 0) + 1 }));
               }}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-fg/[0.03]"
+              className="flex w-full items-center gap-3 px-4 py-3 text-start hover:bg-fg/[0.03]"
             >
               <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg", it.kind === "service" ? "bg-violet-500/10 text-violet-700" : "bg-sky-500/10 text-sky-700")}>
                 <Icon name={it.kind === "service" ? "layers" : "box"} className="h-4 w-4" />
@@ -810,14 +811,14 @@ function ItemPicker({ open, onClose, items, onPick, onCustom, purchase }: { open
                   </span>
                 </span>
                 <span className="mt-0.5 shrink-0 text-sm tabular-nums sm:mt-0 sm:text-right">
-                  {amount(purchase && it.cost > 0 ? it.cost : it.price)} <span className="text-xs text-fg/40">HT / {it.unit}</span>
+                  {amount(purchase && it.cost > 0 ? it.cost : it.price)} <span className="text-xs text-fg/40">{tr("HT /")} {it.unit}</span>
                 </span>
               </span>
               {added[it.id] ? <Pill tone="green">+{added[it.id]}</Pill> : <Icon name="plus" className="h-4 w-4 text-fg/40" />}
             </button>
           </li>
         ))}
-        {!list.length && <li className="px-4 py-8 text-center text-sm text-fg/45">Aucun article ne correspond.</li>}
+        {!list.length && <li className="px-4 py-8 text-center text-sm text-fg/45">{tr("Aucun article ne correspond.")}</li>}
       </ul>
     </Modal>
   );

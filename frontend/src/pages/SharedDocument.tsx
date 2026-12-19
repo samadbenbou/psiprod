@@ -2,13 +2,16 @@
  * Public read-only view of a shared commercial document: /doc/<token>.
  * The token (random, revocable from the admin) is the only credential; the page is noindex.
  */
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 import { api } from "../lib/api";
 import { DOC_META, dateFr, money } from "../admin/biz/calc";
 import { DocumentView, PrintStage, ScaledPaper } from "../admin/biz/DocumentView";
 import { downloadBlob, pdfName, printStage, renderPdf } from "../admin/biz/pdf";
-import type { BizDoc, DocRenderData, Party } from "../admin/biz/types";
+import type { BizDoc, ContractRenderData, DocRenderData, Party } from "../admin/biz/types";
+
+/** Shared contracts use the same /doc/<token> links (payload `kind: "contract"`). */
+const SharedContract = lazy(() => import("../admin/biz/SharedContract"));
 
 type Payload = { document: BizDoc & { lines: DocRenderData["doc"]["lines"] }; party: Partial<Party> | null; biz: DocRenderData["biz"] };
 
@@ -17,6 +20,7 @@ export default function SharedDocument() {
   const [data, setData] = useState<DocRenderData | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [contract, setContract] = useState<ContractRenderData | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -24,6 +28,8 @@ export default function SharedDocument() {
     api<Payload>(`doc/${encodeURIComponent(token)}`)
       .then((r) => {
         if (!live) return;
+        const c = r as unknown as ContractRenderData & { kind?: string };
+        if (c.kind === "contract") return setContract({ contract: c.contract, party: c.party, biz: c.biz });
         setData({ doc: r.document, party: r.party, biz: r.biz });
         document.title = `${DOC_META[r.document.type].label} ${r.document.number} — ${r.biz.company.name}`;
       })
@@ -52,6 +58,13 @@ export default function SharedDocument() {
           <p className="mt-1 max-w-sm text-sm text-[#71717a]">Ce lien de partage a expiré ou a été désactivé. Demandez un nouveau lien à votre interlocuteur.</p>
         </div>
       </main>
+    );
+
+  if (contract)
+    return (
+      <Suspense fallback={<main className="min-h-screen bg-[#ececef]" />}>
+        <SharedContract data={contract} />
+      </Suspense>
     );
 
   const d = data?.doc;

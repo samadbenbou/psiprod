@@ -3,8 +3,10 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent, type ReactNo
 import { Link, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
+import { useOnNotification } from "../notifications";
 import { useStoredState } from "../theme";
 import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, formatBytes, formatDate, useFeedback, useLoad } from "../ui";
+import { tr, trNode } from "../i18n";
 
 /* ------------------------------------------------------------------ types */
 
@@ -117,7 +119,7 @@ export function StatusPill({ status, className }: { status: string; className?: 
   return (
     <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11px] font-semibold text-fg/70", className)}>
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: s.color }} />
-      {s.label}
+      {trNode(s.label)}
     </span>
   );
 }
@@ -179,6 +181,10 @@ const jobLabel = (a: Pick<Application, "job_id" | "job_title">) => a.job_title |
 export default function ApplicationsPage() {
   const fb = useFeedback();
   const { data, setData, loading, reload } = useLoad<ListResponse>("admin/applications");
+  // A candidate applied while this page is open: refresh the board quietly.
+  useOnNotification(["application"], () => {
+    api<ListResponse>("admin/applications").then(setData, () => {});
+  });
   const [params, setParams] = useSearchParams();
   const [view, setView] = useStoredState<"board" | "list">("psi_admin_applications_view", "board");
   const [q, setQ] = useState("");
@@ -266,21 +272,21 @@ export default function ApplicationsPage() {
   return (
     <>
       <PageHeader
-        title="Applications"
-        description="CVs and cover letters sent from the Careers page. Drag candidates between stages, rate them and keep private notes."
+        title={tr("Applications")}
+        description={tr("CVs and cover letters sent from the Careers page. Drag candidates between stages, rate them and keep private notes.")}
         actions={
           <>
             <Button icon="settings" variant="ghost" onClick={() => setSettingsOpen(true)}>
-              E-mails
+              {tr("E-mails")}
             </Button>
             <a
               href={`/api/admin/applications/export${exportQs ? `?${exportQs}` : ""}`}
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]"
             >
-              <Icon name="download" className="h-4 w-4" /> Export CSV
+              <Icon name="download" className="h-4 w-4" /> {tr("Export CSV")}
             </a>
             <Link to="/admin/jobs" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600">
-              <Icon name="briefcase" className="h-4 w-4" /> Job openings
+              <Icon name="briefcase" className="h-4 w-4" /> {tr("Job openings")}
             </Link>
           </>
         }
@@ -291,7 +297,7 @@ export default function ApplicationsPage() {
           {
             label: "Applications",
             value: total,
-            sub: job ? "for this position" : `${data?.spontaneous ?? 0} spontaneous`,
+            sub: job ? tr("for this position") : tr("{n} spontaneous", { n: data?.spontaneous ?? 0 }),
           },
           {
             label: "To review",
@@ -302,18 +308,18 @@ export default function ApplicationsPage() {
           {
             label: "In progress",
             value: inProgress,
-            sub: `${counts.interview} in interview`,
+            sub: tr("{n} in interview", { n: counts.interview }),
           },
           {
             label: "Open positions",
             value: openJobs,
-            sub: `${counts.hired} hired so far`,
+            sub: tr("{n} hired so far", { n: counts.hired }),
           },
         ].map((k) => (
-          <div key={k.label} className="rounded-2xl border border-fg/[0.07] bg-surface p-4 sm:p-5">
-            <p className="text-[13px] text-fg/55">{k.label}</p>
+          <div key={trNode(k.label)} className="rounded-2xl border border-fg/[0.07] bg-surface p-4 sm:p-5">
+            <p className="text-[13px] text-fg/55">{trNode(k.label)}</p>
             <p className={cn("mt-1 text-2xl font-bold tabular-nums sm:text-3xl", k.accent && "text-brand")}>{k.value}</p>
-            <p className="mt-0.5 text-xs text-fg/40">{k.sub}</p>
+            <p className="mt-0.5 text-xs text-fg/40">{trNode(k.sub)}</p>
           </div>
         ))}
       </div>
@@ -321,11 +327,11 @@ export default function ApplicationsPage() {
       {items.length === 0 ? (
         <Empty
           icon="userCheck"
-          title="No application yet"
-          text="Applications sent from the Careers page appear here, with the CV and cover letter. Publish a job opening to start receiving them; spontaneous applications are always open."
+          title={tr("No application yet")}
+          text={tr("Applications sent from the Careers page appear here, with the CV and cover letter. Publish a job opening to start receiving them; spontaneous applications are always open.")}
           action={
             <Link to="/admin/jobs/new" className="text-sm font-semibold text-brand">
-              Create a job opening →
+              {tr("Create a job opening →")}
             </Link>
           }
         />
@@ -334,20 +340,20 @@ export default function ApplicationsPage() {
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
               <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, e-mail, phone, city, notes…" className="ps-9" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search name, e-mail, phone, city, notes…")} className="ps-9" />
             </div>
             <div className="w-full sm:w-72">
-              <Select value={job} onChange={(e) => setJob(e.target.value)} aria-label="Position">
-                <option value="">All positions ({data?.total ?? 0})</option>
-                <option value="spontaneous">Spontaneous applications ({data?.spontaneous ?? 0})</option>
+              <Select value={job} onChange={(e) => setJob(e.target.value)} aria-label={tr("Position")}>
+                <option value="">{tr("All positions (")}{data?.total ?? 0})</option>
+                <option value="spontaneous">{tr("Spontaneous applications (")}{data?.spontaneous ?? 0})</option>
                 {(data?.jobs ?? []).map((j) => (
                   <option key={j.id} value={j.id}>
-                    {j.title_en || j.slug} ({j.applications}){j.active ? "" : " — draft"}
+                    {j.title_en || j.slug} ({j.applications}){j.active ? "" : tr(" — draft")}
                   </option>
                 ))}
               </Select>
             </div>
-            <div className="flex rounded-lg border border-fg/10 bg-surface p-0.5" role="tablist" aria-label="View">
+            <div className="flex rounded-lg border border-fg/10 bg-surface p-0.5" role="tablist" aria-label={tr("View")}>
               {(["board", "list"] as const).map((v) => (
                 <button
                   key={v}
@@ -358,11 +364,11 @@ export default function ApplicationsPage() {
                   className={cn("inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium", view === v ? "bg-ink text-white" : "text-fg/60 hover:text-fg")}
                 >
                   <Icon name={v === "board" ? "columns" : "table"} className="h-4 w-4" />
-                  {v === "board" ? "Board" : "List"}
+                  {v === "board" ? tr("Board") : tr("List")}
                 </button>
               ))}
             </div>
-            <IconButton icon="refresh" label="Refresh" onClick={() => void reload()} />
+            <IconButton icon="refresh" label={tr("Refresh")} onClick={() => void reload()} />
           </div>
 
           {view === "board" ? (
@@ -448,12 +454,12 @@ function Board({ items, onOpen, onMove }: { items: Application[]; onOpen: (a: Ap
               onDragLeave={() => setOver((o) => (o === s.id ? null : o))}
               onDrop={(e) => drop(e, s.id)}
               className={cn("flex min-h-[420px] flex-col rounded-2xl border bg-raised p-2 transition-colors", over === s.id ? "border-brand/50 bg-brand/[0.04]" : "border-fg/[0.06]")}
-              aria-label={s.label}
+              aria-label={trNode(s.label)}
             >
               <header className="flex items-center justify-between px-1.5 pb-2 pt-1">
                 <span className="flex items-center gap-2 text-[13px] font-semibold">
                   <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
-                  {s.label}
+                  {trNode(s.label)}
                 </span>
                 <span className="rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-fg/55">{list.length}</span>
               </header>
@@ -461,7 +467,7 @@ function Board({ items, onOpen, onMove }: { items: Application[]; onOpen: (a: Ap
                 {list.map((a) => (
                   <CandidateCard key={a.id} a={a} onOpen={() => onOpen(a)} draggable />
                 ))}
-                {list.length === 0 && <p className="px-2 py-6 text-center text-[11px] text-fg/30">{s.hint}</p>}
+                {list.length === 0 && <p className="px-2 py-6 text-center text-[11px] text-fg/30">{trNode(s.hint)}</p>}
               </div>
             </section>
           );
@@ -499,25 +505,25 @@ function ListView({
             onClick={() => setStatus(tab.id)}
             className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium", status === tab.id ? "bg-ink text-white" : "text-fg/55 hover:bg-fg/5")}
           >
-            {tab.label}
+            {trNode(tab.label)}
             <span className={cn("tabular-nums", status === tab.id ? "text-white/60" : "text-fg/35")}>{tab.n}</span>
           </button>
         ))}
       </div>
       {items.length === 0 ? (
-        <p className="px-4 py-12 text-center text-sm text-fg/45">No application matches these filters.</p>
+        <p className="px-4 py-12 text-center text-sm text-fg/45">{tr("No application matches these filters.")}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
             <thead className="bg-raised text-start text-[12px] text-fg/50">
               <tr>
-                <th className="px-4 py-2.5 text-start font-medium">Candidate</th>
-                <th className="px-4 py-2.5 text-start font-medium">Position</th>
-                <th className="px-4 py-2.5 text-start font-medium">City</th>
-                <th className="px-4 py-2.5 text-start font-medium">Applied</th>
-                <th className="px-4 py-2.5 text-start font-medium">Rating</th>
-                <th className="px-4 py-2.5 text-start font-medium">Stage</th>
-                <th className="px-4 py-2.5 text-end font-medium">Files</th>
+                <th className="px-4 py-2.5 text-start font-medium">{tr("Candidate")}</th>
+                <th className="px-4 py-2.5 text-start font-medium">{tr("Position")}</th>
+                <th className="px-4 py-2.5 text-start font-medium">{tr("City")}</th>
+                <th className="px-4 py-2.5 text-start font-medium">{tr("Applied")}</th>
+                <th className="px-4 py-2.5 text-start font-medium">{tr("Rating")}</th>
+                <th className="px-4 py-2.5 text-start font-medium">{tr("Stage")}</th>
+                <th className="px-4 py-2.5 text-end font-medium">{tr("Files")}</th>
               </tr>
             </thead>
             <tbody>
@@ -542,7 +548,7 @@ function ListView({
                     >
                       {STAGES.map((s) => (
                         <option key={s.id} value={s.id}>
-                          {s.label}
+                          {trNode(s.label)}
                         </option>
                       ))}
                     </select>
@@ -556,7 +562,7 @@ function ListView({
                         className="ms-1 inline-flex h-7 items-center gap-1 rounded-md bg-fg/[0.05] px-2 text-[11px] font-semibold uppercase text-fg/60 hover:bg-fg/10 hover:text-fg"
                       >
                         <Icon name="download" className="h-3 w-3" />
-                        {f.kind === "cv" ? "CV" : "Letter"}
+                        {f.kind === "cv" ? tr("CV") : tr("Letter")}
                       </a>
                     ))}
                   </td>
@@ -643,7 +649,7 @@ function Drawer({
             <header className="flex items-start justify-between gap-4 border-b border-fg/[0.06] px-5 py-4 sm:px-6">
               <div className="min-w-0">
                 <p className="text-[12px] text-fg/45">
-                  {jobLabel(app)} · applied {formatDate(app.created_at)}
+                  {jobLabel(app)} {tr("· applied")} {formatDate(app.created_at)}
                 </p>
                 <h2 className="mt-1 truncate text-xl font-bold tracking-tight">{app.name}</h2>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -653,22 +659,22 @@ function Drawer({
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {position && <span className="me-1 hidden text-xs tabular-nums text-fg/40 sm:inline">{position}</span>}
-                <IconButton icon="back" label="Previous (←)" onClick={onPrev} disabled={!onPrev} />
-                <IconButton icon="chevronRight" label="Next (→)" onClick={onNext} disabled={!onNext} />
-                <IconButton icon="x" label="Close (Esc)" onClick={onClose} />
+                <IconButton icon="back" label={tr("Previous (←)")} onClick={onPrev} disabled={!onPrev} />
+                <IconButton icon="chevronRight" label={tr("Next (→)")} onClick={onNext} disabled={!onNext} />
+                <IconButton icon="x" label={tr("Close (Esc)")} onClick={onClose} />
               </div>
             </header>
 
             <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-6">
               {/* Stage */}
               <div>
-                <p className="mb-2 text-[12px] font-medium text-fg/55">Stage</p>
+                <p className="mb-2 text-[12px] font-medium text-fg/55">{tr("Stage")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {STAGES.map((s) => (
                     <button
                       key={s.id}
                       type="button"
-                      onClick={() => app.status !== s.id && void onUpdate(app, { status: s.id }, `Moved to ${s.label}`)}
+                      onClick={() => app.status !== s.id && void onUpdate(app, { status: s.id }, `Moved to ${trNode(s.label)}`)}
                       aria-pressed={app.status === s.id}
                       className={cn(
                         "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-medium transition-colors",
@@ -676,7 +682,7 @@ function Drawer({
                       )}
                     >
                       <span className="h-1.5 w-1.5 rounded-full" style={{ background: s.color }} />
-                      {s.label}
+                      {trNode(s.label)}
                     </button>
                   ))}
                 </div>
@@ -688,7 +694,7 @@ function Drawer({
                   href={`mailto:${app.email}?subject=${subject}&body=${greeting}`}
                   className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand px-3 text-[13px] font-medium text-white hover:bg-brand-600"
                 >
-                  <Icon name="mail" className="h-4 w-4" /> Reply by e-mail
+                  <Icon name="mail" className="h-4 w-4" /> {tr("Reply by e-mail")}
                 </a>
                 {app.phone && (
                   <>
@@ -698,37 +704,37 @@ function Drawer({
                       rel="noreferrer"
                       className="inline-flex h-9 items-center gap-2 rounded-lg border border-fg/10 px-3 text-[13px] font-medium hover:bg-fg/[0.04]"
                     >
-                      <Icon name="whatsapp" className="h-4 w-4" /> WhatsApp
+                      <Icon name="whatsapp" className="h-4 w-4" /> {tr("WhatsApp")}
                     </a>
                     <a href={`tel:${app.phone.replace(/[^\d+]/g, "")}`} className="inline-flex h-9 items-center gap-2 rounded-lg border border-fg/10 px-3 text-[13px] font-medium hover:bg-fg/[0.04]">
-                      <Icon name="reply" className="h-4 w-4" /> Call
+                      <Icon name="reply" className="h-4 w-4" /> {tr("Call")}
                     </a>
                   </>
                 )}
               </div>
 
               <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-fg/[0.07] p-4 sm:grid-cols-3">
-                <InfoRow label="E-mail">
+                <InfoRow label={tr("E-mail")}>
                   <a href={`mailto:${app.email}`} className="hover:text-brand">
                     {app.email}
                   </a>
                 </InfoRow>
-                <InfoRow label="Phone">
+                <InfoRow label={tr("Phone")}>
                   <span dir="ltr">{app.phone || "—"}</span>
                 </InfoRow>
-                <InfoRow label="City">{app.city || "—"}</InfoRow>
-                <InfoRow label="Experience">{app.experience || "—"}</InfoRow>
-                <InfoRow label="Availability">{app.availability || "—"}</InfoRow>
-                <InfoRow label="Salary expectation">{app.salary_expectation || "—"}</InfoRow>
+                <InfoRow label={tr("City")}>{app.city || "—"}</InfoRow>
+                <InfoRow label={tr("Experience")}>{app.experience || "—"}</InfoRow>
+                <InfoRow label={tr("Availability")}>{app.availability || "—"}</InfoRow>
+                <InfoRow label={tr("Salary expectation")}>{app.salary_expectation || "—"}</InfoRow>
                 {app.linkedin && (
-                  <InfoRow label="LinkedIn">
+                  <InfoRow label={tr("LinkedIn")}>
                     <a href={app.linkedin} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-brand hover:underline">
-                      Profile <Icon name="external" className="h-3 w-3" />
+                      {tr("Profile")} <Icon name="external" className="h-3 w-3" />
                     </a>
                   </InfoRow>
                 )}
                 {app.portfolio && (
-                  <InfoRow label="Portfolio">
+                  <InfoRow label={tr("Portfolio")}>
                     <a href={app.portfolio} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-brand hover:underline">
                       {(() => {
                         try {
@@ -741,15 +747,15 @@ function Drawer({
                     </a>
                   </InfoRow>
                 )}
-                <InfoRow label="Language">{app.lang.toUpperCase()}</InfoRow>
-                {app.source && <InfoRow label="Source">{app.source}</InfoRow>}
+                <InfoRow label={tr("Language")}>{app.lang.toUpperCase()}</InfoRow>
+                {app.source && <InfoRow label={tr("Source")}>{app.source}</InfoRow>}
               </dl>
 
               {/* Files */}
               <div>
-                <p className="mb-2 text-[12px] font-medium text-fg/55">Documents</p>
+                <p className="mb-2 text-[12px] font-medium text-fg/55">{tr("Documents")}</p>
                 {app.files.length === 0 ? (
-                  <p className="text-sm text-fg/45">No file attached.</p>
+                  <p className="text-sm text-fg/45">{tr("No file attached.")}</p>
                 ) : (
                   <div className="space-y-2">
                     {app.files.map((f) => (
@@ -758,16 +764,16 @@ function Drawer({
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{f.name}</span>
                           <span className="block text-xs text-fg/45">
-                            {f.kind === "cv" ? "CV" : "Cover letter"} · {formatBytes(f.size)}
+                            {f.kind === "cv" ? tr("CV") : tr("Cover letter")} · {formatBytes(f.size)}
                           </span>
                         </span>
                         {f.mime === "application/pdf" && (
                           <Button size="sm" variant="ghost" icon={preview === f.id ? "eyeOff" : "eye"} onClick={() => setPreview(preview === f.id ? null : f.id)}>
-                            {preview === f.id ? "Hide" : "Preview"}
+                            {preview === f.id ? tr("Hide") : tr("Preview")}
                           </Button>
                         )}
                         <a href={fileUrl(f)} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-fg/10 px-3 text-[13px] font-medium hover:bg-fg/[0.04]">
-                          <Icon name="download" className="h-4 w-4" /> Download
+                          <Icon name="download" className="h-4 w-4" /> {tr("Download")}
                         </a>
                       </div>
                     ))}
@@ -783,7 +789,7 @@ function Drawer({
               {/* Cover letter */}
               {app.cover_letter && (
                 <div>
-                  <p className="mb-2 text-[12px] font-medium text-fg/55">Cover letter</p>
+                  <p className="mb-2 text-[12px] font-medium text-fg/55">{tr("Cover letter")}</p>
                   <div className="whitespace-pre-wrap rounded-xl bg-raised p-4 text-sm leading-relaxed text-fg/80" dir="auto">
                     {app.cover_letter}
                   </div>
@@ -792,8 +798,8 @@ function Drawer({
 
               {/* Notes */}
               <div>
-                <p className="mb-2 text-[12px] font-medium text-fg/55">Internal notes</p>
-                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Interview feedback, next steps… Only visible in the dashboard." />
+                <p className="mb-2 text-[12px] font-medium text-fg/55">{tr("Internal notes")}</p>
+                <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder={tr("Interview feedback, next steps… Only visible in the dashboard.")} />
                 <div className="mt-2 flex justify-end">
                   <Button
                     size="sm"
@@ -807,16 +813,16 @@ function Drawer({
                       setSavingNotes(false);
                     }}
                   >
-                    Save notes
+                    {tr("Save notes")}
                   </Button>
                 </div>
               </div>
             </div>
 
             <footer className="flex items-center justify-between gap-3 border-t border-fg/[0.06] bg-raised px-5 py-3 sm:px-6">
-              <span className="text-xs text-fg/40">Updated {formatDate(app.updated_at)}</span>
+              <span className="text-xs text-fg/40">{tr("Updated")} {formatDate(app.updated_at)}</span>
               <Button size="sm" variant="danger" icon="trash" onClick={() => onDelete(app)}>
-                Delete
+                {tr("Delete")}
               </Button>
             </footer>
           </motion.aside>
@@ -864,12 +870,12 @@ function MailSettings({ open, onClose }: { open: boolean; onClose: () => void })
     <Modal
       open={open}
       onClose={onClose}
-      title="Recruitment e-mails"
+      title={tr("Recruitment e-mails")}
       footer={
         <>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>{tr("Cancel")}</Button>
           <Button variant="primary" icon="check" loading={saving} onClick={() => void save()} disabled={!data}>
-            Save
+            {tr("Save")}
           </Button>
         </>
       }
@@ -880,17 +886,17 @@ function MailSettings({ open, onClose }: { open: boolean; onClose: () => void })
         <div className="space-y-5">
           {!data.mail_configured && (
             <p className="rounded-lg bg-amber-500/10 px-3 py-2.5 text-[13px] text-amber-700">
-              E-mail sending is not set up on the server (SMTP_HOST, SMTP_USER and SMTP_PASS on Vercel). Applications are still saved here.
+              {tr("E-mail sending is not set up on the server (SMTP_HOST, SMTP_USER and SMTP_PASS on Vercel). Applications are still saved here.")}
             </p>
           )}
-          <Field label="Send new applications to" hint={`Leave empty to use the general notification address${data.fallback_email ? ` (${data.fallback_email})` : ""}.`}>
+          <Field label={tr("Send new applications to")} hint={`Leave empty to use the general notification address${data.fallback_email ? ` (${data.fallback_email})` : ""}.`}>
             <Input type="email" value={data.careers_email} onChange={(e) => setData({ ...data, careers_email: e.target.value })} placeholder="jobs@psiprod.com" />
           </Field>
           <Toggle
             checked={data.careers_autoreply}
             onChange={(v) => setData({ ...data, careers_autoreply: v })}
-            label="Confirm receipt to candidates"
-            hint="Sends an automatic “we received your application” e-mail in the candidate's language. Edit the text in Website texts → Careers — e-mails."
+            label={tr("Confirm receipt to candidates")}
+            hint={tr("Sends an automatic “we received your application” e-mail in the candidate's language. Edit the text in Website texts → Careers — e-mails.")}
           />
         </div>
       )}

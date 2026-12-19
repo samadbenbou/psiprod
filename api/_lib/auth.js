@@ -1,8 +1,9 @@
 // @ts-check
 /**
  * Admin sessions: a signed, HttpOnly, SameSite=Strict cookie (no server-side session store,
- * so it works across serverless instances). Idle sessions expire after 8 hours and every
- * session ends when the user's password changes.
+ * so it works across serverless instances). Idle sessions expire after 8 hours ("Stay signed in":
+ * 30 days) and every session ends when the user's password changes or they sign out everywhere
+ * (users.session_epoch).
  */
 import crypto from 'node:crypto';
 import { getSessionSecret, one } from './db.js';
@@ -11,13 +12,18 @@ import { HttpError, cookies, header, isHttps } from './http.js';
 const COOKIE = 'psi_admin';
 const IDLE = 8 * 3600; // seconds
 const MAX_AGE = 7 * 24 * 3600; // absolute limit, seconds
+const REMEMBER = 30 * 24 * 3600; // "Stay signed in": idle and absolute limit, seconds
 const REFRESH_AFTER = 300; // re-issue the cookie at most every 5 minutes
 
 const b64 = (/** @type {Buffer | string} */ b) => Buffer.from(b).toString('base64url');
 const now = () => Math.floor(Date.now() / 1000);
 
-/** Short fingerprint of the password hash: changing the password invalidates old cookies. */
-const passwordVersion = (/** @type {string} */ hash) => crypto.createHash('sha256').update(hash).digest('base64url').slice(0, 16);
+/**
+ * Short fingerprint of the password hash and session epoch: changing the password, or "sign out
+ * everywhere" (epoch + 1), invalidates old cookies. Epoch 0 keeps the original fingerprint.
+ */
+const passwordVersion = (/** @type {string} */ hash, /** @type {number} */ epoch = 0) =>
+  crypto.createHash('sha256').update(epoch ? `${hash}:${epoch}` : hash).digest('base64url').slice(0, 16);
 
 async function sign(/** @type {string} */ payload) {
   return crypto.createHmac('sha256', await getSessionSecret()).update(payload).digest('base64url');
@@ -41,12 +47,45 @@ function setCookie(req, res, value, maxAge) {
  * Start a session for a user (after login or a password change).
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
- * @param {{ id: number, password_hash: string }} user
- * @param {number} [issuedAt]
+ * @param {{ id: number, password_hash: string, session_epoch?: number | null }} user
+ * @param {{ issuedAt?: number, remember?: boolean }} [opts]
  */
-export async function startSession(req, res, user, issuedAt = now()) {
-  const payload = b64(JSON.stringify({ uid: user.id, pv: passwordVersion(user.password_hash), iat: issuedAt, seen: now() }));
-  setCookie(req, res, `${payload}.${await sign(payload)}`);
+export async function startSession(req, res, user, opts = {}) {
+  const remember = opts.remember ?? false;
+  const data = { uid: user.id, pv: passwordVersion(user.password_hash, Number(user.session_epoch) || 0), iat: opts.issuedAt ?? now(), seen: now(), ...(remember ? { rem: 1 } : {}) };
+  const payload = b64(JSON.stringify(data));
+  setCookie(req, res, `${payload}.${await sign(payload)}`, remember ? REMEMBER : undefined);
+}
+
+/**
+ * The verified cookie payload, or null (no database lookup).
+ * @param {import('node:http').IncomingMessage} req
+ * @returns {Promise<{ uid: number, pv: string, iat: number, seen: number, rem?: number } | null>}
+ */
+async function readSession(req) {
+  const raw = cookies(req)[COOKIE];
+  if (!raw || !raw.includes('.')) return null;
+  const [payload, mac] = raw.split('.', 2);
+  const expected = await sign(payload);
+  if (mac.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
+  try {
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Re-issue the current user's cookie after their password or session epoch changed, keeping
+ * "Stay signed in" (other browsers are signed out because their fingerprint no longer matches).
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {number} userId
+ */
+export async function renewSession(req, res, userId) {
+  const data = await readSession(req);
+  const user = await one('SELECT id, password_hash, session_epoch FROM users WHERE id = $1', [userId]);
+  if (user) await startSession(req, res, user, { remember: !!data?.rem });
 }
 
 /** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
@@ -60,30 +99,22 @@ export function endSession(req, res) {
  * @param {import('node:http').ServerResponse} res
  */
 export async function currentUser(req, res) {
-  const raw = cookies(req)[COOKIE];
-  if (!raw || !raw.includes('.')) return null;
-  const [payload, mac] = raw.split('.', 2);
-  const expected = await sign(payload);
-  if (mac.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
-  /** @type {{ uid: number, pv: string, iat: number, seen: number }} */
-  let data;
-  try {
-    data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-  } catch {
-    return null;
-  }
+  const data = await readSession(req);
+  if (!data) return null;
   const t = now();
-  if (!data.uid || t - data.seen > IDLE || t - data.iat > MAX_AGE) {
+  const idle = data.rem ? REMEMBER : IDLE;
+  const max = data.rem ? REMEMBER : MAX_AGE;
+  if (!data.uid || t - data.seen > idle || t - data.iat > max) {
     endSession(req, res);
     return null;
   }
-  const user = await one('SELECT id, name, email, role, last_login_at, password_hash FROM users WHERE id = $1', [data.uid]);
-  if (!user || passwordVersion(user.password_hash) !== data.pv) {
+  const user = await one('SELECT id, name, email, role, avatar, last_login_at, password_hash, session_epoch FROM users WHERE id = $1', [data.uid]);
+  if (!user || passwordVersion(user.password_hash, Number(user.session_epoch) || 0) !== data.pv) {
     endSession(req, res);
     return null;
   }
-  if (t - data.seen > REFRESH_AFTER) await startSession(req, res, user, data.iat);
-  const { password_hash: _hash, ...safe } = user;
+  if (t - data.seen > REFRESH_AFTER) await startSession(req, res, user, { issuedAt: data.iat, remember: !!data.rem });
+  const { password_hash: _hash, session_epoch: _epoch, ...safe } = user;
   return safe;
 }
 

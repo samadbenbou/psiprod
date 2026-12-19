@@ -3,8 +3,10 @@ import { SOCIAL_ORDER, SocialIcon, socialLabel } from "../components/Icons";
 import { api } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
+import { AiAssist } from "./ai";
 import { MediaField } from "./media";
 import { ADMIN_LANGS, Badge, Button, Card, Field, Icon, IconButton, Input, Loading, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "./ui";
+import { tr, trn, trNode } from "./i18n";
 
 /* ================================================================ texts */
 
@@ -67,7 +69,7 @@ export function TextsPage() {
       await api("admin/texts", { method: "PUT", json: { items: payload } });
       setData({ items: items.map((it) => (edits[it.key] ? { ...it, ...edits[it.key] } : it)) });
       setEdits({});
-      fb.success(`${payload.length} text${payload.length > 1 ? "s" : ""} saved — the website is updated`);
+      fb.success(trn(payload.length, "{n} text saved — the website is updated", "{n} texts saved — the website is updated"));
     } catch (e) {
       fb.error(e);
     } finally {
@@ -79,13 +81,13 @@ export function TextsPage() {
 
   return (
     <>
-      <PageHeader title="Website texts" description="Every heading, paragraph, button and SEO description of the website, in English, French and Arabic. Changes go live as soon as you save." />
+      <PageHeader title={tr("Website texts")} description={tr("Every heading, paragraph, button and SEO description of the website, in English, French and Arabic. Changes go live as soon as you save.")} />
       <div className="mb-5 flex flex-wrap items-center gap-4">
         <div className="relative min-w-[220px] flex-1">
           <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all texts in every language…" className="ps-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search all texts in every language…")} className="ps-9" />
         </div>
-        <Toggle checked={onlyMissing} onChange={setOnlyMissing} label="Only missing translations" />
+        <Toggle checked={onlyMissing} onChange={setOnlyMissing} label={tr("Only missing translations")} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav className={cn("flex gap-1 overflow-x-auto pb-1 lg:sticky lg:top-6 lg:flex-col lg:self-start lg:overflow-visible", q && "opacity-40")}>
@@ -111,7 +113,7 @@ export function TextsPage() {
           ))}
         </nav>
         <div className="min-w-0 space-y-3">
-          {visible.length === 0 && <p className="rounded-2xl border border-dashed border-fg/10 py-14 text-center text-sm text-fg/45">No text matches.</p>}
+          {visible.length === 0 && <p className="rounded-2xl border border-dashed border-fg/10 py-14 text-center text-sm text-fg/45">{tr("No text matches.")}</p>}
           {visible.map((it) => {
             const v = edits[it.key] ?? it;
             const long = it.kind === "textarea" || Math.max(...ADMIN_LANGS.map((l) => String(v[l.code] ?? "").length)) > 70;
@@ -132,11 +134,25 @@ export function TextsPage() {
                       dir: l.code === "ar" ? "rtl" : "ltr",
                       onChange: (e: { target: { value: string } }) => change(it, l.code, e.target.value),
                       className: cn(!val.trim() && "!border-amber-400/70 bg-amber-50/50"),
-                      "aria-label": `${it.label} (${l.label})`,
+                      "aria-label": `${trNode(it.label)} (${trNode(l.label)})`,
                     } as const;
                     return (
                       <div key={l.code}>
-                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-fg/40">{l.short}</span>
+                        <div className="mb-1 flex min-h-[28px] items-center gap-2">
+                          <span className="flex-1 text-[11px] font-semibold uppercase tracking-wide text-fg/40">{l.short}</span>
+                          <AiAssist
+                            field={`text_${l.code}`}
+                            label={it.label || it.key}
+                            lang={l.code}
+                            value={val}
+                            resource="website_texts"
+                            compact
+                            multiline={long}
+                            context={() => ({ key: it.key, section: it.grp, ...Object.fromEntries(ADMIN_LANGS.map((x) => [`text_${x.code}`, String(v[x.code] ?? "")])) })}
+                            onApply={(t) => change(it, l.code, t)}
+                            onTranslate={(t) => Object.entries(t).forEach(([code, text]) => change(it, code as Lang, text ?? ""))}
+                          />
+                        </div>
                         {long ? <Textarea {...props} rows={Math.min(8, Math.max(3, Math.ceil(val.length / 55)))} /> : <Input {...props} />}
                       </div>
                     );
@@ -145,7 +161,7 @@ export function TextsPage() {
               </div>
             );
           })}
-          <SaveBar dirty={dirtyKeys.length > 0} saving={saving} onSave={() => void save()} onReset={() => setEdits({})} label={`${dirtyKeys.length} unsaved change${dirtyKeys.length > 1 ? "s" : ""}`} />
+          <SaveBar dirty={dirtyKeys.length > 0} saving={saving} onSave={() => void save()} onReset={() => setEdits({})} label={tr(dirtyKeys.length > 1 ? "{n} unsaved changes" : "{n} unsaved change", { n: dirtyKeys.length })} />
         </div>
       </div>
     </>
@@ -230,52 +246,52 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Settings"
-        description="Contact details, social networks, videos and general options of the website."
+        title={tr("Settings")}
+        description={tr("Contact details, social networks, videos and general options of the website.")}
         actions={
           <Button variant="primary" icon="check" loading={saving} disabled={!dirty} onClick={() => void save()}>
-            Save
+            {tr("Save")}
           </Button>
         }
       />
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card title="Contact details" description="Shown on the Contact page and in the footer.">
+        <Card title={tr("Contact details")} description={tr("Shown on the Contact page and in the footer.")}>
           <div className="space-y-5">
-            <Field label="Public e-mail">
+            <Field label={tr("Public e-mail")}>
               <Input type="email" value={form.contact_email} onChange={(e) => set("contact_email", e.target.value)} />
             </Field>
-            <Field label="Phone numbers">
+            <Field label={tr("Phone numbers")}>
               <div className="space-y-2">
                 {form.phones.map((p, i) => (
                   <div key={i} className="flex gap-2">
                     <Input value={p} onChange={(e) => set("phones", form.phones.map((x, k) => (k === i ? e.target.value : x)))} placeholder="+212 (0) 6…" />
-                    <IconButton icon="trash" label="Remove number" className="h-10 w-10" onClick={() => set("phones", form.phones.filter((_, k) => k !== i))} />
+                    <IconButton icon="trash" label={tr("Remove number")} className="h-10 w-10" onClick={() => set("phones", form.phones.filter((_, k) => k !== i))} />
                   </div>
                 ))}
                 <Button size="sm" icon="plus" onClick={() => set("phones", [...form.phones, ""])}>
-                  Add a number
+                  {tr("Add a number")}
                 </Button>
               </div>
             </Field>
-            <Field label="WhatsApp number" hint="International format, digits only, e.g. +212661488052. Leave empty to hide the WhatsApp button.">
+            <Field label={tr("WhatsApp number")} hint={tr("International format, digits only, e.g. +212661488052. Leave empty to hide the WhatsApp button.")}>
               <Input value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="+212…" />
             </Field>
             {ADMIN_LANGS.map((l) => (
-              <Field key={l.code} label={`Address — ${l.label}`}>
-                <Input value={form.address[l.code]} dir={l.code === "ar" ? "rtl" : undefined} onChange={(e) => set("address", { ...form.address, [l.code]: e.target.value })} />
+              <Field key={l.code} label={`Address — ${trNode(l.label)}`}>
+                <Input value={form.address[l.code]} dir={l.code === "ar" ? "rtl" : "ltr"} onChange={(e) => set("address", { ...form.address, [l.code]: e.target.value })} />
               </Field>
             ))}
-            <Field label="Google Maps search" hint="Address used for the map on the Contact page.">
+            <Field label={tr("Google Maps search")} hint={tr("Address used for the map on the Contact page.")}>
               <Input value={form.map_query} onChange={(e) => set("map_query", e.target.value)} />
             </Field>
           </div>
         </Card>
 
         <div className="space-y-6">
-          <Card title="Social networks" description="Leave a field empty to hide that network.">
+          <Card title={tr("Social networks")} description={tr("Leave a field empty to hide that network.")}>
             <div className="space-y-3">
-              <Field label="Handle" hint="Displayed next to the icons.">
-                <Input value={form.social_handle} onChange={(e) => set("social_handle", e.target.value)} placeholder="@psiprodofficial" />
+              <Field label={tr("Handle")} hint={tr("Displayed next to the icons.")}>
+                <Input value={form.social_handle} onChange={(e) => set("social_handle", e.target.value)} placeholder={tr("@psiprodofficial")} />
               </Field>
               {SOCIAL_ORDER.map((k) => (
                 <div key={k} className="flex items-center gap-3">
@@ -288,37 +304,37 @@ export function SettingsPage() {
             </div>
           </Card>
 
-          <Card title="General">
+          <Card title={tr("General")}>
             <div className="space-y-5">
-              <Field label="Site name">
+              <Field label={tr("Site name")}>
                 <Input value={form.site_name} onChange={(e) => set("site_name", e.target.value)} />
               </Field>
-              <Field label="Default language" hint="Used when the visitor's browser language is not English, French or Arabic.">
+              <Field label={tr("Default language")} hint={tr("Used when the visitor's browser language is not English, French or Arabic.")}>
                 <Select value={form.default_lang} onChange={(e) => set("default_lang", e.target.value as Lang)}>
                   {ADMIN_LANGS.map((l) => (
                     <option key={l.code} value={l.code}>
-                      {l.label}
+                      {trNode(l.label)}
                     </option>
                   ))}
                 </Select>
               </Field>
-              <Field label="Notification e-mail" hint="Messages sent through the contact form are forwarded to this address. They are always saved in the Messages inbox too.">
+              <Field label={tr("Notification e-mail")} hint={tr("Messages sent through the contact form are forwarded to this address. They are always saved in the Messages inbox too.")}>
                 <Input type="email" value={form.notify_email} onChange={(e) => set("notify_email", e.target.value)} />
               </Field>
             </div>
           </Card>
         </div>
 
-        <Card title="Videos" description="Upload MP4 files in Media, or paste a YouTube / Vimeo link." className="xl:col-span-2">
+        <Card title={tr("Videos")} description={tr("Upload MP4 files in Media, or paste a YouTube / Vimeo link.")} className="xl:col-span-2">
           <div className="grid gap-6 md:grid-cols-2">
-            <MediaField label="Showreel (Play button on the home page)" kind="video" value={form.showreel_url} onChange={(v) => set("showreel_url", v)} hint="YouTube, Vimeo or MP4. Leave empty to hide the Play showreel button." />
-            <MediaField label="Home hero background video" kind="video" value={form.hero_video} onChange={(v) => set("hero_video", v)} hint="Optional short, muted MP4 loop (under 10 MB) played behind the home title." />
+            <MediaField label={tr("Showreel (Play button on the home page)")} kind="video" value={form.showreel_url} onChange={(v) => set("showreel_url", v)} hint={tr("YouTube, Vimeo or MP4. Leave empty to hide the Play showreel button.")} />
+            <MediaField label={tr("Home hero background video")} kind="video" value={form.hero_video} onChange={(v) => set("hero_video", v)} hint={tr("Optional short, muted MP4 loop (under 10 MB) played behind the home title.")} />
           </div>
         </Card>
       </div>
       <SaveBar dirty={dirty} saving={saving} onSave={() => void save()} onReset={() => setForm(JSON.parse(saved))} />
       <p className="mt-6 text-xs text-fg/40">
-        Tip: languages, page titles and Google descriptions are edited in <Badge>Website texts → SEO</Badge>.
+        {tr("Tip: languages, page titles and Google descriptions are edited in")} <Badge>{tr("Website texts → SEO")}</Badge>.
       </p>
     </>
   );

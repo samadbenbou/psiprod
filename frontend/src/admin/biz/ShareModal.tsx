@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
+import { AiAssist } from "../ai";
 import { Button, Field, Icon, Input, Modal, Textarea, Toggle, useFeedback } from "../ui";
-import { DOC_META, dateFr, money } from "./calc";
+import { DOC_META, dateFr, money, plain } from "./calc";
 import type { DocVariant } from "./DocumentView";
 import { blobToBase64, downloadBlob, pdfName, printStage } from "./pdf";
 import { useBiz } from "./store";
 import type { BizDoc, Party } from "./types";
+import { tr, trNode } from "../i18n";
 
 type Tab = "share" | "whatsapp" | "email";
 
@@ -62,7 +64,7 @@ export function ShareModal({
     number: doc.number,
     company: biz?.company.name || "PSIPROD",
     client: party?.contact_name || party?.name || doc.party_name || "",
-    total: money(doc.total, doc.currency),
+    total: plain(money(doc.total, doc.currency)),
     due_date: dateFr(doc.due_date),
   };
 
@@ -104,12 +106,12 @@ export function ShareModal({
   const canShareFiles = typeof navigator !== "undefined" && "canShare" in navigator;
 
   return (
-    <Modal open={open} onClose={onClose} size="lg" title={`Partager ${meta0.article} ${doc.number}`}>
+    <Modal open={open} onClose={onClose} size="lg" title={tr("Partager {article} {number}", { article: tr(meta0.article), number: doc.number })}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-fg/[0.03] px-4 py-3 text-sm">
         <div className="min-w-0">
           <p className="truncate font-semibold">{doc.party_name || "—"}</p>
           <p className="text-fg/50">
-            {meta0.label} {doc.number} · {dateFr(doc.date)}
+            {trNode(meta0.label)} {doc.number} · {dateFr(doc.date)}
           </p>
         </div>
         <p className="text-lg font-bold tabular-nums">{money(doc.total, doc.currency)}</p>
@@ -140,20 +142,20 @@ export function ShareModal({
           <div className="grid gap-2 sm:grid-cols-2">
             <ActionTile
               icon="download"
-              title="Télécharger le PDF"
-              text="Format A4, prêt à envoyer."
+              title={tr("Télécharger le PDF")}
+              text={tr("Format A4, prêt à envoyer.")}
               loading={busy === "pdf"}
               onClick={() => run("pdf", async () => downloadBlob(await getPdf("a4"), filename))}
             />
-            <ActionTile icon="printer" title="Imprimer" text="Impression A4 (texte vectoriel)." onClick={() => run("print", async () => {
+            <ActionTile icon="printer" title={tr("Imprimer")} text={tr("Impression A4 (texte vectoriel).")} onClick={() => run("print", async () => {
               setVariant("a4");
               await new Promise((r) => setTimeout(r, 30));
               await printStage("a4");
             })} />
             <ActionTile
               icon="receipt"
-              title="Ticket 80 mm"
-              text="Impression thermique / compacte."
+              title={tr("Ticket 80 mm")}
+              text={tr("Impression thermique / compacte.")}
               onClick={() =>
                 run("ticket", async () => {
                   setVariant("ticket");
@@ -166,13 +168,13 @@ export function ShareModal({
             {canShareFiles && (
               <ActionTile
                 icon="share"
-                title="Partager…"
-                text="Menu de partage de l’appareil (mobile)."
+                title={tr("Partager…")}
+                text={tr("Menu de partage de l’appareil (mobile).")}
                 loading={busy === "native"}
                 onClick={() =>
                   run("native", async () => {
                     const file = new File([await getPdf("a4")], filename, { type: "application/pdf" });
-                    const data: ShareData = { files: [file], title: `${meta0.label} ${doc.number}`, text: `${meta0.label} ${doc.number} — ${vars.company}` };
+                    const data: ShareData = { files: [file], title: `${trNode(meta0.label)} ${doc.number}`, text: `${trNode(meta0.label)} ${doc.number} — ${vars.company}` };
                     if (navigator.canShare(data)) await navigator.share(data).catch(() => undefined);
                     else downloadBlob(file, filename);
                   })
@@ -184,8 +186,8 @@ export function ShareModal({
           <div className="rounded-xl border border-fg/[0.08] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="font-semibold">Lien de consultation en ligne</p>
-                <p className="text-[13px] text-fg/50">Votre client consulte, imprime et télécharge le document sans compte. Lien non indexé, désactivable à tout moment.</p>
+                <p className="font-semibold">{tr("Lien de consultation en ligne")}</p>
+                <p className="text-[13px] text-fg/50">{tr("Votre client consulte, imprime et télécharge le document sans compte. Lien non indexé, désactivable à tout moment.")}</p>
               </div>
             </div>
             {url ? (
@@ -198,10 +200,10 @@ export function ShareModal({
                     fb.success("Lien copié.");
                   }}
                 >
-                  Copier
+                  {tr("Copier")}
                 </Button>
                 <Button icon="external" onClick={() => window.open(url, "_blank", "noopener")}>
-                  Ouvrir
+                  {tr("Ouvrir")}
                 </Button>
                 <Button
                   variant="ghost"
@@ -215,12 +217,12 @@ export function ShareModal({
                     })
                   }
                 >
-                  Désactiver
+                  {tr("Désactiver")}
                 </Button>
               </div>
             ) : (
               <Button className="mt-3" icon="link" loading={busy === "link"} onClick={() => run("link", async () => void (await ensureLink()))}>
-                Créer le lien
+                {tr("Créer le lien")}
               </Button>
             )}
           </div>
@@ -229,13 +231,13 @@ export function ShareModal({
 
       {tab === "whatsapp" && (
         <div className="space-y-4">
-          <Field label="Numéro WhatsApp" hint="Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.">
+          <Field label={tr("Numéro WhatsApp")} hint={tr("Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.")}>
             <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212 6…" />
           </Field>
-          <Field label="Message">
+          <Field label={tr("Message")}>
             <Textarea rows={7} value={waText} onChange={(e) => setWaText(e.target.value)} />
           </Field>
-          <p className="text-[13px] text-fg/50">Le lien de consultation en ligne est ajouté au message (il est créé s’il n’existe pas encore). WhatsApp ne permet pas de joindre un PDF depuis un lien : utilisez « Partager… » sur mobile pour envoyer le fichier.</p>
+          <p className="text-[13px] text-fg/50">{tr("Le lien de consultation en ligne est ajouté au message (il est créé s’il n’existe pas encore). WhatsApp ne permet pas de joindre un PDF depuis un lien : utilisez « Partager… » sur mobile pour envoyer le fichier.")}</p>
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               variant="primary"
@@ -250,7 +252,7 @@ export function ShareModal({
                 })
               }
             >
-              Ouvrir WhatsApp
+              {tr("Ouvrir WhatsApp")}
             </Button>
           </div>
         </div>
@@ -260,27 +262,42 @@ export function ShareModal({
         <div className="space-y-4">
           {!meta?.mail && (
             <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-4 py-3 text-sm">
-              <p className="font-semibold">Envoi direct non configuré</p>
-              <p className="mt-0.5 text-fg/65">Ajoutez SMTP_HOST, SMTP_PORT, SMTP_USER et SMTP_PASS dans Vercel pour envoyer depuis le tableau de bord avec le PDF en pièce jointe. En attendant, ouvrez votre messagerie avec le lien du document.</p>
+              <p className="font-semibold">{tr("Envoi direct non configuré")}</p>
+              <p className="mt-0.5 text-fg/65">{tr("Ajoutez SMTP_HOST, SMTP_PORT, SMTP_USER et SMTP_PASS dans Vercel pour envoyer depuis le tableau de bord avec le PDF en pièce jointe. En attendant, ouvrez votre messagerie avec le lien du document.")}</p>
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Destinataire(s)" required hint="Séparez plusieurs adresses par une virgule.">
+            <Field label={tr("Destinataire(s)")} required hint={tr("Séparez plusieurs adresses par une virgule.")}>
               <Input type="email" multiple value={to} onChange={(e) => setTo(e.target.value)} />
             </Field>
-            <Field label="Copie (Cc)">
+            <Field label={tr("Copie (Cc)")}>
               <Input type="email" multiple value={cc} onChange={(e) => setCc(e.target.value)} />
             </Field>
           </div>
-          <Field label="Objet">
+          <Field label={tr("Objet")}>
             <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
           </Field>
-          <Field label="Message">
+          <Field
+            label={tr("Message")}
+            action={
+              <AiAssist
+                field="email_message"
+                label={tr("Message")}
+                lang="fr"
+                value={message}
+                resource="biz_documents"
+                multiline
+                compact
+                context={() => ({ document: `${trNode(meta0.label)} n° ${doc.number}`, client: vars.client, total: vars.total, due_date: doc.due_date && doc.type === "invoice" ? vars.due_date : "", subject, company: vars.company })}
+                onApply={setMessage}
+              />
+            }
+          >
             <Textarea rows={8} value={message} onChange={(e) => setMessage(e.target.value)} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Toggle checked={attach} onChange={setAttach} label="Joindre le PDF" />
-            <Toggle checked={withLink} onChange={setWithLink} label="Ajouter le lien en ligne" />
+            <Toggle checked={attach} onChange={setAttach} label={tr("Joindre le PDF")} />
+            <Toggle checked={withLink} onChange={setWithLink} label={tr("Ajouter le lien en ligne")} />
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             <Button
@@ -294,7 +311,7 @@ export function ShareModal({
                 })
               }
             >
-              Ouvrir ma messagerie
+              {tr("Ouvrir ma messagerie")}
             </Button>
             {meta?.mail && (
               <Button
@@ -316,7 +333,7 @@ export function ShareModal({
                   })
                 }
               >
-                Envoyer
+                {tr("Envoyer")}
               </Button>
             )}
           </div>
@@ -332,7 +349,7 @@ function ActionTile({ icon, title, text, onClick, loading }: { icon: string; tit
       type="button"
       onClick={onClick}
       disabled={loading}
-      className="flex items-center gap-3 rounded-xl border border-fg/[0.08] px-4 py-3 text-left transition-colors hover:border-fg/20 hover:bg-fg/[0.02] disabled:opacity-60"
+      className="flex items-center gap-3 rounded-xl border border-fg/[0.08] px-4 py-3 text-start transition-colors hover:border-fg/20 hover:bg-fg/[0.02] disabled:opacity-60"
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-fg/[0.05]">
         {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-fg/20 border-t-fg" /> : <Icon name={icon} className="h-5 w-5" />}

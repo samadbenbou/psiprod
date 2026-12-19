@@ -1,0 +1,5942 @@
+{
+ "Catalogue des prestations PSIPROD (direction artistique, branding, UI/UX, web & apps, 3D, tournage, post-production, son, événementiel) et des produits stockés.": {
+  "fr": "Catalogue des prestations PSIPROD (direction artistique, branding, UI/UX, web & apps, 3D, tournage, post-production, son, événementiel) et des produits stockés.",
+  "en": "Catalogue of PSIPROD services (art direction, branding, UI/UX, web & apps, 3D, filming, post-production, sound, events) and stocked products.",
+  "ar": "كتالوج خدمات PSIPROD (الإدارة الفنية، الهوية البصرية، UI/UX، الويب والتطبيقات، 3D، التصوير، ما بعد الإنتاج، الصوت، الفعاليات) والمنتجات المخزنة."
+ },
+ "Prestations sans stock": {
+  "fr": "Prestations sans stock",
+  "en": "Services without stock",
+  "ar": "خدمات بدون مخزون"
+ },
+ "Produits": {
+  "fr": "Produits",
+  "en": "Products",
+  "ar": "المنتجات"
+ },
+ "Articles avec suivi de stock": {
+  "fr": "Articles avec suivi de stock",
+  "en": "Items with stock tracking",
+  "ar": "عناصر بتتبع المخزون"
+ },
+ "Catégories": {
+  "fr": "Catégories",
+  "en": "Categories",
+  "ar": "الفئات"
+ },
+ "Prix moyen d’un service": {
+  "fr": "Prix moyen d’un service",
+  "en": "Average service price",
+  "ar": "متوسط سعر الخدمة"
+ },
+ "Nom, référence, code…": {
+  "fr": "Nom, référence, code…",
+  "en": "Name, reference, code…",
+  "ar": "الاسم، المرجع، الرمز…"
+ },
+ "Catégorie": {
+  "fr": "Catégorie",
+  "en": "Category",
+  "ar": "الفئة"
+ },
+ "Toutes les catégories": {
+  "fr": "Toutes les catégories",
+  "en": "All categories",
+  "ar": "كل الفئات"
+ },
+ "Aucun article": {
+  "fr": "Aucun article",
+  "en": "No items",
+  "ar": "لا توجد عناصر"
+ },
+ "Réf.": {
+  "fr": "Réf.",
+  "en": "Ref.",
+  "ar": "المرجع"
+ },
+ "Désignation": {
+  "fr": "Désignation",
+  "en": "Item",
+  "ar": "البيان"
+ },
+ "Prix HT": {
+  "fr": "Prix HT",
+  "en": "Price excl. tax",
+  "ar": "السعر دون احتساب الضريبة"
+ },
+ "TVA": {
+  "fr": "TVA",
+  "en": "VAT",
+  "ar": "الضريبة على القيمة المضافة"
+ },
+ "Produit": {
+  "fr": "Produit",
+  "en": "Product",
+  "ar": "منتج"
+ },
+ "Exonéré": {
+  "fr": "Exonéré",
+  "en": "Exempt",
+  "ar": "معفى"
+ },
+ "Modifier": {
+  "fr": "Modifier",
+  "en": "Edit",
+  "ar": "تعديل"
+ },
+ "Service (sans stock)": {
+  "fr": "Service (sans stock)",
+  "en": "Service (no stock)",
+  "ar": "خدمة (بدون مخزون)"
+ },
+ "Produit (stockable)": {
+  "fr": "Produit (stockable)",
+  "en": "Product (stocked)",
+  "ar": "منتج (قابل للتخزين)"
+ },
+ "Référence / code": {
+  "fr": "Référence / code",
+  "en": "Reference / code",
+  "ar": "المرجع / الرمز"
+ },
+ "Ex. VID-001": {
+  "fr": "Ex. VID-001",
+  "en": "E.g. VID-001",
+  "ar": "مثال: VID-001"
+ },
+ "Description (reprise sur les documents)": {
+  "fr": "Description (reprise sur les documents)",
+  "en": "Description (shown on documents)",
+  "ar": "الوصف (يظهر في الوثائق)"
+ },
+ "Unité": {
+  "fr": "Unité",
+  "en": "Unit",
+  "ar": "الوحدة"
+ },
+ "Prix de vente HT (MAD)": {
+  "fr": "Prix de vente HT (MAD)",
+  "en": "Selling price excl. tax (MAD)",
+  "ar": "سعر البيع دون احتساب الضريبة (MAD)"
+ },
+ "Coût d’achat / revient HT (MAD)": {
+  "fr": "Coût d’achat / revient HT (MAD)",
+  "en": "Purchase / cost price excl. tax (MAD)",
+  "ar": "تكلفة الشراء / سعر التكلفة دون احتساب الضريبة (MAD)"
+ },
+ "Suivre le stock": {
+  "fr": "Suivre le stock",
+  "en": "Track stock",
+  "ar": "تتبع المخزون"
+ },
+ "Les BL, factures, avoirs et réceptions fournisseurs mettent le stock à jour.": {
+  "fr": "Les BL, factures, avoirs et réceptions fournisseurs mettent le stock à jour.",
+  "en": "Delivery notes, invoices, credit notes and supplier receipts update the stock.",
+  "ar": "تقوم سندات التسليم والفواتير والإشعارات الدائنة واستلامات الموردين بتحديث المخزون."
+ },
+ "Stock initial": {
+  "fr": "Stock initial",
+  "en": "Opening stock",
+  "ar": "المخزون الأولي"
+ },
+ "Pour corriger le stock, préférez « Ajuster » dans la page Stock.": {
+  "fr": "Pour corriger le stock, préférez « Ajuster » dans la page Stock.",
+  "en": "To correct the stock, use « Adjust » on the Stock page.",
+  "ar": "لتصحيح المخزون، استخدم «تسوية» في صفحة المخزون."
+ },
+ "Seuil d’alerte (stock critique)": {
+  "fr": "Seuil d’alerte (stock critique)",
+  "en": "Alert threshold (low stock)",
+  "ar": "حد التنبيه (مخزون حرج)"
+ },
+ "Article actif": {
+  "fr": "Article actif",
+  "en": "Active item",
+  "ar": "عنصر نشط"
+ },
+ "Les articles inactifs n’apparaissent plus dans le catalogue des formulaires.": {
+  "fr": "Les articles inactifs n’apparaissent plus dans le catalogue des formulaires.",
+  "en": "Inactive items no longer appear in the form catalogue.",
+  "ar": "لم تعد العناصر غير النشطة تظهر في كتالوج النماذج."
+ },
+ "Niveaux de stock des produits suivis. Les mouvements viennent des BL, factures, avoirs (retours) et réceptions fournisseurs.": {
+  "fr": "Niveaux de stock des produits suivis. Les mouvements viennent des BL, factures, avoirs (retours) et réceptions fournisseurs.",
+  "en": "Stock levels of tracked products. Movements come from delivery notes, invoices, credit notes (returns) and supplier receipts.",
+  "ar": "مستويات مخزون المنتجات المتتبعة. تأتي الحركات من سندات التسليم والفواتير والإشعارات الدائنة (المرتجعات) واستلامات الموردين."
+ },
+ "Articles suivis": {
+  "fr": "Articles suivis",
+  "en": "Tracked items",
+  "ar": "العناصر المتتبعة"
+ },
+ "Rupture de stock": {
+  "fr": "Rupture de stock",
+  "en": "Out of stock",
+  "ar": "نفاد المخزون"
+ },
+ "Stock critique": {
+  "fr": "Stock critique",
+  "en": "Low stock",
+  "ar": "مخزون حرج"
+ },
+ "Valeur du stock": {
+  "fr": "Valeur du stock",
+  "en": "Stock value",
+  "ar": "قيمة المخزون"
+ },
+ "Au coût d’achat (ou prix de vente)": {
+  "fr": "Au coût d’achat (ou prix de vente)",
+  "en": "At purchase cost (or selling price)",
+  "ar": "بتكلفة الشراء (أو سعر البيع)"
+ },
+ "Aucun produit suivi": {
+  "fr": "Aucun produit suivi",
+  "en": "No tracked products",
+  "ar": "لا توجد منتجات متتبعة"
+ },
+ "Rien à signaler": {
+  "fr": "Rien à signaler",
+  "en": "Nothing to report",
+  "ar": "لا شيء للإبلاغ عنه"
+ },
+ "Activez « Suivre le stock » sur un produit du catalogue.": {
+  "fr": "Activez « Suivre le stock » sur un produit du catalogue.",
+  "en": "Turn on « Track stock » for a catalogue product.",
+  "ar": "فعل «تتبع المخزون» على منتج من الكتالوج."
+ },
+ "Aucun article dans cet état.": {
+  "fr": "Aucun article dans cet état.",
+  "en": "No items with this status.",
+  "ar": "لا توجد عناصر بهذه الحالة."
+ },
+ "Seuil": {
+  "fr": "Seuil",
+  "en": "Threshold",
+  "ar": "الحد"
+ },
+ "État": {
+  "fr": "État",
+  "en": "Status",
+  "ar": "الحالة"
+ },
+ "Valeur": {
+  "fr": "Valeur",
+  "en": "Value",
+  "ar": "القيمة"
+ },
+ "Ajuster": {
+  "fr": "Ajuster",
+  "en": "Adjust",
+  "ar": "تسوية"
+ },
+ "Mouvements": {
+  "fr": "Mouvements",
+  "en": "Movements",
+  "ar": "الحركات"
+ },
+ "Valider": {
+  "fr": "Valider",
+  "en": "Confirm",
+  "ar": "تأكيد"
+ },
+ "Motif": {
+  "fr": "Motif",
+  "en": "Reason",
+  "ar": "السبب"
+ },
+ "Ajustement": {
+  "fr": "Ajustement",
+  "en": "Adjustment",
+  "ar": "تسوية"
+ },
+ "Inventaire": {
+  "fr": "Inventaire",
+  "en": "Stocktake",
+  "ar": "جرد"
+ },
+ "Réception (hors bon de commande)": {
+  "fr": "Réception (hors bon de commande)",
+  "en": "Receipt (without purchase order)",
+  "ar": "استلام (خارج سند الطلب)"
+ },
+ "Utilisation interne (tournage, événement…)": {
+  "fr": "Utilisation interne (tournage, événement…)",
+  "en": "Internal use (shoot, event…)",
+  "ar": "استخدام داخلي (تصوير، فعالية…)"
+ },
+ "Perte / casse": {
+  "fr": "Perte / casse",
+  "en": "Loss / breakage",
+  "ar": "فقدان / كسر"
+ },
+ "Note": {
+  "fr": "Note",
+  "en": "Note",
+  "ar": "ملاحظة"
+ },
+ "Stock actuel → après": {
+  "fr": "Stock actuel → après",
+  "en": "Current stock → after",
+  "ar": "المخزون الحالي → بعد"
+ },
+ "Sorties": {
+  "fr": "Sorties",
+  "en": "Outgoing",
+  "ar": "الخارج"
+ },
+ "Stock actuel": {
+  "fr": "Stock actuel",
+  "en": "Current stock",
+  "ar": "المخزون الحالي"
+ },
+ "Aucun mouvement.": {
+  "fr": "Aucun mouvement.",
+  "en": "No movements.",
+  "ar": "لا توجد حركات."
+ },
+ "Chargement du formulaire…": {
+  "fr": "Chargement du formulaire…",
+  "en": "Loading form…",
+  "ar": "جار تحميل النموذج…"
+ },
+ "Modifiez le document puis enregistrez. Les paiements déjà enregistrés sont conservés.": {
+  "fr": "Modifiez le document puis enregistrez. Les paiements déjà enregistrés sont conservés.",
+  "en": "Edit the document, then save. Payments already recorded are kept.",
+  "ar": "عدل الوثيقة ثم احفظ. يتم الاحتفاظ بالأداءات المسجلة مسبقا."
+ },
+ "Les totaux, la TVA et le montant en lettres sont calculés en direct.": {
+  "fr": "Les totaux, la TVA et le montant en lettres sont calculés en direct.",
+  "en": "Totals, VAT and the amount in words are calculated live.",
+  "ar": "يتم حساب المجاميع والضريبة على القيمة المضافة والمبلغ بالحروف مباشرة."
+ },
+ "Informations": {
+  "fr": "Informations",
+  "en": "Details",
+  "ar": "المعلومات"
+ },
+ "Numéro": {
+  "fr": "Numéro",
+  "en": "Number",
+  "ar": "الرقم"
+ },
+ "Attribué automatiquement à l’enregistrement.": {
+  "fr": "Attribué automatiquement à l’enregistrement.",
+  "en": "Assigned automatically when saved.",
+  "ar": "يتم تعيينه تلقائيا عند الحفظ."
+ },
+ "Revenir à la numérotation automatique": {
+  "fr": "Revenir à la numérotation automatique",
+  "en": "Back to automatic numbering",
+  "ar": "العودة إلى الترقيم التلقائي"
+ },
+ "Saisir un numéro manuellement": {
+  "fr": "Saisir un numéro manuellement",
+  "en": "Enter a number manually",
+  "ar": "إدخال رقم يدويا"
+ },
+ "Fournisseur": {
+  "fr": "Fournisseur",
+  "en": "Supplier",
+  "ar": "المورد"
+ },
+ "Ce champ est obligatoire.": {
+  "fr": "Ce champ est obligatoire.",
+  "en": "This field is required.",
+  "ar": "هذا الحقل إلزامي."
+ },
+ "Date": {
+  "fr": "Date",
+  "en": "Date",
+  "ar": "التاريخ"
+ },
+ "Valable jusqu’au": {
+  "fr": "Valable jusqu’au",
+  "en": "Valid until",
+  "ar": "صالح حتى"
+ },
+ "Date de livraison": {
+  "fr": "Date de livraison",
+  "en": "Delivery date",
+  "ar": "تاريخ التسليم"
+ },
+ "Échéance": {
+  "fr": "Échéance",
+  "en": "Due date",
+  "ar": "تاريخ الاستحقاق"
+ },
+ "30 j fin de mois": {
+  "fr": "30 j fin de mois",
+  "en": "30 days end of month",
+  "ar": "30 يوما نهاية الشهر"
+ },
+ "Ajouter": {
+  "fr": "Ajouter",
+  "en": "Add",
+  "ar": "إضافة"
+ },
+ "une date de validité": {
+  "fr": "une date de validité",
+  "en": "a validity date",
+  "ar": "تاريخ صلاحية"
+ },
+ "une date de livraison": {
+  "fr": "une date de livraison",
+  "en": "a delivery date",
+  "ar": "تاريخ تسليم"
+ },
+ "une échéance": {
+  "fr": "une échéance",
+  "en": "a due date",
+  "ar": "تاريخ استحقاق"
+ },
+ "Objet": {
+  "fr": "Objet",
+  "en": "Subject",
+  "ar": "الموضوع"
+ },
+ "Ex. Tournage film institutionnel — 2 jours": {
+  "fr": "Ex. Tournage film institutionnel — 2 jours",
+  "en": "E.g. Corporate film shoot — 2 days",
+  "ar": "مثال: تصوير فيلم مؤسساتي — يومان"
+ },
+ "Réf. fournisseur": {
+  "fr": "Réf. fournisseur",
+  "en": "Supplier ref.",
+  "ar": "مرجع المورد"
+ },
+ "N° bon de commande client": {
+  "fr": "N° bon de commande client",
+  "en": "Client purchase order no.",
+  "ar": "رقم سند طلب العميل"
+ },
+ "Mode de paiement": {
+  "fr": "Mode de paiement",
+  "en": "Payment method",
+  "ar": "طريقة الأداء"
+ },
+ "Statut": {
+  "fr": "Statut",
+  "en": "Status",
+  "ar": "الحالة"
+ },
+ "Devise": {
+  "fr": "Devise",
+  "en": "Currency",
+  "ar": "العملة"
+ },
+ "Sert à convertir le chiffre d’affaires en MAD dans les statistiques.": {
+  "fr": "Sert à convertir le chiffre d’affaires en MAD dans les statistiques.",
+  "en": "Used to convert revenue into MAD in the statistics.",
+  "ar": "يستخدم لتحويل رقم المعاملات إلى MAD في الإحصائيات."
+ },
+ "Responsable du dossier": {
+  "fr": "Responsable du dossier",
+  "en": "Account manager",
+  "ar": "المسؤول عن الملف"
+ },
+ "Facture d’origine": {
+  "fr": "Facture d’origine",
+  "en": "Original invoice",
+  "ar": "الفاتورة الأصلية"
+ },
+ "L’avoir validé vient en déduction du reste à payer de cette facture.": {
+  "fr": "L’avoir validé vient en déduction du reste à payer de cette facture.",
+  "en": "Once validated, the credit note is deducted from the balance due on this invoice.",
+  "ar": "يخصم الإشعار الدائن المعتمد من المبلغ المتبقي للأداء في هذه الفاتورة."
+ },
+ "— Avoir non rattaché (crédit client) —": {
+  "fr": "— Avoir non rattaché (crédit client) —",
+  "en": "— Unlinked credit note (client credit) —",
+  "ar": "— إشعار دائن غير مرتبط (رصيد لصالح العميل) —"
+ },
+ "— reste": {
+  "fr": "— reste",
+  "en": "— remaining",
+  "ar": "— المتبقي"
+ },
+ "Lignes": {
+  "fr": "Lignes",
+  "en": "Lines",
+  "ar": "الأسطر"
+ },
+ "Mode simplifié — prix unitaires TTC (TVA incluse).": {
+  "fr": "Mode simplifié — prix unitaires TTC (TVA incluse).",
+  "en": "Simplified mode — unit prices incl. tax (VAT included).",
+  "ar": "الوضع المبسط — أسعار الوحدة مع احتساب الضريبة (الضريبة على القيمة المضافة مشمولة)."
+ },
+ "Mode classique — prix unitaires HT.": {
+  "fr": "Mode classique — prix unitaires HT.",
+  "en": "Standard mode — unit prices excl. tax.",
+  "ar": "الوضع العادي — أسعار الوحدة دون احتساب الضريبة."
+ },
+ "Prix TTC": {
+  "fr": "Prix TTC",
+  "en": "Price incl. tax",
+  "ar": "السعر مع احتساب الضريبة"
+ },
+ "Titre": {
+  "fr": "Titre",
+  "en": "Title",
+  "ar": "العنوان"
+ },
+ "Ex. Phase 1 — Pré-production": {
+  "fr": "Ex. Phase 1 — Pré-production",
+  "en": "E.g. Phase 1 — Pre-production",
+  "ar": "مثال: المرحلة 1 — ما قبل الإنتاج"
+ },
+ "Texte libre affiché sur le document": {
+  "fr": "Texte libre affiché sur le document",
+  "en": "Free text shown on the document",
+  "ar": "نص حر يظهر في الوثيقة"
+ },
+ "Titre de section": {
+  "fr": "Titre de section",
+  "en": "Section title",
+  "ar": "عنوان القسم"
+ },
+ "Supprimer la ligne": {
+  "fr": "Supprimer la ligne",
+  "en": "Delete line",
+  "ar": "حذف السطر"
+ },
+ "Désignation de l’article ou de la prestation": {
+  "fr": "Désignation de l’article ou de la prestation",
+  "en": "Product or service description",
+  "ar": "بيان المنتج أو الخدمة"
+ },
+ "Description / remarque de ligne (facultatif)": {
+  "fr": "Description / remarque de ligne (facultatif)",
+  "en": "Line description / remark (optional)",
+  "ar": "وصف / ملاحظة السطر (اختياري)"
+ },
+ "Description de la ligne": {
+  "fr": "Description de la ligne",
+  "en": "Line description",
+  "ar": "وصف السطر"
+ },
+ "Stock :": {
+  "fr": "Stock :",
+  "en": "Stock:",
+  "ar": "المخزون:"
+ },
+ " — insuffisant": {
+  "fr": " — insuffisant",
+  "en": " — insufficient",
+  "ar": " — غير كاف"
+ },
+ "Qté": {
+  "fr": "Qté",
+  "en": "Qty",
+  "ar": "الكمية"
+ },
+ "u., jour…": {
+  "fr": "u., jour…",
+  "en": "unit, day…",
+  "ar": "وحدة، يوم…"
+ },
+ "TTC": {
+  "fr": "TTC",
+  "en": "incl. tax",
+  "ar": "مع احتساب الضريبة"
+ },
+ "HT": {
+  "fr": "HT",
+  "en": "excl. tax",
+  "ar": "دون احتساب الضريبة"
+ },
+ "Remise %": {
+  "fr": "Remise %",
+  "en": "Discount %",
+  "ar": "الخصم %"
+ },
+ "Ajouter depuis le catalogue": {
+  "fr": "Ajouter depuis le catalogue",
+  "en": "Add from catalogue",
+  "ar": "إضافة من الكتالوج"
+ },
+ "Ligne libre": {
+  "fr": "Ligne libre",
+  "en": "Free line",
+  "ar": "سطر حر"
+ },
+ "Remarques & conditions": {
+  "fr": "Remarques & conditions",
+  "en": "Remarks & terms",
+  "ar": "الملاحظات والشروط"
+ },
+ "Remarques": {
+  "fr": "Remarques",
+  "en": "Remarks",
+  "ar": "الملاحظات"
+ },
+ "Affichées sur le document.": {
+  "fr": "Affichées sur le document.",
+  "en": "Shown on the document.",
+  "ar": "تظهر في الوثيقة."
+ },
+ "Conditions": {
+  "fr": "Conditions",
+  "en": "Terms",
+  "ar": "الشروط"
+ },
+ "Conditions de règlement": {
+  "fr": "Conditions de règlement",
+  "en": "Payment terms",
+  "ar": "شروط الأداء"
+ },
+ "Zone cachet & signature": {
+  "fr": "Zone cachet & signature",
+  "en": "Stamp & signature area",
+  "ar": "خانة الختم والتوقيع"
+ },
+ "Masquer les prix": {
+  "fr": "Masquer les prix",
+  "en": "Hide prices",
+  "ar": "إخفاء الأسعار"
+ },
+ "BL sans montants (bon de livraison chiffré ou non).": {
+  "fr": "BL sans montants (bon de livraison chiffré ou non).",
+  "en": "Delivery note without amounts (priced or unpriced delivery note).",
+  "ar": "سند تسليم بدون مبالغ (سند تسليم بالأسعار أو بدونها)."
+ },
+ "Remettre les articles en stock": {
+  "fr": "Remettre les articles en stock",
+  "en": "Return items to stock",
+  "ar": "إرجاع العناصر إلى المخزون"
+ },
+ "Retour de marchandise : les quantités reviennent en stock.": {
+  "fr": "Retour de marchandise : les quantités reviennent en stock.",
+  "en": "Goods return: the quantities go back into stock.",
+  "ar": "إرجاع البضاعة: تعود الكميات إلى المخزون."
+ },
+ "Acompte demandé (%)": {
+  "fr": "Acompte demandé (%)",
+  "en": "Deposit requested (%)",
+  "ar": "الدفعة المسبقة المطلوبة (%)"
+ },
+ "Remise globale": {
+  "fr": "Remise globale",
+  "en": "Overall discount",
+  "ar": "خصم إجمالي"
+ },
+ "Totaux": {
+  "fr": "Totaux",
+  "en": "Totals",
+  "ar": "المجاميع"
+ },
+ "Net à payer TTC": {
+  "fr": "Net à payer TTC",
+  "en": "Net payable incl. tax",
+  "ar": "الصافي للأداء مع احتساب الضريبة"
+ },
+ "les modifications": {
+  "fr": "les modifications",
+  "en": "changes",
+  "ar": "التغييرات"
+ },
+ "À compléter :": {
+  "fr": "À compléter :",
+  "en": "To complete:",
+  "ar": "يرجى إكمال:"
+ },
+ "Astuce : Ctrl / ⌘ + S pour enregistrer.": {
+  "fr": "Astuce : Ctrl / ⌘ + S pour enregistrer.",
+  "en": "Tip: Ctrl / ⌘ + S to save.",
+  "ar": "نصيحة: Ctrl / ⌘ + S للحفظ."
+ },
+ "Monter": {
+  "fr": "Monter",
+  "en": "Move up",
+  "ar": "تحريك لأعلى"
+ },
+ "Descendre": {
+  "fr": "Descendre",
+  "en": "Move down",
+  "ar": "تحريك لأسفل"
+ },
+ "Catalogue — produits & services": {
+  "fr": "Catalogue — produits & services",
+  "en": "Catalogue — products & services",
+  "ar": "الكتالوج — المنتجات والخدمات"
+ },
+ "Ligne libre «": {
+  "fr": "Ligne libre «",
+  "en": "Free line «",
+  "ar": "سطر حر «"
+ },
+ "Terminé": {
+  "fr": "Terminé",
+  "en": "Done",
+  "ar": "تم"
+ },
+ "Nom, référence, catégorie…": {
+  "fr": "Nom, référence, catégorie…",
+  "en": "Name, reference, category…",
+  "ar": "الاسم، المرجع، الفئة…"
+ },
+ "Tout": {
+  "fr": "Tout",
+  "en": "All",
+  "ar": "الكل"
+ },
+ "Toutes catégories": {
+  "fr": "Toutes catégories",
+  "en": "All categories",
+  "ar": "كل الفئات"
+ },
+ "HT /": {
+  "fr": "HT /",
+  "en": "excl. tax /",
+  "ar": "دون احتساب الضريبة /"
+ },
+ "Aucun article ne correspond.": {
+  "fr": "Aucun article ne correspond.",
+  "en": "No matching items.",
+  "ar": "لا توجد عناصر مطابقة."
+ },
+ "Grouper des BL": {
+  "fr": "Grouper des BL",
+  "en": "Group delivery notes",
+  "ar": "تجميع سندات التسليم"
+ },
+ "Total facturé": {
+  "fr": "Total facturé",
+  "en": "Total invoiced",
+  "ar": "إجمالي المفوتر"
+ },
+ "En retard": {
+  "fr": "En retard",
+  "en": "Overdue",
+  "ar": "متأخرة"
+ },
+ "Montant des devis": {
+  "fr": "Montant des devis",
+  "en": "Quotes amount",
+  "ar": "مبلغ عروض الأسعار"
+ },
+ "En cours": {
+  "fr": "En cours",
+  "en": "Open",
+  "ar": "جارية"
+ },
+ "Acceptés / facturés": {
+  "fr": "Acceptés / facturés",
+  "en": "Accepted / invoiced",
+  "ar": "مقبولة / مفوترة"
+ },
+ "Taux de transformation": {
+  "fr": "Taux de transformation",
+  "en": "Conversion rate",
+  "ar": "معدل التحويل"
+ },
+ "À facturer": {
+  "fr": "À facturer",
+  "en": "To invoice",
+  "ar": "للفوترة"
+ },
+ "Livrés": {
+  "fr": "Livrés",
+  "en": "Delivered",
+  "ar": "مسلمة"
+ },
+ "Facturés": {
+  "fr": "Facturés",
+  "en": "Invoiced",
+  "ar": "مفوترة"
+ },
+ "Total des avoirs": {
+  "fr": "Total des avoirs",
+  "en": "Total credit notes",
+  "ar": "إجمالي الإشعارات الدائنة"
+ },
+ "Validés": {
+  "fr": "Validés",
+  "en": "Validated",
+  "ar": "معتمدة"
+ },
+ "Rattachés à une facture": {
+  "fr": "Rattachés à une facture",
+  "en": "Linked to an invoice",
+  "ar": "مرتبطة بفاتورة"
+ },
+ "Brouillons": {
+  "fr": "Brouillons",
+  "en": "Drafts",
+  "ar": "المسودات"
+ },
+ "Total commandé": {
+  "fr": "Total commandé",
+  "en": "Total ordered",
+  "ar": "إجمالي الطلبيات"
+ },
+ "Réglé": {
+  "fr": "Réglé",
+  "en": "Paid",
+  "ar": "المؤدى"
+ },
+ "Reste à régler": {
+  "fr": "Reste à régler",
+  "en": "Left to pay",
+  "ar": "المتبقي للأداء"
+ },
+ "Échu": {
+  "fr": "Échu",
+  "en": "Overdue",
+  "ar": "المتأخر"
+ },
+ "Tous les fournisseurs": {
+  "fr": "Tous les fournisseurs",
+  "en": "All suppliers",
+  "ar": "كل الموردين"
+ },
+ "Tous les clients": {
+  "fr": "Tous les clients",
+  "en": "All clients",
+  "ar": "كل العملاء"
+ },
+ "Tous": {
+  "fr": "Tous",
+  "en": "All",
+  "ar": "الكل"
+ },
+ "Aucun résultat avec ces filtres": {
+  "fr": "Aucun résultat avec ces filtres",
+  "en": "No results with these filters",
+  "ar": "لا توجد نتائج مع عوامل التصفية هذه"
+ },
+ "Modifiez la recherche ou les filtres.": {
+  "fr": "Modifiez la recherche ou les filtres.",
+  "en": "Change the search or the filters.",
+  "ar": "عدل البحث أو عوامل التصفية."
+ },
+ "Tout sélectionner": {
+  "fr": "Tout sélectionner",
+  "en": "Select all",
+  "ar": "تحديد الكل"
+ },
+ "Validité": {
+  "fr": "Validité",
+  "en": "Validity",
+  "ar": "الصلاحية"
+ },
+ "Montant": {
+  "fr": "Montant",
+  "en": "Amount",
+  "ar": "المبلغ"
+ },
+ "Reste à payer": {
+  "fr": "Reste à payer",
+  "en": "Balance due",
+  "ar": "المتبقي للأداء"
+ },
+ "BL groupés": {
+  "fr": "BL groupés",
+  "en": "Grouped delivery notes",
+  "ar": "سندات تسليم مجمعة"
+ },
+ "Voir": {
+  "fr": "Voir",
+  "en": "View",
+  "ar": "عرض"
+ },
+ "Éditer": {
+  "fr": "Éditer",
+  "en": "Edit",
+  "ar": "تعديل"
+ },
+ "Partager": {
+  "fr": "Partager",
+  "en": "Share",
+  "ar": "مشاركة"
+ },
+ "document": {
+  "fr": "document",
+  "en": "document",
+  "ar": "وثيقة"
+ },
+ "· totaux convertis en MAD": {
+  "fr": "· totaux convertis en MAD",
+  "en": "· totals converted to MAD",
+  "ar": "· المجاميع محولة إلى MAD"
+ },
+ "Facturer la sélection": {
+  "fr": "Facturer la sélection",
+  "en": "Invoice selection",
+  "ar": "فوترة المحدد"
+ },
+ "Rien à analyser": {
+  "fr": "Rien à analyser",
+  "en": "Nothing to analyse",
+  "ar": "لا شيء للتحليل"
+ },
+ "Aucun document validé sur la période et les filtres choisis.": {
+  "fr": "Aucun document validé sur la période et les filtres choisis.",
+  "en": "No validated documents for the selected period and filters.",
+  "ar": "لا توجد وثائق معتمدة في الفترة وعوامل التصفية المختارة."
+ },
+ "Synthèse mensuelle": {
+  "fr": "Synthèse mensuelle",
+  "en": "Monthly summary",
+  "ar": "الملخص الشهري"
+ },
+ "Montants convertis en MAD, hors brouillons et documents annulés.": {
+  "fr": "Montants convertis en MAD, hors brouillons et documents annulés.",
+  "en": "Amounts converted to MAD, excluding drafts and cancelled documents.",
+  "ar": "المبالغ محولة إلى MAD، باستثناء المسودات والوثائق الملغاة."
+ },
+ "CSV": {
+  "fr": "CSV",
+  "en": "CSV",
+  "ar": "CSV"
+ },
+ "Mois": {
+  "fr": "Mois",
+  "en": "Month",
+  "ar": "الشهر"
+ },
+ "Nb": {
+  "fr": "Nb",
+  "en": "No.",
+  "ar": "العدد"
+ },
+ "Total HT": {
+  "fr": "Total HT",
+  "en": "Total excl. tax",
+  "ar": "المجموع دون احتساب الضريبة"
+ },
+ "Total TTC": {
+  "fr": "Total TTC",
+  "en": "Total incl. tax",
+  "ar": "المجموع مع احتساب الضريبة"
+ },
+ "Reste": {
+  "fr": "Reste",
+  "en": "Remaining",
+  "ar": "المتبقي"
+ },
+ "Par fournisseur": {
+  "fr": "Par fournisseur",
+  "en": "By supplier",
+  "ar": "حسب المورد"
+ },
+ "Par client": {
+  "fr": "Par client",
+  "en": "By client",
+  "ar": "حسب العميل"
+ },
+ "reste": {
+  "fr": "reste",
+  "en": "remaining",
+  "ar": "المتبقي"
+ },
+ "Par mode de paiement": {
+  "fr": "Par mode de paiement",
+  "en": "By payment method",
+  "ar": "حسب طريقة الأداء"
+ },
+ "Non précisé": {
+  "fr": "Non précisé",
+  "en": "Not specified",
+  "ar": "غير محدد"
+ },
+ "Chargement du document…": {
+  "fr": "Chargement du document…",
+  "en": "Loading document…",
+  "ar": "جار تحميل الوثيقة…"
+ },
+ "PDF": {
+  "fr": "PDF",
+  "en": "PDF",
+  "ar": "PDF"
+ },
+ "Régler": {
+  "fr": "Régler",
+  "en": "Pay",
+  "ar": "أداء"
+ },
+ "Paiement": {
+  "fr": "Paiement",
+  "en": "Payment",
+  "ar": "الأداء"
+ },
+ "Envoyé le": {
+  "fr": "Envoyé le",
+  "en": "Sent on",
+  "ar": "أرسل في"
+ },
+ "Montant de l’avoir": {
+  "fr": "Montant de l’avoir",
+  "en": "Credit note amount",
+  "ar": "مبلغ الإشعار الدائن"
+ },
+ "Montant TTC": {
+  "fr": "Montant TTC",
+  "en": "Amount incl. tax",
+  "ar": "المبلغ مع احتساب الضريبة"
+ },
+ "+ avoirs": {
+  "fr": "+ avoirs",
+  "en": "+ credit notes",
+  "ar": "+ إشعارات دائنة"
+ },
+ "j de retard": {
+  "fr": "j de retard",
+  "en": "days overdue",
+  "ar": "يوم تأخير"
+ },
+ "Mode": {
+  "fr": "Mode",
+  "en": "Method",
+  "ar": "الطريقة"
+ },
+ "Paiements": {
+  "fr": "Paiements",
+  "en": "Payments",
+  "ar": "الأداءات"
+ },
+ "Supprimer le paiement": {
+  "fr": "Supprimer le paiement",
+  "en": "Delete payment",
+  "ar": "حذف الأداء"
+ },
+ "Aucun paiement enregistré.": {
+  "fr": "Aucun paiement enregistré.",
+  "en": "No payments recorded.",
+  "ar": "لا توجد أداءات مسجلة."
+ },
+ "Documents liés": {
+  "fr": "Documents liés",
+  "en": "Linked documents",
+  "ar": "الوثائق المرتبطة"
+ },
+ "Charges de l’agence : loyer, location de matériel de tournage, logiciels, sous-traitance, déplacements…": {
+  "fr": "Charges de l’agence : loyer, location de matériel de tournage, logiciels, sous-traitance, déplacements…",
+  "en": "Agency costs: rent, filming equipment hire, software, subcontracting, travel…",
+  "ar": "مصاريف الوكالة: الإيجار، كراء معدات التصوير، البرمجيات، المناولة، التنقلات…"
+ },
+ "Total des dépenses": {
+  "fr": "Total des dépenses",
+  "en": "Total expenses",
+  "ar": "إجمالي المصاريف"
+ },
+ "Payé": {
+  "fr": "Payé",
+  "en": "Paid",
+  "ar": "المؤدى"
+ },
+ "Description, référence, fournisseur…": {
+  "fr": "Description, référence, fournisseur…",
+  "en": "Description, reference, supplier…",
+  "ar": "الوصف، المرجع، المورد…"
+ },
+ "Aucune dépense": {
+  "fr": "Aucune dépense",
+  "en": "No expenses",
+  "ar": "لا توجد مصاريف"
+ },
+ "Enregistrez vos charges pour suivre la rentabilité de l’agence.": {
+  "fr": "Enregistrez vos charges pour suivre la rentabilité de l’agence.",
+  "en": "Record your costs to track the agency's profitability.",
+  "ar": "سجل مصاريفك لتتبع ربحية الوكالة."
+ },
+ "éch.": {
+  "fr": "éch.",
+  "en": "due",
+  "ar": "الاستحقاق"
+ },
+ "Par catégorie": {
+  "fr": "Par catégorie",
+  "en": "By category",
+  "ar": "حسب الفئة"
+ },
+ "Période sélectionnée, en MAD TTC.": {
+  "fr": "Période sélectionnée, en MAD TTC.",
+  "en": "Selected period, in MAD incl. tax.",
+  "ar": "الفترة المحددة، بالدرهم مع احتساب الضريبة."
+ },
+ "Modifier la dépense": {
+  "fr": "Modifier la dépense",
+  "en": "Edit expense",
+  "ar": "تعديل المصروف"
+ },
+ "Ex. Location caméra FX6 — tournage Auto Hall": {
+  "fr": "Ex. Location caméra FX6 — tournage Auto Hall",
+  "en": "E.g. FX6 camera hire — Auto Hall shoot",
+  "ar": "مثال: كراء كاميرا FX6 — تصوير Auto Hall"
+ },
+ "— Aucun —": {
+  "fr": "— Aucun —",
+  "en": "— None —",
+  "ar": "— لا شيء —"
+ },
+ "TVA récupérable": {
+  "fr": "TVA récupérable",
+  "en": "Recoverable VAT",
+  "ar": "الضريبة على القيمة المضافة القابلة للاسترجاع"
+ },
+ "Sans TVA": {
+  "fr": "Sans TVA",
+  "en": "No VAT",
+  "ar": "بدون الضريبة على القيمة المضافة"
+ },
+ "Référence / N° de facture fournisseur": {
+  "fr": "Référence / N° de facture fournisseur",
+  "en": "Reference / supplier invoice no.",
+  "ar": "المرجع / رقم فاتورة المورد"
+ },
+ "Règlement": {
+  "fr": "Règlement",
+  "en": "Payment",
+  "ar": "الأداء"
+ },
+ "Montant déjà payé": {
+  "fr": "Montant déjà payé",
+  "en": "Amount already paid",
+  "ar": "المبلغ المؤدى مسبقا"
+ },
+ "Justificatif (photo ou PDF)": {
+  "fr": "Justificatif (photo ou PDF)",
+  "en": "Receipt (photo or PDF)",
+  "ar": "الوصل (صورة أو PDF)"
+ },
+ "Notes": {
+  "fr": "Notes",
+  "en": "Notes",
+  "ar": "ملاحظات"
+ },
+ "Annuaire clients avec historique de facturation et soldes.": {
+  "fr": "Annuaire clients avec historique de facturation et soldes.",
+  "en": "Client directory with billing history and balances.",
+  "ar": "دليل العملاء مع سجل الفوترة والأرصدة."
+ },
+ "Annuaire fournisseurs, dettes et échéances de règlement.": {
+  "fr": "Annuaire fournisseurs, dettes et échéances de règlement.",
+  "en": "Supplier directory, debts and payment due dates.",
+  "ar": "دليل الموردين والديون وتواريخ استحقاق الأداء."
+ },
+ "Nouveau client": {
+  "fr": "Nouveau client",
+  "en": "New client",
+  "ar": "عميل جديد"
+ },
+ "Nouveau fournisseur": {
+  "fr": "Nouveau fournisseur",
+  "en": "New supplier",
+  "ar": "مورد جديد"
+ },
+ "Clients actifs": {
+  "fr": "Clients actifs",
+  "en": "Active clients",
+  "ar": "العملاء النشطون"
+ },
+ "Fournisseurs actifs": {
+  "fr": "Fournisseurs actifs",
+  "en": "Active suppliers",
+  "ar": "الموردون النشطون"
+ },
+ "Dette totale": {
+  "fr": "Dette totale",
+  "en": "Total debt",
+  "ar": "إجمالي الديون"
+ },
+ "Créances en retard": {
+  "fr": "Créances en retard",
+  "en": "Overdue receivables",
+  "ar": "المستحقات المتأخرة"
+ },
+ "Dette échue": {
+  "fr": "Dette échue",
+  "en": "Overdue debt",
+  "ar": "الديون المتأخرة"
+ },
+ "Chiffre d’affaires (TTC)": {
+  "fr": "Chiffre d’affaires (TTC)",
+  "en": "Revenue (incl. tax)",
+  "ar": "رقم المعاملات (مع احتساب الضريبة)"
+ },
+ "Volume d’achats": {
+  "fr": "Volume d’achats",
+  "en": "Purchase volume",
+  "ar": "حجم المشتريات"
+ },
+ "Nom, code, ICE, ville, téléphone…": {
+  "fr": "Nom, code, ICE, ville, téléphone…",
+  "en": "Name, code, ICE, city, phone…",
+  "ar": "الاسم، الرمز، ICE، المدينة، الهاتف…"
+ },
+ "Aucun résultat": {
+  "fr": "Aucun résultat",
+  "en": "No results",
+  "ar": "لا توجد نتائج"
+ },
+ "Aucun client pour le moment": {
+  "fr": "Aucun client pour le moment",
+  "en": "No clients yet",
+  "ar": "لا يوجد عملاء حاليا"
+ },
+ "Aucun fournisseur pour le moment": {
+  "fr": "Aucun fournisseur pour le moment",
+  "en": "No suppliers yet",
+  "ar": "لا يوجد موردون حاليا"
+ },
+ "Code": {
+  "fr": "Code",
+  "en": "Code",
+  "ar": "الرمز"
+ },
+ "Facturé": {
+  "fr": "Facturé",
+  "en": "Invoiced",
+  "ar": "المفوتر"
+ },
+ "Achats": {
+  "fr": "Achats",
+  "en": "Purchases",
+  "ar": "المشتريات"
+ },
+ "Solde": {
+  "fr": "Solde",
+  "en": "Balance",
+  "ar": "الرصيد"
+ },
+ "Dette": {
+  "fr": "Dette",
+  "en": "Debt",
+  "ar": "الدين"
+ },
+ "Entreprise": {
+  "fr": "Entreprise",
+  "en": "Company",
+  "ar": "شركة"
+ },
+ "Particulier": {
+  "fr": "Particulier",
+  "en": "Individual",
+  "ar": "شخص ذاتي"
+ },
+ "Fiche": {
+  "fr": "Fiche",
+  "en": "Details",
+  "ar": "التفاصيل"
+ },
+ "Facture": {
+  "fr": "Facture",
+  "en": "Invoice",
+  "ar": "فاتورة"
+ },
+ "Bon de commande": {
+  "fr": "Bon de commande",
+  "en": "Purchase order",
+  "ar": "سند الطلب"
+ },
+ "Des échéances sont dépassées.": {
+  "fr": "Des échéances sont dépassées.",
+  "en": "Some due dates have passed.",
+  "ar": "تم تجاوز بعض تواريخ الاستحقاق."
+ },
+ "Pensez à relancer le client.": {
+  "fr": "Pensez à relancer le client.",
+  "en": "Remember to follow up with the client.",
+  "ar": "لا تنس تذكير العميل."
+ },
+ "Planifiez le règlement.": {
+  "fr": "Planifiez le règlement.",
+  "en": "Schedule the payment.",
+  "ar": "حدد موعد الأداء."
+ },
+ "Encaissé": {
+  "fr": "Encaissé",
+  "en": "Collected",
+  "ar": "المحصل"
+ },
+ "Dernière facture": {
+  "fr": "Dernière facture",
+  "en": "Last invoice",
+  "ar": "آخر فاتورة"
+ },
+ "Prochaine échéance": {
+  "fr": "Prochaine échéance",
+  "en": "Next due date",
+  "ar": "تاريخ الاستحقاق القادم"
+ },
+ "Document": {
+  "fr": "Document",
+  "en": "Document",
+  "ar": "الوثيقة"
+ },
+ "Aucun document": {
+  "fr": "Aucun document",
+  "en": "No documents",
+  "ar": "لا توجد وثائق"
+ },
+ "Référence": {
+  "fr": "Référence",
+  "en": "Reference",
+  "ar": "المرجع"
+ },
+ "Aucun paiement": {
+  "fr": "Aucun paiement",
+  "en": "No payments",
+  "ar": "لا توجد أداءات"
+ },
+ "Coordonnées": {
+  "fr": "Coordonnées",
+  "en": "Contact details",
+  "ar": "معلومات الاتصال"
+ },
+ "Identifiants légaux": {
+  "fr": "Identifiants légaux",
+  "en": "Legal identifiers",
+  "ar": "المعرفات القانونية"
+ },
+ "ICE": {
+  "fr": "ICE",
+  "en": "ICE",
+  "ar": "ICE"
+ },
+ "RC": {
+  "fr": "RC",
+  "en": "RC",
+  "ar": "RC"
+ },
+ "IF": {
+  "fr": "IF",
+  "en": "IF",
+  "ar": "IF"
+ },
+ "Notes internes": {
+  "fr": "Notes internes",
+  "en": "Internal notes",
+  "ar": "ملاحظات داخلية"
+ },
+ "Suivi des paiements": {
+  "fr": "Suivi des paiements",
+  "en": "Payment tracking",
+  "ar": "تتبع الأداءات"
+ },
+ "Encaissements clients, soldes restants et paiements partiels.": {
+  "fr": "Encaissements clients, soldes restants et paiements partiels.",
+  "en": "Client collections, outstanding balances and partial payments.",
+  "ar": "تحصيلات العملاء والأرصدة المتبقية والأداءات الجزئية."
+ },
+ "Règlements fournisseurs et bons de commande à payer.": {
+  "fr": "Règlements fournisseurs et bons de commande à payer.",
+  "en": "Supplier payments and purchase orders to pay.",
+  "ar": "أداءات الموردين وسندات الطلب المستحقة الأداء."
+ },
+ "Enregistrer un encaissement": {
+  "fr": "Enregistrer un encaissement",
+  "en": "Record a collection",
+  "ar": "تسجيل تحصيل"
+ },
+ "Enregistrer un règlement": {
+  "fr": "Enregistrer un règlement",
+  "en": "Record a payment",
+  "ar": "تسجيل أداء"
+ },
+ "Total réglé": {
+  "fr": "Total réglé",
+  "en": "Total paid",
+  "ar": "إجمالي المؤدى"
+ },
+ "Reste sur partiel": {
+  "fr": "Reste sur partiel",
+  "en": "Remaining on partial payments",
+  "ar": "المتبقي من الأداءات الجزئية"
+ },
+ "Le plus ancien :": {
+  "fr": "Le plus ancien :",
+  "en": "Oldest:",
+  "ar": "الأقدم:"
+ },
+ "jours de retard.": {
+  "fr": "jours de retard.",
+  "en": "days overdue.",
+  "ar": "يوم تأخير."
+ },
+ "Aucun paiement enregistré pour ces critères.": {
+  "fr": "Aucun paiement enregistré pour ces critères.",
+  "en": "No payments recorded for these criteria.",
+  "ar": "لا توجد أداءات مسجلة لهذه المعايير."
+ },
+ "Aucun solde restant": {
+  "fr": "Aucun solde restant",
+  "en": "No outstanding balances",
+  "ar": "لا توجد أرصدة متبقية"
+ },
+ "Aucun paiement partiel": {
+  "fr": "Aucun paiement partiel",
+  "en": "No partial payments",
+  "ar": "لا توجد أداءات جزئية"
+ },
+ "Toutes les factures sont réglées. 🎉": {
+  "fr": "Toutes les factures sont réglées. 🎉",
+  "en": "All invoices are paid. 🎉",
+  "ar": "جميع الفواتير مؤداة. 🎉"
+ },
+ "Tous les bons de commande sont réglés.": {
+  "fr": "Tous les bons de commande sont réglés.",
+  "en": "All purchase orders are paid.",
+  "ar": "جميع سندات الطلب مؤداة."
+ },
+ "Total (": {
+  "fr": "Total (",
+  "en": "Total (",
+  "ar": "المجموع ("
+ },
+ "Progression": {
+  "fr": "Progression",
+  "en": "Progress",
+  "ar": "التقدم"
+ },
+ "Part réglée": {
+  "fr": "Part réglée",
+  "en": "Share paid",
+  "ar": "النسبة المؤداة"
+ },
+ ") · en MAD": {
+  "fr": ") · en MAD",
+  "en": ") · in MAD",
+  "ar": ") · بالدرهم"
+ },
+ "Télécharger le PDF": {
+  "fr": "Télécharger le PDF",
+  "en": "Download PDF",
+  "ar": "تنزيل PDF"
+ },
+ "Format A4, prêt à envoyer.": {
+  "fr": "Format A4, prêt à envoyer.",
+  "en": "A4 format, ready to send.",
+  "ar": "مقاس A4، جاهز للإرسال."
+ },
+ "Imprimer": {
+  "fr": "Imprimer",
+  "en": "Print",
+  "ar": "طباعة"
+ },
+ "Impression A4 (texte vectoriel).": {
+  "fr": "Impression A4 (texte vectoriel).",
+  "en": "A4 printing (vector text).",
+  "ar": "طباعة A4 (نص متجهي)."
+ },
+ "Ticket 80 mm": {
+  "fr": "Ticket 80 mm",
+  "en": "80 mm receipt",
+  "ar": "وصل 80 mm"
+ },
+ "Impression thermique / compacte.": {
+  "fr": "Impression thermique / compacte.",
+  "en": "Thermal / compact printing.",
+  "ar": "طباعة حرارية / مدمجة."
+ },
+ "Partager…": {
+  "fr": "Partager…",
+  "en": "Share…",
+  "ar": "مشاركة…"
+ },
+ "Menu de partage de l’appareil (mobile).": {
+  "fr": "Menu de partage de l’appareil (mobile).",
+  "en": "Device share menu (mobile).",
+  "ar": "قائمة المشاركة في الجهاز (الهاتف)."
+ },
+ "Lien de consultation en ligne": {
+  "fr": "Lien de consultation en ligne",
+  "en": "Online view link",
+  "ar": "رابط العرض عبر الإنترنت"
+ },
+ "Votre client consulte, imprime et télécharge le document sans compte. Lien non indexé, désactivable à tout moment.": {
+  "fr": "Votre client consulte, imprime et télécharge le document sans compte. Lien non indexé, désactivable à tout moment.",
+  "en": "Your client can view, print and download the document without an account. The link is not indexed and can be disabled at any time.",
+  "ar": "يمكن لعميلك عرض الوثيقة وطباعتها وتنزيلها دون حساب. الرابط غير مفهرس ويمكن تعطيله في أي وقت."
+ },
+ "Créer le lien": {
+  "fr": "Créer le lien",
+  "en": "Create link",
+  "ar": "إنشاء الرابط"
+ },
+ "Numéro WhatsApp": {
+  "fr": "Numéro WhatsApp",
+  "en": "WhatsApp number",
+  "ar": "رقم WhatsApp"
+ },
+ "Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.": {
+  "fr": "Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.",
+  "en": "International or Moroccan format (06…, 07…). Leave empty to choose the contact in WhatsApp.",
+  "ar": "الصيغة الدولية أو المغربية (06…، 07…). اتركه فارغا لاختيار جهة الاتصال في WhatsApp."
+ },
+ "Message": {
+  "fr": "Message",
+  "en": "Message",
+  "ar": "الرسالة"
+ },
+ "Le lien de consultation en ligne est ajouté au message (il est créé s’il n’existe pas encore). WhatsApp ne permet pas de joindre un PDF depuis un lien : utilisez « Partager… » sur mobile pour envoyer le fichier.": {
+  "fr": "Le lien de consultation en ligne est ajouté au message (il est créé s’il n’existe pas encore). WhatsApp ne permet pas de joindre un PDF depuis un lien : utilisez « Partager… » sur mobile pour envoyer le fichier.",
+  "en": "The online view link is added to the message (it is created if it does not exist yet). WhatsApp cannot attach a PDF from a link: use « Share… » on mobile to send the file.",
+  "ar": "تتم إضافة رابط العرض عبر الإنترنت إلى الرسالة (ويتم إنشاؤه إذا لم يكن موجودا بعد). لا يسمح WhatsApp بإرفاق ملف PDF من رابط: استخدم «مشاركة…» على الهاتف لإرسال الملف."
+ },
+ "Ouvrir WhatsApp": {
+  "fr": "Ouvrir WhatsApp",
+  "en": "Open WhatsApp",
+  "ar": "فتح WhatsApp"
+ },
+ "Envoi direct non configuré": {
+  "fr": "Envoi direct non configuré",
+  "en": "Direct sending not set up",
+  "ar": "الإرسال المباشر غير مهيأ"
+ },
+ "Ajoutez SMTP_HOST, SMTP_PORT, SMTP_USER et SMTP_PASS dans Vercel pour envoyer depuis le tableau de bord avec le PDF en pièce jointe. En attendant, ouvrez votre messagerie avec le lien du document.": {
+  "fr": "Ajoutez SMTP_HOST, SMTP_PORT, SMTP_USER et SMTP_PASS dans Vercel pour envoyer depuis le tableau de bord avec le PDF en pièce jointe. En attendant, ouvrez votre messagerie avec le lien du document.",
+  "en": "Add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS in Vercel to send from the dashboard with the PDF attached. In the meantime, open your e-mail app with the document link.",
+  "ar": "أضف SMTP_HOST و SMTP_PORT و SMTP_USER و SMTP_PASS في Vercel للإرسال من لوحة التحكم مع إرفاق ملف PDF. في الأثناء، افتح بريدك الإلكتروني مع رابط الوثيقة."
+ },
+ "Destinataire(s)": {
+  "fr": "Destinataire(s)",
+  "en": "Recipient(s)",
+  "ar": "المستلمون"
+ },
+ "Séparez plusieurs adresses par une virgule.": {
+  "fr": "Séparez plusieurs adresses par une virgule.",
+  "en": "Separate multiple addresses with a comma.",
+  "ar": "افصل بين العناوين بفاصلة."
+ },
+ "Copie (Cc)": {
+  "fr": "Copie (Cc)",
+  "en": "Copy (Cc)",
+  "ar": "نسخة (Cc)"
+ },
+ "Joindre le PDF": {
+  "fr": "Joindre le PDF",
+  "en": "Attach PDF",
+  "ar": "إرفاق PDF"
+ },
+ "Ajouter le lien en ligne": {
+  "fr": "Ajouter le lien en ligne",
+  "en": "Add the online link",
+  "ar": "إضافة الرابط عبر الإنترنت"
+ },
+ "Ouvrir ma messagerie": {
+  "fr": "Ouvrir ma messagerie",
+  "en": "Open my e-mail app",
+  "ar": "فتح بريدي الإلكتروني"
+ },
+ "Envoyer": {
+  "fr": "Envoyer",
+  "en": "Send",
+  "ar": "إرسال"
+ },
+ "Vue financière de l’année : chiffre d’affaires, encaissements, dépenses, TVA. Montants convertis en MAD.": {
+  "fr": "Vue financière de l’année : chiffre d’affaires, encaissements, dépenses, TVA. Montants convertis en MAD.",
+  "en": "Financial overview of the year: revenue, collections, expenses, VAT. Amounts converted to MAD.",
+  "ar": "نظرة مالية على السنة: رقم المعاملات، التحصيلات، المصاريف، الضريبة على القيمة المضافة. المبالغ محولة إلى MAD."
+ },
+ "Année": {
+  "fr": "Année",
+  "en": "Year",
+  "ar": "السنة"
+ },
+ "Statistiques indisponibles": {
+  "fr": "Statistiques indisponibles",
+  "en": "Statistics unavailable",
+  "ar": "الإحصائيات غير متاحة"
+ },
+ "Impossible de charger les données. Réessayez dans un instant.": {
+  "fr": "Impossible de charger les données. Réessayez dans un instant.",
+  "en": "Could not load the data. Try again in a moment.",
+  "ar": "تعذر تحميل البيانات. حاول مرة أخرى بعد قليل."
+ },
+ "Chiffre d’affaires TTC": {
+  "fr": "Chiffre d’affaires TTC",
+  "en": "Revenue incl. tax",
+  "ar": "رقم المعاملات مع احتساب الضريبة"
+ },
+ "Dépenses TTC": {
+  "fr": "Dépenses TTC",
+  "en": "Expenses incl. tax",
+  "ar": "المصاريف مع احتساب الضريبة"
+ },
+ "Dépenses + achats reçus": {
+  "fr": "Dépenses + achats reçus",
+  "en": "Expenses + received purchases",
+  "ar": "المصاريف + المشتريات المستلمة"
+ },
+ "Résultat (HT)": {
+  "fr": "Résultat (HT)",
+  "en": "Profit (excl. tax)",
+  "ar": "النتيجة (دون احتساب الضريبة)"
+ },
+ "CA HT − dépenses HT": {
+  "fr": "CA HT − dépenses HT",
+  "en": "Revenue excl. tax − expenses excl. tax",
+  "ar": "رقم المعاملات دون احتساب الضريبة − المصاريف دون احتساب الضريبة"
+ },
+ "Les statistiques apparaîtront dès vos premières factures et dépenses de l’année.": {
+  "fr": "Les statistiques apparaîtront dès vos premières factures et dépenses de l’année.",
+  "en": "Statistics will appear as soon as you have the year's first invoices and expenses.",
+  "ar": "ستظهر الإحصائيات بمجرد تسجيل أولى فواتيرك ومصاريفك لهذه السنة."
+ },
+ "Chiffre d’affaires vs dépenses": {
+  "fr": "Chiffre d’affaires vs dépenses",
+  "en": "Revenue vs expenses",
+  "ar": "رقم المعاملات مقابل المصاريف"
+ },
+ "Facturé (TTC, avoirs déduits), encaissé et dépensé, par mois.": {
+  "fr": "Facturé (TTC, avoirs déduits), encaissé et dépensé, par mois.",
+  "en": "Invoiced (incl. tax, credit notes deducted), collected and spent, by month.",
+  "ar": "المفوتر (مع احتساب الضريبة، بعد خصم الإشعارات الدائنة) والمحصل والمصروف، حسب الشهر."
+ },
+ "CA TTC mensuel comparé à l’année précédente.": {
+  "fr": "CA TTC mensuel comparé à l’année précédente.",
+  "en": "Monthly revenue incl. tax compared with the previous year.",
+  "ar": "رقم المعاملات الشهري مع احتساب الضريبة مقارنة بالسنة السابقة."
+ },
+ "Factures payées vs impayées": {
+  "fr": "Factures payées vs impayées",
+  "en": "Paid vs unpaid invoices",
+  "ar": "الفواتير المؤداة مقابل غير المؤداة"
+ },
+ "Payées : montant TTC · autres : reste à payer.": {
+  "fr": "Payées : montant TTC · autres : reste à payer.",
+  "en": "Paid: amount incl. tax · others: balance due.",
+  "ar": "المؤداة: المبلغ مع احتساب الضريبة · الأخرى: المتبقي للأداء."
+ },
+ "Indicateurs commerciaux": {
+  "fr": "Indicateurs commerciaux",
+  "en": "Sales indicators",
+  "ar": "المؤشرات التجارية"
+ },
+ "Devis émis": {
+  "fr": "Devis émis",
+  "en": "Quotes issued",
+  "ar": "عروض الأسعار الصادرة"
+ },
+ "Délai moyen de paiement": {
+  "fr": "Délai moyen de paiement",
+  "en": "Average payment time",
+  "ar": "متوسط مدة الأداء"
+ },
+ "Factures soldées": {
+  "fr": "Factures soldées",
+  "en": "Fully paid invoices",
+  "ar": "الفواتير المؤداة بالكامل"
+ },
+ "Masse salariale": {
+  "fr": "Masse salariale",
+  "en": "Payroll",
+  "ar": "كتلة الأجور"
+ },
+ "Top clients": {
+  "fr": "Top clients",
+  "en": "Top clients",
+  "ar": "أهم العملاء"
+ },
+ "Chiffre d’affaires HT facturé.": {
+  "fr": "Chiffre d’affaires HT facturé.",
+  "en": "Invoiced revenue excl. tax.",
+  "ar": "رقم المعاملات المفوتر دون احتساب الضريبة."
+ },
+ "Top prestations & produits": {
+  "fr": "Top prestations & produits",
+  "en": "Top services & products",
+  "ar": "أهم الخدمات والمنتجات"
+ },
+ "Montant HT par ligne de facture (remises déduites).": {
+  "fr": "Montant HT par ligne de facture (remises déduites).",
+  "en": "Amount excl. tax per invoice line (discounts deducted).",
+  "ar": "المبلغ دون احتساب الضريبة لكل سطر فاتورة (بعد الخصومات)."
+ },
+ "CA par catégorie": {
+  "fr": "CA par catégorie",
+  "en": "Revenue by category",
+  "ar": "رقم المعاملات حسب الفئة"
+ },
+ "Montant HT.": {
+  "fr": "Montant HT.",
+  "en": "Amount excl. tax.",
+  "ar": "المبلغ دون احتساب الضريبة."
+ },
+ "Dépenses par catégorie": {
+  "fr": "Dépenses par catégorie",
+  "en": "Expenses by category",
+  "ar": "المصاريف حسب الفئة"
+ },
+ "Montant TTC.": {
+  "fr": "Montant TTC.",
+  "en": "Amount incl. tax.",
+  "ar": "المبلغ مع احتساب الضريبة."
+ },
+ "TVA de l’année": {
+  "fr": "TVA de l’année",
+  "en": "VAT for the year",
+  "ar": "الضريبة على القيمة المضافة للسنة"
+ },
+ "Estimation à partir des factures, avoirs, achats reçus et dépenses.": {
+  "fr": "Estimation à partir des factures, avoirs, achats reçus et dépenses.",
+  "en": "Estimate based on invoices, credit notes, received purchases and expenses.",
+  "ar": "تقدير انطلاقا من الفواتير والإشعارات الدائنة والمشتريات المستلمة والمصاريف."
+ },
+ "TVA collectée": {
+  "fr": "TVA collectée",
+  "en": "VAT collected",
+  "ar": "الضريبة على القيمة المضافة المحصلة"
+ },
+ "TVA déductible": {
+  "fr": "TVA déductible",
+  "en": "Deductible VAT",
+  "ar": "الضريبة على القيمة المضافة القابلة للخصم"
+ },
+ "TVA à payer": {
+  "fr": "TVA à payer",
+  "en": "VAT payable",
+  "ar": "الضريبة على القيمة المضافة المستحقة"
+ },
+ "Crédit de TVA": {
+  "fr": "Crédit de TVA",
+  "en": "VAT credit",
+  "ar": "رصيد دائن من الضريبة على القيمة المضافة"
+ },
+ "Indicatif : à rapprocher de vos déclarations avec votre expert-comptable.": {
+  "fr": "Indicatif : à rapprocher de vos déclarations avec votre expert-comptable.",
+  "en": "For guidance only: check it against your tax returns with your accountant.",
+  "ar": "للاستئناس فقط: قارنه مع تصريحاتك الضريبية بمساعدة الخبير المحاسب."
+ },
+ "Actif": {
+  "fr": "Actif",
+  "en": "Active",
+  "ar": "نشط"
+ },
+ "Autre": {
+  "fr": "Autre",
+  "en": "Other",
+  "ar": "أخرى"
+ },
+ "Avoir": {
+  "fr": "Avoir",
+  "en": "Credit note",
+  "ar": "إشعار دائن"
+ },
+ "Carte bancaire": {
+  "fr": "Carte bancaire",
+  "en": "Bank card",
+  "ar": "بطاقة بنكية"
+ },
+ "CDD": {
+  "fr": "CDD",
+  "en": "Fixed-term (CDD)",
+  "ar": "محدد المدة (CDD)"
+ },
+ "CDI": {
+  "fr": "CDI",
+  "en": "Permanent (CDI)",
+  "ar": "غير محدد المدة (CDI)"
+ },
+ "Chèque": {
+  "fr": "Chèque",
+  "en": "Cheque",
+  "ar": "شيك"
+ },
+ "Convertir en facture": {
+  "fr": "Convertir en facture",
+  "en": "Convert to invoice",
+  "ar": "تحويل إلى فاتورة"
+ },
+ "Créer un avoir": {
+  "fr": "Créer un avoir",
+  "en": "Create a credit note",
+  "ar": "إنشاء إشعار دائن"
+ },
+ "Créer un bon de livraison": {
+  "fr": "Créer un bon de livraison",
+  "en": "Create a delivery note",
+  "ar": "إنشاء سند تسليم"
+ },
+ "Dinar algérien (DZD)": {
+  "fr": "Dinar algérien (DZD)",
+  "en": "Algerian dinar (DZD)",
+  "ar": "الدينار الجزائري (DZD)"
+ },
+ "Dirham marocain (MAD)": {
+  "fr": "Dirham marocain (MAD)",
+  "en": "Moroccan dirham (MAD)",
+  "ar": "الدرهم المغربي (MAD)"
+ },
+ "Dollar US (USD)": {
+  "fr": "Dollar US (USD)",
+  "en": "US dollar (USD)",
+  "ar": "الدولار الأمريكي (USD)"
+ },
+ "Effet / LCR": {
+  "fr": "Effet / LCR",
+  "en": "Bill of exchange / LCR",
+  "ar": "كمبيالة / LCR"
+ },
+ "En congé": {
+  "fr": "En congé",
+  "en": "On leave",
+  "ar": "في إجازة"
+ },
+ "Espèces": {
+  "fr": "Espèces",
+  "en": "Cash",
+  "ar": "نقدا"
+ },
+ "Euro (EUR)": {
+  "fr": "Euro (EUR)",
+  "en": "Euro (EUR)",
+  "ar": "اليورو (EUR)"
+ },
+ "Expiré": {
+  "fr": "Expiré",
+  "en": "Expired",
+  "ar": "منتهي الصلاحية"
+ },
+ "Facturer ce bon de livraison": {
+  "fr": "Facturer ce bon de livraison",
+  "en": "Invoice this delivery note",
+  "ar": "فوترة سند التسليم هذا"
+ },
+ "Livre sterling (GBP)": {
+  "fr": "Livre sterling (GBP)",
+  "en": "Pound sterling (GBP)",
+  "ar": "الجنيه الإسترليني (GBP)"
+ },
+ "Non TVA / Exonéré": {
+  "fr": "Non TVA / Exonéré",
+  "en": "No VAT / exempt",
+  "ar": "بدون ضريبة / معفى"
+ },
+ "Parti": {
+  "fr": "Parti",
+  "en": "Left",
+  "ar": "غادر"
+ },
+ "Partiel": {
+  "fr": "Partiel",
+  "en": "Partly paid",
+  "ar": "مؤدى جزئيا"
+ },
+ "Prélèvement": {
+  "fr": "Prélèvement",
+  "en": "Direct debit",
+  "ar": "اقتطاع بنكي"
+ },
+ "Reçu": {
+  "fr": "Reçu",
+  "en": "Received",
+  "ar": "تم الاستلام"
+ },
+ "Virement": {
+  "fr": "Virement",
+  "en": "Bank transfer",
+  "ar": "تحويل بنكي"
+ },
+ "Article enregistré.": {
+  "fr": "Article enregistré.",
+  "en": "Item saved.",
+  "ar": "تم حفظ العنصر."
+ },
+ "Article supprimé.": {
+  "fr": "Article supprimé.",
+  "en": "Item deleted.",
+  "ar": "تم حذف العنصر."
+ },
+ "Avoir (retour)": {
+  "fr": "Avoir (retour)",
+  "en": "Credit note (return)",
+  "ar": "إشعار دائن (إرجاع)"
+ },
+ "Les documents existants gardent leurs lignes. Vous pouvez aussi désactiver l’article.": {
+  "fr": "Les documents existants gardent leurs lignes. Vous pouvez aussi désactiver l’article.",
+  "en": "Existing documents keep their lines. You can also deactivate the item.",
+  "ar": "تحتفظ الوثائق الحالية بأسطرها. يمكنك أيضا تعطيل العنصر."
+ },
+ "Réception": {
+  "fr": "Réception",
+  "en": "Receipt",
+  "ar": "استلام"
+ },
+ "Rupture de Stock": {
+  "fr": "Rupture de Stock",
+  "en": "Out of stock",
+  "ar": "نفاد المخزون"
+ },
+ "Stock Critique": {
+  "fr": "Stock Critique",
+  "en": "Low stock",
+  "ar": "مخزون حرج"
+ },
+ "Stock mis à jour.": {
+  "fr": "Stock mis à jour.",
+  "en": "Stock updated.",
+  "ar": "تم تحديث المخزون."
+ },
+ "Tous les Stocks": {
+  "fr": "Tous les Stocks",
+  "en": "All stock",
+  "ar": "كل المخزون"
+ },
+ "Utilisation interne": {
+  "fr": "Utilisation interne",
+  "en": "Internal use",
+  "ar": "استخدام داخلي"
+ },
+ "Bon de livraison": {
+  "fr": "Bon de livraison",
+  "en": "Delivery note",
+  "ar": "سند التسليم"
+ },
+ "Dupliquer": {
+  "fr": "Dupliquer",
+  "en": "Duplicate",
+  "ar": "نسخ"
+ },
+ "À livrer": {
+  "fr": "À livrer",
+  "en": "To deliver",
+  "ar": "للتسليم"
+ },
+ "Annulé": {
+  "fr": "Annulé",
+  "en": "Cancelled",
+  "ar": "ملغى"
+ },
+ "Au moins une ligne": {
+  "fr": "Au moins une ligne",
+  "en": "At least one line",
+  "ar": "سطر واحد على الأقل"
+ },
+ "Mode classique : les prix saisis sont HT.": {
+  "fr": "Mode classique : les prix saisis sont HT.",
+  "en": "Standard mode: prices entered are excl. tax.",
+  "ar": "الوضع العادي: الأسعار المدخلة دون احتساب الضريبة."
+ },
+ "Mode simplifié : les prix saisis sont TTC (TVA incluse).": {
+  "fr": "Mode simplifié : les prix saisis sont TTC (TVA incluse).",
+  "en": "Simplified mode: prices entered are incl. tax (VAT included).",
+  "ar": "الوضع المبسط: الأسعار المدخلة مع احتساب الضريبة (الضريبة على القيمة المضافة مشمولة)."
+ },
+ "Payée (solde enregistré automatiquement)": {
+  "fr": "Payée (solde enregistré automatiquement)",
+  "en": "Paid (balance recorded automatically)",
+  "ar": "مؤداة (يسجل الرصيد تلقائيا)"
+ },
+ "Reçu (entrée en stock)": {
+  "fr": "Reçu (entrée en stock)",
+  "en": "Received (added to stock)",
+  "ar": "تم الاستلام (دخول إلى المخزون)"
+ },
+ "Accepté": {
+  "fr": "Accepté",
+  "en": "Accepted",
+  "ar": "مقبول"
+ },
+ "Annulée": {
+  "fr": "Annulée",
+  "en": "Cancelled",
+  "ar": "ملغاة"
+ },
+ "Brouillon": {
+  "fr": "Brouillon",
+  "en": "Draft",
+  "ar": "مسودة"
+ },
+ "Commandé": {
+  "fr": "Commandé",
+  "en": "Ordered",
+  "ar": "تم الطلب"
+ },
+ "En attente": {
+  "fr": "En attente",
+  "en": "Pending",
+  "ar": "قيد الانتظار"
+ },
+ "Envoyé": {
+  "fr": "Envoyé",
+  "en": "Sent",
+  "ar": "مرسل"
+ },
+ "Livré": {
+  "fr": "Livré",
+  "en": "Delivered",
+  "ar": "تم التسليم"
+ },
+ "Non payée": {
+  "fr": "Non payée",
+  "en": "Unpaid",
+  "ar": "غير مؤداة"
+ },
+ "Refusé": {
+  "fr": "Refusé",
+  "en": "Declined",
+  "ar": "مرفوض"
+ },
+ "Validé": {
+  "fr": "Validé",
+  "en": "Validated",
+  "ar": "معتمد"
+ },
+ "Avoirs clients : annulations, remises après facturation et retours de marchandise.": {
+  "fr": "Avoirs clients : annulations, remises après facturation et retours de marchandise.",
+  "en": "Client credit notes: cancellations, post-invoice discounts and goods returns.",
+  "ar": "الإشعارات الدائنة للعملاء: الإلغاءات والخصومات بعد الفوترة وإرجاع البضائع."
+ },
+ "Bons de livraison clients. Sélectionnez plusieurs BL d’un même client pour les facturer ensemble.": {
+  "fr": "Bons de livraison clients. Sélectionnez plusieurs BL d’un même client pour les facturer ensemble.",
+  "en": "Client delivery notes. Select several delivery notes from the same client to invoice them together.",
+  "ar": "سندات تسليم العملاء. حدد عدة سندات تسليم لنفس العميل لفوترتها معا."
+ },
+ "Cette action est définitive.": {
+  "fr": "Cette action est définitive.",
+  "en": "This action cannot be undone.",
+  "ar": "هذا الإجراء نهائي."
+ },
+ "Commandes fournisseurs. À la réception, les articles suivis entrent en stock.": {
+  "fr": "Commandes fournisseurs. À la réception, les articles suivis entrent en stock.",
+  "en": "Supplier orders. On receipt, tracked items are added to stock.",
+  "ar": "طلبيات الموردين. عند الاستلام، تدخل العناصر المتتبعة إلى المخزون."
+ },
+ "Factures groupées (BL)": {
+  "fr": "Factures groupées (BL)",
+  "en": "Grouped invoices (delivery notes)",
+  "ar": "فواتير مجمعة (سندات التسليم)"
+ },
+ "Partager / PDF": {
+  "fr": "Partager / PDF",
+  "en": "Share / PDF",
+  "ar": "مشاركة / PDF"
+ },
+ "Préparez vos propositions commerciales et convertissez-les en facture ou en bon de livraison en un clic.": {
+  "fr": "Préparez vos propositions commerciales et convertissez-les en facture ou en bon de livraison en un clic.",
+  "en": "Prepare your sales proposals and convert them into an invoice or a delivery note in one click.",
+  "ar": "أعد عروضك التجارية وحولها إلى فاتورة أو سند تسليم بنقرة واحدة."
+ },
+ "Rapport": {
+  "fr": "Rapport",
+  "en": "Report",
+  "ar": "التقرير"
+ },
+ "Reçus": {
+  "fr": "Reçus",
+  "en": "Received",
+  "ar": "مستلمة"
+ },
+ "Refusés / expirés": {
+  "fr": "Refusés / expirés",
+  "en": "Declined / expired",
+  "ar": "مرفوضة / منتهية الصلاحية"
+ },
+ "Suivez vos factures, les échéances et les restes à payer. Groupez plusieurs bons de livraison en une seule facture.": {
+  "fr": "Suivez vos factures, les échéances et les restes à payer. Groupez plusieurs bons de livraison en une seule facture.",
+  "en": "Track your invoices, due dates and balances due. Group several delivery notes into a single invoice.",
+  "ar": "تتبع فواتيرك وتواريخ الاستحقاق والمبالغ المتبقية للأداء. اجمع عدة سندات تسليم في فاتورة واحدة."
+ },
+ "Tous les avoirs": {
+  "fr": "Tous les avoirs",
+  "en": "All credit notes",
+  "ar": "كل الإشعارات الدائنة"
+ },
+ "Tous les bons": {
+  "fr": "Tous les bons",
+  "en": "All delivery notes",
+  "ar": "كل سندات التسليم"
+ },
+ "Tous les bons de commande": {
+  "fr": "Tous les bons de commande",
+  "en": "All purchase orders",
+  "ar": "كل سندات الطلب"
+ },
+ "Tous les devis": {
+  "fr": "Tous les devis",
+  "en": "All quotes",
+  "ar": "كل عروض الأسعار"
+ },
+ "Toutes les factures": {
+  "fr": "Toutes les factures",
+  "en": "All invoices",
+  "ar": "كل الفواتير"
+ },
+ "À régler": {
+  "fr": "À régler",
+  "en": "To pay",
+  "ar": "للأداء"
+ },
+ "Document supprimé.": {
+  "fr": "Document supprimé.",
+  "en": "Document deleted.",
+  "ar": "تم حذف الوثيقة."
+ },
+ "Choisissez « Oui » pour un retour de marchandise. Pour une simple correction de prix, choisissez « Non ».": {
+  "fr": "Choisissez « Oui » pour un retour de marchandise. Pour une simple correction de prix, choisissez « Non ».",
+  "en": "Choose « Yes » for a goods return. For a simple price correction, choose « No ».",
+  "ar": "اختر «نعم» في حالة إرجاع البضاعة. لتصحيح بسيط للسعر، اختر «لا»."
+ },
+ "Créer un contrat": {
+  "fr": "Créer un contrat",
+  "en": "Create a contract",
+  "ar": "إنشاء عقد"
+ },
+ "Les mouvements de stock liés sont annulés. Cette action est définitive.": {
+  "fr": "Les mouvements de stock liés sont annulés. Cette action est définitive.",
+  "en": "The linked stock movements are reversed. This action cannot be undone.",
+  "ar": "يتم إلغاء حركات المخزون المرتبطة. هذا الإجراء نهائي."
+ },
+ "Oui, remettre en stock": {
+  "fr": "Oui, remettre en stock",
+  "en": "Yes, return to stock",
+  "ar": "نعم، إرجاع إلى المخزون"
+ },
+ "Remettre les articles en stock ?": {
+  "fr": "Remettre les articles en stock ?",
+  "en": "Return the items to stock?",
+  "ar": "إرجاع العناصر إلى المخزون؟"
+ },
+ "À payer": {
+  "fr": "À payer",
+  "en": "To pay",
+  "ar": "للأداء"
+ },
+ "Dépense enregistrée.": {
+  "fr": "Dépense enregistrée.",
+  "en": "Expense saved.",
+  "ar": "تم حفظ المصروف."
+ },
+ "Dépense marquée comme payée.": {
+  "fr": "Dépense marquée comme payée.",
+  "en": "Expense marked as paid.",
+  "ar": "تم تحديد المصروف كمؤدى."
+ },
+ "Dépense supprimée.": {
+  "fr": "Dépense supprimée.",
+  "en": "Expense deleted.",
+  "ar": "تم حذف المصروف."
+ },
+ "Marquer comme payée": {
+  "fr": "Marquer comme payée",
+  "en": "Mark as paid",
+  "ar": "تحديد كمؤدى"
+ },
+ "Supprimer cette dépense ?": {
+  "fr": "Supprimer cette dépense ?",
+  "en": "Delete this expense?",
+  "ar": "حذف هذا المصروف؟"
+ },
+ "Toutes": {
+  "fr": "Toutes",
+  "en": "All",
+  "ar": "الكل"
+ },
+ "Voir le justificatif": {
+  "fr": "Voir le justificatif",
+  "en": "View receipt",
+  "ar": "عرض الوصل"
+ },
+ "Partielle": {
+  "fr": "Partielle",
+  "en": "Partly paid",
+  "ar": "مؤداة جزئيا"
+ },
+ "Payée": {
+  "fr": "Payée",
+  "en": "Paid",
+  "ar": "مؤداة"
+ },
+ "Archivés": {
+  "fr": "Archivés",
+  "en": "Archived",
+  "ar": "المؤرشفة"
+ },
+ "Clients avec solde": {
+  "fr": "Clients avec solde",
+  "en": "Clients with a balance",
+  "ar": "عملاء لديهم رصيد"
+ },
+ "Fiche archivée (historique conservé).": {
+  "fr": "Fiche archivée (historique conservé).",
+  "en": "Record archived (history kept).",
+  "ar": "تمت أرشفة البطاقة (مع الاحتفاظ بالسجل)."
+ },
+ "Fiche supprimée.": {
+  "fr": "Fiche supprimée.",
+  "en": "Record deleted.",
+  "ar": "تم حذف البطاقة."
+ },
+ "Fournisseurs avec Crédit": {
+  "fr": "Fournisseurs avec Crédit",
+  "en": "Suppliers with credit",
+  "ar": "موردون لهم رصيد دائن"
+ },
+ "Nouveau bon de commande": {
+  "fr": "Nouveau bon de commande",
+  "en": "New purchase order",
+  "ar": "سند طلب جديد"
+ },
+ "Paiements du client": {
+  "fr": "Paiements du client",
+  "en": "Client payments",
+  "ar": "أداءات العميل"
+ },
+ "Une fiche avec des documents est archivée au lieu d’être supprimée.": {
+  "fr": "Une fiche avec des documents est archivée au lieu d’être supprimée.",
+  "en": "A record with documents is archived instead of being deleted.",
+  "ar": "تتم أرشفة البطاقة التي تحتوي على وثائق بدلا من حذفها."
+ },
+ "Paiements effectués": {
+  "fr": "Paiements effectués",
+  "en": "Payments made",
+  "ar": "الأداءات المنجزة"
+ },
+ "Paiements partiels": {
+  "fr": "Paiements partiels",
+  "en": "Partial payments",
+  "ar": "الأداءات الجزئية"
+ },
+ "Paiements reçus": {
+  "fr": "Paiements reçus",
+  "en": "Payments received",
+  "ar": "الأداءات المستلمة"
+ },
+ "Relancer / partager": {
+  "fr": "Relancer / partager",
+  "en": "Follow up / share",
+  "ar": "تذكير / مشاركة"
+ },
+ "Soldes restants": {
+  "fr": "Soldes restants",
+  "en": "Outstanding balances",
+  "ar": "الأرصدة المتبقية"
+ },
+ "Voir le document": {
+  "fr": "Voir le document",
+  "en": "View document",
+  "ar": "عرض الوثيقة"
+ },
+ "Paiement supprimé.": {
+  "fr": "Paiement supprimé.",
+  "en": "Payment deleted.",
+  "ar": "تم حذف الأداء."
+ },
+ "Supprimer ce paiement ?": {
+  "fr": "Supprimer ce paiement ?",
+  "en": "Delete this payment?",
+  "ar": "حذف هذا الأداء؟"
+ },
+ "Lien copié.": {
+  "fr": "Lien copié.",
+  "en": "Link copied.",
+  "ar": "تم نسخ الرابط."
+ },
+ "Lien désactivé.": {
+  "fr": "Lien désactivé.",
+  "en": "Link disabled.",
+  "ar": "تم تعطيل الرابط."
+ },
+ "Flux": {
+  "fr": "Flux",
+  "en": "Cash flow",
+  "ar": "التدفقات"
+ },
+ "Non payées": {
+  "fr": "Non payées",
+  "en": "Unpaid",
+  "ar": "غير مؤداة"
+ },
+ "Partielles": {
+  "fr": "Partielles",
+  "en": "Partly paid",
+  "ar": "مؤداة جزئيا"
+ },
+ "Payées": {
+  "fr": "Payées",
+  "en": "Paid",
+  "ar": "مؤداة"
+ },
+ "{n} facture · TTC, en MAD": {
+  "fr": "{n} facture · TTC, en MAD",
+  "en": "{n} invoice · incl. tax, in MAD",
+  "ar": "{n} فاتورة · مع احتساب الضريبة، بالدرهم"
+ },
+ "{n} factures · TTC, en MAD": {
+  "fr": "{n} factures · TTC, en MAD",
+  "en": "{n} invoices · incl. tax, in MAD",
+  "ar": "{n} فواتير · مع احتساب الضريبة، بالدرهم"
+ },
+ "{n} % du facturé": {
+  "fr": "{n} % du facturé",
+  "en": "{n} % of invoiced",
+  "ar": "{n} % من المفوتر"
+ },
+ "{n} paiement partiel": {
+  "fr": "{n} paiement partiel",
+  "en": "{n} partial payment",
+  "ar": "{n} أداء جزئي"
+ },
+ "{n} paiements partiels": {
+  "fr": "{n} paiements partiels",
+  "en": "{n} partial payments",
+  "ar": "{n} أداءات جزئية"
+ },
+ "{n} facture échue": {
+  "fr": "{n} facture échue",
+  "en": "{n} overdue invoice",
+  "ar": "{n} فاتورة متأخرة"
+ },
+ "{n} factures échues": {
+  "fr": "{n} factures échues",
+  "en": "{n} overdue invoices",
+  "ar": "{n} فواتير متأخرة"
+ },
+ "{n} devis": {
+  "fr": "{n} devis",
+  "en": "{n} quotes",
+  "ar": "{n} عروض أسعار"
+ },
+ "{n} avoir": {
+  "fr": "{n} avoir",
+  "en": "{n} credit note",
+  "ar": "{n} إشعار دائن"
+ },
+ "{n} avoirs": {
+  "fr": "{n} avoirs",
+  "en": "{n} credit notes",
+  "ar": "{n} إشعارات دائنة"
+ },
+ "{n} commande": {
+  "fr": "{n} commande",
+  "en": "{n} order",
+  "ar": "{n} طلبية"
+ },
+ "{n} commandes": {
+  "fr": "{n} commandes",
+  "en": "{n} orders",
+  "ar": "{n} طلبيات"
+ },
+ "Aucun document ({type}) pour le moment": {
+  "fr": "Aucun document ({type}) pour le moment",
+  "en": "No documents ({type}) yet",
+  "ar": "لا توجد وثائق ({type}) بعد"
+ },
+ "Créez votre premier document en quelques secondes.": {
+  "fr": "Créez votre premier document en quelques secondes.",
+  "en": "Create your first document in a few seconds.",
+  "ar": "أنشئ وثيقتك الأولى في ثوان."
+ },
+ "{n} fournisseur avec une dette échue : {total}": {
+  "fr": "{n} fournisseur avec une dette échue : {total}",
+  "en": "{n} supplier with an overdue debt: {total}",
+  "ar": "{n} مورد لديه دين مستحق: {total}"
+ },
+ "{n} fournisseurs avec une dette échue : {total}": {
+  "fr": "{n} fournisseurs avec une dette échue : {total}",
+  "en": "{n} suppliers with an overdue debt: {total}",
+  "ar": "{n} موردين لديهم ديون مستحقة: {total}"
+ },
+ "{n} fiche avec solde": {
+  "fr": "{n} fiche avec solde",
+  "en": "{n} account with a balance",
+  "ar": "{n} ملف برصيد"
+ },
+ "{n} fiches avec solde": {
+  "fr": "{n} fiches avec solde",
+  "en": "{n} accounts with a balance",
+  "ar": "{n} ملفات برصيد"
+ },
+ "{n} client": {
+  "fr": "{n} client",
+  "en": "{n} client",
+  "ar": "{n} عميل"
+ },
+ "{n} clients": {
+  "fr": "{n} clients",
+  "en": "{n} clients",
+  "ar": "{n} عملاء"
+ },
+ "{n} fournisseur": {
+  "fr": "{n} fournisseur",
+  "en": "{n} supplier",
+  "ar": "{n} مورد"
+ },
+ "{n} fournisseurs": {
+  "fr": "{n} fournisseurs",
+  "en": "{n} suppliers",
+  "ar": "{n} موردين"
+ },
+ "Créances en retard : {total}": {
+  "fr": "Créances en retard : {total}",
+  "en": "Overdue receivables: {total}",
+  "ar": "مستحقات متأخرة: {total}"
+ },
+ "Dettes en retard : {total}": {
+  "fr": "Dettes en retard : {total}",
+  "en": "Overdue debts: {total}",
+  "ar": "ديون متأخرة: {total}"
+ },
+ "{n} facture": {
+  "fr": "{n} facture",
+  "en": "{n} invoice",
+  "ar": "{n} فاتورة"
+ },
+ "{n} factures": {
+  "fr": "{n} factures",
+  "en": "{n} invoices",
+  "ar": "{n} فواتير"
+ },
+ "Avoirs disponibles : {total}": {
+  "fr": "Avoirs disponibles : {total}",
+  "en": "Available credit notes: {total}",
+  "ar": "إشعارات دائنة متاحة: {total}"
+ },
+ "dont solde d’ouverture {total}": {
+  "fr": "dont solde d’ouverture {total}",
+  "en": "incl. opening balance {total}",
+  "ar": "منها رصيد افتتاحي {total}"
+ },
+ "Paiement à {n} jours": {
+  "fr": "Paiement à {n} jours",
+  "en": "Payment within {n} days",
+  "ar": "الأداء خلال {n} يوما"
+ },
+ "{n} dépense · TTC": {
+  "fr": "{n} dépense · TTC",
+  "en": "{n} expense · incl. tax",
+  "ar": "{n} مصروف · مع احتساب الضريبة"
+ },
+ "{n} dépenses · TTC": {
+  "fr": "{n} dépenses · TTC",
+  "en": "{n} expenses · incl. tax",
+  "ar": "{n} مصاريف · مع احتساب الضريبة"
+ },
+ "Soit {ht} HT + TVA {tva}": {
+  "fr": "Soit {ht} HT + TVA {tva}",
+  "en": "That is {ht} excl. tax + VAT {tva}",
+  "ar": "أي {ht} دون احتساب الضريبة + الضريبة على القيمة المضافة {tva}"
+ },
+ "{n} paiement · {period}": {
+  "fr": "{n} paiement · {period}",
+  "en": "{n} payment · {period}",
+  "ar": "{n} أداء · {period}"
+ },
+ "{n} paiements · {period}": {
+  "fr": "{n} paiements · {period}",
+  "en": "{n} payments · {period}",
+  "ar": "{n} أداءات · {period}"
+ },
+ "toutes dates": {
+  "fr": "toutes dates",
+  "en": "all dates",
+  "ar": "كل التواريخ"
+ },
+ "période": {
+  "fr": "période",
+  "en": "period",
+  "ar": "الفترة"
+ },
+ "{n} document ouvert": {
+  "fr": "{n} document ouvert",
+  "en": "{n} open document",
+  "ar": "{n} وثيقة مفتوحة"
+ },
+ "{n} documents ouverts": {
+  "fr": "{n} documents ouverts",
+  "en": "{n} open documents",
+  "ar": "{n} وثائق مفتوحة"
+ },
+ "{n} article en rupture · {c} en stock critique": {
+  "fr": "{n} article en rupture · {c} en stock critique",
+  "en": "{n} item out of stock · {c} at critical stock",
+  "ar": "{n} منتج نفد من المخزون · {c} في مخزون حرج"
+ },
+ "{n} articles en rupture · {c} en stock critique": {
+  "fr": "{n} articles en rupture · {c} en stock critique",
+  "en": "{n} items out of stock · {c} at critical stock",
+  "ar": "{n} منتجات نفدت من المخزون · {c} في مخزون حرج"
+ },
+ "Marge : {n} %": {
+  "fr": "Marge : {n} %",
+  "en": "Margin: {n} %",
+  "ar": "الهامش: {n} %"
+ },
+ "Ajuster le stock — {name}": {
+  "fr": "Ajuster le stock — {name}",
+  "en": "Adjust stock — {name}",
+  "ar": "تعديل المخزون — {name}"
+ },
+ "Mouvements — {name}": {
+  "fr": "Mouvements — {name}",
+  "en": "Movements — {name}",
+  "ar": "الحركات — {name}"
+ },
+ "{n} document · totaux convertis en MAD": {
+  "fr": "{n} document · totaux convertis en MAD",
+  "en": "{n} document · totals converted to MAD",
+  "ar": "{n} وثيقة · المجاميع محولة إلى MAD"
+ },
+ "{n} documents · totaux convertis en MAD": {
+  "fr": "{n} documents · totaux convertis en MAD",
+  "en": "{n} documents · totals converted to MAD",
+  "ar": "{n} وثائق · المجاميع محولة إلى MAD"
+ },
+ "Cumuls : {n} bulletin antérieur de l’année inclus.": {
+  "fr": "Cumuls : {n} bulletin antérieur de l’année inclus.",
+  "en": "Year to date: {n} earlier payslip this year included.",
+  "ar": "المجاميع: تم احتساب {n} ورقة أداء سابقة من هذه السنة."
+ },
+ "Cumuls : {n} bulletins antérieurs de l’année inclus.": {
+  "fr": "Cumuls : {n} bulletins antérieurs de l’année inclus.",
+  "en": "Year to date: {n} earlier payslips this year included.",
+  "ar": "المجاميع: تم احتساب {n} أوراق أداء سابقة من هذه السنة."
+ },
+ "{n} text saved — the website is updated": {
+  "fr": "{n} texte enregistré — le site est à jour",
+  "en": "{n} text saved — the website is updated",
+  "ar": "تم حفظ {n} نص — تم تحديث الموقع"
+ },
+ "{n} texts saved — the website is updated": {
+  "fr": "{n} textes enregistrés — le site est à jour",
+  "en": "{n} texts saved — the website is updated",
+  "ar": "تم حفظ {n} نصوص — تم تحديث الموقع"
+ },
+ "{n} question without French": {
+  "fr": "{n} question sans français",
+  "en": "{n} question without French",
+  "ar": "{n} سؤال بدون الفرنسية"
+ },
+ "{n} questions without French": {
+  "fr": "{n} questions sans français",
+  "en": "{n} questions without French",
+  "ar": "{n} أسئلة بدون الفرنسية"
+ },
+ "{n} without Arabic": {
+  "fr": "{n} sans arabe",
+  "en": "{n} without Arabic",
+  "ar": "{n} بدون العربية"
+ },
+ "and": {
+  "fr": "et",
+  "en": "and",
+  "ar": "و"
+ },
+ "sélectionnés": {
+  "fr": "sélectionnés",
+  "en": "selected",
+  "ar": "محددة"
+ },
+ "{n} ajouté": {
+  "fr": "{n} ajouté",
+  "en": "{n} added",
+  "ar": "تمت إضافة {n}"
+ },
+ "{n} ajoutés": {
+  "fr": "{n} ajoutés",
+  "en": "{n} added",
+  "ar": "تمت إضافة {n}"
+ },
+ "À compléter : {list}.": {
+  "fr": "À compléter : {list}.",
+  "en": "Still to fill in: {list}.",
+  "ar": "يجب إكمال: {list}."
+ },
+ "{n} j": {
+  "fr": "{n} j",
+  "en": "{n} days",
+  "ar": "{n} يوما"
+ },
+ "Total brut {mode}": {
+  "fr": "Total brut {mode}",
+  "en": "Gross total {mode}",
+  "ar": "المجموع الخام {mode}"
+ },
+ "Exonéré (base {base})": {
+  "fr": "Exonéré (base {base})",
+  "en": "Exempt (base {base})",
+  "ar": "معفى (الأساس {base})"
+ },
+ "TVA {rate} (base {base})": {
+  "fr": "TVA {rate} (base {base})",
+  "en": "VAT {rate} (base {base})",
+  "ar": "الضريبة على القيمة المضافة {rate} (الأساس {base})"
+ },
+ "Acompte ({pct})": {
+  "fr": "Acompte ({pct})",
+  "en": "Deposit ({pct})",
+  "ar": "تسبيق ({pct})"
+ },
+ "Enregistrer les modifications": {
+  "fr": "Enregistrer les modifications",
+  "en": "Save changes",
+  "ar": "حفظ التعديلات"
+ },
+ "Enregistrer {article}": {
+  "fr": "Enregistrer {article}",
+  "en": "Save {article}",
+  "ar": "حفظ {article}"
+ },
+ "Ligne libre « {text} »": {
+  "fr": "Ligne libre « {text} »",
+  "en": "Custom line “{text}”",
+  "ar": "سطر حر «{text}»"
+ },
+ "Document créé : {doc} {number}": {
+  "fr": "Document créé : {doc} {number}",
+  "en": "Created: {doc} {number}",
+  "ar": "تم الإنشاء: {doc} {number}"
+ },
+ "N°, fournisseur, objet…": {
+  "fr": "N°, fournisseur, objet…",
+  "en": "No., supplier, subject…",
+  "ar": "الرقم، المورد، الموضوع…"
+ },
+ "N°, client, objet…": {
+  "fr": "N°, client, objet…",
+  "en": "No., client, subject…",
+  "ar": "الرقم، العميل، الموضوع…"
+ },
+ "Supprimer {article} {number} ?": {
+  "fr": "Supprimer {article} {number} ?",
+  "en": "Delete {article} {number}?",
+  "ar": "حذف {article} {number}؟"
+ },
+ "Client ou N° de document…": {
+  "fr": "Client ou N° de document…",
+  "en": "Client or document no.…",
+  "ar": "العميل أو رقم الوثيقة…"
+ },
+ "Fournisseur ou N° de document…": {
+  "fr": "Fournisseur ou N° de document…",
+  "en": "Supplier or document no.…",
+  "ar": "المورد أو رقم الوثيقة…"
+ },
+ "Partager {article} {number}": {
+  "fr": "Partager {article} {number}",
+  "en": "Share {article} {number}",
+  "ar": "مشاركة {article} {number}"
+ },
+ "BL": {
+  "fr": "BL",
+  "en": "DN",
+  "ar": "سند تسليم"
+ },
+ "BC": {
+  "fr": "BC",
+  "en": "PO",
+  "ar": "سند طلب"
+ },
+ "le devis": {
+  "fr": "le devis",
+  "en": "quote",
+  "ar": "عرض السعر"
+ },
+ "la facture": {
+  "fr": "la facture",
+  "en": "invoice",
+  "ar": "الفاتورة"
+ },
+ "l’avoir": {
+  "fr": "l’avoir",
+  "en": "credit note",
+  "ar": "الإشعار الدائن"
+ },
+ "le bon de livraison": {
+  "fr": "le bon de livraison",
+  "en": "delivery note",
+  "ar": "سند التسليم"
+ },
+ "le bon de commande": {
+  "fr": "le bon de commande",
+  "en": "purchase order",
+  "ar": "سند الطلب"
+ },
+ "Non payé": {
+  "fr": "Non payé",
+  "en": "Unpaid",
+  "ar": "غير مؤدى"
+ },
+ "ANAPEC": {
+  "fr": "ANAPEC",
+  "en": "ANAPEC",
+  "ar": "ANAPEC"
+ },
+ "N°": {
+  "fr": "N°",
+  "en": "No.",
+  "ar": "الرقم"
+ },
+ "À réception": {
+  "fr": "À réception",
+  "en": "On receipt",
+  "ar": "عند الاستلام"
+ },
+ "Exo.": {
+  "fr": "Exo.",
+  "en": "Exempt",
+  "ar": "معفى"
+ },
+ "Chargement du contrat…": {
+  "fr": "Chargement du contrat…",
+  "en": "Loading contract…",
+  "ar": "جار تحميل العقد…"
+ },
+ "Aperçu A4": {
+  "fr": "Aperçu A4",
+  "en": "A4 preview",
+  "ar": "معاينة A4"
+ },
+ "Nouveau contrat": {
+  "fr": "Nouveau contrat",
+  "en": "New contract",
+  "ar": "عقد جديد"
+ },
+ "Contrat de prestation de services en français, arabe ou anglais, avec aperçu A4 en direct.": {
+  "fr": "Contrat de prestation de services en français, arabe ou anglais, avec aperçu A4 en direct.",
+  "en": "Service contract in French, Arabic or English, with a live A4 preview.",
+  "ar": "عقد تقديم خدمات بالفرنسية أو العربية أو الإنجليزية، مع معاينة A4 مباشرة."
+ },
+ "Les clauses fournies sont un point de départ rédigé selon le droit marocain (DOC, Code de commerce, lois 2-00 et 09-08). Adaptez-les à chaque mission. Cette mention n’apparaît pas sur le contrat imprimé.": {
+  "fr": "Les clauses fournies sont un point de départ rédigé selon le droit marocain (DOC, Code de commerce, lois 2-00 et 09-08). Adaptez-les à chaque mission. Cette mention n’apparaît pas sur le contrat imprimé.",
+  "en": "The clauses provided are a starting point drafted under Moroccan law (DOC, Commercial Code, laws 2-00 and 09-08). Adapt them to each assignment. This note does not appear on the printed contract.",
+  "ar": "البنود المقترحة نقطة انطلاق محررة وفق القانون المغربي (قانون الالتزامات والعقود، مدونة التجارة، القانونان 2-00 و 09-08). كيفها مع كل مهمة. لا تظهر هذه الملاحظة في العقد المطبوع."
+ },
+ "Revenir au formulaire": {
+  "fr": "Revenir au formulaire",
+  "en": "Back to the form",
+  "ar": "العودة إلى الاستمارة"
+ },
+ "Voir l’aperçu": {
+  "fr": "Voir l’aperçu",
+  "en": "View preview",
+  "ar": "عرض المعاينة"
+ },
+ "Langue du contrat": {
+  "fr": "Langue du contrat",
+  "en": "Contract language",
+  "ar": "لغة العقد"
+ },
+ "Le texte, les dates et les montants suivent la langue choisie.": {
+  "fr": "Le texte, les dates et les montants suivent la langue choisie.",
+  "en": "Text, dates and amounts follow the chosen language.",
+  "ar": "يتبع النص والتواريخ والمبالغ اللغة المختارة."
+ },
+ "Devis lié": {
+  "fr": "Devis lié",
+  "en": "Linked quote",
+  "ar": "عرض السعر المرتبط"
+ },
+ "Reprendre les lignes du devis": {
+  "fr": "Reprendre les lignes du devis",
+  "en": "Copy the quote lines",
+  "ar": "استيراد سطور عرض السعر"
+ },
+ "Le numéro du devis est cité dans le contrat. Choisir un devis reprend ses lignes, sa remise et ses totaux.": {
+  "fr": "Le numéro du devis est cité dans le contrat. Choisir un devis reprend ses lignes, sa remise et ses totaux.",
+  "en": "The quote number is cited in the contract. Choosing a quote copies its lines, discount and totals.",
+  "ar": "يذكر رقم عرض السعر في العقد. اختيار عرض سعر يستورد سطوره وخصمه ومجاميعه."
+ },
+ "Choisissez d’abord un client": {
+  "fr": "Choisissez d’abord un client",
+  "en": "Choose a client first",
+  "ar": "اختر عميلا أولا"
+ },
+ "Laissez vide pour le titre standard.": {
+  "fr": "Laissez vide pour le titre standard.",
+  "en": "Leave empty for the standard title.",
+  "ar": "اتركه فارغا لاستخدام العنوان القياسي."
+ },
+ "E.g. Corporate film production": {
+  "fr": "Ex. Production d’un film institutionnel",
+  "en": "E.g. Corporate film production",
+  "ar": "مثال: إنتاج فيلم مؤسساتي"
+ },
+ "Ex. Réalisation d’un film institutionnel": {
+  "fr": "Ex. Réalisation d’un film institutionnel",
+  "en": "E.g. Corporate film production",
+  "ar": "مثال: إنجاز فيلم مؤسساتي"
+ },
+ "Date du contrat": {
+  "fr": "Date du contrat",
+  "en": "Contract date",
+  "ar": "تاريخ العقد"
+ },
+ "Début de la mission": {
+  "fr": "Début de la mission",
+  "en": "Assignment start",
+  "ar": "بداية المهمة"
+ },
+ "Fin / livraison finale": {
+  "fr": "Fin / livraison finale",
+  "en": "End / final delivery",
+  "ar": "النهاية / التسليم النهائي"
+ },
+ "Signataire du client": {
+  "fr": "Signataire du client",
+  "en": "Client signatory",
+  "ar": "الموقع عن العميل"
+ },
+ "Personne qui signe pour le client (société).": {
+  "fr": "Personne qui signe pour le client (société).",
+  "en": "Person signing for the client (company).",
+  "ar": "الشخص الذي يوقع عن العميل (الشركة)."
+ },
+ "Qualité du signataire": {
+  "fr": "Qualité du signataire",
+  "en": "Signatory's title",
+  "ar": "صفة الموقع"
+ },
+ "Managing Director": {
+  "fr": "Directeur général",
+  "en": "Managing Director",
+  "ar": "المدير العام"
+ },
+ "Directeur général": {
+  "fr": "Directeur général",
+  "en": "Managing Director",
+  "ar": "المدير العام"
+ },
+ "Signé le": {
+  "fr": "Signé le",
+  "en": "Signed on",
+  "ar": "موقع بتاريخ"
+ },
+ "Signé par": {
+  "fr": "Signé par",
+  "en": "Signed by",
+  "ar": "موقع من طرف"
+ },
+ "Périmètre & livrables": {
+  "fr": "Périmètre & livrables",
+  "en": "Scope & deliverables",
+  "ar": "النطاق والمخرجات"
+ },
+ "Une ligne par élément ; les lignes commençant par « - » deviennent des puces.": {
+  "fr": "Une ligne par élément ; les lignes commençant par « - » deviennent des puces.",
+  "en": "One line per item; lines starting with “-” become bullets.",
+  "ar": "سطر لكل عنصر؛ السطور التي تبدأ بـ «-» تصبح نقاطا."
+ },
+ "- 3-minute corporate film\n- 2 cut-downs for social media": {
+  "fr": "- Film institutionnel de 3 minutes\n- 2 déclinaisons pour les réseaux sociaux",
+  "en": "- 3-minute corporate film\n- 2 cut-downs for social media",
+  "ar": "- فيلم مؤسساتي مدته 3 دقائق\n- نسختان مختصرتان لمواقع التواصل الاجتماعي"
+ },
+ "- Film institutionnel de 3 minutes\n- 2 déclinaisons pour les réseaux sociaux": {
+  "fr": "- Film institutionnel de 3 minutes\n- 2 déclinaisons pour les réseaux sociaux",
+  "en": "- 3-minute corporate film\n- 2 cut-downs for social media",
+  "ar": "- فيلم مؤسساتي مدته 3 دقائق\n- نسختان مختصرتان لمواقع التواصل الاجتماعي"
+ },
+ "Calendrier & jalons": {
+  "fr": "Calendrier & jalons",
+  "en": "Schedule & milestones",
+  "ar": "الجدول الزمني والمراحل"
+ },
+ "Tableau inséré dans l’article « Délais ». Les retards du client décalent ce calendrier d’autant.": {
+  "fr": "Tableau inséré dans l’article « Délais ». Les retards du client décalent ce calendrier d’autant.",
+  "en": "Table inserted in the “Deadlines” article. Client delays push this schedule back by the same amount.",
+  "ar": "جدول يدرج في مادة «الآجال». تأخيرات العميل تؤجل هذا الجدول بالمدة نفسها."
+ },
+ "Modèle en 4 étapes": {
+  "fr": "Modèle en 4 étapes",
+  "en": "4-step template",
+  "ar": "نموذج من 4 مراحل"
+ },
+ "Étape": {
+  "fr": "Étape",
+  "en": "Step",
+  "ar": "المرحلة"
+ },
+ "Livrable": {
+  "fr": "Livrable",
+  "en": "Deliverable",
+  "ar": "المخرج"
+ },
+ "Supprimer l’étape": {
+  "fr": "Supprimer l’étape",
+  "en": "Delete step",
+  "ar": "حذف المرحلة"
+ },
+ "Aucune étape. Ajoutez les grandes phases de la mission et leurs dates.": {
+  "fr": "Aucune étape. Ajoutez les grandes phases de la mission et leurs dates.",
+  "en": "No steps. Add the main phases of the assignment and their dates.",
+  "ar": "لا توجد مراحل. أضف المراحل الكبرى للمهمة وتواريخها."
+ },
+ "Ajouter une étape": {
+  "fr": "Ajouter une étape",
+  "en": "Add a step",
+  "ar": "إضافة مرحلة"
+ },
+ "Prix": {
+  "fr": "Prix",
+  "en": "Price",
+  "ar": "السعر"
+ },
+ "Prix unitaires TTC (TVA incluse).": {
+  "fr": "Prix unitaires TTC (TVA incluse).",
+  "en": "Unit prices incl. tax (VAT included).",
+  "ar": "أسعار الوحدة مع احتساب الضريبة (الضريبة على القيمة المضافة مشمولة)."
+ },
+ "Prix unitaires HT.": {
+  "fr": "Prix unitaires HT.",
+  "en": "Unit prices excl. tax.",
+  "ar": "أسعار الوحدة دون احتساب الضريبة."
+ },
+ "Texte": {
+  "fr": "Texte",
+  "en": "Text",
+  "ar": "النص"
+ },
+ "Désignation de la prestation": {
+  "fr": "Désignation de la prestation",
+  "en": "Service description",
+  "ar": "تسمية الخدمة"
+ },
+ "Description (facultatif)": {
+  "fr": "Description (facultatif)",
+  "en": "Description (optional)",
+  "ar": "الوصف (اختياري)"
+ },
+ "Ligne": {
+  "fr": "Ligne",
+  "en": "Line",
+  "ar": "سطر"
+ },
+ "Remise": {
+  "fr": "Remise",
+  "en": "Discount",
+  "ar": "الخصم"
+ },
+ "Type de remise": {
+  "fr": "Type de remise",
+  "en": "Discount type",
+  "ar": "نوع الخصم"
+ },
+ "Présentation du prix dans le contrat": {
+  "fr": "Présentation du prix dans le contrat",
+  "en": "Price layout in the contract",
+  "ar": "طريقة عرض السعر في العقد"
+ },
+ "Détail des lignes + totaux": {
+  "fr": "Détail des lignes + totaux",
+  "en": "Line details + totals",
+  "ar": "تفاصيل السطور + المجاميع"
+ },
+ "Totaux seulement (prix global)": {
+  "fr": "Totaux seulement (prix global)",
+  "en": "Totals only (lump-sum price)",
+  "ar": "المجاميع فقط (سعر إجمالي)"
+ },
+ "Montant en lettres": {
+  "fr": "Montant en lettres",
+  "en": "Amount in words",
+  "ar": "المبلغ بالحروف"
+ },
+ "Français et anglais.": {
+  "fr": "Français et anglais.",
+  "en": "French and English.",
+  "ar": "الفرنسية والإنجليزية."
+ },
+ "Échéancier de paiement": {
+  "fr": "Échéancier de paiement",
+  "en": "Payment schedule",
+  "ar": "جدول الأداءات"
+ },
+ "En pourcentage du total TTC ou en montant fixe. Exemple courant : 30 % / 40 % / 30 %.": {
+  "fr": "En pourcentage du total TTC ou en montant fixe. Exemple courant : 30 % / 40 % / 30 %.",
+  "en": "As a percentage of the total incl. tax or as a fixed amount. Common example: 30% / 40% / 30%.",
+  "ar": "كنسبة مئوية من المجموع مع احتساب الضريبة أو كمبلغ ثابت. مثال شائع: 30% / 40% / 30%."
+ },
+ "Versement": {
+  "fr": "Versement",
+  "en": "Instalment",
+  "ar": "الدفعة"
+ },
+ "Exigible": {
+  "fr": "Exigible",
+  "en": "Due",
+  "ar": "الاستحقاق"
+ },
+ "À la signature, date…": {
+  "fr": "À la signature, date…",
+  "en": "On signature, date…",
+  "ar": "عند التوقيع، تاريخ…"
+ },
+ "Supprimer le versement": {
+  "fr": "Supprimer le versement",
+  "en": "Delete instalment",
+  "ar": "حذف الدفعة"
+ },
+ "Ajouter un versement": {
+  "fr": "Ajouter un versement",
+  "en": "Add an instalment",
+  "ar": "إضافة دفعة"
+ },
+ " — ne correspond pas au total": {
+  "fr": " — ne correspond pas au total",
+  "en": " — does not match the total",
+  "ar": " — لا يطابق المجموع"
+ },
+ "Valeurs reprises dans les articles (révisions, recette, retards de paiement…).": {
+  "fr": "Valeurs reprises dans les articles (révisions, recette, retards de paiement…).",
+  "en": "Values used in the articles (revisions, acceptance, late payments…).",
+  "ar": "قيم تستعمل في المواد (التعديلات، التسلم، تأخر الأداء…)."
+ },
+ "Allers-retours inclus (par livrable)": {
+  "fr": "Allers-retours inclus (par livrable)",
+  "en": "Included revision rounds (per deliverable)",
+  "ar": "جولات التعديل المشمولة (لكل مخرج)"
+ },
+ "0 = « tarif en vigueur du Prestataire ».": {
+  "fr": "0 = « tarif en vigueur du Prestataire ».",
+  "en": "0 = “Provider’s current rates”.",
+  "ar": "0 = «التعريفة الجاري بها العمل لدى مقدم الخدمة»."
+ },
+ "Délai de validation du client (jours)": {
+  "fr": "Délai de validation du client (jours)",
+  "en": "Client approval period (days)",
+  "ar": "مهلة مصادقة العميل (أيام)"
+ },
+ "Délai de recette (jours)": {
+  "fr": "Délai de recette (jours)",
+  "en": "Acceptance period (days)",
+  "ar": "مهلة التسلم (أيام)"
+ },
+ "Délai de paiement des factures (jours)": {
+  "fr": "Délai de paiement des factures (jours)",
+  "en": "Invoice payment term (days)",
+  "ar": "أجل أداء الفواتير (أيام)"
+ },
+ "Délai légal : 60 jours maximum, sauf exceptions.": {
+  "fr": "Délai légal : 60 jours maximum, sauf exceptions.",
+  "en": "Legal limit: 60 days maximum, with some exceptions.",
+  "ar": "الأجل القانوني: 60 يوما كحد أقصى، باستثناء بعض الحالات."
+ },
+ "Préavis avant suspension / résiliation (jours)": {
+  "fr": "Préavis avant suspension / résiliation (jours)",
+  "en": "Notice before suspension / termination (days)",
+  "ar": "مهلة الإشعار قبل التوقيف / الفسخ (أيام)"
+ },
+ "Zone « Paraphes » en bas de chaque page": {
+  "fr": "Zone « Paraphes » en bas de chaque page",
+  "en": "“Initials” box at the bottom of each page",
+  "ar": "خانة «الأحرف الأولى» أسفل كل صفحة"
+ },
+ "À l’impression et dans le PDF (contrats de plusieurs pages).": {
+  "fr": "À l’impression et dans le PDF (contrats de plusieurs pages).",
+  "en": "When printing and in the PDF (multi-page contracts).",
+  "ar": "عند الطباعة وفي PDF (العقود المتعددة الصفحات)."
+ },
+ "Clauses": {
+  "fr": "Clauses",
+  "en": "Clauses",
+  "ar": "البنود"
+ },
+ "Activez, désactivez, réordonnez ou modifiez les articles pour ce contrat. La bibliothèque par défaut se règle dans Paramètres & modèles → Contrats.": {
+  "fr": "Activez, désactivez, réordonnez ou modifiez les articles pour ce contrat. La bibliothèque par défaut se règle dans Paramètres & modèles → Contrats.",
+  "en": "Turn articles on or off, reorder or edit them for this contract. The default library is set in Settings & templates → Contracts.",
+  "ar": "فعل المواد أو عطلها أو أعد ترتيبها أو عدلها لهذا العقد. تضبط المكتبة الافتراضية في الإعدادات والنماذج → العقود."
+ },
+ "Recharger la bibliothèque": {
+  "fr": "Recharger la bibliothèque",
+  "en": "Reload the library",
+  "ar": "إعادة تحميل المكتبة"
+ },
+ "Non imprimées.": {
+  "fr": "Non imprimées.",
+  "en": "Not printed.",
+  "ar": "لا تطبع."
+ },
+ "le contrat": {
+  "fr": "le contrat",
+  "en": "contract",
+  "ar": "العقد"
+ },
+ "Contrats de prestation (FR / AR / EN) selon le droit marocain : calendrier, prix, échéancier de paiement, signatures. Créez-les depuis un devis en un clic.": {
+  "fr": "Contrats de prestation (FR / AR / EN) selon le droit marocain : calendrier, prix, échéancier de paiement, signatures. Créez-les depuis un devis en un clic.",
+  "en": "Service contracts (FR / AR / EN) under Moroccan law: schedule, price, payment schedule, signatures. Create them from a quote in one click.",
+  "ar": "عقود تقديم الخدمات (FR / AR / EN) وفق القانون المغربي: الجدول الزمني، السعر، جدول الأداءات، التوقيعات. أنشئها من عرض سعر بنقرة واحدة."
+ },
+ "N°, client, objet, devis…": {
+  "fr": "N°, client, objet, devis…",
+  "en": "No., client, subject, quote…",
+  "ar": "الرقم، العميل، الموضوع، عرض السعر…"
+ },
+ "Aucun contrat pour le moment": {
+  "fr": "Aucun contrat pour le moment",
+  "en": "No contracts yet",
+  "ar": "لا توجد عقود بعد"
+ },
+ "Ouvrez un devis accepté et choisissez « Créer un contrat », ou partez d’un contrat vierge.": {
+  "fr": "Ouvrez un devis accepté et choisissez « Créer un contrat », ou partez d’un contrat vierge.",
+  "en": "Open an accepted quote and choose “Create a contract”, or start from a blank contract.",
+  "ar": "افتح عرض سعر مقبولا واختر «إنشاء عقد»، أو ابدأ من عقد فارغ."
+ },
+ "Livraison": {
+  "fr": "Livraison",
+  "en": "Delivery",
+  "ar": "التسليم"
+ },
+ "Langue": {
+  "fr": "Langue",
+  "en": "Language",
+  "ar": "اللغة"
+ },
+ "le": {
+  "fr": "le",
+  "en": "on",
+  "ar": "بتاريخ"
+ },
+ "Marquer signé": {
+  "fr": "Marquer signé",
+  "en": "Mark as signed",
+  "ar": "تحديد كموقع"
+ },
+ "Début": {
+  "fr": "Début",
+  "en": "Start",
+  "ar": "البداية"
+ },
+ "Fin / livraison": {
+  "fr": "Fin / livraison",
+  "en": "End / delivery",
+  "ar": "النهاية / التسليم"
+ },
+ "Signé": {
+  "fr": "Signé",
+  "en": "Signed",
+  "ar": "موقع"
+ },
+ "Marquer le contrat comme signé": {
+  "fr": "Marquer le contrat comme signé",
+  "en": "Mark the contract as signed",
+  "ar": "تحديد العقد كموقع"
+ },
+ "Enregistrer la signature": {
+  "fr": "Enregistrer la signature",
+  "en": "Save signature",
+  "ar": "حفظ التوقيع"
+ },
+ "Date de signature": {
+  "fr": "Date de signature",
+  "en": "Signature date",
+  "ar": "تاريخ التوقيع"
+ },
+ "Signataire (client)": {
+  "fr": "Signataire (client)",
+  "en": "Signatory (client)",
+  "ar": "الموقع (العميل)"
+ },
+ "Qualité": {
+  "fr": "Qualité",
+  "en": "Title",
+  "ar": "الصفة"
+ },
+ "Conservez l’exemplaire original signé et paraphé par les deux parties.": {
+  "fr": "Conservez l’exemplaire original signé et paraphé par les deux parties.",
+  "en": "Keep the original copy signed and initialled by both parties.",
+  "ar": "احتفظ بالنسخة الأصلية الموقعة والمؤشر عليها من الطرفين."
+ },
+ "Lien public (lecture seule, non indexé)": {
+  "fr": "Lien public (lecture seule, non indexé)",
+  "en": "Public link (read-only, not indexed)",
+  "ar": "رابط عام (للقراءة فقط، غير مفهرس)"
+ },
+ "PDF à joindre": {
+  "fr": "PDF à joindre",
+  "en": "PDF to attach",
+  "ar": "PDF للإرفاق"
+ },
+ "Désactiver le lien": {
+  "fr": "Désactiver le lien",
+  "en": "Disable link",
+  "ar": "تعطيل الرابط"
+ },
+ "Créez un lien en lecture seule : le client consulte, imprime ou télécharge le contrat sans compte. Un brouillon passe au statut « Envoyé ».": {
+  "fr": "Créez un lien en lecture seule : le client consulte, imprime ou télécharge le contrat sans compte. Un brouillon passe au statut « Envoyé ».",
+  "en": "Create a read-only link: the client views, prints or downloads the contract without an account. A draft moves to “Sent”.",
+  "ar": "أنشئ رابطا للقراءة فقط: يطلع العميل على العقد أو يطبعه أو ينزله دون حساب. تنتقل المسودة إلى حالة «مرسل»."
+ },
+ "Créer le lien de partage": {
+  "fr": "Créer le lien de partage",
+  "en": "Create share link",
+  "ar": "إنشاء رابط المشاركة"
+ },
+ "Langue du document": {
+  "fr": "Langue du document",
+  "en": "Document language",
+  "ar": "لغة الوثيقة"
+ },
+ "Variables disponibles dans les textes": {
+  "fr": "Variables disponibles dans les textes",
+  "en": "Variables available in the texts",
+  "ar": "المتغيرات المتاحة في النصوص"
+ },
+ "Remplacées automatiquement à l’impression. Une ligne contenant seulement": {
+  "fr": "Remplacées automatiquement à l’impression. Une ligne contenant seulement",
+  "en": "Replaced automatically when printing. A line containing only",
+  "ar": "تستبدل تلقائيا عند الطباعة. السطر الذي يحتوي فقط على"
+ },
+ "{milestones}": {
+  "fr": "{milestones}",
+  "en": "{milestones}",
+  "ar": "{milestones}"
+ },
+ "{pricing}": {
+  "fr": "{pricing}",
+  "en": "{pricing}",
+  "ar": "{pricing}"
+ },
+ "{payment_schedule}": {
+  "fr": "{payment_schedule}",
+  "en": "{payment_schedule}",
+  "ar": "{payment_schedule}"
+ },
+ "affiche le tableau correspondant. Une ligne commençant par « - » devient une puce. Cliquez pour copier.": {
+  "fr": "affiche le tableau correspondant. Une ligne commençant par « - » devient une puce. Cliquez pour copier.",
+  "en": "shows the matching table. A line starting with “-” becomes a bullet. Click to copy.",
+  "ar": "يعرض الجدول المقابل. السطر الذي يبدأ بـ «-» يصبح نقطة. انقر للنسخ."
+ },
+ "Désactiver la clause": {
+  "fr": "Désactiver la clause",
+  "en": "Turn off clause",
+  "ar": "تعطيل البند"
+ },
+ "Activer la clause": {
+  "fr": "Activer la clause",
+  "en": "Turn on clause",
+  "ar": "تفعيل البند"
+ },
+ "Sans titre": {
+  "fr": "Sans titre",
+  "en": "Untitled",
+  "ar": "بدون عنوان"
+ },
+ "Ajoutée": {
+  "fr": "Ajoutée",
+  "en": "Added",
+  "ar": "مضاف"
+ },
+ "Modifiée": {
+  "fr": "Modifiée",
+  "en": "Edited",
+  "ar": "معدل"
+ },
+ "Modifier le texte": {
+  "fr": "Modifier le texte",
+  "en": "Edit text",
+  "ar": "تعديل النص"
+ },
+ "Titre de l’article": {
+  "fr": "Titre de l’article",
+  "en": "Article title",
+  "ar": "عنوان المادة"
+ },
+ "Texte de l’article": {
+  "fr": "Texte de l’article",
+  "en": "Article text",
+  "ar": "نص المادة"
+ },
+ "Rétablir le texte d’origine": {
+  "fr": "Rétablir le texte d’origine",
+  "en": "Restore original text",
+  "ar": "استعادة النص الأصلي"
+ },
+ "Supprimer cette clause": {
+  "fr": "Supprimer cette clause",
+  "en": "Delete this clause",
+  "ar": "حذف هذا البند"
+ },
+ "Ajouter une clause": {
+  "fr": "Ajouter une clause",
+  "en": "Add a clause",
+  "ar": "إضافة بند"
+ },
+ "Clauses rédigées selon le droit marocain (DOC, Code de commerce et délais de paiement, loi 2-00 sur le droit d’auteur, loi 09-08 sur les données personnelles), sans jurisprudence ni numéros d’articles. Cette mention n’est jamais imprimée.": {
+  "fr": "Clauses rédigées selon le droit marocain (DOC, Code de commerce et délais de paiement, loi 2-00 sur le droit d’auteur, loi 09-08 sur les données personnelles), sans jurisprudence ni numéros d’articles. Cette mention n’est jamais imprimée.",
+  "en": "Clauses drafted under Moroccan law (DOC, Commercial Code and payment terms, law 2-00 on copyright, law 09-08 on personal data), without case law or article numbers. This note is never printed.",
+  "ar": "بنود محررة وفق القانون المغربي (قانون الالتزامات والعقود، مدونة التجارة وآجال الأداء، القانون 2-00 المتعلق بحقوق المؤلف، القانون 09-08 المتعلق بالمعطيات الشخصية)، دون اجتهاد قضائي أو أرقام مواد. لا تطبع هذه الملاحظة أبدا."
+ },
+ "Signataire & lieu": {
+  "fr": "Signataire & lieu",
+  "en": "Signatory & place",
+  "ar": "الموقع والمكان"
+ },
+ "Représentant légal de l’agence, cité dans la comparution des parties et le bloc de signature.": {
+  "fr": "Représentant légal de l’agence, cité dans la comparution des parties et le bloc de signature.",
+  "en": "The agency's legal representative, named in the parties section and the signature block.",
+  "ar": "الممثل القانوني للوكالة، يذكر في تعريف الأطراف وفي خانة التوقيع."
+ },
+ "Représentant légal": {
+  "fr": "Représentant légal",
+  "en": "Legal representative",
+  "ar": "الممثل القانوني"
+ },
+ "Nom et prénom, tels qu’au registre du commerce.": {
+  "fr": "Nom et prénom, tels qu’au registre du commerce.",
+  "en": "Full name, as in the trade register.",
+  "ar": "الاسم الكامل كما هو في السجل التجاري."
+ },
+ "Conditions par défaut": {
+  "fr": "Conditions par défaut",
+  "en": "Default terms",
+  "ar": "الشروط الافتراضية"
+ },
+ "Proposées à la création d’un contrat ; modifiables sur chaque contrat.": {
+  "fr": "Proposées à la création d’un contrat ; modifiables sur chaque contrat.",
+  "en": "Suggested when creating a contract; can be changed on each contract.",
+  "ar": "تقترح عند إنشاء عقد؛ ويمكن تعديلها في كل عقد."
+ },
+ "Allers-retours inclus": {
+  "fr": "Allers-retours inclus",
+  "en": "Included revision rounds",
+  "ar": "جولات التعديل المشمولة"
+ },
+ "0 = « tarif en vigueur ».": {
+  "fr": "0 = « tarif en vigueur ».",
+  "en": "0 = “current rates”.",
+  "ar": "0 = «التعريفة الجاري بها العمل»."
+ },
+ "/ heure": {
+  "fr": "/ heure",
+  "en": "/ hour",
+  "ar": "/ ساعة"
+ },
+ "/ jour": {
+  "fr": "/ jour",
+  "en": "/ day",
+  "ar": "/ يوم"
+ },
+ "forfait": {
+  "fr": "forfait",
+  "en": "flat fee",
+  "ar": "مبلغ جزافي"
+ },
+ "Délai de validation client (jours)": {
+  "fr": "Délai de validation client (jours)",
+  "en": "Client approval period (days)",
+  "ar": "مهلة مصادقة العميل (أيام)"
+ },
+ "Préavis (jours)": {
+  "fr": "Préavis (jours)",
+  "en": "Notice period (days)",
+  "ar": "مهلة الإشعار (أيام)"
+ },
+ "Mise en demeure avant suspension / résiliation.": {
+  "fr": "Mise en demeure avant suspension / résiliation.",
+  "en": "Formal notice before suspension / termination.",
+  "ar": "الإعذار قبل التوقيف / الفسخ."
+ },
+ "Impression et PDF des contrats de plusieurs pages.": {
+  "fr": "Impression et PDF des contrats de plusieurs pages.",
+  "en": "Printing and PDF of multi-page contracts.",
+  "ar": "طباعة العقود المتعددة الصفحات وملفات PDF الخاصة بها."
+ },
+ "Bibliothèque de clauses": {
+  "fr": "Bibliothèque de clauses",
+  "en": "Clause library",
+  "ar": "مكتبة البنود"
+ },
+ "Texte par défaut des nouveaux contrats, dans chaque langue. Les contrats déjà créés gardent leur propre texte.": {
+  "fr": "Texte par défaut des nouveaux contrats, dans chaque langue. Les contrats déjà créés gardent leur propre texte.",
+  "en": "Default text for new contracts, in each language. Contracts already created keep their own text.",
+  "ar": "النص الافتراضي للعقود الجديدة بكل لغة. تحتفظ العقود المنشأة سابقا بنصها الخاص."
+ },
+ "Rétablir toute la bibliothèque": {
+  "fr": "Rétablir toute la bibliothèque",
+  "en": "Restore the whole library",
+  "ar": "استعادة المكتبة كاملة"
+ },
+ "Aperçu": {
+  "fr": "Aperçu",
+  "en": "Preview",
+  "ar": "معاينة"
+ },
+ "Contrat d’exemple avec vos réglages non enregistrés.": {
+  "fr": "Contrat d’exemple avec vos réglages non enregistrés.",
+  "en": "Sample contract with your unsaved settings.",
+  "ar": "عقد نموذجي بإعداداتك غير المحفوظة."
+ },
+ "Masquer": {
+  "fr": "Masquer",
+  "en": "Hide",
+  "ar": "إخفاء"
+ },
+ "Afficher": {
+  "fr": "Afficher",
+  "en": "Show",
+  "ar": "عرض"
+ },
+ "Affichez l’aperçu pour relire la bibliothèque": {
+  "fr": "Affichez l’aperçu pour relire la bibliothèque",
+  "en": "Show the preview to proofread the",
+  "ar": "اعرض المعاينة لمراجعة مكتبة البنود باللغة"
+ },
+ "mise en page.": {
+  "fr": "mise en page.",
+  "en": "library as laid out.",
+  "ar": "بعد تنسيقها."
+ },
+ "Paramètres indisponibles": {
+  "fr": "Paramètres indisponibles",
+  "en": "Settings unavailable",
+  "ar": "الإعدادات غير متاحة"
+ },
+ "Impossible de charger les paramètres commerciaux.": {
+  "fr": "Impossible de charger les paramètres commerciaux.",
+  "en": "Could not load the business settings.",
+  "ar": "تعذر تحميل الإعدادات التجارية."
+ },
+ "Paramètres & modèles": {
+  "fr": "Paramètres & modèles",
+  "en": "Settings & templates",
+  "ar": "الإعدادات والنماذج"
+ },
+ "Ces réglages s’appliquent aux devis, factures, avoirs, bons de livraison et bons de commande — à l’écran, en PDF, à l’impression et sur les liens partagés.": {
+  "fr": "Ces réglages s’appliquent aux devis, factures, avoirs, bons de livraison et bons de commande — à l’écran, en PDF, à l’impression et sur les liens partagés.",
+  "en": "These settings apply to quotes, invoices, credit notes, delivery notes and purchase orders — on screen, in PDF, in print and on shared links.",
+  "ar": "تطبق هذه الإعدادات على عروض الأسعار والفواتير والإشعارات الدائنة وسندات التسليم وسندات الطلب — على الشاشة وفي PDF وعند الطباعة وعلى الروابط المشتركة."
+ },
+ "Sections des paramètres": {
+  "fr": "Sections des paramètres",
+  "en": "Settings sections",
+  "ar": "أقسام الإعدادات"
+ },
+ "Aperçu en direct": {
+  "fr": "Aperçu en direct",
+  "en": "Live preview",
+  "ar": "معاينة مباشرة"
+ },
+ "Exemple de document avec vos réglages non enregistrés.": {
+  "fr": "Exemple de document avec vos réglages non enregistrés.",
+  "en": "Sample document with your unsaved settings.",
+  "ar": "وثيقة نموذجية بإعداداتك غير المحفوظة."
+ },
+ "Type de document de l’aperçu": {
+  "fr": "Type de document de l’aperçu",
+  "en": "Preview document type",
+  "ar": "نوع وثيقة المعاينة"
+ },
+ "Modifications non enregistrées": {
+  "fr": "Modifications non enregistrées",
+  "en": "Unsaved changes",
+  "ar": "تغييرات غير محفوظة"
+ },
+ "Coordonnées de l’entreprise": {
+  "fr": "Coordonnées de l’entreprise",
+  "en": "Company details",
+  "ar": "بيانات الشركة"
+ },
+ "Affichées dans l’en-tête de chaque document.": {
+  "fr": "Affichées dans l’en-tête de chaque document.",
+  "en": "Shown in the header of every document.",
+  "ar": "تظهر في رأس كل وثيقة."
+ },
+ "Délais par défaut": {
+  "fr": "Délais par défaut",
+  "en": "Default periods",
+  "ar": "الآجال الافتراضية"
+ },
+ "Pré-remplis à la création d’un document ; modifiables document par document.": {
+  "fr": "Pré-remplis à la création d’un document ; modifiables document par document.",
+  "en": "Prefilled when creating a document; can be changed on each document.",
+  "ar": "تملأ مسبقا عند إنشاء وثيقة؛ ويمكن تعديلها لكل وثيقة."
+ },
+ "Échéance des factures (jours)": {
+  "fr": "Échéance des factures (jours)",
+  "en": "Invoice due date (days)",
+  "ar": "تاريخ استحقاق الفواتير (أيام)"
+ },
+ "0 = paiement à réception": {
+  "fr": "0 = paiement à réception",
+  "en": "0 = payment on receipt",
+  "ar": "0 = الأداء عند التوصل"
+ },
+ "Validité des devis (jours)": {
+  "fr": "Validité des devis (jours)",
+  "en": "Quote validity (days)",
+  "ar": "صلاحية عروض الأسعار (أيام)"
+ },
+ "Identifiants fiscaux & légaux": {
+  "fr": "Identifiants fiscaux & légaux",
+  "en": "Tax & legal identifiers",
+  "ar": "المعرفات الضريبية والقانونية"
+ },
+ "Repris dans les mentions légales du pied de page des PDF (obligatoires sur les factures au Maroc).": {
+  "fr": "Repris dans les mentions légales du pied de page des PDF (obligatoires sur les factures au Maroc).",
+  "en": "Used in the legal mentions in the PDF footer (mandatory on invoices in Morocco).",
+  "ar": "تدرج في البيانات القانونية بتذييل ملفات PDF (إلزامية في الفواتير بالمغرب)."
+ },
+ "Identifiant Commun de l’Entreprise — 15 chiffres": {
+  "fr": "Identifiant Commun de l’Entreprise — 15 chiffres",
+  "en": "Common Company Identifier — 15 digits",
+  "ar": "المعرف الموحد للمقاولة — 15 رقما"
+ },
+ "Registre du commerce": {
+  "fr": "Registre du commerce",
+  "en": "Trade register",
+  "ar": "السجل التجاري"
+ },
+ "Identifiant fiscal": {
+  "fr": "Identifiant fiscal",
+  "en": "Tax identifier",
+  "ar": "التعريف الضريبي"
+ },
+ "T.P / Patente": {
+  "fr": "T.P / Patente",
+  "en": "Business tax (T.P / Patente)",
+  "ar": "الرسم المهني (T.P / Patente)"
+ },
+ "N° CNSS": {
+  "fr": "N° CNSS",
+  "en": "CNSS no.",
+  "ar": "رقم CNSS"
+ },
+ "L’ICE comporte normalement 15 chiffres.": {
+  "fr": "L’ICE comporte normalement 15 chiffres.",
+  "en": "The ICE normally has 15 digits.",
+  "ar": "يتكون ICE عادة من 15 رقما."
+ },
+ "Afficher les mentions légales en pied de page": {
+  "fr": "Afficher les mentions légales en pied de page",
+  "en": "Show legal mentions in the footer",
+  "ar": "عرض البيانات القانونية في التذييل"
+ },
+ "Afficher l’ICE du client dans le bloc client": {
+  "fr": "Afficher l’ICE du client dans le bloc client",
+  "en": "Show the client's ICE in the client block",
+  "ar": "عرض ICE العميل في خانة العميل"
+ },
+ "Coordonnées bancaires": {
+  "fr": "Coordonnées bancaires",
+  "en": "Bank details",
+  "ar": "البيانات البنكية"
+ },
+ "Affichées sous les totaux des factures et devis pour faciliter le virement.": {
+  "fr": "Affichées sous les totaux des factures et devis pour faciliter le virement.",
+  "en": "Shown under the totals of invoices and quotes to make transfers easier.",
+  "ar": "تظهر تحت مجاميع الفواتير وعروض الأسعار لتسهيل التحويل."
+ },
+ "Banque": {
+  "fr": "Banque",
+  "en": "Bank",
+  "ar": "البنك"
+ },
+ "Titulaire du compte": {
+  "fr": "Titulaire du compte",
+  "en": "Account holder",
+  "ar": "صاحب الحساب"
+ },
+ "RIB (24 chiffres)": {
+  "fr": "RIB (24 chiffres)",
+  "en": "RIB (24 digits)",
+  "ar": "RIB (24 رقما)"
+ },
+ "SWIFT / BIC": {
+  "fr": "SWIFT / BIC",
+  "en": "SWIFT / BIC",
+  "ar": "SWIFT / BIC"
+ },
+ "Afficher les coordonnées bancaires sur les documents": {
+  "fr": "Afficher les coordonnées bancaires sur les documents",
+  "en": "Show bank details on documents",
+  "ar": "عرض البيانات البنكية على الوثائق"
+ },
+ "Logo des documents": {
+  "fr": "Logo des documents",
+  "en": "Document logo",
+  "ar": "شعار الوثائق"
+ },
+ "SVG ou PNG transparent, version foncée (fond blanc).": {
+  "fr": "SVG ou PNG transparent, version foncée (fond blanc).",
+  "en": "SVG or transparent PNG, dark version (white background).",
+  "ar": "SVG أو PNG شفاف، نسخة داكنة (خلفية بيضاء)."
+ },
+ "Largeur du logo": {
+  "fr": "Largeur du logo",
+  "en": "Logo width",
+  "ar": "عرض الشعار"
+ },
+ "Logo PSIPROD par défaut": {
+  "fr": "Logo PSIPROD par défaut",
+  "en": "Default PSIPROD logo",
+  "ar": "شعار PSIPROD الافتراضي"
+ },
+ "Filigrane": {
+  "fr": "Filigrane",
+  "en": "Watermark",
+  "ar": "العلامة المائية"
+ },
+ "Image très légère placée au centre de la page, derrière le contenu.": {
+  "fr": "Image très légère placée au centre de la page, derrière le contenu.",
+  "en": "Very faint image placed in the centre of the page, behind the content.",
+  "ar": "صورة باهتة جدا توضع في وسط الصفحة خلف المحتوى."
+ },
+ "Activer le filigrane": {
+  "fr": "Activer le filigrane",
+  "en": "Turn on watermark",
+  "ar": "تفعيل العلامة المائية"
+ },
+ "Image du filigrane": {
+  "fr": "Image du filigrane",
+  "en": "Watermark image",
+  "ar": "صورة العلامة المائية"
+ },
+ "Utiliser le logo": {
+  "fr": "Utiliser le logo",
+  "en": "Use the logo",
+  "ar": "استخدام الشعار"
+ },
+ "Taille (largeur de page)": {
+  "fr": "Taille (largeur de page)",
+  "en": "Size (page width)",
+  "ar": "الحجم (عرض الصفحة)"
+ },
+ "Opacité": {
+  "fr": "Opacité",
+  "en": "Opacity",
+  "ar": "درجة العتامة"
+ },
+ "Conseil : 4 à 8 % d’opacité reste lisible à l’impression.": {
+  "fr": "Conseil : 4 à 8 % d’opacité reste lisible à l’impression.",
+  "en": "Tip: 4 to 8% opacity stays readable in print.",
+  "ar": "نصيحة: عتامة من 4 إلى 8% تبقى مقروءة عند الطباعة."
+ },
+ "Cachet & signature": {
+  "fr": "Cachet & signature",
+  "en": "Stamp & signature",
+  "ar": "الختم والتوقيع"
+ },
+ "Image du cachet commercial signé, placée dans le bloc « Cachet et signature ».": {
+  "fr": "Image du cachet commercial signé, placée dans le bloc « Cachet et signature ».",
+  "en": "Image of the signed company stamp, placed in the “Stamp and signature” block.",
+  "ar": "صورة الختم التجاري الموقع، توضع في خانة «الختم والتوقيع»."
+ },
+ "Cachet (PNG transparent)": {
+  "fr": "Cachet (PNG transparent)",
+  "en": "Stamp (transparent PNG)",
+  "ar": "الختم (PNG شفاف)"
+ },
+ "Largeur du cachet": {
+  "fr": "Largeur du cachet",
+  "en": "Stamp width",
+  "ar": "عرض الختم"
+ },
+ "Afficher le bloc signatures": {
+  "fr": "Afficher le bloc signatures",
+  "en": "Show the signature block",
+  "ar": "عرض خانة التوقيعات"
+ },
+ "Bon pour accord (devis), reçu conforme (BL) et cachet de l’entreprise.": {
+  "fr": "Bon pour accord (devis), reçu conforme (BL) et cachet de l’entreprise.",
+  "en": "“Approved” (quotes), “Received in good order” (delivery notes) and company stamp.",
+  "ar": "«موافق عليه» (عروض الأسعار)، «استلم مطابقا» (سندات التسليم) وختم الشركة."
+ },
+ "Couleurs": {
+  "fr": "Couleurs",
+  "en": "Colours",
+  "ar": "الألوان"
+ },
+ "Couleur principale (titres, total TTC) et en-tête du tableau.": {
+  "fr": "Couleur principale (titres, total TTC) et en-tête du tableau.",
+  "en": "Main colour (titles, total incl. tax) and table header.",
+  "ar": "اللون الرئيسي (العناوين، المجموع مع احتساب الضريبة) ورأس الجدول."
+ },
+ "Couleur principale": {
+  "fr": "Couleur principale",
+  "en": "Main colour",
+  "ar": "اللون الرئيسي"
+ },
+ "Fond en-tête tableau": {
+  "fr": "Fond en-tête tableau",
+  "en": "Table header background",
+  "ar": "خلفية رأس الجدول"
+ },
+ "Texte en-tête tableau": {
+  "fr": "Texte en-tête tableau",
+  "en": "Table header text",
+  "ar": "نص رأس الجدول"
+ },
+ "Film corporate 90 s": {
+  "fr": "Film corporate 90 s",
+  "en": "90-second corporate film",
+  "ar": "فيلم مؤسساتي 90 ثانية"
+ },
+ "Numérotation des documents": {
+  "fr": "Numérotation des documents",
+  "en": "Document numbering",
+  "ar": "ترقيم الوثائق"
+ },
+ "Le compteur reprend à « Départ » chaque année (ou jamais). Un numéro peut toujours être saisi à la main sur un document.": {
+  "fr": "Le compteur reprend à « Départ » chaque année (ou jamais). Un numéro peut toujours être saisi à la main sur un document.",
+  "en": "The counter restarts at “Start” every year (or never). A number can always be entered by hand on a document.",
+  "ar": "يعود العداد إلى «البداية» كل سنة (أو لا يعود أبدا). يمكن دائما إدخال رقم يدويا في الوثيقة."
+ },
+ "Aperçu du prochain numéro": {
+  "fr": "Aperçu du prochain numéro",
+  "en": "Next number preview",
+  "ar": "معاينة الرقم التالي"
+ },
+ "Préfixe": {
+  "fr": "Préfixe",
+  "en": "Prefix",
+  "ar": "البادئة"
+ },
+ "Séparateur": {
+  "fr": "Séparateur",
+  "en": "Separator",
+  "ar": "الفاصل"
+ },
+ "Tiret -": {
+  "fr": "Tiret -",
+  "en": "Hyphen -",
+  "ar": "شرطة -"
+ },
+ "Barre /": {
+  "fr": "Barre /",
+  "en": "Slash /",
+  "ar": "شرطة مائلة /"
+ },
+ "Point .": {
+  "fr": "Point .",
+  "en": "Dot .",
+  "ar": "نقطة ."
+ },
+ "Souligné _": {
+  "fr": "Souligné _",
+  "en": "Underscore _",
+  "ar": "شرطة سفلية _"
+ },
+ "Aucun": {
+  "fr": "Aucun",
+  "en": "None",
+  "ar": "بدون"
+ },
+ "Sans": {
+  "fr": "Sans",
+  "en": "None",
+  "ar": "بدون"
+ },
+ "Départ": {
+  "fr": "Départ",
+  "en": "Start",
+  "ar": "البداية"
+ },
+ "Chiffres": {
+  "fr": "Chiffres",
+  "en": "Digits",
+  "ar": "الأرقام"
+ },
+ "Remise à zéro": {
+  "fr": "Remise à zéro",
+  "en": "Reset",
+  "ar": "إعادة التعيين"
+ },
+ "Chaque année": {
+  "fr": "Chaque année",
+  "en": "Every year",
+  "ar": "كل سنة"
+ },
+ "Mode de prix & impression": {
+  "fr": "Mode de prix & impression",
+  "en": "Pricing mode & printing",
+  "ar": "طريقة التسعير والطباعة"
+ },
+ "Saisie des prix par défaut": {
+  "fr": "Saisie des prix par défaut",
+  "en": "Default price entry",
+  "ar": "إدخال الأسعار الافتراضي"
+ },
+ "Impression compacte": {
+  "fr": "Impression compacte",
+  "en": "Compact printing",
+  "ar": "طباعة مضغوطة"
+ },
+ "Marges et interlignes réduits pour faire tenir plus de lignes par page.": {
+  "fr": "Marges et interlignes réduits pour faire tenir plus de lignes par page.",
+  "en": "Smaller margins and line spacing to fit more lines per page.",
+  "ar": "هوامش وتباعد أسطر أقل لاحتواء سطور أكثر في كل صفحة."
+ },
+ "Montant en toutes lettres": {
+  "fr": "Montant en toutes lettres",
+  "en": "Amount in words",
+  "ar": "المبلغ بالحروف"
+ },
+ "« Arrêtée la présente facture à la somme de … »": {
+  "fr": "« Arrêtée la présente facture à la somme de … »",
+  "en": "“This invoice is hereby set at the sum of …”",
+  "ar": "«حصرت هذه الفاتورة في مبلغ …»"
+ },
+ "Colonnes du tableau PDF": {
+  "fr": "Colonnes du tableau PDF",
+  "en": "PDF table columns",
+  "ar": "أعمدة جدول PDF"
+ },
+ "Choisissez les colonnes visibles, leur ordre et leur intitulé. La désignation reste toujours affichée.": {
+  "fr": "Choisissez les colonnes visibles, leur ordre et leur intitulé. La désignation reste toujours affichée.",
+  "en": "Choose the visible columns, their order and their headings. The description is always shown.",
+  "ar": "اختر الأعمدة الظاهرة وترتيبها وعناوينها. تبقى التسمية ظاهرة دائما."
+ },
+ "Sur les bons de livraison « sans prix », seules les colonnes Réf., Désignation, Qté et Unité sont imprimées.": {
+  "fr": "Sur les bons de livraison « sans prix », seules les colonnes Réf., Désignation, Qté et Unité sont imprimées.",
+  "en": "On delivery notes “without prices”, only the Ref., Description, Qty and Unit columns are printed.",
+  "ar": "في سندات التسليم «بدون أسعار»، لا تطبع إلا أعمدة المرجع والتسمية والكمية والوحدة."
+ },
+ "Texte par défaut": {
+  "fr": "Texte par défaut",
+  "en": "Default text",
+  "ar": "النص الافتراضي"
+ },
+ "Pied de page & conditions de règlement": {
+  "fr": "Pied de page & conditions de règlement",
+  "en": "Footer & payment terms",
+  "ar": "التذييل وشروط الأداء"
+ },
+ "Textes pré-remplis sur chaque nouveau document ; modifiables document par document.": {
+  "fr": "Textes pré-remplis sur chaque nouveau document ; modifiables document par document.",
+  "en": "Texts prefilled on each new document; can be changed on each document.",
+  "ar": "نصوص تملأ مسبقا في كل وثيقة جديدة؛ ويمكن تعديلها لكل وثيقة."
+ },
+ "Devise & TVA par défaut": {
+  "fr": "Devise & TVA par défaut",
+  "en": "Default currency & VAT",
+  "ar": "العملة والضريبة على القيمة المضافة الافتراضيتان"
+ },
+ "Devise par défaut": {
+  "fr": "Devise par défaut",
+  "en": "Default currency",
+  "ar": "العملة الافتراضية"
+ },
+ "Taux de TVA par défaut": {
+  "fr": "Taux de TVA par défaut",
+  "en": "Default VAT rate",
+  "ar": "سعر الضريبة على القيمة المضافة الافتراضي"
+ },
+ "Proposé sur les nouvelles lignes libres et les nouveaux articles.": {
+  "fr": "Proposé sur les nouvelles lignes libres et les nouveaux articles.",
+  "en": "Suggested on new free lines and new items.",
+  "ar": "يقترح في السطور الحرة الجديدة والمنتجات الجديدة."
+ },
+ "Appliquer un taux au catalogue": {
+  "fr": "Appliquer un taux au catalogue",
+  "en": "Apply a rate to the catalogue",
+  "ar": "تطبيق سعر على الكتالوج"
+ },
+ "Met à jour le taux de TVA des produits & services (hors articles exonérés).": {
+  "fr": "Met à jour le taux de TVA des produits & services (hors articles exonérés).",
+  "en": "Updates the VAT rate of products & services (except exempt items).",
+  "ar": "يحدث سعر الضريبة على القيمة المضافة للمنتجات والخدمات (باستثناء المنتجات المعفاة)."
+ },
+ "Articles concernés": {
+  "fr": "Articles concernés",
+  "en": "Items affected",
+  "ar": "المنتجات المعنية"
+ },
+ "Tous les articles": {
+  "fr": "Tous les articles",
+  "en": "All items",
+  "ar": "كل المنتجات"
+ },
+ "Seulement ceux à": {
+  "fr": "Seulement ceux à",
+  "en": "Only those at",
+  "ar": "فقط التي بسعر"
+ },
+ "Nouveau taux": {
+  "fr": "Nouveau taux",
+  "en": "New rate",
+  "ar": "السعر الجديد"
+ },
+ "Taux de change": {
+  "fr": "Taux de change",
+  "en": "Exchange rates",
+  "ar": "أسعار الصرف"
+ },
+ "Valeur d’une unité en MAD. Utilisés pour convertir les montants en devise dans les tableaux de bord et statistiques ; modifiables sur chaque document.": {
+  "fr": "Valeur d’une unité en MAD. Utilisés pour convertir les montants en devise dans les tableaux de bord et statistiques ; modifiables sur chaque document.",
+  "en": "Value of one unit in MAD. Used to convert foreign-currency amounts in dashboards and statistics; can be changed on each document.",
+  "ar": "قيمة الوحدة بالدرهم (MAD). تستعمل لتحويل المبالغ بالعملات الأجنبية في لوحات التحكم والإحصائيات؛ ويمكن تعديلها في كل وثيقة."
+ },
+ "MAD": {
+  "fr": "MAD",
+  "en": "MAD",
+  "ar": "MAD"
+ },
+ "Modèle d’e-mail": {
+  "fr": "Modèle d’e-mail",
+  "en": "E-mail template",
+  "ar": "نموذج البريد الإلكتروني"
+ },
+ "Utilisé par « Partager → E-mail » sur les documents.": {
+  "fr": "Utilisé par « Partager → E-mail » sur les documents.",
+  "en": "Used by “Share → E-mail” on documents.",
+  "ar": "يستعمل في «مشاركة → البريد الإلكتروني» على الوثائق."
+ },
+ "Ajoutez les variables SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS et SMTP_FROM sur Vercel pour envoyer les documents depuis le tableau de bord. En attendant, l’e-mail s’ouvre dans votre messagerie.": {
+  "fr": "Ajoutez les variables SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS et SMTP_FROM sur Vercel pour envoyer les documents depuis le tableau de bord. En attendant, l’e-mail s’ouvre dans votre messagerie.",
+  "en": "Add the SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and SMTP_FROM variables on Vercel to send documents from the dashboard. Until then, the e-mail opens in your mail app.",
+  "ar": "أضف المتغيرات SMTP_HOST و SMTP_PORT و SMTP_USER و SMTP_PASS و SMTP_FROM على Vercel لإرسال الوثائق من لوحة التحكم. في الأثناء، يفتح البريد في تطبيق البريد لديك."
+ },
+ "Variables :": {
+  "fr": "Variables :",
+  "en": "Variables:",
+  "ar": "المتغيرات:"
+ },
+ "Catégories de dépenses": {
+  "fr": "Catégories de dépenses",
+  "en": "Expense categories",
+  "ar": "فئات المصاريف"
+ },
+ "Nouvelle catégorie…": {
+  "fr": "Nouvelle catégorie…",
+  "en": "New category…",
+  "ar": "فئة جديدة…"
+ },
+ "Équipe interne et freelances : poste, coordonnées, statut, contrat, accès au tableau de bord et notes de permissions.": {
+  "fr": "Équipe interne et freelances : poste, coordonnées, statut, contrat, accès au tableau de bord et notes de permissions.",
+  "en": "In-house team and freelancers: position, contact details, status, contract, dashboard access and permission notes.",
+  "ar": "الفريق الداخلي والمستقلون: المنصب، بيانات الاتصال، الوضعية، العقد، الولوج إلى لوحة التحكم وملاحظات الصلاحيات."
+ },
+ "Ajouter un membre": {
+  "fr": "Ajouter un membre",
+  "en": "Add a member",
+  "ar": "إضافة عضو"
+ },
+ "Membres actifs": {
+  "fr": "Membres actifs",
+  "en": "Active members",
+  "ar": "الأعضاء النشطون"
+ },
+ "Freelances": {
+  "fr": "Freelances",
+  "en": "Freelancers",
+  "ar": "المستقلون"
+ },
+ "Masse salariale (mensuelle)": {
+  "fr": "Masse salariale (mensuelle)",
+  "en": "Payroll (monthly)",
+  "ar": "كتلة الأجور (شهريا)"
+ },
+ "Coûts renseignés sur les fiches": {
+  "fr": "Coûts renseignés sur les fiches",
+  "en": "Costs entered on the records",
+  "ar": "التكاليف المدخلة في الملفات"
+ },
+ "Nom, poste, compétence…": {
+  "fr": "Nom, poste, compétence…",
+  "en": "Name, position, skill…",
+  "ar": "الاسم، المنصب، المهارة…"
+ },
+ "Département": {
+  "fr": "Département",
+  "en": "Department",
+  "ar": "القسم"
+ },
+ "Tous les départements": {
+  "fr": "Tous les départements",
+  "en": "All departments",
+  "ar": "كل الأقسام"
+ },
+ "Aucun membre enregistré": {
+  "fr": "Aucun membre enregistré",
+  "en": "No members yet",
+  "ar": "لا يوجد أعضاء مسجلون"
+ },
+ "Ajoutez vos développeurs, designers, directeur de création, vidéastes, rédacteurs…": {
+  "fr": "Ajoutez vos développeurs, designers, directeur de création, vidéastes, rédacteurs…",
+  "en": "Add your developers, designers, creative director, videographers, copywriters…",
+  "ar": "أضف المطورين والمصممين والمدير الإبداعي ومصوري الفيديو والمحررين…"
+ },
+ "Depuis le": {
+  "fr": "Depuis le",
+  "en": "Since",
+  "ar": "منذ"
+ },
+ "dossier(s)": {
+  "fr": "dossier(s)",
+  "en": "file(s)",
+  "ar": "ملفات"
+ },
+ "document(s) RH": {
+  "fr": "document(s) RH",
+  "en": "HR document(s)",
+  "ar": "وثائق موارد بشرية"
+ },
+ "Nouveau membre": {
+  "fr": "Nouveau membre",
+  "en": "New member",
+  "ar": "عضو جديد"
+ },
+ "Imprimer un document": {
+  "fr": "Imprimer un document",
+  "en": "Print a document",
+  "ar": "طباعة وثيقة"
+ },
+ "Nom complet": {
+  "fr": "Nom complet",
+  "en": "Full name",
+  "ar": "الاسم الكامل"
+ },
+ "Poste": {
+  "fr": "Poste",
+  "en": "Position",
+  "ar": "المنصب"
+ },
+ "Directeur de création, monteur, développeur…": {
+  "fr": "Directeur de création, monteur, développeur…",
+  "en": "Creative director, editor, developer…",
+  "ar": "مدير إبداعي، مختص مونتاج، مطور…"
+ },
+ "Téléphone": {
+  "fr": "Téléphone",
+  "en": "Phone",
+  "ar": "الهاتف"
+ },
+ "Contrat": {
+  "fr": "Contrat",
+  "en": "Contract",
+  "ar": "العقد"
+ },
+ "Date d’entrée": {
+  "fr": "Date d’entrée",
+  "en": "Start date",
+  "ar": "تاريخ الالتحاق"
+ },
+ "Coût mensuel (MAD)": {
+  "fr": "Coût mensuel (MAD)",
+  "en": "Monthly cost (MAD)",
+  "ar": "التكلفة الشهرية (MAD)"
+ },
+ "Salaire chargé ou forfait freelance — visible uniquement par l’administration et la finance.": {
+  "fr": "Salaire chargé ou forfait freelance — visible uniquement par l’administration et la finance.",
+  "en": "Salary including employer charges or freelance fee — visible only to management and finance.",
+  "ar": "الأجر مع التحملات أو المبلغ الجزافي للمستقل — يظهر فقط للإدارة والمالية."
+ },
+ "Compte du tableau de bord": {
+  "fr": "Compte du tableau de bord",
+  "en": "Dashboard account",
+  "ar": "حساب لوحة التحكم"
+ },
+ "Associe la fiche à un utilisateur (ses accès dépendent de son rôle).": {
+  "fr": "Associe la fiche à un utilisateur (ses accès dépendent de son rôle).",
+  "en": "Links the record to a user (their access depends on their role).",
+  "ar": "يربط الملف بمستخدم (تعتمد صلاحياته على دوره)."
+ },
+ "Compétences": {
+  "fr": "Compétences",
+  "en": "Skills",
+  "ar": "المهارات"
+ },
+ "Séparées par des virgules (ex. After Effects, Cinema 4D, React).": {
+  "fr": "Séparées par des virgules (ex. After Effects, Cinema 4D, React).",
+  "en": "Separated by commas (e.g. After Effects, Cinema 4D, React).",
+  "ar": "مفصولة بفواصل (مثال: After Effects، Cinema 4D، React)."
+ },
+ "Affectations & permissions": {
+  "fr": "Affectations & permissions",
+  "en": "Assignments & permissions",
+  "ar": "التكليفات والصلاحيات"
+ },
+ "Projets, documents ou droits particuliers (note interne).": {
+  "fr": "Projets, documents ou droits particuliers (note interne).",
+  "en": "Projects, documents or specific rights (internal note).",
+  "ar": "مشاريع أو وثائق أو صلاحيات خاصة (ملاحظة داخلية)."
+ },
+ "Dossier RH": {
+  "fr": "Dossier RH",
+  "en": "HR file",
+  "ar": "ملف الموارد البشرية"
+ },
+ "CIN, CNSS, salaire, situation familiale, RIB — repris dans les attestations et bulletins de paie": {
+  "fr": "CIN, CNSS, salaire, situation familiale, RIB — repris dans les attestations et bulletins de paie",
+  "en": "CIN, CNSS, salary, family status, RIB — used in certificates and payslips",
+  "ar": "CIN، CNSS، الأجر، الحالة العائلية، RIB — تدرج في الشهادات وأوراق الأداء"
+ },
+ "Civilité": {
+  "fr": "Civilité",
+  "en": "Title",
+  "ar": "اللقب"
+ },
+ "Monsieur": {
+  "fr": "Monsieur",
+  "en": "Mr",
+  "ar": "السيد"
+ },
+ "Madame": {
+  "fr": "Madame",
+  "en": "Ms",
+  "ar": "السيدة"
+ },
+ "Matricule": {
+  "fr": "Matricule",
+  "en": "Employee number",
+  "ar": "رقم الأجير"
+ },
+ "N° CIN": {
+  "fr": "N° CIN",
+  "en": "CIN no.",
+  "ar": "رقم البطاقة الوطنية (CIN)"
+ },
+ "N° d’immatriculation CNSS": {
+  "fr": "N° d’immatriculation CNSS",
+  "en": "CNSS registration no.",
+  "ar": "رقم التسجيل في CNSS"
+ },
+ "Date de naissance": {
+  "fr": "Date de naissance",
+  "en": "Date of birth",
+  "ar": "تاريخ الميلاد"
+ },
+ "Lieu de naissance": {
+  "fr": "Lieu de naissance",
+  "en": "Place of birth",
+  "ar": "مكان الميلاد"
+ },
+ "Nationalité": {
+  "fr": "Nationalité",
+  "en": "Nationality",
+  "ar": "الجنسية"
+ },
+ "Marocaine": {
+  "fr": "Marocaine",
+  "en": "Moroccan",
+  "ar": "مغربية"
+ },
+ "Catégorie / échelon": {
+  "fr": "Catégorie / échelon",
+  "en": "Grade / step",
+  "ar": "الفئة / الرتبة"
+ },
+ "Adresse": {
+  "fr": "Adresse",
+  "en": "Address",
+  "ar": "العنوان"
+ },
+ "Ville": {
+  "fr": "Ville",
+  "en": "City",
+  "ar": "المدينة"
+ },
+ "Date de sortie": {
+  "fr": "Date de sortie",
+  "en": "End date",
+  "ar": "تاريخ المغادرة"
+ },
+ "Pour le certificat de travail.": {
+  "fr": "Pour le certificat de travail.",
+  "en": "For the certificate of employment.",
+  "ar": "لشهادة العمل (عند انتهاء العقد)."
+ },
+ "Salaire de base mensuel brut (MAD)": {
+  "fr": "Salaire de base mensuel brut (MAD)",
+  "en": "Gross monthly base salary (MAD)",
+  "ar": "الأجر الأساسي الشهري الإجمالي (MAD)"
+ },
+ "Utilisé par les bulletins de paie et attestations de salaire.": {
+  "fr": "Utilisé par les bulletins de paie et attestations de salaire.",
+  "en": "Used by payslips and salary certificates.",
+  "ar": "يستعمل في أوراق الأداء وشهادات الأجر."
+ },
+ "Situation familiale": {
+  "fr": "Situation familiale",
+  "en": "Family status",
+  "ar": "الحالة العائلية"
+ },
+ "Célibataire": {
+  "fr": "Célibataire",
+  "en": "Single",
+  "ar": "أعزب"
+ },
+ "Marié(e)": {
+  "fr": "Marié(e)",
+  "en": "Married",
+  "ar": "متزوج(ة)"
+ },
+ "Divorcé(e)": {
+  "fr": "Divorcé(e)",
+  "en": "Divorced",
+  "ar": "مطلق(ة)"
+ },
+ "Veuf / veuve": {
+  "fr": "Veuf / veuve",
+  "en": "Widowed",
+  "ar": "أرمل / أرملة"
+ },
+ "Enfants à charge": {
+  "fr": "Enfants à charge",
+  "en": "Dependent children",
+  "ar": "الأطفال المتكفل بهم"
+ },
+ "Période": {
+  "fr": "Période",
+  "en": "Period",
+  "ar": "الفترة"
+ },
+ "Choisir un client…": {
+  "fr": "Choisir un client…",
+  "en": "Choose a client…",
+  "ar": "اختر عميلا…"
+ },
+ "Choisir un fournisseur…": {
+  "fr": "Choisir un fournisseur…",
+  "en": "Choose a supplier…",
+  "ar": "اختر موردا…"
+ },
+ "Rechercher par nom, code, ICE…": {
+  "fr": "Rechercher par nom, code, ICE…",
+  "en": "Search by name, code, ICE…",
+  "ar": "البحث بالاسم أو الرمز أو ICE…"
+ },
+ "Laisser vide pour une numérotation automatique.": {
+  "fr": "Laisser vide pour une numérotation automatique.",
+  "en": "Leave empty for automatic numbering.",
+  "ar": "اتركه فارغا للترقيم التلقائي."
+ },
+ "CLT-001": {
+  "fr": "CLT-001",
+  "en": "CLT-001",
+  "ar": "CLT-001"
+ },
+ "FRS-001": {
+  "fr": "FRS-001",
+  "en": "FRS-001",
+  "ar": "FRS-001"
+ },
+ "Raison sociale": {
+  "fr": "Raison sociale",
+  "en": "Company name",
+  "ar": "الاسم التجاري"
+ },
+ "Nom de l’interlocuteur": {
+  "fr": "Nom de l’interlocuteur",
+  "en": "Contact person",
+  "ar": "اسم الشخص المخاطب"
+ },
+ "Téléphone / WhatsApp": {
+  "fr": "Téléphone / WhatsApp",
+  "en": "Phone / WhatsApp",
+  "ar": "الهاتف / WhatsApp"
+ },
+ "Impression, location matériel, freelance…": {
+  "fr": "Impression, location matériel, freelance…",
+  "en": "Printing, equipment rental, freelance…",
+  "ar": "طباعة، كراء المعدات، عمل مستقل…"
+ },
+ "Pays": {
+  "fr": "Pays",
+  "en": "Country",
+  "ar": "البلد"
+ },
+ "Identifiant Commun de l’Entreprise (15 chiffres).": {
+  "fr": "Identifiant Commun de l’Entreprise (15 chiffres).",
+  "en": "Common Company Identifier (15 digits).",
+  "ar": "المعرف الموحد للمقاولة (15 رقما)."
+ },
+ "Devise de facturation": {
+  "fr": "Devise de facturation",
+  "en": "Billing currency",
+  "ar": "عملة الفوترة"
+ },
+ "Délai de paiement (jours)": {
+  "fr": "Délai de paiement (jours)",
+  "en": "Payment term (days)",
+  "ar": "أجل الأداء (أيام)"
+ },
+ "Solde d’ouverture (dette, MAD)": {
+  "fr": "Solde d’ouverture (dette, MAD)",
+  "en": "Opening balance (debt, MAD)",
+  "ar": "الرصيد الافتتاحي (دين، MAD)"
+ },
+ "Montant déjà dû à ce fournisseur avant l’utilisation du module.": {
+  "fr": "Montant déjà dû à ce fournisseur avant l’utilisation du module.",
+  "en": "Amount already owed to this supplier before using the module.",
+  "ar": "المبلغ المستحق لهذا المورد قبل استعمال الوحدة."
+ },
+ "Fiche active": {
+  "fr": "Fiche active",
+  "en": "Active record",
+  "ar": "ملف نشط"
+ },
+ "Les fiches archivées n’apparaissent plus dans les sélecteurs.": {
+  "fr": "Les fiches archivées n’apparaissent plus dans les sélecteurs.",
+  "en": "Archived records no longer appear in pickers.",
+  "ar": "لا تظهر الملفات المؤرشفة في قوائم الاختيار."
+ },
+ "Enregistrer un règlement fournisseur": {
+  "fr": "Enregistrer un règlement fournisseur",
+  "en": "Record a supplier payment",
+  "ar": "تسجيل أداء لمورد"
+ },
+ "Choisir…": {
+  "fr": "Choisir…",
+  "en": "Choose…",
+  "ar": "اختر…"
+ },
+ "Aucun document en attente de paiement": {
+  "fr": "Aucun document en attente de paiement",
+  "en": "No documents awaiting payment",
+  "ar": "لا توجد وثائق في انتظار الأداء"
+ },
+ "Déjà réglé": {
+  "fr": "Déjà réglé",
+  "en": "Already paid",
+  "ar": "تم أداؤه مسبقا"
+ },
+ "Type de paiement": {
+  "fr": "Type de paiement",
+  "en": "Payment type",
+  "ar": "نوع الأداء"
+ },
+ "Date du paiement": {
+  "fr": "Date du paiement",
+  "en": "Payment date",
+  "ar": "تاريخ الأداء"
+ },
+ "N° de chèque, de virement…": {
+  "fr": "N° de chèque, de virement…",
+  "en": "Cheque or transfer no.…",
+  "ar": "رقم الشيك أو التحويل…"
+ },
+ "Prochaine échéance (reste)": {
+  "fr": "Prochaine échéance (reste)",
+  "en": "Next due date (remaining)",
+  "ar": "تاريخ الاستحقاق التالي (المتبقي)"
+ },
+ "sélectionné": {
+  "fr": "sélectionné",
+  "en": "selected",
+  "ar": "محدد"
+ },
+ "Documents RH indisponibles": {
+  "fr": "Documents RH indisponibles",
+  "en": "HR documents unavailable",
+  "ar": "وثائق الموارد البشرية غير متاحة"
+ },
+ "Impossible de charger les données RH.": {
+  "fr": "Impossible de charger les données RH.",
+  "en": "Could not load HR data.",
+  "ar": "تعذر تحميل بيانات الموارد البشرية."
+ },
+ "Chargement du générateur…": {
+  "fr": "Chargement du générateur…",
+  "en": "Loading generator…",
+  "ar": "جار تحميل المولد…"
+ },
+ "Nouveau document RH": {
+  "fr": "Nouveau document RH",
+  "en": "New HR document",
+  "ar": "وثيقة موارد بشرية جديدة"
+ },
+ "Choisissez le salarié et le type de document ; l’aperçu A4 se met à jour en direct.": {
+  "fr": "Choisissez le salarié et le type de document ; l’aperçu A4 se met à jour en direct.",
+  "en": "Choose the employee and the document type; the A4 preview updates live.",
+  "ar": "اختر الأجير ونوع الوثيقة؛ تتحدث معاينة A4 مباشرة."
+ },
+ "Enregistré": {
+  "fr": "Enregistré",
+  "en": "Saved",
+  "ar": "تم الحفظ"
+ },
+ "Type de document": {
+  "fr": "Type de document",
+  "en": "Document type",
+  "ar": "نوع الوثيقة"
+ },
+ "Salarié": {
+  "fr": "Salarié",
+  "en": "Employee",
+  "ar": "الأجير"
+ },
+ "Choisissez une fiche du personnel, ou saisissez les informations du salarié ci-dessous.": {
+  "fr": "Choisissez une fiche du personnel, ou saisissez les informations du salarié ci-dessous.",
+  "en": "Choose a staff record, or enter the employee's details below.",
+  "ar": "اختر ملفا من سجل الموظفين، أو أدخل بيانات الأجير أدناه."
+ },
+ "— Choisir dans le personnel —": {
+  "fr": "— Choisir dans le personnel —",
+  "en": "— Choose from staff —",
+  "ar": "— اختر من الموظفين —"
+ },
+ " (sorti)": {
+  "fr": " (sorti)",
+  "en": " (left)",
+  "ar": " (غادر)"
+ },
+ "Date du document": {
+  "fr": "Date du document",
+  "en": "Document date",
+  "ar": "تاريخ الوثيقة"
+ },
+ "Période de paie": {
+  "fr": "Période de paie",
+  "en": "Pay period",
+  "ar": "فترة الأجر"
+ },
+ "Attribué à l’enregistrement.": {
+  "fr": "Attribué à l’enregistrement.",
+  "en": "Assigned on save.",
+  "ar": "يسند عند الحفظ."
+ },
+ "Numérotation automatique": {
+  "fr": "Numérotation automatique",
+  "en": "Automatic numbering",
+  "ar": "الترقيم التلقائي"
+ },
+ "Saisir un numéro": {
+  "fr": "Saisir un numéro",
+  "en": "Enter a number",
+  "ar": "إدخال رقم"
+ },
+ "Copie de la fiche au moment de l’émission. Les changements ici ne concernent que ce document (mettez la fiche à jour dans Personnel).": {
+  "fr": "Copie de la fiche au moment de l’émission. Les changements ici ne concernent que ce document (mettez la fiche à jour dans Personnel).",
+  "en": "Copy of the record at the time of issue. Changes here only affect this document (update the record in Staff).",
+  "ar": "نسخة من الملف عند الإصدار. التغييرات هنا تخص هذه الوثيقة فقط (حدث الملف في الموظفين)."
+ },
+ "Réduire": {
+  "fr": "Réduire",
+  "en": "Collapse",
+  "ar": "طي"
+ },
+ "Nom manquant": {
+  "fr": "Nom manquant",
+  "en": "Missing name",
+  "ar": "الاسم ناقص"
+ },
+ "Fonction ?": {
+  "fr": "Fonction ?",
+  "en": "Job title?",
+  "ar": "الوظيفة؟"
+ },
+ "CIN": {
+  "fr": "CIN",
+  "en": "CIN",
+  "ar": "CIN"
+ },
+ "Entrée": {
+  "fr": "Entrée",
+  "en": "Joined",
+  "ar": "التحق في"
+ },
+ "Dossier incomplet": {
+  "fr": "Dossier incomplet",
+  "en": "Incomplete file",
+  "ar": "ملف غير مكتمل"
+ },
+ "Nom et prénom": {
+  "fr": "Nom et prénom",
+  "en": "Full name",
+  "ar": "الاسم الكامل"
+ },
+ "Fonction": {
+  "fr": "Fonction",
+  "en": "Job title",
+  "ar": "الوظيفة"
+ },
+ "Salaire de base mensuel (MAD)": {
+  "fr": "Salaire de base mensuel (MAD)",
+  "en": "Monthly base salary (MAD)",
+  "ar": "الأجر الأساسي الشهري (MAD)"
+ },
+ "RIB": {
+  "fr": "RIB",
+  "en": "RIB",
+  "ar": "RIB"
+ },
+ "Un poste par ligne ; la période globale reprend les dates d’entrée et de sortie du salarié.": {
+  "fr": "Un poste par ligne ; la période globale reprend les dates d’entrée et de sortie du salarié.",
+  "en": "One position per line; the overall period uses the employee's start and end dates.",
+  "ar": "منصب في كل سطر؛ تعتمد الفترة الإجمالية على تاريخي التحاق الأجير ومغادرته."
+ },
+ "Du": {
+  "fr": "Du",
+  "en": "From",
+  "ar": "من"
+ },
+ "Au": {
+  "fr": "Au",
+  "en": "To",
+  "ar": "إلى"
+ },
+ "Ajouter un poste": {
+  "fr": "Ajouter un poste",
+  "en": "Add a position",
+  "ar": "إضافة منصب"
+ },
+ "Signature": {
+  "fr": "Signature",
+  "en": "Signature",
+  "ar": "التوقيع"
+ },
+ "Signataire pour la société (réglage par défaut dans Documents RH → Paramètres).": {
+  "fr": "Signataire pour la société (réglage par défaut dans Documents RH → Paramètres).",
+  "en": "Signatory for the company (default set in HR documents → Settings).",
+  "ar": "الموقع عن الشركة (الإعداد الافتراضي في وثائق الموارد البشرية → الإعدادات)."
+ },
+ "Signataire": {
+  "fr": "Signataire",
+  "en": "Signatory",
+  "ar": "الموقع"
+ },
+ "Fait à": {
+  "fr": "Fait à",
+  "en": "Done at",
+  "ar": "حرر في"
+ },
+ "— aperçu A4": {
+  "fr": "— aperçu A4",
+  "en": "— A4 preview",
+  "ar": "— معاينة A4"
+ },
+ "Éléments de paie": {
+  "fr": "Éléments de paie",
+  "en": "Pay items",
+  "ar": "عناصر الأجر"
+ },
+ "Saisissez les éléments du mois ; CNSS, AMO, frais professionnels et IR sont calculés selon le barème des paramètres.": {
+  "fr": "Saisissez les éléments du mois ; CNSS, AMO, frais professionnels et IR sont calculés selon le barème des paramètres.",
+  "en": "Enter the month's items; CNSS, AMO, professional expenses and income tax (IR) are calculated from the scale in the settings.",
+  "ar": "أدخل عناصر الشهر؛ تحسب CNSS و AMO والمصاريف المهنية والضريبة على الدخل (IR) حسب الجدول المحدد في الإعدادات."
+ },
+ "Barème IR mensuel 2025, CNSS 4,48 % plafonnée à 6 000 MAD, AMO 2,26 %, frais professionnels 35 % / 25 %. Modifiable dans Documents RH → Paramètres.": {
+  "fr": "Barème IR mensuel 2025, CNSS 4,48 % plafonnée à 6 000 MAD, AMO 2,26 %, frais professionnels 35 % / 25 %. Modifiable dans Documents RH → Paramètres.",
+  "en": "2025 monthly income tax (IR) scale, CNSS 4.48% capped at 6,000 MAD, AMO 2.26%, professional expenses 35% / 25%. Editable in HR documents → Settings.",
+  "ar": "جدول الضريبة على الدخل (IR) الشهري لسنة 2025، CNSS بنسبة 4.48% في حدود 6000 MAD، AMO بنسبة 2.26%، المصاريف المهنية 35% / 25%. قابل للتعديل في وثائق الموارد البشرية → الإعدادات."
+ },
+ "Taux d’ancienneté (%)": {
+  "fr": "Taux d’ancienneté (%)",
+  "en": "Seniority rate (%)",
+  "ar": "نسبة الأقدمية (%)"
+ },
+ "Taux saisi à la main.": {
+  "fr": "Taux saisi à la main.",
+  "en": "Rate entered by hand.",
+  "ar": "نسبة مدخلة يدويا."
+ },
+ "Revenir au barème": {
+  "fr": "Revenir au barème",
+  "en": "Back to the scale",
+  "ar": "العودة إلى الجدول"
+ },
+ "Date de paiement": {
+  "fr": "Date de paiement",
+  "en": "Payment date",
+  "ar": "تاريخ الأداء"
+ },
+ "Primes & indemnités": {
+  "fr": "Primes & indemnités",
+  "en": "Bonuses & allowances",
+  "ar": "المنح والتعويضات"
+ },
+ "Libellé": {
+  "fr": "Libellé",
+  "en": "Label",
+  "ar": "التسمية"
+ },
+ "Basculer imposable / non imposable": {
+  "fr": "Basculer imposable / non imposable",
+  "en": "Toggle taxable / non-taxable",
+  "ar": "التبديل بين خاضع / غير خاضع للضريبة"
+ },
+ "Imposable": {
+  "fr": "Imposable",
+  "en": "Taxable",
+  "ar": "خاضع للضريبة"
+ },
+ "Non imposable": {
+  "fr": "Non imposable",
+  "en": "Non-taxable",
+  "ar": "غير خاضع للضريبة"
+ },
+ "Les indemnités non imposables (transport, panier, représentation…) sont exonérées dans les limites prévues par la réglementation ; au-delà, saisissez la part excédentaire comme imposable.": {
+  "fr": "Les indemnités non imposables (transport, panier, représentation…) sont exonérées dans les limites prévues par la réglementation ; au-delà, saisissez la part excédentaire comme imposable.",
+  "en": "Non-taxable allowances (transport, meals, representation…) are exempt within the limits set by the regulations; above them, enter the excess as taxable.",
+  "ar": "التعويضات غير الخاضعة للضريبة (النقل، السلة، التمثيل…) معفاة في الحدود التي ينص عليها القانون؛ وما زاد عنها أدخله كجزء خاضع للضريبة."
+ },
+ "Retenues diverses (après net)": {
+  "fr": "Retenues diverses (après net)",
+  "en": "Other deductions (after net)",
+  "ar": "اقتطاعات مختلفة (بعد الصافي)"
+ },
+ "Avance / retenue": {
+  "fr": "Avance / retenue",
+  "en": "Advance / deduction",
+  "ar": "تسبيق / اقتطاع"
+ },
+ "Net à payer": {
+  "fr": "Net à payer",
+  "en": "Net pay",
+  "ar": "الصافي المستحق"
+ },
+ "Cumuls :": {
+  "fr": "Cumuls :",
+  "en": "Year-to-date:",
+  "ar": "المجاميع:"
+ },
+ "bulletin": {
+  "fr": "bulletin",
+  "en": "earlier payslip",
+  "ar": "ورقة أداء"
+ },
+ "antérieur": {
+  "fr": "antérieur",
+  "en": "record",
+  "ar": "سابقة"
+ },
+ "de l’année inclus.": {
+  "fr": "de l’année inclus.",
+  "en": "included.",
+  "ar": "من السنة مدرجة."
+ },
+ "Attestations et certificats de travail, attestations de salaire, bulletins de paie, attestations de stage et de congé, ordres de mission — en français, arabe ou anglais, prêts à imprimer et signer.": {
+  "fr": "Attestations et certificats de travail, attestations de salaire, bulletins de paie, attestations de stage et de congé, ordres de mission — en français, arabe ou anglais, prêts à imprimer et signer.",
+  "en": "Employment certificates and certificates of employment, salary certificates, payslips, internship and leave certificates, mission orders — in French, Arabic or English, ready to print and sign.",
+  "ar": "شهادات العمل (أثناء العقد وعند انتهائه)، شهادات الأجر، أوراق الأداء، شهادات التدريب والعطلة، أوامر بمهمة — بالفرنسية أو العربية أو الإنجليزية، جاهزة للطباعة والتوقيع."
+ },
+ "Nouveau document": {
+  "fr": "Nouveau document",
+  "en": "New document",
+  "ar": "وثيقة جديدة"
+ },
+ "Lettre": {
+  "fr": "Lettre",
+  "en": "Letter",
+  "ar": "رسالة"
+ },
+ "N°, salarié, type…": {
+  "fr": "N°, salarié, type…",
+  "en": "No., employee, type…",
+  "ar": "الرقم، الأجير، النوع…"
+ },
+ "Tous les salariés": {
+  "fr": "Tous les salariés",
+  "en": "All employees",
+  "ar": "كل الأجراء"
+ },
+ "Tous les types": {
+  "fr": "Tous les types",
+  "en": "All types",
+  "ar": "كل الأنواع"
+ },
+ "Toutes années": {
+  "fr": "Toutes années",
+  "en": "All years",
+  "ar": "كل السنوات"
+ },
+ "Aucun document RH émis": {
+  "fr": "Aucun document RH émis",
+  "en": "No HR documents issued",
+  "ar": "لم تصدر أي وثيقة موارد بشرية"
+ },
+ "Choisissez un type de document ci-dessus pour commencer.": {
+  "fr": "Choisissez un type de document ci-dessus pour commencer.",
+  "en": "Choose a document type above to start.",
+  "ar": "اختر نوع وثيقة أعلاه للبدء."
+ },
+ "Émis par": {
+  "fr": "Émis par",
+  "en": "Issued by",
+  "ar": "صادر عن"
+ },
+ "Réimprimer": {
+  "fr": "Réimprimer",
+  "en": "Reprint",
+  "ar": "إعادة الطباعة"
+ },
+ "Valeurs par défaut : barème IR mensuel 2025, CNSS, AMO, frais professionnels et prime d’ancienneté du Code du travail. Les taux évoluent avec les lois de finances : faites-les valider par votre comptable avant d’émettre des bulletins.": {
+  "fr": "Valeurs par défaut : barème IR mensuel 2025, CNSS, AMO, frais professionnels et prime d’ancienneté du Code du travail. Les taux évoluent avec les lois de finances : faites-les valider par votre comptable avant d’émettre des bulletins.",
+  "en": "Default values: 2025 monthly income tax (IR) scale, CNSS, AMO, professional expenses and seniority bonus from the Labour Code. Rates change with finance acts: have them checked by your accountant before issuing payslips.",
+  "ar": "القيم الافتراضية: جدول الضريبة على الدخل (IR) الشهري لسنة 2025، والصندوق الوطني للضمان الاجتماعي (CNSS)، والتأمين الإجباري عن المرض (AMO)، والمصاريف المهنية، ومنحة الأقدمية وفق مدونة الشغل. تتغير النسب مع قوانين المالية: اطلب من محاسبك التحقق منها قبل إصدار أوراق الأداء."
+ },
+ "Repris sur chaque document RH (modifiable document par document).": {
+  "fr": "Repris sur chaque document RH (modifiable document par document).",
+  "en": "Used on each HR document (can be changed on each document).",
+  "ar": "يدرج في كل وثيقة موارد بشرية (قابل للتعديل لكل وثيقة)."
+ },
+ "Imprimer « Barème indicatif » sous les bulletins de paie": {
+  "fr": "Imprimer « Barème indicatif » sous les bulletins de paie",
+  "en": "Print “Indicative scale” under payslips",
+  "ar": "طباعة «جدول إرشادي» أسفل أوراق الأداء"
+ },
+ "Cotisations & paramètres de paie": {
+  "fr": "Cotisations & paramètres de paie",
+  "en": "Contributions & payroll settings",
+  "ar": "الاشتراكات وإعدادات الأجور"
+ },
+ "Barème mensuel de l’IR": {
+  "fr": "Barème mensuel de l’IR",
+  "en": "Monthly income tax (IR) scale",
+  "ar": "الجدول الشهري للضريبة على الدخل (IR)"
+ },
+ "Méthode de la somme à déduire : IR = net imposable × taux − somme à déduire de la tranche.": {
+  "fr": "Méthode de la somme à déduire : IR = net imposable × taux − somme à déduire de la tranche.",
+  "en": "Deduction method: IR = taxable net × rate − bracket deduction.",
+  "ar": "طريقة المبلغ الواجب خصمه: IR = الصافي الخاضع للضريبة × النسبة − المبلغ الواجب خصمه للشريحة."
+ },
+ "Net imposable jusqu’à (MAD)": {
+  "fr": "Net imposable jusqu’à (MAD)",
+  "en": "Taxable net up to (MAD)",
+  "ar": "الصافي الخاضع للضريبة حتى (MAD)"
+ },
+ "Taux %": {
+  "fr": "Taux %",
+  "en": "Rate %",
+  "ar": "النسبة %"
+ },
+ "Somme à déduire": {
+  "fr": "Somme à déduire",
+  "en": "Amount to deduct",
+  "ar": "المبلغ الواجب خصمه"
+ },
+ "Retirer la tranche": {
+  "fr": "Retirer la tranche",
+  "en": "Remove bracket",
+  "ar": "حذف الشريحة"
+ },
+ "Ajouter une tranche": {
+  "fr": "Ajouter une tranche",
+  "en": "Add a bracket",
+  "ar": "إضافة شريحة"
+ },
+ "Prime d’ancienneté": {
+  "fr": "Prime d’ancienneté",
+  "en": "Seniority bonus",
+  "ar": "منحة الأقدمية"
+ },
+ "Taux appliqué après un nombre d’années de service.": {
+  "fr": "Taux appliqué après un nombre d’années de service.",
+  "en": "Rate applied after a number of years of service.",
+  "ar": "نسبة تطبق بعد عدد من سنوات العمل."
+ },
+ "Années": {
+  "fr": "Années",
+  "en": "Years",
+  "ar": "السنوات"
+ },
+ "ans": {
+  "fr": "ans",
+  "en": "years",
+  "ar": "سنوات"
+ },
+ "Taux": {
+  "fr": "Taux",
+  "en": "Rate",
+  "ar": "النسبة"
+ },
+ "Ajouter un palier": {
+  "fr": "Ajouter un palier",
+  "en": "Add a tier",
+  "ar": "إضافة مستوى"
+ },
+ "Rétablir le barème par défaut (2025)": {
+  "fr": "Rétablir le barème par défaut (2025)",
+  "en": "Restore the default scale (2025)",
+  "ar": "استعادة الجدول الافتراضي (2025)"
+ },
+ "30 derniers jours": {
+  "fr": "30 derniers jours",
+  "en": "Last 30 days",
+  "ar": "آخر 30 يوما"
+ },
+ "Année dernière": {
+  "fr": "Année dernière",
+  "en": "Last year",
+  "ar": "السنة الماضية"
+ },
+ "bg-amber-500/15 text-amber-700": {
+  "fr": "bg-amber-500/15 text-amber-700",
+  "en": "bg-amber-500/15 text-amber-700",
+  "ar": "bg-amber-500/15 text-amber-700"
+ },
+ "bg-brand/10 text-brand-600": {
+  "fr": "bg-brand/10 text-brand-600",
+  "en": "bg-brand/10 text-brand-600",
+  "ar": "bg-brand/10 text-brand-600"
+ },
+ "bg-emerald-500/12 text-emerald-700": {
+  "fr": "bg-emerald-500/12 text-emerald-700",
+  "en": "bg-emerald-500/12 text-emerald-700",
+  "ar": "bg-emerald-500/12 text-emerald-700"
+ },
+ "bg-fg/[0.06] text-fg/60": {
+  "fr": "bg-fg/[0.06] text-fg/60",
+  "en": "bg-fg/[0.06] text-fg/60",
+  "ar": "bg-fg/[0.06] text-fg/60"
+ },
+ "bg-fg/35": {
+  "fr": "bg-fg/35",
+  "en": "bg-fg/35",
+  "ar": "bg-fg/35"
+ },
+ "bg-sky-500/12 text-sky-700": {
+  "fr": "bg-sky-500/12 text-sky-700",
+  "en": "bg-sky-500/12 text-sky-700",
+  "ar": "bg-sky-500/12 text-sky-700"
+ },
+ "bg-violet-500/12 text-violet-700": {
+  "fr": "bg-violet-500/12 text-violet-700",
+  "en": "bg-violet-500/12 text-violet-700",
+  "ar": "bg-violet-500/12 text-violet-700"
+ },
+ "Ce mois-ci": {
+  "fr": "Ce mois-ci",
+  "en": "This month",
+  "ar": "هذا الشهر"
+ },
+ "Ce trimestre": {
+  "fr": "Ce trimestre",
+  "en": "This quarter",
+  "ar": "هذا الربع"
+ },
+ "Cette année": {
+  "fr": "Cette année",
+  "en": "This year",
+  "ar": "هذه السنة"
+ },
+ "Client créé.": {
+  "fr": "Client créé.",
+  "en": "Client created.",
+  "ar": "تم إنشاء العميل."
+ },
+ "Fiche mise à jour.": {
+  "fr": "Fiche mise à jour.",
+  "en": "Record updated.",
+  "ar": "تم تحديث الملف."
+ },
+ "Fournisseur créé.": {
+  "fr": "Fournisseur créé.",
+  "en": "Supplier created.",
+  "ar": "تم إنشاء المورد."
+ },
+ "Mois dernier": {
+  "fr": "Mois dernier",
+  "en": "Last month",
+  "ar": "الشهر الماضي"
+ },
+ "Paiement enregistré — document soldé.": {
+  "fr": "Paiement enregistré — document soldé.",
+  "en": "Payment recorded — document settled.",
+  "ar": "تم تسجيل الأداء — تمت تسوية الوثيقة."
+ },
+ "Plus d’actions": {
+  "fr": "Plus d’actions",
+  "en": "More actions",
+  "ar": "إجراءات أخرى"
+ },
+ "Toutes les dates": {
+  "fr": "Toutes les dates",
+  "en": "All dates",
+  "ar": "كل التواريخ"
+ },
+ "Changer la langue": {
+  "fr": "Changer la langue",
+  "en": "Change language",
+  "ar": "تغيير اللغة"
+ },
+ "Les clauses modifiées ou ajoutées pour ce contrat seront remplacées par la bibliothèque de clauses dans la nouvelle langue (les clauses désactivées le restent).": {
+  "fr": "Les clauses modifiées ou ajoutées pour ce contrat seront remplacées par la bibliothèque de clauses dans la nouvelle langue (les clauses désactivées le restent).",
+  "en": "Clauses edited or added for this contract will be replaced by the clause library in the new language (turned-off clauses stay off).",
+  "ar": "ستستبدل البنود المعدلة أو المضافة لهذا العقد بمكتبة البنود باللغة الجديدة (تبقى البنود المعطلة معطلة)."
+ },
+ "Les modifications faites aux clauses de ce contrat seront perdues.": {
+  "fr": "Les modifications faites aux clauses de ce contrat seront perdues.",
+  "en": "Changes made to this contract's clauses will be lost.",
+  "ar": "ستفقد التعديلات التي أجريت على بنود هذا العقد."
+ },
+ "par heure": {
+  "fr": "par heure",
+  "en": "per hour",
+  "ar": "للساعة"
+ },
+ "par jour": {
+  "fr": "par jour",
+  "en": "per day",
+  "ar": "لليوم"
+ },
+ "Recharger": {
+  "fr": "Recharger",
+  "en": "Reload",
+  "ar": "إعادة التحميل"
+ },
+ "Recharger la bibliothèque de clauses ?": {
+  "fr": "Recharger la bibliothèque de clauses ?",
+  "en": "Reload the clause library?",
+  "ar": "إعادة تحميل مكتبة البنود؟"
+ },
+ "Contrat supprimé.": {
+  "fr": "Contrat supprimé.",
+  "en": "Contract deleted.",
+  "ar": "تم حذف العقد."
+ },
+ "Le lien de partage cessera de fonctionner. Cette action est définitive.": {
+  "fr": "Le lien de partage cessera de fonctionner. Cette action est définitive.",
+  "en": "The share link will stop working. This cannot be undone.",
+  "ar": "سيتوقف رابط المشاركة عن العمل. هذا الإجراء نهائي."
+ },
+ "Lien de partage créé.": {
+  "fr": "Lien de partage créé.",
+  "en": "Share link created.",
+  "ar": "تم إنشاء رابط المشاركة."
+ },
+ "Directrice générale": {
+  "fr": "Directrice générale",
+  "en": "Managing Director",
+  "ar": "المديرة العامة"
+ },
+ "100 000 MAD": {
+  "fr": "100 000 MAD",
+  "en": "100,000 MAD",
+  "ar": "100 000 MAD"
+ },
+ "Afficher, renommer, réordonner": {
+  "fr": "Afficher, renommer, réordonner",
+  "en": "Show, rename, reorder",
+  "ar": "عرض، إعادة تسمية، إعادة ترتيب"
+ },
+ "Agence créative, production & 3D": {
+  "fr": "Agence créative, production & 3D",
+  "en": "Creative agency, production & 3D",
+  "ar": "وكالة إبداعية، إنتاج و 3D"
+ },
+ "Conditions de règlement, mentions": {
+  "fr": "Conditions de règlement, mentions",
+  "en": "Payment terms, mentions",
+  "ar": "شروط الأداء، البيانات"
+ },
+ "Coordonnées & Contact": {
+  "fr": "Coordonnées & Contact",
+  "en": "Details & contact",
+  "ar": "البيانات والاتصال"
+ },
+ "Devise, taux par défaut, taux de change": {
+  "fr": "Devise, taux par défaut, taux de change",
+  "en": "Currency, default rate, exchange rates",
+  "ar": "العملة، السعر الافتراضي، أسعار الصرف"
+ },
+ "Devises & TVA": {
+  "fr": "Devises & TVA",
+  "en": "Currencies & VAT",
+  "ar": "العملات والضريبة على القيمة المضافة"
+ },
+ "Documents RH (attestations, bulletins de paie…)": {
+  "fr": "Documents RH (attestations, bulletins de paie…)",
+  "en": "HR documents (certificates, payslips…)",
+  "ar": "وثائق الموارد البشرية (الشهادات، أوراق الأداء…)"
+ },
+ "E-mail & dépenses": {
+  "fr": "E-mail & dépenses",
+  "en": "E-mail & expenses",
+  "ar": "البريد الإلكتروني والمصاريف"
+ },
+ "Écriture, tournage 1 jour, montage, étalonnage, sous-titres FR/AR": {
+  "fr": "Écriture, tournage 1 jour, montage, étalonnage, sous-titres FR/AR",
+  "en": "Scriptwriting, 1-day shoot, editing, colour grading, FR/AR subtitles",
+  "ar": "كتابة السيناريو، تصوير يوم واحد، مونتاج، معايرة الألوان، ترجمة FR/AR"
+ },
+ "ICE, RC, IF, TP, CNSS, banque": {
+  "fr": "ICE, RC, IF, TP, CNSS, banque",
+  "en": "ICE, RC, IF, TP, CNSS, bank",
+  "ar": "ICE، RC، IF، TP، CNSS، البنك"
+ },
+ "Identité visuelle des documents": {
+  "fr": "Identité visuelle des documents",
+  "en": "Document visual identity",
+  "ar": "الهوية البصرية للوثائق"
+ },
+ "Libellé + description": {
+  "fr": "Libellé + description",
+  "en": "Label + description",
+  "ar": "التسمية + الوصف"
+ },
+ "Logos, filigrane, cachet & couleurs": {
+  "fr": "Logos, filigrane, cachet & couleurs",
+  "en": "Logos, watermark, stamp & colours",
+  "ar": "الشعارات، العلامة المائية، الختم والألوان"
+ },
+ "Modèle d’envoi, catégories": {
+  "fr": "Modèle d’envoi, catégories",
+  "en": "Sending template, categories",
+  "ar": "نموذج الإرسال، الفئات"
+ },
+ "Modélisation, texturing et rendu 4K (Cinema 4D / Blender)": {
+  "fr": "Modélisation, texturing et rendu 4K (Cinema 4D / Blender)",
+  "en": "Modelling, texturing and 4K rendering (Cinema 4D / Blender)",
+  "ar": "النمذجة والإكساء والعرض بدقة 4K (Cinema 4D / Blender)"
+ },
+ "Montant HT de la ligne": {
+  "fr": "Montant HT de la ligne",
+  "en": "Line amount excl. tax",
+  "ar": "مبلغ السطر دون احتساب الضريبة"
+ },
+ "Montant TTC de la ligne": {
+  "fr": "Montant TTC de la ligne",
+  "en": "Line amount incl. tax",
+  "ar": "مبلغ السطر مع احتساب الضريبة"
+ },
+ "Paramètres enregistrés.": {
+  "fr": "Paramètres enregistrés.",
+  "en": "Settings saved.",
+  "ar": "تم حفظ الإعدادات."
+ },
+ "Pied de page & conditions": {
+  "fr": "Pied de page & conditions",
+  "en": "Footer & terms",
+  "ar": "التذييل والشروط"
+ },
+ "Préfixes, compteurs, mode de prix": {
+  "fr": "Préfixes, compteurs, mode de prix",
+  "en": "Prefixes, counters, pricing mode",
+  "ar": "البادئات، العدادات، طريقة التسعير"
+ },
+ "Prix unitaire": {
+  "fr": "Prix unitaire",
+  "en": "Unit price",
+  "ar": "سعر الوحدة"
+ },
+ "Quantité": {
+  "fr": "Quantité",
+  "en": "Quantity",
+  "ar": "الكمية"
+ },
+ "Raison sociale, adresse, téléphones": {
+  "fr": "Raison sociale, adresse, téléphones",
+  "en": "Company name, address, phone numbers",
+  "ar": "الاسم التجاري، العنوان، الهواتف"
+ },
+ "Référence article": {
+  "fr": "Référence article",
+  "en": "Item reference",
+  "ar": "مرجع المنتج"
+ },
+ "Remise de ligne (%)": {
+  "fr": "Remise de ligne (%)",
+  "en": "Line discount (%)",
+  "ar": "خصم السطر (%)"
+ },
+ "Signataire, conditions, bibliothèque de clauses FR / AR / EN": {
+  "fr": "Signataire, conditions, bibliothèque de clauses FR / AR / EN",
+  "en": "Signatory, terms, FR / AR / EN clause library",
+  "ar": "الموقع، الشروط، مكتبة البنود FR / AR / EN"
+ },
+ "Structure & numérotation": {
+  "fr": "Structure & numérotation",
+  "en": "Structure & numbering",
+  "ar": "البنية والترقيم"
+ },
+ "Taux de TVA": {
+  "fr": "Taux de TVA",
+  "en": "VAT rate",
+  "ar": "سعر الضريبة على القيمة المضافة"
+ },
+ "Unité (jour, heure, pièce…)": {
+  "fr": "Unité (jour, heure, pièce…)",
+  "en": "Unit (day, hour, piece…)",
+  "ar": "الوحدة (يوم، ساعة، قطعة…)"
+ },
+ "Actifs": {
+  "fr": "Actifs",
+  "en": "Active",
+  "ar": "النشطون"
+ },
+ "Bulletin de paie": {
+  "fr": "Bulletin de paie",
+  "en": "Payslip",
+  "ar": "ورقة الأداء"
+ },
+ "Écrire un e-mail": {
+  "fr": "Écrire un e-mail",
+  "en": "Write an e-mail",
+  "ar": "كتابة بريد إلكتروني"
+ },
+ "Fiche enregistrée.": {
+  "fr": "Fiche enregistrée.",
+  "en": "Record saved.",
+  "ar": "تم حفظ الملف."
+ },
+ "Partis": {
+  "fr": "Partis",
+  "en": "Left",
+  "ar": "المغادرون"
+ },
+ "Préférez le statut « Parti » pour garder l’historique.": {
+  "fr": "Préférez le statut « Parti » pour garder l’historique.",
+  "en": "Use the “Left” status instead to keep the history.",
+  "ar": "يفضل اختيار وضعية «غادر» للاحتفاظ بالسجل."
+ },
+ "0 si non affilié.": {
+  "fr": "0 si non affilié.",
+  "en": "0 if not registered.",
+  "ar": "0 إذا لم يكن منخرطا."
+ },
+ "Avance sur salaire": {
+  "fr": "Avance sur salaire",
+  "en": "Salary advance",
+  "ar": "تسبيق على الأجر"
+ },
+ "Calculée depuis la date d’entrée.": {
+  "fr": "Calculée depuis la date d’entrée.",
+  "en": "Calculated from the start date.",
+  "ar": "تحسب انطلاقا من تاريخ الالتحاق."
+ },
+ "Salary advance": {
+  "fr": "Avance sur salaire",
+  "en": "Salary advance",
+  "ar": "تسبيق على الأجر"
+ },
+ "… si revenu brut imposable annuel ≤": {
+  "fr": "… si revenu brut imposable annuel ≤",
+  "en": "… if annual taxable gross income ≤",
+  "ar": "… إذا كان الدخل الإجمالي السنوي الخاضع للضريبة ≤"
+ },
+ "Allocations familiales (patronal)": {
+  "fr": "Allocations familiales (patronal)",
+  "en": "Family allowances (employer)",
+  "ar": "التعويضات العائلية (حصة المشغل)"
+ },
+ "AMO patronal": {
+  "fr": "AMO patronal",
+  "en": "AMO (employer)",
+  "ar": "AMO (حصة المشغل)"
+ },
+ "AMO salarié": {
+  "fr": "AMO salarié",
+  "en": "AMO (employee)",
+  "ar": "AMO (حصة الأجير)"
+ },
+ "Barème de paie & signataire": {
+  "fr": "Barème de paie & signataire",
+  "en": "Pay scale & signatory",
+  "ar": "جدول الأجور والموقع"
+ },
+ "CNSS patronal": {
+  "fr": "CNSS patronal",
+  "en": "CNSS (employer)",
+  "ar": "CNSS (حصة المشغل)"
+ },
+ "CNSS salarié": {
+  "fr": "CNSS salarié",
+  "en": "CNSS (employee)",
+  "ar": "CNSS (حصة الأجير)"
+ },
+ "Déduction par personne à charge": {
+  "fr": "Déduction par personne à charge",
+  "en": "Deduction per dependant",
+  "ar": "الخصم عن كل شخص متكفل به"
+ },
+ "Documents émis": {
+  "fr": "Documents émis",
+  "en": "Issued documents",
+  "ar": "الوثائق الصادرة"
+ },
+ "Dont participation solidaire": {
+  "fr": "Dont participation solidaire",
+  "en": "Including solidarity contribution",
+  "ar": "منها المساهمة التضامنية"
+ },
+ "Frais professionnels — taux 1": {
+  "fr": "Frais professionnels — taux 1",
+  "en": "Professional expenses — rate 1",
+  "ar": "المصاريف المهنية — النسبة 1"
+ },
+ "Frais professionnels — taux 2 (au-delà)": {
+  "fr": "Frais professionnels — taux 2 (au-delà)",
+  "en": "Professional expenses — rate 2 (above)",
+  "ar": "المصاريف المهنية — النسبة 2 (ما فوق)"
+ },
+ "Heures légales par mois": {
+  "fr": "Heures légales par mois",
+  "en": "Legal hours per month",
+  "ar": "الساعات القانونية في الشهر"
+ },
+ "Jours ouvrables par mois": {
+  "fr": "Jours ouvrables par mois",
+  "en": "Working days per month",
+  "ar": "أيام العمل في الشهر"
+ },
+ "Majoration heures supp. (jour)": {
+  "fr": "Majoration heures supp. (jour)",
+  "en": "Overtime premium (day)",
+  "ar": "زيادة الساعات الإضافية (النهار)"
+ },
+ "Majoration heures supp. (nuit)": {
+  "fr": "Majoration heures supp. (nuit)",
+  "en": "Overtime premium (night)",
+  "ar": "زيادة الساعات الإضافية (الليل)"
+ },
+ "Majoration heures supp. (repos)": {
+  "fr": "Majoration heures supp. (repos)",
+  "en": "Overtime premium (rest day)",
+  "ar": "زيادة الساعات الإضافية (يوم الراحة)"
+ },
+ "Ouvrir / modifier": {
+  "fr": "Ouvrir / modifier",
+  "en": "Open / edit",
+  "ar": "فتح / تعديل"
+ },
+ "Paramètres RH enregistrés.": {
+  "fr": "Paramètres RH enregistrés.",
+  "en": "HR settings saved.",
+  "ar": "تم حفظ إعدادات الموارد البشرية."
+ },
+ "Personnes à charge maximum": {
+  "fr": "Personnes à charge maximum",
+  "en": "Maximum dependants",
+  "ar": "الحد الأقصى للأشخاص المتكفل بهم"
+ },
+ "Plafond annuel des frais professionnels": {
+  "fr": "Plafond annuel des frais professionnels",
+  "en": "Annual cap on professional expenses",
+  "ar": "السقف السنوي للمصاريف المهنية"
+ },
+ "Plafond CNSS mensuel": {
+  "fr": "Plafond CNSS mensuel",
+  "en": "Monthly CNSS cap",
+  "ar": "السقف الشهري لـ CNSS"
+ },
+ "Prestations sociales (avec IPE)": {
+  "fr": "Prestations sociales (avec IPE)",
+  "en": "Social benefits (with IPE)",
+  "ar": "الخدمات الاجتماعية (مع IPE)"
+ },
+ "Rétablir": {
+  "fr": "Rétablir",
+  "en": "Restore",
+  "ar": "استعادة"
+ },
+ "Rétablir le barème par défaut ?": {
+  "fr": "Rétablir le barème par défaut ?",
+  "en": "Restore the default scale?",
+  "ar": "استعادة الجدول الافتراضي؟"
+ },
+ "Sans plafond": {
+  "fr": "Sans plafond",
+  "en": "No cap",
+  "ar": "بدون سقف"
+ },
+ "Taux, tranches IR et prime d’ancienneté reviennent aux valeurs 2025 (le signataire est conservé).": {
+  "fr": "Taux, tranches IR et prime d’ancienneté reviennent aux valeurs 2025 (le signataire est conservé).",
+  "en": "Rates, IR brackets and seniority bonus go back to the 2025 values (the signatory is kept).",
+  "ar": "تعود النسب وشرائح الضريبة على الدخل (IR) ومنحة الأقدمية إلى قيم 2025 (مع الاحتفاظ بالموقع)."
+ },
+ "Taxe de formation professionnelle": {
+  "fr": "Taxe de formation professionnelle",
+  "en": "Vocational training tax",
+  "ar": "رسم التكوين المهني"
+ },
+ "Il disparaît de l’historique. Cette action est définitive.": {
+  "fr": "Il disparaît de l’historique. Cette action est définitive.",
+  "en": "It disappears from the history. This cannot be undone.",
+  "ar": "سيختفي من السجل. هذا الإجراء نهائي."
+ },
+ "Nouveau document pour ce salarié": {
+  "fr": "Nouveau document pour ce salarié",
+  "en": "New document for this employee",
+  "ar": "وثيقة جديدة لهذا الأجير"
+ },
+ "Contenu — {type}": {
+  "fr": "Contenu — {type}",
+  "en": "Content — {type}",
+  "ar": "المحتوى — {type}"
+ },
+ "Attestation de travail": {
+  "fr": "Attestation de travail",
+  "en": "Employment certificate",
+  "ar": "شهادة العمل"
+ },
+ "Le salarié fait partie du personnel (poste, date d’entrée).": {
+  "fr": "Le salarié fait partie du personnel (poste, date d’entrée).",
+  "en": "The employee is on the staff (position, start date).",
+  "ar": "الأجير ضمن المستخدمين (المنصب، تاريخ الالتحاق)."
+ },
+ "Certificat de travail": {
+  "fr": "Certificat de travail",
+  "en": "Certificate of employment",
+  "ar": "شهادة العمل (عند انتهاء العقد)"
+ },
+ "À la sortie : dates d’entrée et de sortie, postes occupés.": {
+  "fr": "À la sortie : dates d’entrée et de sortie, postes occupés.",
+  "en": "On leaving: start and end dates, positions held.",
+  "ar": "عند المغادرة: تاريخا الالتحاق والمغادرة، والمناصب المشغولة."
+ },
+ "Attestation de salaire": {
+  "fr": "Attestation de salaire",
+  "en": "Salary certificate",
+  "ar": "شهادة الأجر"
+ },
+ "Salaire mensuel brut / net (banque, location…).": {
+  "fr": "Salaire mensuel brut / net (banque, location…).",
+  "en": "Monthly gross / net salary (bank, rental…).",
+  "ar": "الأجر الشهري الإجمالي / الصافي (البنك، الكراء…)."
+ },
+ "Fiche de paie mensuelle : CNSS, AMO, IR, net à payer.": {
+  "fr": "Fiche de paie mensuelle : CNSS, AMO, IR, net à payer.",
+  "en": "Monthly payslip: CNSS, AMO, IR, net pay.",
+  "ar": "ورقة الأداء الشهرية: CNSS وAMO وIR والصافي المستحق."
+ },
+ "Attestation de stage": {
+  "fr": "Attestation de stage",
+  "en": "Internship certificate",
+  "ar": "شهادة التدريب"
+ },
+ "Stage effectué : dates, service, thème.": {
+  "fr": "Stage effectué : dates, service, thème.",
+  "en": "Internship completed: dates, department, topic.",
+  "ar": "التدريب المنجز: التواريخ، المصلحة، الموضوع."
+ },
+ "Attestation de congé": {
+  "fr": "Attestation de congé",
+  "en": "Leave certificate",
+  "ar": "شهادة العطلة"
+ },
+ "Congé annuel, exceptionnel, maternité, sans solde…": {
+  "fr": "Congé annuel, exceptionnel, maternité, sans solde…",
+  "en": "Annual, special, maternity, unpaid leave…",
+  "ar": "عطلة سنوية، استثنائية، أمومة، بدون أجر…"
+ },
+ "Ordre de mission": {
+  "fr": "Ordre de mission",
+  "en": "Mission order",
+  "ar": "أمر بمهمة"
+ },
+ "Déplacement professionnel : destination, dates, transport.": {
+  "fr": "Déplacement professionnel : destination, dates, transport.",
+  "en": "Business trip: destination, dates, transport.",
+  "ar": "تنقل مهني: الوجهة، التواريخ، وسيلة النقل."
+ },
+ "Avertissement / blâme": {
+  "fr": "Avertissement / blâme",
+  "en": "Written warning / reprimand",
+  "ar": "إنذار / توبيخ"
+ },
+ "Lettre de sanction disciplinaire.": {
+  "fr": "Lettre de sanction disciplinaire.",
+  "en": "Disciplinary sanction letter.",
+  "ar": "رسالة عقوبة تأديبية."
+ },
+ "Promesse d’embauche": {
+  "fr": "Promesse d’embauche",
+  "en": "Offer of employment",
+  "ar": "وعد بالتشغيل"
+ },
+ "Engagement à recruter : poste, salaire, date d’entrée.": {
+  "fr": "Engagement à recruter : poste, salaire, date d’entrée.",
+  "en": "Commitment to hire: position, salary, start date.",
+  "ar": "التزام بالتوظيف: المنصب، الأجر، تاريخ الالتحاق."
+ },
+ "Toujours en poste à la date de l’attestation": {
+  "fr": "Toujours en poste à la date de l’attestation",
+  "en": "Still employed on the certificate date",
+  "ar": "لا يزال في منصبه في تاريخ الشهادة"
+ },
+ "Postes occupés": {
+  "fr": "Postes occupés",
+  "en": "Positions held",
+  "ar": "المناصب المشغولة"
+ },
+ "Mention « libre de tout engagement »": {
+  "fr": "Mention « libre de tout engagement »",
+  "en": "“Free of any commitment” statement",
+  "ar": "عبارة «حر من أي التزام»"
+ },
+ "Salaire mensuel brut (MAD)": {
+  "fr": "Salaire mensuel brut (MAD)",
+  "en": "Monthly gross salary (MAD)",
+  "ar": "الأجر الشهري الإجمالي (MAD)"
+ },
+ "Salaire mensuel net (MAD)": {
+  "fr": "Salaire mensuel net (MAD)",
+  "en": "Monthly net salary (MAD)",
+  "ar": "الأجر الشهري الصافي (MAD)"
+ },
+ "Facultatif.": {
+  "fr": "Facultatif.",
+  "en": "Optional.",
+  "ar": "اختياري."
+ },
+ "Salaire annuel brut (MAD)": {
+  "fr": "Salaire annuel brut (MAD)",
+  "en": "Annual gross salary (MAD)",
+  "ar": "الأجر السنوي الإجمالي (MAD)"
+ },
+ "Début du stage": {
+  "fr": "Début du stage",
+  "en": "Internship start",
+  "ar": "بداية التدريب"
+ },
+ "Fin du stage": {
+  "fr": "Fin du stage",
+  "en": "Internship end",
+  "ar": "نهاية التدريب"
+ },
+ "Établissement": {
+  "fr": "Établissement",
+  "en": "School",
+  "ar": "المؤسسة"
+ },
+ "Filière": {
+  "fr": "Filière",
+  "en": "Field of study",
+  "ar": "الشعبة"
+ },
+ "Service d’accueil": {
+  "fr": "Service d’accueil",
+  "en": "Host department",
+  "ar": "مصلحة الاستقبال"
+ },
+ "Encadrant": {
+  "fr": "Encadrant",
+  "en": "Supervisor",
+  "ar": "المؤطر"
+ },
+ "Thème du stage": {
+  "fr": "Thème du stage",
+  "en": "Internship topic",
+  "ar": "موضوع التدريب"
+ },
+ "Appréciation (facultatif)": {
+  "fr": "Appréciation (facultatif)",
+  "en": "Assessment (optional)",
+  "ar": "التقييم (اختياري)"
+ },
+ "Type de congé": {
+  "fr": "Type de congé",
+  "en": "Leave type",
+  "ar": "نوع العطلة"
+ },
+ "Nombre de jours": {
+  "fr": "Nombre de jours",
+  "en": "Number of days",
+  "ar": "عدد الأيام"
+ },
+ "Au (inclus)": {
+  "fr": "Au (inclus)",
+  "en": "To (inclusive)",
+  "ar": "إلى (مشمول)"
+ },
+ "Reprise du travail le": {
+  "fr": "Reprise du travail le",
+  "en": "Back to work on",
+  "ar": "استئناف العمل يوم"
+ },
+ "Destination": {
+  "fr": "Destination",
+  "en": "Destination",
+  "ar": "الوجهة"
+ },
+ "Objet de la mission": {
+  "fr": "Objet de la mission",
+  "en": "Purpose of the mission",
+  "ar": "موضوع المهمة"
+ },
+ "Date de départ": {
+  "fr": "Date de départ",
+  "en": "Departure date",
+  "ar": "تاريخ الذهاب"
+ },
+ "Date de retour": {
+  "fr": "Date de retour",
+  "en": "Return date",
+  "ar": "تاريخ العودة"
+ },
+ "Moyen de transport": {
+  "fr": "Moyen de transport",
+  "en": "Means of transport",
+  "ar": "وسيلة النقل"
+ },
+ "Immatriculation du véhicule": {
+  "fr": "Immatriculation du véhicule",
+  "en": "Vehicle registration",
+  "ar": "رقم تسجيل المركبة"
+ },
+ "Frais de mission": {
+  "fr": "Frais de mission",
+  "en": "Mission expenses",
+  "ar": "مصاريف المهمة"
+ },
+ "Avance sur frais (MAD)": {
+  "fr": "Avance sur frais (MAD)",
+  "en": "Expense advance (MAD)",
+  "ar": "تسبيق على المصاريف (MAD)"
+ },
+ "Accompagné(e) de (facultatif)": {
+  "fr": "Accompagné(e) de (facultatif)",
+  "en": "Accompanied by (optional)",
+  "ar": "مرفوقا بـ (اختياري)"
+ },
+ "Sanction": {
+  "fr": "Sanction",
+  "en": "Sanction",
+  "ar": "العقوبة"
+ },
+ "Date des faits": {
+  "fr": "Date des faits",
+  "en": "Date of the facts",
+  "ar": "تاريخ الوقائع"
+ },
+ "Faits reprochés": {
+  "fr": "Faits reprochés",
+  "en": "Alleged facts",
+  "ar": "الوقائع المنسوبة"
+ },
+ "Décrivez les faits de façon précise et objective (date, lieu, nature).": {
+  "fr": "Décrivez les faits de façon précise et objective (date, lieu, nature).",
+  "en": "Describe the facts precisely and objectively (date, place, nature).",
+  "ar": "صف الوقائع بدقة وموضوعية (التاريخ، المكان، الطبيعة)."
+ },
+ "Type de contrat": {
+  "fr": "Type de contrat",
+  "en": "Contract type",
+  "ar": "نوع العقد"
+ },
+ "Date d’entrée en fonction": {
+  "fr": "Date d’entrée en fonction",
+  "en": "Start date",
+  "ar": "تاريخ تولي المنصب"
+ },
+ "Période d’essai": {
+  "fr": "Période d’essai",
+  "en": "Probation period",
+  "ar": "فترة الاختبار"
+ },
+ "Ex. 3 mois renouvelable une fois.": {
+  "fr": "Ex. 3 mois renouvelable une fois.",
+  "en": "E.g. 3 months, renewable once.",
+  "ar": "مثال: 3 أشهر قابلة للتجديد مرة واحدة."
+ },
+ "Lieu de travail": {
+  "fr": "Lieu de travail",
+  "en": "Place of work",
+  "ar": "مكان العمل"
+ },
+ "Réponse attendue avant le": {
+  "fr": "Réponse attendue avant le",
+  "en": "Reply expected by",
+  "ar": "الرد المنتظر قبل"
+ },
+ "Barème indicatif — à vérifier avec votre comptable.": {
+  "fr": "Barème indicatif — à vérifier avec votre comptable.",
+  "en": "Indicative scale — check with your accountant.",
+  "ar": "جدول إرشادي — يرجى التحقق منه مع محاسبك."
+ },
+ "Stock : {out} en rupture · {critical} en stock critique": {
+  "fr": "Stock : {out} en rupture · {critical} en stock critique",
+  "en": "Stock: {out} out of stock · {critical} running low",
+  "ar": "المخزون: {out} نفد · {critical} في مستوى حرج"
+ },
+ "Activité commerciale {year}": {
+  "fr": "Activité commerciale {year}",
+  "en": "Business activity {year}",
+  "ar": "النشاط التجاري {year}"
+ },
+ "{amount} HT": {
+  "fr": "{amount} HT",
+  "en": "{amount} excl. tax",
+  "ar": "{amount} دون احتساب الضريبة"
+ },
+ "Résultat HT : {amount}": {
+  "fr": "Résultat HT : {amount}",
+  "en": "Result excl. tax: {amount}",
+  "ar": "النتيجة دون احتساب الضريبة: {amount}"
+ },
+ "dont partiel : {amount}": {
+  "fr": "dont partiel : {amount}",
+  "en": "of which partial: {amount}",
+  "ar": "منها جزئي: {amount}"
+ },
+ "{contact} contact · {apply} candid. · {news} news.": {
+  "fr": "{contact} contact · {apply} candid. · {news} news.",
+  "en": "{contact} contact · {apply} applic. · {news} newsl.",
+  "ar": "{contact} تواصل · {apply} ترشيح · {news} نشرة"
+ },
+ "Contrat {number}": {
+  "fr": "Contrat {number}",
+  "en": "Contract {number}",
+  "ar": "عقد {number}"
+ },
+ "TVA {rate}": {
+  "fr": "TVA {rate}",
+  "en": "VAT {rate}",
+  "ar": "الضريبة على القيمة المضافة {rate}"
+ },
+ "Tarif travaux supplémentaires ({currency} HT)": {
+  "fr": "Tarif travaux supplémentaires ({currency} HT)",
+  "en": "Extra work rate ({currency} excl. tax)",
+  "ar": "سعر الأشغال الإضافية ({currency} دون احتساب الضريبة)"
+ },
+ "Contrat {number} marqué comme signé.": {
+  "fr": "Contrat {number} marqué comme signé.",
+  "en": "Contract {number} marked as signed.",
+  "ar": "تم تحديد العقد {number} كموقع."
+ },
+ "{amount} HT · {year} : {prev}": {
+  "fr": "{amount} HT · {year} : {prev}",
+  "en": "{amount} excl. tax · {year}: {prev}",
+  "ar": "{amount} دون احتساب الضريبة · {year}: {prev}"
+ },
+ "{n} % du CA facturé": {
+  "fr": "{n} % du CA facturé",
+  "en": "{n} % of invoiced revenue",
+  "ar": "{n} % من رقم المعاملات المفوتر"
+ },
+ "Marge {n} %": {
+  "fr": "Marge {n} %",
+  "en": "Margin {n} %",
+  "ar": "الهامش {n} %"
+ },
+ "Aucune donnée pour {year}": {
+  "fr": "Aucune donnée pour {year}",
+  "en": "No data for {year}",
+  "ar": "لا توجد بيانات لسنة {year}"
+ },
+ "Chiffre d’affaires {year} vs {prev}": {
+  "fr": "Chiffre d’affaires {year} vs {prev}",
+  "en": "Revenue {year} vs {prev}",
+  "ar": "رقم المعاملات {year} مقابل {prev}"
+ },
+ "Devis et délais de paiement {year}.": {
+  "fr": "Devis et délais de paiement {year}.",
+  "en": "Quotes and payment times {year}.",
+  "ar": "عروض الأسعار وآجال الأداء {year}."
+ },
+ "{category} · qté {qty}": {
+  "fr": "{category} · qté {qty}",
+  "en": "{category} · qty {qty}",
+  "ar": "{category} · الكمية {qty}"
+ },
+ "Devis (singulier)": {
+  "fr": "Devis",
+  "en": "Quote",
+  "ar": "عرض سعر"
+ },
+ "Barème : {n} %": {
+  "fr": "Barème : {n} %",
+  "en": "Scale: {n} %",
+  "ar": "حسب الجدول: {n} %"
+ },
+ "Max {max} — {amount} MAD / mois chacune.": {
+  "fr": "Max {max} — {amount} MAD / mois chacune.",
+  "en": "Max {max} — {amount} MAD / month each.",
+  "ar": "الحد الأقصى {max} — {amount} درهم شهريا لكل شخص."
+ },
+ "Heures supp. +{n} %": {
+  "fr": "Heures supp. +{n} %",
+  "en": "Overtime +{n} %",
+  "ar": "ساعات إضافية +{n} %"
+ },
+ "Frais professionnels ({n} %)": {
+  "fr": "Frais professionnels ({n} %)",
+  "en": "Professional expenses ({n} %)",
+  "ar": "المصاريف المهنية ({n} %)"
+ },
+ "IR ({rate} %, {n} à charge)": {
+  "fr": "IR ({rate} %, {n} à charge)",
+  "en": "IR ({rate} %, {n} dependants)",
+  "ar": "IR ({rate} %، {n} متكفل بهم)"
+ },
+ "{n} facture en retard de paiement": {
+  "fr": "{n} facture en retard de paiement",
+  "en": "{n} invoice overdue",
+  "ar": "{n} فاتورة متأخرة الأداء"
+ },
+ "{n} factures en retard de paiement": {
+  "fr": "{n} factures en retard de paiement",
+  "en": "{n} invoices overdue",
+  "ar": "{n} فواتير متأخرة الأداء"
+ },
+ "{n} conversation de live chat attend une réponse": {
+  "fr": "{n} conversation de live chat attend une réponse",
+  "en": "{n} live chat conversation awaits a reply",
+  "ar": "{n} محادثة دردشة مباشرة تنتظر الرد"
+ },
+ "{n} conversations de live chat attendent une réponse": {
+  "fr": "{n} conversations de live chat attendent une réponse",
+  "en": "{n} live chat conversations await a reply",
+  "ar": "{n} محادثات دردشة مباشرة تنتظر الرد"
+ },
+ "{n} nouvelle candidature à examiner": {
+  "fr": "{n} nouvelle candidature à examiner",
+  "en": "{n} new application to review",
+  "ar": "{n} ترشيح جديد للمراجعة"
+ },
+ "{n} nouvelles candidatures à examiner": {
+  "fr": "{n} nouvelles candidatures à examiner",
+  "en": "{n} new applications to review",
+  "ar": "{n} ترشيحات جديدة للمراجعة"
+ },
+ "Contrat {number} mis à jour.": {
+  "fr": "Contrat {number} mis à jour.",
+  "en": "Contract {number} updated.",
+  "ar": "تم تحديث العقد {number}."
+ },
+ "Contrat {number} créé.": {
+  "fr": "Contrat {number} créé.",
+  "en": "Contract {number} created.",
+  "ar": "تم إنشاء العقد {number}."
+ },
+ "Document enregistré : {doc} {number}": {
+  "fr": "Document enregistré : {doc} {number}",
+  "en": "Saved: {doc} {number}",
+  "ar": "تم الحفظ: {doc} {number}"
+ },
+ "{n} document échu": {
+  "fr": "{n} document échu",
+  "en": "{n} document past due",
+  "ar": "{n} وثيقة حل أجلها"
+ },
+ "{n} documents échus": {
+  "fr": "{n} documents échus",
+  "en": "{n} documents past due",
+  "ar": "{n} وثائق حل أجلها"
+ },
+ "{n} bon de commande en retard de paiement": {
+  "fr": "{n} bon de commande en retard de paiement",
+  "en": "{n} purchase order overdue",
+  "ar": "{n} سند طلب متأخر الأداء"
+ },
+ "{n} bons de commande en retard de paiement": {
+  "fr": "{n} bons de commande en retard de paiement",
+  "en": "{n} purchase orders overdue",
+  "ar": "{n} سندات طلب متأخرة الأداء"
+ },
+ "{n} devis accepté": {
+  "fr": "{n} devis accepté",
+  "en": "{n} quote accepted",
+  "ar": "{n} عرض سعر مقبول"
+ },
+ "{n} devis acceptés": {
+  "fr": "{n} devis acceptés",
+  "en": "{n} quotes accepted",
+  "ar": "{n} عروض أسعار مقبولة"
+ },
+ "{n} personne · {amount}/an": {
+  "fr": "{n} personne · {amount}/an",
+  "en": "{n} person · {amount}/year",
+  "ar": "{n} شخص · {amount} سنويا"
+ },
+ "{n} personnes · {amount}/an": {
+  "fr": "{n} personnes · {amount}/an",
+  "en": "{n} people · {amount}/year",
+  "ar": "{n} أشخاص · {amount} سنويا"
+ },
+ "a importé": {
+  "fr": "a importé",
+  "en": "imported",
+  "ar": "قام باستيراد"
+ },
+ "a défini le mot de passe de": {
+  "fr": "a défini le mot de passe de",
+  "en": "set the password of",
+  "ar": "قام بتعيين كلمة مرور"
+ },
+ "a réinitialisé la sécurité de": {
+  "fr": "a réinitialisé la sécurité de",
+  "en": "reset the security of",
+  "ar": "قام بإعادة تعيين أمان"
+ },
+ "a créé un lien de réinitialisation pour": {
+  "fr": "a créé un lien de réinitialisation pour",
+  "en": "created a reset link for",
+  "ar": "قام بإنشاء رابط إعادة تعيين لـ"
+ },
+ "a activé la vérification en deux étapes": {
+  "fr": "a activé la vérification en deux étapes",
+  "en": "turned on two-step verification",
+  "ar": "قام بتفعيل التحقق بخطوتين"
+ },
+ "a désactivé la vérification en deux étapes": {
+  "fr": "a désactivé la vérification en deux étapes",
+  "en": "turned off two-step verification",
+  "ar": "قام بإلغاء التحقق بخطوتين"
+ },
+ "a ajouté une clé d’accès": {
+  "fr": "a ajouté une clé d’accès",
+  "en": "added a passkey",
+  "ar": "قام بإضافة مفتاح مرور"
+ },
+ "a supprimé une clé d’accès": {
+  "fr": "a supprimé une clé d’accès",
+  "en": "removed a passkey",
+  "ar": "قام بحذف مفتاح مرور"
+ },
+ "a déconnecté ses autres sessions": {
+  "fr": "a déconnecté ses autres sessions",
+  "en": "signed out of other sessions",
+  "ar": "قام بتسجيل الخروج من جلساته الأخرى"
+ },
+ "a réinitialisé son mot de passe": {
+  "fr": "a réinitialisé son mot de passe",
+  "en": "reset their password",
+  "ar": "قام بإعادة تعيين كلمة المرور"
+ },
+ "des vidéos YouTube": {
+  "fr": "des vidéos YouTube",
+  "en": "YouTube videos",
+  "ar": "فيديوهات يوتيوب"
+ },
+ "Salaire de base mensuel": {
+  "fr": "Salaire de base mensuel",
+  "en": "Monthly base salary",
+  "ar": "الأجر الأساسي الشهري"
+ },
+ "Jours ouvrables du mois": {
+  "fr": "Jours ouvrables du mois",
+  "en": "Working days in the month",
+  "ar": "أيام العمل في الشهر"
+ },
+ "Jours d’absence non payés": {
+  "fr": "Jours d’absence non payés",
+  "en": "Unpaid absence days",
+  "ar": "أيام الغياب غير المؤدى عنها"
+ },
+ "Ancienneté (années)": {
+  "fr": "Ancienneté (années)",
+  "en": "Seniority (years)",
+  "ar": "الأقدمية (سنوات)"
+ },
+ "Personnes à charge (IR)": {
+  "fr": "Personnes à charge (IR)",
+  "en": "Dependants (IR)",
+  "ar": "الأشخاص المتكفل بهم (IR)"
+ },
+ "CIMR salarié (%)": {
+  "fr": "CIMR salarié (%)",
+  "en": "CIMR employee (%)",
+  "ar": "CIMR حصة الأجير (%)"
+ },
+ "Congés pris ce mois (jours)": {
+  "fr": "Congés pris ce mois (jours)",
+  "en": "Leave taken this month (days)",
+  "ar": "العطل المأخوذة هذا الشهر (أيام)"
+ },
+ "Solde de congés (jours)": {
+  "fr": "Solde de congés (jours)",
+  "en": "Leave balance (days)",
+  "ar": "رصيد العطل (أيام)"
+ },
+ "Salaire brut imposable": {
+  "fr": "Salaire brut imposable",
+  "en": "Taxable gross salary",
+  "ar": "الأجر الإجمالي الخاضع للضريبة"
+ },
+ "Net imposable": {
+  "fr": "Net imposable",
+  "en": "Net taxable income",
+  "ar": "الصافي الخاضع للضريبة"
+ },
+ "Charges patronales": {
+  "fr": "Charges patronales",
+  "en": "Employer contributions",
+  "ar": "التكاليف المشغلية"
+ },
+ "Coût employeur": {
+  "fr": "Coût employeur",
+  "en": "Employer cost",
+  "ar": "التكلفة على المشغل"
+ },
+ "CA HT": {
+  "fr": "CA HT",
+  "en": "Revenue excl. tax",
+  "ar": "رقم المعاملات دون احتساب الضريبة"
+ },
+ "Prestation": {
+  "fr": "Prestation",
+  "en": "Service",
+  "ar": "الخدمة"
+ },
+ "Rupture": {
+  "fr": "Rupture",
+  "en": "Out of stock",
+  "ar": "نفد المخزون"
+ },
+ "Critique": {
+  "fr": "Critique",
+  "en": "Low",
+  "ar": "حرج"
+ },
+ "En stock": {
+  "fr": "En stock",
+  "en": "In stock",
+  "ar": "متوفر"
+ },
+ "Achats fournisseurs": {
+  "fr": "Achats fournisseurs",
+  "en": "Supplier purchases",
+  "ar": "مشتريات الموردين"
+ },
+ "Modèle indicatif — faites valider vos contrats par un juriste.": {
+  "fr": "Modèle indicatif — faites valider vos contrats par un juriste.",
+  "en": "Indicative template — have your contracts checked by a lawyer.",
+  "ar": "نموذج إرشادي — اعرض عقودك على قانوني للتحقق منها."
+ },
+ "Activité / slogan": {
+  "fr": "Activité / slogan",
+  "en": "Business line / tagline",
+  "ar": "النشاط / الشعار"
+ },
+ "Code postal": {
+  "fr": "Code postal",
+  "en": "Postcode",
+  "ar": "الرمز البريدي"
+ },
+ "Capital social": {
+  "fr": "Capital social",
+  "en": "Share capital",
+  "ar": "رأس المال الاجتماعي"
+ },
+ "Téléphone 2 / WhatsApp": {
+  "fr": "Téléphone 2 / WhatsApp",
+  "en": "Phone 2 / WhatsApp",
+  "ar": "الهاتف 2 / واتساب"
+ },
+ "Conditions de règlement (factures)": {
+  "fr": "Conditions de règlement (factures)",
+  "en": "Payment terms (invoices)",
+  "ar": "شروط الأداء (الفواتير)"
+ },
+ "Conditions des devis": {
+  "fr": "Conditions des devis",
+  "en": "Quote terms",
+  "ar": "شروط عروض الأسعار"
+ },
+ "Remarque par défaut": {
+  "fr": "Remarque par défaut",
+  "en": "Default note",
+  "ar": "ملاحظة افتراضية"
+ },
+ "Texte du pied de page": {
+  "fr": "Texte du pied de page",
+  "en": "Footer text",
+  "ar": "نص التذييل"
+ },
+ "Total : {pct}": {
+  "fr": "Total : {pct}",
+  "en": "Total: {pct}",
+  "ar": "المجموع: {pct}"
+ },
+ "Délai, moyens de paiement, pénalités de retard.": {
+  "fr": "Délai, moyens de paiement, pénalités de retard.",
+  "en": "Payment period, payment methods, late penalties.",
+  "ar": "الأجل، وسائل الأداء، غرامات التأخير."
+ },
+ "Validité, acompte, droits de diffusion, nombre d’allers-retours inclus…": {
+  "fr": "Validité, acompte, droits de diffusion, nombre d’allers-retours inclus…",
+  "en": "Validity, deposit, usage rights, number of revision rounds included…",
+  "ar": "مدة الصلاحية، التسبيق، حقوق البث، عدد جولات التعديل المشمولة…"
+ },
+ "Message de remerciement ou information générale.": {
+  "fr": "Message de remerciement ou information générale.",
+  "en": "Thank-you message or general information.",
+  "ar": "رسالة شكر أو معلومة عامة."
+ },
+ "Petite ligne centrée en bas de chaque page, au-dessus des mentions légales.": {
+  "fr": "Petite ligne centrée en bas de chaque page, au-dessus des mentions légales.",
+  "en": "Small centred line at the bottom of each page, above the legal mentions.",
+  "ar": "سطر صغير في وسط أسفل كل صفحة، فوق البيانات القانونية."
+ },
+ "{hello}, {name}": {
+  "fr": "{hello}, {name}",
+  "en": "{hello}, {name}",
+  "ar": "{hello}، {name}"
+ },
+ "+{n} j": {
+  "fr": "+{n} j",
+  "en": "+{n} d",
+  "ar": "+{n} يوم"
+ },
+ "éch. {date}": {
+  "fr": "éch. {date}",
+  "en": "due {date}",
+  "ar": "الاستحقاق {date}"
+ }
+}

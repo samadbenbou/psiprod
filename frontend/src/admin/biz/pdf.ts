@@ -1,8 +1,18 @@
 /**
- * PDF export (html2canvas-pro + jsPDF, loaded on demand) and browser printing of a DocumentView.
- * Page breaks are placed between table rows / blocks marked .doc-row, never through a line of text.
+ * PDF export (html2canvas-pro + jsPDF, loaded on demand) and browser printing of a DocumentView, a contract or an HR document.
+ * Page breaks are placed between table rows / blocks marked .doc-row and between the lines of paragraphs marked .doc-flow,
+ * never through a line of text; never inside a .doc-keep block, nor just after a .doc-keep-next heading.
  */
 import type { DocVariant } from "./DocumentView";
+
+/** Options for multi-page documents (contracts): page margins and a footer line on every page (Arabic-safe). */
+export type PdfOptions = {
+  /** Top margin of continuation pages and bottom margin of every page, in mm (default 10 / 0). */
+  margins?: { top: number; bottom: number };
+  /** Footer texts of page `page` (1-based) out of `pages`; drawn on a canvas so Arabic is shaped correctly. */
+  footer?: (page: number, pages: number) => { start?: string; end?: string };
+  rtl?: boolean;
+};
 
 const A4_W = 210;
 const A4_H = 297;
@@ -69,7 +79,46 @@ async function rasterizeSvgs(el: HTMLElement, scale: number) {
   return out;
 }
 
-export async function renderPdf(el: HTMLElement, variant: DocVariant = "a4"): Promise<Blob> {
+/** A line of text as a PNG (canvas text is shaped by the browser: Arabic stays connected, unlike jsPDF fonts). */
+function textImage(text: string, rtl: boolean) {
+  const px = 7 * 4; // 7 pt rendered at 4× for print quality
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const font = `${px}px "IBM Plex Sans", "IBM Plex Sans Arabic", Arial, sans-serif`;
+  ctx.font = font;
+  const w = Math.ceil(ctx.measureText(text).width) + 8;
+  c.width = w;
+  c.height = Math.ceil(px * 1.5);
+  ctx.font = font;
+  ctx.fillStyle = "#8c8c8c";
+  ctx.textBaseline = "middle";
+  ctx.direction = rtl ? "rtl" : "ltr";
+  ctx.textAlign = rtl ? "right" : "left";
+  ctx.fillText(text, rtl ? w - 4 : 4, c.height / 2);
+  // 7 pt ≈ 2.47 mm: keep the canvas aspect ratio.
+  const hMm = (c.height / px) * 2.47;
+  return { url: c.toDataURL("image/png"), w: (w / c.height) * hMm, h: hMm };
+}
+
+/** Bottoms (px, relative to `top`) of every line of the .doc-flow paragraphs: safe break points inside long text. */
+function lineBottoms(el: HTMLElement, top: number) {
+  const out: number[] = [];
+  el.querySelectorAll<HTMLElement>(".doc-flow").forEach((p) => {
+    const range = document.createRange();
+    range.selectNodeContents(p);
+    const rects = Array.from(range.getClientRects()).filter((r) => r.height > 0);
+    rects.sort((a, b) => a.top - b.top);
+    for (let i = 0; i < rects.length; i++) {
+      const next = rects.slice(i + 1).find((r) => r.top >= rects[i].bottom - 1);
+      // halfway to the next line (or just under the last one)
+      out.push(((next ? (rects[i].bottom + next.top) / 2 : rects[i].bottom + 1) - top));
+    }
+  });
+  return out;
+}
+
+export async function renderPdf(el: HTMLElement, variant: DocVariant = "a4", opts: PdfOptions = {}): Promise<Blob> {
   await imagesReady(el);
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas-pro"), import("jspdf")]);
   const scale = 2;
@@ -103,24 +152,33 @@ export async function renderPdf(el: HTMLElement, variant: DocVariant = "a4"): Pr
   const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
   const pageH = Math.floor(A4_H * pxPerMm);
   // Up to 10 % taller than A4 (a few extra total rows): shrink onto one page rather than spill the footer alone.
-  if (canvas.height <= pageH * 1.1) {
+  if (canvas.height <= pageH * (opts.margins ? 1 : 1.1)) {
     const f = Math.min(1, pageH / canvas.height);
     const w = A4_W * f;
     pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", (A4_W - w) / 2, 0, w, (canvas.height / pxPerMm) * f);
     return pdf.output("blob");
   }
-  // Safe break points (canvas px): bottoms of rows/blocks.
+  // Safe break points (canvas px): bottoms of rows/blocks and of the lines of long paragraphs.
   const top = el.getBoundingClientRect().top;
   const k = canvas.width / cssW;
-  const breaks = Array.from(el.querySelectorAll<HTMLElement>(".doc-row, tr"))
-    .map((n) => Math.round((n.getBoundingClientRect().bottom - top) * k))
-    .filter((y) => y > 0)
+  const rel = (n: Element) => n.getBoundingClientRect();
+  // Never break inside a .doc-keep block (signatures…) nor right under a .doc-keep-next heading.
+  const zones = [
+    ...Array.from(el.querySelectorAll<HTMLElement>(".doc-keep")).map((n) => [rel(n).top - top, rel(n).bottom - top]),
+    ...Array.from(el.querySelectorAll<HTMLElement>(".doc-keep-next")).map((n) => [rel(n).top - top, rel(n).bottom - top + parseFloat(getComputedStyle(n).fontSize) * 3]),
+  ]
+    .filter(([a, b]) => (b - a) * k < pageH * 0.6)
+    .map(([a, b]) => [Math.round(a * k), Math.round(b * k)]);
+  const breaks = [...Array.from(el.querySelectorAll<HTMLElement>(".doc-row, tr")).map((n) => rel(n).bottom - top), ...lineBottoms(el, top)]
+    .map((v) => Math.round(v * k))
+    .filter((v) => v > 0 && !zones.some(([a, b]) => v > a + 2 && v < b - 2))
     .sort((a, b) => a - b);
-  const margin = Math.round(10 * pxPerMm); // continuation pages start 10 mm down
+  const margin = Math.round((opts.margins?.top ?? 10) * pxPerMm); // continuation pages start 10 mm down
+  const bottom = Math.round((opts.margins?.bottom ?? 0) * pxPerMm);
   let y = 0;
   let page = 0;
   while (y < canvas.height - 2) {
-    const avail = page === 0 ? pageH : pageH - margin;
+    const avail = (page === 0 ? pageH : pageH - margin) - bottom;
     // A full-height page is 297 mm: canvas rounding must not spill a sliver onto a blank extra page.
     const tolerance = Math.round(4 * pxPerMm);
     let end = canvas.height - y <= avail + tolerance ? canvas.height : Math.min(canvas.height, y + avail);
@@ -137,12 +195,29 @@ export async function renderPdf(el: HTMLElement, variant: DocVariant = "a4"): Pr
     ctx.fillRect(0, 0, slice.width, slice.height);
     ctx.drawImage(canvas, 0, y, canvas.width, end - y, 0, 0, canvas.width, end - y);
     if (page > 0) pdf.addPage();
-    const offset = page === 0 ? 0 : 10;
+    const offset = page === 0 ? 0 : opts.margins?.top ?? 10;
     pdf.addImage(slice.toDataURL("image/jpeg", 0.92), "JPEG", 0, offset, A4_W, Math.min((end - y) / pxPerMm, A4_H - offset));
     y = end;
     page++;
   }
   const n = pdf.getNumberOfPages();
+  if (opts.footer) {
+    for (let i = 1; i <= n; i++) {
+      pdf.setPage(i);
+      const f = opts.footer(i, n);
+      const [left, right] = opts.rtl ? [f.end, f.start] : [f.start, f.end];
+      const yMm = A4_H - 7;
+      if (left) {
+        const img = textImage(left, !!opts.rtl);
+        if (img) pdf.addImage(img.url, "PNG", 13, yMm - img.h / 2, img.w, img.h);
+      }
+      if (right) {
+        const img = textImage(right, !!opts.rtl);
+        if (img) pdf.addImage(img.url, "PNG", A4_W - 13 - img.w, yMm - img.h / 2, img.w, img.h);
+      }
+    }
+    return pdf.output("blob");
+  }
   if (n > 1) {
     pdf.setFontSize(7);
     pdf.setTextColor(140);
@@ -172,12 +247,12 @@ export async function blobToBase64(blob: Blob): Promise<string> {
   return btoa(s);
 }
 
-/** Print the #psi-print stage only (vector, selectable text). */
-export async function printStage(variant: DocVariant = "a4") {
+/** Print the #psi-print stage only (vector, selectable text). `css` replaces the default @page rule (multi-page contracts). */
+export async function printStage(variant: DocVariant = "a4", css?: string) {
   const stage = document.getElementById("psi-print");
   if (stage) await imagesReady(stage);
   const style = document.createElement("style");
-  style.textContent = `@page { size: ${variant === "ticket" ? "80mm auto" : "A4"}; margin: 0; }`;
+  style.textContent = css || `@page { size: ${variant === "ticket" ? "80mm auto" : "A4"}; margin: 0; }`;
   document.head.appendChild(style);
   document.body.classList.add("psi-printing");
   const done = () => {

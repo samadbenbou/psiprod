@@ -3,9 +3,11 @@ import { Link, useLocation } from "react-router";
 import { api } from "../../lib/api";
 import type { Lang, MarketingSettings } from "../../lib/types";
 import { cn } from "../../lib/utils";
+import { AiAssist } from "../ai";
 import { MediaField } from "../media";
 import { Badge, Button, Card, Field, Icon, Input, LangTabs, Loading, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
 import { Counter, DESC_MAX, DESC_MIN, SerpPreview, TITLE_MAX } from "./fields";
+import { tr, trNode } from "../i18n";
 
 type Issue = { level: "error" | "warning"; code: string; lang?: string; detail?: string };
 type AuditItem = { type: string; id: number | string; title: string; edit: string; view: string; issues: Issue[]; checks: number };
@@ -147,18 +149,18 @@ export default function SeoPage() {
   return (
     <>
       <PageHeader
-        title="SEO"
-        description="How the website appears in Google: health check, page titles & descriptions, and global search settings."
+        title={tr("SEO")}
+        description={tr("How the website appears in Google: health check, page titles & descriptions, and global search settings.")}
         actions={
           <>
             <a href="/sitemap.xml" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-3 text-sm hover:bg-fg/[0.03]">
-              <Icon name="globe" className="h-4 w-4" /> sitemap.xml
+              <Icon name="globe" className="h-4 w-4" /> {tr("sitemap.xml")}
             </a>
             <a href="/robots.txt" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-3 text-sm hover:bg-fg/[0.03]">
-              <Icon name="file" className="h-4 w-4" /> robots.txt
+              <Icon name="file" className="h-4 w-4" /> {tr("robots.txt")}
             </a>
             <a href={`https://search.google.com/search-console?resource_id=${encodeURIComponent(`${site}/`)}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg bg-ink px-3 text-sm font-medium text-white hover:bg-ink-4">
-              <Icon name="external" className="h-4 w-4" /> Search Console
+              <Icon name="external" className="h-4 w-4" /> {tr("Search Console")}
             </a>
           </>
         }
@@ -167,9 +169,9 @@ export default function SeoPage() {
       <div className="space-y-6">
         {/* ---- health check */}
         <Card
-          title="SEO health check"
-          description="Automatic review of every published page, in English, French and Arabic."
-          actions={<Button variant="ghost" size="sm" icon="refresh" loading={audit.loading} onClick={() => void audit.reload()}>Re-check</Button>}
+          title={tr("SEO health check")}
+          description={tr("Automatic review of every published page, in English, French and Arabic.")}
+          actions={<Button variant="ghost" size="sm" icon="refresh" loading={audit.loading} onClick={() => void audit.reload()}>{tr("Re-check")}</Button>}
         >
           {!a ? (
             <Loading />
@@ -180,30 +182,30 @@ export default function SeoPage() {
                 <div className="grid flex-1 grid-cols-3 gap-3 sm:max-w-md">
                   <div className="rounded-xl bg-brand/[0.07] p-4">
                     <p className="text-2xl font-bold tabular-nums text-brand-600">{a.errors}</p>
-                    <p className="text-xs text-fg/55">Errors</p>
+                    <p className="text-xs text-fg/55">{tr("Errors")}</p>
                   </div>
                   <div className="rounded-xl bg-amber-500/10 p-4">
                     <p className="text-2xl font-bold tabular-nums text-amber-700">{a.warnings}</p>
-                    <p className="text-xs text-fg/55">Warnings</p>
+                    <p className="text-xs text-fg/55">{tr("Warnings")}</p>
                   </div>
                   <div className="rounded-xl bg-fg/[0.04] p-4">
                     <p className="text-2xl font-bold tabular-nums">{a.checks}</p>
-                    <p className="text-xs text-fg/55">Checks</p>
+                    <p className="text-xs text-fg/55">{tr("Checks")}</p>
                   </div>
                 </div>
                 <p className="min-w-[220px] flex-1 text-sm text-fg/60">
-                  {a.score >= 85 ? "Great shape. Keep titles under 60 characters and descriptions between 120 and 160." : a.score >= 60 ? "Good, with room to improve: fix the errors first, then the warnings." : "Several important issues: start with missing titles and descriptions."}
+                  {a.score >= 85 ? tr("Great shape. Keep titles under 60 characters and descriptions between 120 and 160.") : a.score >= 60 ? tr("Good, with room to improve: fix the errors first, then the warnings.") : tr("Several important issues: start with missing titles and descriptions.")}
                 </p>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-fg/[0.06] pt-5">
                 {(["all", "error", "warning"] as const).map((l) => (
                   <button key={l} type="button" onClick={() => setLevel(l)} className={cn("h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors", level === l ? "bg-fg text-surface" : "bg-fg/[0.05] text-fg/65 hover:text-fg")}>
-                    {l === "all" ? "All issues" : l === "error" ? `Errors (${a.errors})` : `Warnings (${a.warnings})`}
+                    {l === "all" ? tr("All issues") : l === "error" ? `Errors (${a.errors})` : `Warnings (${a.warnings})`}
                   </button>
                 ))}
                 <Select value={type} onChange={(e) => setType(e.target.value)} className="ms-auto h-8 w-auto min-w-[160px] text-[13px]">
-                  <option value="">All content</option>
+                  <option value="">{tr("All content")}</option>
                   {["site", "page", "project", "post", "service", "production", "job"].map((t) => (
                     <option key={t} value={t}>
                       {TYPE_LABEL[t]}s
@@ -215,7 +217,7 @@ export default function SeoPage() {
               {items.length === 0 ? (
                 <p className="py-10 text-center text-sm text-fg/45">
                   <Icon name="check" className="mx-auto mb-2 h-6 w-6 text-emerald-700" />
-                  Nothing to fix here.
+                  {tr("Nothing to fix here.")}
                 </p>
               ) : (
                 <ul className="mt-4 divide-y divide-fg/[0.06] overflow-hidden rounded-xl border border-fg/[0.07]">
@@ -224,7 +226,7 @@ export default function SeoPage() {
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-2">
                           <Badge>{TYPE_LABEL[it.type] || it.type}</Badge>
-                          <span className="truncate font-medium">{it.title}</span>
+                          <span className="truncate font-medium">{trNode(it.title)}</span>
                         </p>
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {it.issues.map((i, k) => (
@@ -238,12 +240,12 @@ export default function SeoPage() {
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
                         {it.view && it.type !== "site" && (
-                          <a href={it.view} target="_blank" rel="noreferrer" title="View on the website" className="grid h-8 w-8 place-items-center rounded-lg text-fg/50 hover:bg-fg/5 hover:text-fg">
+                          <a href={it.view} target="_blank" rel="noreferrer" title={tr("View on the website")} className="grid h-8 w-8 place-items-center rounded-lg text-fg/50 hover:bg-fg/5 hover:text-fg">
                             <Icon name="external" className="h-4 w-4" />
                           </a>
                         )}
                         <Link to={it.edit} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-fg/10 px-3 text-[13px] font-medium hover:bg-fg/[0.03]">
-                          <Icon name="edit" className="h-3.5 w-3.5" /> Fix
+                          <Icon name="edit" className="h-3.5 w-3.5" /> {tr("Fix")}
                         </Link>
                       </div>
                     </li>
@@ -252,7 +254,7 @@ export default function SeoPage() {
               )}
               {items.length > 12 && (
                 <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm font-semibold text-brand">
-                  {showAll ? "Show less" : `Show all ${items.length}`}
+                  {showAll ? tr("Show less") : `Show all ${items.length}`}
                 </button>
               )}
             </>
@@ -260,7 +262,7 @@ export default function SeoPage() {
         </Card>
 
         {/* ---- page titles & descriptions */}
-        <Card title="Page titles & descriptions" description="What Google shows for each main page. Projects, articles, services and jobs have their own SEO card in their editor." actions={<LangTabs value={lang} onChange={setLang} />}>
+        <Card title={tr("Page titles & descriptions")} description={tr("What Google shows for each main page. Projects, articles, services and jobs have their own SEO card in their editor.")} actions={<LangTabs value={lang} onChange={setLang} />}>
           {!texts.data ? (
             <Loading />
           ) : (
@@ -276,16 +278,31 @@ export default function SeoPage() {
                   <section key={pg.key} id={`meta-${pg.key}`} className="grid gap-5 rounded-xl border border-fg/[0.07] p-4 transition-shadow lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
                     <div className="space-y-3">
                       <p className="flex items-center gap-2 text-sm font-semibold">
-                        {pg.label}
-                        <a href={`/${lang}${pg.path}`} target="_blank" rel="noreferrer" className="text-fg/35 hover:text-fg" title="View page">
+                        {trNode(pg.label)}
+                        <a href={`/${lang}${pg.path}`} target="_blank" rel="noreferrer" className="text-fg/35 hover:text-fg" title={tr("View page")}>
                           <Icon name="external" className="h-3.5 w-3.5" />
                         </a>
+                        <span className="flex-1" />
+                        <AiAssist
+                          mode="seo"
+                          field="seo"
+                          label={`SEO — ${trNode(pg.label)}`}
+                          lang={lang}
+                          value={[title, desc].filter(Boolean).join("\n")}
+                          resource="website_page"
+                          context={() => ({ page: pg.label, url: `/${lang}${pg.path}`, site_keywords: mk?.keywords?.[lang] || "" })}
+                          onSeo={(r) => {
+                            // The site adds " — PSIPROD" itself to every page title but the home page.
+                            if (r.title) setText(tKey, pg.key === "home" ? r.title : r.title.replace(/\s*[|—–-]\s*PSIPROD\s*$/i, ""));
+                            if (r.description) setText(dKey, r.description);
+                          }}
+                        />
                       </p>
-                      <Field label={<span className="flex items-center justify-between gap-3"><span>Title{pg.key !== "home" && <span className="ms-1 font-normal text-fg/40">(“{SUFFIX.trim()}” is added)</span>}</span><Counter value={fullTitle} max={TITLE_MAX} /></span>}>
-                        <Input value={title} onChange={(e) => setText(tKey, e.target.value)} dir={isAr ? "rtl" : undefined} />
+                      <Field label={<span className="flex items-center justify-between gap-3"><span>{tr("Title")}{pg.key !== "home" && <span className="ms-1 font-normal text-fg/40">(“{SUFFIX.trim()}{tr("” is added)")}</span>}</span><Counter value={fullTitle} max={TITLE_MAX} /></span>}>
+                        <Input value={title} onChange={(e) => setText(tKey, e.target.value)} dir={isAr ? "rtl" : "ltr"} />
                       </Field>
-                      <Field label={<span className="flex items-center justify-between gap-3"><span>Description</span><Counter value={desc} max={DESC_MAX} min={DESC_MIN} /></span>}>
-                        <Textarea value={desc} onChange={(e) => setText(dKey, e.target.value)} rows={3} dir={isAr ? "rtl" : undefined} />
+                      <Field label={<span className="flex items-center justify-between gap-3"><span>{tr("Description")}</span><Counter value={desc} max={DESC_MAX} min={DESC_MIN} /></span>}>
+                        <Textarea value={desc} onChange={(e) => setText(dKey, e.target.value)} rows={3} dir={isAr ? "rtl" : "ltr"} />
                       </Field>
                     </div>
                     <div className="self-center">
@@ -300,28 +317,42 @@ export default function SeoPage() {
 
         {/* ---- global settings */}
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card title="Social sharing" description="Default image and X (Twitter) account used when a page is shared.">
+          <Card title={tr("Social sharing")} description={tr("Default image and X (Twitter) account used when a page is shared.")}>
             {!mk ? (
               <Loading />
             ) : (
               <div className="space-y-5">
-                <MediaField label="Default share image" value={mk.og_image || ""} onChange={(v) => setMk({ ...mk, og_image: v })} hint="1200 × 630 px. Used for pages without their own image. Leave empty for the built-in image." aspect="aspect-[1200/630]" />
-                <Field label="X (Twitter) account" hint="Shown as the site's account on X cards.">
-                  <Input value={mk.twitter_handle || ""} onChange={(e) => setMk({ ...mk, twitter_handle: e.target.value })} placeholder="@psiprodofficial" />
+                <MediaField label={tr("Default share image")} value={mk.og_image || ""} onChange={(v) => setMk({ ...mk, og_image: v })} hint={tr("1200 × 630 px. Used for pages without their own image. Leave empty for the built-in image.")} aspect="aspect-[1200/630]" />
+                <Field label={tr("X (Twitter) account")} hint={tr("Shown as the site's account on X cards.")}>
+                  <Input value={mk.twitter_handle || ""} onChange={(e) => setMk({ ...mk, twitter_handle: e.target.value })} placeholder={tr("@psiprodofficial")} />
                 </Field>
               </div>
             )}
           </Card>
-          <Card title="Keywords & indexing" actions={<LangTabs value={lang} onChange={setLang} />}>
+          <Card title={tr("Keywords & indexing")} actions={<LangTabs value={lang} onChange={setLang} />}>
             {!mk ? (
               <Loading />
             ) : (
               <div className="space-y-5">
-                <Field label={<>Main keywords <span className="ms-1 text-[11px] font-normal uppercase tracking-wide text-fg/35">{lang}</span></>} hint="Comma-separated. Use them in titles, descriptions and articles — Google reads the text, not this list (it is still added as a meta keywords tag for other engines).">
-                  <Textarea value={mk.keywords?.[lang] || ""} onChange={(e) => setMk({ ...mk, keywords: { ...(mk.keywords || {}), [lang]: e.target.value } })} rows={4} dir={lang === "ar" ? "rtl" : undefined} />
+                <Field
+                  label={<>{tr("Main keywords")} <span className="ms-1 text-[11px] font-normal uppercase tracking-wide text-fg/35">{lang}</span></>}
+                  action={
+                    <AiAssist
+                      field="seo_keywords"
+                      label={tr("Main keywords")}
+                      lang={lang}
+                      value={mk.keywords?.[lang] || ""}
+                      resource="website"
+                      multiline
+                      onApply={(t) => setMk({ ...mk, keywords: { ...(mk.keywords || {}), [lang]: t } })}
+                      onTranslate={(t) => setMk({ ...mk, keywords: { ...(mk.keywords || {}), ...t } })}
+                    />
+                  }
+                  hint={tr("Comma-separated. Use them in titles, descriptions and articles — Google reads the text, not this list (it is still added as a meta keywords tag for other engines).")}>
+                  <Textarea value={mk.keywords?.[lang] || ""} onChange={(e) => setMk({ ...mk, keywords: { ...(mk.keywords || {}), [lang]: e.target.value } })} rows={4} dir={lang === "ar" ? "rtl" : "ltr"} />
                 </Field>
                 <div className={cn("rounded-xl border p-4", mk.noindex ? "border-brand/30 bg-brand/[0.05]" : "border-fg/[0.07]")}>
-                  <Toggle checked={!!mk.noindex} onChange={(v) => setMk({ ...mk, noindex: v })} label="Hide the whole website from search engines" hint="Only for a staging copy or maintenance. When on, Google removes the website from its results." />
+                  <Toggle checked={!!mk.noindex} onChange={(v) => setMk({ ...mk, noindex: v })} label={tr("Hide the whole website from search engines")} hint={tr("Only for a staging copy or maintenance. When on, Google removes the website from its results.")} />
                 </div>
               </div>
             )}

@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Section } from "./roles";
 
-export type AdminUser = { id: number; name: string; email: string; role?: string };
+export type AdminUser = { id: number; name: string; email: string; role?: string; avatar?: string; last_login_at?: string | null };
 
 export type AdminCtxValue = {
   user: AdminUser | null;

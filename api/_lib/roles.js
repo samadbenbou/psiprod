@@ -23,13 +23,14 @@ export const ROLE_SECTIONS = {
 };
 
 /** Sections every signed-in user can use. */
-const OPEN = new Set(['stats', 'account', 'activity', 'me']);
+const OPEN = new Set(['stats', 'account', 'activity', 'me', 'notifications', 'ai']);
 
 /** /api/admin/<first segment> => section */
 const SECTION_OF = /** @type {Record<string, string>} */ ({
   projects: 'content',
   services: 'content',
   productions: 'content',
+  production_videos: 'content',
   artists: 'content',
   clients: 'content',
   milestones: 'content',
@@ -67,7 +68,8 @@ export function can(role, section) {
 export function sectionOf(seg) {
   const first = seg[1] || '';
   if (OPEN.has(first)) return 'open';
-  if (first === 'biz' && seg[2] === 'staff') return 'staff';
+  // Staff and HR documents (attestations, payslips) are open to finance and HR; contracts stay in "biz".
+  if (first === 'biz' && (seg[2] === 'staff' || seg[2] === 'hr-documents')) return 'staff';
   // Reading the media library is needed by every role that picks an image.
   return SECTION_OF[first] || 'admin';
 }
@@ -85,4 +87,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat'];
+export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai'];

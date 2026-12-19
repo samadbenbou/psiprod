@@ -2,6 +2,7 @@
 /** Editable content types and their generic CRUD handlers (same behaviour as the PHP API). */
 import { one, query, rows, scalar, settingsAll } from './db.js';
 import { HttpError, LANGS, slugify } from './http.js';
+import { youtubeThumb } from './video-url.js';
 
 const tr = (/** @type {string[]} */ ...names) => names.flatMap((n) => LANGS.map((l) => `${n}_${l}`));
 
@@ -9,11 +10,14 @@ const tr = (/** @type {string[]} */ ...names) => names.flatMap((n) => LANGS.map(
  * @typedef {{
  *   fields: string[], int: string[], bool: string[], json: string[], jsonobj?: string[], date?: string[], nullable?: string[],
  *   slug_from?: string, required?: string[], reserved_slugs?: string[], order: string, no_create?: boolean,
- *   timestamps?: boolean
+ *   timestamps?: boolean, refs?: Record<string, string>, new_first?: boolean
  * }} ResourceDef
+ * refs: { column: table } ids that must exist in another table (422 otherwise).
+ * new_first: new rows are sorted first instead of last.
  */
 
-const SEO = tr('seo_title', 'seo_description');
+// Per-page SEO: meta title / description / keywords per language, share image, canonical URL, noindex.
+const SEO = [...tr('seo_title', 'seo_description', 'seo_keywords'), 'og_image', 'canonical_url', 'noindex'];
 
 /** @type {Record<string, ResourceDef>} */
 export const RESOURCES = {
@@ -81,12 +85,20 @@ export const RESOURCES = {
     fields: ['category', 'keywords', 'link', 'sort', 'active', ...tr('question', 'answer')],
     int: ['sort'], bool: ['active'], json: [], required: ['question_en'], order: 'sort ASC, id ASC', timestamps: true,
   },
+  production_videos: {
+    // Episodes / videos of a production, shown on its channel page. video_url: YouTube, Vimeo or an uploaded MP4/WebM.
+    fields: ['production_id', 'slug', 'video_url', 'thumbnail', 'duration', 'published_at', 'featured', 'sort', 'active', ...tr('title', 'description')],
+    int: ['production_id', 'sort'], bool: ['featured', 'active'], json: [], date: ['published_at'], refs: { production_id: 'productions' },
+    slug_from: 'title_en', required: ['production_id', 'title_en', 'video_url'], order: 'production_id ASC, sort ASC, id DESC', timestamps: true, new_first: true,
+  },
   messages: {
     fields: ['is_read'], int: [], bool: ['is_read'], json: [], order: 'created_at DESC, id DESC', no_create: true,
   },
 };
+// The SEO "noindex" switch is a boolean wherever the SEO fields are used.
+for (const def of Object.values(RESOURCES)) if (def.fields.includes('noindex') && !def.bool.includes('noindex')) def.bool.push('noindex');
 
-const TABLES_WITH_UPDATED_AT = new Set(['services', 'projects', 'productions', 'posts', 'pages', 'jobs', 'faqs']);
+const TABLES_WITH_UPDATED_AT = new Set(['services', 'projects', 'productions', 'posts', 'pages', 'jobs', 'faqs', 'production_videos']);
 
 /** Cast DB values to proper JSON types. @param {string} resource @param {Record<string, any>} row */
 export function normalizeRow(resource, row) {
@@ -183,6 +195,10 @@ async function prepareValues(resource, input, id = null) {
     if (id === null && (values[req] === undefined || values[req] === '')) throw new HttpError(422, 'validation', { field: req });
     if (id !== null && req in values && values[req] === '') throw new HttpError(422, 'validation', { field: req });
   }
+  for (const [col, table] of Object.entries(def.refs || {})) {
+    if (!(col in values) || (values[col] === null && def.nullable?.includes(col))) continue;
+    if (!(await one(`SELECT id FROM ${table} WHERE id = $1`, [values[col]]))) throw new HttpError(422, 'validation', { field: col });
+  }
   if (def.slug_from) {
     let source = values.slug || '';
     if (source === '' && id === null) source = String(values[def.slug_from] || '');
@@ -200,7 +216,7 @@ async function prepareValues(resource, input, id = null) {
 export async function createRow(/** @type {string} */ resource, /** @type {Record<string, any>} */ input) {
   const values = await prepareValues(resource, input);
   if (!('sort' in values) && RESOURCES[resource].fields.includes('sort')) {
-    values.sort = Number(await scalar(`SELECT COALESCE(MAX(sort), 0) + 1 FROM ${resource}`));
+    values.sort = Number(await scalar(RESOURCES[resource].new_first ? `SELECT COALESCE(MIN(sort), 1) - 1 FROM ${resource}` : `SELECT COALESCE(MAX(sort), 0) + 1 FROM ${resource}`));
   }
   const cols = Object.keys(values);
   const r = await query(
@@ -238,6 +254,7 @@ export async function publicSitePayload() {
   const settings = await settingsAll();
   delete settings.notify_email;
   delete settings.biz; // commercial module settings are private
+  delete settings.biz_hr; // payroll scale & HR signatory: private
   delete settings.careers_email; // HR inbox address: private
   delete settings.careers_autoreply;
   delete settings.chat; // live chat settings: served by /api/chat/config
@@ -256,5 +273,15 @@ export async function publicSitePayload() {
     question_en: f.question_en, question_fr: f.question_fr, question_ar: f.question_ar,
     answer_en: f.answer_en, answer_fr: f.answer_fr, answer_ar: f.answer_ar,
   }));
-  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages, jobs, faqs };
+  // Videos of published productions (channel pages), in the order set in /admin.
+  const productionIds = new Set(productions.map((p) => p.id));
+  const production_videos = (await listRows('production_videos', true))
+    .filter((v) => productionIds.has(v.production_id))
+    .map((v) => ({
+      id: v.id, production_id: v.production_id, slug: v.slug, video_url: v.video_url,
+      thumbnail: v.thumbnail || youtubeThumb(v.video_url), duration: v.duration,
+      published_at: v.published_at || String(v.created_at || '').slice(0, 10) || null, featured: v.featured, sort: v.sort,
+      ...Object.fromEntries(tr('title', 'description').map((k) => [k, v[k] ?? ''])),
+    }));
+  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages, jobs, faqs, production_videos };
 }

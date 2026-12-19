@@ -5,12 +5,13 @@ import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { Button, Card, Icon, IconButton, Loading, PageHeader, useFeedback } from "../ui";
 import { CONVERSIONS, DOC_META, METHODS, STATUS_META, dateFr, docPath, money, statusLabel } from "./calc";
-import { Menu, PaymentModal, Pill, StatusPill, type MenuItem } from "./components";
+import { Menu, PaymentModal, Pill, StatusPill, docLabel, type MenuItem } from "./components";
 import { DocumentView, PrintStage, ScaledPaper, type DocVariant } from "./DocumentView";
 import { downloadBlob, pdfName, printStage, renderPdf } from "./pdf";
 import { ShareModal } from "./ShareModal";
 import { useBiz } from "./store";
 import type { BizDoc, DocRenderData, DocType, Party, Payment } from "./types";
+import { tr } from "../i18n";
 
 type Related = { id: number; type: DocType; number: string; date: string; total: number; status: string; currency: string };
 
@@ -90,7 +91,7 @@ export function DocumentPage({ type }: { type: DocType }) {
     [variant],
   );
 
-  if (!doc || !biz || !data) return <Loading label="Chargement du document…" />;
+  if (!doc || !biz || !data) return <Loading label={tr("Chargement du document…")} />;
 
   const run = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
@@ -114,7 +115,7 @@ export function DocumentPage({ type }: { type: DocType }) {
     run("convert", async () => {
       const restock = to === "credit" ? await fb.confirm({ title: "Remettre les articles en stock ?", text: "Choisissez « Oui » pour un retour de marchandise. Pour une simple correction de prix, choisissez « Non ».", confirmLabel: "Oui, remettre en stock" }) : false;
       const r = await api<{ item: BizDoc }>(`admin/biz/documents/${doc.id}/convert`, { method: "POST", json: { to, restock } });
-      fb.success(`${DOC_META[to].label} ${r.item.number} créé${to === "invoice" ? "e" : ""}.`);
+      fb.success(tr("Document créé : {doc} {number}", { doc: docLabel(to), number: r.item.number }));
       nav(`${DOC_META[to].path}/${r.item.id}/edit`);
     });
 
@@ -126,7 +127,7 @@ export function DocumentPage({ type }: { type: DocType }) {
     });
 
   const remove = async () => {
-    if (!(await fb.confirm({ title: `Supprimer ${m.article} ${doc.number} ?`, text: "Les mouvements de stock liés sont annulés. Cette action est définitive.", confirmLabel: "Supprimer", danger: true }))) return;
+    if (!(await fb.confirm({ title: tr("Supprimer {article} {number} ?", { article: tr(m.article), number: doc.number }), text: "Les mouvements de stock liés sont annulés. Cette action est définitive.", confirmLabel: "Supprimer", danger: true }))) return;
     await run("del", async () => {
       await api(`admin/biz/documents/${doc.id}`, { method: "DELETE" });
       fb.success("Document supprimé.");
@@ -145,8 +146,9 @@ export function DocumentPage({ type }: { type: DocType }) {
 
   const payable = (type === "invoice" || type === "purchase") && !["draft", "cancelled"].includes(doc.status) && doc.remaining > 0.005;
   const more: MenuItem[] = [
-    ...CONVERSIONS[type].map((c) => ({ label: c.label, icon: "convert", onClick: () => convert(c.to), disabled: type === "delivery" && doc.status === "invoiced" })),
+    ...CONVERSIONS[type].map((c) => ({ label: tr(c.label), icon: "convert", onClick: () => convert(c.to), disabled: type === "delivery" && doc.status === "invoiced" })),
     ...(CONVERSIONS[type].length ? [{ label: "", divider: true }] : []),
+    ...(type === "quote" ? [{ label: "Créer un contrat", icon: "stamp", to: `/admin/sales/contracts/new?quote=${doc.id}` }] : []),
     { label: "Dupliquer", icon: "duplicate", onClick: duplicate },
     { label: "Imprimer", icon: "printer", onClick: () => run("print", () => printStage("a4")) },
     {
@@ -171,23 +173,23 @@ export function DocumentPage({ type }: { type: DocType }) {
   return (
     <div>
       <PageHeader
-        title={`${m.label} ${doc.number}`}
+        title={`${docLabel(type)} ${doc.number}`}
         back={m.path}
         description={`${doc.party_name || "—"} · ${dateFr(doc.date)}${doc.subject ? ` · ${doc.subject}` : ""}`}
         actions={
           <>
             <Button icon="edit" onClick={() => nav(`${m.path}/${doc.id}/edit`)}>
-              Éditer
+              {tr("Éditer")}
             </Button>
             <Button icon="download" loading={busy === "pdf"} onClick={() => run("pdf", async () => downloadBlob(await getPdf("a4"), pdfName(doc.number, doc.party_name)))}>
-              PDF
+              {tr("PDF")}
             </Button>
             <Button variant="dark" icon="share" onClick={() => setShare(true)}>
-              Partager
+              {tr("Partager")}
             </Button>
             {payable && (
               <Button variant="primary" icon="wallet" onClick={() => setPay(true)}>
-                {type === "purchase" ? "Régler" : "Paiement"}
+                {type === "purchase" ? tr("Régler") : tr("Paiement")}
               </Button>
             )}
             <Menu items={more} />
@@ -210,9 +212,9 @@ export function DocumentPage({ type }: { type: DocType }) {
           <Card>
             <div className="flex items-center justify-between gap-2">
               <StatusPill status={doc.effective_status} type={type} />
-              {doc.sent_at && <span className="text-xs text-fg/45">Envoyé le {dateFr(doc.sent_at)}</span>}
+              {doc.sent_at && <span className="text-xs text-fg/45">{tr("Envoyé le")} {dateFr(doc.sent_at)}</span>}
             </div>
-            <p className="mt-4 text-[13px] text-fg/50">{type === "credit" ? "Montant de l’avoir" : "Montant TTC"}</p>
+            <p className="mt-4 text-[13px] text-fg/50">{type === "credit" ? tr("Montant de l’avoir") : tr("Montant TTC")}</p>
             <p className="text-2xl font-bold tabular-nums">{money(doc.total, doc.currency)}</p>
             {doc.currency !== "MAD" && <p className="text-xs text-fg/45">≈ {money(doc.total * doc.fx_rate, "MAD")}</p>}
             {(type === "invoice" || type === "purchase") && !["draft", "cancelled"].includes(doc.status) && (
@@ -222,24 +224,24 @@ export function DocumentPage({ type }: { type: DocType }) {
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <dt className="text-fg/45">Réglé</dt>
+                    <dt className="text-fg/45">{tr("Réglé")}</dt>
                     <dd className="font-semibold tabular-nums">{money(doc.paid, doc.currency)}</dd>
-                    {doc.credited > 0.005 && <dd className="text-xs text-fg/50">+ avoirs {money(doc.credited, doc.currency)}</dd>}
+                    {doc.credited > 0.005 && <dd className="text-xs text-fg/50">{tr("+ avoirs")} {money(doc.credited, doc.currency)}</dd>}
                   </div>
                   <div>
-                    <dt className="text-fg/45">Reste à payer</dt>
+                    <dt className="text-fg/45">{tr("Reste à payer")}</dt>
                     <dd className={cn("font-semibold tabular-nums", doc.remaining > 0 && "text-brand-600")}>{money(doc.remaining, doc.currency)}</dd>
                   </div>
                   <div>
-                    <dt className="text-fg/45">Échéance</dt>
+                    <dt className="text-fg/45">{tr("Échéance")}</dt>
                     <dd className={cn("font-medium", doc.days_overdue > 0 && "text-brand-600")}>
                       {dateFr(doc.due_date)}
-                      {doc.days_overdue > 0 && <span className="block text-xs">{doc.days_overdue} j de retard</span>}
+                      {doc.days_overdue > 0 && <span className="block text-xs">{doc.days_overdue} {tr("j de retard")}</span>}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-fg/45">Mode</dt>
-                    <dd className="font-medium">{METHODS[doc.payment_method] || "—"}</dd>
+                    <dt className="text-fg/45">{tr("Mode")}</dt>
+                    <dd className="font-medium">{METHODS[doc.payment_method] ? tr(METHODS[doc.payment_method]) : "—"}</dd>
                   </div>
                 </dl>
               </>
@@ -248,12 +250,12 @@ export function DocumentPage({ type }: { type: DocType }) {
 
           {(type === "invoice" || type === "purchase") && (
             <Card
-              title="Paiements"
+              title={tr("Paiements")}
               padded={false}
               actions={
                 payable ? (
                   <Button size="sm" icon="plus" onClick={() => setPay(true)}>
-                    Ajouter
+                    {tr("Ajouter")}
                   </Button>
                 ) : undefined
               }
@@ -268,22 +270,22 @@ export function DocumentPage({ type }: { type: DocType }) {
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold tabular-nums">{money(p.amount, doc.currency)}</span>
                         <span className="block truncate text-xs text-fg/45">
-                          {dateFr(p.date)} · {METHODS[p.method] || p.method}
+                          {dateFr(p.date)} · {METHODS[p.method] ? tr(METHODS[p.method]) : p.method}
                           {p.reference ? ` · ${p.reference}` : ""}
                         </span>
                       </span>
-                      <IconButton icon="trash" label="Supprimer le paiement" onClick={() => deletePayment(p)} />
+                      <IconButton icon="trash" label={tr("Supprimer le paiement")} onClick={() => deletePayment(p)} />
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="px-5 py-4 text-sm text-fg/45">Aucun paiement enregistré.</p>
+                <p className="px-5 py-4 text-sm text-fg/45">{tr("Aucun paiement enregistré.")}</p>
               )}
             </Card>
           )}
 
           {related.length > 0 && (
-            <Card title="Documents liés" padded={false}>
+            <Card title={tr("Documents liés")} padded={false}>
               <ul className="divide-y divide-fg/[0.06]">
                 {related.map((r) => (
                   <li key={r.id}>
@@ -292,7 +294,7 @@ export function DocumentPage({ type }: { type: DocType }) {
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{r.number}</span>
                         <span className="block text-xs text-fg/45">
-                          {DOC_META[r.type].label} · {dateFr(r.date)}
+                          {docLabel(r.type)} · {dateFr(r.date)}
                         </span>
                       </span>
                       <Pill tone={STATUS_META[r.status]?.tone || "neutral"}>{statusLabel(r.status, r.type)}</Pill>
@@ -304,7 +306,7 @@ export function DocumentPage({ type }: { type: DocType }) {
           )}
 
           {party && (
-            <Card title={type === "purchase" ? "Fournisseur" : "Client"}>
+            <Card title={type === "purchase" ? tr("Fournisseur") : tr("Client")}>
               <Link to={`${type === "purchase" ? "/admin/purchases/suppliers" : "/admin/sales/clients"}/${party.id}`} className="font-semibold hover:text-brand-600">
                 {party.name}
               </Link>

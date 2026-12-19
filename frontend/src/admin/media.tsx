@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { api, ApiError } from "../lib/api";
 import { cn } from "../lib/utils";
+import { youtubeThumb } from "../lib/video";
 import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, errorMessage, formatBytes, useFeedback } from "./ui";
+import { tr } from "./i18n";
 
 export type MediaItem = {
   id: number | null;
@@ -169,6 +171,14 @@ export function MediaThumb({ path, mime, className }: { path: string; mime?: str
   if (!path) return <div className={cn("grid place-items-center bg-fg/[0.04] text-fg/25", className)}><Icon name="media" className="h-6 w-6" /></div>;
   if (isImage({ path, mime })) return <img src={path} alt="" loading="lazy" className={cn("bg-[repeating-conic-gradient(#eee_0_25%,#fff_0_50%)] bg-[length:14px_14px]", className?.includes("object-contain") ? "" : "object-cover", className)} />;
   if (isVideo({ path, mime })) return <video src={path} muted preload="metadata" className={cn("bg-ink object-cover", className)} />;
+  const yt = youtubeThumb(path);
+  if (yt)
+    return (
+      <div className={cn("grid place-items-center overflow-hidden bg-ink text-white/50", className)}>
+        <Icon name="video" className="col-start-1 row-start-1 h-7 w-7" />
+        <img src={yt} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.display = "none")} className="col-start-1 row-start-1 h-full w-full object-cover" />
+      </div>
+    );
   return (
     <div className={cn("grid place-items-center bg-fg/[0.04] text-fg/40", className)}>
       <Icon name="file" className="h-7 w-7" />
@@ -311,10 +321,10 @@ export function MediaLibrary({
         </div>
         <div className="relative min-w-[180px] flex-1">
           <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search files…" className="ps-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search files…")} className="ps-9" />
         </div>
         <Button variant="dark" icon="upload" onClick={() => inputRef.current?.click()}>
-          Upload
+          {tr("Upload")}
         </Button>
         <input
           ref={inputRef}
@@ -336,7 +346,7 @@ export function MediaLibrary({
               <div className="flex items-center justify-between gap-3">
                 <span className="truncate font-medium">{u.name}</span>
                 {u.error ? (
-                  <IconButton icon="x" label="Dismiss" onClick={() => setUploads((list) => list.filter((x) => x.key !== u.key))} />
+                  <IconButton icon="x" label={tr("Dismiss")} onClick={() => setUploads((list) => list.filter((x) => x.key !== u.key))} />
                 ) : (
                   <span className="text-xs text-fg/50">{Math.round(u.progress * 100)}%</span>
                 )}
@@ -358,9 +368,9 @@ export function MediaLibrary({
       ) : visible.length === 0 ? (
         <Empty
           icon="upload"
-          title={tab === "uploads" ? "No uploaded files yet" : "No files found"}
-          text={tab === "uploads" ? "Drag & drop images or videos here, or use the Upload button. JPG and PNG images are converted to optimised WEBP automatically." : undefined}
-          action={tab === "uploads" ? <Button icon="upload" onClick={() => inputRef.current?.click()}>Choose files</Button> : undefined}
+          title={tab === "uploads" ? tr("No uploaded files yet") : tr("No files found")}
+          text={tab === "uploads" ? tr("Drag & drop images or videos here, or use the Upload button. JPG and PNG images are converted to optimised WEBP automatically.") : undefined}
+          action={tab === "uploads" ? <Button icon="upload" onClick={() => inputRef.current?.click()}>{tr("Choose files")}</Button> : undefined}
         />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
@@ -394,11 +404,11 @@ export function MediaLibrary({
                   </div>
                   {!selectMode && (
                     <div className="flex shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
-                      <IconButton icon="copy" label="Copy link" onClick={() => void copy(item)} />
-                      <a href={item.path} target="_blank" rel="noreferrer" title="Open" className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 hover:bg-fg/5 hover:text-fg">
+                      <IconButton icon="copy" label={tr("Copy link")} onClick={() => void copy(item)} />
+                      <a href={item.path} target="_blank" rel="noreferrer" title={tr("Open")} className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 hover:bg-fg/5 hover:text-fg">
                         <Icon name="external" className="h-4 w-4" />
                       </a>
-                      {!item.bundled && <IconButton icon="trash" label="Delete" onClick={() => void remove(item)} className="hover:text-brand" />}
+                      {!item.bundled && <IconButton icon="trash" label={tr("Delete")} onClick={() => void remove(item)} className="hover:text-brand" />}
                     </div>
                   )}
                 </div>
@@ -410,7 +420,7 @@ export function MediaLibrary({
 
       {drag && (
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl border-2 border-dashed border-brand bg-brand/5 text-sm font-semibold text-brand-600">
-          Drop files to upload
+          {tr("Drop files to upload")}
         </div>
       )}
     </div>
@@ -452,11 +462,11 @@ export function MediaPicker({
       open={open}
       onClose={onClose}
       size="xl"
-      title={multiple ? "Add files" : kind === "video" ? "Choose a video" : "Choose an image"}
+      title={multiple ? tr("Add files") : kind === "video" ? tr("Choose a video") : tr("Choose an image")}
       footer={
         <>
-          <span className="me-auto self-center text-sm text-fg/50">{sel.length ? `${sel.length} selected` : "Nothing selected"}</span>
-          <Button onClick={onClose}>Cancel</Button>
+          <span className="me-auto self-center text-sm text-fg/50">{sel.length ? `${sel.length} selected` : tr("Nothing selected")}</span>
+          <Button onClick={onClose}>{tr("Cancel")}</Button>
           <Button
             variant="primary"
             disabled={!sel.length}
@@ -465,7 +475,7 @@ export function MediaPicker({
               onClose();
             }}
           >
-            {multiple ? "Add selected" : "Use this file"}
+            {multiple ? tr("Add selected") : tr("Use this file")}
           </Button>
         </>
       }
@@ -485,18 +495,18 @@ export function MediaField({ label, value, onChange, kind = "image", hint, aspec
         <button type="button" onClick={() => setOpen(true)} className={cn("group relative w-full shrink-0 overflow-hidden rounded-xl border border-fg/10 @md:w-56", aspect)}>
           <MediaThumb path={value} className={cn("absolute inset-0 h-full w-full", fit === "contain" && "object-contain p-2")} />
           <span className="absolute inset-0 grid place-items-center bg-ink/0 text-xs font-semibold text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
-            {value ? "Replace" : "Choose"}
+            {value ? tr("Replace") : tr("Choose")}
           </span>
         </button>
         <div className="min-w-0 flex-1 space-y-2">
           <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={kind === "video" ? "/uploads/… or https://…" : "/uploads/…"} />
           <div className="flex flex-wrap gap-2">
             <Button size="sm" icon="media" onClick={() => setOpen(true)}>
-              {value ? "Replace" : "Choose from library"}
+              {value ? tr("Replace") : tr("Choose from library")}
             </Button>
             {value && (
               <Button size="sm" variant="ghost" icon="x" onClick={() => onChange("")}>
-                Remove
+                {tr("Remove")}
               </Button>
             )}
           </div>
@@ -522,7 +532,7 @@ export function GalleryField({ label, value, onChange, hint }: { label: string; 
     <Field label={label} hint={hint}>
       {value.length === 0 ? (
         <button type="button" onClick={() => setOpen(true)} className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-fg/15 py-10 text-sm text-fg/50 hover:border-brand hover:text-brand">
-          <Icon name="plus" className="h-5 w-5" /> Add gallery images
+          <Icon name="plus" className="h-5 w-5" /> {tr("Add gallery images")}
         </button>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -532,15 +542,15 @@ export function GalleryField({ label, value, onChange, hint }: { label: string; 
               <span className="absolute start-2 top-2 rounded-md bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold text-white">{i + 1}</span>
               <div className="flex items-center justify-between px-1 py-1">
                 <div className="flex">
-                  <IconButton icon="back" label="Move left" onClick={() => move(i, -1)} disabled={i === 0} />
-                  <IconButton icon="back" label="Move right" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="[&_svg]:rotate-180" />
+                  <IconButton icon="back" label={tr("Move left")} onClick={() => move(i, -1)} disabled={i === 0} />
+                  <IconButton icon="back" label={tr("Move right")} onClick={() => move(i, 1)} disabled={i === value.length - 1} className="[&_svg]:rotate-180" />
                 </div>
-                <IconButton icon="trash" label="Remove from gallery" onClick={() => onChange(value.filter((_, k) => k !== i))} className="hover:text-brand" />
+                <IconButton icon="trash" label={tr("Remove from gallery")} onClick={() => onChange(value.filter((_, k) => k !== i))} className="hover:text-brand" />
               </div>
             </div>
           ))}
           <button type="button" onClick={() => setOpen(true)} className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-fg/15 text-xs text-fg/50 hover:border-brand hover:text-brand">
-            <Icon name="plus" className="h-5 w-5" /> Add images
+            <Icon name="plus" className="h-5 w-5" /> {tr("Add images")}
           </button>
         </div>
       )}

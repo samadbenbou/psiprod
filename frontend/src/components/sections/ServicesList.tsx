@@ -50,14 +50,14 @@ export function ServicesList({ showHeading = true }: { showHeading?: boolean }) 
               <Link
                 to={path(`/services/${s.slug}`)}
                 onPointerEnter={() => setActive(i)}
-                className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-5 border-t border-white/12 py-7 sm:gap-10 sm:py-9 lg:grid-cols-[80px_1.2fr_1fr_auto]"
+                className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-t border-white/12 py-7 sm:gap-10 sm:py-9 lg:grid-cols-[80px_minmax(0,1.2fr)_minmax(0,1fr)_auto]"
               >
                 <span className="text-sm font-medium tabular-nums text-white/40 transition-colors group-hover:text-brand">{pad2(i + 1)}</span>
-                <span className="display text-[clamp(1.7rem,4.6vw,4.5rem)] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:translate-x-4 rtl:group-hover:-translate-x-4">
+                <span className="display min-w-0 hyphens-auto break-words text-[clamp(1.7rem,4.6vw,4.5rem)] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:translate-x-4 rtl:group-hover:-translate-x-4">
                   {tf(s, "title")}
                 </span>
                 <span className="hidden max-w-md text-[15px] leading-relaxed text-white/50 transition-colors group-hover:text-white/80 lg:block">{tf(s, "summary")}</span>
-                <span className="grid h-12 w-12 place-items-center rounded-full border border-white/20 transition-all duration-500 group-hover:rotate-45 group-hover:border-brand group-hover:bg-brand sm:h-16 sm:w-16">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20 transition-all duration-500 group-hover:rotate-45 group-hover:border-brand group-hover:bg-brand sm:h-16 sm:w-16">
                   <ArrowUpRight className="h-5 w-5" />
                 </span>
                 <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-brand transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-x-100 rtl:origin-right" />

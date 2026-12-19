@@ -10,6 +10,7 @@ import { CURRENCY_LABEL, METHODS, TAX_OPTIONS, dateFr, downloadCsv, money, money
 import { Menu, PartySelect, PeriodSelect, Pill, SearchInput, SkeletonRows, TableWrap, Tabs, Td, Th, Toolbar, periodOf, useSort, type Period } from "./components";
 import { useBiz } from "./store";
 import type { Currency, Expense } from "./types";
+import { tr, trn, trNode } from "../i18n";
 
 const EXP_STATUS: Record<Expense["status"], { label: string; tone: "green" | "blue" | "amber" | "red" }> = {
   paid: { label: "Payée", tone: "green" },
@@ -59,7 +60,7 @@ export function ExpensesPage() {
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     return (rows || []).filter(
-      (e) => (tab === "all" || (tab === "unpaid" ? e.remaining > 0 : e.status === "overdue")) && (!cat || e.category === cat) && (!s || `${e.description} ${e.reference} ${e.category} ${e.supplier_name || ""}`.toLowerCase().includes(s)),
+      (e) => (tab === "all" || (tab === "unpaid" ? e.remaining > 0 : e.status === "overdue")) && (!cat || e.category === cat) && (!s || `${trNode(e.description)} ${e.reference} ${e.category} ${e.supplier_name || ""}`.toLowerCase().includes(s)),
     );
   }, [rows, q, cat, tab]);
   const { sorted, by } = useSort(filtered, { key: "date", dir: "desc" }, (e, k) => (k === "amount" ? e.amount_mad : k === "remaining" ? e.remaining * e.fx_rate : k === "category" ? e.category : `${e.date}${String(e.id).padStart(8, "0")}`));
@@ -97,8 +98,8 @@ export function ExpensesPage() {
   return (
     <div>
       <PageHeader
-        title="Dépenses"
-        description="Charges de l’agence : loyer, location de matériel de tournage, logiciels, sous-traitance, déplacements…"
+        title={tr("Dépenses")}
+        description={tr("Charges de l’agence : loyer, location de matériel de tournage, logiciels, sous-traitance, déplacements…")}
         actions={
           <>
             <Button
@@ -112,19 +113,19 @@ export function ExpensesPage() {
                 )
               }
             >
-              Export CSV
+              {tr("Export CSV")}
             </Button>
             <Button variant="primary" icon="plus" onClick={() => setEdit({})}>
-              Nouvelle dépense
+              {tr("Nouvelle dépense")}
             </Button>
           </>
         }
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Total des dépenses" value={money0(total)} icon="receipt" sub={`${rows?.length ?? 0} dépense(s) · TTC`} />
-        <StatTile label="Payé" value={money0(paid)} icon="wallet" tone="success" />
-        <StatTile label="Reste à payer" value={money0(due)} icon="coins" tone="warning" onClick={() => setTab("unpaid")} />
-        <StatTile label="En retard" value={String(overdue.length)} icon="alert" tone="danger" sub={money0(overdue.reduce((a, e) => a + e.remaining * e.fx_rate, 0))} onClick={() => setTab("overdue")} />
+        <StatTile label={tr("Total des dépenses")} value={money0(total)} icon="receipt" sub={trn(rows?.length ?? 0, "{n} dépense · TTC", "{n} dépenses · TTC")} />
+        <StatTile label={tr("Payé")} value={money0(paid)} icon="wallet" tone="success" />
+        <StatTile label={tr("Reste à payer")} value={money0(due)} icon="coins" tone="warning" onClick={() => setTab("unpaid")} />
+        <StatTile label={tr("En retard")} value={String(overdue.length)} icon="alert" tone="danger" sub={money0(overdue.reduce((a, e) => a + e.remaining * e.fx_rate, 0))} onClick={() => setTab("overdue")} />
       </div>
       <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
@@ -139,9 +140,9 @@ export function ExpensesPage() {
             ]}
           />
           <Toolbar>
-            <SearchInput value={q} onChange={setQ} placeholder="Description, référence, fournisseur…" className="w-full sm:w-72" />
-            <Select value={cat} onChange={(e) => setCat(e.target.value)} className="w-auto min-w-[180px]" aria-label="Catégorie">
-              <option value="">Toutes catégories</option>
+            <SearchInput value={q} onChange={setQ} placeholder={tr("Description, référence, fournisseur…")} className="w-full sm:w-72" />
+            <Select value={cat} onChange={(e) => setCat(e.target.value)} className="w-auto min-w-[180px]" aria-label={tr("Catégorie")}>
+              <option value="">{tr("Toutes catégories")}</option>
               {cats.map((c) => (
                 <option key={c}>{c}</option>
               ))}
@@ -151,11 +152,11 @@ export function ExpensesPage() {
           {rows !== null && !sorted.length ? (
             <Empty
               icon="receipt"
-              title="Aucune dépense"
-              text="Enregistrez vos charges pour suivre la rentabilité de l’agence."
+              title={tr("Aucune dépense")}
+              text={tr("Enregistrez vos charges pour suivre la rentabilité de l’agence.")}
               action={
                 <Button variant="primary" icon="plus" onClick={() => setEdit({})}>
-                  Nouvelle dépense
+                  {tr("Nouvelle dépense")}
                 </Button>
               }
             />
@@ -163,18 +164,18 @@ export function ExpensesPage() {
             <TableWrap minWidth={820}>
               <thead>
                 <tr>
-                  <Th {...by("date")}>Date</Th>
-                  <Th>Description</Th>
-                  <Th {...by("category")}>Catégorie</Th>
+                  <Th {...by("date")}>{tr("Date")}</Th>
+                  <Th>{tr("Description")}</Th>
+                  <Th {...by("category")}>{tr("Catégorie")}</Th>
                   <Th align="right" {...by("amount")}>
-                    Montant
+                    {tr("Montant")}
                   </Th>
                   <Th align="right" {...by("remaining")}>
-                    Reste
+                    {tr("Reste")}
                   </Th>
-                  <Th>Statut</Th>
+                  <Th>{tr("Statut")}</Th>
                   <Th align="right" className="w-[90px]">
-                    Actions
+                    {tr("Actions")}
                   </Th>
                 </tr>
               </thead>
@@ -186,8 +187,8 @@ export function ExpensesPage() {
                     <tr key={e.id} className="hover:bg-fg/[0.015]">
                       <Td className="whitespace-nowrap text-fg/70">{dateFr(e.date)}</Td>
                       <Td className="max-w-[260px]">
-                        <button type="button" onClick={() => setEdit(e)} className="block max-w-full truncate text-left font-semibold hover:text-brand-600">
-                          {e.description || e.category || "Dépense"}
+                        <button type="button" onClick={() => setEdit(e)} className="block max-w-full truncate text-start font-semibold hover:text-brand-600">
+                          {e.description || e.category || tr("Dépense")}
                         </button>
                         <span className="block truncate text-xs text-fg/45">{[e.supplier_name, e.reference, e.attachment ? "📎 justificatif" : ""].filter(Boolean).join(" · ")}</span>
                       </Td>
@@ -197,14 +198,14 @@ export function ExpensesPage() {
                       </Td>
                       <Td align="right" className={cn("whitespace-nowrap", e.remaining > 0 ? "text-brand-600" : "text-fg/30")}>
                         {e.remaining > 0 ? money(e.remaining, e.currency) : "—"}
-                        {e.due_date && e.remaining > 0 && <span className="block text-[11px] text-fg/45">éch. {dateFr(e.due_date)}</span>}
+                        {e.due_date && e.remaining > 0 && <span className="block text-[11px] text-fg/45">{tr("éch.")} {dateFr(e.due_date)}</span>}
                       </Td>
                       <Td>
                         <Pill tone={EXP_STATUS[e.status].tone}>{EXP_STATUS[e.status].label}</Pill>
                       </Td>
                       <Td align="right">
                         <div className="flex justify-end gap-0.5">
-                          <IconButton icon="edit" label="Modifier" onClick={() => setEdit(e)} />
+                          <IconButton icon="edit" label={tr("Modifier")} onClick={() => setEdit(e)} />
                           <Menu
                             items={[
                               ...(e.remaining > 0 ? [{ label: "Marquer comme payée", icon: "check", onClick: () => markPaid(e) }] : []),
@@ -224,7 +225,7 @@ export function ExpensesPage() {
           )}
         </div>
         <aside>
-          <ChartCard title="Par catégorie" description="Période sélectionnée, en MAD TTC." table={{ head: ["Catégorie", "Montant"], rows: byCat.map((c) => [c.label, money0(c.value)]) }}>
+          <ChartCard title={tr("Par catégorie")} description={tr("Période sélectionnée, en MAD TTC.")} table={{ head: ["Catégorie", "Montant"], rows: byCat.map((c) => [c.label, money0(c.value)]) }}>
             <BarList items={byCat} format={(n) => money0(n)} color={SERIES[1]} />
           </ChartCard>
         </aside>
@@ -278,23 +279,23 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
       open={!!expense}
       onClose={onClose}
       size="lg"
-      title={f.id ? "Modifier la dépense" : "Nouvelle dépense"}
+      title={f.id ? tr("Modifier la dépense") : tr("Nouvelle dépense")}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Annuler
+            {tr("Annuler")}
           </Button>
           <Button variant="primary" icon="check" loading={saving} onClick={save}>
-            Enregistrer
+            {tr("Enregistrer")}
           </Button>
         </>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Date" required>
+        <Field label={tr("Date")} required>
           <Input type="date" value={f.date || ""} onChange={(e) => set("date", e.target.value)} />
         </Field>
-        <Field label="Catégorie">
+        <Field label={tr("Catégorie")}>
           <Select value={f.category || ""} onChange={(e) => set("category", e.target.value)}>
             <option value="">—</option>
             {(biz?.expense_categories || []).map((c) => (
@@ -303,37 +304,37 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
             {f.category && !(biz?.expense_categories || []).includes(f.category) && <option>{f.category}</option>}
           </Select>
         </Field>
-        <Field label="Description" className="sm:col-span-2">
-          <Input value={f.description || ""} onChange={(e) => set("description", e.target.value)} placeholder="Ex. Location caméra FX6 — tournage Auto Hall" />
+        <Field label={tr("Description")} className="sm:col-span-2">
+          <Input value={f.description || ""} onChange={(e) => set("description", e.target.value)} placeholder={tr("Ex. Location caméra FX6 — tournage Auto Hall")} />
         </Field>
-        <Field label="Fournisseur" className="sm:col-span-2">
-          <PartySelect kind="suppliers" value={f.supplier_id ?? null} onChange={(id) => set("supplier_id", id)} allowEmpty="— Aucun —" placeholder="— Aucun —" />
+        <Field label={tr("Fournisseur")} className="sm:col-span-2">
+          <PartySelect kind="suppliers" value={f.supplier_id ?? null} onChange={(id) => set("supplier_id", id)} allowEmpty="— Aucun —" placeholder={tr("— Aucun —")} />
         </Field>
-        <Field label="Montant TTC" required hint={f.tax_rate ? `Soit ${money(ht, f.currency)} HT + TVA ${money(round2((f.amount || 0) - ht), f.currency)}` : undefined}>
+        <Field label={tr("Montant TTC")} required hint={f.tax_rate ? tr("Soit {ht} HT + TVA {tva}", { ht: money(ht, f.currency), tva: money(round2((f.amount || 0) - ht), f.currency) }) : undefined}>
           <Input type="number" step="0.01" min={0} value={f.amount ?? 0} onChange={(e) => set("amount", Number(e.target.value))} />
         </Field>
-        <Field label="TVA récupérable">
+        <Field label={tr("TVA récupérable")}>
           <Select value={f.tax_rate === 0 ? "0" : String(f.tax_rate ?? 20)} onChange={(e) => set("tax_rate", e.target.value === "x" ? 0 : Number(e.target.value))}>
             {TAX_OPTIONS.map((o) => (
               <option key={o.value} value={o.value === "x" ? "0" : o.value}>
-                {o.value === "x" ? "Sans TVA" : o.label}
+                {o.value === "x" ? tr("Sans TVA") : o.label}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Devise">
+        <Field label={tr("Devise")}>
           <Select value={f.currency || "MAD"} onChange={(e) => setF((x) => ({ ...x, currency: e.target.value as Currency, fx_rate: e.target.value === "MAD" ? 1 : biz?.fx[e.target.value] || 1 }))}>
             {(meta?.currencies || ["MAD"]).map((c) => (
               <option key={c} value={c}>
-                {CURRENCY_LABEL[c] || c}
+                {tr(CURRENCY_LABEL[c] || c)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Référence / N° de facture fournisseur">
+        <Field label={tr("Référence / N° de facture fournisseur")}>
           <Input value={f.reference || ""} onChange={(e) => set("reference", e.target.value)} />
         </Field>
-        <Field label="Règlement" className="sm:col-span-2">
+        <Field label={tr("Règlement")} className="sm:col-span-2">
           <div className="grid grid-cols-3 gap-1 rounded-lg bg-fg/[0.05] p-1">
             {(
               [
@@ -349,12 +350,12 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
           </div>
         </Field>
         {paidMode === "partial" && (
-          <Field label="Montant déjà payé">
+          <Field label={tr("Montant déjà payé")}>
             <Input type="number" step="0.01" min={0} max={f.amount} value={f.paid_amount ?? 0} onChange={(e) => set("paid_amount", Number(e.target.value))} />
           </Field>
         )}
         {paidMode !== "unpaid" && (
-          <Field label="Mode de paiement">
+          <Field label={tr("Mode de paiement")}>
             <Select value={f.payment_method || ""} onChange={(e) => set("payment_method", e.target.value)}>
               {Object.entries(METHODS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -365,14 +366,14 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
           </Field>
         )}
         {paidMode !== "paid" && (
-          <Field label="Échéance">
+          <Field label={tr("Échéance")}>
             <Input type="date" value={f.due_date || ""} onChange={(e) => set("due_date", e.target.value || null)} />
           </Field>
         )}
         <div className="sm:col-span-2">
-          <MediaField label="Justificatif (photo ou PDF)" value={f.attachment || ""} onChange={(v) => set("attachment", v)} kind="any" aspect="aspect-[3/1]" fit="contain" />
+          <MediaField label={tr("Justificatif (photo ou PDF)")} value={f.attachment || ""} onChange={(v) => set("attachment", v)} kind="any" aspect="aspect-[3/1]" fit="contain" />
         </div>
-        <Field label="Notes" className="sm:col-span-2">
+        <Field label={tr("Notes")} className="sm:col-span-2">
           <Textarea rows={2} value={f.notes || ""} onChange={(e) => set("notes", e.target.value)} />
         </Field>
       </div>

@@ -89,6 +89,20 @@ export type Production = {
   sort: number;
   active: boolean;
 } & Tr<"title" | "kind" | "summary" | "body">;
+/** A video (episode) of a production, played on its channel page. video_url: YouTube, Vimeo or an uploaded MP4/WebM. */
+export type ProductionVideo = {
+  id: number;
+  production_id: number;
+  slug: string;
+  video_url: string;
+  /** Poster image; YouTube videos default to the YouTube thumbnail. */
+  thumbnail: string;
+  /** Free text such as "12:34". */
+  duration: string;
+  published_at: string | null;
+  featured: boolean;
+  sort: number;
+} & Tr<"title" | "description">;
 export type Artist = { id: number; name: string; photo: string; url: string; sort: number; active: boolean } & Tr<"genre">;
 export type Post = {
   id: number;
@@ -168,4 +182,6 @@ export type SiteData = {
   jobs: Job[];
   /** General questions (also answered by the live chat assistant). Absent on the PHP API. */
   faqs?: Faq[];
+  /** Videos of the productions (channel pages), in display order. Absent on the PHP API. */
+  production_videos?: ProductionVideo[];
 };

@@ -15,6 +15,7 @@
  *          POST /api/chat/handoff               ask for the team        (header X-Chat-Token)
  *          POST /api/chat/contact               { name, email, phone }  (header X-Chat-Token)
  *          POST /api/chat/assistant             back to the assistant after an agent joined
+ *          POST /api/chat/lang                  { lang } the visitor switched language in the widget
  * Admin:   /api/admin/chat/{summary, conversations[/<id>[/reply|/read]], unanswered[/dismiss], settings, faqs, test}
  */
 import crypto from 'node:crypto';
@@ -93,13 +94,18 @@ async function loadSettings() {
 const OPTIONAL_TEXTS = new Set(['hours', 'reply_time']);
 /** Localised setting text; bot messages fall back to the built-in text when the admin left them empty. @param {Record<string, any>} s @param {string} name @param {string} lang */
 const txt = (s, name, lang) => {
-  const v = String(s[`${name}_${lang}`] || s[`${name}_en`] || '');
-  if (v || OPTIONAL_TEXTS.has(name)) return v;
+  const own = String(s[`${name}_${lang}`] || '');
+  if (own) return own;
+  // Optional texts (hours…) left empty in this language: the same text in another language, if any.
+  if (OPTIONAL_TEXTS.has(name)) return (FALLBACK[lang] || FALLBACK.en).map((l) => String(s[`${name}_${l}`] || '')).find(Boolean) || '';
+  // Messages left empty in this language: the built-in text of this language (not the admin's English one).
   const d = /** @type {Record<string, any>} */ (CHAT_DEFAULTS);
   return String(d[`${name}_${lang}`] || d[`${name}_en`] || '');
 };
 /** @param {unknown} v */
 const langOf = (v) => (LANGS.includes(str(v)) ? str(v) : 'en');
+/** Language used when a text is missing in the visitor's: French and Arabic readers in Morocco usually read French. */
+const FALLBACK = /** @type {Record<string, string[]>} */ ({ en: ['en', 'fr', 'ar'], fr: ['fr', 'en', 'ar'], ar: ['ar', 'fr', 'en'] });
 
 // ------------------------------------------------------------------ text normalisation
 
@@ -418,6 +424,7 @@ const stateOf = (c) => ({
   needs_reply: !!c.needs_reply,
   has_contact: !!(c.email || c.phone),
   name: c.name || '',
+  lang: langOf(c.lang),
 });
 
 /**
@@ -432,10 +439,19 @@ async function addMessage(conversationId, sender, body, o = {}) {
   return publicMessage(m);
 }
 
+/** FAQ text in the visitor's language, else in the closest one that has it (see FALLBACK). @param {any} f @param {'q' | 'a'} part @param {string} lang */
+const faqText = (f, part, lang) => {
+  const field = part === 'q' ? 'question' : 'answer';
+  for (const l of FALLBACK[lang] || FALLBACK.en) {
+    const v = f[part]?.[l] || f[`${field}_${l}`];
+    if (v && String(v).trim()) return String(v);
+  }
+  return '';
+};
 /** @param {any} f @param {string} lang */
-const faqQuestion = (f, lang) => f.q?.[lang] || f.q?.en || f[`question_${lang}`] || f.question_en || '';
+const faqQuestion = (f, lang) => faqText(f, 'q', lang);
 /** @param {any} f @param {string} lang */
-const faqAnswer = (f, lang) => f.a?.[lang] || f.a?.en || f[`answer_${lang}`] || f.answer_en || '';
+const faqAnswer = (f, lang) => faqText(f, 'a', lang);
 
 /** Popular questions: the first FAQ entries (order set in /admin/faqs). @param {string} lang @param {number} limit */
 async function popular(lang, limit = 4) {
@@ -611,7 +627,7 @@ export async function chatPublicRoute(req, res, seg, method) {
     }
     if (faqMatched) matched = true;
 
-    const visitorMsg = await addMessage(conv.id, 'visitor', text, { matched, faq_id: picked ? picked.id : null });
+    const visitorMsg = await addMessage(conv.id, 'visitor', text, { matched, faq_id: picked ? picked.id : null, meta: { lang } });
     out.push(visitorMsg);
 
     if (faqMatched) {
@@ -655,6 +671,7 @@ export async function chatPublicRoute(req, res, seg, method) {
   if (action === 'handoff' && method === 'POST') {
     let conv = await conversationOf(req);
     await guardAction(ip, conv);
+    conv = await setLang(conv, (await jsonBody(req)).lang);
     const lang = langOf(conv.lang);
     /** @type {any[]} */
     const out = [];
@@ -681,6 +698,7 @@ export async function chatPublicRoute(req, res, seg, method) {
     if (email && !isEmail(email)) fail(422, 'validation', { field: 'email' });
     if (phone && !/^\+?[\d\s().-]{6,24}$/.test(phone)) fail(422, 'validation', { field: 'phone' });
     if (!email && !phone) fail(422, 'validation', { field: 'email' });
+    conv = await setLang(conv, input.lang);
     conv = await one('UPDATE chat_conversations SET name = $2, email = $3, phone = $4 WHERE id = $1 RETURNING *', [conv.id, name, email, phone]);
     conv = await requestHuman(req, conv);
     const lang = langOf(conv.lang);
@@ -692,13 +710,37 @@ export async function chatPublicRoute(req, res, seg, method) {
   if (action === 'assistant' && method === 'POST') {
     let conv = await conversationOf(req);
     await guardAction(ip, conv);
+    conv = await setLang(conv, (await jsonBody(req)).lang);
     conv = await one('UPDATE chat_conversations SET bot_paused = false WHERE id = $1 RETURNING *', [conv.id]);
     const lang = langOf(conv.lang);
     const msg = await addMessage(conv.id, 'bot', txt(chat, 'hello', lang), { meta: { kind: 'smalltalk', suggestions: await popular(lang, 4) } });
     return sendJson(res, 200, { messages: [msg], state: stateOf(conv) });
   }
 
+  // ---- the visitor chose another language in the widget: the assistant greets them in it
+  if (action === 'lang' && method === 'POST') {
+    let conv = await conversationOf(req);
+    const input = await jsonBody(req);
+    if (!LANGS.includes(str(input.lang))) fail(422, 'validation', { field: 'lang' });
+    if (str(input.lang) === conv.lang) return sendJson(res, 200, { messages: [], state: stateOf(conv) });
+    await guardAction(ip, conv);
+    conv = await setLang(conv, input.lang);
+    const lang = langOf(conv.lang);
+    /** @type {any[]} */
+    const out = [];
+    // An agent in the conversation answers themselves: no assistant message then.
+    if (!conv.bot_paused) out.push(await addMessage(conv.id, 'bot', txt(chat, 'hello', lang), { meta: { kind: 'lang', lang, suggestions: await popular(lang, 4) } }));
+    return sendJson(res, 200, { messages: out, state: stateOf(conv) });
+  }
+
   fail(404, 'not_found');
+}
+
+/** Store the visitor's chat language when the widget sends a valid one. @param {any} conv @param {unknown} lang */
+async function setLang(conv, lang) {
+  const l = str(lang);
+  if (!LANGS.includes(l) || l === conv.lang) return conv;
+  return one('UPDATE chat_conversations SET lang = $2 WHERE id = $1 RETURNING *', [conv.id, l]);
 }
 
 // ------------------------------------------------------------------ admin routes
@@ -747,10 +789,18 @@ function withOnline(c) {
   return out;
 }
 
+/** Language a visitor message was written in: stored with it, else Arabic script, else the conversation's. @param {any} m */
+function messageLang(m) {
+  const meta = publicMessage({ id: 0, meta: m.meta }).meta;
+  if (meta && LANGS.includes(meta.lang)) return meta.lang;
+  if (/[\u0600-\u06FF]/.test(String(m.body || ''))) return 'ar';
+  return langOf(m.lang);
+}
+
 /** Unanswered visitor questions, grouped by normalised text. @param {number} days */
 async function unanswered(days) {
   const list = await rows(
-    `SELECT m.id, m.body, m.created_at, m.conversation_id, c.lang FROM chat_messages m JOIN chat_conversations c ON c.id = m.conversation_id
+    `SELECT m.id, m.body, m.created_at, m.conversation_id, m.meta, c.lang FROM chat_messages m JOIN chat_conversations c ON c.id = m.conversation_id
      WHERE m.sender = 'visitor' AND m.matched = false AND m.created_at >= LOCALTIMESTAMP(0) - ($1 || ' days')::interval
      ORDER BY m.id DESC LIMIT 2000`,
     [String(days)],
@@ -763,7 +813,7 @@ async function unanswered(days) {
     if (g) {
       g.count++;
       g.ids.push(Number(m.id));
-    } else groups.set(key, { text: m.body, count: 1, last_at: m.created_at, lang: m.lang, conversation_id: Number(m.conversation_id), ids: [Number(m.id)] });
+    } else groups.set(key, { text: m.body, count: 1, last_at: m.created_at, lang: messageLang(m), conversation_id: Number(m.conversation_id), ids: [Number(m.id)] });
   }
   return [...groups.values()].sort((a, b) => b.count - a.count || String(b.last_at).localeCompare(String(a.last_at))).slice(0, 200);
 }
@@ -816,7 +866,7 @@ export async function chatAdminRoute(req, res, me, seg, method) {
         if (str(q.read) === '1' && Number(conv.unread_admin) > 0) await query('UPDATE chat_conversations SET unread_admin = 0 WHERE id = $1', [id]);
         const after = Math.max(0, Number.parseInt(str(q.after), 10) || 0);
         const msgs = await rows('SELECT * FROM chat_messages WHERE conversation_id = $1 AND id > $2 ORDER BY id ASC LIMIT 500', [id, after]);
-        return ok({ item: withOnline({ ...conv, unread_admin: str(q.read) === '1' ? 0 : conv.unread_admin }), messages: msgs.map((m) => ({ ...publicMessage(m), matched: m.matched })) });
+        return ok({ item: withOnline({ ...conv, unread_admin: str(q.read) === '1' ? 0 : conv.unread_admin }), messages: msgs.map((m) => ({ ...publicMessage(m), matched: m.matched, lang: m.sender === 'visitor' ? messageLang({ ...m, lang: conv.lang }) : undefined })) });
       }
       if (sub === 'read' && method === 'POST') {
         await query('UPDATE chat_conversations SET unread_admin = 0 WHERE id = $1', [id]);

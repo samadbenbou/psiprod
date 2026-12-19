@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
 import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { tr } from "../i18n";
 
 type Subscriber = { id: number; email: string; name: string; lang: string; source: string; status: string; created_at: string };
 type Data = {
@@ -70,26 +71,26 @@ export default function SubscribersPage() {
   return (
     <>
       <PageHeader
-        title="Newsletter"
-        description="People who signed up from the website footer. Export the list to Brevo, Mailchimp or any e-mailing tool."
+        title={tr("Newsletter")}
+        description={tr("People who signed up from the website footer. Export the list to Brevo, Mailchimp or any e-mailing tool.")}
         actions={
           <>
             <a href="/api/admin/subscribers/export" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]" download>
-              Export CSV
+              {tr("Export CSV")}
             </a>
             <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
-              Add subscriber
+              {tr("Add subscriber")}
             </Button>
           </>
         }
       />
       {c && (
         <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile label="Subscribed" value={String(c.subscribed)} icon="mail" tone="success" />
-          <StatTile label="New in the last 30 days" value={String(c.last30)} icon="trendUp" />
-          <StatTile label="Unsubscribed" value={String(c.unsubscribed)} icon="eyeOff" />
+          <StatTile label={tr("Subscribed")} value={String(c.subscribed)} icon="mail" tone="success" />
+          <StatTile label={tr("New in the last 30 days")} value={String(c.last30)} icon="trendUp" />
+          <StatTile label={tr("Unsubscribed")} value={String(c.unsubscribed)} icon="eyeOff" />
           <div className="rounded-2xl border border-fg/[0.07] bg-surface p-5">
-            <p className="text-sm text-fg/50">Languages</p>
+            <p className="text-sm text-fg/50">{tr("Languages")}</p>
             <ul className="mt-3 space-y-1.5 text-sm">
               {(data?.languages ?? []).length === 0 && <li className="text-fg/40">—</li>}
               {(data?.languages ?? []).map((l) => (
@@ -103,27 +104,27 @@ export default function SubscribersPage() {
         </div>
       )}
       <div className="mb-4 flex flex-wrap gap-3">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by e-mail or name…" className="min-w-[220px] flex-1" type="search" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search by e-mail or name…")} className="min-w-[220px] flex-1" type="search" />
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto min-w-[180px]">
-          <option value="">All statuses</option>
-          <option value="subscribed">Subscribed</option>
-          <option value="unsubscribed">Unsubscribed</option>
+          <option value="">{tr("All statuses")}</option>
+          <option value="subscribed">{tr("Subscribed")}</option>
+          <option value="unsubscribed">{tr("Unsubscribed")}</option>
         </Select>
       </div>
       {loading && !data ? (
         <Loading />
       ) : !data?.items.length ? (
-        <Empty icon="mail" title={debounced || status ? "No subscriber matches" : "No subscribers yet"} text={debounced || status ? undefined : "The sign-up form is in the website footer."} />
+        <Empty icon="mail" title={debounced || status ? tr("No subscriber matches") : tr("No subscribers yet")} text={debounced || status ? undefined : tr("The sign-up form is in the website footer.")} />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-fg/[0.07] bg-surface">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="border-b border-fg/[0.07] text-xs text-fg/50">
               <tr>
-                <th className="px-4 py-3 text-start font-medium">E-mail</th>
-                <th className="px-4 py-3 text-start font-medium">Language</th>
-                <th className="px-4 py-3 text-start font-medium">Source</th>
-                <th className="px-4 py-3 text-start font-medium">Signed up</th>
-                <th className="px-4 py-3 text-start font-medium">Status</th>
+                <th className="px-4 py-3 text-start font-medium">{tr("E-mail")}</th>
+                <th className="px-4 py-3 text-start font-medium">{tr("Language")}</th>
+                <th className="px-4 py-3 text-start font-medium">{tr("Source")}</th>
+                <th className="px-4 py-3 text-start font-medium">{tr("Signed up")}</th>
+                <th className="px-4 py-3 text-start font-medium">{tr("Status")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -139,13 +140,13 @@ export default function SubscribersPage() {
                   <td className="px-4 py-2.5 text-fg/70">{LANG_NAMES[s.lang] || s.lang}</td>
                   <td className="px-4 py-2.5 text-fg/55">{s.source || "—"}</td>
                   <td className="px-4 py-2.5 tabular-nums text-fg/55">{formatDate(s.created_at, false)}</td>
-                  <td className="px-4 py-2.5">{s.status === "subscribed" ? <Badge tone="green">Subscribed</Badge> : <Badge>Unsubscribed</Badge>}</td>
+                  <td className="px-4 py-2.5">{s.status === "subscribed" ? <Badge tone="green">{tr("Subscribed")}</Badge> : <Badge>{tr("Unsubscribed")}</Badge>}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex justify-end">
                       <Button size="sm" variant="ghost" onClick={() => void toggle(s)}>
-                        {s.status === "subscribed" ? "Unsubscribe" : "Resubscribe"}
+                        {s.status === "subscribed" ? tr("Unsubscribe") : tr("Resubscribe")}
                       </Button>
-                      <IconButton icon="trash" label="Delete" onClick={() => void remove(s)} className="hover:text-brand" />
+                      <IconButton icon="trash" label={tr("Delete")} onClick={() => void remove(s)} className="hover:text-brand" />
                     </div>
                   </td>
                 </tr>
@@ -154,36 +155,36 @@ export default function SubscribersPage() {
           </table>
         </div>
       )}
-      {data && data.items.length > 0 && <p className="mt-3 text-xs text-fg/40">{data.items.length} shown · {c?.total ?? 0} in total</p>}
+      {data && data.items.length > 0 && <p className="mt-3 text-xs text-fg/40">{data.items.length} {tr("shown ·")} {c?.total ?? 0} {tr("in total")}</p>}
 
       <Modal
         open={adding}
         onClose={() => setAdding(false)}
-        title="Add a subscriber"
+        title={tr("Add a subscriber")}
         footer={
           <>
             <Button variant="ghost" onClick={() => setAdding(false)}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button variant="primary" type="submit" form="add-subscriber" loading={busy}>
-              Add
+              {tr("Add")}
             </Button>
           </>
         }
       >
         <form id="add-subscriber" onSubmit={add} className="space-y-4">
-          <p className="text-sm text-fg/55">Only add people who agreed to receive your e-mails.</p>
-          <Field label="E-mail" required>
+          <p className="text-sm text-fg/55">{tr("Only add people who agreed to receive your e-mails.")}</p>
+          <Field label={tr("E-mail")} required>
             <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required autoFocus />
           </Field>
-          <Field label="Name">
+          <Field label={tr("Name")}>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
-          <Field label="Language">
+          <Field label={tr("Language")}>
             <Select value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value })}>
-              <option value="fr">Français</option>
-              <option value="en">English</option>
-              <option value="ar">العربية</option>
+              <option value="fr">{tr("Français")}</option>
+              <option value="en">{tr("English")}</option>
+              <option value="ar">{tr("العربية")}</option>
             </Select>
           </Field>
         </form>

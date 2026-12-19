@@ -3,11 +3,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
+import { AiAssist } from "../ai";
 import { Button, Empty, Field, Icon, IconButton, Input, Modal, PageHeader, Select, Textarea, Toggle, useFeedback } from "../ui";
 import { DOC_META, TAX_OPTIONS, amount, dateFr, downloadCsv, money0, qty, taxValue } from "./calc";
 import { Alert, Menu, Pill, SearchInput, SkeletonRows, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
 import { useBiz } from "./store";
 import type { Item, StockMove } from "./types";
+import { tr, trn, trNode } from "../i18n";
 
 const UNITS = ["forfait", "jour", "demi-journée", "heure", "unité", "page", "écran", "minute", "mois", "lot", "m²", "pièce"];
 
@@ -30,7 +32,7 @@ function useItems() {
 }
 
 const stockTone = (s: Item["stock_state"]) => (s === "out" ? "red" : s === "critical" ? "amber" : s === "ok" ? "green" : "neutral");
-const stockLabel = (s: Item["stock_state"]) => (s === "out" ? "Rupture" : s === "critical" ? "Critique" : s === "ok" ? "En stock" : "Service");
+const stockLabel = (s: Item["stock_state"]) => tr(s === "out" ? "Rupture" : s === "critical" ? "Critique" : s === "ok" ? "En stock" : "Service");
 
 /* ------------------------------------------------------------------ catalogue */
 
@@ -65,8 +67,8 @@ export function CatalogPage() {
   return (
     <div>
       <PageHeader
-        title="Produits & Services"
-        description="Catalogue des prestations PSIPROD (direction artistique, branding, UI/UX, web & apps, 3D, tournage, post-production, son, événementiel) et des produits stockés."
+        title={tr("Produits & Services")}
+        description={tr("Catalogue des prestations PSIPROD (direction artistique, branding, UI/UX, web & apps, 3D, tournage, post-production, son, événementiel) et des produits stockés.")}
         actions={
           <>
             <Button
@@ -80,19 +82,19 @@ export function CatalogPage() {
                 )
               }
             >
-              Export CSV
+              {tr("Export CSV")}
             </Button>
             <Button variant="primary" icon="plus" onClick={() => setEdit({})}>
-              Nouvel article
+              {tr("Nouvel article")}
             </Button>
           </>
         }
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Services" value={String(services.length)} icon="layers" sub="Prestations sans stock" onClick={() => setKind("service")} />
-        <StatTile label="Produits" value={String(products.length)} icon="box" sub="Articles avec suivi de stock" onClick={() => setKind("product")} />
-        <StatTile label="Catégories" value={String(cats.length)} icon="tag" />
-        <StatTile label="Prix moyen d’un service" value={money0(services.length ? services.reduce((a, i) => a + i.price, 0) / services.length : 0)} icon="coins" />
+        <StatTile label={tr("Services")} value={String(services.length)} icon="layers" sub={tr("Prestations sans stock")} onClick={() => setKind("service")} />
+        <StatTile label={tr("Produits")} value={String(products.length)} icon="box" sub={tr("Articles avec suivi de stock")} onClick={() => setKind("product")} />
+        <StatTile label={tr("Catégories")} value={String(cats.length)} icon="tag" />
+        <StatTile label={tr("Prix moyen d’un service")} value={money0(services.length ? services.reduce((a, i) => a + i.price, 0) / services.length : 0)} icon="coins" />
       </div>
       <Tabs
         className="mb-4"
@@ -105,30 +107,30 @@ export function CatalogPage() {
         ]}
       />
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Nom, référence, code…" className="w-full sm:w-80" />
-        <Select value={cat} onChange={(e) => setCat(e.target.value)} className="w-auto min-w-[200px]" aria-label="Catégorie">
-          <option value="">Toutes les catégories</option>
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Nom, référence, code…")} className="w-full sm:w-80" />
+        <Select value={cat} onChange={(e) => setCat(e.target.value)} className="w-auto min-w-[200px]" aria-label={tr("Catégorie")}>
+          <option value="">{tr("Toutes les catégories")}</option>
           {cats.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </Select>
       </Toolbar>
       {items !== null && !sorted.length ? (
-        <Empty icon="box" title="Aucun article" />
+        <Empty icon="box" title={tr("Aucun article")} />
       ) : (
         <TableWrap minWidth={900}>
           <thead>
             <tr>
-              <Th {...by("ref")}>Réf.</Th>
-              <Th {...by("name")}>Désignation</Th>
-              <Th {...by("category")}>Catégorie</Th>
+              <Th {...by("ref")}>{tr("Réf.")}</Th>
+              <Th {...by("name")}>{tr("Désignation")}</Th>
+              <Th {...by("category")}>{tr("Catégorie")}</Th>
               <Th align="right" {...by("price")}>
-                Prix HT
+                {tr("Prix HT")}
               </Th>
-              <Th>TVA</Th>
-              <Th align="right">Stock</Th>
+              <Th>{tr("TVA")}</Th>
+              <Th align="right">{tr("Stock")}</Th>
               <Th align="right" className="w-[100px]">
-                Actions
+                {tr("Actions")}
               </Th>
             </tr>
           </thead>
@@ -140,15 +142,15 @@ export function CatalogPage() {
                 <tr key={i.id} className={cn("hover:bg-fg/[0.015]", !i.active && "opacity-50")}>
                   <Td className="font-mono text-xs text-fg/55">{i.ref || "—"}</Td>
                   <Td className="max-w-[340px]">
-                    <button type="button" onClick={() => setEdit(i)} className="block max-w-full truncate text-left font-semibold hover:text-brand-600">
+                    <button type="button" onClick={() => setEdit(i)} className="block max-w-full truncate text-start font-semibold hover:text-brand-600">
                       {i.name}
                     </button>
-                    {i.description && <span className="block truncate text-xs text-fg/45">{i.description}</span>}
+                    {i.description && <span className="block truncate text-xs text-fg/45">{trNode(i.description)}</span>}
                   </Td>
                   <Td>
                     <span className="flex items-center gap-2">
                       <Pill dot={false} tone={i.kind === "service" ? "violet" : "blue"}>
-                        {i.kind === "service" ? "Service" : "Produit"}
+                        {i.kind === "service" ? tr("Service") : tr("Produit")}
                       </Pill>
                       <span className="text-[13px] text-fg/60">{i.category}</span>
                     </span>
@@ -156,11 +158,11 @@ export function CatalogPage() {
                   <Td align="right" className="whitespace-nowrap">
                     <span className="font-semibold">{amount(i.price)}</span> <span className="text-xs text-fg/40">/ {i.unit}</span>
                   </Td>
-                  <Td className="text-fg/60">{i.tax_exempt ? "Exonéré" : `${String(i.tax_rate).replace(".", ",")} %`}</Td>
+                  <Td className="text-fg/60">{i.tax_exempt ? tr("Exonéré") : `${String(i.tax_rate).replace(".", ",")} %`}</Td>
                   <Td align="right">{i.track_stock ? <Pill tone={stockTone(i.stock_state)}>{qty(i.stock)}</Pill> : <span className="text-fg/30">—</span>}</Td>
                   <Td align="right">
                     <div className="flex justify-end gap-0.5">
-                      <IconButton icon="edit" label="Modifier" onClick={() => setEdit(i)} />
+                      <IconButton icon="edit" label={tr("Modifier")} onClick={() => setEdit(i)} />
                       <Menu
                         items={[
                           { label: "Dupliquer", icon: "duplicate", onClick: () => setEdit({ ...i, id: undefined, ref: "", name: `${i.name} (copie)` }) },
@@ -223,20 +225,20 @@ function ItemModal({ item, categories, onClose, onSaved }: { item: Partial<Item>
       open={!!item}
       onClose={onClose}
       size="lg"
-      title={f.id ? f.name : "Nouvel article"}
+      title={f.id ? f.name : tr("Nouvel article")}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Annuler
+            {tr("Annuler")}
           </Button>
           <Button variant="primary" icon="check" loading={saving} onClick={save}>
-            Enregistrer
+            {tr("Enregistrer")}
           </Button>
         </>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Type" className="sm:col-span-2">
+        <Field label={tr("Type")} className="sm:col-span-2">
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-fg/[0.05] p-1">
             {(["service", "product"] as const).map((k) => (
               <button
@@ -246,18 +248,18 @@ function ItemModal({ item, categories, onClose, onSaved }: { item: Partial<Item>
                 className={cn("flex h-9 items-center justify-center gap-2 rounded-md text-sm font-medium", f.kind === k ? "bg-surface shadow-sm" : "text-fg/55")}
               >
                 <Icon name={k === "service" ? "layers" : "box"} className="h-4 w-4" />
-                {k === "service" ? "Service (sans stock)" : "Produit (stockable)"}
+                {k === "service" ? tr("Service (sans stock)") : tr("Produit (stockable)")}
               </button>
             ))}
           </div>
         </Field>
-        <Field label="Désignation" required className="sm:col-span-2">
+        <Field label={tr("Désignation")} required className="sm:col-span-2">
           <Input value={f.name || ""} onChange={(e) => set("name", e.target.value)} className={tried && !f.name?.trim() ? "border-brand" : ""} autoFocus />
         </Field>
-        <Field label="Référence / code">
-          <Input value={f.ref || ""} onChange={(e) => set("ref", e.target.value)} className="font-mono" placeholder="Ex. VID-001" />
+        <Field label={tr("Référence / code")}>
+          <Input value={f.ref || ""} onChange={(e) => set("ref", e.target.value)} className="font-mono" placeholder={tr("Ex. VID-001")} />
         </Field>
-        <Field label="Catégorie">
+        <Field label={tr("Catégorie")}>
           <Input value={f.category || ""} onChange={(e) => set("category", e.target.value)} list="biz-cats" />
           <datalist id="biz-cats">
             {categories.map((c) => (
@@ -265,10 +267,26 @@ function ItemModal({ item, categories, onClose, onSaved }: { item: Partial<Item>
             ))}
           </datalist>
         </Field>
-        <Field label="Description (reprise sur les documents)" className="sm:col-span-2">
+        <Field
+          label={tr("Description (reprise sur les documents)")}
+          className="sm:col-span-2"
+          action={
+            <AiAssist
+              field="description"
+              label={tr("Description")}
+              lang="fr"
+              value={f.description || ""}
+              resource="biz_catalog"
+              multiline
+              compact
+              context={() => ({ name: f.name || "", category: f.category || "", unit: f.unit || "", reference: f.ref || "" })}
+              onApply={(t) => set("description", t)}
+            />
+          }
+        >
           <Textarea rows={3} value={f.description || ""} onChange={(e) => set("description", e.target.value)} />
         </Field>
-        <Field label="Unité">
+        <Field label={tr("Unité")}>
           <Input value={f.unit || ""} onChange={(e) => set("unit", e.target.value)} list="biz-units" />
           <datalist id="biz-units">
             {UNITS.map((u) => (
@@ -276,32 +294,32 @@ function ItemModal({ item, categories, onClose, onSaved }: { item: Partial<Item>
             ))}
           </datalist>
         </Field>
-        <Field label="TVA">
+        <Field label={tr("TVA")}>
           <Select value={taxValue({ exempt: f.tax_exempt, tax_rate: f.tax_rate })} onChange={(e) => (e.target.value === "x" ? setF((x) => ({ ...x, tax_exempt: true, tax_rate: 0 })) : setF((x) => ({ ...x, tax_exempt: false, tax_rate: Number(e.target.value) })))}>
             {TAX_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {trNode(o.label)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Prix de vente HT (MAD)">
+        <Field label={tr("Prix de vente HT (MAD)")}>
           <Input type="number" step="0.01" min={0} value={f.price ?? 0} onChange={(e) => set("price", Number(e.target.value))} />
         </Field>
-        <Field label="Coût d’achat / revient HT (MAD)" hint={margin !== null ? `Marge : ${margin} %` : undefined}>
+        <Field label={tr("Coût d’achat / revient HT (MAD)")} hint={margin !== null ? tr("Marge : {n} %", { n: margin }) : undefined}>
           <Input type="number" step="0.01" min={0} value={f.cost ?? 0} onChange={(e) => set("cost", Number(e.target.value))} />
         </Field>
         {f.kind === "product" && (
           <>
             <div className="sm:col-span-2">
-              <Toggle checked={!!f.track_stock} onChange={(v) => set("track_stock", v)} label="Suivre le stock" hint="Les BL, factures, avoirs et réceptions fournisseurs mettent le stock à jour." />
+              <Toggle checked={!!f.track_stock} onChange={(v) => set("track_stock", v)} label={tr("Suivre le stock")} hint={tr("Les BL, factures, avoirs et réceptions fournisseurs mettent le stock à jour.")} />
             </div>
             {f.track_stock && (
               <>
-                <Field label="Stock initial" hint={f.id ? "Pour corriger le stock, préférez « Ajuster » dans la page Stock." : undefined}>
+                <Field label={tr("Stock initial")} hint={f.id ? tr("Pour corriger le stock, préférez « Ajuster » dans la page Stock.") : undefined}>
                   <Input type="number" step="any" value={f.stock_initial ?? 0} onChange={(e) => set("stock_initial", Number(e.target.value))} />
                 </Field>
-                <Field label="Seuil d’alerte (stock critique)">
+                <Field label={tr("Seuil d’alerte (stock critique)")}>
                   <Input type="number" step="any" min={0} value={f.stock_min ?? 0} onChange={(e) => set("stock_min", Number(e.target.value))} />
                 </Field>
               </>
@@ -309,7 +327,7 @@ function ItemModal({ item, categories, onClose, onSaved }: { item: Partial<Item>
           </>
         )}
         <div className="sm:col-span-2">
-          <Toggle checked={f.active !== false} onChange={(v) => set("active", v)} label="Article actif" hint="Les articles inactifs n’apparaissent plus dans le catalogue des formulaires." />
+          <Toggle checked={f.active !== false} onChange={(v) => set("active", v)} label={tr("Article actif")} hint={tr("Les articles inactifs n’apparaissent plus dans le catalogue des formulaires.")} />
         </div>
       </div>
     </Modal>
@@ -340,8 +358,8 @@ export function StockPage() {
   return (
     <div>
       <PageHeader
-        title="Stock"
-        description="Niveaux de stock des produits suivis. Les mouvements viennent des BL, factures, avoirs (retours) et réceptions fournisseurs."
+        title={tr("Stock")}
+        description={tr("Niveaux de stock des produits suivis. Les mouvements viennent des BL, factures, avoirs (retours) et réceptions fournisseurs.")}
         actions={
           <Button
             icon="download"
@@ -354,12 +372,12 @@ export function StockPage() {
               )
             }
           >
-            Export CSV
+            {tr("Export CSV")}
           </Button>
         }
       />
       {(out.length > 0 || critical.length > 0) && (
-        <Alert tone={out.length ? "red" : "amber"} title={`${out.length} article${out.length > 1 ? "s" : ""} en rupture · ${critical.length} en stock critique`}>
+        <Alert tone={out.length ? "red" : "amber"} title={trn(out.length, "{n} article en rupture · {c} en stock critique", "{n} articles en rupture · {c} en stock critique", { c: critical.length })}>
           {[...out, ...critical]
             .slice(0, 5)
             .map((i) => `${i.name} (${qty(i.stock)} ${i.unit})`)
@@ -367,10 +385,10 @@ export function StockPage() {
         </Alert>
       )}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Articles suivis" value={String(tracked.length)} icon="box" />
-        <StatTile label="Rupture de stock" value={String(out.length)} icon="alert" tone="danger" onClick={() => setTab("out")} />
-        <StatTile label="Stock critique" value={String(critical.length)} icon="clock" tone="warning" onClick={() => setTab("critical")} />
-        <StatTile label="Valeur du stock" value={money0(value)} icon="coins" tone="success" sub="Au coût d’achat (ou prix de vente)" />
+        <StatTile label={tr("Articles suivis")} value={String(tracked.length)} icon="box" />
+        <StatTile label={tr("Rupture de stock")} value={String(out.length)} icon="alert" tone="danger" onClick={() => setTab("out")} />
+        <StatTile label={tr("Stock critique")} value={String(critical.length)} icon="clock" tone="warning" onClick={() => setTab("critical")} />
+        <StatTile label={tr("Valeur du stock")} value={money0(value)} icon="coins" tone="success" sub={tr("Au coût d’achat (ou prix de vente)")} />
       </div>
       <Tabs
         className="mb-4"
@@ -383,26 +401,26 @@ export function StockPage() {
         ]}
       />
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Nom, référence, code…" className="w-full sm:w-80" />
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Nom, référence, code…")} className="w-full sm:w-80" />
       </Toolbar>
       {items !== null && !sorted.length ? (
-        <Empty icon="box" title={tab === "all" ? "Aucun produit suivi" : "Rien à signaler"} text={tab === "all" ? "Activez « Suivre le stock » sur un produit du catalogue." : "Aucun article dans cet état."} />
+        <Empty icon="box" title={tab === "all" ? tr("Aucun produit suivi") : tr("Rien à signaler")} text={tab === "all" ? tr("Activez « Suivre le stock » sur un produit du catalogue.") : tr("Aucun article dans cet état.")} />
       ) : (
         <TableWrap minWidth={860}>
           <thead>
             <tr>
-              <Th {...by("ref")}>Réf.</Th>
-              <Th {...by("name")}>Article</Th>
+              <Th {...by("ref")}>{tr("Réf.")}</Th>
+              <Th {...by("name")}>{tr("Article")}</Th>
               <Th align="right" {...by("stock")}>
-                Stock
+                {tr("Stock")}
               </Th>
-              <Th align="right">Seuil</Th>
-              <Th {...by("state")}>État</Th>
+              <Th align="right">{tr("Seuil")}</Th>
+              <Th {...by("state")}>{tr("État")}</Th>
               <Th align="right" {...by("value")}>
-                Valeur
+                {tr("Valeur")}
               </Th>
               <Th align="right" className="w-[150px]">
-                Actions
+                {tr("Actions")}
               </Th>
             </tr>
           </thead>
@@ -435,9 +453,9 @@ export function StockPage() {
                     <Td align="right">
                       <div className="flex justify-end gap-1">
                         <Button size="sm" icon="refresh" onClick={() => setAdjust(i)}>
-                          Ajuster
+                          {tr("Ajuster")}
                         </Button>
-                        <IconButton icon="activity" label="Mouvements" onClick={() => setMoves(i)} />
+                        <IconButton icon="activity" label={tr("Mouvements")} onClick={() => setMoves(i)} />
                       </div>
                     </Td>
                   </tr>
@@ -494,14 +512,14 @@ function AdjustModal({ item, onClose, onSaved }: { item: Item | null; onClose: (
     <Modal
       open
       onClose={onClose}
-      title={`Ajuster le stock — ${item.name}`}
+      title={tr("Ajuster le stock — {name}", { name: item.name })}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Annuler
+            {tr("Annuler")}
           </Button>
           <Button variant="primary" icon="check" loading={saving} disabled={!value || !Number.isFinite(v)} onClick={save}>
-            Valider
+            {tr("Valider")}
           </Button>
         </>
       }
@@ -522,21 +540,21 @@ function AdjustModal({ item, onClose, onSaved }: { item: Item | null; onClose: (
         <Field label={mode === "set" ? `Quantité comptée (${item.unit})` : `Quantité à ajouter (+) ou retirer (−) (${item.unit})`}>
           <Input type="number" step="any" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
         </Field>
-        <Field label="Motif">
+        <Field label={tr("Motif")}>
           <Select value={reason} onChange={(e) => setReason(e.target.value)}>
-            <option value="adjustment">Ajustement</option>
-            <option value="inventory">Inventaire</option>
-            <option value="purchase">Réception (hors bon de commande)</option>
-            <option value="usage">Utilisation interne (tournage, événement…)</option>
-            <option value="loss">Perte / casse</option>
-            <option value="return">Retour</option>
+            <option value="adjustment">{tr("Ajustement")}</option>
+            <option value="inventory">{tr("Inventaire")}</option>
+            <option value="purchase">{tr("Réception (hors bon de commande)")}</option>
+            <option value="usage">{tr("Utilisation interne (tournage, événement…)")}</option>
+            <option value="loss">{tr("Perte / casse")}</option>
+            <option value="return">{tr("Retour")}</option>
           </Select>
         </Field>
-        <Field label="Note">
+        <Field label={tr("Note")}>
           <Input value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
         <div className="flex items-center justify-between rounded-xl bg-fg/[0.03] px-4 py-3 text-sm">
-          <span className="text-fg/55">Stock actuel → après</span>
+          <span className="text-fg/55">{tr("Stock actuel → après")}</span>
           <span className="font-semibold tabular-nums">
             {qty(item.stock)} → <span className={after <= 0 ? "text-brand-600" : after <= item.stock_min ? "text-amber-700" : "text-emerald-700"}>{qty(Number.isFinite(after) ? after : item.stock)}</span> {item.unit}
           </span>
@@ -568,39 +586,39 @@ function MovesModal({ item, onClose }: { item: Item | null; onClose: () => void 
       .catch(() => setMoves([]));
   }, [item]);
   return (
-    <Modal open={!!item} onClose={onClose} size="lg" title={`Mouvements — ${item?.name || ""}`}>
+    <Modal open={!!item} onClose={onClose} size="lg" title={tr("Mouvements — {name}", { name: item?.name || "" })}>
       {item && (
         <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm">
           <div className="rounded-xl bg-fg/[0.03] p-3">
-            <p className="text-xs text-fg/45">Stock initial</p>
+            <p className="text-xs text-fg/45">{tr("Stock initial")}</p>
             <p className="font-semibold">{qty(item.stock_initial)}</p>
           </div>
           <div className="rounded-xl bg-fg/[0.03] p-3">
-            <p className="text-xs text-fg/45">Sorties</p>
+            <p className="text-xs text-fg/45">{tr("Sorties")}</p>
             <p className="font-semibold">{qty(item.out_qty)}</p>
           </div>
           <div className="rounded-xl bg-fg/[0.03] p-3">
-            <p className="text-xs text-fg/45">Stock actuel</p>
+            <p className="text-xs text-fg/45">{tr("Stock actuel")}</p>
             <p className="font-semibold">{qty(item.stock)}</p>
           </div>
         </div>
       )}
       {moves === null ? (
-        <p className="py-8 text-center text-sm text-fg/45">Chargement…</p>
+        <p className="py-8 text-center text-sm text-fg/45">{tr("Chargement…")}</p>
       ) : !moves.length ? (
-        <p className="py-8 text-center text-sm text-fg/45">Aucun mouvement.</p>
+        <p className="py-8 text-center text-sm text-fg/45">{tr("Aucun mouvement.")}</p>
       ) : (
         <ul className="divide-y divide-fg/[0.06] rounded-xl border border-fg/[0.07]">
           {moves.map((mv) => (
             <li key={mv.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-              <span className={cn("w-16 shrink-0 text-right font-semibold tabular-nums", mv.qty > 0 ? "text-emerald-700" : "text-brand-600")}>
+              <span className={cn("w-16 shrink-0 text-end font-semibold tabular-nums", mv.qty > 0 ? "text-emerald-700" : "text-brand-600")}>
                 {mv.qty > 0 ? "+" : ""}
                 {qty(mv.qty)}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block">
                   {REASONS[mv.reason] || mv.reason}
-                  {mv.doc_number && mv.doc_type && <span className="ms-1 text-fg/50">· {DOC_META[mv.doc_type as keyof typeof DOC_META]?.short} {mv.doc_number}</span>}
+                  {mv.doc_number && mv.doc_type && <span className="ms-1 text-fg/50">· {tr(DOC_META[mv.doc_type as keyof typeof DOC_META]?.short ?? "")} {mv.doc_number}</span>}
                 </span>
                 {(mv.note || mv.user_name) && <span className="block truncate text-xs text-fg/45">{[mv.note !== mv.doc_number ? mv.note : "", mv.user_name].filter(Boolean).join(" · ")}</span>}
               </span>

@@ -94,6 +94,9 @@
   html.admin-dark .text-brand-600 { color: #ff6b6d; }
   html.admin-dark .text-sky-700 { color: #7dd3fc; }
   html.admin-dark .text-violet-700 { color: #c4b5fd; }
+  /* Admin in Arabic: e-mails, links, phone numbers and passwords stay left-to-right */
+  html.admin-mode[dir="rtl"] :is(input[type="email"], input[type="url"], input[type="tel"], input[type="password"]) { direction: ltr; text-align: right; }
+  html.admin-mode[dir="rtl"] :is(input[type="email"], input[type="url"], input[type="tel"], input[type="password"])::placeholder { text-align: right; }
   html.admin-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
   html.admin-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
   html.admin-mode ::-webkit-scrollbar-track { background: transparent; }

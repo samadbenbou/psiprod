@@ -5,6 +5,7 @@ import { BarList, ChartCard, ColumnChart, Donut, Legend, LineChart, SERIES, Stat
 import { Button, Empty, Icon, PageHeader, Select, useFeedback } from "../ui";
 import { downloadCsv, money, money0, round2 } from "./calc";
 import { Alert, Tabs } from "./components";
+import { tr, trn } from "../i18n";
 
 type Stats = {
   year: number;
@@ -52,7 +53,7 @@ export function StatisticsPage() {
 
   const years = Array.from({ length: Math.max(1, thisYear - 2019) }, (_, i) => thisYear - i);
   const t = s?.totals;
-  const statusItems = s ? (["paid", "partial", "unpaid", "overdue"] as const).map((k) => ({ label: `${STATUS_LABELS[k]} (${s.by_status[k].count})`, value: s.by_status[k].amount, color: STATUS_COLORS[k] })) : [];
+  const statusItems = s ? (["paid", "partial", "unpaid", "overdue"] as const).map((k) => ({ label: `${tr(STATUS_LABELS[k])} (${s.by_status[k].count})`, value: s.by_status[k].amount, color: STATUS_COLORS[k] })) : [];
   const vatDue = t ? round2(t.tax_collected - t.tax_deductible) : 0;
   const empty = s && !t?.revenue && !t?.expenses && !s.quotes.count;
 
@@ -68,11 +69,11 @@ export function StatisticsPage() {
   return (
     <div>
       <PageHeader
-        title="Statistiques"
-        description="Vue financière de l’année : chiffre d’affaires, encaissements, dépenses, TVA. Montants convertis en MAD."
+        title={tr("Statistiques")}
+        description={tr("Vue financière de l’année : chiffre d’affaires, encaissements, dépenses, TVA. Montants convertis en MAD.")}
         actions={
           <>
-            <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-auto" aria-label="Année">
+            <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-auto" aria-label={tr("Année")}>
               {years.map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -80,28 +81,28 @@ export function StatisticsPage() {
               ))}
             </Select>
             <Button icon="download" onClick={exportCsv} disabled={!s}>
-              Export CSV
+              {tr("Export CSV")}
             </Button>
           </>
         }
       />
 
-      {err && <Alert title="Statistiques indisponibles">Impossible de charger les données. Réessayez dans un instant.</Alert>}
+      {err && <Alert title={tr("Statistiques indisponibles")}>{tr("Impossible de charger les données. Réessayez dans un instant.")}</Alert>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Chiffre d’affaires TTC" value={t ? money0(t.revenue) : "…"} icon="trendUp" tone="brand" delta={t ? pctChange(t.revenue, t.revenue_prev) : null} sub={t ? `${money0(t.revenue_ht)} HT · ${year - 1} : ${money0(t.revenue_prev)}` : undefined} trend={s?.monthly.revenue} />
-        <StatTile label="Total encaissé" value={t ? money0(t.collected) : "…"} icon="wallet" tone="success" delta={t ? pctChange(t.collected, t.collected_prev) : null} sub={t && t.revenue ? `${Math.round((t.collected / t.revenue) * 100)} % du CA facturé` : undefined} />
-        <StatTile label="Dépenses TTC" value={t ? money0(t.expenses) : "…"} icon="receipt" delta={t ? pctChange(t.expenses, t.expenses_prev) : null} upIsGood={false} sub="Dépenses + achats reçus" />
-        <StatTile label="Résultat (HT)" value={s ? money0(s.profit) : "…"} icon="chart" tone={s && s.profit < 0 ? "danger" : "default"} sub={t && t.revenue_ht ? `Marge ${Math.round((s!.profit / t.revenue_ht) * 100)} %` : "CA HT − dépenses HT"} />
+        <StatTile label={tr("Chiffre d’affaires TTC")} value={t ? money0(t.revenue) : "…"} icon="trendUp" tone="brand" delta={t ? pctChange(t.revenue, t.revenue_prev) : null} sub={t ? tr("{amount} HT · {year} : {prev}", { amount: money0(t.revenue_ht), year: year - 1, prev: money0(t.revenue_prev) }) : undefined} trend={s?.monthly.revenue} />
+        <StatTile label={tr("Total encaissé")} value={t ? money0(t.collected) : "…"} icon="wallet" tone="success" delta={t ? pctChange(t.collected, t.collected_prev) : null} sub={t && t.revenue ? tr("{n} % du CA facturé", { n: Math.round((t.collected / t.revenue) * 100) }) : undefined} />
+        <StatTile label={tr("Dépenses TTC")} value={t ? money0(t.expenses) : "…"} icon="receipt" delta={t ? pctChange(t.expenses, t.expenses_prev) : null} upIsGood={false} sub={tr("Dépenses + achats reçus")} />
+        <StatTile label={tr("Résultat (HT)")} value={s ? money0(s.profit) : "…"} icon="chart" tone={s && s.profit < 0 ? "danger" : "default"} sub={t && t.revenue_ht ? tr("Marge {n} %", { n: Math.round((s!.profit / t.revenue_ht) * 100) }) : tr("CA HT − dépenses HT")} />
       </div>
 
       {empty ? (
-        <Empty icon="chart" title={`Aucune donnée pour ${year}`} text="Les statistiques apparaîtront dès vos premières factures et dépenses de l’année." />
+        <Empty icon="chart" title={tr("Aucune donnée pour {year}", { year })} text={tr("Les statistiques apparaîtront dès vos premières factures et dépenses de l’année.")} />
       ) : (
-        <div className="grid gap-6">
+        <div className="grid grid-cols-1 gap-6">
           <ChartCard
-            title={view === "flow" ? "Chiffre d’affaires vs dépenses" : `Chiffre d’affaires ${year} vs ${year - 1}`}
-            description={view === "flow" ? "Facturé (TTC, avoirs déduits), encaissé et dépensé, par mois." : "CA TTC mensuel comparé à l’année précédente."}
+            title={view === "flow" ? tr("Chiffre d’affaires vs dépenses") : tr("Chiffre d’affaires {year} vs {prev}", { year, prev: year - 1 })}
+            description={view === "flow" ? tr("Facturé (TTC, avoirs déduits), encaissé et dépensé, par mois.") : tr("CA TTC mensuel comparé à l’année précédente.")}
             actions={
               <Tabs
                 value={view}
@@ -166,45 +167,45 @@ export function StatisticsPage() {
             )}
           </ChartCard>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <ChartCard title="Factures payées vs impayées" description="Payées : montant TTC · autres : reste à payer." table={s ? { head: ["Statut", "Factures", "Montant"], rows: (["paid", "partial", "unpaid", "overdue"] as const).map((k) => [STATUS_LABELS[k], s.by_status[k].count, money0(s.by_status[k].amount)]) } : undefined}>
-              {s ? <Donut items={statusItems} format={money0} center={{ label: "Factures", value: String(Object.values(s.by_status).reduce((a, b) => a + b.count, 0)) }} /> : <div className="h-[180px] animate-pulse rounded-xl bg-fg/[0.04]" />}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <ChartCard title={tr("Factures payées vs impayées")} description={tr("Payées : montant TTC · autres : reste à payer.")} table={s ? { head: ["Statut", "Factures", "Montant"], rows: (["paid", "partial", "unpaid", "overdue"] as const).map((k) => [STATUS_LABELS[k], s.by_status[k].count, money0(s.by_status[k].amount)]) } : undefined}>
+              {s ? <Donut items={statusItems} format={money0} center={{ label: tr("Factures"), value: String(Object.values(s.by_status).reduce((a, b) => a + b.count, 0)) }} /> : <div className="h-[180px] animate-pulse rounded-xl bg-fg/[0.04]" />}
             </ChartCard>
-            <ChartCard title="Indicateurs commerciaux" description={`Devis et délais de paiement ${year}.`}>
+            <ChartCard title={tr("Indicateurs commerciaux")} description={tr("Devis et délais de paiement {year}.", { year })}>
               <dl className="grid grid-cols-2 gap-3">
-                <Kpi icon="quote" label="Devis émis" value={s ? String(s.quotes.count) : "…"} sub={s ? money0(s.quotes.amount) : undefined} />
-                <Kpi icon="check" label="Taux de transformation" value={s ? `${Math.round(s.quotes.conversion)} %` : "…"} sub={s ? `${s.quotes.won} devis acceptés` : undefined} />
-                <Kpi icon="clock" label="Délai moyen de paiement" value={s ? (s.avg_payment_days == null ? "—" : `${s.avg_payment_days} j`) : "…"} sub="Factures soldées" />
-                <Kpi icon="users" label="Masse salariale" value={s ? money0(s.payroll.monthly) : "…"} sub={s ? `${s.payroll.headcount} personne(s) · ${money0(s.payroll.monthly * 12)}/an` : undefined} />
+                <Kpi icon="quote" label={tr("Devis émis")} value={s ? String(s.quotes.count) : "…"} sub={s ? money0(s.quotes.amount) : undefined} />
+                <Kpi icon="check" label={tr("Taux de transformation")} value={s ? `${Math.round(s.quotes.conversion)} %` : "…"} sub={s ? trn(s.quotes.won, "{n} devis accepté", "{n} devis acceptés") : undefined} />
+                <Kpi icon="clock" label={tr("Délai moyen de paiement")} value={s ? (s.avg_payment_days == null ? "—" : `${s.avg_payment_days} j`) : "…"} sub={tr("Factures soldées")} />
+                <Kpi icon="users" label={tr("Masse salariale")} value={s ? money0(s.payroll.monthly) : "…"} sub={s ? trn(s.payroll.headcount, "{n} personne · {amount}/an", "{n} personnes · {amount}/an", { amount: money0(s.payroll.monthly * 12) }) : undefined} />
               </dl>
             </ChartCard>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <ChartCard title="Top clients" description="Chiffre d’affaires HT facturé." table={s ? { head: ["Client", "Factures", "CA HT"], rows: s.top_clients.map((c) => [c.name, c.count, money0(c.amount)]) } : undefined}>
-              <BarList items={(s?.top_clients || []).map((c) => ({ label: c.name, value: c.amount, sub: `${c.count} facture(s)` }))} format={money0} color={SERIES[0]} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <ChartCard title={tr("Top clients")} description={tr("Chiffre d’affaires HT facturé.")} table={s ? { head: ["Client", "Factures", "CA HT"], rows: s.top_clients.map((c) => [c.name, c.count, money0(c.amount)]) } : undefined}>
+              <BarList items={(s?.top_clients || []).map((c) => ({ label: c.name, value: c.amount, sub: trn(c.count, "{n} facture", "{n} factures") }))} format={money0} color={SERIES[0]} />
             </ChartCard>
-            <ChartCard title="Top prestations & produits" description="Montant HT par ligne de facture (remises déduites)." table={s ? { head: ["Prestation", "Catégorie", "Qté", "CA HT"], rows: s.top_services.map((x) => [x.name, x.category, x.qty, money0(x.amount)]) } : undefined}>
-              <BarList items={(s?.top_services || []).map((x) => ({ label: x.name, value: x.amount, sub: `${x.category} · qté ${x.qty}` }))} format={money0} color={SERIES[0]} />
+            <ChartCard title={tr("Top prestations & produits")} description={tr("Montant HT par ligne de facture (remises déduites).")} table={s ? { head: ["Prestation", "Catégorie", "Qté", "CA HT"], rows: s.top_services.map((x) => [x.name, x.category, x.qty, money0(x.amount)]) } : undefined}>
+              <BarList items={(s?.top_services || []).map((x) => ({ label: x.name, value: x.amount, sub: tr("{category} · qté {qty}", { category: tr(x.category), qty: x.qty }) }))} format={money0} color={SERIES[0]} />
             </ChartCard>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            <ChartCard title="CA par catégorie" description="Montant HT." table={s ? { head: ["Catégorie", "CA HT"], rows: s.by_category.map((c) => [c.label, money0(c.value)]) } : undefined}>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <ChartCard title={tr("CA par catégorie")} description={tr("Montant HT.")} table={s ? { head: ["Catégorie", "CA HT"], rows: s.by_category.map((c) => [c.label, money0(c.value)]) } : undefined}>
               <BarList items={s?.by_category || []} format={money0} color={SERIES[0]} />
             </ChartCard>
-            <ChartCard title="Dépenses par catégorie" description="Montant TTC." table={s ? { head: ["Catégorie", "Montant"], rows: s.expenses_by_category.map((c) => [c.label, money0(c.value)]) } : undefined}>
+            <ChartCard title={tr("Dépenses par catégorie")} description={tr("Montant TTC.")} table={s ? { head: ["Catégorie", "Montant"], rows: s.expenses_by_category.map((c) => [c.label, money0(c.value)]) } : undefined}>
               <BarList items={s?.expenses_by_category || []} format={money0} color={SERIES[1]} />
             </ChartCard>
-            <ChartCard title="TVA de l’année" description="Estimation à partir des factures, avoirs, achats reçus et dépenses.">
+            <ChartCard title={tr("TVA de l’année")} description={tr("Estimation à partir des factures, avoirs, achats reçus et dépenses.")}>
               <dl className="divide-y divide-fg/[0.06] text-sm">
-                <Row label="TVA collectée" value={t ? money(t.tax_collected) : "…"} />
-                <Row label="TVA déductible" value={t ? money(t.tax_deductible) : "…"} />
-                <Row label={vatDue >= 0 ? "TVA à payer" : "Crédit de TVA"} value={t ? money(Math.abs(vatDue)) : "…"} strong />
+                <Row label={tr("TVA collectée")} value={t ? money(t.tax_collected) : "…"} />
+                <Row label={tr("TVA déductible")} value={t ? money(t.tax_deductible) : "…"} />
+                <Row label={vatDue >= 0 ? tr("TVA à payer") : tr("Crédit de TVA")} value={t ? money(Math.abs(vatDue)) : "…"} strong />
               </dl>
               <p className="mt-3 flex gap-2 text-xs text-fg/45">
                 <Icon name="alert" className="mt-px h-3.5 w-3.5 shrink-0" />
-                Indicatif : à rapprocher de vos déclarations avec votre expert-comptable.
+                {tr("Indicatif : à rapprocher de vos déclarations avec votre expert-comptable.")}
               </p>
             </ChartCard>
           </div>

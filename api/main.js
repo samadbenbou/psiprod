@@ -9,27 +9,29 @@
  *          /api/careers/...         job applications (CV upload + form)
  *          GET  /api/doc/<token>    shared commercial document (read-only link)
  *          GET  /sitemap.xml
- * Auth:    POST /api/auth/login | /api/auth/logout, GET /api/auth/me
+ * Auth:    POST /api/auth/login | /api/auth/logout, GET /api/auth/me, two-step codes, passkeys,
+ *          forgot / reset password (_lib/security.js)
  * Admin:   /api/admin/...           (session cookie + X-Requested-With: psiprod)
  */
 import crypto from 'node:crypto';
-import bcrypt from 'bcryptjs';
 import { waitUntil } from '@vercel/functions';
-import { currentUser, endSession, requireAuth, startSession } from './_lib/auth.js';
-import { one, query, rateLimit, rateLimitClear, rows, scalar, settingSet, settingsAll } from './_lib/db.js';
+import { currentUser, endSession, requireAuth } from './_lib/auth.js';
+import { query, rateLimit, rows, scalar, settingSet, settingsAll } from './_lib/db.js';
 import { HttpError, LANGS, charLength, clientIp, escapeHtml, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './_lib/http.js';
 import { mailConfigured, sendMail } from './_lib/mail.js';
 import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, uploadMode } from './_lib/media.js';
 import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
-import { FEATURES, can, isRole, requireSection } from './_lib/roles.js';
-import { logActivity, recentActivity } from './_lib/activity.js';
+import { FEATURES, can, requireSection } from './_lib/roles.js';
+import { recentActivity } from './_lib/activity.js';
 import { bizRoute, publicDocRoute } from './_lib/business.js';
 import { applicationsAdminRoute, careersPublicRoute } from './_lib/careers.js';
 import { analyticsAdminRoute, recordEvent, trackRoute } from './_lib/analytics.js';
 import { marketingAdminRoute, newsletterRoute } from './_lib/marketing.js';
 import { chatAdminRoute, chatPublicRoute } from './_lib/chat.js';
-
-const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+import { notificationsRoute } from './_lib/notifications.js';
+import { aiRoute } from './_lib/ai.js';
+import { accountRoute, authRoute, usersRoute } from './_lib/security.js';
+import { videosAdminRoute } from './_lib/videos.js';
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -128,23 +130,6 @@ async function route(req, res) {
   // ------------------------------------------------------------ auth
   if (seg[0] === 'auth') {
     const action = seg[1] || '';
-    if (action === 'login' && method === 'POST') {
-      const input = await jsonBody(req);
-      const email = str(input.email).trim().toLowerCase();
-      const password = str(input.password);
-      const ip = clientIp(req);
-      if (Number(await scalar('SELECT COUNT(*) FROM users')) === 0) fail(503, 'setup_required');
-      if (!(await rateLimit('login', ip, 8, 900))) fail(429, 'too_many_attempts');
-      const user = await one('SELECT * FROM users WHERE email = $1', [email]);
-      if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-        await sleep(300);
-        fail(401, 'invalid_credentials');
-      }
-      await rateLimitClear('login', ip);
-      await query('UPDATE users SET last_login_at = LOCALTIMESTAMP(0) WHERE id = $1', [user.id]);
-      await startSession(req, res, user);
-      return sendJson(res, 200, { user: { id: user.id, name: user.name, email: user.email, role: user.role }, features: FEATURES });
-    }
     if (action === 'logout' && method === 'POST') {
       endSession(req, res);
       return sendJson(res, 200, { ok: true });
@@ -153,7 +138,8 @@ async function route(req, res) {
       const user = await currentUser(req, res);
       return user ? sendJson(res, 200, { user, features: FEATURES }) : fail(401, 'unauthorized');
     }
-    fail(404, 'not_found');
+    // login (+ two-step code), passkeys, forgot / reset password: see _lib/security.js
+    return authRoute(req, res, seg, method);
   }
 
   // ------------------------------------------------------------ admin
@@ -169,6 +155,11 @@ async function route(req, res) {
     if (res2 === 'analytics') return analyticsAdminRoute(req, res, me, seg, method);
     if (res2 === 'subscribers' || res2 === 'marketing') return marketingAdminRoute(req, res, me, seg, method);
     if (res2 === 'chat') return chatAdminRoute(req, res, me, seg, method);
+    if (res2 === 'account') return accountRoute(req, res, me, seg, method);
+    if (res2 === 'users') return usersRoute(req, res, me, seg, method);
+    if (res2 === 'notifications' && method === 'GET') return notificationsRoute(req, res, me);
+    if (res2 === 'ai' && !seg[2]) return aiRoute(req, res, me, method);
+    if (res2 === 'production_videos' && (seg[2] === 'import' || seg[2] === 'oembed')) return videosAdminRoute(req, res, me, seg, method);
     const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && seg[2] === 'local') ? {} : await jsonBody(req);
 
     switch (res2) {
@@ -191,7 +182,8 @@ async function route(req, res) {
         /** @type {Record<string, string>} */
         const sectionOfEntity = {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
-          client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers',
+          client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
+          contract: 'biz', hr_document: 'staff', hr_settings: 'staff',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });
@@ -226,57 +218,6 @@ async function route(req, res) {
         if (method === 'POST' && !seg[2]) return sendJson(res, 201, { item: await registerUpload(input) });
         if (method === 'DELETE' && id) {
           await mediaDelete(id);
-          return sendJson(res, 200, { ok: true });
-        }
-        break;
-
-      case 'account':
-        if (method === 'PUT') {
-          const user = await one('SELECT * FROM users WHERE id = $1', [me.id]);
-          if (!(await bcrypt.compare(str(input.current_password), user.password_hash))) fail(403, 'invalid_current_password');
-          const name = str(input.name ?? user.name).trim();
-          const email = str(input.email ?? user.email).trim().toLowerCase();
-          if (!name || !isEmail(email)) fail(422, 'validation');
-          if (Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1 AND id <> $2', [email, me.id])) > 0) fail(409, 'email_taken');
-          const next = str(input.new_password);
-          if (next !== '' && next.length < 8) fail(422, 'password_too_short');
-          await query('UPDATE users SET name = $1, email = $2 WHERE id = $3', [name, email, me.id]);
-          if (next !== '') {
-            const hash = await bcrypt.hash(next, 12);
-            await query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, me.id]);
-            await startSession(req, res, { id: me.id, password_hash: hash }); // other sessions are signed out
-          }
-          const fresh = await one('SELECT id, name, email, role, last_login_at FROM users WHERE id = $1', [me.id]);
-          return sendJson(res, 200, { user: fresh });
-        }
-        break;
-
-      case 'users':
-        if (method === 'GET') return sendJson(res, 200, { items: await rows('SELECT id, name, email, role, last_login_at, created_at FROM users ORDER BY id') });
-        if (method === 'POST') {
-          const name = str(input.name).trim();
-          const email = str(input.email).trim().toLowerCase();
-          const pw = str(input.password);
-          const role = isRole(input.role) ? str(input.role) : 'admin';
-          if (!name || !isEmail(email)) fail(422, 'validation');
-          if (pw.length < 8) fail(422, 'password_too_short');
-          if (Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1', [email])) > 0) fail(409, 'email_taken');
-          await query('INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4)', [name, email, await bcrypt.hash(pw, 12), role]);
-          return sendJson(res, 201, { ok: true });
-        }
-        if ((method === 'PUT' || method === 'PATCH') && id) {
-          // Change a user's role. The last administrator cannot lose the admin role.
-          if (!isRole(input.role)) fail(422, 'validation', { field: 'role' });
-          const target = await one('SELECT id, role FROM users WHERE id = $1', [id]);
-          if (!target) fail(404, 'not_found');
-          if (target.role === 'admin' && input.role !== 'admin' && Number(await scalar(`SELECT COUNT(*) FROM users WHERE role = 'admin'`)) <= 1) fail(400, 'last_admin');
-          await query('UPDATE users SET role = $1 WHERE id = $2', [str(input.role), id]);
-          await logActivity(me, 'role', 'user', id, `${str(input.role)}`);
-          return sendJson(res, 200, { item: await one('SELECT id, name, email, role, last_login_at, created_at FROM users WHERE id = $1', [id]) });
-        }
-        if (method === 'DELETE' && id) {
-          if (id === Number(me.id)) fail(400, 'cannot_delete_self');
-          await query('DELETE FROM users WHERE id = $1', [id]);
           return sendJson(res, 200, { ok: true });
         }
         break;
@@ -318,11 +259,11 @@ async function sitemap(req, res) {
     const add = async (/** @type {string} */ sql, /** @type {string} */ prefix) => {
       for (const r of await rows(sql)) paths.push(prefix + encodeURIComponent(r.slug));
     };
-    await add('SELECT slug FROM services WHERE active = true ORDER BY sort', '/services/');
-    await add('SELECT slug FROM projects WHERE active = true ORDER BY sort', '/works/');
-    await add('SELECT slug FROM productions WHERE active = true ORDER BY sort', '/productions/');
-    await add('SELECT slug FROM posts WHERE active = true ORDER BY published_at DESC NULLS LAST', '/blog/');
-    await add('SELECT slug FROM jobs WHERE active = true AND (deadline IS NULL OR deadline >= CURRENT_DATE) ORDER BY sort', '/careers/');
+    await add('SELECT slug FROM services WHERE active = true AND noindex = false ORDER BY sort', '/services/');
+    await add('SELECT slug FROM projects WHERE active = true AND noindex = false ORDER BY sort', '/works/');
+    await add('SELECT slug FROM productions WHERE active = true AND noindex = false ORDER BY sort', '/productions/');
+    await add('SELECT slug FROM posts WHERE active = true AND noindex = false ORDER BY published_at DESC NULLS LAST', '/blog/');
+    await add('SELECT slug FROM jobs WHERE active = true AND noindex = false AND (deadline IS NULL OR deadline >= CURRENT_DATE) ORDER BY sort', '/careers/');
     await add('SELECT slug FROM pages WHERE active = true ORDER BY sort', '/');
   } catch {
     /* no database yet: static pages only */

@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { one, ready } from './_lib/db.js';
 import { LANGS, cookies, escapeHtml, header, originOf, queryOf, str } from './_lib/http.js';
+import { isVideoFile, isoDuration, vimeoId, youtubeId, youtubeThumb } from './_lib/video-url.js';
 
 /** @type {string | null} */
 let shell = null;
@@ -274,12 +275,20 @@ export default async function handler(req, res) {
   const custom = page !== '' && !PAGES.includes(page) && slug === '';
   const textKeys = ['meta.home.title', 'meta.home.description'];
   if (PAGES.includes(page)) textKeys.push(`meta.${page}.title`, `meta.${page}.description`);
+  if (page === 'productions' && slug !== '') textKeys.push('productions.videos');
   let sql = `SELECT (SELECT json_object_agg("key", json_build_object('en', en, 'fr', fr, 'ar', ar)) FROM texts WHERE "key" = ANY($1::text[])) AS texts,
                     (SELECT json_object_agg("key", value) FROM settings WHERE "key" = ANY($2::text[])) AS settings`;
   /** @type {unknown[]} */
   const args = [textKeys, SETTING_KEYS];
   if (detail) {
     sql += `, (SELECT row_to_json(x) FROM (SELECT * FROM ${detail.table} WHERE slug = $3 AND active = true${detail.where || ''} LIMIT 1) x) AS item`;
+    if (page === 'productions') {
+      // Published videos of the production (its channel page), for VideoObject structured data.
+      sql += `, (SELECT json_agg(v ORDER BY v.sort, v.id DESC) FROM (SELECT id, slug, title_en, title_fr, title_ar, description_en, description_fr, description_ar,
+                 video_url, thumbnail, duration, published_at, created_at, sort FROM production_videos
+                 WHERE active = true AND production_id = (SELECT id FROM productions WHERE slug = $3 AND active = true LIMIT 1)
+                 ORDER BY sort, id DESC LIMIT 60) v) AS videos`;
+    }
     args.push(slug);
   } else if (custom) {
     sql += `, (SELECT row_to_json(x) FROM (SELECT slug, title_en, title_fr, title_ar, body_en, body_fr, body_ar, updated_at FROM pages WHERE slug = $3 AND active = true LIMIT 1) x) AS item`;
@@ -323,6 +332,12 @@ export default async function handler(req, res) {
   let keywords = str(mk.keywords?.[lang]).split(',').map((k) => k.trim()).filter(Boolean);
   /** @type {Record<string, any> | null} */
   let entity = null;
+  /** schema.org VideoObject of each video on a production (channel) page. @type {any[]} */
+  let videoObjects = [];
+  let ogUrl = '';
+  /** Per-page SEO from the admin: canonical override and noindex switch. */
+  let canonical = '';
+  let itemNoindex = false;
 
   if (page !== '' && !PAGES.includes(page)) {
     // Editable pages from the admin (privacy policy, terms, join us…)
@@ -354,6 +369,12 @@ export default async function handler(req, res) {
       desc = str(item[`seo_description_${lang}`]).trim() || plain(tf(item, d.desc)) || plain(tf(item, 'body')) || desc;
       imageAlt = itemTitle;
       if (d.img && item[d.img]) image = abs(str(item[d.img]));
+      // Admin SEO card: share image, page keywords (before the site-wide ones), canonical, noindex.
+      if (str(item.og_image).trim()) image = abs(str(item.og_image).trim());
+      const pageKeywords = str(item[`seo_keywords_${lang}`]).split(',').map((k) => k.trim()).filter(Boolean);
+      if (pageKeywords.length) keywords = [...pageKeywords, ...keywords];
+      if (/^https?:\/\/[^\s"'<>]+$/.test(str(item.canonical_url).trim())) canonical = str(item.canonical_url).trim();
+      if (item.noindex === true) itemNoindex = true;
 
       if (page === 'blog') {
         ogType = 'article';
@@ -394,6 +415,50 @@ export default async function handler(req, res) {
           sameAs: str(item.behance_url).startsWith('https://') ? str(item.behance_url) : undefined,
           inLanguage: lang,
         };
+        /** @type {any[]} */
+        const videos = page === 'productions' && Array.isArray(data?.videos) ? data.videos : [];
+        if (videos.length) {
+          // Channel page: one VideoObject per video; ?v=<slug> (a shared video) gets its own title, text and image.
+          const label = text('productions.videos') || 'Videos';
+          const videoUrl = (/** @type {any} */ v) => `${pageUrl}?v=${encodeURIComponent(str(v.slug))}`;
+          videoObjects = videos.slice(0, 30).map((v) => {
+            const yt = youtubeId(v.video_url);
+            const vm = yt ? '' : vimeoId(v.video_url);
+            const name = tf(v, 'title') || itemTitle;
+            return {
+              '@type': 'VideoObject',
+              '@id': `${videoUrl(v)}#video`,
+              name: cut(name, 100),
+              description: cut(plain(tf(v, 'description')) || `${name} — ${itemTitle}`, 300),
+              thumbnailUrl: [abs(str(v.thumbnail)) || youtubeThumb(v.video_url) || image],
+              uploadDate: str(v.published_at || v.created_at).slice(0, 10) || undefined,
+              duration: isoDuration(v.duration),
+              embedUrl: yt ? `https://www.youtube.com/embed/${yt}` : vm ? `https://player.vimeo.com/video/${vm}` : undefined,
+              contentUrl: !yt && !vm && isVideoFile(v.video_url) ? abs(str(v.video_url)) : undefined,
+              url: videoUrl(v),
+              inLanguage: lang,
+              publisher: { '@id': orgId },
+              isPartOf: { '@id': `${pageUrl}#work` },
+            };
+          });
+          entity.video = videoObjects.map((v) => ({ '@id': v['@id'] }));
+          const selected = videos.find((v) => str(v.slug) === str(q.v));
+          if (selected) {
+            const name = tf(selected, 'title') || itemTitle;
+            title = `${name} — ${itemTitle} | ${siteName}`;
+            desc = plain(tf(selected, 'description')) || desc;
+            image = abs(str(selected.thumbnail)) || youtubeThumb(selected.video_url) || image;
+            imageAlt = name;
+            ogType = 'video.other';
+            ogUrl = videoUrl(selected);
+          } else {
+            if (!str(item[`seo_title_${lang}`]).trim()) title = `${itemTitle} — ${label} | ${siteName}`;
+            if (!str(item[`seo_description_${lang}`]).trim()) {
+              const latest = videos.slice(0, 3).map((v) => tf(v, 'title')).filter(Boolean);
+              if (latest.length) desc = `${plain(desc).replace(/[.\s]+$/, '')}. ${label}: ${latest.join(' · ')}`;
+            }
+          }
+        }
       } else if (page === 'services') {
         entity = {
           '@type': 'Service',
@@ -437,7 +502,7 @@ export default async function handler(req, res) {
   }
 
   desc = cut(plain(desc), 300);
-  const noindex = status === 404 || !!mk.noindex;
+  const noindex = status === 404 || !!mk.noindex || itemNoindex;
 
   // ---- JSON-LD graph
   const socials = settings.socials && typeof settings.socials === 'object' ? Object.values(settings.socials).filter((u) => typeof u === 'string' && /^https:\/\//.test(u)) : [];
@@ -484,13 +549,14 @@ export default async function handler(req, res) {
     });
     if (crumbs.length > 1) graph.push({ '@type': 'BreadcrumbList', '@id': `${pageUrl}#breadcrumb`, itemListElement: crumbs });
     if (entity) graph.push(entity);
+    graph.push(...videoObjects);
   }
 
   // ---- Head tags
   let head =
     `<title>${escapeHtml(title)}</title>` +
     `<meta name="description" content="${escapeHtml(desc)}">` +
-    `<link rel="canonical" href="${escapeHtml(pageUrl)}">`;
+    `<link rel="canonical" href="${escapeHtml(canonical || pageUrl)}">`;
   for (const l of LANGS) head += `<link rel="alternate" hreflang="${l}" href="${escapeHtml(url(l))}">`;
   head +=
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml(url('en'))}">` +
@@ -498,7 +564,7 @@ export default async function handler(req, res) {
     `<meta property="og:site_name" content="${escapeHtml(siteName)}">` +
     `<meta property="og:title" content="${escapeHtml(title)}">` +
     `<meta property="og:description" content="${escapeHtml(desc)}">` +
-    `<meta property="og:url" content="${escapeHtml(pageUrl)}">` +
+    `<meta property="og:url" content="${escapeHtml(ogUrl || pageUrl)}">` +
     `<meta property="og:image" content="${escapeHtml(image)}">` +
     `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}">` +
     `<meta property="og:locale" content="${LOCALES[lang]}">`;
@@ -536,7 +602,7 @@ export default async function handler(req, res) {
 
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  if (mk.noindex) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  if (mk.noindex || itemNoindex) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   // Cached briefly at Vercel's edge: SEO tags follow admin edits within a minute.
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
   res.end(out);

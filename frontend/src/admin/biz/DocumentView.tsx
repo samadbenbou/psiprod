@@ -23,7 +23,8 @@ const LINE = "#e6e6ea";
 
 export type DocVariant = "a4" | "ticket";
 
-function legalLine(b: DocRenderData["biz"]) {
+/** Legal identifiers line of the footer (shared with contracts and HR documents). */
+export function legalLine(b: Pick<DocRenderData["biz"], "company" | "legal">) {
   const l = b.legal;
   return [
     b.company.name,
@@ -72,6 +73,8 @@ export const DocumentView = forwardRef<HTMLDivElement, { data: DocRenderData; va
   return (
     <div
       ref={ref}
+      dir="ltr"
+      lang="fr"
       className={`doc-paper ${className || ""}`}
       style={{
         position: "relative",
@@ -390,7 +393,7 @@ const Ticket = forwardRef<HTMLDivElement, { data: DocRenderData }>(function Tick
   const hidePrices = doc.type === "delivery" && !!doc.options?.hide_prices;
   const sep = <div style={{ borderTop: "1px dashed #999", margin: "6px 0" }} />;
   return (
-    <div ref={ref} className="doc-paper doc-ticket" style={{ width: "80mm", padding: "4mm", background: "#fff", color: "#000", fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontSize: "8.4pt", lineHeight: 1.35, boxSizing: "border-box" }}>
+    <div ref={ref} dir="ltr" lang="fr" className="doc-paper doc-ticket" style={{ width: "80mm", padding: "4mm", background: "#fff", color: "#000", fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontSize: "8.4pt", lineHeight: 1.35, boxSizing: "border-box" }}>
       <div style={{ textAlign: "center" }}>
         {biz.branding.logo && <img src={biz.branding.logo} alt="" crossOrigin="anonymous" style={{ width: Math.min(biz.branding.logo_width, 160), maxWidth: "60mm", margin: "0 auto 4px", display: "block", filter: "grayscale(1)" }} />}
         <div style={{ fontWeight: 700 }}>{biz.company.name}</div>

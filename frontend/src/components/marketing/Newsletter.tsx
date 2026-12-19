@@ -39,12 +39,13 @@ export function NewsletterBand({ className = "" }: { className?: string }) {
   const message = state === "done" ? t("newsletter.success") : state === "already" ? t("newsletter.already") : state === "error" ? t("newsletter.error") : "";
 
   return (
-    <div className={cn("grid gap-8 rounded-[28px] border border-white/10 bg-white/[0.03] p-7 sm:p-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16", className)}>
-      <div>
-        <h3 className="display text-[clamp(1.8rem,3.2vw,2.8rem)]">{t("newsletter.title")}</h3>
+    // minmax(0, …) columns + a w-full input: the e-mail field's intrinsic width must not widen the band on small phones.
+    <div className={cn("grid grid-cols-1 gap-6 rounded-[24px] border border-white/10 bg-white/[0.03] p-5 min-[375px]:p-6 sm:gap-8 sm:rounded-[28px] sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16", className)}>
+      <div className="min-w-0">
+        <h3 className="display break-words text-[clamp(1.8rem,3.2vw,2.8rem)]">{t("newsletter.title")}</h3>
         <p className="mt-3 max-w-md text-white/60">{t("newsletter.text")}</p>
       </div>
-      <form onSubmit={submit} noValidate>
+      <form onSubmit={submit} noValidate className="min-w-0">
         <div className="flex flex-col gap-3 sm:flex-row">
           <label className="sr-only" htmlFor="newsletter-email">
             {t("newsletter.placeholder")}
@@ -64,13 +65,13 @@ export function NewsletterBand({ className = "" }: { className?: string }) {
             aria-invalid={state === "error"}
             aria-describedby="newsletter-msg"
             className={cn(
-              "h-14 min-w-0 flex-1 rounded-full border bg-transparent px-6 text-white outline-none transition-colors placeholder:text-white/35 focus:border-white/60 rtl:text-right",
+              "h-14 w-full min-w-0 rounded-full border bg-transparent px-5 text-base text-white outline-none transition-colors placeholder:text-white/35 focus:border-white/60 sm:flex-1 sm:px-6 rtl:text-right",
               state === "error" ? "border-brand" : "border-white/20",
             )}
           />
           {/* Honeypot: invisible to people, filled in by bots. */}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} className="hidden" aria-hidden="true" />
-          <button type="submit" disabled={state === "sending"} className="btn btn-primary group h-14 justify-center px-7 disabled:opacity-60">
+          <button type="submit" disabled={state === "sending"} className="btn btn-primary group h-14 w-full shrink-0 justify-center px-7 disabled:opacity-60 sm:w-auto">
             {t("newsletter.button")}
             <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45 rtl:-scale-x-100" />
           </button>

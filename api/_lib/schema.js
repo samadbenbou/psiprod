@@ -80,8 +80,73 @@ export const CHAT_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_chat_msg_unanswered ON chat_messages (sender, matched, created_at)`,
 ];
 
+/* ------------------------------------------------------------ admin sign-in security (avatars, 2FA, passkeys, resets) */
+export const SECURITY_DDL = [
+  ...addCols('users', [
+    `avatar ${V(500)}`,
+    'session_epoch INT NOT NULL DEFAULT 0',
+    'totp_secret TEXT NULL',
+    'totp_enabled BOOLEAN NOT NULL DEFAULT false',
+    'totp_last_step BIGINT NOT NULL DEFAULT 0',
+    'recovery_codes TEXT NULL',
+    `webauthn_handle ${V(64)}`,
+    'password_changed_at TIMESTAMP(0) NULL',
+  ]),
+  `CREATE TABLE IF NOT EXISTS user_passkeys (id SERIAL PRIMARY KEY, user_id INT NOT NULL, credential_id VARCHAR(1400) NOT NULL UNIQUE, public_key TEXT NOT NULL, alg INT NOT NULL DEFAULT -7, sign_count BIGINT NOT NULL DEFAULT 0, transports ${V(120)}, name ${V(120)}, created_at ${TS}, last_used_at TIMESTAMP(0) NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_user_passkeys_user ON user_passkeys (user_id)`,
+  // Single-use secrets: password-reset links, WebAuthn challenges, pending two-step sign-ins (hashed).
+  `CREATE TABLE IF NOT EXISTS auth_tokens (id SERIAL PRIMARY KEY, kind VARCHAR(20) NOT NULL, token_hash VARCHAR(64) NOT NULL UNIQUE, user_id INT NULL, data TEXT, attempts INT NOT NULL DEFAULT 0, expires_at TIMESTAMP(0) NOT NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_auth_tokens_expires ON auth_tokens (expires_at)`,
+  `CREATE TABLE IF NOT EXISTS login_events (id SERIAL PRIMARY KEY, user_id INT NULL, email ${V(190)}, method VARCHAR(20) NOT NULL DEFAULT 'password', success BOOLEAN NOT NULL DEFAULT true, ip ${V(45)}, device ${V(120)}, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_login_events_user ON login_events (user_id, created_at)`,
+];
+
+/* ------------------------------------------------------------ production channels (videos of each production) */
+export const VIDEOS_DDL = [
+  // video_url: YouTube / Vimeo link or an uploaded MP4/WebM. Deleting a production deletes its videos.
+  `CREATE TABLE IF NOT EXISTS production_videos (id SERIAL PRIMARY KEY, production_id INT NOT NULL REFERENCES productions (id) ON DELETE CASCADE, slug VARCHAR(160) NOT NULL UNIQUE, ${tr('title', V(255))}, ${tr('description', 'TEXT')}, video_url ${V(500)}, thumbnail ${V(500)}, duration ${V(20)}, published_at DATE NULL, featured BOOLEAN NOT NULL DEFAULT false, sort INT NOT NULL DEFAULT 0, active BOOLEAN NOT NULL DEFAULT true, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_production_videos_production ON production_videos (production_id, sort)`,
+];
+
+/* ------------------------------------------------------------ contracts & HR documents (commercial module) */
+export const CONTRACTS_HR_DDL = [
+  // Contrats de prestation (FR / AR / EN): pricing, timeline, payment schedule and a snapshot of the clauses (JSON).
+  `CREATE TABLE IF NOT EXISTS biz_contracts (id SERIAL PRIMARY KEY, number VARCHAR(60) NOT NULL, seq INT NOT NULL DEFAULT 0, seq_year INT NOT NULL DEFAULT 0, client_id INT NULL, quote_id INT NULL, invoice_id INT NULL, lang VARCHAR(2) NOT NULL DEFAULT 'fr', title ${V(255)}, subject ${V(255)}, status VARCHAR(20) NOT NULL DEFAULT 'draft', date DATE NOT NULL DEFAULT CURRENT_DATE, start_date DATE NULL, end_date DATE NULL, scope TEXT, milestones TEXT, currency VARCHAR(3) NOT NULL DEFAULT 'MAD', fx_rate NUMERIC(14,6) NOT NULL DEFAULT 1, tax_mode VARCHAR(8) NOT NULL DEFAULT 'ht', lines TEXT, discount_type VARCHAR(8) NOT NULL DEFAULT 'percent', discount_value ${MONEY}, subtotal ${MONEY}, discount_total ${MONEY}, total_ht ${MONEY}, total_tax ${MONEY}, total ${MONEY}, payment_schedule TEXT, revisions INT NOT NULL DEFAULT 2, extra_rate ${MONEY}, extra_unit VARCHAR(10) NOT NULL DEFAULT 'hour', clauses TEXT, options TEXT, client_signatory ${V(190)}, client_signatory_title ${V(120)}, signed_at DATE NULL, signer_name ${V(190)}, signer_title ${V(120)}, share_token VARCHAR(64) NULL, sent_at TIMESTAMP(0) NULL, notes TEXT, created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_biz_contract_number ON biz_contracts (number)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_biz_contract_share ON biz_contracts (share_token)`,
+  `CREATE INDEX IF NOT EXISTS idx_biz_contract_client ON biz_contracts (client_id)`,
+  // Dossier RH of each staff member (attestations, certificats, bulletins de paie).
+  ...addCols('biz_staff', [
+    `matricule ${V(30)}`,
+    `gender ${V(1)}`,
+    `cin ${V(20)}`,
+    `cnss_number ${V(30)}`,
+    'birth_date DATE NULL',
+    `birth_place ${V(120)}`,
+    `nationality ${V(80)}`,
+    'address TEXT',
+    `city ${V(120)}`,
+    `category ${V(120)}`,
+    'base_salary NUMERIC(14,2) NULL',
+    'end_date DATE NULL',
+    `family_status ${V(20)}`,
+    'children INT NOT NULL DEFAULT 0',
+    `bank_name ${V(120)}`,
+    `rib ${V(40)}`,
+  ]),
+  // Issued HR documents: data = employee snapshot + type-specific fields (+ payslip computation), reprinted as issued.
+  `CREATE TABLE IF NOT EXISTS biz_hr_documents (id SERIAL PRIMARY KEY, type VARCHAR(30) NOT NULL, staff_id INT NULL, staff_name ${V(190)}, number VARCHAR(60) NOT NULL, seq INT NOT NULL DEFAULT 0, seq_year INT NOT NULL DEFAULT 0, lang VARCHAR(2) NOT NULL DEFAULT 'fr', date DATE NOT NULL DEFAULT CURRENT_DATE, period VARCHAR(7) NOT NULL DEFAULT '', title ${V(255)}, data TEXT, created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_biz_hr_doc_number ON biz_hr_documents (number)`,
+  `CREATE INDEX IF NOT EXISTS idx_biz_hr_doc_staff ON biz_hr_documents (staff_id, type, period)`,
+];
+
 /** Run in this order (jobs must exist before its SEO columns are added). */
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL];
+/* ------------------------------------------------------------ per-page SEO: keywords, share image, canonical, noindex */
+export const SEO_META_DDL = ['projects', 'posts', 'services', 'productions', 'jobs'].flatMap((t) =>
+  addCols(t, [...trCols('seo_keywords', V(255)), `og_image ${V(500)}`, `canonical_url ${V(500)}`, 'noindex BOOLEAN NOT NULL DEFAULT false']),
+);
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL];
 
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.

@@ -1,0 +1,1932 @@
+{
+ "· applied": {
+  "fr": "· candidature du",
+  "en": "· applied",
+  "ar": "· تم التقديم في"
+ },
+ "All positions (": {
+  "fr": "Tous les postes (",
+  "en": "All positions (",
+  "ar": "جميع المناصب ("
+ },
+ "Application deleted": {
+  "fr": "Candidature supprimée",
+  "en": "Application deleted",
+  "ar": "تم حذف طلب التوظيف"
+ },
+ "Applications sent from the Careers page appear here, with the CV and cover letter. Publish a job opening to start receiving them; spontaneous applications are always open.": {
+  "fr": "Les candidatures envoyées depuis la page Carrières apparaissent ici, avec le CV et la lettre de motivation. Publiez une offre d'emploi pour commencer à en recevoir ; les candidatures spontanées sont toujours ouvertes.",
+  "en": "Applications sent from the Careers page appear here, with the CV and cover letter. Publish a job opening to start receiving them; spontaneous applications are always open.",
+  "ar": "تظهر هنا طلبات التوظيف المرسلة من صفحة الوظائف، مع السيرة الذاتية ورسالة التحفيز. انشر عرض عمل لبدء استقبالها؛ أما طلبات التوظيف التلقائية فهي مفتوحة دائما."
+ },
+ "Applied": {
+  "fr": "Postulé le",
+  "en": "Applied",
+  "ar": "تاريخ التقديم"
+ },
+ "Availability": {
+  "fr": "Disponibilité",
+  "en": "Availability",
+  "ar": "التوفر"
+ },
+ "Candidate": {
+  "fr": "Candidat",
+  "en": "Candidate",
+  "ar": "المرشح"
+ },
+ "Close (Esc)": {
+  "fr": "Fermer (Échap)",
+  "en": "Close (Esc)",
+  "ar": "إغلاق (Esc)"
+ },
+ "Confirm receipt to candidates": {
+  "fr": "Confirmer la réception aux candidats",
+  "en": "Confirm receipt to candidates",
+  "ar": "تأكيد الاستلام للمرشحين"
+ },
+ "Cover letter": {
+  "fr": "Lettre de motivation",
+  "en": "Cover letter",
+  "ar": "رسالة التحفيز"
+ },
+ "Create a job opening →": {
+  "fr": "Créer une offre d'emploi →",
+  "en": "Create a job opening →",
+  "ar": "إنشاء عرض عمل →"
+ },
+ "CV being read": {
+  "fr": "CV en cours de lecture",
+  "en": "CV being read",
+  "ar": "السيرة الذاتية قيد القراءة"
+ },
+ "CVs and cover letters sent from the Careers page. Drag candidates between stages, rate them and keep private notes.": {
+  "fr": "CV et lettres de motivation envoyés depuis la page Carrières. Faites glisser les candidats d'une étape à l'autre, notez-les et gardez des notes privées.",
+  "en": "CVs and cover letters sent from the Careers page. Drag candidates between stages, rate them and keep private notes.",
+  "ar": "السير الذاتية ورسائل التحفيز المرسلة من صفحة الوظائف. اسحب المرشحين بين المراحل، وقيمهم، واحتفظ بملاحظات خاصة."
+ },
+ "Delete this application?": {
+  "fr": "Supprimer cette candidature ?",
+  "en": "Delete this application?",
+  "ar": "حذف طلب التوظيف هذا؟"
+ },
+ "Documents": {
+  "fr": "Documents",
+  "en": "Documents",
+  "ar": "المستندات"
+ },
+ "Download": {
+  "fr": "Télécharger",
+  "en": "Download",
+  "ar": "تنزيل"
+ },
+ "E-mail sending is not set up on the server (SMTP_HOST, SMTP_USER and SMTP_PASS on Vercel). Applications are still saved here.": {
+  "fr": "L'envoi d'e-mails n'est pas configuré sur le serveur (SMTP_HOST, SMTP_USER et SMTP_PASS sur Vercel). Les candidatures sont tout de même enregistrées ici.",
+  "en": "E-mail sending is not set up on the server (SMTP_HOST, SMTP_USER and SMTP_PASS on Vercel). Applications are still saved here.",
+  "ar": "إرسال البريد الإلكتروني غير مهيأ على الخادم (SMTP_HOST و SMTP_USER و SMTP_PASS على Vercel). ومع ذلك تحفظ طلبات التوظيف هنا."
+ },
+ "E-mail settings saved": {
+  "fr": "Réglages des e-mails enregistrés",
+  "en": "E-mail settings saved",
+  "ar": "تم حفظ إعدادات البريد الإلكتروني"
+ },
+ "E-mails": {
+  "fr": "E-mails",
+  "en": "E-mails",
+  "ar": "رسائل البريد"
+ },
+ "Files": {
+  "fr": "Fichiers",
+  "en": "Files",
+  "ar": "الملفات"
+ },
+ "for this position": {
+  "fr": "pour ce poste",
+  "en": "for this position",
+  "ar": "لهذا المنصب"
+ },
+ "Good match": {
+  "fr": "Bon profil",
+  "en": "Good match",
+  "ar": "مرشح مناسب"
+ },
+ "Hired": {
+  "fr": "Embauché",
+  "en": "Hired",
+  "ar": "تم التوظيف"
+ },
+ "In progress": {
+  "fr": "En cours",
+  "en": "In progress",
+  "ar": "قيد المعالجة"
+ },
+ "In review": {
+  "fr": "En cours d'examen",
+  "en": "In review",
+  "ar": "قيد المراجعة"
+ },
+ "Internal notes": {
+  "fr": "Notes internes",
+  "en": "Internal notes",
+  "ar": "ملاحظات داخلية"
+ },
+ "Interview": {
+  "fr": "Entretien",
+  "en": "Interview",
+  "ar": "مقابلة"
+ },
+ "Interview feedback, next steps… Only visible in the dashboard.": {
+  "fr": "Retour d'entretien, prochaines étapes… Visible uniquement dans le tableau de bord.",
+  "en": "Interview feedback, next steps… Only visible in the dashboard.",
+  "ar": "ملاحظات المقابلة، الخطوات التالية… تظهر فقط في لوحة التحكم."
+ },
+ "Joined the team": {
+  "fr": "A rejoint l'équipe",
+  "en": "Joined the team",
+  "ar": "انضم إلى الفريق"
+ },
+ "Meeting planned or done": {
+  "fr": "Rendez-vous prévu ou effectué",
+  "en": "Meeting planned or done",
+  "ar": "موعد مقرر أو تم إجراؤه"
+ },
+ "new candidates": {
+  "fr": "nouveaux candidats",
+  "en": "new candidates",
+  "ar": "مرشحون جدد"
+ },
+ "Next (→)": {
+  "fr": "Suivant (→)",
+  "en": "Next (→)",
+  "ar": "التالي (→)"
+ },
+ "No application matches these filters.": {
+  "fr": "Aucune candidature ne correspond à ces filtres.",
+  "en": "No application matches these filters.",
+  "ar": "لا يوجد طلب توظيف يطابق معايير التصفية هذه."
+ },
+ "No application yet": {
+  "fr": "Aucune candidature pour l'instant",
+  "en": "No application yet",
+  "ar": "لا توجد طلبات توظيف بعد"
+ },
+ "No file attached.": {
+  "fr": "Aucun fichier joint.",
+  "en": "No file attached.",
+  "ar": "لا يوجد ملف مرفق."
+ },
+ "Not reviewed yet": {
+  "fr": "Pas encore examinée",
+  "en": "Not reviewed yet",
+  "ar": "لم تتم مراجعته بعد"
+ },
+ "Not selected": {
+  "fr": "Non retenu",
+  "en": "Not selected",
+  "ar": "مرفوض"
+ },
+ "Offer sent": {
+  "fr": "Offre envoyée",
+  "en": "Offer sent",
+  "ar": "تم إرسال العرض"
+ },
+ "Open positions": {
+  "fr": "Postes ouverts",
+  "en": "Open positions",
+  "ar": "المناصب المفتوحة"
+ },
+ "Phone": {
+  "fr": "Téléphone",
+  "en": "Phone",
+  "ar": "الهاتف"
+ },
+ "Previous (←)": {
+  "fr": "Précédent (←)",
+  "en": "Previous (←)",
+  "ar": "السابق (←)"
+ },
+ "Rating": {
+  "fr": "Note",
+  "en": "Rating",
+  "ar": "التقييم"
+ },
+ "Recruitment e-mails": {
+  "fr": "E-mails de recrutement",
+  "en": "Recruitment e-mails",
+  "ar": "رسائل البريد الإلكتروني للتوظيف"
+ },
+ "Refresh": {
+  "fr": "Actualiser",
+  "en": "Refresh",
+  "ar": "تحديث"
+ },
+ "Salary expectation": {
+  "fr": "Prétentions salariales",
+  "en": "Salary expectation",
+  "ar": "الراتب المتوقع"
+ },
+ "Save notes": {
+  "fr": "Enregistrer les notes",
+  "en": "Save notes",
+  "ar": "حفظ الملاحظات"
+ },
+ "Search name, e-mail, phone, city, notes…": {
+  "fr": "Rechercher nom, e-mail, téléphone, ville, notes…",
+  "en": "Search name, e-mail, phone, city, notes…",
+  "ar": "ابحث بالاسم أو البريد الإلكتروني أو الهاتف أو المدينة أو الملاحظات…"
+ },
+ "Send new applications to": {
+  "fr": "Envoyer les nouvelles candidatures à",
+  "en": "Send new applications to",
+  "ar": "إرسال طلبات التوظيف الجديدة إلى"
+ },
+ "Sends an automatic “we received your application” e-mail in the candidate's language. Edit the text in Website texts → Careers — e-mails.": {
+  "fr": "Envoie un e-mail automatique « nous avons bien reçu votre candidature » dans la langue du candidat. Modifiez le texte dans Textes du site → Carrières — e-mails.",
+  "en": "Sends an automatic “we received your application” e-mail in the candidate's language. Edit the text in Website texts → Careers — e-mails.",
+  "ar": "يرسل بريدا إلكترونيا تلقائيا «لقد استلمنا طلبك» بلغة المرشح. يمكنك تعديل النص في نصوص الموقع → الوظائف — رسائل البريد الإلكتروني."
+ },
+ "Shortlisted": {
+  "fr": "Présélectionné",
+  "en": "Shortlisted",
+  "ar": "في القائمة المختصرة"
+ },
+ "Spontaneous applications (": {
+  "fr": "Candidatures spontanées (",
+  "en": "Spontaneous applications (",
+  "ar": "طلبات التوظيف التلقائية ("
+ },
+ "Stage": {
+  "fr": "Étape",
+  "en": "Stage",
+  "ar": "المرحلة"
+ },
+ "To review": {
+  "fr": "À examiner",
+  "en": "To review",
+  "ar": "للمراجعة"
+ },
+ "Updated": {
+  "fr": "Mis à jour le",
+  "en": "Updated",
+  "ar": "آخر تحديث"
+ },
+ "View": {
+  "fr": "Affichage",
+  "en": "View",
+  "ar": "العرض"
+ },
+ "Closed": {
+  "fr": "Fermée",
+  "en": "Closed",
+  "ar": "مغلقة"
+ },
+ "Add software": {
+  "fr": "Ajouter un logiciel",
+  "en": "Add software",
+  "ar": "إضافة برنامج"
+ },
+ "As written on the document": {
+  "fr": "Tel qu'inscrit sur le document",
+  "en": "As written on the document",
+  "ar": "كما هو مكتوب في الوثيقة"
+ },
+ "Authorization number": {
+  "fr": "Numéro d'autorisation",
+  "en": "Authorization number",
+  "ar": "رقم الترخيص"
+ },
+ "Category (3D, Video…)": {
+  "fr": "Catégorie (3D, Vidéo…)",
+  "en": "Category (3D, Video…)",
+  "ar": "الفئة (3D، فيديو…)"
+ },
+ "Certificate and shooting authorization from the Centre Cinématographique Marocain, Rabat.": {
+  "fr": "Certificat et autorisation de tournage du Centre Cinématographique Marocain, Rabat.",
+  "en": "Certificate and shooting authorization from the Centre Cinématographique Marocain, Rabat.",
+  "ar": "شهادة وترخيص التصوير من Centre Cinématographique Marocain، الرباط."
+ },
+ "Default list": {
+  "fr": "Liste par défaut",
+  "en": "Default list",
+  "ar": "القائمة الافتراضية"
+ },
+ "Document (optional)": {
+  "fr": "Document (facultatif)",
+  "en": "Document (optional)",
+  "ar": "الوثيقة (اختياري)"
+ },
+ "Filming authorization (CCM)": {
+  "fr": "Autorisation de tournage (CCM)",
+  "en": "Filming authorization (CCM)",
+  "ar": "ترخيص التصوير (CCM)"
+ },
+ "Filming authorized by the CCM,": {
+  "fr": "Tournage autorisé par le CCM,",
+  "en": "Filming authorized by the CCM,",
+  "ar": "التصوير مرخص من طرف CCM،"
+ },
+ "In display order. Without a logo, a neutral tile shows the short label. Only upload logos you are allowed to use.": {
+  "fr": "Dans l'ordre d'affichage. Sans logo, une vignette neutre affiche le libellé court. N'importez que des logos que vous êtes autorisé à utiliser.",
+  "en": "In display order. Without a logo, a neutral tile shows the short label. Only upload logos you are allowed to use.",
+  "ar": "حسب ترتيب العرض. بدون شعار، يظهر مربع محايد يحمل التسمية المختصرة. لا ترفع إلا الشعارات المسموح لك باستخدامها."
+ },
+ "Issued by": {
+  "fr": "Délivré par",
+  "en": "Issued by",
+  "ar": "صادر عن"
+ },
+ "Leave empty to use the default wording.": {
+  "fr": "Laissez vide pour utiliser le texte par défaut.",
+  "en": "Leave empty to use the default wording.",
+  "ar": "اتركه فارغا لاستخدام الصيغة الافتراضية."
+ },
+ "Logo (optional)": {
+  "fr": "Logo (facultatif)",
+  "en": "Logo (optional)",
+  "ar": "الشعار (اختياري)"
+ },
+ "Move down": {
+  "fr": "Descendre",
+  "en": "Move down",
+  "ar": "نقل للأسفل"
+ },
+ "Move up": {
+  "fr": "Monter",
+  "en": "Move up",
+  "ar": "نقل للأعلى"
+ },
+ "PDF or image. When set, a “View the document” link is shown.": {
+  "fr": "PDF ou image. S'il est renseigné, un lien « Voir le document » s'affiche.",
+  "en": "PDF or image. When set, a “View the document” link is shown.",
+  "ar": "PDF أو صورة. عند إضافته، يظهر رابط «عرض الوثيقة»."
+ },
+ "Preview": {
+  "fr": "Aperçu",
+  "en": "Preview",
+  "ar": "معاينة"
+ },
+ "Saved — the website is up to date": {
+  "fr": "Enregistré — le site est à jour",
+  "en": "Saved — the website is up to date",
+  "ar": "تم الحفظ — الموقع محدث"
+ },
+ "Short": {
+  "fr": "Abrév.",
+  "en": "Short",
+  "ar": "مختصر"
+ },
+ "Short label": {
+  "fr": "Libellé court",
+  "en": "Short label",
+  "ar": "التسمية المختصرة"
+ },
+ "Show on the website": {
+  "fr": "Afficher sur le site",
+  "en": "Show on the website",
+  "ar": "عرض على الموقع"
+ },
+ "Shown only when filled in.": {
+  "fr": "Affiché uniquement s'il est renseigné.",
+  "en": "Shown only when filled in.",
+  "ar": "يظهر فقط عند ملئه."
+ },
+ "Software name": {
+  "fr": "Nom du logiciel",
+  "en": "Software name",
+  "ar": "اسم البرنامج"
+ },
+ "SVG or transparent PNG, shown on a dark background.": {
+  "fr": "SVG ou PNG transparent, affiché sur fond sombre.",
+  "en": "SVG or transparent PNG, shown on a dark background.",
+  "ar": "SVG أو PNG شفاف، يعرض على خلفية داكنة."
+ },
+ "Team, About and Careers pages.": {
+  "fr": "Pages Équipe, À propos et Carrières.",
+  "en": "Team, About and Careers pages.",
+  "ar": "صفحات الفريق ومن نحن والوظائف."
+ },
+ "The software your team uses and your filming authorization, shown on the Team, About and Careers pages.": {
+  "fr": "Les logiciels utilisés par votre équipe et votre autorisation de tournage, affichés sur les pages Équipe, À propos et Carrières.",
+  "en": "The software your team uses and your filming authorization, shown on the Team, About and Careers pages.",
+  "ar": "البرامج التي يستخدمها فريقك وترخيص التصوير الخاص بك، وتعرض في صفحات الفريق ومن نحن والوظائف."
+ },
+ "View the Team page": {
+  "fr": "Voir la page Équipe",
+  "en": "View the Team page",
+  "ar": "عرض صفحة الفريق"
+ },
+ "· the visitor is away: your reply is also e-mailed to": {
+  "fr": "· le visiteur est absent : votre réponse lui est aussi envoyée par e-mail à",
+  "en": "· the visitor is away: your reply is also e-mailed to",
+  "ar": "· الزائر غير متصل: سيرسل ردك أيضا بالبريد الإلكتروني إلى"
+ },
+ "{name} is replaced by the visitor's first name.": {
+  "fr": "{name} est remplacé par le prénom du visiteur.",
+  "en": "{name} is replaced by the visitor's first name.",
+  "ar": "يستبدل {name} بالاسم الأول للزائر."
+ },
+ "Actions": {
+  "fr": "Actions",
+  "en": "Actions",
+  "ar": "الإجراءات"
+ },
+ "All conversations": {
+  "fr": "Toutes les conversations",
+  "en": "All conversations",
+  "ar": "كل المحادثات"
+ },
+ "All questions were answered": {
+  "fr": "Toutes les questions ont reçu une réponse",
+  "en": "All questions were answered",
+  "ar": "تمت الإجابة عن جميع الأسئلة"
+ },
+ "Answer language": {
+  "fr": "Langue de la réponse",
+  "en": "Answer language",
+  "ar": "لغة الجواب"
+ },
+ "Answer threshold": {
+  "fr": "Seuil de réponse",
+  "en": "Answer threshold",
+  "ar": "عتبة الجواب"
+ },
+ "Answered from the FAQ": {
+  "fr": "Réponse tirée de la FAQ",
+  "en": "Answered from the FAQ",
+  "ar": "تم الرد من الأسئلة الشائعة"
+ },
+ "Answers directly": {
+  "fr": "Répond directement",
+  "en": "Answers directly",
+  "ar": "يجيب مباشرة"
+ },
+ "Asked": {
+  "fr": "Posée",
+  "en": "Asked",
+  "ar": "عدد المرات"
+ },
+ "Asked for contact details": {
+  "fr": "Coordonnées demandées",
+  "en": "Asked for contact details",
+  "ar": "تم طلب بيانات الاتصال"
+ },
+ "Asking for contact details": {
+  "fr": "Demande de coordonnées",
+  "en": "Asking for contact details",
+  "ar": "طلب بيانات الاتصال"
+ },
+ "Assistant": {
+  "fr": "Assistant",
+  "en": "Assistant",
+  "ar": "المساعد"
+ },
+ "Assistant (FAQ bot)": {
+  "fr": "Assistant (bot FAQ)",
+  "en": "Assistant (FAQ bot)",
+  "ar": "المساعد (روبوت الأسئلة الشائعة)"
+ },
+ "Assistant answers": {
+  "fr": "L'assistant répond",
+  "en": "Assistant answers",
+  "ar": "يجيب المساعد"
+ },
+ "Assistant messages": {
+  "fr": "Messages de l'assistant",
+  "en": "Assistant messages",
+  "ar": "رسائل المساعد"
+ },
+ "Assistant settings": {
+  "fr": "Réglages de l'assistant",
+  "en": "Assistant settings",
+  "ar": "إعدادات المساعد"
+ },
+ "Chat button": {
+  "fr": "Bouton de chat",
+  "en": "Chat button",
+  "ar": "زر الدردشة"
+ },
+ "Chat settings saved": {
+  "fr": "Réglages du chat enregistrés",
+  "en": "Chat settings saved",
+  "ar": "تم حفظ إعدادات الدردشة"
+ },
+ "Closest FAQ entries": {
+  "fr": "Entrées de FAQ les plus proches",
+  "en": "Closest FAQ entries",
+  "ar": "أقرب الأسئلة الشائعة"
+ },
+ "Conversation deleted": {
+  "fr": "Conversation supprimée",
+  "en": "Conversation deleted",
+  "ar": "تم حذف المحادثة"
+ },
+ "Conversations": {
+  "fr": "Conversations",
+  "en": "Conversations",
+  "ar": "المحادثات"
+ },
+ "Conversations from the chat button on the website. The assistant answers general questions from the FAQ; step in whenever a visitor needs a person.": {
+  "fr": "Conversations issues du bouton de chat du site. L'assistant répond aux questions générales à partir de la FAQ ; intervenez dès qu'un visiteur a besoin de parler à quelqu'un.",
+  "en": "Conversations from the chat button on the website. The assistant answers general questions from the FAQ; step in whenever a visitor needs a person.",
+  "ar": "المحادثات الواردة من زر الدردشة على الموقع. يجيب المساعد عن الأسئلة العامة اعتمادا على الأسئلة الشائعة؛ تدخل كلما احتاج زائر إلى التحدث مع شخص."
+ },
+ "Create an FAQ for it": {
+  "fr": "Créer une FAQ pour cette question",
+  "en": "Create an FAQ for it",
+  "ar": "إنشاء سؤال شائع لها"
+ },
+ "Create FAQ": {
+  "fr": "Créer une FAQ",
+  "en": "Create FAQ",
+  "ar": "إنشاء سؤال شائع"
+ },
+ "Delete conversation": {
+  "fr": "Supprimer la conversation",
+  "en": "Delete conversation",
+  "ar": "حذف المحادثة"
+ },
+ "Delete this conversation?": {
+  "fr": "Supprimer cette conversation ?",
+  "en": "Delete this conversation?",
+  "ar": "حذف هذه المحادثة؟"
+ },
+ "E-mail sending is not configured (SMTP_* variables on Vercel), so these e-mails are not sent yet. Conversations still arrive here.": {
+  "fr": "L'envoi d'e-mails n'est pas configuré (variables SMTP_* sur Vercel), ces e-mails ne sont donc pas encore envoyés. Les conversations arrivent tout de même ici.",
+  "en": "E-mail sending is not configured (SMTP_* variables on Vercel), so these e-mails are not sent yet. Conversations still arrive here.",
+  "ar": "إرسال البريد الإلكتروني غير مهيأ (متغيرات SMTP_* على Vercel)، لذلك لا ترسل هذه الرسائل بعد. ومع ذلك تصل المحادثات إلى هنا."
+ },
+ "E-mail the team when a visitor asks for a person": {
+  "fr": "Prévenir l'équipe par e-mail quand un visiteur demande à parler à quelqu'un",
+  "en": "E-mail the team when a visitor asks for a person",
+  "ar": "إبلاغ الفريق بالبريد الإلكتروني عندما يطلب زائر التحدث مع شخص"
+ },
+ "E-mail your replies to visitors who left the website": {
+  "fr": "Envoyer vos réponses par e-mail aux visiteurs qui ont quitté le site",
+  "en": "E-mail your replies to visitors who left the website",
+  "ar": "إرسال ردودك بالبريد الإلكتروني إلى الزوار الذين غادروا الموقع"
+ },
+ "e.g. How much does a logo cost?": {
+  "fr": "ex. : Combien coûte un logo ?",
+  "en": "e.g. How much does a logo cost?",
+  "ar": "مثال: كم تكلفة شعار؟"
+ },
+ "Edit this answer": {
+  "fr": "Modifier cette réponse",
+  "en": "Edit this answer",
+  "ar": "تعديل هذا الجواب"
+ },
+ "Enter": {
+  "fr": "Entrée",
+  "en": "Enter",
+  "ar": "Enter"
+ },
+ "FAQ languages": {
+  "fr": "Langues de la FAQ",
+  "en": "FAQ languages",
+  "ar": "لغات الأسئلة الشائعة"
+ },
+ "First message shown when the chat opens.": {
+  "fr": "Premier message affiché à l'ouverture du chat.",
+  "en": "First message shown when the chat opens.",
+  "ar": "أول رسالة تظهر عند فتح الدردشة."
+ },
+ "for a new line": {
+  "fr": "pour aller à la ligne",
+  "en": "for a new line",
+  "ar": "لسطر جديد"
+ },
+ "Goodbye": {
+  "fr": "Au revoir",
+  "en": "Goodbye",
+  "ar": "توديع"
+ },
+ "Greeting": {
+  "fr": "Salutation",
+  "en": "Greeting",
+  "ar": "التحية"
+ },
+ "Hands over to the team": {
+  "fr": "Transmet à l'équipe",
+  "en": "Hands over to the team",
+  "ar": "يحول إلى الفريق"
+ },
+ "Insert an FAQ answer": {
+  "fr": "Insérer une réponse de la FAQ",
+  "en": "Insert an FAQ answer",
+  "ar": "إدراج جواب من الأسئلة الشائعة"
+ },
+ "joined ·": {
+  "fr": "a rejoint la conversation ·",
+  "en": "joined ·",
+  "ar": "انضم إلى المحادثة ·"
+ },
+ "Lang.": {
+  "fr": "Langue",
+  "en": "Lang.",
+  "ar": "اللغة"
+ },
+ "Last 12 months": {
+  "fr": "12 derniers mois",
+  "en": "Last 12 months",
+  "ar": "آخر 12 شهرا"
+ },
+ "Last 30 days": {
+  "fr": "30 derniers jours",
+  "en": "Last 30 days",
+  "ar": "آخر 30 يوما"
+ },
+ "Last 7 days": {
+  "fr": "7 derniers jours",
+  "en": "Last 7 days",
+  "ar": "آخر 7 أيام"
+ },
+ "Last 90 days": {
+  "fr": "90 derniers jours",
+  "en": "Last 90 days",
+  "ar": "آخر 90 يوما"
+ },
+ "Last seen": {
+  "fr": "Dernière activité",
+  "en": "Last seen",
+  "ar": "آخر ظهور"
+ },
+ "Live chat is not available": {
+  "fr": "Le Live chat n'est pas disponible",
+  "en": "Live chat is not available",
+  "ar": "الدردشة المباشرة غير متاحة"
+ },
+ "Manage FAQ": {
+  "fr": "Gérer la FAQ",
+  "en": "Manage FAQ",
+  "ar": "إدارة الأسئلة الشائعة"
+ },
+ "Mark handled": {
+  "fr": "Marquer comme traitée",
+  "en": "Mark handled",
+  "ar": "تحديد كمعالجة"
+ },
+ "Name shown in the chat header": {
+  "fr": "Nom affiché dans l'en-tête du chat",
+  "en": "Name shown in the chat header",
+  "ar": "الاسم الظاهر في رأس الدردشة"
+ },
+ "Needs a reply": {
+  "fr": "Nécessite une réponse",
+  "en": "Needs a reply",
+  "ar": "بحاجة إلى رد"
+ },
+ "Needs reply": {
+  "fr": "À répondre",
+  "en": "Needs reply",
+  "ar": "بحاجة إلى رد"
+ },
+ "No answer — offers the team": {
+  "fr": "Pas de réponse — propose l'équipe",
+  "en": "No answer — offers the team",
+  "ar": "لا يوجد جواب — يقترح التواصل مع الفريق"
+ },
+ "No answer found": {
+  "fr": "Aucune réponse trouvée",
+  "en": "No answer found",
+  "ar": "لم يتم العثور على جواب"
+ },
+ "No contact details yet. The visitor is asked for them when they request the team.": {
+  "fr": "Pas encore de coordonnées. Elles sont demandées au visiteur lorsqu'il sollicite l'équipe.",
+  "en": "No contact details yet. The visitor is asked for them when they request the team.",
+  "ar": "لا توجد بيانات اتصال بعد. تطلب من الزائر عندما يطلب التحدث مع الفريق."
+ },
+ "No FAQ answer — offered the team": {
+  "fr": "Pas de réponse dans la FAQ — équipe proposée",
+  "en": "No FAQ answer — offered the team",
+  "ar": "لا جواب في الأسئلة الشائعة — تم اقتراح التواصل مع الفريق"
+ },
+ "No FAQ matches “": {
+  "fr": "Aucune FAQ ne correspond à “",
+  "en": "No FAQ matches “",
+  "ar": "لا شيء في الأسئلة الشائعة يطابق “"
+ },
+ "No messages.": {
+  "fr": "Aucun message.",
+  "en": "No messages.",
+  "ar": "لا توجد رسائل."
+ },
+ "Not in the FAQ": {
+  "fr": "Pas dans la FAQ",
+  "en": "Not in the FAQ",
+  "ar": "غير موجود في الأسئلة الشائعة"
+ },
+ "Online now": {
+  "fr": "En ligne",
+  "en": "Online now",
+  "ar": "متصل الآن"
+ },
+ "Only when the visitor gave an e-mail address. The e-mail links back to the conversation.": {
+  "fr": "Uniquement si le visiteur a laissé une adresse e-mail. L'e-mail renvoie vers la conversation.",
+  "en": "Only when the visitor gave an e-mail address. The e-mail links back to the conversation.",
+  "ar": "فقط إذا ترك الزائر عنوان بريد إلكتروني. يتضمن البريد رابطا إلى المحادثة."
+ },
+ "open ·": {
+  "fr": "ouvertes ·",
+  "en": "open ·",
+  "ar": "مفتوحة ·"
+ },
+ "Open on website": {
+  "fr": "Ouvrir sur le site",
+  "en": "Open on website",
+  "ar": "فتح على الموقع"
+ },
+ "Opening hours": {
+  "fr": "Horaires d'ouverture",
+  "en": "Opening hours",
+  "ar": "ساعات العمل"
+ },
+ "Optional, e.g. “Mon–Fri, 9:00–18:00 (GMT+1)”.": {
+  "fr": "Facultatif, p. ex. « Lun–ven, 9 h–18 h (GMT+1) ».",
+  "en": "Optional, e.g. “Mon–Fri, 9:00–18:00 (GMT+1)”.",
+  "ar": "اختياري، مثال: «الاثنين–الجمعة، 9:00–18:00 (GMT+1)»."
+ },
+ "PSIPROD team": {
+  "fr": "Équipe PSIPROD",
+  "en": "PSIPROD team",
+  "ar": "فريق PSIPROD"
+ },
+ "Question dismissed": {
+  "fr": "Question ignorée",
+  "en": "Question dismissed",
+  "ar": "تم تجاهل السؤال"
+ },
+ "Questions the assistant could not answer": {
+  "fr": "Questions auxquelles l'assistant n'a pas pu répondre",
+  "en": "Questions the assistant could not answer",
+  "ar": "أسئلة لم يتمكن المساعد من الإجابة عنها"
+ },
+ "Reopen": {
+  "fr": "Rouvrir",
+  "en": "Reopen",
+  "ar": "إعادة الفتح"
+ },
+ "Replies appear instantly in the visitor's chat window. If they have left, they also get your reply by e-mail.": {
+  "fr": "Les réponses apparaissent instantanément dans la fenêtre de chat du visiteur. S'il est parti, il reçoit aussi votre réponse par e-mail.",
+  "en": "Replies appear instantly in the visitor's chat window. If they have left, they also get your reply by e-mail.",
+  "ar": "تظهر الردود فورا في نافذة دردشة الزائر. وإذا غادر، يتلقى ردك أيضا عبر البريد الإلكتروني."
+ },
+ "Reply": {
+  "fr": "Répondre",
+  "en": "Reply",
+  "ar": "رد"
+ },
+ "Reply time": {
+  "fr": "Délai de réponse",
+  "en": "Reply time",
+  "ar": "مدة الرد"
+ },
+ "Reply to “hello”": {
+  "fr": "Réponse à « bonjour »",
+  "en": "Reply to “hello”",
+  "ar": "الرد على «مرحبا»"
+ },
+ "Reply to “thank you”": {
+  "fr": "Réponse à « merci »",
+  "en": "Reply to “thank you”",
+  "ar": "الرد على «شكرا»"
+ },
+ "Réponse au visiteur": {
+  "fr": "Réponse au visiteur",
+  "en": "Reply to visitor",
+  "ar": "الرد على الزائر"
+ },
+ "Restore default": {
+  "fr": "Rétablir par défaut",
+  "en": "Restore default",
+  "ar": "استعادة الافتراضي"
+ },
+ "Saving…": {
+  "fr": "Enregistrement…",
+  "en": "Saving…",
+  "ar": "جار الحفظ…"
+ },
+ "Search conversations": {
+  "fr": "Rechercher dans les conversations",
+  "en": "Search conversations",
+  "ar": "البحث في المحادثات"
+ },
+ "Search name, e-mail, message…": {
+  "fr": "Rechercher nom, e-mail, message…",
+  "en": "Search name, e-mail, message…",
+  "ar": "ابحث بالاسم أو البريد الإلكتروني أو الرسالة…"
+ },
+ "Search the FAQ…": {
+  "fr": "Rechercher dans la FAQ…",
+  "en": "Search the FAQ…",
+  "ar": "البحث في الأسئلة الشائعة…"
+ },
+ "Select a conversation": {
+  "fr": "Sélectionnez une conversation",
+  "en": "Select a conversation",
+  "ar": "اختر محادثة"
+ },
+ "Send": {
+  "fr": "Envoyer",
+  "en": "Send",
+  "ar": "إرسال"
+ },
+ "Settings unavailable": {
+  "fr": "Réglages indisponibles",
+  "en": "Settings unavailable",
+  "ar": "الإعدادات غير متاحة"
+ },
+ "Shift + Enter": {
+  "fr": "Maj + Entrée",
+  "en": "Shift + Enter",
+  "ar": "Shift + Enter"
+ },
+ "Show the chat on the website": {
+  "fr": "Afficher le chat sur le site",
+  "en": "Show the chat on the website",
+  "ar": "عرض الدردشة على الموقع"
+ },
+ "Shown above up to three “Did you mean” questions.": {
+  "fr": "Affiché au-dessus de trois questions « Vouliez-vous dire » au maximum.",
+  "en": "Shown above up to three “Did you mean” questions.",
+  "ar": "يظهر فوق ثلاثة أسئلة «هل تقصد» كحد أقصى."
+ },
+ "Shown in the Needs reply filter.": {
+  "fr": "Affichée dans le filtre « À répondre ».",
+  "en": "Shown in the Needs reply filter.",
+  "ar": "تظهر ضمن تصفية «بحاجة إلى رد»."
+ },
+ "Shown under the name in the chat header. Leave empty to hide.": {
+  "fr": "Affiché sous le nom dans l'en-tête du chat. Laissez vide pour le masquer.",
+  "en": "Shown under the name in the chat header. Leave empty to hide.",
+  "ar": "يظهر تحت الاسم في رأس الدردشة. اتركه فارغا لإخفائه."
+ },
+ "Small talk": {
+  "fr": "Discussion informelle",
+  "en": "Small talk",
+  "ar": "دردشة عامة"
+ },
+ "started today": {
+  "fr": "commencées aujourd'hui",
+  "en": "started today",
+  "ar": "بدأت اليوم"
+ },
+ "Suggested FAQ answers": {
+  "fr": "Réponses de FAQ suggérées",
+  "en": "Suggested FAQ answers",
+  "ar": "أجوبة مقترحة من الأسئلة الشائعة"
+ },
+ "Suggestions intro": {
+  "fr": "Introduction des suggestions",
+  "en": "Suggestions intro",
+  "ar": "مقدمة الاقتراحات"
+ },
+ "Suggests questions": {
+  "fr": "Suggère des questions",
+  "en": "Suggests questions",
+  "ar": "يقترح أسئلة"
+ },
+ "System": {
+  "fr": "Système",
+  "en": "System",
+  "ar": "النظام"
+ },
+ "Team notified": {
+  "fr": "Équipe prévenue",
+  "en": "Team notified",
+  "ar": "تم إبلاغ الفريق"
+ },
+ "Test": {
+  "fr": "Tester",
+  "en": "Test",
+  "ar": "اختبار"
+ },
+ "Test the assistant": {
+  "fr": "Tester l'assistant",
+  "en": "Test the assistant",
+  "ar": "اختبار المساعد"
+ },
+ "Texts of the automatic replies, in each language. Answers to questions come from the FAQ.": {
+  "fr": "Textes des réponses automatiques, dans chaque langue. Les réponses aux questions proviennent de la FAQ.",
+  "en": "Texts of the automatic replies, in each language. Answers to questions come from the FAQ.",
+  "ar": "نصوص الردود التلقائية بكل لغة. أما أجوبة الأسئلة فتأتي من الأسئلة الشائعة."
+ },
+ "Thanks": {
+  "fr": "Remerciements",
+  "en": "Thanks",
+  "ar": "شكر"
+ },
+ "The chat module could not be loaded on this server. It needs the Node.js API (Vercel) and its database.": {
+  "fr": "Le module de chat n'a pas pu être chargé sur ce serveur. Il nécessite l'API Node.js (Vercel) et sa base de données.",
+  "en": "The chat module could not be loaded on this server. It needs the Node.js API (Vercel) and its database.",
+  "ar": "تعذر تحميل وحدة الدردشة على هذا الخادم. فهي تحتاج إلى API Node.js (Vercel) وقاعدة بياناتها."
+ },
+ "The chat settings could not be loaded.": {
+  "fr": "Les réglages du chat n'ont pas pu être chargés.",
+  "en": "The chat settings could not be loaded.",
+  "ar": "تعذر تحميل إعدادات الدردشة."
+ },
+ "The floating chat button appears on every page of the website.": {
+  "fr": "Le bouton de chat flottant apparaît sur toutes les pages du site.",
+  "en": "The floating chat button appears on every page of the website.",
+  "ar": "يظهر زر الدردشة العائم في كل صفحات الموقع."
+ },
+ "The line marks the score needed to answer directly. Add keywords to an entry to raise its score.": {
+  "fr": "La ligne indique le score nécessaire pour répondre directement. Ajoutez des mots-clés à une entrée pour augmenter son score.",
+  "en": "The line marks the score needed to answer directly. Add keywords to an entry to raise its score.",
+  "ar": "يشير الخط إلى النتيجة اللازمة للإجابة مباشرة. أضف كلمات مفتاحية إلى سؤال لرفع نتيجته."
+ },
+ "This conversation could not be loaded.": {
+  "fr": "Cette conversation n'a pas pu être chargée.",
+  "en": "This conversation could not be loaded.",
+  "ar": "تعذر تحميل هذه المحادثة."
+ },
+ "This conversation is closed. Sending a reply reopens it.": {
+  "fr": "Cette conversation est fermée. Envoyer une réponse la rouvre.",
+  "en": "This conversation is closed. Sending a reply reopens it.",
+  "ar": "هذه المحادثة مغلقة. إرسال رد يعيد فتحها."
+ },
+ "to send ·": {
+  "fr": "pour envoyer ·",
+  "en": "to send ·",
+  "ar": "للإرسال ·"
+ },
+ "Turn the frequent ones into FAQ entries: the assistant will answer them automatically next time.": {
+  "fr": "Transformez les plus fréquentes en entrées de FAQ : l'assistant y répondra automatiquement la prochaine fois.",
+  "en": "Turn the frequent ones into FAQ entries: the assistant will answer them automatically next time.",
+  "ar": "حول الأسئلة المتكررة إلى أسئلة شائعة: سيجيب عنها المساعد تلقائيا في المرة القادمة."
+ },
+ "Type a question as a visitor would to see which FAQ answer the assistant picks (saved FAQ entries).": {
+  "fr": "Saisissez une question comme le ferait un visiteur pour voir quelle réponse de la FAQ l'assistant choisit (entrées de FAQ enregistrées).",
+  "en": "Type a question as a visitor would to see which FAQ answer the assistant picks (saved FAQ entries).",
+  "ar": "اكتب سؤالا كما يكتبه الزائر لترى أي جواب من الأسئلة الشائعة يختاره المساعد (الأسئلة المحفوظة)."
+ },
+ "Unanswered questions": {
+  "fr": "Questions sans réponse",
+  "en": "Unanswered questions",
+  "ar": "أسئلة بدون جواب"
+ },
+ "Understood as": {
+  "fr": "Compris comme",
+  "en": "Understood as",
+  "ar": "فهم على أنه"
+ },
+ "View conversation": {
+  "fr": "Voir la conversation",
+  "en": "View conversation",
+  "ar": "عرض المحادثة"
+ },
+ "Visitor": {
+  "fr": "Visiteur",
+  "en": "Visitor",
+  "ar": "زائر"
+ },
+ "Visitor details": {
+  "fr": "Détails du visiteur",
+  "en": "Visitor details",
+  "ar": "بيانات الزائر"
+ },
+ "Visitor question": {
+  "fr": "Question du visiteur",
+  "en": "Visitor question",
+  "ar": "سؤال الزائر"
+ },
+ "Visitor switched language": {
+  "fr": "Le visiteur a changé de langue",
+  "en": "Visitor switched language",
+  "ar": "غير الزائر اللغة"
+ },
+ "When no FAQ matches. The visitor then gets buttons to talk to the team, WhatsApp and the contact page.": {
+  "fr": "Quand aucune FAQ ne correspond. Le visiteur reçoit alors des boutons pour parler à l'équipe, WhatsApp et la page contact.",
+  "en": "When no FAQ matches. The visitor then gets buttons to talk to the team, WhatsApp and the contact page.",
+  "ar": "عندما لا يطابق أي سؤال شائع. يحصل الزائر حينها على أزرار للتحدث مع الفريق، وللتواصل عبر WhatsApp، ولصفحة الاتصال."
+ },
+ "When off, the button is hidden; existing conversations stay here.": {
+  "fr": "Désactivé, le bouton est masqué ; les conversations existantes restent ici.",
+  "en": "When off, the button is hidden; existing conversations stay here.",
+  "ar": "عند الإيقاف، يخفى الزر؛ وتبقى المحادثات الحالية هنا."
+ },
+ "When the assistant cannot find an answer in the FAQ, the visitor's question is listed here.": {
+  "fr": "Quand l'assistant ne trouve pas de réponse dans la FAQ, la question du visiteur apparaît ici.",
+  "en": "When the assistant cannot find an answer in the FAQ, the visitor's question is listed here.",
+  "ar": "عندما لا يجد المساعد جوابا في الأسئلة الشائعة، يدرج سؤال الزائر هنا."
+ },
+ "When the visitor asks for a person and we don't know how to reach them yet.": {
+  "fr": "Quand le visiteur demande à parler à quelqu'un et que nous ne savons pas encore comment le joindre.",
+  "en": "When the visitor asks for a person and we don't know how to reach them yet.",
+  "ar": "عندما يطلب الزائر التحدث مع شخص ولا نعرف بعد كيف نتواصل معه."
+ },
+ "With team": {
+  "fr": "Avec l'équipe",
+  "en": "With team",
+  "ar": "مع الفريق"
+ },
+ "Your own name is shown on the replies you send.": {
+  "fr": "Votre nom s'affiche sur les réponses que vous envoyez.",
+  "en": "Your own name is shown on the replies you send.",
+  "ar": "يظهر اسمك على الردود التي ترسلها."
+ },
+ "Inactive": {
+  "fr": "Inactive",
+  "en": "Inactive",
+  "ar": "غير نشط"
+ },
+ "Search the FAQ": {
+  "fr": "Rechercher dans la FAQ",
+  "en": "Search the FAQ",
+  "ar": "البحث في الأسئلة الشائعة"
+ },
+ ". Visitors who chat in that language get the answer in another one (French → English; Arabic → French, then English).": {
+  "fr": ". Les visiteurs qui discutent dans cette langue reçoivent la réponse dans une autre (français → anglais ; arabe → français, puis anglais).",
+  "en": ". Visitors who chat in that language get the answer in another one (French → English; Arabic → French, then English).",
+  "ar": ". الزوار الذين يتحدثون بهذه اللغة يتلقون الجواب بلغة أخرى (الفرنسية → الإنجليزية؛ العربية → الفرنسية، ثم الإنجليزية)."
+ },
+ "AR": {
+  "fr": "AR",
+  "en": "AR",
+  "ar": "AR"
+ },
+ "Arabic": {
+  "fr": "Arabe",
+  "en": "Arabic",
+  "ar": "العربية"
+ },
+ "Complete": {
+  "fr": "Complètes",
+  "en": "Complete",
+  "ar": "مكتملة"
+ },
+ "EN": {
+  "fr": "EN",
+  "en": "EN",
+  "ar": "EN"
+ },
+ "FAQ languages in Live chat": {
+  "fr": "Langues de la FAQ dans Live chat",
+  "en": "FAQ languages in Live chat",
+  "ar": "لغات الأسئلة الشائعة في الدردشة المباشرة"
+ },
+ "Filter": {
+  "fr": "Filtrer",
+  "en": "Filter",
+  "ar": "تصفية"
+ },
+ "FR": {
+  "fr": "FR",
+  "en": "FR",
+  "ar": "FR"
+ },
+ "French": {
+  "fr": "Français",
+  "en": "French",
+  "ar": "الفرنسية"
+ },
+ "incomplete (question or answer missing)": {
+  "fr": "incomplet (question ou réponse manquante)",
+  "en": "incomplete (question or answer missing)",
+  "ar": "غير مكتملة (السؤال أو الجواب ناقص)"
+ },
+ "Missing Arabic": {
+  "fr": "Arabe manquant",
+  "en": "Missing Arabic",
+  "ar": "العربية ناقصة"
+ },
+ "Missing French": {
+  "fr": "Français manquant",
+  "en": "Missing French",
+  "ar": "الفرنسية ناقصة"
+ },
+ "New question": {
+  "fr": "Nouvelle question",
+  "en": "New question",
+  "ar": "سؤال جديد"
+ },
+ "Questions by language": {
+  "fr": "Questions par langue",
+  "en": "Questions by language",
+  "ar": "الأسئلة حسب اللغة"
+ },
+ "Search in all languages…": {
+  "fr": "Rechercher dans toutes les langues…",
+  "en": "Search in all languages…",
+  "ar": "البحث في كل اللغات…"
+ },
+ "The assistant answers in the visitor's chat language. Click a language to write its question and answer.": {
+  "fr": "L'assistant répond dans la langue de chat du visiteur. Cliquez sur une langue pour rédiger sa question et sa réponse.",
+  "en": "The assistant answers in the visitor's chat language. Click a language to write its question and answer.",
+  "ar": "يجيب المساعد بلغة الدردشة التي يستخدمها الزائر. انقر على لغة لكتابة السؤال والجواب بها."
+ },
+ " Activez la double authentification.": {
+  "fr": " Activez la double authentification.",
+  "en": " Turn on two-factor authentication.",
+  "ar": " قم بتفعيل المصادقة الثنائية."
+ },
+ "Activer la double authentification": {
+  "fr": "Activer la double authentification",
+  "en": "Turn on two-factor authentication",
+  "ar": "تفعيل المصادقة الثنائية"
+ },
+ "Ajouter une photo": {
+  "fr": "Ajouter une photo",
+  "en": "Add a photo",
+  "ar": "إضافة صورة"
+ },
+ "Après le mot de passe, saisissez un code à 6 chiffres généré par une application sur votre téléphone.": {
+  "fr": "Après le mot de passe, saisissez un code à 6 chiffres généré par une application sur votre téléphone.",
+  "en": "After your password, enter a 6-digit code generated by an app on your phone.",
+  "ar": "بعد كلمة المرور، أدخل رمزا من 6 أرقام يولده تطبيق على هاتفك."
+ },
+ "Au moins 8 caractères. Une phrase de plusieurs mots est plus sûre et plus facile à retenir.": {
+  "fr": "Au moins 8 caractères. Une phrase de plusieurs mots est plus sûre et plus facile à retenir.",
+  "en": "At least 8 characters. A phrase of several words is safer and easier to remember.",
+  "ar": "8 أحرف على الأقل. العبارة المكونة من عدة كلمات أكثر أمانا وأسهل في التذكر."
+ },
+ "Ce navigateur ne prend pas en charge les clés d'accès (ou la page n'est pas en HTTPS).": {
+  "fr": "Ce navigateur ne prend pas en charge les clés d'accès (ou la page n'est pas en HTTPS).",
+  "en": "This browser does not support passkeys (or the page is not on HTTPS).",
+  "ar": "هذا المتصفح لا يدعم مفاتيح المرور (أو أن الصفحة ليست عبر HTTPS)."
+ },
+ "Cet appareil n'a pas de capteur biométrique intégré : vous pouvez utiliser votre téléphone (QR code) ou une clé de sécurité.": {
+  "fr": "Cet appareil n'a pas de capteur biométrique intégré : vous pouvez utiliser votre téléphone (QR code) ou une clé de sécurité.",
+  "en": "This device has no built-in biometric sensor: you can use your phone (QR code) or a security key.",
+  "ar": "لا يحتوي هذا الجهاز على مستشعر بيومتري مدمج: يمكنك استخدام هاتفك (رمز QR) أو مفتاح أمان."
+ },
+ "Connectez-vous en un geste avec le visage, l'empreinte ou le code de cet appareil, sans mot de passe.": {
+  "fr": "Connectez-vous en un geste avec le visage, l'empreinte ou le code de cet appareil, sans mot de passe.",
+  "en": "Sign in with one gesture using your face, fingerprint or this device's PIN, without a password.",
+  "ar": "سجل الدخول بخطوة واحدة باستخدام الوجه أو البصمة أو رمز هذا الجهاز، بدون كلمة مرور."
+ },
+ "Dernière modification : {date}": {
+  "fr": "Dernière modification : {date}",
+  "en": "Last changed: {date}",
+  "ar": "آخر تعديل: {date}"
+ },
+ "Enregistrez vos codes de secours": {
+  "fr": "Enregistrez vos codes de secours",
+  "en": "Save your backup codes",
+  "ar": "احفظ رموز الاسترداد"
+ },
+ "jamais utilisée": {
+  "fr": "jamais utilisée",
+  "en": "never used",
+  "ar": "لم يستخدم قط"
+ },
+ "La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.": {
+  "fr": "La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.",
+  "en": "The dashboard language on this browser. Website content keeps its EN / FR / AR tabs.",
+  "ar": "لغة لوحة التحكم على هذا المتصفح. يحتفظ محتوى الموقع بتبويباته EN / FR / AR."
+ },
+ "Ctrl": {
+  "fr": "Ctrl",
+  "en": "Ctrl",
+  "ar": "Ctrl"
+ },
+ "Appliquer": {
+  "fr": "Appliquer",
+  "en": "Apply",
+  "ar": "تطبيق"
+ },
+ "Assistant IA : {label}": {
+  "fr": "Assistant IA : {label}",
+  "en": "AI assistant: {label}",
+  "ar": "مساعد الذكاء الاصطناعي: {label}"
+ },
+ "Consigne libre : « ton plus fun », « citer le drone »…": {
+  "fr": "Consigne libre : « ton plus fun », « citer le drone »…",
+  "en": "Free instruction: “more fun tone”, “mention the drone”…",
+  "ar": "تعليمات حرة: «أسلوب أكثر مرحا»، «ذكر الطائرة المسيرة»…"
+ },
+ "Générer avec l'IA": {
+  "fr": "Générer avec l'IA",
+  "en": "Generate with AI",
+  "ar": "إنشاء بالذكاء الاصطناعي"
+ },
+ "IA": {
+  "fr": "IA",
+  "en": "AI",
+  "ar": "ذكاء اصطناعي"
+ },
+ "Insérer": {
+  "fr": "Insérer",
+  "en": "Insert",
+  "ar": "إدراج"
+ },
+ "Mot-clé principal, cible…": {
+  "fr": "Mot-clé principal, cible…",
+  "en": "Main keyword, audience…",
+  "ar": "الكلمة المفتاحية الرئيسية، الجمهور المستهدف…"
+ },
+ "Rédaction en cours…": {
+  "fr": "Rédaction en cours…",
+  "en": "Writing…",
+  "ar": "جار الكتابة…"
+ },
+ "Remplacer": {
+  "fr": "Remplacer",
+  "en": "Replace",
+  "ar": "استبدال"
+ },
+ "Traduction en cours…": {
+  "fr": "Traduction en cours…",
+  "en": "Translating…",
+  "ar": "جار الترجمة…"
+ },
+ " — draft": {
+  "fr": " — brouillon",
+  "en": " — draft",
+  "ar": " — مسودة"
+ },
+ "Board": {
+  "fr": "Tableau",
+  "en": "Board",
+  "ar": "لوحة"
+ },
+ "Hide": {
+  "fr": "Masquer",
+  "en": "Hide",
+  "ar": "إخفاء"
+ },
+ "Letter": {
+  "fr": "Lettre",
+  "en": "Letter",
+  "ar": "رسالة"
+ },
+ "List": {
+  "fr": "Liste",
+  "en": "List",
+  "ar": "قائمة"
+ },
+ "Add a logo": {
+  "fr": "Ajouter un logo",
+  "en": "Add a logo",
+  "ar": "إضافة شعار"
+ },
+ "Change logo": {
+  "fr": "Changer le logo",
+  "en": "Change logo",
+  "ar": "تغيير الشعار"
+ },
+ "Rabat": {
+  "fr": "Rabat",
+  "en": "Rabat",
+  "ar": "الرباط"
+ },
+ "Total": {
+  "fr": "Total",
+  "en": "Total",
+  "ar": "المجموع"
+ },
+ "Voir le graphique": {
+  "fr": "Voir le graphique",
+  "en": "View chart",
+  "ar": "عرض الرسم البياني"
+ },
+ "Voir le tableau": {
+  "fr": "Voir le tableau",
+  "en": "View table",
+  "ar": "عرض الجدول"
+ },
+ "Assistant answering": {
+  "fr": "L'assistant répond",
+  "en": "Assistant answering",
+  "ar": "المساعد يجيب"
+ },
+ "Assistant paused": {
+  "fr": "Assistant en pause",
+  "en": "Assistant paused",
+  "ar": "المساعد متوقف مؤقتا"
+ },
+ "Assistant: ": {
+  "fr": "Assistant : ",
+  "en": "Assistant: ",
+  "ar": "المساعد: "
+ },
+ "Chats started from the website will appear here.": {
+  "fr": "Les conversations lancées depuis le site apparaîtront ici.",
+  "en": "Chats started from the website will appear here.",
+  "ar": "ستظهر هنا المحادثات التي تبدأ من الموقع."
+ },
+ "International format, e.g. +212 6…": {
+  "fr": "Format international, p. ex. +212 6…",
+  "en": "International format, e.g. +212 6…",
+  "ar": "الصيغة الدولية، مثال: +212 6…"
+ },
+ "No conversation matches your search": {
+  "fr": "Aucune conversation ne correspond à votre recherche",
+  "en": "No conversation matches your search",
+  "ar": "لا توجد محادثة تطابق بحثك"
+ },
+ "No conversations yet": {
+  "fr": "Aucune conversation pour l'instant",
+  "en": "No conversations yet",
+  "ar": "لا توجد محادثات بعد"
+ },
+ "Nobody is waiting for a reply": {
+  "fr": "Personne n'attend de réponse",
+  "en": "Nobody is waiting for a reply",
+  "ar": "لا أحد ينتظر ردا"
+ },
+ "Paused: the team is handling this chat.": {
+  "fr": "En pause : l'équipe gère cette conversation.",
+  "en": "Paused: the team is handling this chat.",
+  "ar": "متوقف مؤقتا: الفريق يتولى هذه المحادثة."
+ },
+ "Pauses automatically when you reply.": {
+  "fr": "Se met en pause automatiquement quand vous répondez.",
+  "en": "Pauses automatically when you reply.",
+  "ar": "يتوقف مؤقتا تلقائيا عند ردك."
+ },
+ "Reply to {visitor} as {name}…": {
+  "fr": "Répondre à {visitor} en tant que {name}…",
+  "en": "Reply to {visitor} as {name}…",
+  "ar": "الرد على {visitor} باسم {name}…"
+ },
+ "Set a notification or contact e-mail in Settings.": {
+  "fr": "Définissez un e-mail de notification ou de contact dans Réglages.",
+  "en": "Set a notification or contact e-mail in Settings.",
+  "ar": "حدد بريدا إلكترونيا للإشعارات أو للتواصل في الإعدادات."
+ },
+ "You: ": {
+  "fr": "Vous : ",
+  "en": "You: ",
+  "ar": "أنت: "
+ },
+ "No question found": {
+  "fr": "Aucune question trouvée",
+  "en": "No question found",
+  "ar": "لم يتم العثور على أي سؤال"
+ },
+ "Nothing to translate here": {
+  "fr": "Rien à traduire ici",
+  "en": "Nothing to translate here",
+  "ar": "لا شيء للترجمة هنا"
+ },
+ "{n} unsaved change": {
+  "fr": "{n} modification non enregistrée",
+  "en": "{n} unsaved change",
+  "ar": "{n} تغيير غير محفوظ"
+ },
+ "{n} unsaved changes": {
+  "fr": "{n} modifications non enregistrées",
+  "en": "{n} unsaved changes",
+  "ar": "{n} تغييرات غير محفوظة"
+ },
+ "{date} — voici l’essentiel de PSIPROD.": {
+  "fr": "{date} — voici l’essentiel de PSIPROD.",
+  "en": "{date} — here’s the PSIPROD overview.",
+  "ar": "{date} — إليك أهم مستجدات PSIPROD."
+ },
+ "→ enrichir la FAQ": {
+  "fr": "→ enrichir la FAQ",
+  "en": "→ expand the FAQ",
+  "ar": "→ إثراء الأسئلة الشائعة"
+ },
+ "Activité": {
+  "fr": "Activité",
+  "en": "Activity",
+  "ar": "النشاط"
+ },
+ "Bon après-midi": {
+  "fr": "Bon après-midi",
+  "en": "Good afternoon",
+  "ar": "طاب يومك"
+ },
+ "Bonjour": {
+  "fr": "Bonjour",
+  "en": "Good morning",
+  "ar": "صباح الخير"
+ },
+ "Bonsoir": {
+  "fr": "Bonsoir",
+  "en": "Good evening",
+  "ar": "مساء الخير"
+ },
+ "Candidature spontanée": {
+  "fr": "Candidature spontanée",
+  "en": "Spontaneous application",
+  "ar": "طلب توظيف تلقائي"
+ },
+ "Indisponible.": {
+  "fr": "Indisponible.",
+  "en": "Unavailable.",
+  "ar": "غير متاح."
+ },
+ "Messages & activité": {
+  "fr": "Messages & activité",
+  "en": "Messages & activity",
+  "ar": "الرسائل والنشاط"
+ },
+ "Site web": {
+  "fr": "Site web",
+  "en": "Website",
+  "ar": "الموقع"
+ },
+ "Ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password…) et saisissez le code à 6 chiffres.": {
+  "fr": "Ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password…) et saisissez le code à 6 chiffres.",
+  "en": "Open your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…) and enter the 6-digit code.",
+  "ar": "افتح تطبيق المصادقة (Google Authenticator، Microsoft Authenticator، 1Password…) وأدخل الرمز المكون من 6 أرقام."
+ },
+ "Saisissez l'un de vos codes de secours (format xxxx-xxxx). Chaque code ne sert qu'une fois.": {
+  "fr": "Saisissez l'un de vos codes de secours (format xxxx-xxxx). Chaque code ne sert qu'une fois.",
+  "en": "Enter one of your backup codes (format xxxx-xxxx). Each code can be used only once.",
+  "ar": "أدخل أحد رموز الاسترداد الخاصة بك (بصيغة xxxx-xxxx). كل رمز يستخدم مرة واحدة فقط."
+ },
+ "Utiliser l'application": {
+  "fr": "Utiliser l'application",
+  "en": "Use the app",
+  "ar": "استخدام التطبيق"
+ },
+ "Utiliser un code de secours": {
+  "fr": "Utiliser un code de secours",
+  "en": "Use a backup code",
+  "ar": "استخدام رمز استرداد"
+ },
+ "{rate} % of visitors · {contact} contact · {apply} applications · {newsletter} newsletter": {
+  "fr": "{rate} % des visiteurs · {contact} contact · {apply} candidatures · {newsletter} newsletter",
+  "en": "{rate} % of visitors · {contact} contact · {apply} applications · {newsletter} newsletter",
+  "ar": "{rate}% من الزوار · {contact} طلب تواصل · {apply} طلبات توظيف · {newsletter} نشرة إخبارية"
+ },
+ "Per day": {
+  "fr": "Par jour",
+  "en": "Per day",
+  "ar": "يوميا"
+ },
+ "Per month": {
+  "fr": "Par mois",
+  "en": "Per month",
+  "ar": "شهريا"
+ },
+ "Leave empty to use the excerpt. 120–160 characters that make people want to click.": {
+  "fr": "Laissez vide pour utiliser l'extrait. 120 à 160 caractères qui donnent envie de cliquer.",
+  "en": "Leave empty to use the excerpt. 120–160 characters that make people want to click.",
+  "ar": "اتركه فارغا لاستخدام المقتطف. من 120 إلى 160 حرفا تشجع على النقر."
+ },
+ "Leave empty to use the short summary. 120–160 characters that make people want to click.": {
+  "fr": "Laissez vide pour utiliser le résumé court. 120 à 160 caractères qui donnent envie de cliquer.",
+  "en": "Leave empty to use the short summary. 120–160 characters that make people want to click.",
+  "ar": "اتركه فارغا لاستخدام الملخص القصير. من 120 إلى 160 حرفا تشجع على النقر."
+ },
+ "production vidéo casablanca, film d'entreprise…": {
+  "fr": "production vidéo casablanca, film d'entreprise…",
+  "en": "video production casablanca, corporate film…",
+  "ar": "إنتاج فيديو الدار البيضاء، فيلم مؤسساتي…"
+ },
+ "Copied": {
+  "fr": "Copié",
+  "en": "Copied",
+  "ar": "تم النسخ"
+ },
+ "Enter a valid URL": {
+  "fr": "Saisissez une URL valide",
+  "en": "Enter a valid URL",
+  "ar": "أدخل رابط URL صالحا"
+ },
+ "All issues": {
+  "fr": "Tous les problèmes",
+  "en": "All issues",
+  "ar": "كل المشكلات"
+ },
+ "Good, with room to improve: fix the errors first, then the warnings.": {
+  "fr": "Bien, mais améliorable : corrigez d'abord les erreurs, puis les avertissements.",
+  "en": "Good, with room to improve: fix the errors first, then the warnings.",
+  "ar": "جيد، مع إمكانية للتحسين: صحح الأخطاء أولا، ثم التحذيرات."
+ },
+ "Great shape. Keep titles under 60 characters and descriptions between 120 and 160.": {
+  "fr": "Excellent état. Gardez des titres de moins de 60 caractères et des descriptions entre 120 et 160.",
+  "en": "Great shape. Keep titles under 60 characters and descriptions between 120 and 160.",
+  "ar": "حالة ممتازة. اجعل العناوين أقل من 60 حرفا والأوصاف بين 120 و160."
+ },
+ "Several important issues: start with missing titles and descriptions.": {
+  "fr": "Plusieurs problèmes importants : commencez par les titres et descriptions manquants.",
+  "en": "Several important issues: start with missing titles and descriptions.",
+  "ar": "عدة مشكلات مهمة: ابدأ بالعناوين والأوصاف الناقصة."
+ },
+ "Show less": {
+  "fr": "Afficher moins",
+  "en": "Show less",
+  "ar": "عرض أقل"
+ },
+ "No subscriber matches": {
+  "fr": "Aucun abonné ne correspond",
+  "en": "No subscriber matches",
+  "ar": "لا يوجد مشترك مطابق"
+ },
+ "No subscribers yet": {
+  "fr": "Aucun abonné pour l'instant",
+  "en": "No subscribers yet",
+  "ar": "لا يوجد مشتركون بعد"
+ },
+ "Resubscribe": {
+  "fr": "Réabonner",
+  "en": "Resubscribe",
+  "ar": "إعادة الاشتراك"
+ },
+ "The sign-up form is in the website footer.": {
+  "fr": "Le formulaire d'inscription se trouve dans le pied de page du site.",
+  "en": "The sign-up form is in the website footer.",
+  "ar": "نموذج الاشتراك موجود في تذييل الموقع."
+ },
+ "Unsubscribe": {
+  "fr": "Désabonner",
+  "en": "Unsubscribe",
+  "ar": "إلغاء الاشتراك"
+ },
+ "Add files": {
+  "fr": "Ajouter des fichiers",
+  "en": "Add files",
+  "ar": "إضافة ملفات"
+ },
+ "Add selected": {
+  "fr": "Ajouter la sélection",
+  "en": "Add selected",
+  "ar": "إضافة المحدد"
+ },
+ "Choose": {
+  "fr": "Choisir",
+  "en": "Choose",
+  "ar": "اختيار"
+ },
+ "Choose a video": {
+  "fr": "Choisir une vidéo",
+  "en": "Choose a video",
+  "ar": "اختيار فيديو"
+ },
+ "Choose an image": {
+  "fr": "Choisir une image",
+  "en": "Choose an image",
+  "ar": "اختيار صورة"
+ },
+ "Choose from library": {
+  "fr": "Choisir dans la médiathèque",
+  "en": "Choose from library",
+  "ar": "اختيار من المكتبة"
+ },
+ "Drag & drop images or videos here, or use the Upload button. JPG and PNG images are converted to optimised WEBP automatically.": {
+  "fr": "Glissez-déposez des images ou des vidéos ici, ou utilisez le bouton Importer. Les images JPG et PNG sont automatiquement converties en WEBP optimisé.",
+  "en": "Drag & drop images or videos here, or use the Upload button. JPG and PNG images are converted to optimised WEBP automatically.",
+  "ar": "اسحب الصور أو الفيديوهات وأفلتها هنا، أو استخدم زر الرفع. تحول صور JPG و PNG تلقائيا إلى WEBP محسن."
+ },
+ "No files found": {
+  "fr": "Aucun fichier trouvé",
+  "en": "No files found",
+  "ar": "لم يتم العثور على ملفات"
+ },
+ "No uploaded files yet": {
+  "fr": "Aucun fichier importé pour l'instant",
+  "en": "No uploaded files yet",
+  "ar": "لا توجد ملفات مرفوعة بعد"
+ },
+ "Nothing selected": {
+  "fr": "Aucune sélection",
+  "en": "Nothing selected",
+  "ar": "لم يتم تحديد أي شيء"
+ },
+ "Replace": {
+  "fr": "Remplacer",
+  "en": "Replace",
+  "ar": "استبدال"
+ },
+ "Use this file": {
+  "fr": "Utiliser ce fichier",
+  "en": "Use this file",
+  "ar": "استخدام هذا الملف"
+ },
+ "à l'instant": {
+  "fr": "à l'instant",
+  "en": "just now",
+  "ar": "الآن"
+ },
+ "Activer le son": {
+  "fr": "Activer le son",
+  "en": "Turn sound on",
+  "ar": "تشغيل الصوت"
+ },
+ "Affichées même quand l'onglet de l'admin est en arrière-plan.": {
+  "fr": "Affichées même quand l'onglet de l'admin est en arrière-plan.",
+  "en": "Shown even when the admin tab is in the background.",
+  "ar": "تظهر حتى عندما يكون تبويب لوحة الإدارة في الخلفية."
+ },
+ "Bloquées par le navigateur : autorisez-les dans les réglages du site.": {
+  "fr": "Bloquées par le navigateur : autorisez-les dans les réglages du site.",
+  "en": "Blocked by the browser: allow them in the site settings.",
+  "ar": "محظورة من المتصفح: اسمح بها في إعدادات الموقع."
+ },
+ "Ce navigateur ne les prend pas en charge.": {
+  "fr": "Ce navigateur ne les prend pas en charge.",
+  "en": "This browser does not support them.",
+  "ar": "هذا المتصفح لا يدعمها."
+ },
+ "Couper le son": {
+  "fr": "Couper le son",
+  "en": "Turn sound off",
+  "ar": "كتم الصوت"
+ },
+ "il y a {n} h": {
+  "fr": "il y a {n} h",
+  "en": "{n} h ago",
+  "ar": "منذ {n} ساعة"
+ },
+ "il y a {n} j": {
+  "fr": "il y a {n} j",
+  "en": "{n} d ago",
+  "ar": "منذ {n} يوم"
+ },
+ "il y a {n} min": {
+  "fr": "il y a {n} min",
+  "en": "{n} min ago",
+  "ar": "منذ {n} دقيقة"
+ },
+ "Rien de nouveau": {
+  "fr": "Rien de nouveau",
+  "en": "Nothing new",
+  "ar": "لا جديد"
+ },
+ "Visiteur": {
+  "fr": "Visiteur",
+  "en": "Visitor",
+  "ar": "زائر"
+ },
+ " · drag the handle to change the order on the website": {
+  "fr": " · faites glisser la poignée pour changer l'ordre sur le site",
+  "en": " · drag the handle to change the order on the website",
+  "ar": " · اسحب المقبض لتغيير الترتيب على الموقع"
+ },
+ "Create": {
+  "fr": "Créer",
+  "en": "Create",
+  "ar": "إنشاء"
+ },
+ "Hide from website": {
+  "fr": "Masquer du site",
+  "en": "Hide from website",
+  "ar": "إخفاء من الموقع"
+ },
+ "Publish on website": {
+  "fr": "Publier sur le site",
+  "en": "Publish on website",
+  "ar": "النشر على الموقع"
+ },
+ "Hide password": {
+  "fr": "Masquer le mot de passe",
+  "en": "Hide password",
+  "ar": "إخفاء كلمة المرور"
+ },
+ "Show password": {
+  "fr": "Afficher le mot de passe",
+  "en": "Show password",
+  "ar": "إظهار كلمة المرور"
+ },
+ "Au moins 8 caractères. Transmettez-le de façon privée ; la personne pourra le changer dans Mon compte.": {
+  "fr": "Au moins 8 caractères. Transmettez-le de façon privée ; la personne pourra le changer dans Mon compte.",
+  "en": "At least 8 characters. Share it privately; the person can change it in My account.",
+  "ar": "8 أحرف على الأقل. أرسلها بشكل خاص؛ ويمكن للشخص تغييرها من «حسابي»."
+ },
+ "aucune clé Face ID": {
+  "fr": "aucune clé Face ID",
+  "en": "no Face ID key",
+  "ar": "لا يوجد مفتاح Face ID"
+ },
+ "Créer l'utilisateur": {
+  "fr": "Créer l'utilisateur",
+  "en": "Create user",
+  "ar": "إنشاء المستخدم"
+ },
+ "Jamais": {
+  "fr": "Jamais",
+  "en": "Never",
+  "ar": "أبدا"
+ },
+ "Laisser vide pour ne pas changer": {
+  "fr": "Laisser vide pour ne pas changer",
+  "en": "Leave empty to keep unchanged",
+  "ar": "اتركه فارغا لعدم التغيير"
+ },
+ "Laissez vide pour garder le mot de passe actuel. S'il est changé, toutes ses sessions sont fermées.": {
+  "fr": "Laissez vide pour garder le mot de passe actuel. S'il est changé, toutes ses sessions sont fermées.",
+  "en": "Leave empty to keep the current password. If it is changed, all of their sessions are signed out.",
+  "ar": "اتركه فارغا للاحتفاظ بكلمة المرور الحالية. إذا تم تغييرها، تغلق جميع جلسات المستخدم."
+ },
+ "Modifier {name}": {
+  "fr": "Modifier {name}",
+  "en": "Edit {name}",
+  "ar": "تعديل {name}"
+ },
+ "Channel ID (UC…), a youtube.com/channel/UC… link or a playlist link (…?list=…). On YouTube: channel → About → Share channel → Copy channel ID.": {
+  "fr": "ID de chaîne (UC…), un lien youtube.com/channel/UC… ou un lien de playlist (…?list=…). Sur YouTube : chaîne → À propos → Partager la chaîne → Copier l'ID de la chaîne.",
+  "en": "Channel ID (UC…), a youtube.com/channel/UC… link or a playlist link (…?list=…). On YouTube: channel → About → Share channel → Copy channel ID.",
+  "ar": "معرف القناة (UC…)، أو رابط youtube.com/channel/UC… أو رابط قائمة تشغيل (…?list=…). على YouTube: القناة → حول → مشاركة القناة → نسخ معرف القناة."
+ },
+ "{n} tentatives de connexion échouées sur votre compte ces 30 derniers jours.": {
+  "fr": "{n} tentatives de connexion échouées sur votre compte ces 30 derniers jours.",
+  "en": "{n} failed sign-in attempts on your account in the last 30 days.",
+  "ar": "{n} محاولات تسجيل دخول فاشلة على حسابك خلال آخر 30 يوما."
+ },
+ "{n} tentative de connexion échouée sur votre compte ces 30 derniers jours.": {
+  "fr": "{n} tentative de connexion échouée sur votre compte ces 30 derniers jours.",
+  "en": "{n} failed sign-in attempt on your account in the last 30 days.",
+  "ar": "محاولة تسجيل دخول فاشلة واحدة ({n}) على حسابك خلال آخر 30 يوما."
+ },
+ "{n} appareils": {
+  "fr": "{n} appareils",
+  "en": "{n} devices",
+  "ar": "{n} أجهزة"
+ },
+ "{n} appareil": {
+  "fr": "{n} appareil",
+  "en": "{n} device",
+  "ar": "{n} جهاز"
+ },
+ "ou": {
+  "fr": "ou",
+  "en": "or",
+  "ar": "أو"
+ },
+ "CV": {
+  "fr": "CV",
+  "en": "CV",
+  "ar": "السيرة الذاتية"
+ },
+ "Call": {
+  "fr": "Appeler",
+  "en": "Call",
+  "ar": "اتصال"
+ },
+ "now": {
+  "fr": "maintenant",
+  "en": "now",
+  "ar": "الآن"
+ },
+ "{n} min": {
+  "fr": "{n} min",
+  "en": "{n} min",
+  "ar": "{n} د"
+ },
+ "{n} h": {
+  "fr": "{n} h",
+  "en": "{n} h",
+  "ar": "{n} س"
+ },
+ "Today": {
+  "fr": "Aujourd'hui",
+  "en": "Today",
+  "ar": "اليوم"
+ },
+ "Yesterday": {
+  "fr": "Hier",
+  "en": "Yesterday",
+  "ar": "أمس"
+ },
+ "Visitor #{n}": {
+  "fr": "Visiteur n° {n}",
+  "en": "Visitor #{n}",
+  "ar": "زائر رقم {n}"
+ },
+ "Last seen {when}": {
+  "fr": "Vu {when}",
+  "en": "Last seen {when}",
+  "ar": "آخر ظهور {when}"
+ },
+ "Last": {
+  "fr": "Dernier",
+  "en": "Last",
+  "ar": "الأخير"
+ },
+ "answered": {
+  "fr": "avec réponse",
+  "en": "answered",
+  "ar": "مجاب عنها"
+ },
+ "active": {
+  "fr": "actif(s)",
+  "en": "active",
+  "ar": "نشطة"
+ },
+ "hier": {
+  "fr": "hier",
+  "en": "yesterday",
+  "ar": "أمس"
+ },
+ "le barème de paie": {
+  "fr": "le barème de paie",
+  "en": "the payroll scale",
+  "ar": "جدول الأجور"
+ },
+ "un contrat": {
+  "fr": "un contrat",
+  "en": "a contract",
+  "ar": "عقدا"
+ },
+ "un document RH": {
+  "fr": "un document RH",
+  "en": "an HR document",
+  "ar": "وثيقة موارد بشرية"
+ },
+ "Device": {
+  "fr": "Appareil",
+  "en": "Device",
+  "ar": "الجهاز"
+ },
+ "Started": {
+  "fr": "Début",
+  "en": "Started",
+  "ar": "البداية"
+ },
+ "Last message": {
+  "fr": "Dernier message",
+  "en": "Last message",
+  "ar": "آخر رسالة"
+ },
+ "Country": {
+  "fr": "Pays",
+  "en": "Country",
+  "ar": "البلد"
+ },
+ "All": {
+  "fr": "Tous",
+  "en": "All",
+  "ar": "الكل"
+ },
+ "No {items} yet": {
+  "fr": "Aucun élément ({items}) pour l'instant",
+  "en": "No {items} yet",
+  "ar": "لا توجد عناصر ({items}) بعد"
+ },
+ "Search {items}…": {
+  "fr": "Rechercher : {items}…",
+  "en": "Search {items}…",
+  "ar": "بحث في {items}…"
+ },
+ "{n} of {total}": {
+  "fr": "{n} sur {total}",
+  "en": "{n} of {total}",
+  "ar": "{n} من {total}"
+ },
+ " · choose a production to change the order of its {items}": {
+  "fr": " · choisissez une production pour changer l'ordre de ses {items}",
+  "en": " · choose a production to change the order of its {items}",
+  "ar": " · اختر إنتاجا لتغيير ترتيب {items} الخاصة به"
+ },
+ "New {item}": {
+  "fr": "Nouveau : {item}",
+  "en": "New {item}",
+  "ar": "جديد: {item}"
+ },
+ "{n} spontaneous": {
+  "fr": "{n} spontanée(s)",
+  "en": "{n} spontaneous",
+  "ar": "{n} تلقائية"
+ },
+ "{n} in interview": {
+  "fr": "{n} en entretien",
+  "en": "{n} in interview",
+  "ar": "{n} في مرحلة المقابلة"
+ },
+ "{n} hired so far": {
+  "fr": "{n} embauché(s) à ce jour",
+  "en": "{n} hired so far",
+  "ar": "{n} تم توظيفهم حتى الآن"
+ },
+ "previous 12 months": {
+  "fr": "12 mois précédents",
+  "en": "previous 12 months",
+  "ar": "الأشهر الـ12 السابقة"
+ },
+ "previous {n} days": {
+  "fr": "{n} jours précédents",
+  "en": "previous {n} days",
+  "ar": "الأيام الـ{n} السابقة"
+ },
+ "vs {n} · {period}": {
+  "fr": "contre {n} · {period}",
+  "en": "vs {n} · {period}",
+  "ar": "مقابل {n} · {period}"
+ },
+ "vs {n}": {
+  "fr": "contre {n}",
+  "en": "vs {n}",
+  "ar": "مقابل {n}"
+ },
+ "{n} unread": {
+  "fr": "{n} non lu(s)",
+  "en": "{n} unread",
+  "ar": "{n} غير مقروءة"
+ },
+ "To translate: {fr} FR · {ar} AR": {
+  "fr": "À traduire : {fr} FR · {ar} AR",
+  "en": "To translate: {fr} FR · {ar} AR",
+  "ar": "للترجمة: {fr} FR · {ar} AR"
+ },
+ "EN · FR · AR complete": {
+  "fr": "EN · FR · AR complets",
+  "en": "EN · FR · AR complete",
+  "ar": "EN · FR · AR مكتملة"
+ },
+ "Notifications ({n} nouvelles)": {
+  "fr": "Notifications ({n} nouvelles)",
+  "en": "Notifications ({n} new)",
+  "ar": "الإشعارات ({n} جديدة)"
+ },
+ "No data for this period": {
+  "fr": "Aucune donnée pour cette période",
+  "en": "No data for this period",
+  "ar": "لا توجد بيانات لهذه الفترة"
+ }
+}

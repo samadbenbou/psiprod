@@ -95,6 +95,23 @@ export const BIZ_DEFAULTS = {
     credit: numbering('Av'),
     delivery: numbering('BL'),
     purchase: numbering('BC'),
+    contract: numbering('CTR'),
+    hr: numbering('RH'),
+  },
+  /** Contracts (Contrats): signatory, defaults and the clause library overrides (texts live in the admin, see contract-clauses.ts). */
+  contract: {
+    representative: '',
+    representative_title: { fr: 'Gérant', ar: 'المسير', en: 'Managing Director' },
+    place: { fr: 'Casablanca', ar: 'الدار البيضاء', en: 'Casablanca' },
+    revisions: 2,
+    extra_rate: 0,
+    extra_unit: 'hour',
+    approval_days: 5,
+    acceptance_days: 8,
+    notice_days: 15,
+    show_initials: true,
+    /** @type {Array<{ key: string, lang: string, title: string, body: string, enabled: boolean, custom: boolean }>} */
+    clauses: [],
   },
   print: { compact: false, show_amount_words: true, show_bank: true, show_signature: true, show_legal: true, show_client_ice: true },
   columns: [
@@ -239,7 +256,7 @@ function sanitizeBiz(input) {
   br.logo = img(br.logo);
   br.watermark = img(br.watermark);
   br.stamp = img(br.stamp);
-  for (const t of DOC_TYPES) {
+  for (const t of [...DOC_TYPES, 'contract', 'hr']) {
     const n = b.numbering[t];
     n.prefix = String(n.prefix).replace(/[^\p{L}\p{N}_./-]/gu, '').slice(0, 12);
     n.sep = ['-', '/', '_', '.', ''].includes(n.sep) ? n.sep : '-';
@@ -263,6 +280,20 @@ function sanitizeBiz(input) {
     .filter(Boolean)
     .slice(0, 60);
   if (!b.expense_categories.length) b.expense_categories = [...BIZ_DEFAULTS.expense_categories];
+  const ct = b.contract;
+  ct.representative = str(ct.representative).slice(0, 190);
+  ct.revisions = Math.min(20, Math.max(0, Math.round(ct.revisions)));
+  ct.extra_rate = Math.max(0, round2(ct.extra_rate));
+  ct.extra_unit = oneOf(ct.extra_unit, ['hour', 'day', 'flat'], 'hour');
+  for (const k of ['approval_days', 'acceptance_days', 'notice_days']) ct[k] = Math.min(365, Math.max(0, Math.round(ct[k])));
+  /** @type {any[]} */
+  const clauses = [];
+  for (const c of Array.isArray(ct.clauses) ? ct.clauses.slice(0, 200) : []) {
+    if (!isPlain(c) || !/^[a-z0-9_]{1,40}$/.test(str(c.key)) || !['fr', 'ar', 'en'].includes(str(c.lang))) continue;
+    if (clauses.some((x) => x.key === c.key && x.lang === c.lang)) continue;
+    clauses.push({ key: str(c.key), lang: str(c.lang), title: str(c.title).slice(0, 200), body: str(c.body).slice(0, 8000), enabled: c.enabled !== false, custom: c.custom === true });
+  }
+  ct.clauses = clauses;
   return b;
 }
 
@@ -309,7 +340,7 @@ async function nextNumber(c, type, date, biz) {
  */
 
 /** @param {unknown} input @param {number} defaultRate @returns {Line[]} */
-function cleanLines(input, defaultRate) {
+export function cleanLines(input, defaultRate) {
   /** @type {Line[]} */
   const out = [];
   for (const l of Array.isArray(input) ? input.slice(0, 300) : []) {
@@ -651,6 +682,10 @@ const TABLES = {
       name: ['str', 190], role: ['str', 120], department: ['str', 120], email: ['str', 190], phone: ['str', 60],
       status: ['str', 20, ['active', 'on_leave', 'left']], contract: ['str', 20, ['cdi', 'cdd', 'freelance', 'intern', 'anapec', 'other']],
       start_date: ['date'], monthly_cost: ['money'], user_id: ['int'], photo: ['str', 500], skills: ['text'], permissions: ['text'], notes: ['text'],
+      // Dossier RH (attestations, certificats, bulletins de paie)
+      matricule: ['str', 30], gender: ['str', 1, ['', 'm', 'f']], cin: ['str', 20], cnss_number: ['str', 30], birth_date: ['date'], birth_place: ['str', 120],
+      nationality: ['str', 80], address: ['text'], city: ['str', 120], category: ['str', 120], base_salary: ['money'], end_date: ['date'],
+      family_status: ['str', 20, ['', 'single', 'married', 'divorced', 'widowed']], children: ['int'], bank_name: ['str', 120], rib: ['str', 40],
     },
   },
   expenses: {
@@ -696,6 +731,7 @@ function cleanRow(name, input, partial) {
     if ('tax_rate' in out) out.tax_rate = Math.min(100, Math.max(0, out.tax_rate));
   }
   if (name === 'items' && 'tax_rate' in out) out.tax_rate = Math.min(100, Math.max(0, out.tax_rate));
+  if (name === 'staff' && 'children' in out) out.children = Math.min(30, Math.max(0, out.children || 0));
   if ((name === 'clients' || name === 'suppliers') && 'email' in out && out.email && !isEmail(out.email)) fail(422, 'invalid_email');
   return out;
 }
@@ -1267,7 +1303,8 @@ export async function bizRoute(req, res, me, seg, method) {
       if (!id && method === 'GET') {
         const list = await rows(
           `SELECT s.*, u.email AS user_email, u.role AS user_role,
-             (SELECT COUNT(*)::int FROM biz_documents d WHERE d.staff_id = s.id) AS documents
+             (SELECT COUNT(*)::int FROM biz_documents d WHERE d.staff_id = s.id) AS documents,
+             (SELECT COUNT(*)::int FROM biz_hr_documents h WHERE h.staff_id = s.id) AS hr_documents
            FROM biz_staff s LEFT JOIN users u ON u.id = s.user_id ORDER BY ${TABLES.staff.order}`,
         );
         const users = await rows('SELECT id, name, email, role FROM users ORDER BY name');
@@ -1284,6 +1321,8 @@ export async function bizRoute(req, res, me, seg, method) {
         const r = await one('DELETE FROM biz_staff WHERE id = $1 RETURNING name', [id]);
         if (!r) fail(404, 'not_found');
         await query('UPDATE biz_documents SET staff_id = NULL WHERE staff_id = $1', [id]);
+        // HR documents keep a copy of the employee's details: they stay in the history.
+        await query('UPDATE biz_hr_documents SET staff_id = NULL WHERE staff_id = $1', [id]);
         await logActivity(me, 'deleted', 'staff', id, String(r.name));
         return ok({ ok: true });
       }
@@ -1376,6 +1415,12 @@ export async function bizRoute(req, res, me, seg, method) {
     // ------------------------------------------------------------ documents
     case 'documents':
       return documentsRoute(req, res, me, id, action, method, q, input);
+
+    // ------------------------------------------------------------ contracts (finance) & HR documents (staff section, see roles.js)
+    case 'contracts':
+      return (await import('./contracts.js')).contractsRoute(req, res, me, id, action, method, q, input);
+    case 'hr-documents':
+      return (await import('./hr-documents.js')).hrDocumentsRoute(req, res, me, id, action, method, q, input);
   }
   fail(404, 'not_found');
 }
@@ -1671,7 +1716,12 @@ export async function publicDocRoute(req, res, seg, method) {
   const token = seg[1] || '';
   if (method !== 'GET' || !/^[A-Za-z0-9_-]{16,64}$/.test(token)) fail(404, 'not_found');
   const row = await one(`${DOC_SELECT} WHERE d.share_token = $1`, [token]);
-  if (!row) fail(404, 'not_found');
+  if (!row) {
+    // Shared contracts use the same /doc/<token> page.
+    const contract = await (await import('./contracts.js')).publicContract(token);
+    if (!contract) fail(404, 'not_found');
+    return sendJson(res, 200, contract, { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
+  }
   const d = decorate(row);
   const party = d.type === 'purchase'
     ? await one('SELECT name, contact_name, email, phone, address, city, country, ice FROM biz_suppliers WHERE id = $1', [d.supplier_id])

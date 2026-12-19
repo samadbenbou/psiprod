@@ -23,6 +23,7 @@ export const NAV: NavGroup[] = [
       { to: "/admin/sales/invoices", label: "Factures", icon: "invoice", section: "biz", feature: "biz", keywords: "invoices billing" },
       { to: "/admin/sales/credit-notes", label: "Avoirs", icon: "credit", section: "biz", feature: "biz", keywords: "credit notes refunds" },
       { to: "/admin/sales/delivery-notes", label: "Bons de livraison", icon: "truck", section: "biz", feature: "biz", keywords: "delivery notes BL" },
+      { to: "/admin/sales/contracts", label: "Contrats", icon: "stamp", section: "biz", feature: "biz", keywords: "contracts agreements contrat عقد signature" },
       { to: "/admin/sales/clients", label: "Clients", icon: "clients", section: "biz", feature: "biz", keywords: "customers billing clients" },
       { to: "/admin/sales/payments", label: "Suivi paiements", icon: "wallet", section: "biz", feature: "biz", keywords: "payments collections receivables" },
     ],
@@ -49,6 +50,7 @@ export const NAV: NavGroup[] = [
     title: "Équipe & Recrutement",
     items: [
       { to: "/admin/staff", label: "Personnel", icon: "idcard", section: "staff", feature: "biz", keywords: "staff employees team hr" },
+      { to: "/admin/hr-documents", label: "Documents RH", icon: "file", section: "staff", feature: "biz", keywords: "hr documents attestation certificat travail salaire bulletin fiche de paie payslip stage congé ordre de mission" },
       { to: "/admin/jobs", label: "Job openings", icon: "briefcase", section: "careers", feature: "careers", keywords: "jobs openings careers positions" },
       { to: "/admin/applications", label: "Applications", icon: "userCheck", section: "careers", feature: "careers", keywords: "applications candidates cv resumes" },
     ],
@@ -68,6 +70,7 @@ export const NAV: NavGroup[] = [
       { to: "/admin/projects", label: "Projects", icon: "projects", section: "content" },
       { to: "/admin/services", label: "Services", icon: "services", section: "content" },
       { to: "/admin/productions", label: "Productions", icon: "video", section: "content" },
+      { to: "/admin/production_videos", label: "Videos", icon: "monitor", section: "content", keywords: "youtube episodes channel videos jinan ilham elham podcast documentary" },
       { to: "/admin/artists", label: "Artists", icon: "star", section: "content" },
       { to: "/admin/posts", label: "Blog", icon: "texts", section: "blog", keywords: "articles posts" },
       { to: "/admin/team", label: "Team", icon: "team", section: "content", keywords: "people crew members" },
@@ -102,7 +105,7 @@ export const NAV: NavGroup[] = [
     title: "Inbox",
     items: [
       { to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox" },
-      { to: "/admin/chat", label: "Live chat", icon: "bell", section: "inbox", feature: "chat", keywords: "live chat conversations visitors" },
+      { to: "/admin/chat", label: "Live chat", icon: "chat", section: "inbox", feature: "chat", keywords: "live chat conversations visitors" },
     ],
   },
   {

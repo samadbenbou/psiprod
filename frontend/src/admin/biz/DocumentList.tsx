@@ -16,6 +16,7 @@ import {
   PeriodSelect,
   SearchInput,
   SelectionBar,
+  docLabel,
   SkeletonRows,
   StatusPill,
   TableWrap,
@@ -29,6 +30,7 @@ import {
   type Period,
 } from "./components";
 import type { BizDoc, DocType } from "./types";
+import { tr, trn, trNode } from "../i18n";
 
 type TabId = "all" | "grouped" | "report" | "open" | "to_invoice" | "won" | "lost" | "to_pay" | "received";
 
@@ -181,7 +183,7 @@ export function DocumentList({ type }: { type: DocType }) {
       onClick: async () => {
         try {
           const r = await api<{ item: BizDoc }>(`admin/biz/documents/${d.id}/convert`, { method: "POST", json: { to: c.to } });
-          fb.success(`${DOC_META[c.to].label} ${r.item.number} créé.`);
+          fb.success(tr("Document créé : {doc} {number}", { doc: docLabel(c.to), number: r.item.number }));
           nav(`${DOC_META[c.to].path}/${r.item.id}/edit`);
         } catch (e) {
           fb.error(e);
@@ -236,20 +238,20 @@ export function DocumentList({ type }: { type: DocType }) {
   return (
     <div>
       <PageHeader
-        title={m.plural}
+        title={trNode(m.plural)}
         description={DESCRIPTIONS[type]}
         actions={
           <>
             <Button icon="download" onClick={exportCsv} disabled={!sorted.length}>
-              Export CSV
+              {tr("Export CSV")}
             </Button>
             {type === "invoice" && (
               <Button icon="layers" onClick={() => nav("/admin/sales/delivery-notes?tab=to_invoice")}>
-                Grouper des BL
+                {tr("Grouper des BL")}
               </Button>
             )}
             <Button variant="primary" icon="plus" onClick={() => nav(`${m.path}/new${partyId ? `?${type === "purchase" ? "supplier" : "client"}=${partyId}` : ""}`)}>
-              Ajouter
+              {tr("Ajouter")}
             </Button>
           </>
         }
@@ -259,42 +261,42 @@ export function DocumentList({ type }: { type: DocType }) {
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {type === "invoice" && (
           <>
-            <StatTile label="Total facturé" value={money0(kpi.total)} icon="invoice" sub={`${kpi.count} facture${kpi.count > 1 ? "s" : ""} · TTC, en MAD`} />
-            <StatTile label="Total encaissé" value={money0(kpi.paid)} icon="wallet" tone="success" sub={kpi.total ? `${Math.round((kpi.paid / kpi.total) * 100)} % du facturé` : undefined} />
-            <StatTile label="Reste à recouvrer" value={money0(kpi.remaining)} icon="coins" tone="warning" sub={`${kpi.partial} paiement${kpi.partial > 1 ? "s" : ""} partiel${kpi.partial > 1 ? "s" : ""}`} onClick={() => setStatus("")} />
-            <StatTile label="En retard" value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={`${kpi.overdue.length} facture${kpi.overdue.length > 1 ? "s" : ""} échue${kpi.overdue.length > 1 ? "s" : ""}`} onClick={() => setStatus("overdue")} />
+            <StatTile label={tr("Total facturé")} value={money0(kpi.total)} icon="invoice" sub={trn(kpi.count, "{n} facture · TTC, en MAD", "{n} factures · TTC, en MAD")} />
+            <StatTile label={tr("Total encaissé")} value={money0(kpi.paid)} icon="wallet" tone="success" sub={kpi.total ? tr("{n} % du facturé", { n: Math.round((kpi.paid / kpi.total) * 100) }) : undefined} />
+            <StatTile label={tr("Reste à recouvrer")} value={money0(kpi.remaining)} icon="coins" tone="warning" sub={trn(kpi.partial, "{n} paiement partiel", "{n} paiements partiels")} onClick={() => setStatus("")} />
+            <StatTile label={tr("En retard")} value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={trn(kpi.overdue.length, "{n} facture échue", "{n} factures échues")} onClick={() => setStatus("overdue")} />
           </>
         )}
         {type === "quote" && (
           <>
-            <StatTile label="Montant des devis" value={money0(kpi.total)} icon="quote" sub={`${kpi.count} devis`} />
-            <StatTile label="En cours" value={String(kpi.open.length)} icon="clock" tone="warning" sub={money0(kpi.open.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => setTab("open")} />
-            <StatTile label="Acceptés / facturés" value={String(kpi.won)} icon="check" tone="success" onClick={() => setTab("won")} />
-            <StatTile label="Taux de transformation" value={`${kpi.count ? Math.round((kpi.won / kpi.count) * 100) : 0} %`} icon="percent" />
+            <StatTile label={tr("Montant des devis")} value={money0(kpi.total)} icon="quote" sub={tr("{n} devis", { n: kpi.count })} />
+            <StatTile label={tr("En cours")} value={String(kpi.open.length)} icon="clock" tone="warning" sub={money0(kpi.open.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => setTab("open")} />
+            <StatTile label={tr("Acceptés / facturés")} value={String(kpi.won)} icon="check" tone="success" onClick={() => setTab("won")} />
+            <StatTile label={tr("Taux de transformation")} value={`${kpi.count ? Math.round((kpi.won / kpi.count) * 100) : 0} %`} icon="percent" />
           </>
         )}
         {type === "delivery" && (
           <>
-            <StatTile label="Bons de livraison" value={String(kpi.count)} icon="truck" />
-            <StatTile label="À facturer" value={String(kpi.toInvoice.length)} icon="invoice" tone="warning" sub={money0(kpi.toInvoice.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => setTab("to_invoice")} />
-            <StatTile label="Livrés" value={String((rows || []).filter((d) => d.status === "delivered").length)} icon="check" tone="success" />
-            <StatTile label="Facturés" value={String((rows || []).filter((d) => d.status === "invoiced").length)} icon="layers" />
+            <StatTile label={tr("Bons de livraison")} value={String(kpi.count)} icon="truck" />
+            <StatTile label={tr("À facturer")} value={String(kpi.toInvoice.length)} icon="invoice" tone="warning" sub={money0(kpi.toInvoice.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => setTab("to_invoice")} />
+            <StatTile label={tr("Livrés")} value={String((rows || []).filter((d) => d.status === "delivered").length)} icon="check" tone="success" />
+            <StatTile label={tr("Facturés")} value={String((rows || []).filter((d) => d.status === "invoiced").length)} icon="layers" />
           </>
         )}
         {type === "credit" && (
           <>
-            <StatTile label="Total des avoirs" value={money0(kpi.total)} icon="credit" sub={`${kpi.count} avoir${kpi.count > 1 ? "s" : ""}`} />
-            <StatTile label="Validés" value={String((rows || []).filter((d) => d.status === "validated").length)} icon="check" tone="success" />
-            <StatTile label="Rattachés à une facture" value={String((rows || []).filter((d) => d.invoice_id).length)} icon="link" />
-            <StatTile label="Brouillons" value={String((rows || []).filter((d) => d.status === "draft").length)} icon="edit" />
+            <StatTile label={tr("Total des avoirs")} value={money0(kpi.total)} icon="credit" sub={trn(kpi.count, "{n} avoir", "{n} avoirs")} />
+            <StatTile label={tr("Validés")} value={String((rows || []).filter((d) => d.status === "validated").length)} icon="check" tone="success" />
+            <StatTile label={tr("Rattachés à une facture")} value={String((rows || []).filter((d) => d.invoice_id).length)} icon="link" />
+            <StatTile label={tr("Brouillons")} value={String((rows || []).filter((d) => d.status === "draft").length)} icon="edit" />
           </>
         )}
         {type === "purchase" && (
           <>
-            <StatTile label="Total commandé" value={money0(kpi.total)} icon="cart" sub={`${kpi.count} commande${kpi.count > 1 ? "s" : ""}`} />
-            <StatTile label="Réglé" value={money0(kpi.paid)} icon="wallet" tone="success" />
-            <StatTile label="Reste à régler" value={money0(kpi.remaining)} icon="coins" tone="warning" onClick={() => setTab("to_pay")} />
-            <StatTile label="Échu" value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={`${kpi.overdue.length} commande${kpi.overdue.length > 1 ? "s" : ""}`} />
+            <StatTile label={tr("Total commandé")} value={money0(kpi.total)} icon="cart" sub={trn(kpi.count, "{n} commande", "{n} commandes")} />
+            <StatTile label={tr("Réglé")} value={money0(kpi.paid)} icon="wallet" tone="success" />
+            <StatTile label={tr("Reste à régler")} value={money0(kpi.remaining)} icon="coins" tone="warning" onClick={() => setTab("to_pay")} />
+            <StatTile label={tr("Échu")} value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={trn(kpi.overdue.length, "{n} commande", "{n} commandes")} />
           </>
         )}
       </div>
@@ -302,14 +304,14 @@ export function DocumentList({ type }: { type: DocType }) {
       <Tabs tabs={tabsWithCount} value={tab} onChange={(t) => { setTab(t); setSelected([]); }} className="mb-4" />
 
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder={`N°, ${m.partyLabel.toLowerCase()}, objet…`} className="w-full sm:w-72" />
+        <SearchInput value={q} onChange={setQ} placeholder={m.partyLabel === "Fournisseur" ? tr("N°, fournisseur, objet…") : tr("N°, client, objet…")} className="w-full sm:w-72" />
         <div className="w-full sm:w-64">
-          <PartySelect kind={type === "purchase" ? "suppliers" : "clients"} value={partyId} onChange={(id) => setPartyId(id)} allowEmpty={type === "purchase" ? "Tous les fournisseurs" : "Tous les clients"} placeholder={type === "purchase" ? "Tous les fournisseurs" : "Tous les clients"} />
+          <PartySelect kind={type === "purchase" ? "suppliers" : "clients"} value={partyId} onChange={(id) => setPartyId(id)} allowEmpty={type === "purchase" ? "Tous les fournisseurs" : "Tous les clients"} placeholder={type === "purchase" ? tr("Tous les fournisseurs") : tr("Tous les clients")} />
         </div>
         <PeriodSelect value={period.key} onChange={setPeriod} />
         {(period.key !== "all" || partyId || status || q) && (
           <Button variant="ghost" size="sm" icon="x" onClick={() => { setQ(""); setStatus(""); setPartyId(null); setPeriod(periodOf("all")); }}>
-            Réinitialiser
+            {tr("Réinitialiser")}
           </Button>
         )}
       </Toolbar>
@@ -317,7 +319,7 @@ export function DocumentList({ type }: { type: DocType }) {
       {tab !== "report" && (
         <div className="mb-4 flex flex-wrap gap-1.5">
           <Chip active={!status} onClick={() => setStatus("")}>
-            Tous
+            {tr("Tous")}
           </Chip>
           {STATUS_FILTERS[type].map((s) => (
             <Chip key={s} active={status === s} onClick={() => setStatus(status === s ? "" : s)}>
@@ -332,12 +334,12 @@ export function DocumentList({ type }: { type: DocType }) {
       ) : rows !== null && !sorted.length ? (
         <Empty
           icon={m.icon}
-          title={rows.length ? "Aucun résultat avec ces filtres" : `Aucun ${m.label.toLowerCase()} pour le moment`}
-          text={rows.length ? "Modifiez la recherche ou les filtres." : `Créez votre premier ${m.label.toLowerCase()} en quelques secondes.`}
+          title={rows.length ? tr("Aucun résultat avec ces filtres") : tr("Aucun document ({type}) pour le moment", { type: tr(m.label).toLowerCase() })}
+          text={rows.length ? tr("Modifiez la recherche ou les filtres.") : tr("Créez votre premier document en quelques secondes.")}
           action={
             !rows.length ? (
               <Button variant="primary" icon="plus" onClick={() => nav(`${m.path}/new`)}>
-                Ajouter
+                {tr("Ajouter")}
               </Button>
             ) : undefined
           }
@@ -351,7 +353,7 @@ export function DocumentList({ type }: { type: DocType }) {
                   <Th className="w-10">
                     <input
                       type="checkbox"
-                      aria-label="Tout sélectionner"
+                      aria-label={tr("Tout sélectionner")}
                       checked={selected.length > 0 && sorted.filter((d) => !d.invoice_id && d.status !== "cancelled").every((d) => selected.includes(d.id))}
                       onChange={(e) => setSelected(e.target.checked ? sorted.filter((d) => !d.invoice_id && d.status !== "cancelled").map((d) => d.id) : [])}
                       className="h-4 w-4 accent-[var(--color-brand)]"
@@ -360,19 +362,19 @@ export function DocumentList({ type }: { type: DocType }) {
                 )}
                 <Th {...by("number")}>N°</Th>
                 <Th {...by("party")}>{m.partyLabel}</Th>
-                <Th {...by("date")}>Date</Th>
-                {type !== "credit" && type !== "delivery" && <Th {...by("due")}>{type === "quote" ? "Validité" : "Échéance"}</Th>}
+                <Th {...by("date")}>{tr("Date")}</Th>
+                {type !== "credit" && type !== "delivery" && <Th {...by("due")}>{type === "quote" ? tr("Validité") : tr("Échéance")}</Th>}
                 <Th align="right" {...by("total")}>
-                  Montant
+                  {tr("Montant")}
                 </Th>
                 {showPay && (
                   <Th align="right" {...by("remaining")}>
-                    Reste à payer
+                    {tr("Reste à payer")}
                   </Th>
                 )}
-                <Th {...by("status")}>Statut</Th>
+                <Th {...by("status")}>{tr("Statut")}</Th>
                 <Th align="right" className="w-[132px]">
-                  Actions
+                  {tr("Actions")}
                 </Th>
               </tr>
             </thead>
@@ -398,7 +400,7 @@ export function DocumentList({ type }: { type: DocType }) {
                       )}
                       <Td>
                         <DocLink d={d} />
-                        {d.source_ids?.length > 0 && <span className="mt-0.5 block text-[11px] text-fg/45">{d.source_ids.length} BL groupés</span>}
+                        {d.source_ids?.length > 0 && <span className="mt-0.5 block text-[11px] text-fg/45">{d.source_ids.length} {tr("BL groupés")}</span>}
                       </Td>
                       <Td className="max-w-[240px]">
                         <span className="block truncate font-medium">{d.party_name || "—"}</span>
@@ -426,9 +428,9 @@ export function DocumentList({ type }: { type: DocType }) {
                       </Td>
                       <Td align="right">
                         <div className="flex items-center justify-end gap-0.5">
-                          <IconButton icon="eye" label="Voir" onClick={() => nav(`${m.path}/${d.id}`)} />
-                          <IconButton icon="edit" label="Éditer" onClick={() => nav(`${m.path}/${d.id}/edit`)} />
-                          <IconButton icon="share" label="Partager" onClick={() => nav(`${m.path}/${d.id}?share=1`)} />
+                          <IconButton icon="eye" label={tr("Voir")} onClick={() => nav(`${m.path}/${d.id}`)} />
+                          <IconButton icon="edit" label={tr("Éditer")} onClick={() => nav(`${m.path}/${d.id}/edit`)} />
+                          <IconButton icon="share" label={tr("Partager")} onClick={() => nav(`${m.path}/${d.id}?share=1`)} />
                           <Menu items={rowMenu(d)} />
                         </div>
                       </Td>
@@ -441,7 +443,7 @@ export function DocumentList({ type }: { type: DocType }) {
               <tfoot>
                 <tr className="bg-fg/[0.02] text-sm font-semibold">
                   <Td colSpan={(selectable ? 1 : 0) + (type !== "credit" && type !== "delivery" ? 4 : 3)} className="text-fg/55">
-                    {sorted.length} document{sorted.length > 1 ? "s" : ""} · totaux convertis en MAD
+                    {trn(sorted.length, "{n} document · totaux convertis en MAD", "{n} documents · totaux convertis en MAD")}
                   </Td>
                   <Td align="right" className="whitespace-nowrap">{money(round2(sorted.reduce((a, d) => a + d.total * d.fx_rate, 0)))}</Td>
                   {showPay && <Td align="right" className="whitespace-nowrap">{money(round2(sorted.reduce((a, d) => a + d.remaining * d.fx_rate, 0)))}</Td>}
@@ -453,7 +455,7 @@ export function DocumentList({ type }: { type: DocType }) {
           {selectable && (
             <SelectionBar count={selected.length} onClear={() => setSelected([])}>
               <Button variant="primary" icon="invoice" className="h-9" onClick={groupSelected}>
-                Facturer la sélection
+                {tr("Facturer la sélection")}
               </Button>
             </SelectionBar>
           )}
@@ -482,7 +484,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       aria-pressed={active}
       className={cn("h-8 rounded-full border px-3 text-[13px] font-medium transition-colors", active ? "border-fg bg-fg text-surface" : "border-fg/10 text-fg/60 hover:border-fg/25 hover:text-fg")}
     >
-      {children}
+      {trNode(children)}
     </button>
   );
 }
@@ -526,13 +528,13 @@ function Report({ rows, type }: { rows: BizDoc[]; type: DocType }) {
   const monthLabel = (k: string) => new Date(`${k}-01T00:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
   const pay = type === "invoice" || type === "purchase";
 
-  if (!live.length) return <Empty icon="chart" title="Rien à analyser" text="Aucun document validé sur la période et les filtres choisis." />;
+  if (!live.length) return <Empty icon="chart" title={tr("Rien à analyser")} text={tr("Aucun document validé sur la période et les filtres choisis.")} />;
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <Card
-        title="Synthèse mensuelle"
-        description="Montants convertis en MAD, hors brouillons et documents annulés."
+        title={tr("Synthèse mensuelle")}
+        description={tr("Montants convertis en MAD, hors brouillons et documents annulés.")}
         padded={false}
         actions={
           <Button
@@ -546,72 +548,72 @@ function Report({ rows, type }: { rows: BizDoc[]; type: DocType }) {
               )
             }
           >
-            CSV
+            {tr("CSV")}
           </Button>
         }
       >
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="text-[11.5px] uppercase tracking-wide text-fg/45">
-                <th className="px-5 py-2.5 text-left font-semibold">Mois</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Nb</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Total HT</th>
-                <th className="px-3 py-2.5 text-right font-semibold">TVA</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Total TTC</th>
-                {pay && <th className="px-3 py-2.5 text-right font-semibold">Réglé</th>}
-                {pay && <th className="px-5 py-2.5 text-right font-semibold">Reste</th>}
+                <th className="px-5 py-2.5 text-start font-semibold">{tr("Mois")}</th>
+                <th className="px-3 py-2.5 text-end font-semibold">{tr("Nb")}</th>
+                <th className="px-3 py-2.5 text-end font-semibold">{tr("Total HT")}</th>
+                <th className="px-3 py-2.5 text-end font-semibold">{tr("TVA")}</th>
+                <th className="px-3 py-2.5 text-end font-semibold">{tr("Total TTC")}</th>
+                {pay && <th className="px-3 py-2.5 text-end font-semibold">{tr("Réglé")}</th>}
+                {pay && <th className="px-5 py-2.5 text-end font-semibold">{tr("Reste")}</th>}
               </tr>
             </thead>
             <tbody className="tabular-nums">
               {byMonth.map(([k, r]) => (
                 <tr key={k} className="border-t border-fg/[0.06]">
                   <td className="px-5 py-2.5 capitalize">{monthLabel(k)}</td>
-                  <td className="px-3 py-2.5 text-right">{r.n}</td>
-                  <td className="px-3 py-2.5 text-right">{money(r.ht)}</td>
-                  <td className="px-3 py-2.5 text-right">{money(r.tax)}</td>
-                  <td className="px-3 py-2.5 text-right font-semibold">{money(r.ttc)}</td>
-                  {pay && <td className="px-3 py-2.5 text-right text-emerald-700">{money(r.paid)}</td>}
-                  {pay && <td className={cn("px-5 py-2.5 text-right", r.remaining > 0 && "text-brand-600")}>{money(r.remaining)}</td>}
+                  <td className="px-3 py-2.5 text-end">{r.n}</td>
+                  <td className="px-3 py-2.5 text-end">{money(r.ht)}</td>
+                  <td className="px-3 py-2.5 text-end">{money(r.tax)}</td>
+                  <td className="px-3 py-2.5 text-end font-semibold">{money(r.ttc)}</td>
+                  {pay && <td className="px-3 py-2.5 text-end text-emerald-700">{money(r.paid)}</td>}
+                  {pay && <td className={cn("px-5 py-2.5 text-end", r.remaining > 0 && "text-brand-600")}>{money(r.remaining)}</td>}
                 </tr>
               ))}
               <tr className="border-t-2 border-fg/10 bg-fg/[0.02] font-semibold">
-                <td className="px-5 py-2.5">Total</td>
-                <td className="px-3 py-2.5 text-right">{tot.n}</td>
-                <td className="px-3 py-2.5 text-right">{money(tot.ht)}</td>
-                <td className="px-3 py-2.5 text-right">{money(tot.tax)}</td>
-                <td className="px-3 py-2.5 text-right">{money(tot.ttc)}</td>
-                {pay && <td className="px-3 py-2.5 text-right">{money(tot.paid)}</td>}
-                {pay && <td className="px-5 py-2.5 text-right">{money(tot.remaining)}</td>}
+                <td className="px-5 py-2.5">{tr("Total")}</td>
+                <td className="px-3 py-2.5 text-end">{tot.n}</td>
+                <td className="px-3 py-2.5 text-end">{money(tot.ht)}</td>
+                <td className="px-3 py-2.5 text-end">{money(tot.tax)}</td>
+                <td className="px-3 py-2.5 text-end">{money(tot.ttc)}</td>
+                {pay && <td className="px-3 py-2.5 text-end">{money(tot.paid)}</td>}
+                {pay && <td className="px-5 py-2.5 text-end">{money(tot.remaining)}</td>}
               </tr>
             </tbody>
           </table>
         </div>
       </Card>
       <div className="space-y-6">
-        <Card title={type === "purchase" ? "Par fournisseur" : "Par client"} padded={false}>
+        <Card title={type === "purchase" ? tr("Par fournisseur") : tr("Par client")} padded={false}>
           <ul className="divide-y divide-fg/[0.06]">
             {byParty.slice(0, 12).map(([name, r]) => (
               <li key={name} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
                 <span className="min-w-0 truncate">
                   {name || "—"} <span className="text-xs text-fg/40">· {r.n}</span>
                 </span>
-                <span className="shrink-0 text-right tabular-nums">
+                <span className="shrink-0 text-end tabular-nums">
                   <span className="font-semibold">{money0(r.ttc)}</span>
-                  {pay && r.remaining > 0.005 && <span className="block text-xs text-brand-600">reste {money0(r.remaining)}</span>}
+                  {pay && r.remaining > 0.005 && <span className="block text-xs text-brand-600">{tr("reste")} {money0(r.remaining)}</span>}
                 </span>
               </li>
             ))}
           </ul>
         </Card>
         {type !== "credit" && (
-          <Card title="Par mode de paiement" padded={false}>
+          <Card title={tr("Par mode de paiement")} padded={false}>
             <ul className="divide-y divide-fg/[0.06]">
               {methods.map(([k, v]) => (
                 <li key={k} className="flex items-center justify-between px-5 py-2.5 text-sm">
                   <span className="flex items-center gap-2">
                     <Icon name="wallet" className="h-4 w-4 text-fg/40" />
-                    {METHODS[k] || "Non précisé"}
+                    {METHODS[k] ? tr(METHODS[k]) : tr("Non précisé")}
                   </span>
                   <span className="font-semibold tabular-nums">{money0(v)}</span>
                 </li>

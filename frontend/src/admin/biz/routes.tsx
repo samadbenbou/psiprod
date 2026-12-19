@@ -17,6 +17,11 @@ const ExpensesPage = named<object>(() => import("./ExpensesPage"), "ExpensesPage
 const PaymentsPage = named<object>(() => import("./PaymentsPage"), "PaymentsPage");
 const StatisticsPage = named<object>(() => import("./StatisticsPage"), "StatisticsPage");
 const SettingsPage = named<object>(() => import("./SettingsPage"), "SettingsPage");
+const ContractList = named<object>(() => import("./ContractList"), "ContractList");
+const ContractForm = named<object>(() => import("./ContractForm"), "ContractForm");
+const ContractPage = named<object>(() => import("./ContractPage"), "ContractPage");
+const HrDocumentsPage = named<object>(() => import("../hr/HrDocumentsPage"), "HrDocumentsPage");
+const HrDocumentEditor = named<object>(() => import("../hr/HrDocumentEditor"), "HrDocumentEditor");
 
 const DOC_PATHS: [DocType, string][] = [
   ["quote", "sales/quotes"],
@@ -47,4 +52,11 @@ export const BIZ_ROUTES: AdminRoute[] = [
   biz("staff", <StaffPage />, "staff"),
   biz("statistics", <StatisticsPage />),
   biz("business-settings", <SettingsPage />),
+  biz("sales/contracts", <ContractList />),
+  biz("sales/contracts/new", <ContractForm key="contract-new" />),
+  biz("sales/contracts/:id", <ContractPage />),
+  biz("sales/contracts/:id/edit", <ContractForm key="contract-edit" />),
+  biz("hr-documents", <HrDocumentsPage />, "staff"),
+  biz("hr-documents/new", <HrDocumentEditor key="hr-doc" />, "staff"),
+  biz("hr-documents/:id", <HrDocumentEditor key="hr-doc" />, "staff"),
 ];

@@ -5,9 +5,10 @@ import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
 import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, useFeedback } from "../ui";
-import { DOC_META, METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
-import { Alert, DocLink, DueCell, Menu, PartyModal, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
+import { METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
+import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
 import type { BizDoc, Expense, Party, Payment } from "./types";
+import { tr, trn } from "../i18n";
 
 type Kind = "clients" | "suppliers";
 const BASE: Record<Kind, string> = { clients: "/admin/sales/clients", suppliers: "/admin/purchases/suppliers" };
@@ -67,8 +68,8 @@ export function PartiesPage({ kind }: { kind: Kind }) {
   return (
     <div>
       <PageHeader
-        title={isClient ? "Clients" : "Fournisseurs"}
-        description={isClient ? "Annuaire clients avec historique de facturation et soldes." : "Annuaire fournisseurs, dettes et échéances de règlement."}
+        title={isClient ? tr("Clients") : tr("Fournisseurs")}
+        description={isClient ? tr("Annuaire clients avec historique de facturation et soldes.") : tr("Annuaire fournisseurs, dettes et échéances de règlement.")}
         actions={
           <>
             <Button
@@ -84,17 +85,17 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                 )
               }
             >
-              Export CSV
+              {tr("Export CSV")}
             </Button>
             <Button variant="primary" icon="plus" onClick={() => setEdit({})}>
-              {isClient ? "Nouveau client" : "Nouveau fournisseur"}
+              {isClient ? tr("Nouveau client") : tr("Nouveau fournisseur")}
             </Button>
           </>
         }
       />
 
       {!isClient && overdue.length > 0 && (
-        <Alert title={`${overdue.length} fournisseur${overdue.length > 1 ? "s" : ""} avec une dette échue : ${money0(overdueTotal)}`} action={<Button size="sm" onClick={() => setTab("credit")}>Voir</Button>}>
+        <Alert title={trn(overdue.length, "{n} fournisseur avec une dette échue : {total}", "{n} fournisseurs avec une dette échue : {total}", { total: money0(overdueTotal) })} action={<Button size="sm" onClick={() => setTab("credit")}>{tr("Voir")}</Button>}>
           {overdue
             .slice(0, 4)
             .map((p) => `${p.name} (${money0(p.overdue)})`)
@@ -103,11 +104,11 @@ export function PartiesPage({ kind }: { kind: Kind }) {
       )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label={isClient ? "Clients actifs" : "Fournisseurs actifs"} value={String(active.length)} icon={isClient ? "clients" : "truck"} />
-        <StatTile label={isClient ? "Reste à recouvrer" : "Dette totale"} value={money0(totalBalance)} icon="coins" tone="warning" sub={`${withBalance} fiche${withBalance > 1 ? "s" : ""} avec solde`} onClick={() => setTab("credit")} />
-        <StatTile label={isClient ? "Créances en retard" : "Dette échue"} value={money0(overdueTotal)} icon="alert" tone="danger" sub={`${overdue.length} ${isClient ? "client" : "fournisseur"}${overdue.length > 1 ? "s" : ""}`} />
+        <StatTile label={isClient ? tr("Clients actifs") : tr("Fournisseurs actifs")} value={String(active.length)} icon={isClient ? "clients" : "truck"} />
+        <StatTile label={isClient ? tr("Reste à recouvrer") : tr("Dette totale")} value={money0(totalBalance)} icon="coins" tone="warning" sub={trn(withBalance, "{n} fiche avec solde", "{n} fiches avec solde")} onClick={() => setTab("credit")} />
+        <StatTile label={isClient ? tr("Créances en retard") : tr("Dette échue")} value={money0(overdueTotal)} icon="alert" tone="danger" sub={isClient ? trn(overdue.length, "{n} client", "{n} clients") : trn(overdue.length, "{n} fournisseur", "{n} fournisseurs")} />
         <StatTile
-          label={isClient ? "Chiffre d’affaires (TTC)" : "Volume d’achats"}
+          label={isClient ? tr("Chiffre d’affaires (TTC)") : tr("Volume d’achats")}
           value={money0(active.reduce((a, p) => a + ((isClient ? p.invoiced : p.purchased) || 0), 0))}
           icon={isClient ? "trendUp" : "cart"}
           tone="success"
@@ -125,17 +126,17 @@ export function PartiesPage({ kind }: { kind: Kind }) {
         ]}
       />
       <Toolbar>
-        <SearchInput value={q} onChange={setQ} placeholder="Nom, code, ICE, ville, téléphone…" className="w-full sm:w-80" />
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Nom, code, ICE, ville, téléphone…")} className="w-full sm:w-80" />
       </Toolbar>
 
       {rows !== null && !sorted.length ? (
         <Empty
           icon={isClient ? "clients" : "truck"}
-          title={rows.length ? "Aucun résultat" : isClient ? "Aucun client pour le moment" : "Aucun fournisseur pour le moment"}
+          title={rows.length ? tr("Aucun résultat") : isClient ? tr("Aucun client pour le moment") : tr("Aucun fournisseur pour le moment")}
           action={
             !rows.length ? (
               <Button variant="primary" icon="plus" onClick={() => setEdit({})}>
-                Ajouter
+                {tr("Ajouter")}
               </Button>
             ) : undefined
           }
@@ -144,20 +145,20 @@ export function PartiesPage({ kind }: { kind: Kind }) {
         <TableWrap minWidth={920}>
           <thead>
             <tr>
-              <Th {...by("code")}>Code</Th>
-              <Th {...by("name")}>{isClient ? "Client" : "Fournisseur"}</Th>
-              <Th>Contact</Th>
+              <Th {...by("code")}>{tr("Code")}</Th>
+              <Th {...by("name")}>{isClient ? tr("Client") : tr("Fournisseur")}</Th>
+              <Th>{tr("Contact")}</Th>
               <Th align="right" {...by("volume")}>
-                {isClient ? "Facturé" : "Achats"}
+                {isClient ? tr("Facturé") : tr("Achats")}
               </Th>
               <Th align="right" {...by("balance")}>
-                {isClient ? "Solde" : "Dette"}
+                {isClient ? tr("Solde") : tr("Dette")}
               </Th>
               <Th align="right" {...by("overdue")}>
-                En retard
+                {tr("En retard")}
               </Th>
               <Th align="right" className="w-[110px]">
-                Actions
+                {tr("Actions")}
               </Th>
             </tr>
           </thead>
@@ -174,7 +175,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                     </Link>
                     <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-fg/45">
                       <Pill dot={false} tone={p.type === "company" ? "blue" : "violet"}>
-                        {p.type === "company" ? "Entreprise" : "Particulier"}
+                        {p.type === "company" ? tr("Entreprise") : tr("Particulier")}
                       </Pill>
                       {[p.city, p.category].filter(Boolean).join(" · ")}
                     </span>
@@ -201,8 +202,8 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                   </Td>
                   <Td align="right">
                     <div className="flex justify-end gap-0.5">
-                      <IconButton icon="eye" label="Fiche" onClick={() => nav(`${BASE[kind]}/${p.id}`)} />
-                      <IconButton icon="edit" label="Modifier" onClick={() => setEdit(p)} />
+                      <IconButton icon="eye" label={tr("Fiche")} onClick={() => nav(`${BASE[kind]}/${p.id}`)} />
+                      <IconButton icon="edit" label={tr("Modifier")} onClick={() => setEdit(p)} />
                       <Menu
                         items={[
                           ...(isClient
@@ -278,47 +279,47 @@ export function PartyDetail({ kind }: { kind: Kind }) {
         actions={
           <>
             <Button icon="edit" onClick={() => setEdit(true)}>
-              Modifier
+              {tr("Modifier")}
             </Button>
             {isClient ? (
               <>
                 <Button icon="quote" onClick={() => nav(`/admin/sales/quotes/new?client=${p.id}`)}>
-                  Devis
+                  {tr("Devis")}
                 </Button>
                 <Button variant="dark" icon="invoice" onClick={() => nav(`/admin/sales/invoices/new?client=${p.id}`)}>
-                  Facture
+                  {tr("Facture")}
                 </Button>
                 {open.length > 0 && (
                   <Button variant="primary" icon="wallet" onClick={() => setPay(true)}>
-                    Paiement
+                    {tr("Paiement")}
                   </Button>
                 )}
               </>
             ) : (
               <Button variant="dark" icon="cart" onClick={() => nav(`/admin/purchases/orders/new?supplier=${p.id}`)}>
-                Bon de commande
+                {tr("Bon de commande")}
               </Button>
             )}
           </>
         }
       />
 
-      {(p.overdue || 0) > 0.005 && <Alert title={`${isClient ? "Créances" : "Dettes"} en retard : ${money0(p.overdue)}`}>Des échéances sont dépassées. {isClient ? "Pensez à relancer le client." : "Planifiez le règlement."}</Alert>}
+      {(p.overdue || 0) > 0.005 && <Alert title={tr(isClient ? "Créances en retard : {total}" : "Dettes en retard : {total}", { total: money0(p.overdue) })}>{tr("Des échéances sont dépassées.")} {isClient ? tr("Pensez à relancer le client.") : tr("Planifiez le règlement.")}</Alert>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {isClient ? (
           <>
-            <StatTile label="Total facturé" value={money0(p.invoiced)} icon="invoice" sub={`${invoices.length} facture${invoices.length > 1 ? "s" : ""}`} />
-            <StatTile label="Encaissé" value={money0((p.paid || 0) + (p.credited || 0))} icon="wallet" tone="success" />
-            <StatTile label="Reste à recouvrer" value={money0(p.remaining)} icon="coins" tone="warning" />
-            <StatTile label="Dernière facture" value={p.last_date ? dateFr(p.last_date) : "—"} icon="calendar" sub={(p.open_credit || 0) > 0 ? `Avoirs disponibles : ${money0(p.open_credit)}` : undefined} />
+            <StatTile label={tr("Total facturé")} value={money0(p.invoiced)} icon="invoice" sub={trn(invoices.length, "{n} facture", "{n} factures")} />
+            <StatTile label={tr("Encaissé")} value={money0((p.paid || 0) + (p.credited || 0))} icon="wallet" tone="success" />
+            <StatTile label={tr("Reste à recouvrer")} value={money0(p.remaining)} icon="coins" tone="warning" />
+            <StatTile label={tr("Dernière facture")} value={p.last_date ? dateFr(p.last_date) : "—"} icon="calendar" sub={(p.open_credit || 0) > 0 ? tr("Avoirs disponibles : {total}", { total: money0(p.open_credit) }) : undefined} />
           </>
         ) : (
           <>
-            <StatTile label="Volume d’achats" value={money0(p.purchased)} icon="cart" />
-            <StatTile label="Réglé" value={money0(p.paid)} icon="wallet" tone="success" />
-            <StatTile label="Dette" value={money0(p.debt)} icon="coins" tone="warning" sub={p.opening_balance ? `dont solde d’ouverture ${money0(p.opening_balance)}` : undefined} />
-            <StatTile label="Prochaine échéance" value={p.next_due ? dateFr(p.next_due) : "—"} icon="calendar" />
+            <StatTile label={tr("Volume d’achats")} value={money0(p.purchased)} icon="cart" />
+            <StatTile label={tr("Réglé")} value={money0(p.paid)} icon="wallet" tone="success" />
+            <StatTile label={tr("Dette")} value={money0(p.debt)} icon="coins" tone="warning" sub={p.opening_balance ? tr("dont solde d’ouverture {total}", { total: money0(p.opening_balance) }) : undefined} />
+            <StatTile label={tr("Prochaine échéance")} value={p.next_due ? dateFr(p.next_due) : "—"} icon="calendar" />
           </>
         )}
       </div>
@@ -340,12 +341,12 @@ export function PartyDetail({ kind }: { kind: Kind }) {
               <TableWrap minWidth={720}>
                 <thead>
                   <tr>
-                    <Th>Document</Th>
-                    <Th>Date</Th>
-                    <Th>Échéance</Th>
-                    <Th align="right">Montant</Th>
-                    <Th align="right">Reste</Th>
-                    <Th>Statut</Th>
+                    <Th>{tr("Document")}</Th>
+                    <Th>{tr("Date")}</Th>
+                    <Th>{tr("Échéance")}</Th>
+                    <Th align="right">{tr("Montant")}</Th>
+                    <Th align="right">{tr("Reste")}</Th>
+                    <Th>{tr("Statut")}</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -353,7 +354,7 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                     <tr key={d.id} className="hover:bg-fg/[0.015]">
                       <Td>
                         <DocLink d={d} />
-                        <span className="block text-xs text-fg/45">{DOC_META[d.type].label}</span>
+                        <span className="block text-xs text-fg/45">{docLabel(d.type)}</span>
                       </Td>
                       <Td>{dateFr(d.date)}</Td>
                       <Td>
@@ -373,18 +374,18 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                 </tbody>
               </TableWrap>
             ) : (
-              <Empty icon="file" title="Aucun document" />
+              <Empty icon="file" title={tr("Aucun document")} />
             ))}
           {tab === "payments" &&
             (data.payments.length ? (
               <TableWrap minWidth={620}>
                 <thead>
                   <tr>
-                    <Th>Date</Th>
-                    <Th>Document</Th>
-                    <Th>Mode</Th>
-                    <Th>Référence</Th>
-                    <Th align="right">Montant</Th>
+                    <Th>{tr("Date")}</Th>
+                    <Th>{tr("Document")}</Th>
+                    <Th>{tr("Mode")}</Th>
+                    <Th>{tr("Référence")}</Th>
+                    <Th align="right">{tr("Montant")}</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -392,7 +393,7 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                     <tr key={x.id}>
                       <Td>{dateFr(x.date)}</Td>
                       <Td>{x.type && x.number ? <DocLink d={{ id: x.document_id, type: x.type, number: x.number }} /> : "—"}</Td>
-                      <Td>{METHODS[x.method] || x.method}</Td>
+                      <Td>{METHODS[x.method] ? tr(METHODS[x.method]) : x.method}</Td>
                       <Td className="text-fg/55">{x.reference || "—"}</Td>
                       <Td align="right" className="font-semibold text-emerald-700">
                         {money(x.amount, x.currency)}
@@ -402,18 +403,18 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                 </tbody>
               </TableWrap>
             ) : (
-              <Empty icon="wallet" title="Aucun paiement" />
+              <Empty icon="wallet" title={tr("Aucun paiement")} />
             ))}
           {tab === "expenses" &&
             (data.expenses.length ? (
               <TableWrap minWidth={620}>
                 <thead>
                   <tr>
-                    <Th>Date</Th>
-                    <Th>Description</Th>
-                    <Th>Catégorie</Th>
-                    <Th align="right">Montant</Th>
-                    <Th align="right">Reste</Th>
+                    <Th>{tr("Date")}</Th>
+                    <Th>{tr("Description")}</Th>
+                    <Th>{tr("Catégorie")}</Th>
+                    <Th align="right">{tr("Montant")}</Th>
+                    <Th align="right">{tr("Reste")}</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -431,11 +432,11 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                 </tbody>
               </TableWrap>
             ) : (
-              <Empty icon="receipt" title="Aucune dépense" />
+              <Empty icon="receipt" title={tr("Aucune dépense")} />
             ))}
         </div>
         <aside className="space-y-4">
-          <Card title="Coordonnées">
+          <Card title={tr("Coordonnées")}>
             <dl className="space-y-2.5 text-sm">
               {p.contact_name && <Info icon="account" v={p.contact_name} />}
               {p.email && <Info icon="mail" v={<a href={`mailto:${p.email}`} className="hover:text-brand-600">{p.email}</a>} />}
@@ -450,27 +451,27 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                 />
               )}
               {(p.address || p.city) && <Info icon="pin" v={[p.address, p.city, p.country].filter(Boolean).join(", ")} />}
-              <Info icon="clock" v={`Paiement à ${p.payment_terms} jours`} />
+              <Info icon="clock" v={tr("Paiement à {n} jours", { n: p.payment_terms })} />
             </dl>
           </Card>
           {(p.ice || p.rc || p.if_number) && (
-            <Card title="Identifiants légaux">
+            <Card title={tr("Identifiants légaux")}>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
                 {p.ice && (
                   <>
-                    <dt className="text-fg/45">ICE</dt>
+                    <dt className="text-fg/45">{tr("ICE")}</dt>
                     <dd className="font-mono">{p.ice}</dd>
                   </>
                 )}
                 {p.rc && (
                   <>
-                    <dt className="text-fg/45">RC</dt>
+                    <dt className="text-fg/45">{tr("RC")}</dt>
                     <dd className="font-mono">{p.rc}</dd>
                   </>
                 )}
                 {p.if_number && (
                   <>
-                    <dt className="text-fg/45">IF</dt>
+                    <dt className="text-fg/45">{tr("IF")}</dt>
                     <dd className="font-mono">{p.if_number}</dd>
                   </>
                 )}
@@ -478,7 +479,7 @@ export function PartyDetail({ kind }: { kind: Kind }) {
             </Card>
           )}
           {p.notes && (
-            <Card title="Notes internes">
+            <Card title={tr("Notes internes")}>
               <p className="whitespace-pre-line text-sm text-fg/70">{p.notes}</p>
             </Card>
           )}

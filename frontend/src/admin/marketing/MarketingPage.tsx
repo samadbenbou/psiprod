@@ -4,6 +4,7 @@ import { ApiError, api } from "../../lib/api";
 import type { MarketingSettings } from "../../lib/types";
 import { cn } from "../../lib/utils";
 import { Badge, Button, Card, Field, Icon, Input, Loading, PageHeader, SaveBar, Select, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { tr, trNode } from "../i18n";
 
 type Key = keyof MarketingSettings;
 type Tag = { key: Key; name: string; placeholder: string; hint: string; re: RegExp; where: string };
@@ -57,15 +58,15 @@ function TagField({ tag, value, onChange, error }: { tag: Tag; value: string; on
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-sm font-medium">
           {tag.name}
-          {value && valid && <Badge tone="green">Active</Badge>}
+          {value && valid && <Badge tone="green">{tr("Active")}</Badge>}
         </p>
         <p className="mt-0.5 text-xs text-fg/45">
-          {tag.hint} · {tag.where}
+          {trNode(tag.hint)} · {tag.where}
         </p>
       </div>
       <div>
         <Input value={value} onChange={(e) => onChange(extractCode(e.target.value))} placeholder={tag.placeholder} spellCheck={false} className={cn("font-mono text-[13px]", (!valid || error) && "!border-brand")} aria-invalid={!valid || error} />
-        {(!valid || error) && <p className="mt-1 text-xs text-brand-600">This does not look like a valid {tag.hint.toLowerCase()}.</p>}
+        {(!valid || error) && <p className="mt-1 text-xs text-brand-600">{tr("This does not look like a valid")} {tag.hint.toLowerCase()}.</p>}
       </div>
     </div>
   );
@@ -108,11 +109,11 @@ function UtmBuilder() {
   };
 
   return (
-    <Card title="Campaign link builder (UTM)" description="Tag the links you share so Analytics shows which post, ad or QR code brought each visitor.">
+    <Card title={tr("Campaign link builder (UTM)")} description={tr("Tag the links you share so Analytics shows which post, ad or QR code brought each visitor.")}>
       <div className="mb-4 flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
           <button
-            key={p.label}
+            key={trNode(p.label)}
             type="button"
             onClick={() => {
               setSource(p.source);
@@ -121,18 +122,18 @@ function UtmBuilder() {
             }}
             className={cn("h-8 rounded-full border px-3 text-[13px] transition-colors", source === p.source && medium === p.medium ? "border-brand bg-brand/[0.06] text-brand-600" : "border-fg/10 text-fg/65 hover:text-fg")}
           >
-            {p.label}
+            {trNode(p.label)}
           </button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Page URL" className="sm:col-span-2" required>
+        <Field label={tr("Page URL")} className="sm:col-span-2" required>
           <Input value={base} onChange={(e) => setBase(e.target.value)} placeholder="https://www.psiprod.com/fr/works" type="url" />
         </Field>
-        <Field label="Source" hint="Where the link is posted: instagram, facebook, newsletter…" required>
+        <Field label={tr("Source")} hint={tr("Where the link is posted: instagram, facebook, newsletter…")} required>
           <Input value={source} onChange={(e) => setSource(e.target.value)} />
         </Field>
-        <Field label="Medium" hint="Type of channel">
+        <Field label={tr("Medium")} hint={tr("Type of channel")}>
           <Select value={MEDIUMS.includes(medium) ? medium : ""} onChange={(e) => setMedium(e.target.value)}>
             {!MEDIUMS.includes(medium) && <option value="">{medium || "—"}</option>}
             {MEDIUMS.map((m) => (
@@ -142,21 +143,21 @@ function UtmBuilder() {
             ))}
           </Select>
         </Field>
-        <Field label="Campaign" hint="e.g. ramadan-2026, rentree, salon-auto" required>
+        <Field label={tr("Campaign")} hint={tr("e.g. ramadan-2026, rentree, salon-auto")} required>
           <Input value={campaign} onChange={(e) => setCampaign(e.target.value)} placeholder="spring-2026" />
         </Field>
-        <Field label="Content" hint="Optional: which visual or button (A/B tests)">
+        <Field label={tr("Content")} hint={tr("Optional: which visual or button (A/B tests)")}>
           <Input value={content} onChange={(e) => setContent(e.target.value)} placeholder="video-teaser" />
         </Field>
       </div>
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-fg/55 hover:text-fg">Keyword (paid search)</summary>
-        <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="agence video casablanca" className="mt-2" />
+        <summary className="cursor-pointer text-fg/55 hover:text-fg">{tr("Keyword (paid search)")}</summary>
+        <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder={tr("agence video casablanca")} className="mt-2" />
       </details>
       <div className="mt-5 flex flex-col gap-2 rounded-xl bg-fg/[0.04] p-3 sm:flex-row sm:items-center">
-        <code className="min-w-0 flex-1 break-all text-[13px] text-fg/80">{url || "Enter a valid URL"}</code>
+        <code className="min-w-0 flex-1 break-all text-[13px] text-fg/80">{url || tr("Enter a valid URL")}</code>
         <Button variant={copied ? "secondary" : "primary"} icon={copied ? "check" : "copy"} onClick={() => void copy()} disabled={!url || !slug(source) || !slug(campaign)}>
-          {copied ? "Copied" : "Copy link"}
+          {copied ? tr("Copied") : tr("Copy link")}
         </Button>
       </div>
     </Card>
@@ -210,18 +211,18 @@ export default function MarketingPage() {
 
   return (
     <>
-      <PageHeader title="Marketing tools" description="Tracking tags, site verification, privacy banner, newsletter and campaign links." />
+      <PageHeader title={tr("Marketing tools")} description={tr("Tracking tags, site verification, privacy banner, newsletter and campaign links.")} />
       {!form ? (
         <Loading />
       ) : (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0 space-y-6">
-            <Card title="Analytics & advertising tags" description="Paste the IDs only — the website adds the official code. Tags load only after the visitor accepts cookies." actions={<Badge tone={active ? "green" : "neutral"}>{active} active</Badge>}>
+            <Card title={tr("Analytics & advertising tags")} description={tr("Paste the IDs only — the website adds the official code. Tags load only after the visitor accepts cookies.")} actions={<Badge tone={active ? "green" : "neutral"}>{active} {tr("active")}</Badge>}>
               {TAGS.map((t) => (
                 <TagField key={t.key} tag={t} value={String(form[t.key] ?? "")} onChange={(v) => set(t.key, v)} error={!!errors[t.key]} />
               ))}
             </Card>
-            <Card title="Site verification" description="Prove to Google, Bing, Meta and Pinterest that you own psiprod.com (you can paste the whole meta tag).">
+            <Card title={tr("Site verification")} description={tr("Prove to Google, Bing, Meta and Pinterest that you own psiprod.com (you can paste the whole meta tag).")}>
               {VERIFICATIONS.map((t) => (
                 <TagField key={t.key} tag={t} value={String(form[t.key] ?? "")} onChange={(v) => set(t.key, v)} error={!!errors[t.key]} />
               ))}
@@ -229,18 +230,18 @@ export default function MarketingPage() {
             <UtmBuilder />
           </div>
           <div className="space-y-6">
-            <Card title="Privacy & newsletter">
+            <Card title={tr("Privacy & newsletter")}>
               <div className="space-y-5">
                 <Toggle
                   checked={form.consent_banner !== false}
                   onChange={(v) => set("consent_banner", v)}
-                  label="Cookie consent banner"
-                  hint="Recommended (Moroccan law 09-08, GDPR for European visitors). Shown only when at least one tag above is set. When off, the tags load without asking."
+                  label={tr("Cookie consent banner")}
+                  hint={tr("Recommended (Moroccan law 09-08, GDPR for European visitors). Shown only when at least one tag above is set. When off, the tags load without asking.")}
                 />
-                <Toggle checked={form.newsletter !== false} onChange={(v) => set("newsletter", v)} label="Newsletter form in the footer" hint="Sign-ups appear in Marketing → Newsletter." />
+                <Toggle checked={form.newsletter !== false} onChange={(v) => set("newsletter", v)} label={tr("Newsletter form in the footer")} hint={tr("Sign-ups appear in Marketing → Newsletter.")} />
               </div>
             </Card>
-            <Card title="Built-in statistics" description="Always on, without cookies.">
+            <Card title={tr("Built-in statistics")} description={tr("Always on, without cookies.")}>
               <ul className="space-y-2.5 text-sm text-fg/70">
                 {["Visitors, page views, bounce rate", "Sources, referrers and UTM campaigns", "Countries, devices, languages", "Conversions: contact, job applications, newsletter"].map((x) => (
                   <li key={x} className="flex gap-2">
@@ -250,10 +251,10 @@ export default function MarketingPage() {
                 ))}
               </ul>
               <Link to="/admin/analytics" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                Open Analytics <Icon name="chevronRight" className="h-4 w-4 rtl:-scale-x-100" />
+                {tr("Open Analytics")} <Icon name="chevronRight" className="h-4 w-4 rtl:-scale-x-100" />
               </Link>
             </Card>
-            <Card title="Quick links" padded={false}>
+            <Card title={tr("Quick links")} padded={false}>
               <ul className="divide-y divide-fg/[0.06]">
                 {QUICK_LINKS.map((l) => (
                   <li key={l.name}>
@@ -269,8 +270,8 @@ export default function MarketingPage() {
                 <li>
                   <a href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(window.location.origin + "/")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-5 py-3 hover:bg-fg/[0.03]">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium">PageSpeed Insights</span>
-                      <span className="block text-xs text-fg/45">Speed & Core Web Vitals of the website</span>
+                      <span className="block text-sm font-medium">{tr("PageSpeed Insights")}</span>
+                      <span className="block text-xs text-fg/45">{tr("Speed & Core Web Vitals of the website")}</span>
                     </span>
                     <Icon name="external" className="h-4 w-4 shrink-0 text-fg/35" />
                   </a>
@@ -278,8 +279,8 @@ export default function MarketingPage() {
                 <li>
                   <a href={`https://search.google.com/test/rich-results?url=${encodeURIComponent(window.location.origin + "/en")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-5 py-3 hover:bg-fg/[0.03]">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium">Rich Results Test</span>
-                      <span className="block text-xs text-fg/45">Check the structured data (JSON-LD)</span>
+                      <span className="block text-sm font-medium">{tr("Rich Results Test")}</span>
+                      <span className="block text-xs text-fg/45">{tr("Check the structured data (JSON-LD)")}</span>
                     </span>
                     <Icon name="external" className="h-4 w-4 shrink-0 text-fg/35" />
                   </a>

@@ -5,6 +5,7 @@ import { cn } from "../../lib/utils";
 import { DEFAULT_CCM, DEFAULT_TOOLS, toolMonogram } from "../../components/careers/data";
 import { MediaField } from "../media";
 import { ADMIN_LANGS, Button, Card, Field, Icon, IconButton, Input, LangTabs, Loading, PageHeader, SaveBar, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
+import { tr } from "../i18n";
 
 type State = { tools: Tool[]; ccm: Credential };
 
@@ -74,15 +75,15 @@ export default function StudioPage() {
   return (
     <>
       <PageHeader
-        title="Studio & tools"
-        description="The software your team uses and your filming authorization, shown on the Team, About and Careers pages."
+        title={tr("Studio & tools")}
+        description={tr("The software your team uses and your filming authorization, shown on the Team, About and Careers pages.")}
         actions={
           <>
             <a href="/en/team" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm text-fg/60 hover:bg-fg/5 hover:text-fg">
-              <Icon name="external" className="h-4 w-4" /> View the Team page
+              <Icon name="external" className="h-4 w-4" /> {tr("View the Team page")}
             </a>
             <Button variant="primary" icon="check" loading={saving} disabled={!dirty} onClick={() => void save()}>
-              Save
+              {tr("Save")}
             </Button>
           </>
         }
@@ -90,11 +91,11 @@ export default function StudioPage() {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <Card
-          title="Tools & software"
-          description="In display order. Without a logo, a neutral tile shows the short label. Only upload logos you are allowed to use."
+          title={tr("Tools & software")}
+          description={tr("In display order. Without a logo, a neutral tile shows the short label. Only upload logos you are allowed to use.")}
           actions={
             <Button size="sm" variant="ghost" icon="refresh" onClick={() => setForm({ ...form, tools: DEFAULT_TOOLS.map((t) => ({ ...t, logo: "" })) })}>
-              Default list
+              {tr("Default list")}
             </Button>
           }
           padded={false}
@@ -106,25 +107,25 @@ export default function StudioPage() {
                   <button
                     type="button"
                     onClick={() => setLogoOpen(logoOpen === i ? null : i)}
-                    title={tool.logo ? "Change logo" : "Add a logo"}
+                    title={tool.logo ? tr("Change logo") : tr("Add a logo")}
                     className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-ink text-[13px] font-semibold text-white"
                   >
                     {tool.logo ? <img src={tool.logo} alt="" className="h-3/5 w-3/5 object-contain" /> : toolMonogram(tool) || "?"}
                   </button>
                   <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[minmax(0,2fr)_80px_minmax(0,1fr)]">
-                    <Input value={tool.name} onChange={(e) => setTool(i, { name: e.target.value })} placeholder="Software name" aria-label="Name" />
-                    <Input value={tool.short || ""} onChange={(e) => setTool(i, { short: e.target.value.slice(0, 4) })} placeholder="Short" aria-label="Short label" maxLength={4} />
-                    <Input value={tool.category || ""} onChange={(e) => setTool(i, { category: e.target.value })} placeholder="Category (3D, Video…)" aria-label="Category" />
+                    <Input value={tool.name} onChange={(e) => setTool(i, { name: e.target.value })} placeholder={tr("Software name")} aria-label={tr("Name")} />
+                    <Input value={tool.short || ""} onChange={(e) => setTool(i, { short: e.target.value.slice(0, 4) })} placeholder={tr("Short")} aria-label={tr("Short label")} maxLength={4} />
+                    <Input value={tool.category || ""} onChange={(e) => setTool(i, { category: e.target.value })} placeholder={tr("Category (3D, Video…)")} aria-label={tr("Category")} />
                   </div>
                   <div className="flex shrink-0 items-center">
-                    <IconButton icon="up" label="Move up" onClick={() => move(i, -1)} disabled={i === 0} />
-                    <IconButton icon="down" label="Move down" onClick={() => move(i, 1)} disabled={i === form.tools.length - 1} />
-                    <IconButton icon="trash" label="Remove" className="hover:text-brand" onClick={() => setForm({ ...form, tools: form.tools.filter((_, k) => k !== i) })} />
+                    <IconButton icon="up" label={tr("Move up")} onClick={() => move(i, -1)} disabled={i === 0} />
+                    <IconButton icon="down" label={tr("Move down")} onClick={() => move(i, 1)} disabled={i === form.tools.length - 1} />
+                    <IconButton icon="trash" label={tr("Remove")} className="hover:text-brand" onClick={() => setForm({ ...form, tools: form.tools.filter((_, k) => k !== i) })} />
                   </div>
                 </div>
                 {logoOpen === i && (
                   <div className="mt-3 rounded-xl bg-raised p-3">
-                    <MediaField label="Logo (optional)" value={tool.logo || ""} onChange={(v) => setTool(i, { logo: v })} aspect="aspect-square" hint="SVG or transparent PNG, shown on a dark background." />
+                    <MediaField label={tr("Logo (optional)")} value={tool.logo || ""} onChange={(v) => setTool(i, { logo: v })} aspect="aspect-square" hint={tr("SVG or transparent PNG, shown on a dark background.")} />
                   </div>
                 )}
               </li>
@@ -132,45 +133,45 @@ export default function StudioPage() {
           </ul>
           <div className="border-t border-fg/[0.06] p-3 sm:px-5">
             <Button size="sm" icon="plus" onClick={() => setForm({ ...form, tools: [...form.tools, { name: "", short: "", category: "", logo: "" }] })}>
-              Add software
+              {tr("Add software")}
             </Button>
           </div>
         </Card>
 
         <div className="space-y-6">
-          <Card title="Filming authorization (CCM)" description="Certificate and shooting authorization from the Centre Cinématographique Marocain, Rabat.">
+          <Card title={tr("Filming authorization (CCM)")} description={tr("Certificate and shooting authorization from the Centre Cinématographique Marocain, Rabat.")}>
             <div className="space-y-5">
-              <Toggle checked={form.ccm.enabled !== false} onChange={(v) => setCcm({ enabled: v })} label="Show on the website" hint="Team, About and Careers pages." />
+              <Toggle checked={form.ccm.enabled !== false} onChange={(v) => setCcm({ enabled: v })} label={tr("Show on the website")} hint={tr("Team, About and Careers pages.")} />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Issued by">
+                <Field label={tr("Issued by")}>
                   <Input value={form.ccm.authority || ""} onChange={(e) => setCcm({ authority: e.target.value })} />
                 </Field>
-                <Field label="City">
+                <Field label={tr("City")}>
                   <Input value={form.ccm.city || ""} onChange={(e) => setCcm({ city: e.target.value })} />
                 </Field>
-                <Field label="Authorization number" hint="Shown only when filled in.">
-                  <Input value={form.ccm.number || ""} onChange={(e) => setCcm({ number: e.target.value })} placeholder="As written on the document" />
+                <Field label={tr("Authorization number")} hint={tr("Shown only when filled in.")}>
+                  <Input value={form.ccm.number || ""} onChange={(e) => setCcm({ number: e.target.value })} placeholder={tr("As written on the document")} />
                 </Field>
-                <Field label="Year" hint="Shown only when filled in.">
+                <Field label={tr("Year")} hint={tr("Shown only when filled in.")}>
                   <Input value={form.ccm.year || ""} onChange={(e) => setCcm({ year: e.target.value.slice(0, 20) })} placeholder={String(new Date().getFullYear())} />
                 </Field>
               </div>
-              <MediaField label="Document (optional)" kind="any" value={form.ccm.document || ""} onChange={(v) => setCcm({ document: v })} aspect="aspect-[2/1]" hint="PDF or image. When set, a “View the document” link is shown." />
+              <MediaField label={tr("Document (optional)")} kind="any" value={form.ccm.document || ""} onChange={(v) => setCcm({ document: v })} aspect="aspect-[2/1]" hint={tr("PDF or image. When set, a “View the document” link is shown.")} />
             </div>
           </Card>
 
-          <Card title="Text" description="Leave empty to use the default wording." actions={<LangTabs value={lang} onChange={setLang} missing={missing} />}>
+          <Card title={tr("Text")} description={tr("Leave empty to use the default wording.")} actions={<LangTabs value={lang} onChange={setLang} missing={missing} />}>
             <div className="space-y-5">
-              <Field label={<>Title <span className="ms-1.5 text-[11px] font-normal uppercase tracking-wide text-fg/35">{lang}</span></>}>
-                <Input value={ccmText("title")} onChange={(e) => setCcm({ [`title_${lang}`]: e.target.value } as Partial<Credential>)} placeholder={TEXT_DEFAULTS.title[lang]} dir={lang === "ar" ? "rtl" : undefined} />
+              <Field label={<>{tr("Title")} <span className="ms-1.5 text-[11px] font-normal uppercase tracking-wide text-fg/35">{lang}</span></>}>
+                <Input value={ccmText("title")} onChange={(e) => setCcm({ [`title_${lang}`]: e.target.value } as Partial<Credential>)} placeholder={TEXT_DEFAULTS.title[lang]} dir={lang === "ar" ? "rtl" : "ltr"} />
               </Field>
-              <Field label={<>Text <span className="ms-1.5 text-[11px] font-normal uppercase tracking-wide text-fg/35">{lang}</span></>}>
-                <Textarea value={ccmText("text")} onChange={(e) => setCcm({ [`text_${lang}`]: e.target.value } as Partial<Credential>)} rows={5} placeholder={TEXT_DEFAULTS.text[lang]} dir={lang === "ar" ? "rtl" : undefined} />
+              <Field label={<>{tr("Text")} <span className="ms-1.5 text-[11px] font-normal uppercase tracking-wide text-fg/35">{lang}</span></>}>
+                <Textarea value={ccmText("text")} onChange={(e) => setCcm({ [`text_${lang}`]: e.target.value } as Partial<Credential>)} rows={5} placeholder={TEXT_DEFAULTS.text[lang]} dir={lang === "ar" ? "rtl" : "ltr"} />
               </Field>
             </div>
           </Card>
 
-          <Card title="Preview">
+          <Card title={tr("Preview")}>
             <div className="rounded-xl bg-ink p-5 text-white">
               <div className="grid gap-3 sm:grid-cols-2">
                 {form.tools
@@ -187,7 +188,7 @@ export default function StudioPage() {
               </div>
               {form.ccm.enabled !== false && (
                 <p className={cn("mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80")}>
-                  <span className="h-2 w-2 rounded-full bg-brand" /> Filming authorized by the CCM, {form.ccm.city || "Rabat"}
+                  <span className="h-2 w-2 rounded-full bg-brand" /> {tr("Filming authorized by the CCM,")} {form.ccm.city || tr("Rabat")}
                   {form.ccm.number ? ` · N° ${form.ccm.number}` : ""}
                 </p>
               )}

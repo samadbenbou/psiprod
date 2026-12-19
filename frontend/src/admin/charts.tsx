@@ -8,6 +8,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { Link } from "react-router";
 import { cn } from "../lib/utils";
 import { Icon } from "./ui";
+import { tr, trNode, uiLocale } from "./i18n";
 
 export const SERIES = ["var(--color-series-1)", "var(--color-series-2)", "var(--color-series-3)", "var(--color-series-4)", "var(--color-series-5)", "var(--color-series-6)"];
 
@@ -53,7 +54,7 @@ export function Legend({ items, shape = "rect" }: { items: { name: string; color
       {items.map((it) => (
         <li key={it.name} className="flex items-center gap-1.5">
           {shape === "line" ? <span className="h-0.5 w-3.5 rounded-full" style={{ background: it.color }} /> : <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: it.color }} />}
-          <span>{it.name}</span>
+          <span>{tr(it.name)}</span>
           {it.value && <span className="font-semibold text-fg/80">{it.value}</span>}
         </li>
       ))}
@@ -69,7 +70,7 @@ export function DataTable({ head, rows }: { head: string[]; rows: (string | numb
           <tr>
             {head.map((h, i) => (
               <th key={h + i} className={cn("px-3 py-2 text-xs font-medium text-fg/50", i === 0 ? "text-start" : "text-end")}>
-                {h}
+                {tr(h)}
               </th>
             ))}
           </tr>
@@ -103,7 +104,7 @@ export function ChartCard({ title, description, actions, legend, table, children
         <div className="flex items-center gap-2">
           {actions}
           {table && (
-            <button type="button" onClick={() => setAsTable((v) => !v)} className={cn("grid h-8 w-8 place-items-center rounded-lg transition-colors", asTable ? "bg-fg/[0.08] text-fg" : "text-fg/45 hover:bg-fg/5 hover:text-fg")} title={asTable ? "Voir le graphique" : "Voir le tableau"} aria-label={asTable ? "Voir le graphique" : "Voir le tableau"} aria-pressed={asTable}>
+            <button type="button" onClick={() => setAsTable((v) => !v)} className={cn("grid h-8 w-8 place-items-center rounded-lg transition-colors", asTable ? "bg-fg/[0.08] text-fg" : "text-fg/45 hover:bg-fg/5 hover:text-fg")} title={asTable ? tr("Voir le graphique") : tr("Voir le tableau")} aria-label={asTable ? tr("Voir le graphique") : tr("Voir le tableau")} aria-pressed={asTable}>
               <Icon name={asTable ? "chart" : "table"} className="h-4 w-4" />
             </button>
           )}
@@ -126,7 +127,7 @@ function Tooltip({ x, y, width, title, rows }: { x: number; y: number; width: nu
         <p key={r.name} className="flex items-center gap-2 py-0.5">
           <span className={cn("shrink-0 rounded-full", r.line ? "h-0.5 w-3" : "h-2 w-2")} style={{ background: r.color }} />
           <span className="font-semibold tabular-nums text-fg">{r.value}</span>
-          <span className="ms-auto ps-3 text-fg/50">{r.name}</span>
+          <span className="ms-auto ps-3 text-fg/50">{tr(r.name)}</span>
         </p>
       ))}
     </div>
@@ -156,8 +157,8 @@ export function LineChart({ labels, series, format = compact, height = 260, area
   };
 
   return (
-    <div ref={ref} className="relative w-full">
-      <svg width={width} height={height} role="img" aria-label={series.map((s) => s.name).join(", ")} className="block overflow-visible">
+    <div ref={ref} className="relative w-full min-w-0" style={{ height }}>
+      <svg width={width} height={height} direction="ltr" role="img" aria-label={series.map((s) => tr(s.name)).join(", ")} className="absolute left-0 top-0 block overflow-visible">
         <defs>
           {series.map((s, si) => (
             <linearGradient key={si} id={`${gid}-g${si}`} x1="0" x2="0" y1="0" y2="1">
@@ -233,8 +234,8 @@ export function ColumnChart({ labels, series, format = compact, height = 260 }: 
   };
 
   return (
-    <div ref={ref} className="relative w-full">
-      <svg width={width} height={height} className="block overflow-visible" role="img" aria-label={series.map((s) => s.name).join(", ")}>
+    <div ref={ref} className="relative w-full min-w-0" style={{ height }}>
+      <svg width={width} height={height} direction="ltr" className="absolute left-0 top-0 block overflow-visible" role="img" aria-label={series.map((s) => tr(s.name)).join(", ")}>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={width - pad.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--color-axis)" : "var(--color-grid)"} strokeWidth="1" />
@@ -261,7 +262,7 @@ export function ColumnChart({ labels, series, format = compact, height = 260 }: 
                     tabIndex={0}
                     onFocus={() => setHover({ i, s: si })}
                     onBlur={() => setHover(null)}
-                    aria-label={`${l} — ${s.name}: ${format(v)}`}
+                    aria-label={`${l} — ${tr(s.name)}: ${format(v)}`}
                     className="cursor-default outline-none transition-opacity"
                   />
                 );
@@ -294,15 +295,15 @@ export function ColumnChart({ labels, series, format = compact, height = 260 }: 
 export function BarList({ items, format = compact, color = SERIES[0], empty = "Aucune donnée", max: maxItems = 8 }: { items: { label: string; value: number; sub?: string; href?: string }[]; format?: (n: number) => string; color?: string; empty?: string; max?: number }) {
   const list = items.slice(0, maxItems);
   const max = Math.max(1, ...list.map((i) => i.value));
-  if (!list.length) return <p className="py-8 text-center text-sm text-fg/40">{empty}</p>;
+  if (!list.length) return <p className="py-8 text-center text-sm text-fg/40">{tr(empty)}</p>;
   return (
     <ul className="space-y-3">
       {list.map((it) => (
-        <li key={it.label} className="group" title={`${it.label}: ${format(it.value)}`}>
+        <li key={trNode(it.label)} className="group" title={`${trNode(it.label)}: ${format(it.value)}`}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
             <span className="min-w-0 truncate text-fg/80">
-              {it.label}
-              {it.sub && <span className="ms-2 text-xs text-fg/40">{it.sub}</span>}
+              {trNode(it.label)}
+              {it.sub && <span className="ms-2 text-xs text-fg/40">{trNode(it.sub)}</span>}
             </span>
             <span className="shrink-0 font-semibold tabular-nums">{format(it.value)}</span>
           </div>
@@ -329,14 +330,14 @@ export function Donut({ items, format = compact, center, size = 180 }: { items: 
   return (
     <div className="flex flex-wrap items-center gap-6">
       <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" role="img" aria-label={items.map((i) => `${i.label} ${format(i.value)}`).join(", ")}>
+        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" role="img" aria-label={items.map((i) => `${trNode(i.label)} ${format(i.value)}`).join(", ")}>
           <circle cx={r} cy={r} r={rr} fill="none" stroke="var(--color-grid)" strokeWidth={stroke} />
           {total > 0 &&
             items.map((it, i) => {
               const len = (it.value / total) * C;
               const seg = (
                 <circle
-                  key={it.label}
+                  key={trNode(it.label)}
                   cx={r}
                   cy={r}
                   r={rr}
@@ -357,15 +358,15 @@ export function Donut({ items, format = compact, center, size = 180 }: { items: 
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
           <div>
             <p className="text-lg font-bold tabular-nums">{hover !== null ? format(items[hover].value) : center?.value ?? format(total)}</p>
-            <p className="text-[11px] text-fg/50">{hover !== null ? items[hover].label : center?.label ?? "Total"}</p>
+            <p className="text-[11px] text-fg/50">{hover !== null ? trNode(items[hover].label) : center?.label ?? tr("Total")}</p>
           </div>
         </div>
       </div>
       <ul className="min-w-[160px] flex-1 space-y-2 text-sm">
         {items.map((it, i) => (
-          <li key={it.label} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1", hover === i && "bg-fg/[0.04]")} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
+          <li key={trNode(it.label)} className={cn("flex items-center gap-2.5 rounded-lg px-2 py-1", hover === i && "bg-fg/[0.04]")} onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
             <span className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: it.color }} />
-            <span className="flex-1 text-fg/70">{it.label}</span>
+            <span className="flex-1 text-fg/70">{trNode(it.label)}</span>
             <span className="font-semibold tabular-nums">{format(it.value)}</span>
             <span className="w-10 text-end text-xs tabular-nums text-fg/45">{total ? Math.round((it.value / total) * 100) : 0}%</span>
           </li>
@@ -383,7 +384,7 @@ export function Sparkline({ values, color = SERIES[0], width = 96, height = 28 }
   const min = Math.min(...values, 0);
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * width},${height - 2 - ((v - min) / (max - min || 1)) * (height - 4)}`);
   return (
-    <svg width={width} height={height} aria-hidden="true" className="overflow-visible">
+    <svg width={width} height={height} direction="ltr" aria-hidden="true" className="overflow-visible">
       <polyline points={pts.join(" ")} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
@@ -402,7 +403,7 @@ export function StatTile({ label, value, sub, icon, delta, upIsGood = true, tren
       </div>
       <p className="mt-4 truncate text-[26px] font-bold leading-tight tabular-nums">{value}</p>
       <div className={cn("mt-1 flex flex-wrap items-center gap-x-2 text-sm", tone === "brand" ? "text-white/80" : "text-fg/50")}>
-        <span>{label}</span>
+        <span>{tr(label)}</span>
         {delta != null && Number.isFinite(delta) && (
           <span className={cn("inline-flex items-center gap-0.5 text-xs font-semibold", tone === "brand" ? "text-white" : good === null ? "text-fg/45" : good ? "text-emerald-700" : "text-brand-600")}>
             <Icon name={delta >= 0 ? "trendUp" : "trendDown"} className="h-3.5 w-3.5" />
@@ -411,7 +412,7 @@ export function StatTile({ label, value, sub, icon, delta, upIsGood = true, tren
           </span>
         )}
       </div>
-      {sub && <div className={cn("mt-2 text-xs", tone === "brand" ? "text-white/70" : "text-fg/45")}>{sub}</div>}
+      {sub && <div className={cn("mt-2 text-xs", tone === "brand" ? "text-white/70" : "text-fg/45")}>{trNode(sub)}</div>}
     </>
   );
   const cls = cn("block rounded-2xl border p-5 text-start transition-shadow", tone === "brand" ? "border-brand bg-brand text-white" : "border-fg/[0.07] bg-surface", (to || onClick) && "hover:shadow-lg");
@@ -430,5 +431,5 @@ export const pctChange = (now: number, prev: number) => (prev ? ((now - prev) / 
 
 /** Memo helper for month labels: "janv.", "févr."… */
 export function useMonthLabels(year: number) {
-  return useMemo(() => Array.from({ length: 12 }, (_, m) => new Date(year, m, 1).toLocaleDateString("fr-FR", { month: "short" })), [year]);
+  return useMemo(() => Array.from({ length: 12 }, (_, m) => new Date(year, m, 1).toLocaleDateString(uiLocale(), { month: "short" })), [year]);
 }

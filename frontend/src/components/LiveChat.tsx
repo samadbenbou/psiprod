@@ -1,8 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Link, useLocation } from "react-router";
+import defaultTexts from "../content/texts.json";
 import { ApiError, api } from "../lib/api";
-import { useI18n } from "../lib/i18n";
+import { isLang, useI18n } from "../lib/i18n";
+import { useSiteData } from "../lib/site";
+import { LANGS, LANG_LABELS, LANG_NAMES, type Lang } from "../lib/types";
 import { cn } from "../lib/utils";
 import { SocialIcon } from "./Icons";
 import { LogoMark } from "./Logo";
@@ -14,18 +17,22 @@ import { useLenis } from "./SmoothScroll";
  * (matching runs on the server, see api/_lib/chat.js); visitors can hand over to the team, who reply from
  * /admin/chat. The conversation token is kept in localStorage; new messages are polled (4 s while the panel
  * is open, 20 s when closed, paused while the tab is hidden).
+ * The chat has its own language switch (EN / FR / AR): it starts in the page language; a language the visitor
+ * picks is kept for the conversation (localStorage) and sent with each message, so the assistant answers in it.
  */
 
 type Suggestion = { id: number; question: string };
-type Meta = { kind?: "answer" | "suggest" | "fallback" | "smalltalk" | "handoff" | "handoff_done" | "joined"; link?: string; question?: string; suggestions?: Suggestion[] };
+type Meta = { kind?: "answer" | "suggest" | "fallback" | "smalltalk" | "handoff" | "handoff_done" | "joined" | "lang"; link?: string; question?: string; suggestions?: Suggestion[] };
 type Msg = { id: number; sender: "visitor" | "bot" | "agent" | "system"; agent_name: string; body: string; faq_id: number | null; meta: Meta | null; created_at: string; pending?: boolean; failed?: boolean };
-type ChatState = { status: string; bot_paused: boolean; handoff: boolean; needs_reply: boolean; has_contact: boolean; name: string };
+type ChatState = { status: string; bot_paused: boolean; handoff: boolean; needs_reply: boolean; has_contact: boolean; name: string; lang?: string };
 type Config = { enabled: boolean; agent_name?: string; greeting?: string; reply_time?: string; hours?: string; whatsapp?: string; suggestions?: Suggestion[] };
 
 const K_TOKEN = "psi_chat_token";
 const K_MSGS = "psi_chat_messages";
 const K_SEEN = "psi_chat_seen";
 const K_TEASER = "psi_chat_teaser";
+/** Language the visitor picked in the chat (cleared with the conversation). */
+const K_LANG = "psi_chat_lang";
 const TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
 const EMPTY_STATE: ChatState = { status: "open", bot_paused: false, handoff: false, needs_reply: false, has_contact: false, name: "" };
 
@@ -46,6 +53,12 @@ const store = {
     }
   },
 };
+
+/** Built-in chat texts (content/texts.json), so the panel can speak another language than the page. */
+const CHAT_TEXTS: Record<string, Record<Lang, string>> = Object.fromEntries(
+  (defaultTexts as Array<{ key: string } & Record<Lang, string>>).filter((x) => x.key.startsWith("chat.")).map((x) => [x.key, { en: x.en, fr: x.fr, ar: x.ar }]),
+);
+const LANG_GROUP: Record<Lang, string> = { en: "Chat language", fr: "Langue du chat", ar: "لغة المحادثة" };
 
 function cachedMessages(): Msg[] {
   try {
@@ -161,7 +174,8 @@ function useLift(launcher: RefObject<HTMLElement | null>, active: boolean) {
 }
 
 export default function LiveChat() {
-  const { t, lang, path, dir } = useI18n();
+  const { t, lang, dir } = useI18n();
+  const { texts } = useSiteData();
   const location = useLocation();
   const reduce = useReducedMotion();
   const introDone = useIntroDone();
@@ -184,6 +198,19 @@ export default function LiveChat() {
   const [formOpen, setFormOpen] = useState(false);
   /** Id of the "leave your details" message whose form the visitor closed with "Not now". */
   const [formDismissed, setFormDismissed] = useState(0);
+  /** Language picked in the chat's switch; null = follow the page. */
+  const [picked, setPicked] = useState<Lang | null>(() => {
+    const v = store.get(K_LANG) ?? undefined;
+    return isLang(v) ? v : null;
+  });
+  const chatLang: Lang = picked ?? lang;
+  const chatDir = chatLang === "ar" ? "rtl" : "ltr";
+  /** Texts of the panel, in the chat language (edited texts first, like t()). */
+  const tc = useCallback(
+    (key: string) => texts[key]?.[chatLang] || CHAT_TEXTS[key]?.[chatLang] || texts[key]?.en || CHAT_TEXTS[key]?.en || "",
+    [texts, chatLang],
+  );
+  const chatPath = (p: string) => `/${chatLang}/${p.replace(/^\/+/, "")}`;
 
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -201,13 +228,13 @@ export default function LiveChat() {
   // ---- config (per language). No widget when the API has no chat (PHP host) or it is disabled.
   useEffect(() => {
     let alive = true;
-    api<Config>(`chat/config?lang=${lang}`)
+    api<Config>(`chat/config?lang=${chatLang}`)
       .then((c) => alive && setConfig(c))
       .catch(() => alive && setConfig({ enabled: false }));
     return () => {
       alive = false;
     };
-  }, [lang]);
+  }, [chatLang]);
 
   // ---- open from a link: ?chat=open or ?chat=<token> (e-mailed replies)
   useEffect(() => {
@@ -217,7 +244,9 @@ export default function LiveChat() {
     if (TOKEN_RE.test(v) && v !== tokenRef.current) {
       store.set(K_TOKEN, v);
       store.set(K_MSGS, null);
+      store.set(K_LANG, null);
       setMessages([]);
+      setPicked(null);
       setToken(v);
     }
     setOpen(true);
@@ -286,6 +315,8 @@ export default function LiveChat() {
     setState(EMPTY_STATE);
     setFormOpen(false);
     setError("");
+    setPicked(null);
+    store.set(K_LANG, null);
   }, []);
 
   // ---- polling for team replies
@@ -422,7 +453,7 @@ export default function LiveChat() {
       const r = await withDelay(
         api<{ token: string; messages: Msg[]; state: ChatState }>("chat/message", {
           method: "POST",
-          json: { text: body, faq_id: faqId, lang, page: location.pathname, token: token ?? undefined },
+          json: { text: body, faq_id: faqId, lang: chatLang, page: location.pathname, token: token ?? undefined },
           headers: token ? { "X-Chat-Token": token } : {},
         }),
       );
@@ -433,7 +464,7 @@ export default function LiveChat() {
       setFormOpen(r.messages.some((m) => m.meta?.kind === "handoff") && !r.state?.has_contact);
     } catch {
       setMessages((m) => m.map((x) => (x.id === temp.id ? { ...x, pending: false, failed: true } : x)));
-      setError(t("chat.error"));
+      setError(tc("chat.error"));
     } finally {
       setTyping(false);
       setBusy(false);
@@ -449,18 +480,18 @@ export default function LiveChat() {
     if (busy) return;
     if (!token) {
       // No conversation yet: the request itself opens it.
-      void send(t("chat.talk_team"));
+      void send(tc("chat.talk_team"));
       return;
     }
     setBusy(true);
     setTyping(true);
     try {
-      const r = await withDelay(api<{ messages: Msg[]; state: ChatState; need_contact: boolean }>("chat/handoff", { method: "POST", json: {}, headers: { "X-Chat-Token": token } }));
+      const r = await withDelay(api<{ messages: Msg[]; state: ChatState; need_contact: boolean }>("chat/handoff", { method: "POST", json: { lang: chatLang }, headers: { "X-Chat-Token": token } }));
       merge(r.messages);
       setState(r.state);
       setFormOpen(r.need_contact);
     } catch {
-      setError(t("chat.error"));
+      setError(tc("chat.error"));
     } finally {
       setTyping(false);
       setBusy(false);
@@ -471,13 +502,33 @@ export default function LiveChat() {
     if (!token || busy) return;
     setBusy(true);
     try {
-      const r = await api<{ messages: Msg[]; state: ChatState }>("chat/assistant", { method: "POST", json: {}, headers: { "X-Chat-Token": token } });
+      const r = await api<{ messages: Msg[]; state: ChatState }>("chat/assistant", { method: "POST", json: { lang: chatLang }, headers: { "X-Chat-Token": token } });
       merge(r.messages);
       setState(r.state);
     } catch {
-      setError(t("chat.error"));
+      setError(tc("chat.error"));
     } finally {
       setBusy(false);
+    }
+  };
+
+  /** The visitor picked another chat language: texts, greeting and suggestions follow; in a conversation the assistant greets them in it. */
+  const pickLang = async (l: Lang) => {
+    if (l === chatLang) return;
+    setPicked(l);
+    store.set(K_LANG, l);
+    setError("");
+    if (!token) return;
+    const bot = !state.bot_paused;
+    if (bot) setTyping(true);
+    try {
+      const r = await withDelay(api<{ messages: Msg[]; state: ChatState }>("chat/lang", { method: "POST", json: { lang: l }, headers: { "X-Chat-Token": token } }));
+      merge(r.messages);
+      setState(r.state);
+    } catch {
+      /* the next message carries the language anyway */
+    } finally {
+      if (bot) setTyping(false);
     }
   };
 
@@ -503,7 +554,7 @@ export default function LiveChat() {
     !state.has_contact &&
     (formOpen || (lastHandoffIndex >= 0 && lastHandoffIndex === messages.length - 1 && !messages[lastHandoffIndex].pending && messages[lastHandoffIndex].id !== formDismissed));
   const whatsappHref = config?.whatsapp ? `https://wa.me/${config.whatsapp.replace(/[^\d]/g, "")}` : "";
-  const fmtTime = useMemo(() => new Intl.DateTimeFormat(lang === "ar" ? "ar-MA" : lang, { hour: "2-digit", minute: "2-digit" }), [lang]);
+  const fmtTime = useMemo(() => new Intl.DateTimeFormat(chatLang === "ar" ? "ar-MA" : chatLang, { hour: "2-digit", minute: "2-digit" }), [chatLang]);
 
   if (!config?.enabled) return null;
 
@@ -525,46 +576,77 @@ export default function LiveChat() {
             onKeyDown={onPanelKey}
             {...motionPanel}
             transition={{ duration: reduce ? 0.15 : 0.32, ease: [0.16, 1, 0.3, 1] }}
+            dir={chatDir}
+            lang={chatLang}
+            // The panel speaks the chat language but stays in the launcher's corner (the page side).
             style={{ transformOrigin: dir === "rtl" ? "bottom left" : "bottom right" }}
             className={cn(
               "fixed z-[85] flex flex-col overflow-hidden bg-[#121214] text-white shadow-[0_30px_80px_rgba(0,0,0,0.55)]",
-              "inset-0 sm:inset-auto sm:bottom-[calc(env(safe-area-inset-bottom)+96px)] sm:end-6 sm:h-[min(640px,calc(100dvh-128px))] sm:w-[390px] sm:rounded-[24px] sm:border sm:border-white/10",
+              "inset-0 sm:inset-auto sm:bottom-[calc(env(safe-area-inset-bottom)+96px)] sm:h-[min(640px,calc(100dvh-128px))] sm:w-[390px] sm:rounded-[24px] sm:border sm:border-white/10",
+              dir === "rtl" ? "sm:left-6" : "sm:right-6",
+              chatLang === "ar" ? "font-arabic" : "font-sans",
             )}
           >
             {/* header */}
-            <header className="relative flex items-center gap-3 border-b border-white/[0.08] px-4 pb-3.5 pt-[calc(env(safe-area-inset-top)+14px)] sm:px-5 sm:pt-4">
-              <div className="relative shrink-0">
-                <LogoMark className="h-10 w-10" />
-                <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#121214] bg-emerald-400" aria-hidden="true" />
+            <header className="relative border-b border-white/[0.08] px-4 pb-3 pt-[calc(env(safe-area-inset-top)+14px)] sm:px-5 sm:pt-4">
+              <div className="flex items-center gap-3">
+                <div className="relative shrink-0">
+                  <LogoMark className="h-10 w-10" />
+                  <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#121214] bg-emerald-400" aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p id={titleId} className="truncate text-[15px] font-semibold leading-tight">
+                    {config.agent_name || "PSIPROD"}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs leading-snug text-emerald-400">{tc("chat.online")}</p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <div role="group" aria-label={LANG_GROUP[chatLang]} dir="ltr" className="me-1 flex items-center gap-0.5 rounded-full border border-white/15 p-0.5">
+                    {LANGS.map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        lang={l}
+                        onClick={() => void pickLang(l)}
+                        aria-pressed={l === chatLang}
+                        aria-label={LANG_NAMES[l]}
+                        title={LANG_NAMES[l]}
+                        className={cn(
+                          "grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-[11px] font-semibold transition-colors",
+                          l === chatLang ? "bg-white text-ink" : "text-white/65 hover:bg-white/10 hover:text-white",
+                        )}
+                      >
+                        {LANG_LABELS[l]}
+                      </button>
+                    ))}
+                  </div>
+                  {token && (
+                    <button type="button" onClick={reset} title={tc("chat.restart")} aria-label={tc("chat.restart")} className="grid h-9 w-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white">
+                      <SvgIcon d={ICON.refresh} className="h-[17px] w-[17px]" />
+                    </button>
+                  )}
+                  <button type="button" onClick={close} title={tc("chat.close")} aria-label={tc("chat.close")} className="grid h-9 w-9 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+                    <SvgIcon d={ICON.x} />
+                  </button>
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <p id={titleId} className="truncate text-[15px] font-semibold leading-tight">
-                  {config.agent_name || "PSIPROD"}
+              {(config.reply_time || config.hours) && (
+                <p className="mt-2 line-clamp-2 text-[11.5px] leading-snug text-white/50">
+                  {config.reply_time}
+                  {config.reply_time && config.hours ? " · " : ""}
+                  {config.hours && <span className="text-white/40">{config.hours}</span>}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-white/55">
-                  <span className="text-emerald-400">{t("chat.online")}</span>
-                  {config.reply_time ? ` · ${config.reply_time}` : ""}
-                </p>
-                {config.hours && <p className="truncate text-[11px] text-white/40">{config.hours}</p>}
-              </div>
-              {token && (
-                <button type="button" onClick={reset} title={t("chat.restart")} aria-label={t("chat.restart")} className="grid h-9 w-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white">
-                  <SvgIcon d={ICON.refresh} className="h-[17px] w-[17px]" />
-                </button>
               )}
-              <button type="button" onClick={close} title={t("chat.close")} aria-label={t("chat.close")} className="grid h-9 w-9 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white">
-                <SvgIcon d={ICON.x} />
-              </button>
             </header>
 
             {/* messages */}
             <div ref={listRef} data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5" aria-live="polite" aria-relevant="additions">
-              <Bubble side="start" tone="bot" label={t("chat.assistant")}>
+              <Bubble side="start" tone="bot" label={tc("chat.assistant")}>
                 {config.greeting}
               </Bubble>
               {!messages.length && !!config.suggestions?.length && (
                 <div className="mb-4 mt-1">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">{t("chat.popular")}</p>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">{tc("chat.popular")}</p>
                   <Chips items={config.suggestions} onPick={(s) => void send(s.question, s.id)} disabled={busy} />
                 </div>
               )}
@@ -575,7 +657,7 @@ export default function LiveChat() {
                 if (m.sender === "system") {
                   return (
                     <p key={m.id} className="my-4 flex items-center gap-3 text-[11px] text-white/40 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
-                      {t("chat.joined").replace("{name}", m.agent_name || m.body)}
+                      {tc("chat.joined").replace("{name}", m.agent_name || m.body)}
                     </p>
                   );
                 }
@@ -586,7 +668,7 @@ export default function LiveChat() {
                     <Bubble
                       side={m.sender === "visitor" ? "end" : "start"}
                       tone={m.sender === "visitor" ? "visitor" : m.sender === "agent" ? "agent" : "bot"}
-                      label={showLabel ? (m.sender === "visitor" ? "" : m.sender === "agent" ? m.agent_name || config.agent_name || "PSIPROD" : t("chat.assistant")) : ""}
+                      label={showLabel ? (m.sender === "visitor" ? "" : m.sender === "agent" ? m.agent_name || config.agent_name || "PSIPROD" : tc("chat.assistant")) : ""}
                       time={m.pending ? "" : fmtTime.format(toDate(m.created_at))}
                       faded={m.pending}
                     >
@@ -594,7 +676,7 @@ export default function LiveChat() {
                     </Bubble>
                     {m.failed && (
                       <p className="-mt-1 mb-3 text-end text-[11px] text-brand-300">
-                        {t("chat.error")}{" "}
+                        {tc("chat.error")}{" "}
                         <button type="button" className="underline" onClick={() => retry(m)}>
                           ↻
                         </button>
@@ -603,13 +685,13 @@ export default function LiveChat() {
                     {m.sender === "bot" && kind === "answer" && (
                       <div className="-mt-1.5 mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 ps-1 text-[12px]">
                         {m.meta?.link && (
-                          <Link to={/^https?:/.test(m.meta.link) ? m.meta.link : path(m.meta.link)} className="inline-flex items-center gap-1 font-medium text-white hover:text-brand-300" onClick={() => window.innerWidth < 640 && close()}>
-                            {t("chat.learn_more")} <SvgIcon d={ICON.arrow} className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                          <Link to={/^https?:/.test(m.meta.link) ? m.meta.link : chatPath(m.meta.link)} className="inline-flex items-center gap-1 font-medium text-white hover:text-brand-300" onClick={() => window.innerWidth < 640 && close()}>
+                            {tc("chat.learn_more")} <SvgIcon d={ICON.arrow} className={cn("h-3.5 w-3.5", chatDir === "rtl" && "-scale-x-100")} />
                           </Link>
                         )}
                         {isLast && !state.handoff && (
                           <button type="button" onClick={talkToTeam} className="text-white/45 underline-offset-2 hover:text-white hover:underline">
-                            {t("chat.helpful")} {t("chat.talk_team")}
+                            {tc("chat.helpful")} {tc("chat.talk_team")}
                           </button>
                         )}
                       </div>
@@ -621,23 +703,23 @@ export default function LiveChat() {
                     )}
                     {m.sender === "bot" && kind === "suggest" && isLast && !state.handoff && (
                       <button type="button" onClick={talkToTeam} className="-mt-2 mb-4 ps-1 text-[12px] text-white/45 underline-offset-2 hover:text-white hover:underline">
-                        {t("chat.talk_team")}
+                        {tc("chat.talk_team")}
                       </button>
                     )}
                     {m.sender === "bot" && kind === "fallback" && isLast && (
                       <div className="-mt-1 mb-4 flex flex-wrap gap-2">
                         {!state.handoff && (
                           <ActionButton primary onClick={talkToTeam} icon={ICON.user}>
-                            {t("chat.talk_team")}
+                            {tc("chat.talk_team")}
                           </ActionButton>
                         )}
                         {whatsappHref && (
                           <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white">
-                            <SocialIcon name="whatsapp" className="h-4 w-4" /> {t("chat.whatsapp")}
+                            <SocialIcon name="whatsapp" className="h-4 w-4" /> {tc("chat.whatsapp")}
                           </a>
                         )}
-                        <Link to={path("contact")} onClick={close} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white">
-                          {t("chat.contact_page")}
+                        <Link to={chatPath("contact")} onClick={close} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white">
+                          {tc("chat.contact_page")}
                         </Link>
                       </div>
                     )}
@@ -646,7 +728,7 @@ export default function LiveChat() {
               })}
 
               {typing && (
-                <div className="mb-3 flex items-center gap-2" aria-label={t("chat.typing")} role="status">
+                <div className="mb-3 flex items-center gap-2" aria-label={tc("chat.typing")} role="status">
                   <span className="inline-flex items-center gap-1 rounded-2xl rounded-es-md bg-white/[0.07] px-3.5 py-3">
                     {[0, 1, 2].map((d) => (
                       <span key={d} className={cn("h-1.5 w-1.5 rounded-full bg-white/60", !reduce && "animate-bounce")} style={{ animationDelay: `${d * 140}ms`, animationDuration: "1s" }} />
@@ -658,6 +740,8 @@ export default function LiveChat() {
               {showForm && (
                 <ContactForm
                   token={token}
+                  lang={chatLang}
+                  t={tc}
                   onDone={(msgs, st) => {
                     merge(msgs);
                     setState(st);
@@ -676,13 +760,13 @@ export default function LiveChat() {
             {/* status banners */}
             {state.bot_paused ? (
               <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] bg-white/[0.03] px-4 py-2 text-[12px] text-white/65 sm:px-5">
-                <span className="truncate">{t("chat.agent_mode").replace("{name}", agentName || config.agent_name || "PSIPROD")}</span>
+                <span className="truncate">{tc("chat.agent_mode").replace("{name}", agentName || config.agent_name || "PSIPROD")}</span>
                 <button type="button" onClick={backToAssistant} className="inline-flex shrink-0 items-center gap-1 font-medium text-white hover:text-brand-300">
-                  <SvgIcon d={ICON.spark} className="h-3.5 w-3.5" /> {t("chat.ask_assistant")}
+                  <SvgIcon d={ICON.spark} className="h-3.5 w-3.5" /> {tc("chat.ask_assistant")}
                 </button>
               </div>
             ) : state.handoff && state.needs_reply ? (
-              <div className="border-t border-white/[0.08] bg-white/[0.03] px-4 py-2 text-[12px] text-white/60 sm:px-5">{t("chat.waiting")}</div>
+              <div className="border-t border-white/[0.08] bg-white/[0.03] px-4 py-2 text-[12px] text-white/60 sm:px-5">{tc("chat.waiting")}</div>
             ) : null}
 
             {/* composer */}
@@ -694,7 +778,7 @@ export default function LiveChat() {
               )}
               <div className="flex items-end gap-2 rounded-[18px] border border-white/10 bg-white/[0.05] p-1.5 ps-3.5 transition-colors focus-within:border-white/30">
                 <label className="sr-only" htmlFor="psi-chat-input">
-                  {t("chat.placeholder")}
+                  {tc("chat.placeholder")}
                 </label>
                 <textarea
                   id="psi-chat-input"
@@ -703,25 +787,25 @@ export default function LiveChat() {
                   onChange={(e) => setText(e.target.value.slice(0, 1000))}
                   onKeyDown={onInputKey}
                   rows={1}
-                  // empty: the page direction (placeholder on the right in Arabic); typed text: its own direction
-                  dir={text ? "auto" : dir}
+                  // empty: the chat direction (placeholder on the right in Arabic); typed text: its own direction
+                  dir={text ? "auto" : chatDir}
                   maxLength={1000}
-                  placeholder={t("chat.placeholder")}
+                  placeholder={tc("chat.placeholder")}
                   className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-snug text-white outline-none placeholder:text-white/35 [field-sizing:content] sm:text-sm"
                 />
                 <button
                   type="submit"
                   disabled={!text.trim() || busy}
-                  aria-label={t("chat.send")}
-                  title={t("chat.send")}
+                  aria-label={tc("chat.send")}
+                  title={tc("chat.send")}
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-white transition-[background-color,opacity] hover:bg-brand-600 disabled:opacity-35"
                 >
-                  <SvgIcon d={ICON.send} className="h-[17px] w-[17px] rtl:-scale-x-100" />
+                  <SvgIcon d={ICON.send} className={cn("h-[17px] w-[17px]", chatDir === "rtl" && "-scale-x-100")} />
                 </button>
               </div>
               <p className="mt-2 px-1 text-center text-[10.5px] text-white/35">
-                <Link to={path("privacy-policy")} onClick={close} className="hover:text-white/70">
-                  {t("chat.privacy")}
+                <Link to={chatPath("privacy-policy")} onClick={close} className="hover:text-white/70">
+                  {tc("chat.privacy")}
                 </Link>
               </p>
             </form>
@@ -841,8 +925,7 @@ function ActionButton({ primary, onClick, icon, children }: { primary?: boolean;
   );
 }
 
-function ContactForm({ token, onDone, onCancel }: { token: string | null; onDone: (m: Msg[], s: ChatState) => void; onCancel: () => void }) {
-  const { t } = useI18n();
+function ContactForm({ token, lang, t, onDone, onCancel }: { token: string | null; lang: Lang; t: (key: string) => string; onDone: (m: Msg[], s: ChatState) => void; onCancel: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -867,7 +950,7 @@ function ContactForm({ token, onDone, onCancel }: { token: string | null; onDone
     try {
       const r = await api<{ messages: Msg[]; state: ChatState }>("chat/contact", {
         method: "POST",
-        json: { name: name.trim(), email: email.trim(), phone: phone.trim(), website: hp },
+        json: { name: name.trim(), email: email.trim(), phone: phone.trim(), website: hp, lang },
         headers: { "X-Chat-Token": token },
       });
       onDone(r.messages, r.state);

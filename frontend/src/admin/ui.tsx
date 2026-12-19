@@ -16,6 +16,7 @@ import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
+import { tr, trNode, uiLocale } from "./i18n";
 
 export const ADMIN_LANGS: { code: Lang; label: string; short: string }[] = [
   { code: "en", label: "English", short: "EN" },
@@ -109,6 +110,12 @@ const ICON_PATHS: Record<string, string> = {
   clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6l4 2",
   activity: "M22 12h-4l-3 9L9 3l-3 9H2",
   bell: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",
+  chat: "M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 20.5l1.4-5.2A8.5 8.5 0 1 1 21 11.5ZM8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01",
+  volume: "M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+  sparkles: "M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0zM20 3v4M22 5h-4",
+  wand: "M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5",
+  languages: "M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6",
+  volumeOff: "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",
   duplicate: "M8 8h12v12H8zM4 16V4h12",
   convert: "M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3",
   stamp: "M5 22h14M5 18h14v-3a2 2 0 0 0-2-2h-3l1-6a3 3 0 1 0-6 0l1 6H7a2 2 0 0 0-2 2z",
@@ -120,11 +127,20 @@ const ICON_PATHS: Record<string, string> = {
   pin: "M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   utm: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   shield: "M12 2l8 3.5v6c0 5-3.4 9.3-8 10.5-4.6-1.2-8-5.5-8-10.5v-6L12 2ZM9 12l2 2 4-4",
+  key: "M15.5 7.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM14.5 10.4 21 17v3h-3v-2h-2v-2h-2l-1.6-1.6M2 21l7.3-7.3",
+  lock: "M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2",
+  faceid: "M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16a4 4 0 0 0 5 0",
+  devices: "M3 5h13v10H3zM1 19h17M18 9h4v11h-4z",
+  history: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",
+  qr: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2",
 };
+
+/** Icons that point "forward" or "back": mirrored when the admin is in Arabic (right to left). */
+const MIRRORED = new Set(["back", "chevronRight", "reply", "collapse", "expand", "logout", "convert"]);
 
 export function Icon({ name, className = "h-[18px] w-[18px]" }: { name: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" className={MIRRORED.has(name) ? cn(className, "rtl:-scale-x-100") : className} aria-hidden="true">
       <path
         d={ICON_PATHS[name] || ICON_PATHS.file}
         stroke="currentColor"
@@ -176,8 +192,8 @@ export function IconButton({ icon, label, className, ...rest }: ButtonHTMLAttrib
   return (
     <button
       type="button"
-      title={label}
-      aria-label={label}
+      title={tr(label)}
+      aria-label={tr(label)}
       {...rest}
       className={cn("grid h-8 w-8 place-items-center rounded-lg text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-30", className)}
     >
@@ -198,7 +214,7 @@ export function Spinner({ className = "h-5 w-5" }: { className?: string }) {
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3 py-24 text-sm text-fg/50">
-      <Spinner /> {label}
+      <Spinner /> {tr(label)}
     </div>
   );
 }
@@ -209,8 +225,8 @@ export function Empty({ icon = "inbox", title, text, action }: { icon?: string; 
       <div className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-fg/[0.04] text-fg/40">
         <Icon name={icon} className="h-6 w-6" />
       </div>
-      <p className="font-semibold">{title}</p>
-      {text && <p className="mt-1 max-w-sm text-sm text-fg/50">{text}</p>}
+      <p className="font-semibold">{tr(title)}</p>
+      {text && <p className="mt-1 max-w-sm text-sm text-fg/50">{tr(text)}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -227,7 +243,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
         tone === "amber" && "bg-amber-500/15 text-amber-700",
       )}
     >
-      {children}
+      {trNode(children)}
     </span>
   );
 }
@@ -240,11 +256,11 @@ export function PageHeader({ title, description, actions, back }: { title: strin
       <div className="min-w-0">
         {back && (
           <Link to={back} className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg/50 hover:text-fg">
-            <Icon name="back" className="h-4 w-4" /> Back
+            <Icon name="back" className="h-4 w-4" /> {tr("Back")}
           </Link>
         )}
-        <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm text-fg/55">{description}</p>}
+        <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">{tr(title)}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-fg/55">{tr(description)}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -257,8 +273,8 @@ export function Card({ title, description, actions, children, className, padded 
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-fg/[0.06] px-5 py-4 sm:px-6">
           <div>
-            {title && <h2 className="font-semibold">{title}</h2>}
-            {description && <p className="mt-0.5 text-[13px] text-fg/50">{description}</p>}
+            {title && <h2 className="font-semibold">{tr(title)}</h2>}
+            {description && <p className="mt-0.5 text-[13px] text-fg/50">{tr(description)}</p>}
           </div>
           {actions}
         </header>
@@ -270,17 +286,25 @@ export function Card({ title, description, actions, children, className, padded 
 
 /* ------------------------------------------------------------------ fields */
 
-export function Field({ label, hint, required, children, className, htmlFor }: { label?: ReactNode; hint?: ReactNode; required?: boolean; children: ReactNode; className?: string; htmlFor?: string }) {
+export function Field({ label, hint, required, children, className, htmlFor, action }: { label?: ReactNode; hint?: ReactNode; required?: boolean; children: ReactNode; className?: string; htmlFor?: string; action?: ReactNode }) {
+  const labelEl = label && (
+    <label htmlFor={htmlFor} className={cn("block text-[13px] font-medium text-fg/75", action ? "min-w-0 flex-1" : "mb-1.5")}>
+      {trNode(label)}
+      {required && <span className="ms-0.5 text-brand">*</span>}
+    </label>
+  );
   return (
     <div className={cn("min-w-0", className)}>
-      {label && (
-        <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-fg/75">
-          {label}
-          {required && <span className="ms-0.5 text-brand">*</span>}
-        </label>
+      {action ? (
+        <div className="mb-1.5 flex min-h-[26px] items-center gap-2">
+          {labelEl || <span className="flex-1" />}
+          {action}
+        </div>
+      ) : (
+        labelEl
       )}
       {children}
-      {hint && <p className="mt-1.5 text-xs text-fg/45">{hint}</p>}
+      {hint && <p className="mt-1.5 text-xs text-fg/45">{trNode(hint)}</p>}
     </div>
   );
 }
@@ -312,7 +336,7 @@ export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div className="relative">
       <Input {...props} type={show ? "text" : "password"} className="pe-10" />
-      <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 end-0 grid w-10 place-items-center text-fg/40 hover:text-fg" aria-label={show ? "Hide password" : "Show password"}>
+      <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 end-0 grid w-10 place-items-center text-fg/40 hover:text-fg" aria-label={show ? tr("Hide password") : tr("Show password")}>
         <Icon name={show ? "eyeOff" : "eye"} className="h-4 w-4" />
       </button>
     </div>
@@ -332,8 +356,8 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
         <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[inset-inline-start]", checked ? "start-[18px]" : "start-0.5")} />
       </button>
       <span>
-        <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="block text-xs text-fg/45">{hint}</span>}
+        <span className="block text-sm font-medium">{trNode(label)}</span>
+        {hint && <span className="block text-xs text-fg/45">{trNode(hint)}</span>}
       </span>
     </label>
   );
@@ -357,7 +381,7 @@ export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: 
         >
           <span className={l.code === "ar" ? "font-arabic" : ""}>{l.label}</span>
           {!!missing?.[l.code] && (
-            <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-amber-400/25 px-1 text-[10px] font-bold text-amber-800" title={`${missing[l.code]} empty field(s)`}>
+            <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-amber-400/25 px-1 text-[10px] font-bold text-amber-800" title={tr("{n} empty field(s)", { n: missing[l.code] ?? 0 })}>
               {missing[l.code]}
             </span>
           )}
@@ -403,8 +427,8 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }: {
             )}
           >
             <header className="flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4">
-              <h3 className="font-semibold">{title}</h3>
-              <IconButton icon="x" label="Close" onClick={onClose} />
+              <h3 className="font-semibold">{trNode(title)}</h3>
+              <IconButton icon="x" label={tr("Close")} onClick={onClose} />
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
             {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
@@ -469,6 +493,28 @@ const ERRORS: Record<string, string> = {
   field_required: "Champ obligatoire manquant",
   document_required: "Choisissez un document.",
   invalid_rate: "Taux invalide.",
+  invalid_code: "Code incorrect. Vérifiez l'heure de votre téléphone et réessayez.",
+  mfa_expired: "La vérification a expiré. Saisissez à nouveau votre mot de passe.",
+  setup_expired: "La configuration a expiré. Recommencez.",
+  passkey_invalid: "Face ID / clé d'accès non reconnue. Réessayez ou utilisez votre mot de passe.",
+  passkey_unknown: "Aucun compte ne correspond à cette clé d'accès sur ce site.",
+  passkey_exists: "Cette clé d'accès est déjà enregistrée.",
+  challenge_expired: "La demande a expiré. Réessayez.",
+  bad_origin: "Adresse du site non reconnue pour les clés d'accès.",
+  passkeys_need_domain: "Face ID / clés d'accès nécessitent un nom de domaine (pas une adresse IP).",
+  link_expired: "Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien.",
+  password_too_long: "Le mot de passe est trop long (200 caractères maximum).",
+  cannot_change_own_role: "Vous ne pouvez pas modifier votre propre rôle.",
+  "2fa_not_enabled": "La double authentification n'est pas activée.",
+  ai_disabled: "L'assistant IA n'est pas configuré (clé ANTHROPIC_API_KEY manquante).",
+  ai_key_invalid: "La clé de l'assistant IA est refusée. Vérifiez ANTHROPIC_API_KEY.",
+  ai_busy: "L'assistant IA est très sollicité. Réessayez dans un instant.",
+  ai_failed: "L'assistant IA n'a pas pu répondre. Réessayez.",
+  ai_refused: "L'assistant IA a refusé cette demande. Reformulez-la.",
+  ai_too_long: "Le texte demandé est trop long. Essayez sur une partie du texte.",
+  ai_timeout: "L'assistant IA a mis trop de temps à répondre. Réessayez.",
+  ai_unreachable: "Impossible de joindre l'assistant IA.",
+  ai_empty: "Écrivez d'abord un texte dans ce champ.",
   server_error: "Server error. Please try again.",
 };
 
@@ -476,14 +522,14 @@ export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) {
     const code = String(e.data?.error || "");
     if (code === "validation" && e.data?.reason === "reserved") {
-      return "This URL is already used by a section of the website. Choose another URL slug.";
+      return tr("This URL is already used by a section of the website. Choose another URL slug.");
     }
-    const base = ERRORS[code] || (code ? code.replace(/_/g, " ") : `Request failed (HTTP ${e.status}).`);
+    const base = ERRORS[code] ? tr(ERRORS[code]) : code ? code.replace(/_/g, " ") : tr("Request failed (HTTP {status}).", { status: e.status });
     const field = e.data?.field ? ` (${String(e.data.field).replace(/_(en|fr|ar)$/, " – $1").replace(/_/g, " ")})` : "";
     return base + field;
   }
-  if (e instanceof Error) return e.message === "Failed to fetch" ? "Network error. Check your connection." : e.message;
-  return "Something went wrong.";
+  if (e instanceof Error) return e.message === "Failed to fetch" ? tr("Network error. Check your connection.") : tr(e.message);
+  return tr("Something went wrong.");
 }
 
 export function FeedbackProvider({ children, onUnauthorized }: { children: ReactNode; onUnauthorized?: () => void }) {
@@ -530,7 +576,7 @@ export function FeedbackProvider({ children, onUnauthorized }: { children: React
               role="status"
             >
               <Icon name={t.tone === "success" ? "check" : "x"} className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{t.text}</span>
+              <span>{tr(t.text)}</span>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -538,18 +584,18 @@ export function FeedbackProvider({ children, onUnauthorized }: { children: React
       <Modal
         open={!!confirmState}
         onClose={() => closeConfirm(false)}
-        title={confirmState?.title}
+        title={confirmState ? tr(confirmState.title) : ""}
         size="sm"
         footer={
           <>
-            <Button onClick={() => closeConfirm(false)}>Cancel</Button>
+            <Button onClick={() => closeConfirm(false)}>{tr("Cancel")}</Button>
             <Button variant={confirmState?.danger ? "primary" : "dark"} onClick={() => closeConfirm(true)} autoFocus>
-              {confirmState?.confirmLabel || "Confirm"}
+              {tr(confirmState?.confirmLabel || "Confirm")}
             </Button>
           </>
         }
       >
-        <p className="text-sm text-fg/65">{confirmState?.text}</p>
+        <p className="text-sm text-fg/65">{confirmState?.text ? tr(confirmState.text) : null}</p>
       </Modal>
     </FeedbackCtx.Provider>
   );
@@ -593,16 +639,27 @@ export function useLoad<T>(path: string | null) {
   return { data, setData, loading, error, reload };
 }
 
+let unsavedForms = 0;
+/** Is a form of the current page holding unsaved changes? (checked before switching the interface language) */
+export const hasUnsavedChanges = () => unsavedForms > 0;
+
 /** Warn before leaving the page with unsaved changes. */
 export function useUnsavedWarning(dirty: boolean) {
   useEffect(() => {
     if (!dirty) return;
+    unsavedForms++;
+    const release = () => {
+      unsavedForms = Math.max(0, unsavedForms - 1);
+    };
     const h = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
     };
     window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
+    return () => {
+      release();
+      window.removeEventListener("beforeunload", h);
+    };
   }, [dirty]);
 }
 
@@ -619,16 +676,16 @@ export function SaveBar({ dirty, saving, onSave, onReset, label = "You have unsa
           className="sticky bottom-4 z-40 mt-8 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-2xl sm:px-5"
         >
           <span className="flex items-center gap-2 text-sm">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-brand" /> {label}
+            <span className="h-2 w-2 animate-pulse rounded-full bg-brand" /> {tr(label)}
           </span>
           <div className="flex gap-2">
             {onReset && (
               <button type="button" onClick={onReset} className="h-9 rounded-lg px-3 text-sm text-white/70 hover:bg-white/10 hover:text-white">
-                Discard
+                {tr("Discard")}
               </button>
             )}
             <Button variant="primary" loading={saving} onClick={onSave} icon="check" className="h-9">
-              Save changes
+              {tr("Save changes")}
             </Button>
           </div>
         </motion.div>
@@ -641,7 +698,7 @@ export function formatDate(s?: string | null, withTime = true) {
   if (!s) return "—";
   const d = new Date(s.replace(" ", "T"));
   if (Number.isNaN(d.getTime())) return s;
-  return d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}) });
+  return d.toLocaleString(uiLocale(), { day: "2-digit", month: "short", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}) });
 }
 
 export function formatBytes(n: number) {
