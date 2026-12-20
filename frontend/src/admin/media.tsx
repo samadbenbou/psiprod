@@ -33,12 +33,26 @@ const ACCEPT: Record<MediaKind, string> = {
  *  - "server": multipart upload to the PHP API (Hostinger), which converts images itself
  *  - "blob":   straight from the browser to Vercel Blob, then recorded by the API (Vercel)
  *  - "local":  raw upload to the local development server (npm run dev)
+ *  - "s3":     S3-compatible storage (Neon storage, R2…): browser PUT to a signed URL, API fallback for small files
  *  - "none":   no file storage connected (Vercel project without a Blob store)
  */
-type UploadMode = "server" | "blob" | "local" | "none";
+type UploadMode = "server" | "blob" | "s3" | "local" | "none";
 let uploadMode: UploadMode = "server";
 function setUploadMode(mode: unknown) {
-  if (mode === "blob" || mode === "local" || mode === "none") uploadMode = mode;
+  if (mode === "blob" || mode === "s3" || mode === "local" || mode === "none") uploadMode = mode;
+}
+
+/** Raw PUT of a file to a signed storage URL (S3 mode), with progress. Rejects with status 0 on network/CORS errors. */
+function xhrPut(url: string, body: Blob, headers: Record<string, string>, onProgress: (p: number) => void): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new ApiError(xhr.status, { error: "storage_upload_failed" })));
+    xhr.onerror = () => reject(new ApiError(0, { error: "storage_cors" }));
+    xhr.send(body);
+  });
 }
 
 /** XHR upload so we get progress events. */
@@ -146,6 +160,44 @@ async function uploadFile(file: File, onProgress: (p: number) => void): Promise<
       "X-Width": String(p.width),
       "X-Height": String(p.height),
     }, onProgress);
+  }
+  if (uploadMode === "s3") {
+    const slot = await api<{ key: string; url: string; headers: Record<string, string>; proxyMax: number }>("admin/media/s3", {
+      method: "POST",
+      json: { name: file.name, mime: p.file.type, size: p.file.size },
+    });
+    try {
+      await xhrPut(slot.url, p.file, slot.headers, onProgress);
+    } catch (e) {
+      // The storage may refuse uploads from the browser (no CORS rule): small files can go through the API instead.
+      if (!(e instanceof ApiError) || e.status !== 0 || p.file.size > slot.proxyMax) throw e;
+      onProgress(0);
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `/api/admin/media/s3-proxy?key=${encodeURIComponent(slot.key)}`);
+        xhr.setRequestHeader("X-Requested-With", "psiprod");
+        xhr.setRequestHeader("Content-Type", p.file.type);
+        xhr.withCredentials = true;
+        xhr.upload.onprogress = (ev) => ev.lengthComputable && onProgress(ev.loaded / ev.total);
+        xhr.onload = () => {
+          let data: Record<string, unknown> = {};
+          try {
+            data = JSON.parse(xhr.responseText || "{}");
+          } catch {
+            data = { error: "upload_failed" };
+          }
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new ApiError(xhr.status, data));
+        };
+        xhr.onerror = () => reject(new Error("Network error during upload."));
+        xhr.send(p.file);
+      });
+    }
+    const r = await api<{ item: MediaItem }>("admin/media", {
+      method: "POST",
+      json: { key: slot.key, name: file.name, mime: p.file.type, size: p.file.size, width: p.width, height: p.height },
+    });
+    return r.item;
   }
   const { upload } = await import("@vercel/blob/client");
   const d = new Date();
@@ -559,3 +611,114 @@ export function GalleryField({ label, value, onChange, hint }: { label: string; 
   );
 }
 
+
+type StorageReport = {
+  mode: string;
+  ok: boolean;
+  env: Record<string, boolean>;
+  info: Record<string, string>;
+  checks: { id: string; ok: boolean; detail?: string }[];
+};
+
+const STORAGE_MODE: Record<string, string> = {
+  blob: "Vercel Blob",
+  s3: "Stockage S3 compatible (Neon, R2, S3…)",
+  local: "Dossier local (développement)",
+  none: "Aucun stockage connecté",
+};
+const STORAGE_CHECK: Record<string, string> = {
+  bucket: "Bucket de stockage",
+  cors: "Envoi direct depuis le navigateur (CORS)",
+  write: "Écriture d'un fichier test",
+  read: "Lecture du fichier test",
+  delete: "Suppression du fichier test",
+  blob_token: "Jeton Vercel Blob",
+};
+
+/** "Tester le stockage": which file storage the site uses on Vercel and whether it works (administrators). */
+export function StorageCheck() {
+  const fb = useFeedback();
+  const [open, setOpen] = useState(false);
+  const [report, setReport] = useState<StorageReport | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setOpen(true);
+    setBusy(true);
+    setReport(null);
+    try {
+      setReport(await api<StorageReport>("admin/media/diagnostics"));
+    } catch (e) {
+      fb.error(e);
+      setOpen(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const envSet = report ? Object.entries(report.env).filter(([, v]) => v).map(([k]) => k) : [];
+  return (
+    <>
+      <Button variant="secondary" icon="shield" onClick={() => void run()}>
+        {tr("Tester le stockage")}
+      </Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Stockage des fichiers" size="md">
+        {busy || !report ? (
+          <Loading />
+        ) : (
+          <div className="space-y-5 text-sm">
+            <div className={cn("flex items-start gap-3 rounded-xl border p-4", report.ok ? "border-emerald-500/30 bg-emerald-500/[0.07]" : "border-brand/30 bg-brand/[0.06]")}>
+              <Icon name={report.ok ? "check" : "alert"} className={cn("mt-0.5 h-5 w-5 shrink-0", report.ok ? "text-emerald-600" : "text-brand")} />
+              <div className="min-w-0">
+                <div className="font-semibold">{report.ok ? tr("Le stockage fonctionne") : tr("Le stockage ne fonctionne pas encore")}</div>
+                <div className="mt-0.5 text-fg/60">{tr(STORAGE_MODE[report.mode] ?? report.mode)}</div>
+                {Object.keys(report.info).length > 0 && (
+                  <div className="mt-1 break-all text-xs text-fg/45" dir="ltr">
+                    {Object.entries(report.info).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                  </div>
+                )}
+              </div>
+            </div>
+            {report.checks.length > 0 && (
+              <ul className="divide-y divide-fg/[0.07] rounded-xl border border-fg/[0.08]">
+                {report.checks.map((c) => (
+                  <li key={c.id} className="flex items-start gap-3 px-4 py-3">
+                    <Icon name={c.ok ? "check" : "x"} className={cn("mt-0.5 h-4 w-4 shrink-0", c.ok ? "text-emerald-600" : "text-brand")} />
+                    <div className="min-w-0">
+                      <div>{tr(STORAGE_CHECK[c.id] ?? c.id)}</div>
+                      {c.detail && !c.ok && (
+                        <div className="mt-0.5 break-all font-mono text-xs text-fg/50" dir="ltr">
+                          {c.detail}
+                        </div>
+                      )}
+                      {c.id === "cors" && !c.ok && (
+                        <div className="mt-1 text-xs text-fg/55">{tr("Les fichiers de 4 Mo maximum passent quand même par le serveur. Pour les vidéos plus lourdes, autorisez votre domaine dans la règle CORS du bucket.")}</div>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {report.mode === "none" && (
+              <div className="rounded-xl bg-fg/[0.04] p-4 leading-relaxed text-fg/70">
+                {tr("Sur Vercel, ouvrez le projet → Storage et connectez un Blob store (variable BLOB_READ_WRITE_TOKEN) ou un stockage S3 compatible (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY), puis redéployez.")}
+              </div>
+            )}
+            <div>
+              <div className="mb-1.5 text-xs font-medium uppercase tracking-wide text-fg/45">{tr("Variables détectées (noms uniquement)")}</div>
+              <div className="flex flex-wrap gap-1.5" dir="ltr">
+                {envSet.length ? (
+                  envSet.map((k) => (
+                    <span key={k} className="rounded-md bg-fg/[0.06] px-2 py-0.5 font-mono text-[11px]">
+                      {k}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-fg/50">—</span>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </>
+  );
+}

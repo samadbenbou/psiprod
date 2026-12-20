@@ -9,7 +9,7 @@ The same website and admin panel can run on two kinds of hosting:
 | Front end | React 19, Vite, TypeScript, Tailwind CSS 4, Motion (scroll animations), Lenis (smooth scroll), React Router | same |
 | Back end | Node.js serverless functions (`api/`) | Native PHP 8 REST API (`backend/api`) |
 | Database | Postgres (Neon, from Vercel → Storage) | MySQL / MariaDB |
-| Uploaded files | Vercel Blob | `uploads/` folder on the server |
+| Uploaded files | Vercel Blob, or an S3-compatible storage (Neon storage, R2, S3) | `uploads/` folder on the server |
 | Deployment | Automatic on every push to `main` | `hostinger` branch or zip upload |
 
 Both back ends expose the same API, so the front end and the admin panel are identical. If you change the content model (a new field or section), change it in both `api/` and `backend/`, or delete the one you do not use.
@@ -36,7 +36,11 @@ Project → **Storage** → **Create Database** → **Neon** (Serverless Postgre
 Vercel adds the connection variables (`DATABASE_URL`, …) to the project. The tables and all the portfolio content in the three languages are created automatically on the first visit.
 
 ### 3. Connect file storage (for images uploaded in the admin)
-Project → **Storage** → **Create Database** → **Blob** → if asked, choose **Public** access (images must be visible to visitors) → **Create** → connect it to the project. Vercel adds `BLOB_READ_WRITE_TOKEN`.
+Either of these works (details and troubleshooting: [docs/VERCEL-SETUP.md](docs/VERCEL-SETUP.md)):
+- **Vercel Blob**: Project → **Storage** → **Create Database** → **Blob** → choose **Public** access → **Create** → connect it to the project. Vercel adds `BLOB_READ_WRITE_TOKEN`.
+- **S3-compatible storage** already connected to the project, e.g. the Neon storage that comes with the Neon integration (`AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`): nothing to add. Files stay private in the bucket and are served through short signed links.
+
+After deploying, open **/admin → Media library → Test storage**: it shows which storage is used and checks that a file can be written, read and deleted.
 
 ### 4. Create the admin account
 Project → **Settings → Environment Variables**, add:

@@ -19,7 +19,7 @@ import { currentUser, endSession, requireAuth } from './_lib/auth.js';
 import { query, rateLimit, rows, scalar, settingSet, settingsAll } from './_lib/db.js';
 import { HttpError, LANGS, charLength, clientIp, escapeHtml, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './_lib/http.js';
 import { mailConfigured, sendMail } from './_lib/mail.js';
-import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, uploadMode } from './_lib/media.js';
+import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, s3FileRoute, s3ProxyUpload, s3Slot, storageDiagnostics, uploadMode } from './_lib/media.js';
 import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
 import { FEATURES, can, requireSection } from './_lib/roles.js';
 import { recentActivity } from './_lib/activity.js';
@@ -93,6 +93,8 @@ async function route(req, res) {
   if (seg[0] === 'careers') return careersPublicRoute(req, res, seg, method);
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
+  // Uploaded files on S3-compatible storage: /api/media/f/<key> -> signed redirect.
+  if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));
 
   if (path === 'contact' && method === 'POST') {
     const input = await jsonBody(req);
@@ -160,7 +162,7 @@ async function route(req, res) {
     if (res2 === 'notifications' && method === 'GET') return notificationsRoute(req, res, me);
     if (res2 === 'ai' && !seg[2]) return aiRoute(req, res, me, method);
     if (res2 === 'production_videos' && (seg[2] === 'import' || seg[2] === 'oembed')) return videosAdminRoute(req, res, me, seg, method);
-    const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && seg[2] === 'local') ? {} : await jsonBody(req);
+    const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && (seg[2] === 'local' || seg[2] === 's3-proxy')) ? {} : await jsonBody(req);
 
     switch (res2) {
       case 'stats': {
@@ -212,9 +214,15 @@ async function route(req, res) {
         break;
 
       case 'media':
+        if (method === 'GET' && seg[2] === 'diagnostics') {
+          if (!can(me.role, 'users')) fail(403, 'forbidden');
+          return sendJson(res, 200, await storageDiagnostics(req));
+        }
         if (method === 'GET') return sendJson(res, 200, { items: await mediaList(), upload: { mode: uploadMode() } });
         if (method === 'POST' && seg[2] === 'blob') return sendJson(res, 200, await blobToken(req, input));
         if (method === 'POST' && seg[2] === 'local') return sendJson(res, 201, { item: await localUpload(req) });
+        if (method === 'POST' && seg[2] === 's3') return sendJson(res, 200, await s3Slot(req, input));
+        if (method === 'POST' && seg[2] === 's3-proxy') return sendJson(res, 200, await s3ProxyUpload(req, str(queryOf(req).key)));
         if (method === 'POST' && !seg[2]) return sendJson(res, 201, { item: await registerUpload(input) });
         if (method === 'DELETE' && id) {
           await mediaDelete(id);

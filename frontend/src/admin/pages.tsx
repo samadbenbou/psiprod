@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { api } from "../lib/api";
 import { cn } from "../lib/utils";
-import { MediaLibrary } from "./media";
+import { MediaLibrary, StorageCheck } from "./media";
 import { useAdmin } from "./context";
 import { useOnNotification } from "./notifications";
 import { Card, Empty, Icon, IconButton, Loading, PageHeader, formatDate, useFeedback, useLoad } from "./ui";
@@ -182,9 +182,10 @@ export function MessagesPage() {
 /* ================================================================ media */
 
 export function MediaPage() {
+  const { can } = useAdmin();
   return (
     <>
-      <PageHeader title={tr("Media library")} description={tr("Images and videos used on the website. JPG and PNG uploads are resized and converted to WEBP automatically. Site assets are the images that ship with the website (read-only).")} />
+      <PageHeader title={tr("Media library")} description={tr("Images and videos used on the website. JPG and PNG uploads are resized and converted to WEBP automatically. Site assets are the images that ship with the website (read-only).")} actions={can("users") ? <StorageCheck /> : undefined} />
       <Card>
         <MediaLibrary />
       </Card>

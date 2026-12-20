@@ -1,0 +1,80 @@
+# Vercel setup: AI, file storage, e-mail
+
+How to configure the PSIPROD website and admin on Vercel so that every feature works. Nothing here needs a
+change to `vercel.json` or `package.json`. Variables only apply to **new** deployments, so after changing
+them go to **Deployments → ⋯ → Redeploy**.
+
+## 1. Variables at a glance
+
+| Variable | Needed for | How to get it |
+| --- | --- | --- |
+| `DATABASE_URL` | everything | Added by the Neon integration (Project → Storage) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin account | Set by you; remove `ADMIN_PASSWORD` once you have signed in |
+| `ANTHROPIC_API_KEY` | AI writing help next to the admin inputs | console.anthropic.com → API keys |
+| `ANTHROPIC_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai.js` |
+| `BLOB_READ_WRITE_TOKEN` | uploads (option A) | Added when you connect a Vercel Blob store |
+| `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | uploads (option B) | Added by the Neon integration (Neon storage) or set by you for R2 / S3 |
+| `S3_BUCKET`, `S3_PUBLIC_URL` | optional storage settings | See section 3 |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | e-mails (contact form, sending quotes and invoices, password reset) | Your mailbox (e.g. Hostinger) |
+| `SESSION_SECRET` | optional | Random string; when empty one is generated and kept in the database |
+
+`.env.example` at the root lists the same variables for local development.
+
+## 2. AI on Vercel
+
+The AI features call the Claude API from the server (`api/_lib/ai.js`). The API key
+never reaches the browser.
+
+1. Create a key at **console.anthropic.com → API keys**. Set a monthly spend limit there (Billing → Limits).
+2. Vercel → Project → **Settings → Environment Variables** → add `ANTHROPIC_API_KEY`, tick **Sensitive**, and
+   select the environments that should have AI. When this guide was written the key was set for **Production**
+   only, so AI buttons are hidden on Preview deployments. Add Preview too if you test there.
+3. Redeploy.
+
+What uses it: the ✨ buttons next to the admin inputs (write or rewrite texts, SEO titles and descriptions,
+translations).
+
+Without the key, AI buttons are hidden and the assistant shows how to enable it.
+
+## 3. Uploaded files (media library)
+
+The admin supports two kinds of storage. It picks Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, otherwise an
+S3-compatible storage when its variables are set.
+
+### Option B (current project): S3-compatible storage, e.g. Neon storage
+The project's Neon integration already provides `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY` and `AWS_REGION`. **There is nothing to add.** Earlier versions of the admin only knew Vercel
+Blob, which is why uploads failed with "storage not configured".
+
+How it works:
+- The browser asks the API for a short-lived signed upload link and sends the file straight to the bucket, so
+  large videos do not go through Vercel's 4.5 MB request limit. If the storage refuses uploads from the browser
+  (CORS), files up to 4 MB go through the API instead.
+- The bucket stays private. Files are served from `/api/media/f/<file>`, which redirects to a signed link valid
+  for 7 days and is cached by the CDN.
+- The bucket is the one named in `S3_BUCKET`, otherwise the store's existing bucket, otherwise a new private bucket
+  called `psiprod-media` created on the first upload.
+- If the bucket or a CDN in front of it is **public**, set `S3_PUBLIC_URL` (e.g. `https://media.psiprod.com`) and new
+  uploads will use direct public links instead of signed redirects.
+
+**Check it:** open **/admin → Media library → Test storage** (administrators). It shows the storage in use, the
+bucket, and whether CORS, writing, reading and deleting a test file work. Variable *names* are listed, never values.
+
+If the test shows `InvalidAccessKeyId` or `SignatureDoesNotMatch`, the platform may be overriding the `AWS_*`
+names at runtime. Copy the same three values into `S3_ENDPOINT`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`
+(these take precedence), redeploy and test again.
+
+### Option A: Vercel Blob
+Project → **Storage** → **Create** → **Blob** → **Public** access → connect it to the project. Vercel adds
+`BLOB_READ_WRITE_TOKEN`; redeploy. When this variable exists it is used instead of the S3 storage, and files already
+uploaded to the S3 bucket keep working.
+
+## 4. E-mail
+
+Set the `SMTP_*` variables (Hostinger example: host `smtp.hostinger.com`, port `465`, user and password of the
+mailbox). Messages, chats and applications always appear in the admin even without e-mail.
+
+## 5. Public route for stored files
+
+`/api/media/f/<file>` serves files kept in the S3-compatible storage (signed redirect). It goes through the existing
+`/api/(.*)` rewrite, so `vercel.json` does not change.

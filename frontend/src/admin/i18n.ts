@@ -3,6 +3,7 @@ import core from "./i18n/core.json";
 import content from "./i18n/content.json";
 import modules from "./i18n/modules.json";
 import biz from "./i18n/biz.json";
+import storage from "./i18n/storage.json";
 
 /**
  * Admin interface language (French, English or Arabic), chosen by each staff member and kept in this browser.
@@ -26,7 +27,7 @@ export const UI_LANGS: { code: UiLang; label: string; short: string; locale: str
 ];
 
 const KEY = "psi_admin_lang";
-const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz) as Record<string, Entry>;
+const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, storage) as Record<string, Entry>;
 
 function initial(): UiLang {
   try {

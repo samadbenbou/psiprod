@@ -1,8 +1,12 @@
 // @ts-check
 /**
  * Media library.
- *  - On Vercel, files go straight from the browser to Vercel Blob (client uploads): this API only
- *    hands out short-lived upload tokens and records the uploaded file in the `media` table.
+ *  - On Vercel with a Blob store (BLOB_READ_WRITE_TOKEN), files go straight from the browser to Vercel Blob
+ *    (client uploads): this API only hands out short-lived upload tokens and records the uploaded file.
+ *  - With an S3-compatible storage instead (e.g. Neon storage: AWS_ENDPOINT_URL_S3 + AWS_ACCESS_KEY_ID +
+ *    AWS_SECRET_ACCESS_KEY), the browser PUTs the file to a short-lived signed URL (or through this API for
+ *    files up to 4 MB when the storage refuses browser uploads), and files are served from /api/media/f/<key>,
+ *    a redirect to a signed URL, so the bucket can stay private. See api/_lib/s3.js.
  *  - Locally (`npm run dev`), files are stored in .local-uploads/ and served from /uploads/.
  * Bundled site assets (/media/...) are listed read-only from a manifest generated at build time.
  */
@@ -12,7 +16,8 @@ import path from 'node:path';
 import { handleUpload } from '@vercel/blob/client';
 import { del } from '@vercel/blob';
 import { one, query, rows } from './db.js';
-import { HttpError, header, readRaw, slugify, str } from './http.js';
+import { HttpError, header, originOf, readRaw, slugify, str } from './http.js';
+import { presignUrl, s3Bucket, s3Config, s3EnsureCors, s3Error, s3PublicUrl, s3Request } from './s3.js';
 import bundled from './media-manifest.js';
 
 export const UPLOAD_TYPES = {
@@ -30,11 +35,173 @@ const MAX_UPLOAD = 200 * 1024 * 1024;
 
 export const LOCAL_UPLOAD_DIR = path.join(process.cwd(), '.local-uploads');
 
-/** 'blob' on Vercel with a Blob store connected, 'local' in local development, otherwise 'none'. */
+/** Files up to this size can also go through the API (Vercel functions accept ~4.5 MB request bodies). */
+export const PROXY_MAX = 4 * 1024 * 1024;
+
+/**
+ * 'blob' with a Vercel Blob store connected, 's3' with an S3-compatible storage (Neon storage, R2, S3...),
+ * 'local' in local development, otherwise 'none'.
+ */
 export function uploadMode() {
   if (process.env.BLOB_READ_WRITE_TOKEN) return 'blob';
+  if (s3Config()) return 's3';
   if (process.env.PSI_LOCAL_UPLOADS === '1') return 'local';
   return 'none';
+}
+
+/** Object keys we create: uploads/2026/12/<slug>-<8 hex>.<ext> */
+const S3_KEY_RE = /^uploads\/\d{4}\/\d{2}\/[a-z0-9-]{1,80}-[a-f0-9]{8}\.[a-z0-9]{2,5}$/;
+const S3_PREFIX = '/api/media/f/';
+/** Path stored in the media table for an S3 object. @param {string} key */
+const s3Path = (key) => s3PublicUrl(key) || `${S3_PREFIX}${key}`;
+/** Key of a stored S3 media path, or ''. @param {string} p */
+function s3KeyOf(p) {
+  if (p.startsWith(S3_PREFIX)) return p.slice(S3_PREFIX.length);
+  const pub = s3PublicUrl('x').slice(0, -1);
+  if (pub && p.startsWith(pub)) {
+    try {
+      return decodeURIComponent(p.slice(pub.length));
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+/** @param {string} key */
+function checkKey(key) {
+  if (!S3_KEY_RE.test(key)) throw new HttpError(400, 'upload_failed');
+  return key;
+}
+const s3 = () => {
+  const cfg = s3Config();
+  if (!cfg) throw new HttpError(503, 'storage_not_configured');
+  return cfg;
+};
+/** Origins allowed to PUT into the bucket from the browser. @param {import('node:http').IncomingMessage} req */
+const uploadOrigins = (req) => {
+  const o = header(req, 'origin').trim();
+  return [originOf(req), /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o) ? o : '', 'https://www.psiprod.com', 'https://psiprod.com'];
+};
+
+/**
+ * S3 step 1: a signed URL for one file (and the API fallback for small files).
+ * @param {import('node:http').IncomingMessage} req @param {Record<string, any>} body
+ */
+export async function s3Slot(req, body) {
+  if (uploadMode() !== 's3') throw new HttpError(503, 'storage_not_configured');
+  const cfg = s3();
+  const mime = str(body.mime);
+  const ext = /** @type {Record<string, string>} */ (UPLOAD_TYPES)[mime];
+  if (!ext) throw new HttpError(415, 'file_type_not_allowed', { mime });
+  const size = Number(body.size) || 0;
+  if (size <= 0 || size > MAX_UPLOAD) throw new HttpError(413, 'file_too_large');
+  const d = new Date();
+  const base = slugify(str(body.name).replace(/\.[^.]+$/, '')).slice(0, 60) || 'file';
+  const key = `uploads/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${base}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
+  const bucket = await s3Bucket(cfg);
+  const cors = await s3EnsureCors(cfg, bucket, uploadOrigins(req));
+  return {
+    key,
+    url: presignUrl(cfg, { method: 'PUT', bucket, key, contentType: mime, expires: 900 }),
+    headers: { 'Content-Type': mime },
+    path: s3Path(key),
+    proxyMax: PROXY_MAX,
+    cors: cors.ok,
+  };
+}
+
+/**
+ * S3 fallback: the file body goes through the API (small files only), e.g. when the storage has no CORS for browsers.
+ * @param {import('node:http').IncomingMessage} req @param {string} key
+ */
+export async function s3ProxyUpload(req, key) {
+  if (uploadMode() !== 's3') throw new HttpError(503, 'storage_not_configured');
+  const cfg = s3();
+  checkKey(key);
+  const mime = header(req, 'content-type').split(';')[0].trim();
+  const ext = /** @type {Record<string, string>} */ (UPLOAD_TYPES)[mime];
+  if (!ext || !key.endsWith(`.${ext}`)) throw new HttpError(415, 'file_type_not_allowed', { mime });
+  let data = await readRaw(req, PROXY_MAX + 512 * 1024);
+  if (!data.length) throw new HttpError(400, 'upload_failed');
+  if (mime === 'image/svg+xml') data = Buffer.from(sanitizeSvg(data.toString('utf8')), 'utf8');
+  const bucket = await s3Bucket(cfg);
+  const r = await s3Request(cfg, { method: 'PUT', bucket, key, body: data, headers: { 'content-type': mime, 'cache-control': 'public, max-age=31536000, immutable' } });
+  if (!r.ok) {
+    console.error('PSIPROD S3 upload failed:', s3Error(r));
+    throw new HttpError(502, 'storage_upload_failed', { detail: s3Error(r) });
+  }
+  return { ok: true, key, size: data.length };
+}
+
+/**
+ * Public file URL for S3 storage: /api/media/f/<key> -> redirect to a signed URL (valid 7 days, the same for a whole
+ * hour so browsers and the CDN can cache it).
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {string} key
+ */
+export async function s3FileRoute(req, res, key) {
+  const cfg = s3Config();
+  if (!cfg || !S3_KEY_RE.test(key) || (req.method !== 'GET' && req.method !== 'HEAD')) {
+    res.statusCode = 404;
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.end('Not found');
+    return;
+  }
+  const hour = new Date();
+  hour.setUTCMinutes(0, 0, 0);
+  const bucket = await s3Bucket(cfg);
+  res.statusCode = 302;
+  res.setHeader('Location', presignUrl(cfg, { method: 'GET', bucket, key, expires: 7 * 24 * 3600, date: hour }));
+  res.setHeader('Cache-Control', 'public, max-age=1800, s-maxage=3600');
+  res.end();
+}
+
+/**
+ * Storage check for the admin: which storage is connected and whether a test file can be written, read and deleted.
+ * Shows variable NAMES only, never values.
+ * @param {import('node:http').IncomingMessage} req
+ */
+export async function storageDiagnostics(req) {
+  const has = (/** @type {string} */ k) => !!(process.env[k] || '').trim();
+  const env = Object.fromEntries(
+    ['BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'S3_ENDPOINT', 'AWS_ENDPOINT_URL_S3', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'AWS_REGION', 'S3_BUCKET', 'S3_PUBLIC_URL'].map((k) => [k, has(k)]),
+  );
+  const mode = uploadMode();
+  /** @type {{ id: string, ok: boolean, detail?: string }[]} */
+  const checks = [];
+  /** @type {Record<string, string>} */
+  const info = {};
+  if (mode === 's3') {
+    const cfg = s3();
+    info.endpoint = cfg.host;
+    info.region = cfg.region;
+    let bucket = '';
+    try {
+      bucket = await s3Bucket(cfg);
+      info.bucket = bucket;
+      checks.push({ id: 'bucket', ok: true, detail: bucket });
+    } catch (e) {
+      checks.push({ id: 'bucket', ok: false, detail: /** @type {any} */ (e)?.extra?.detail || String(/** @type {any} */ (e)?.message || e) });
+    }
+    if (bucket) {
+      const cors = await s3EnsureCors(cfg, bucket, uploadOrigins(req));
+      checks.push({ id: 'cors', ok: cors.ok, detail: cors.ok ? undefined : cors.detail });
+      const key = `uploads/check/psiprod-check-${crypto.randomBytes(4).toString('hex')}.txt`;
+      const text = `PSIPROD storage check ${new Date().toISOString()}`;
+      const put = await s3Request(cfg, { method: 'PUT', bucket, key, body: text, headers: { 'content-type': 'text/plain' } }).catch((e) => ({ ok: false, status: 0, text: String(e?.message || e) }));
+      checks.push({ id: 'write', ok: put.ok, detail: put.ok ? undefined : s3Error(put) });
+      if (put.ok) {
+        const got = await fetch(presignUrl(cfg, { method: 'GET', bucket, key, expires: 120 }), { signal: AbortSignal.timeout(15000) })
+          .then(async (r) => ({ ok: r.ok && (await r.text()) === text, status: r.status }))
+          .catch((e) => ({ ok: false, status: 0, err: String(e?.message || e) }));
+        checks.push({ id: 'read', ok: got.ok, detail: got.ok ? undefined : `HTTP ${got.status}` });
+        const del = await s3Request(cfg, { method: 'DELETE', bucket, key }).catch((e) => ({ ok: false, status: 0, text: String(e?.message || e) }));
+        checks.push({ id: 'delete', ok: del.ok || del.status === 204, detail: del.ok || del.status === 204 ? undefined : s3Error(del) });
+      }
+    }
+  } else if (mode === 'blob') {
+    checks.push({ id: 'blob_token', ok: true });
+  }
+  return { mode, env, info, checks, ok: mode !== 'none' && checks.every((c) => c.ok) };
 }
 
 const MIME_BY_EXT = /** @type {Record<string, string>} */ ({
@@ -81,8 +248,19 @@ export async function blobToken(req, body) {
   });
 }
 
-/** Step 2: record a finished Blob upload in the media table. @param {Record<string, any>} body */
+/** Step 2: record a finished Blob / S3 upload in the media table. @param {Record<string, any>} body */
 export async function registerUpload(body) {
+  if (uploadMode() === 's3') {
+    const cfg = s3();
+    const key = checkKey(str(body.key));
+    const mime = str(body.mime);
+    if (!(mime in UPLOAD_TYPES) || !key.endsWith(`.${/** @type {Record<string, string>} */ (UPLOAD_TYPES)[mime]}`)) throw new HttpError(415, 'file_type_not_allowed', { mime });
+    const bucket = await s3Bucket(cfg);
+    const head = await s3Request(cfg, { method: 'HEAD', bucket, key });
+    if (!head.ok) throw new HttpError(400, 'upload_failed', { detail: `HTTP ${head.status}` });
+    const size = Number(head.headers.get('content-length')) || Number(body.size) || 0;
+    return insertMedia(s3Path(key), str(body.name).slice(0, 250) || key.split('/').pop() || 'file', mime, size, Number(body.width) || 0, Number(body.height) || 0);
+  }
   if (uploadMode() !== 'blob') throw new HttpError(503, 'storage_not_configured');
   const url = str(body.url);
   const mime = str(body.mime);
@@ -143,8 +321,13 @@ export async function mediaDelete(/** @type {number} */ id) {
   const m = await one('SELECT path FROM media WHERE id = $1', [id]);
   if (!m) throw new HttpError(404, 'not_found');
   const p = String(m.path);
+  const s3Key = s3KeyOf(p);
   if (isBlobUrl(p) && process.env.BLOB_READ_WRITE_TOKEN) {
     await del(p).catch((e) => console.error('PSIPROD blob delete failed:', e?.message));
+  } else if (s3Key && S3_KEY_RE.test(s3Key) && s3Config()) {
+    const cfg = s3();
+    const r = await s3Request(cfg, { method: 'DELETE', bucket: await s3Bucket(cfg), key: s3Key }).catch((e) => ({ ok: false, status: 0, text: String(e?.message || e) }));
+    if (!r.ok && r.status !== 204 && r.status !== 404) console.error('PSIPROD S3 delete failed:', s3Error(r));
   } else if (p.startsWith('/uploads/') && !p.includes('..')) {
     fs.rmSync(path.join(LOCAL_UPLOAD_DIR, p.slice('/uploads/'.length)), { force: true });
   }

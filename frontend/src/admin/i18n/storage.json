@@ -1,0 +1,50 @@
+{
+  "Aucun stockage de fichiers n'est connecté. Sur Vercel : projet → Storage → connectez un Blob store ou un stockage S3 compatible, puis redéployez. Le bouton « Tester le stockage » de la médiathèque indique ce qui manque.": {
+    "fr": "Aucun stockage de fichiers n'est connecté. Sur Vercel : projet → Storage → connectez un Blob store ou un stockage S3 compatible, puis redéployez. Le bouton « Tester le stockage » de la médiathèque indique ce qui manque.",
+    "en": "No file storage is connected. In Vercel: project → Storage → connect a Blob store or an S3-compatible storage, then redeploy. The “Test storage” button in the media library shows what is missing.",
+    "ar": "لا توجد أي مساحة تخزين للملفات مرتبطة. في Vercel: المشروع ← Storage ← اربط Blob store أو مساحة تخزين متوافقة مع S3، ثم أعد النشر. يوضّح زر «اختبار التخزين» في مكتبة الوسائط ما ينقص."
+  },
+  "Le stockage a refusé le fichier. Ouvrez « Tester le stockage » dans la médiathèque pour voir le détail.": {
+    "fr": "Le stockage a refusé le fichier. Ouvrez « Tester le stockage » dans la médiathèque pour voir le détail.",
+    "en": "The storage refused the file. Open “Test storage” in the media library to see the details.",
+    "ar": "رفضت مساحة التخزين الملف. افتح «اختبار التخزين» في مكتبة الوسائط للاطلاع على التفاصيل."
+  },
+  "Aucun bucket n'est disponible dans le stockage S3. Créez-en un ou ajoutez la variable S3_BUCKET sur Vercel.": {
+    "fr": "Aucun bucket n'est disponible dans le stockage S3. Créez-en un ou ajoutez la variable S3_BUCKET sur Vercel.",
+    "en": "No bucket is available in the S3 storage. Create one or add the S3_BUCKET variable in Vercel.",
+    "ar": "لا يوجد أي bucket متاح في مساحة تخزين S3. أنشئ واحدًا أو أضف المتغيّر S3_BUCKET في Vercel."
+  },
+  "Ce fichier dépasse 4 Mo et le stockage refuse l'envoi direct depuis le navigateur (CORS). Autorisez votre domaine dans la règle CORS du bucket ou réduisez le fichier.": {
+    "fr": "Ce fichier dépasse 4 Mo et le stockage refuse l'envoi direct depuis le navigateur (CORS). Autorisez votre domaine dans la règle CORS du bucket ou réduisez le fichier.",
+    "en": "This file is larger than 4 MB and the storage refuses direct uploads from the browser (CORS). Allow your domain in the bucket's CORS rule or reduce the file size.",
+    "ar": "يتجاوز هذا الملف 4 ميغابايت، وترفض مساحة التخزين الرفع المباشر من المتصفح (CORS). اسمح لنطاقك في قاعدة CORS الخاصة بالـbucket أو قلّل حجم الملف."
+  },
+  "Stockage S3 compatible (Neon, R2, S3…)": {
+    "fr": "Stockage S3 compatible (Neon, R2, S3…)",
+    "en": "S3-compatible storage (Neon, R2, S3…)",
+    "ar": "تخزين متوافق مع S3 ‏(Neon وR2 وS3…)"
+  },
+  "Dossier local (développement)": { "fr": "Dossier local (développement)", "en": "Local folder (development)", "ar": "مجلد محلي (بيئة التطوير)" },
+  "Aucun stockage connecté": { "fr": "Aucun stockage connecté", "en": "No storage connected", "ar": "لا توجد مساحة تخزين مرتبطة" },
+  "Bucket de stockage": { "fr": "Bucket de stockage", "en": "Storage bucket", "ar": "حاوية التخزين (bucket)" },
+  "Envoi direct depuis le navigateur (CORS)": { "fr": "Envoi direct depuis le navigateur (CORS)", "en": "Direct upload from the browser (CORS)", "ar": "الرفع المباشر من المتصفح (CORS)" },
+  "Écriture d'un fichier test": { "fr": "Écriture d'un fichier test", "en": "Writing a test file", "ar": "كتابة ملف تجريبي" },
+  "Lecture du fichier test": { "fr": "Lecture du fichier test", "en": "Reading the test file", "ar": "قراءة الملف التجريبي" },
+  "Suppression du fichier test": { "fr": "Suppression du fichier test", "en": "Deleting the test file", "ar": "حذف الملف التجريبي" },
+  "Jeton Vercel Blob": { "fr": "Jeton Vercel Blob", "en": "Vercel Blob token", "ar": "رمز Vercel Blob" },
+  "Tester le stockage": { "fr": "Tester le stockage", "en": "Test storage", "ar": "اختبار التخزين" },
+  "Stockage des fichiers": { "fr": "Stockage des fichiers", "en": "File storage", "ar": "تخزين الملفات" },
+  "Le stockage fonctionne": { "fr": "Le stockage fonctionne", "en": "Storage is working", "ar": "التخزين يعمل" },
+  "Le stockage ne fonctionne pas encore": { "fr": "Le stockage ne fonctionne pas encore", "en": "Storage is not working yet", "ar": "التخزين لا يعمل بعد" },
+  "Les fichiers de 4 Mo maximum passent quand même par le serveur. Pour les vidéos plus lourdes, autorisez votre domaine dans la règle CORS du bucket.": {
+    "fr": "Les fichiers de 4 Mo maximum passent quand même par le serveur. Pour les vidéos plus lourdes, autorisez votre domaine dans la règle CORS du bucket.",
+    "en": "Files up to 4 MB still go through the server. For larger videos, allow your domain in the bucket's CORS rule.",
+    "ar": "الملفات التي لا يتجاوز حجمها 4 ميغابايت تمرّ مع ذلك عبر الخادم. بالنسبة لمقاطع الفيديو الأكبر، اسمح لنطاقك في قاعدة CORS الخاصة بالـbucket."
+  },
+  "Sur Vercel, ouvrez le projet → Storage et connectez un Blob store (variable BLOB_READ_WRITE_TOKEN) ou un stockage S3 compatible (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY), puis redéployez.": {
+    "fr": "Sur Vercel, ouvrez le projet → Storage et connectez un Blob store (variable BLOB_READ_WRITE_TOKEN) ou un stockage S3 compatible (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY), puis redéployez.",
+    "en": "In Vercel, open the project → Storage and connect a Blob store (BLOB_READ_WRITE_TOKEN variable) or an S3-compatible storage (AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY), then redeploy.",
+    "ar": "في Vercel، افتح المشروع ← Storage واربط Blob store (المتغيّر BLOB_READ_WRITE_TOKEN) أو مساحة تخزين متوافقة مع S3 ‏(AWS_ENDPOINT_URL_S3 وAWS_ACCESS_KEY_ID وAWS_SECRET_ACCESS_KEY)، ثم أعد النشر."
+  },
+  "Variables détectées (noms uniquement)": { "fr": "Variables détectées (noms uniquement)", "en": "Detected variables (names only)", "ar": "المتغيّرات المكتشفة (الأسماء فقط)" }
+}
