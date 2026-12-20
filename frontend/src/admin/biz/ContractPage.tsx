@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../lib/api";
 import { Button, Card, Field, Input, Loading, Modal, PageHeader, useFeedback } from "../ui";
 import { dateFr, money } from "./calc";
+import { AuthPanel } from "./AuthPanel";
 import { Alert, Menu, type MenuItem } from "./components";
 import { CONTRACT_STATUS, ContractStatusPill, LEGAL_DISCLAIMER, contractRenderData } from "./ContractParts";
 import { CONTRACT_PAGE_FOOTER, ContractView, contractPrintCss } from "./ContractView";
@@ -12,7 +13,7 @@ import { ScaledPaper } from "./DocumentView";
 import { PaperStage } from "./paper";
 import { downloadBlob, pdfName, printStage, renderPdf } from "./pdf";
 import { useBiz } from "./store";
-import type { Contract, ContractStatus, Party } from "./types";
+import type { Contract, ContractRenderData, ContractStatus, Party } from "./types";
 import { tr, trNode } from "../i18n";
 
 /** PDF of a rendered contract (multi-page with margins, initials and page numbers). */
@@ -20,6 +21,11 @@ export function contractPdf(el: HTMLElement, k: Pick<Contract, "lang" | "options
   const f = CONTRACT_PAGE_FOOTER[k.lang];
   const initials = k.options?.show_initials ?? initialsDefault;
   return renderPdf(el, "a4", { margins: { top: 14, bottom: 16 }, footer: (i, n) => ({ start: initials ? f.initials : undefined, end: f.page(i, n) }), rtl: k.lang === "ar" });
+}
+
+/** The renderer gets the QR block of the stored contract (contractRenderData builds from the editable fields only). */
+function withVerify(d: ContractRenderData, k: Contract): ContractRenderData {
+  return { ...d, contract: { ...d.contract, verify: k.verify } };
 }
 
 export function ContractPage() {
@@ -50,7 +56,9 @@ export function ContractPage() {
     void load();
   }, [load]);
 
-  const data = useMemo(() => (k && biz ? contractRenderData(k, party, biz, k.number, k.quote_number) : null), [k, party, biz]);
+  const data = useMemo(() => (k && biz ? withVerify(contractRenderData(k, party, biz, k.number, k.quote_number), k) : null), [k, party, biz]);
+  // Status, share and signature answers carry no QR block: keep the current one (a newly issued draft fetches its own).
+  const keepVerify = (item: Contract) => setK((p) => ({ ...item, verify: item.verify ?? p?.verify }));
 
   if (!k || !biz || !data) return <Loading label={tr("Chargement du contrat…")} />;
 
@@ -73,7 +81,8 @@ export function ContractPage() {
   const setStatus = (status: ContractStatus) =>
     run("status", async () => {
       const r = await api<{ item: Contract }>(`admin/biz/contracts/${k.id}/status`, { method: "POST", json: { status } });
-      setK(r.item);
+      if (status === "draft" || k.status === "draft") await load();
+      else keepVerify(r.item);
       fb.success(`Statut : ${CONTRACT_STATUS[status].label}.`);
     });
   const duplicate = () =>
@@ -196,6 +205,16 @@ export function ContractPage() {
               )}
             </Card>
           )}
+          <AuthPanel
+            endpoint={`admin/biz/contracts/${k.id}`}
+            kind="contract"
+            verify={k.verify}
+            print={biz.print}
+            issued={k.status !== "draft"}
+            onChange={(v) => setK((p) => (p ? { ...p, verify: v } : p))}
+            issueLabel={k.status === "draft" ? tr("Marquer « {status} »", { status: tr(CONTRACT_STATUS.sent.label) }) : undefined}
+            onIssue={k.status === "draft" ? () => setStatus("sent") : undefined}
+          />
           {k.notes && (
             <Card title={tr("Notes internes")}>
               <p className="whitespace-pre-line text-[13px] text-fg/65">{k.notes}</p>
@@ -208,8 +227,8 @@ export function ContractPage() {
       <PaperStage>
         <ContractView ref={stageRef} data={data} />
       </PaperStage>
-      <ContractShareModal open={share} onClose={() => setShare(false)} k={k} party={party} getPdf={getPdf} onChanged={setK} />
-      <SignModal open={sign} onClose={() => setSign(false)} k={k} onSigned={(item) => setK(item)} />
+      <ContractShareModal open={share} onClose={() => setShare(false)} k={k} party={party} getPdf={getPdf} onChanged={keepVerify} />
+      <SignModal open={sign} onClose={() => setSign(false)} k={k} onSigned={keepVerify} />
     </div>
   );
 }

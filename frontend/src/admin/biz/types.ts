@@ -59,6 +59,8 @@ export type BizDoc = {
   share_token: string | null;
   sent_at: string | null;
   options: DocOptions;
+  /** Authenticity QR (api/_lib/verify.js); only on the document detail and the public share payload. */
+  verify?: DocVerify | null;
   paid: number;
   credited: number;
   remaining: number;
@@ -172,6 +174,17 @@ export type Staff = {
   children?: number;
   bank_name?: string;
   rib?: string;
+  // Identity, contact and bank details (staff file)
+  first_name?: string;
+  last_name?: string;
+  name_ar?: string;
+  cin_expiry?: string | null;
+  personal_email?: string;
+  emergency_contact_name?: string;
+  emergency_contact_phone?: string;
+  iban?: string;
+  swift?: string;
+  cimr_number?: string;
 };
 
 export type Expense = {
@@ -285,6 +298,8 @@ export type Contract = {
   client_phone?: string | null;
   quote_number?: string | null;
   invoice_number?: string | null;
+  /** Authenticity QR (detail and public payloads only). */
+  verify?: DocVerify | null;
   created_at: string;
   updated_at: string;
 };
@@ -324,7 +339,18 @@ export type BizSettings = {
   };
   numbering: Record<NumberingKey, Numbering>;
   contract: ContractSettings;
-  print: { compact: boolean; show_amount_words: boolean; show_bank: boolean; show_signature: boolean; show_legal: boolean; show_client_ice: boolean };
+  print: {
+    compact: boolean;
+    show_amount_words: boolean;
+    show_bank: boolean;
+    show_signature: boolean;
+    show_legal: boolean;
+    show_client_ice: boolean;
+    /** Authenticity QR on issued documents (see DocVerify). */
+    verify_qr?: boolean;
+    verify_position?: "left" | "right";
+    verify_types?: VerifyDocKind[];
+  };
   columns: PdfColumn[];
   footer: { terms: string; quote_terms: string; notes: string; text: string };
   email: { subject: string; body: string };
@@ -339,7 +365,27 @@ export type DocRenderData = {
     BizDoc,
     | "type" | "number" | "date" | "due_date" | "subject" | "po_number" | "payment_method" | "currency" | "tax_mode" | "discount_type" | "discount_value"
     | "subtotal" | "discount_total" | "total_ht" | "total_tax" | "total" | "status" | "effective_status" | "notes" | "terms" | "options" | "paid" | "remaining" | "credited"
-  > & { lines: Line[] };
+  > & { lines: Line[]; verify?: DocVerify | null };
   party: Partial<Party> | null;
   biz: Pick<BizSettings, "company" | "legal" | "bank" | "branding" | "print" | "columns" | "footer">;
+};
+
+/** Document kinds that can carry the authenticity QR (Paramètres → QR d’authenticité). */
+export type VerifyDocKind = DocType | "contract" | "hr";
+
+/**
+ * Authenticity QR of an issued document (api/_lib/verify.js). The token is created by the server when the document
+ * is issued; `path` (/v/<token>) is made absolute with the site origin before it is encoded in the QR.
+ * active: QR printed · draft: not issued yet (no QR) · revoked: removed by the admin until a new one is generated.
+ */
+export type DocVerify = {
+  state: "active" | "draft" | "revoked" | "unavailable";
+  token?: string;
+  path?: string;
+  fingerprint?: string;
+  checks?: number;
+  last_check_at?: string | null;
+  created_at?: string | null;
+  revoked_at?: string | null;
+  recent?: { at: string; country: string; device: string }[];
 };

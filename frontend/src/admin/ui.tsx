@@ -518,6 +518,8 @@ const ERRORS: Record<string, string> = {
   ai_timeout: "L'assistant IA a mis trop de temps à répondre. Réessayez.",
   ai_unreachable: "Impossible de joindre l'assistant IA.",
   ai_empty: "Écrivez d'abord un texte dans ce champ.",
+  invalid_iban: "IBAN invalide : vérifiez le format (MA + 26 chiffres) et la clé de contrôle.",
+  invalid_swift: "Code SWIFT / BIC invalide (8 ou 11 caractères).",
   server_error: "Server error. Please try again.",
 };
 

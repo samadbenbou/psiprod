@@ -1,0 +1,2272 @@
+{
+  "QR codes": {
+    "fr": "QR codes",
+    "en": "QR codes",
+    "ar": "رموز QR"
+  },
+  "QR code": {
+    "fr": "QR code",
+    "en": "QR code",
+    "ar": "رمز QR"
+  },
+  "scan": {
+    "fr": "scan",
+    "en": "scan",
+    "ar": "مسح"
+  },
+  "scans": {
+    "fr": "scans",
+    "en": "scans",
+    "ar": "عمليات مسح"
+  },
+  "Badge": {
+    "fr": "Badge",
+    "en": "Badge",
+    "ar": "شارة"
+  },
+  "Badges": {
+    "fr": "Badges",
+    "en": "Badges",
+    "ar": "الشارات"
+  },
+  "7 jours": {
+    "fr": "7 jours",
+    "en": "7 days",
+    "ar": "7 أيام"
+  },
+  "90 jours": {
+    "fr": "90 jours",
+    "en": "90 days",
+    "ar": "90 يومًا"
+  },
+  "12 mois": {
+    "fr": "12 mois",
+    "en": "12 months",
+    "ar": "12 شهرًا"
+  },
+  "Personnalisée": {
+    "fr": "Personnalisée",
+    "en": "Custom",
+    "ar": "مخصصة"
+  },
+  "Semaine du {d}": {
+    "fr": "Semaine du {d}",
+    "en": "Week of {d}",
+    "ar": "أسبوع {d}"
+  },
+  "Dossier « {f} »": {
+    "fr": "Dossier « {f} »",
+    "en": "Folder “{f}”",
+    "ar": "المجلد «{f}»"
+  },
+  "Statistiques des scans": {
+    "fr": "Statistiques des scans",
+    "en": "Scan statistics",
+    "ar": "إحصائيات المسح"
+  },
+  "Scans des QR codes dynamiques : quand, où et avec quels téléphones. Les robots et les aperçus de liens ne sont pas comptés.": {
+    "fr": "Scans des QR codes dynamiques : quand, où et avec quels téléphones. Les robots et les aperçus de liens ne sont pas comptés.",
+    "en": "Scans of dynamic QR codes: when, where and with which phones. Bots and link previews are not counted.",
+    "ar": "عمليات مسح رموز QR الديناميكية: متى وأين وبأي هواتف. لا تُحتسب الروبوتات ومعاينات الروابط."
+  },
+  "Exporter (CSV)": {
+    "fr": "Exporter (CSV)",
+    "en": "Export (CSV)",
+    "ar": "تصدير (CSV)"
+  },
+  "Rapport imprimable": {
+    "fr": "Rapport imprimable",
+    "en": "Printable report",
+    "ar": "تقرير قابل للطباعة"
+  },
+  "Désactivé": {
+    "fr": "Désactivé",
+    "en": "Disabled",
+    "ar": "معطّل"
+  },
+  "Modifier le QR code": {
+    "fr": "Modifier le QR code",
+    "en": "Edit the QR code",
+    "ar": "تعديل رمز QR"
+  },
+  "Tous les QR codes": {
+    "fr": "Tous les QR codes",
+    "en": "All QR codes",
+    "ar": "كل رموز QR"
+  },
+  "Dossier": {
+    "fr": "Dossier",
+    "en": "Folder",
+    "ar": "المجلد"
+  },
+  "Tous les dossiers": {
+    "fr": "Tous les dossiers",
+    "en": "All folders",
+    "ar": "كل المجلدات"
+  },
+  "Aucun scan sur cette période": {
+    "fr": "Aucun scan sur cette période",
+    "en": "No scans in this period",
+    "ar": "لا توجد عمليات مسح في هذه الفترة"
+  },
+  "Un scan est compté quand quelqu'un ouvre le lien court d'un QR code dynamique. Les codes statiques ne peuvent pas être suivis.": {
+    "fr": "Un scan est compté quand quelqu'un ouvre le lien court d'un QR code dynamique. Les codes statiques ne peuvent pas être suivis.",
+    "en": "A scan is counted when someone opens the short link of a dynamic QR code. Static codes cannot be tracked.",
+    "ar": "يُحتسب المسح عندما يفتح شخص ما الرابط المختصر لرمز QR ديناميكي. لا يمكن تتبع الرموز الثابتة."
+  },
+  "Scans": {
+    "fr": "Scans",
+    "en": "Scans",
+    "ar": "عمليات المسح"
+  },
+  "Période précédente : {n}": {
+    "fr": "Période précédente : {n}",
+    "en": "Previous period: {n}",
+    "ar": "الفترة السابقة: {n}"
+  },
+  "Scanners uniques": {
+    "fr": "Scanners uniques",
+    "en": "Unique scanners",
+    "ar": "الماسحون الفريدون"
+  },
+  "Une personne est comptée une fois par jour et par code": {
+    "fr": "Une personne est comptée une fois par jour et par code",
+    "en": "A person is counted once per day and per code",
+    "ar": "يُحتسب الشخص مرة واحدة في اليوم لكل رمز"
+  },
+  "Aujourd'hui": {
+    "fr": "Aujourd'hui",
+    "en": "Today",
+    "ar": "اليوم"
+  },
+  "Dernier scan : {d}": {
+    "fr": "Dernier scan : {d}",
+    "en": "Last scan: {d}",
+    "ar": "آخر مسح: {d}"
+  },
+  "Aucun scan pour l'instant": {
+    "fr": "Aucun scan pour l'instant",
+    "en": "No scans yet",
+    "ar": "لا توجد عمليات مسح بعد"
+  },
+  "Depuis la création": {
+    "fr": "Depuis la création",
+    "en": "Since creation",
+    "ar": "منذ الإنشاء"
+  },
+  "7 derniers jours : {a} · 30 derniers jours : {b}": {
+    "fr": "7 derniers jours : {a} · 30 derniers jours : {b}",
+    "en": "Last 7 days: {a} · last 30 days: {b}",
+    "ar": "آخر 7 أيام: {a} · آخر 30 يومًا: {b}"
+  },
+  "7 derniers jours": {
+    "fr": "7 derniers jours",
+    "en": "Last 7 days",
+    "ar": "آخر 7 أيام"
+  },
+  "Pays principal": {
+    "fr": "Pays principal",
+    "en": "Top country",
+    "ar": "البلد الأول"
+  },
+  "{p} % des scans": {
+    "fr": "{p} % des scans",
+    "en": "{p}% of scans",
+    "ar": "{p}% من عمليات المسح"
+  },
+  "Appareil principal": {
+    "fr": "Appareil principal",
+    "en": "Top device",
+    "ar": "الجهاز الأول"
+  },
+  "Évolution des scans": {
+    "fr": "Évolution des scans",
+    "en": "Scans over time",
+    "ar": "تطور عمليات المسح"
+  },
+  "Du {a} au {b}": {
+    "fr": "Du {a} au {b}",
+    "en": "From {a} to {b}",
+    "ar": "من {a} إلى {b}"
+  },
+  "Regrouper par": {
+    "fr": "Regrouper par",
+    "en": "Group by",
+    "ar": "التجميع حسب"
+  },
+  "Jour": {
+    "fr": "Jour",
+    "en": "Day",
+    "ar": "اليوم"
+  },
+  "Semaine": {
+    "fr": "Semaine",
+    "en": "Week",
+    "ar": "الأسبوع"
+  },
+  "Villes": {
+    "fr": "Villes",
+    "en": "Cities",
+    "ar": "المدن"
+  },
+  "Le pays est détecté sur le site en ligne uniquement": {
+    "fr": "Le pays est détecté sur le site en ligne uniquement",
+    "en": "The country is detected on the live website only",
+    "ar": "يُكتشف البلد على الموقع المنشور فقط"
+  },
+  "La ville est détectée sur le site en ligne uniquement": {
+    "fr": "La ville est détectée sur le site en ligne uniquement",
+    "en": "The city is detected on the live website only",
+    "ar": "تُكتشف المدينة على الموقع المنشور فقط"
+  },
+  "Appareils": {
+    "fr": "Appareils",
+    "en": "Devices",
+    "ar": "الأجهزة"
+  },
+  "Systèmes": {
+    "fr": "Systèmes",
+    "en": "Operating systems",
+    "ar": "أنظمة التشغيل"
+  },
+  "Versions des systèmes": {
+    "fr": "Versions des systèmes",
+    "en": "System versions",
+    "ar": "إصدارات الأنظمة"
+  },
+  "Marques de téléphones": {
+    "fr": "Marques de téléphones",
+    "en": "Phone brands",
+    "ar": "علامات الهواتف"
+  },
+  "Android (marque inconnue)": {
+    "fr": "Android (marque inconnue)",
+    "en": "Android (unknown brand)",
+    "ar": "أندرويد (علامة غير معروفة)"
+  },
+  "Selon le navigateur : certaines marques Android ne sont pas identifiables.": {
+    "fr": "Selon le navigateur : certaines marques Android ne sont pas identifiables.",
+    "en": "Depends on the browser: some Android brands cannot be identified.",
+    "ar": "حسب المتصفح: بعض علامات أندرويد لا يمكن التعرف عليها."
+  },
+  "Navigateurs et applications": {
+    "fr": "Navigateurs et applications",
+    "en": "Browsers and apps",
+    "ar": "المتصفحات والتطبيقات"
+  },
+  "Instagram, Facebook… = scan ouvert dans l'application.": {
+    "fr": "Instagram, Facebook… = scan ouvert dans l'application.",
+    "en": "Instagram, Facebook… = scan opened inside the app.",
+    "ar": "Instagram وFacebook… = مسح فُتح داخل التطبيق."
+  },
+  "Langues des téléphones": {
+    "fr": "Langues des téléphones",
+    "en": "Phone languages",
+    "ar": "لغات الهواتف"
+  },
+  "QR codes les plus scannés": {
+    "fr": "QR codes les plus scannés",
+    "en": "Most scanned QR codes",
+    "ar": "رموز QR الأكثر مسحًا"
+  },
+  "Uniques": {
+    "fr": "Uniques",
+    "en": "Unique",
+    "ar": "فريدة"
+  },
+  "Scans par type": {
+    "fr": "Scans par type",
+    "en": "Scans by type",
+    "ar": "عمليات المسح حسب النوع"
+  },
+  "Fuseau horaire : {tz}. Données anonymisées : aucune adresse IP n'est conservée (empreinte quotidienne non réversible).": {
+    "fr": "Fuseau horaire : {tz}. Données anonymisées : aucune adresse IP n'est conservée (empreinte quotidienne non réversible).",
+    "en": "Time zone: {tz}. Anonymised data: no IP address is stored (irreversible daily fingerprint).",
+    "ar": "المنطقة الزمنية: {tz}. بيانات مجهولة الهوية: لا يُحتفظ بأي عنوان IP (بصمة يومية غير قابلة للعكس)."
+  },
+  "Voir moins": {
+    "fr": "Voir moins",
+    "en": "Show less",
+    "ar": "عرض أقل"
+  },
+  "Voir {n} de plus": {
+    "fr": "Voir {n} de plus",
+    "en": "Show {n} more",
+    "ar": "عرض {n} إضافية"
+  },
+  "Jours et heures de scan": {
+    "fr": "Jours et heures de scan",
+    "en": "Scan days and hours",
+    "ar": "أيام وساعات المسح"
+  },
+  "Pic : le {d} vers {h} h ({tz})": {
+    "fr": "Pic : le {d} vers {h} h ({tz})",
+    "en": "Peak: {d} around {h}:00 ({tz})",
+    "ar": "الذروة: {d} حوالي الساعة {h} ({tz})"
+  },
+  "Heure locale ({tz})": {
+    "fr": "Heure locale ({tz})",
+    "en": "Local time ({tz})",
+    "ar": "التوقيت المحلي ({tz})"
+  },
+  "Moins": {
+    "fr": "Moins",
+    "en": "Less",
+    "ar": "أقل"
+  },
+  "Plus": {
+    "fr": "Plus",
+    "en": "More",
+    "ar": "أكثر"
+  },
+  "Rapport des scans QR": {
+    "fr": "Rapport des scans QR",
+    "en": "QR scan report",
+    "ar": "تقرير مسح رموز QR"
+  },
+  "Généré le {d}": {
+    "fr": "Généré le {d}",
+    "en": "Generated on {d}",
+    "ar": "أُنشئ في {d}"
+  },
+  "vs période précédente": {
+    "fr": "vs période précédente",
+    "en": "vs previous period",
+    "ar": "مقارنة بالفترة السابقة"
+  },
+  "Maximum : {n} scans": {
+    "fr": "Maximum : {n} scans",
+    "en": "Maximum: {n} scans",
+    "ar": "الحد الأقصى: {n} عملية مسح"
+  },
+  "Marque": {
+    "fr": "Marque",
+    "en": "Brand",
+    "ar": "العلامة"
+  },
+  "Navigateur": {
+    "fr": "Navigateur",
+    "en": "Browser",
+    "ar": "المتصفح"
+  },
+  "Données anonymisées : aucune adresse IP n'est conservée. Les robots et les aperçus de liens (WhatsApp, Facebook…) ne sont pas comptés. Un scanner unique est compté une fois par jour et par code.": {
+    "fr": "Données anonymisées : aucune adresse IP n'est conservée. Les robots et les aperçus de liens (WhatsApp, Facebook…) ne sont pas comptés. Un scanner unique est compté une fois par jour et par code.",
+    "en": "Anonymised data: no IP address is stored. Bots and link previews (WhatsApp, Facebook…) are not counted. A unique scanner is counted once per day and per code.",
+    "ar": "بيانات مجهولة الهوية: لا يُحتفظ بأي عنوان IP. لا تُحتسب الروبوتات ومعاينات الروابط (WhatsApp وFacebook…). يُحتسب الماسح الفريد مرة واحدة في اليوم لكل رمز."
+  },
+  "Noir": {
+    "fr": "Noir",
+    "en": "Black",
+    "ar": "أسود"
+  },
+  "Rouge": {
+    "fr": "Rouge",
+    "en": "Red",
+    "ar": "أحمر"
+  },
+  "Papier": {
+    "fr": "Papier",
+    "en": "Paper",
+    "ar": "ورقي"
+  },
+  "Festival": {
+    "fr": "Festival",
+    "en": "Festival",
+    "ar": "مهرجان"
+  },
+  "Staff": {
+    "fr": "Staff",
+    "en": "Staff",
+    "ar": "طاقم العمل"
+  },
+  "Artiste": {
+    "fr": "Artiste",
+    "en": "Artist",
+    "ar": "فنان"
+  },
+  "Presse": {
+    "fr": "Presse",
+    "en": "Press",
+    "ar": "الصحافة"
+  },
+  "VIP": {
+    "fr": "VIP",
+    "en": "VIP",
+    "ar": "كبار الضيوف"
+  },
+  "Bénévole": {
+    "fr": "Bénévole",
+    "en": "Volunteer",
+    "ar": "متطوع"
+  },
+  "Prestataire": {
+    "fr": "Prestataire",
+    "en": "Supplier",
+    "ar": "مزوّد خدمات"
+  },
+  "Équipe": {
+    "fr": "Équipe",
+    "en": "Team",
+    "ar": "الفريق"
+  },
+  "Personnel (RH)": {
+    "fr": "Personnel (RH)",
+    "en": "Staff (HR)",
+    "ar": "الموظفون (الموارد البشرية)"
+  },
+  "Accréditations": {
+    "fr": "Accréditations",
+    "en": "Accreditations",
+    "ar": "الاعتمادات"
+  },
+  "Ajoutés": {
+    "fr": "Ajoutés",
+    "en": "Added",
+    "ar": "المُضافون"
+  },
+  "Badges et accréditations": {
+    "fr": "Badges et accréditations",
+    "en": "Badges and accreditations",
+    "ar": "الشارات والاعتمادات"
+  },
+  "Cartes d'équipe au format carte bancaire (CR80, 85,6 × 54 mm) et badges de festival, avec un QR code vCard au verso.": {
+    "fr": "Cartes d'équipe au format carte bancaire (CR80, 85,6 × 54 mm) et badges de festival, avec un QR code vCard au verso.",
+    "en": "Team ID cards in credit-card size (CR80, 85.6 × 54 mm) and festival badges, with a vCard QR code on the back.",
+    "ar": "بطاقات الفريق بحجم البطاقة البنكية (CR80، ‏85.6 × 54 مم) وشارات المهرجانات، مع رمز QR لبطاقة الاتصال على الظهر."
+  },
+  "Imprimer {n} badge": {
+    "fr": "Imprimer {n} badge",
+    "en": "Print {n} badge",
+    "ar": "طباعة {n} شارة"
+  },
+  "Imprimer {n} badges": {
+    "fr": "Imprimer {n} badges",
+    "en": "Print {n} badges",
+    "ar": "طباعة {n} شارات"
+  },
+  "Modèle": {
+    "fr": "Modèle",
+    "en": "Template",
+    "ar": "القالب"
+  },
+  "Type de badge": {
+    "fr": "Type de badge",
+    "en": "Badge type",
+    "ar": "نوع الشارة"
+  },
+  "Carte d'équipe": {
+    "fr": "Carte d'équipe",
+    "en": "Team ID card",
+    "ar": "بطاقة الفريق"
+  },
+  "Accréditation festival": {
+    "fr": "Accréditation festival",
+    "en": "Festival accreditation",
+    "ar": "اعتماد المهرجان"
+  },
+  "Orientation": {
+    "fr": "Orientation",
+    "en": "Orientation",
+    "ar": "الاتجاه"
+  },
+  "Paysage": {
+    "fr": "Paysage",
+    "en": "Landscape",
+    "ar": "أفقي"
+  },
+  "Portrait": {
+    "fr": "Portrait",
+    "en": "Portrait",
+    "ar": "عمودي"
+  },
+  "Langue de la carte": {
+    "fr": "Langue de la carte",
+    "en": "Card language",
+    "ar": "لغة البطاقة"
+  },
+  "Nom de l'événement": {
+    "fr": "Nom de l'événement",
+    "en": "Event name",
+    "ar": "اسم الحدث"
+  },
+  "Festival Lumières 2027": {
+    "fr": "Festival Lumières 2027",
+    "en": "Lights Festival 2027",
+    "ar": "مهرجان الأضواء 2027"
+  },
+  "Dates / lieu": {
+    "fr": "Dates / lieu",
+    "en": "Dates / venue",
+    "ar": "التواريخ / المكان"
+  },
+  "12–14 juin · Casablanca": {
+    "fr": "12–14 juin · Casablanca",
+    "en": "12–14 June · Casablanca",
+    "ar": "12–14 يونيو · الدار البيضاء"
+  },
+  "Catégorie par défaut": {
+    "fr": "Catégorie par défaut",
+    "en": "Default category",
+    "ar": "الفئة الافتراضية"
+  },
+  "Chaque personne ajoutée peut avoir sa propre catégorie (couleur d'accès).": {
+    "fr": "Chaque personne ajoutée peut avoir sa propre catégorie (couleur d'accès).",
+    "en": "Each added person can have their own category (access colour).",
+    "ar": "يمكن أن تكون لكل شخص مُضاف فئته الخاصة (لون الدخول)."
+  },
+  "Fond": {
+    "fr": "Fond",
+    "en": "Background",
+    "ar": "الخلفية"
+  },
+  "Accent": {
+    "fr": "Accent",
+    "en": "Accent",
+    "ar": "لون التمييز"
+  },
+  "QR code au verso": {
+    "fr": "QR code au verso",
+    "en": "QR code on the back",
+    "ar": "رمز QR على الظهر"
+  },
+  "Un code vCard par personne, créé automatiquement, modifiable et suivi (dossier « Badges »).": {
+    "fr": "Un code vCard par personne, créé automatiquement, modifiable et suivi (dossier « Badges »).",
+    "en": "One vCard code per person, created automatically, editable and tracked (“Badges” folder).",
+    "ar": "رمز بطاقة اتصال لكل شخص، يُنشأ تلقائيًا، قابل للتعديل والتتبع (مجلد «الشارات»)."
+  },
+  "La vCard est dans le code : sans connexion, mais non modifiable et plus dense.": {
+    "fr": "La vCard est dans le code : sans connexion, mais non modifiable et plus dense.",
+    "en": "The vCard is inside the code: works offline, but cannot be edited and is denser.",
+    "ar": "بطاقة الاتصال داخل الرمز: تعمل دون اتصال، لكنها غير قابلة للتعديل وأكثر كثافة."
+  },
+  "Dynamique": {
+    "fr": "Dynamique",
+    "en": "Dynamic",
+    "ar": "ديناميكي"
+  },
+  "Statique": {
+    "fr": "Statique",
+    "en": "Static",
+    "ar": "ثابت"
+  },
+  "Matricule (personnel RH)": {
+    "fr": "Matricule (personnel RH)",
+    "en": "Employee ID (HR staff)",
+    "ar": "رقم التسجيل (موظفو الموارد البشرية)"
+  },
+  "Contact au verso (carte perdue, urgence)": {
+    "fr": "Contact au verso (carte perdue, urgence)",
+    "en": "Contact on the back (lost card, emergency)",
+    "ar": "جهة الاتصال على الظهر (بطاقة مفقودة، طوارئ)"
+  },
+  "Société": {
+    "fr": "Société",
+    "en": "Company",
+    "ar": "الشركة"
+  },
+  "Personnes": {
+    "fr": "Personnes",
+    "en": "People",
+    "ar": "الأشخاص"
+  },
+  "Cochez les personnes à imprimer ; cliquez sur un nom pour l'aperçu.": {
+    "fr": "Cochez les personnes à imprimer ; cliquez sur un nom pour l'aperçu.",
+    "en": "Tick the people to print; click a name to preview.",
+    "ar": "حدّد الأشخاص المراد طباعة شاراتهم؛ انقر على اسم لمعاينته."
+  },
+  "Tout désélectionner": {
+    "fr": "Tout désélectionner",
+    "en": "Deselect all",
+    "ar": "إلغاء تحديد الكل"
+  },
+  "Ajouter une personne": {
+    "fr": "Ajouter une personne",
+    "en": "Add a person",
+    "ar": "إضافة شخص"
+  },
+  "Importer une liste": {
+    "fr": "Importer une liste",
+    "en": "Import a list",
+    "ar": "استيراد قائمة"
+  },
+  "Aucun membre publié dans Équipe.": {
+    "fr": "Aucun membre publié dans Équipe.",
+    "en": "No published member in Team.",
+    "ar": "لا يوجد عضو منشور في الفريق."
+  },
+  "Aucun employé.": {
+    "fr": "Aucun employé.",
+    "en": "No employees.",
+    "ar": "لا يوجد موظفون."
+  },
+  "Ajoutez des personnes (invités, artistes, presse, bénévoles…) ou importez une liste.": {
+    "fr": "Ajoutez des personnes (invités, artistes, presse, bénévoles…) ou importez une liste.",
+    "en": "Add people (guests, artists, press, volunteers…) or import a list.",
+    "ar": "أضف أشخاصًا (ضيوف، فنانون، صحافة، متطوعون…) أو استورد قائمة."
+  },
+  "Sélectionner {name}": {
+    "fr": "Sélectionner {name}",
+    "en": "Select {name}",
+    "ar": "تحديد {name}"
+  },
+  "{n} personne sélectionnée": {
+    "fr": "{n} personne sélectionnée",
+    "en": "{n} person selected",
+    "ar": "تم تحديد {n} شخص"
+  },
+  "{n} personnes sélectionnées": {
+    "fr": "{n} personnes sélectionnées",
+    "en": "{n} people selected",
+    "ar": "تم تحديد {n} أشخاص"
+  },
+  "{n} planche A4": {
+    "fr": "{n} planche A4",
+    "en": "{n} A4 sheet",
+    "ar": "{n} ورقة A4"
+  },
+  "{n} planches A4": {
+    "fr": "{n} planches A4",
+    "en": "{n} A4 sheets",
+    "ar": "{n} أوراق A4"
+  },
+  "Vider": {
+    "fr": "Vider",
+    "en": "Clear",
+    "ar": "إفراغ"
+  },
+  "Le QR code de cette personne sera créé à l'impression ou au téléchargement (aperçu provisoire).": {
+    "fr": "Le QR code de cette personne sera créé à l'impression ou au téléchargement (aperçu provisoire).",
+    "en": "This person's QR code will be created when printing or downloading (temporary preview).",
+    "ar": "سيُنشأ رمز QR لهذا الشخص عند الطباعة أو التنزيل (معاينة مؤقتة)."
+  },
+  "vCard statique : code dense, imprimez en bonne qualité et testez-le avant de lancer la série.": {
+    "fr": "vCard statique : code dense, imprimez en bonne qualité et testez-le avant de lancer la série.",
+    "en": "Static vCard: dense code, print in good quality and test it before printing the whole batch.",
+    "ar": "بطاقة اتصال ثابتة: رمز كثيف، اطبعه بجودة جيدة واختبره قبل طباعة الدفعة كاملة."
+  },
+  "PNG (recto + verso)": {
+    "fr": "PNG (recto + verso)",
+    "en": "PNG (front + back)",
+    "ar": "PNG (الوجه + الظهر)"
+  },
+  "PDF de la carte": {
+    "fr": "PDF de la carte",
+    "en": "Card PDF",
+    "ar": "ملف PDF للبطاقة"
+  },
+  "Choisissez ou ajoutez une personne.": {
+    "fr": "Choisissez ou ajoutez une personne.",
+    "en": "Choose or add a person.",
+    "ar": "اختر شخصًا أو أضفه."
+  },
+  "Impression": {
+    "fr": "Impression",
+    "en": "Printing",
+    "ar": "الطباعة"
+  },
+  "Ordre des pages": {
+    "fr": "Ordre des pages",
+    "en": "Page order",
+    "ar": "ترتيب الصفحات"
+  },
+  "Recto-verso alterné": {
+    "fr": "Recto-verso alterné",
+    "en": "Alternating front/back",
+    "ar": "وجه وظهر بالتناوب"
+  },
+  "Rectos puis versos": {
+    "fr": "Rectos puis versos",
+    "en": "All fronts, then all backs",
+    "ar": "كل الأوجه ثم كل الظهور"
+  },
+  "Planche A4 : {n} cartes par page, avec traits de coupe.": {
+    "fr": "Planche A4 : {n} cartes par page, avec traits de coupe.",
+    "en": "A4 sheet: {n} cards per page, with crop marks.",
+    "ar": "ورقة A4: ‏{n} بطاقات في الصفحة، مع علامات القص."
+  },
+  "Versos en miroir : imprimez en recto-verso, retournement sur le bord long, à l'échelle 100 % (sans « ajuster à la page »).": {
+    "fr": "Versos en miroir : imprimez en recto-verso, retournement sur le bord long, à l'échelle 100 % (sans « ajuster à la page »).",
+    "en": "Backs are mirrored: print double-sided, flip on long edge, at 100% scale (no “fit to page”).",
+    "ar": "الظهور معكوسة: اطبع على الوجهين مع القلب على الحافة الطويلة، بمقياس 100% (دون «ملاءمة الصفحة»)."
+  },
+  "Pour du PVC, enregistrez en PDF depuis la fenêtre d'impression et envoyez-le à l'imprimeur.": {
+    "fr": "Pour du PVC, enregistrez en PDF depuis la fenêtre d'impression et envoyez-le à l'imprimeur.",
+    "en": "For PVC cards, save as PDF from the print dialog and send it to the printer.",
+    "ar": "لبطاقات PVC، احفظ الملف بصيغة PDF من نافذة الطباعة وأرسله إلى المطبعة."
+  },
+  "{n} personne ajoutée": {
+    "fr": "{n} personne ajoutée",
+    "en": "{n} person added",
+    "ar": "تمت إضافة {n} شخص"
+  },
+  "{n} personnes ajoutées": {
+    "fr": "{n} personnes ajoutées",
+    "en": "{n} people added",
+    "ar": "تمت إضافة {n} أشخاص"
+  },
+  "Personne": {
+    "fr": "Personne",
+    "en": "Person",
+    "ar": "شخص"
+  },
+  "Fonction / rôle": {
+    "fr": "Fonction / rôle",
+    "en": "Job / role",
+    "ar": "الوظيفة / الدور"
+  },
+  "Organisation": {
+    "fr": "Organisation",
+    "en": "Organisation",
+    "ar": "المؤسسة"
+  },
+  "Catégorie (accréditation)": {
+    "fr": "Catégorie (accréditation)",
+    "en": "Category (accreditation)",
+    "ar": "الفئة (الاعتماد)"
+  },
+  "Les personnes ajoutées ici restent dans ce navigateur uniquement.": {
+    "fr": "Les personnes ajoutées ici restent dans ce navigateur uniquement.",
+    "en": "People added here are kept in this browser only.",
+    "ar": "يُحتفظ بالأشخاص المضافين هنا في هذا المتصفح فقط."
+  },
+  "Ajouter {n} personne": {
+    "fr": "Ajouter {n} personne",
+    "en": "Add {n} person",
+    "ar": "إضافة {n} شخص"
+  },
+  "Ajouter {n} personnes": {
+    "fr": "Ajouter {n} personnes",
+    "en": "Add {n} people",
+    "ar": "إضافة {n} أشخاص"
+  },
+  "Une personne par ligne. Colonnes séparées par un point-virgule ou une tabulation (copier-coller depuis Excel) : Nom ; Fonction ; Catégorie ; Organisation ; Téléphone ; E-mail.": {
+    "fr": "Une personne par ligne. Colonnes séparées par un point-virgule ou une tabulation (copier-coller depuis Excel) : Nom ; Fonction ; Catégorie ; Organisation ; Téléphone ; E-mail.",
+    "en": "One person per line. Columns separated by a semicolon or a tab (copy-paste from Excel): Name; Job; Category; Organisation; Phone; Email.",
+    "ar": "شخص واحد في كل سطر. أعمدة مفصولة بفاصلة منقوطة أو بعلامة جدولة (نسخ ولصق من Excel): الاسم؛ الوظيفة؛ الفئة؛ المؤسسة؛ الهاتف؛ البريد الإلكتروني."
+  },
+  "Catégories : {list}": {
+    "fr": "Catégories : {list}",
+    "en": "Categories: {list}",
+    "ar": "الفئات: {list}"
+  },
+  "Adresse du site (URL)": {
+    "fr": "Adresse du site (URL)",
+    "en": "Website address (URL)",
+    "ar": "عنوان الموقع (URL)"
+  },
+  "Les visiteurs sont redirigés vers cette adresse.": {
+    "fr": "Les visiteurs sont redirigés vers cette adresse.",
+    "en": "Visitors are redirected to this address.",
+    "ar": "يُعاد توجيه الزوار إلى هذا العنوان."
+  },
+  "Directrice de production": {
+    "fr": "Directrice de production",
+    "en": "Production manager",
+    "ar": "مديرة الإنتاج"
+  },
+  "Téléphone fixe": {
+    "fr": "Téléphone fixe",
+    "en": "Landline",
+    "ar": "الهاتف الثابت"
+  },
+  "Coulisses du tournage": {
+    "fr": "Coulisses du tournage",
+    "en": "Behind the scenes",
+    "ar": "كواليس التصوير"
+  },
+  "Texte du bouton (facultatif)": {
+    "fr": "Texte du bouton (facultatif)",
+    "en": "Button text (optional)",
+    "ar": "نص الزر (اختياري)"
+  },
+  "Voir le projet": {
+    "fr": "Voir le projet",
+    "en": "View the project",
+    "ar": "عرض المشروع"
+  },
+  "Lien du bouton": {
+    "fr": "Lien du bouton",
+    "en": "Button link",
+    "ar": "رابط الزر"
+  },
+  "Fichier (PDF, image…)": {
+    "fr": "Fichier (PDF, image…)",
+    "en": "File (PDF, image…)",
+    "ar": "الملف (PDF، صورة…)"
+  },
+  "Choisissez un fichier de la médiathèque ou collez un lien. Le QR code ouvre directement le fichier.": {
+    "fr": "Choisissez un fichier de la médiathèque ou collez un lien. Le QR code ouvre directement le fichier.",
+    "en": "Choose a file from the media library or paste a link. The QR code opens the file directly.",
+    "ar": "اختر ملفًا من مكتبة الوسائط أو الصق رابطًا. يفتح رمز QR الملف مباشرة."
+  },
+  "Vidéo": {
+    "fr": "Vidéo",
+    "en": "Video",
+    "ar": "الفيديو"
+  },
+  "Lien YouTube ou Vimeo, ou une vidéo de la médiathèque.": {
+    "fr": "Lien YouTube ou Vimeo, ou une vidéo de la médiathèque.",
+    "en": "YouTube or Vimeo link, or a video from the media library.",
+    "ar": "رابط YouTube أو Vimeo، أو فيديو من مكتبة الوسائط."
+  },
+  "Au scan": {
+    "fr": "Au scan",
+    "en": "When scanned",
+    "ar": "عند المسح"
+  },
+  "Ouvrir la vidéo directement": {
+    "fr": "Ouvrir la vidéo directement",
+    "en": "Open the video directly",
+    "ar": "فتح الفيديو مباشرة"
+  },
+  "Afficher une page avec la vidéo": {
+    "fr": "Afficher une page avec la vidéo",
+    "en": "Show a page with the video",
+    "ar": "عرض صفحة تتضمن الفيديو"
+  },
+  "Nom du lieu": {
+    "fr": "Nom du lieu",
+    "en": "Place name",
+    "ar": "اسم المكان"
+  },
+  "Studio PSIPROD": {
+    "fr": "Studio PSIPROD",
+    "en": "PSIPROD studio",
+    "ar": "استوديو PSIPROD"
+  },
+  "Boulevard d'Anfa, Casablanca": {
+    "fr": "Boulevard d'Anfa, Casablanca",
+    "en": "Boulevard d'Anfa, Casablanca",
+    "ar": "شارع أنفا، الدار البيضاء"
+  },
+  "Latitude": {
+    "fr": "Latitude",
+    "en": "Latitude",
+    "ar": "خط العرض"
+  },
+  "Longitude": {
+    "fr": "Longitude",
+    "en": "Longitude",
+    "ar": "خط الطول"
+  },
+  "Lien Google Maps (facultatif)": {
+    "fr": "Lien Google Maps (facultatif)",
+    "en": "Google Maps link (optional)",
+    "ar": "رابط خرائط Google (اختياري)"
+  },
+  "Indications d'accès": {
+    "fr": "Indications d'accès",
+    "en": "Directions",
+    "ar": "إرشادات الوصول"
+  },
+  "Entrée par la porte B, parking gratuit": {
+    "fr": "Entrée par la porte B, parking gratuit",
+    "en": "Entrance through gate B, free parking",
+    "ar": "الدخول من البوابة B، موقف سيارات مجاني"
+  },
+  "Logo / photo de profil": {
+    "fr": "Logo / photo de profil",
+    "en": "Logo / profile picture",
+    "ar": "الشعار / صورة الملف الشخصي"
+  },
+  "Image de couverture": {
+    "fr": "Image de couverture",
+    "en": "Cover image",
+    "ar": "صورة الغلاف"
+  },
+  "Sous-titre": {
+    "fr": "Sous-titre",
+    "en": "Subtitle",
+    "ar": "العنوان الفرعي"
+  },
+  "Organisateur": {
+    "fr": "Organisateur",
+    "en": "Organiser",
+    "ar": "المنظِّم"
+  },
+  "Journée entière (sans horaires)": {
+    "fr": "Journée entière (sans horaires)",
+    "en": "All day (no times)",
+    "ar": "طوال اليوم (دون أوقات)"
+  },
+  "Fin": {
+    "fr": "Fin",
+    "en": "End",
+    "ar": "النهاية"
+  },
+  "Fuseau horaire": {
+    "fr": "Fuseau horaire",
+    "en": "Time zone",
+    "ar": "المنطقة الزمنية"
+  },
+  "Lieu": {
+    "fr": "Lieu",
+    "en": "Venue",
+    "ar": "المكان"
+  },
+  "Parc de la Ligue Arabe": {
+    "fr": "Parc de la Ligue Arabe",
+    "en": "Arab League Park",
+    "ar": "حديقة الجامعة العربية"
+  },
+  "Visuel / affiche": {
+    "fr": "Visuel / affiche",
+    "en": "Visual / poster",
+    "ar": "الصورة / الملصق"
+  },
+  "Programme / description": {
+    "fr": "Programme / description",
+    "en": "Programme / description",
+    "ar": "البرنامج / الوصف"
+  },
+  "Lien billetterie": {
+    "fr": "Lien billetterie",
+    "en": "Ticketing link",
+    "ar": "رابط التذاكر"
+  },
+  "Texte du bouton billetterie": {
+    "fr": "Texte du bouton billetterie",
+    "en": "Ticket button text",
+    "ar": "نص زر التذاكر"
+  },
+  "Réserver": {
+    "fr": "Réserver",
+    "en": "Book",
+    "ar": "احجز"
+  },
+  "Site de l'événement": {
+    "fr": "Site de l'événement",
+    "en": "Event website",
+    "ar": "موقع الحدث"
+  },
+  "Nom de l'application": {
+    "fr": "Nom de l'application",
+    "en": "App name",
+    "ar": "اسم التطبيق"
+  },
+  "Icône": {
+    "fr": "Icône",
+    "en": "Icon",
+    "ar": "الأيقونة"
+  },
+  "Lien App Store (iPhone)": {
+    "fr": "Lien App Store (iPhone)",
+    "en": "App Store link (iPhone)",
+    "ar": "رابط App Store ‏(iPhone)"
+  },
+  "Lien Google Play (Android)": {
+    "fr": "Lien Google Play (Android)",
+    "en": "Google Play link (Android)",
+    "ar": "رابط Google Play ‏(أندرويد)"
+  },
+  "Lien pour les ordinateurs": {
+    "fr": "Lien pour les ordinateurs",
+    "en": "Link for computers",
+    "ar": "رابط لأجهزة الكمبيوتر"
+  },
+  "Les iPhone vont vers l'App Store, les Android vers Google Play, les autres voient une page avec les deux boutons.": {
+    "fr": "Les iPhone vont vers l'App Store, les Android vers Google Play, les autres voient une page avec les deux boutons.",
+    "en": "iPhones go to the App Store, Android phones to Google Play, others see a page with both buttons.",
+    "ar": "تنتقل هواتف iPhone إلى App Store، وهواتف أندرويد إلى Google Play، ويرى الآخرون صفحة بالزرين."
+  },
+  "Avec l'indicatif du pays.": {
+    "fr": "Avec l'indicatif du pays.",
+    "en": "With the country code.",
+    "ar": "مع رمز البلد."
+  },
+  "Message pré-rempli": {
+    "fr": "Message pré-rempli",
+    "en": "Pre-filled message",
+    "ar": "رسالة معبأة مسبقًا"
+  },
+  "Destinataire": {
+    "fr": "Destinataire",
+    "en": "Recipient",
+    "ar": "المستلم"
+  },
+  "Numéro de téléphone": {
+    "fr": "Numéro de téléphone",
+    "en": "Phone number",
+    "ar": "رقم الهاتف"
+  },
+  "Libellé (page de scan)": {
+    "fr": "Libellé (page de scan)",
+    "en": "Label (scan page)",
+    "ar": "التسمية (صفحة المسح)"
+  },
+  "Accueil PSIPROD": {
+    "fr": "Accueil PSIPROD",
+    "en": "PSIPROD reception",
+    "ar": "استقبال PSIPROD"
+  },
+  "Nom du réseau (SSID)": {
+    "fr": "Nom du réseau (SSID)",
+    "en": "Network name (SSID)",
+    "ar": "اسم الشبكة (SSID)"
+  },
+  "WPA / WPA2 / WPA3": {
+    "fr": "WPA / WPA2 / WPA3",
+    "en": "WPA / WPA2 / WPA3",
+    "ar": "WPA / WPA2 / WPA3"
+  },
+  "Aucune (réseau ouvert)": {
+    "fr": "Aucune (réseau ouvert)",
+    "en": "None (open network)",
+    "ar": "بدون (شبكة مفتوحة)"
+  },
+  "Réseau masqué": {
+    "fr": "Réseau masqué",
+    "en": "Hidden network",
+    "ar": "شبكة مخفية"
+  },
+  "Format du code statique": {
+    "fr": "Format du code statique",
+    "en": "Static code format",
+    "ar": "صيغة الرمز الثابت"
+  },
+  "Le lien Google Maps s'ouvre sur tous les téléphones ; le format geo: ouvre l'application de cartes par défaut (surtout Android).": {
+    "fr": "Le lien Google Maps s'ouvre sur tous les téléphones ; le format geo: ouvre l'application de cartes par défaut (surtout Android).",
+    "en": "The Google Maps link opens on every phone; the geo: format opens the default maps app (mostly Android).",
+    "ar": "يفتح رابط خرائط Google على كل الهواتف؛ وتفتح صيغة geo: تطبيق الخرائط الافتراضي (على أندرويد غالبًا)."
+  },
+  "Lien Google Maps": {
+    "fr": "Lien Google Maps",
+    "en": "Google Maps link",
+    "ar": "رابط خرائط Google"
+  },
+  "Coordonnées trouvées : {lat}, {lng}": {
+    "fr": "Coordonnées trouvées : {lat}, {lng}",
+    "en": "Coordinates found: {lat}, {lng}",
+    "ar": "تم العثور على الإحداثيات: {lat}، {lng}"
+  },
+  "Aucune coordonnée trouvée dans ce lien. Ouvrez le lieu dans Google Maps et copiez l'adresse de la page.": {
+    "fr": "Aucune coordonnée trouvée dans ce lien. Ouvrez le lieu dans Google Maps et copiez l'adresse de la page.",
+    "en": "No coordinates found in this link. Open the place in Google Maps and copy the page address.",
+    "ar": "لم يُعثر على إحداثيات في هذا الرابط. افتح المكان في خرائط Google وانسخ عنوان الصفحة."
+  },
+  "Coller un lien Google Maps": {
+    "fr": "Coller un lien Google Maps",
+    "en": "Paste a Google Maps link",
+    "ar": "الصق رابط خرائط Google"
+  },
+  "Remplit la latitude et la longitude automatiquement.": {
+    "fr": "Remplit la latitude et la longitude automatiquement.",
+    "en": "Fills in the latitude and longitude automatically.",
+    "ar": "يملأ خط العرض وخط الطول تلقائيًا."
+  },
+  "Position indisponible (autorisation refusée).": {
+    "fr": "Position indisponible (autorisation refusée).",
+    "en": "Position unavailable (permission denied).",
+    "ar": "الموقع غير متاح (تم رفض الإذن)."
+  },
+  "Ma position": {
+    "fr": "Ma position",
+    "en": "My location",
+    "ar": "موقعي"
+  },
+  "Boutons": {
+    "fr": "Boutons",
+    "en": "Buttons",
+    "ar": "الأزرار"
+  },
+  "Dans l'ordre d'affichage. Le texte du bouton est facultatif (le nom du réseau par défaut).": {
+    "fr": "Dans l'ordre d'affichage. Le texte du bouton est facultatif (le nom du réseau par défaut).",
+    "en": "In display order. The button text is optional (the network name by default).",
+    "ar": "بترتيب العرض. نص الزر اختياري (اسم الشبكة افتراضيًا)."
+  },
+  "Réseau": {
+    "fr": "Réseau",
+    "en": "Network",
+    "ar": "الشبكة"
+  },
+  "Lien": {
+    "fr": "Lien",
+    "en": "Link",
+    "ar": "الرابط"
+  },
+  "Texte du bouton": {
+    "fr": "Texte du bouton",
+    "en": "Button text",
+    "ar": "نص الزر"
+  },
+  "Ajouter un bouton": {
+    "fr": "Ajouter un bouton",
+    "en": "Add a button",
+    "ar": "إضافة زر"
+  },
+  "Page de scan": {
+    "fr": "Page de scan",
+    "en": "Scan page",
+    "ar": "صفحة المسح"
+  },
+  "Couleur d'accent": {
+    "fr": "Couleur d'accent",
+    "en": "Accent colour",
+    "ar": "لون التمييز"
+  },
+  "Rouge PSIPROD": {
+    "fr": "Rouge PSIPROD",
+    "en": "PSIPROD red",
+    "ar": "أحمر PSIPROD"
+  },
+  "Langue de la page": {
+    "fr": "Langue de la page",
+    "en": "Page language",
+    "ar": "لغة الصفحة"
+  },
+  "Automatique : selon la langue du téléphone (français, anglais ou arabe).": {
+    "fr": "Automatique : selon la langue du téléphone (français, anglais ou arabe).",
+    "en": "Automatic: follows the phone language (French, English or Arabic).",
+    "ar": "تلقائي: حسب لغة الهاتف (الفرنسية أو الإنجليزية أو العربية)."
+  },
+  "Automatique": {
+    "fr": "Automatique",
+    "en": "Automatic",
+    "ar": "تلقائي"
+  },
+  "Mention « QR code par PSIPROD » en bas de page": {
+    "fr": "Mention « QR code par PSIPROD » en bas de page",
+    "en": "“QR code by PSIPROD” mention at the bottom of the page",
+    "ar": "عبارة «رمز QR من PSIPROD» أسفل الصفحة"
+  },
+  "Carrés": {
+    "fr": "Carrés",
+    "en": "Squares",
+    "ar": "مربعات"
+  },
+  "Arrondis": {
+    "fr": "Arrondis",
+    "en": "Rounded",
+    "ar": "مستديرة"
+  },
+  "Points": {
+    "fr": "Points",
+    "en": "Dots",
+    "ar": "نقاط"
+  },
+  "Classe": {
+    "fr": "Classe",
+    "en": "Classy",
+    "ar": "أنيق"
+  },
+  "Fluide": {
+    "fr": "Fluide",
+    "en": "Fluid",
+    "ar": "انسيابي"
+  },
+  "Losanges": {
+    "fr": "Losanges",
+    "en": "Diamonds",
+    "ar": "معينات"
+  },
+  "Barres verticales": {
+    "fr": "Barres verticales",
+    "en": "Vertical bars",
+    "ar": "أشرطة عمودية"
+  },
+  "Barres horizontales": {
+    "fr": "Barres horizontales",
+    "en": "Horizontal bars",
+    "ar": "أشرطة أفقية"
+  },
+  "Carré": {
+    "fr": "Carré",
+    "en": "Square",
+    "ar": "مربع"
+  },
+  "Arrondi": {
+    "fr": "Arrondi",
+    "en": "Rounded",
+    "ar": "مستدير"
+  },
+  "Cercle": {
+    "fr": "Cercle",
+    "en": "Circle",
+    "ar": "دائرة"
+  },
+  "Feuille": {
+    "fr": "Feuille",
+    "en": "Leaf",
+    "ar": "ورقة"
+  },
+  "Losange": {
+    "fr": "Losange",
+    "en": "Diamond",
+    "ar": "معين"
+  },
+  "Encadré": {
+    "fr": "Encadré",
+    "en": "Boxed",
+    "ar": "إطار كامل"
+  },
+  "Étiquette en bas": {
+    "fr": "Étiquette en bas",
+    "en": "Label below",
+    "ar": "ملصق في الأسفل"
+  },
+  "Étiquette en haut": {
+    "fr": "Étiquette en haut",
+    "en": "Label above",
+    "ar": "ملصق في الأعلى"
+  },
+  "Pastille": {
+    "fr": "Pastille",
+    "en": "Pill",
+    "ar": "كبسولة"
+  },
+  "Bulle": {
+    "fr": "Bulle",
+    "en": "Bubble",
+    "ar": "فقاعة"
+  },
+  "Faible (L) 7%": {
+    "fr": "Faible (L) 7%",
+    "en": "Low (L) 7%",
+    "ar": "منخفض (L) ‏7%"
+  },
+  "Code le moins dense : pour un affichage propre, sans logo": {
+    "fr": "Code le moins dense : pour un affichage propre, sans logo",
+    "en": "Least dense code: for a clean display, without a logo",
+    "ar": "أقل الرموز كثافة: لعرض نظيف بدون شعار"
+  },
+  "Moyenne (M) 15%": {
+    "fr": "Moyenne (M) 15%",
+    "en": "Medium (M) 15%",
+    "ar": "متوسط (M) ‏15%"
+  },
+  "Bon équilibre pour la plupart des usages": {
+    "fr": "Bon équilibre pour la plupart des usages",
+    "en": "Good balance for most uses",
+    "ar": "توازن جيد لمعظم الاستخدامات"
+  },
+  "Élevée (Q) 25%": {
+    "fr": "Élevée (Q) 25%",
+    "en": "High (Q) 25%",
+    "ar": "مرتفع (Q) ‏25%"
+  },
+  "Résiste aux salissures et aux petits logos": {
+    "fr": "Résiste aux salissures et aux petits logos",
+    "en": "Withstands dirt and small logos",
+    "ar": "يتحمل الأوساخ والشعارات الصغيرة"
+  },
+  "Maximale (H) 30%": {
+    "fr": "Maximale (H) 30%",
+    "en": "Maximum (H) 30%",
+    "ar": "أقصى (H) ‏30%"
+  },
+  "Indispensable avec un logo au centre ou en extérieur": {
+    "fr": "Indispensable avec un logo au centre ou en extérieur",
+    "en": "Essential with a centre logo or outdoors",
+    "ar": "ضروري مع شعار في الوسط أو في الهواء الطلق"
+  },
+  "Petit": {
+    "fr": "Petit",
+    "en": "Small",
+    "ar": "صغير"
+  },
+  "Moyen": {
+    "fr": "Moyen",
+    "en": "Medium",
+    "ar": "متوسط"
+  },
+  "Grand": {
+    "fr": "Grand",
+    "en": "Large",
+    "ar": "كبير"
+  },
+  "Scannez-moi": {
+    "fr": "Scannez-moi",
+    "en": "Scan me",
+    "ar": "امسحني"
+  },
+  "Billetterie": {
+    "fr": "Billetterie",
+    "en": "Tickets",
+    "ar": "التذاكر"
+  },
+  "Programme": {
+    "fr": "Programme",
+    "en": "Programme",
+    "ar": "البرنامج"
+  },
+  "Menu": {
+    "fr": "Menu",
+    "en": "Menu",
+    "ar": "القائمة"
+  },
+  "Modèles": {
+    "fr": "Modèles",
+    "en": "Templates",
+    "ar": "القوالب"
+  },
+  "Formes": {
+    "fr": "Formes",
+    "en": "Shapes",
+    "ar": "الأشكال"
+  },
+  "Yeux": {
+    "fr": "Yeux",
+    "en": "Eyes",
+    "ar": "العيون"
+  },
+  "Cadre": {
+    "fr": "Cadre",
+    "en": "Frame",
+    "ar": "الإطار"
+  },
+  "Taille": {
+    "fr": "Taille",
+    "en": "Size",
+    "ar": "الحجم"
+  },
+  "Design": {
+    "fr": "Design",
+    "en": "Design",
+    "ar": "التصميم"
+  },
+  "Un point de départ : chaque modèle reste modifiable dans les autres onglets. Votre logo et votre taille d'export sont conservés.": {
+    "fr": "Un point de départ : chaque modèle reste modifiable dans les autres onglets. Votre logo et votre taille d'export sont conservés.",
+    "en": "A starting point: every template can still be edited in the other tabs. Your logo and export size are kept.",
+    "ar": "نقطة انطلاق: يبقى كل قالب قابلًا للتعديل في التبويبات الأخرى. يُحتفظ بشعارك وحجم التصدير."
+  },
+  "Arrondi des modules": {
+    "fr": "Arrondi des modules",
+    "en": "Module rounding",
+    "ar": "استدارة الوحدات"
+  },
+  "0 % = carré, 50 % = rond": {
+    "fr": "0 % = carré, 50 % = rond",
+    "en": "0% = square, 50% = round",
+    "ar": "0% = مربع، 50% = دائري"
+  },
+  "Taille des modules": {
+    "fr": "Taille des modules",
+    "en": "Module size",
+    "ar": "حجم الوحدات"
+  },
+  "Plus petit = plus aéré, mais moins lisible de loin": {
+    "fr": "Plus petit = plus aéré, mais moins lisible de loin",
+    "en": "Smaller = airier, but harder to read from afar",
+    "ar": "أصغر = أكثر تهوية، لكن أصعب قراءة من بعيد"
+  },
+  "Contour des yeux": {
+    "fr": "Contour des yeux",
+    "en": "Eye frame",
+    "ar": "إطار العيون"
+  },
+  "Arrondi des yeux": {
+    "fr": "Arrondi des yeux",
+    "en": "Eye rounding",
+    "ar": "استدارة العيون"
+  },
+  "Centre des yeux": {
+    "fr": "Centre des yeux",
+    "en": "Eye centre",
+    "ar": "مركز العيون"
+  },
+  "Couleur du contour": {
+    "fr": "Couleur du contour",
+    "en": "Frame colour",
+    "ar": "لون الإطار"
+  },
+  "Identique au motif": {
+    "fr": "Identique au motif",
+    "en": "Same as the pattern",
+    "ar": "مثل لون النقش"
+  },
+  "Couleur du centre": {
+    "fr": "Couleur du centre",
+    "en": "Centre colour",
+    "ar": "لون المركز"
+  },
+  "Couleur du code": {
+    "fr": "Couleur du code",
+    "en": "Code colour",
+    "ar": "لون الرمز"
+  },
+  "Couleur 1 du dégradé": {
+    "fr": "Couleur 1 du dégradé",
+    "en": "Gradient colour 1",
+    "ar": "لون التدرج 1"
+  },
+  "Fond transparent (PNG / SVG)": {
+    "fr": "Fond transparent (PNG / SVG)",
+    "en": "Transparent background (PNG / SVG)",
+    "ar": "خلفية شفافة (PNG / SVG)"
+  },
+  "Inverser les couleurs": {
+    "fr": "Inverser les couleurs",
+    "en": "Swap colours",
+    "ar": "عكس الألوان"
+  },
+  "Couleurs {fg} sur {bg}": {
+    "fr": "Couleurs {fg} sur {bg}",
+    "en": "Colours {fg} on {bg}",
+    "ar": "الألوان {fg} على {bg}"
+  },
+  "Dégradé": {
+    "fr": "Dégradé",
+    "en": "Gradient",
+    "ar": "التدرج"
+  },
+  "Linéaire": {
+    "fr": "Linéaire",
+    "en": "Linear",
+    "ar": "خطي"
+  },
+  "Radial": {
+    "fr": "Radial",
+    "en": "Radial",
+    "ar": "شعاعي"
+  },
+  "Couleur 2 du dégradé": {
+    "fr": "Couleur 2 du dégradé",
+    "en": "Gradient colour 2",
+    "ar": "لون التدرج 2"
+  },
+  "Angle": {
+    "fr": "Angle",
+    "en": "Angle",
+    "ar": "الزاوية"
+  },
+  "Contraste insuffisant entre le code et le fond.": {
+    "fr": "Contraste insuffisant entre le code et le fond.",
+    "en": "Not enough contrast between the code and the background.",
+    "ar": "التباين غير كافٍ بين الرمز والخلفية."
+  },
+  "Contraste faible : préférez un code foncé sur un fond clair.": {
+    "fr": "Contraste faible : préférez un code foncé sur un fond clair.",
+    "en": "Low contrast: prefer a dark code on a light background.",
+    "ar": "تباين ضعيف: يُفضَّل رمز داكن على خلفية فاتحة."
+  },
+  "Code clair sur fond foncé (inversé) : certains lecteurs ne le reconnaissent pas.": {
+    "fr": "Code clair sur fond foncé (inversé) : certains lecteurs ne le reconnaissent pas.",
+    "en": "Light code on a dark background (inverted): some readers do not recognise it.",
+    "ar": "رمز فاتح على خلفية داكنة (معكوس): بعض القارئات لا تتعرف عليه."
+  },
+  "Choisir un logo": {
+    "fr": "Choisir un logo",
+    "en": "Choose a logo",
+    "ar": "اختيار شعار"
+  },
+  "Choisir dans la médiathèque": {
+    "fr": "Choisir dans la médiathèque",
+    "en": "Choose from the media library",
+    "ar": "اختيار من مكتبة الوسائط"
+  },
+  "Logo PSIPROD": {
+    "fr": "Logo PSIPROD",
+    "en": "PSIPROD logo",
+    "ar": "شعار PSIPROD"
+  },
+  "PNG ou SVG carré, de préférence sur fond transparent. La correction passe automatiquement en Maximale (H).": {
+    "fr": "PNG ou SVG carré, de préférence sur fond transparent. La correction passe automatiquement en Maximale (H).",
+    "en": "Square PNG or SVG, preferably on a transparent background. Error correction switches to Maximum (H) automatically.",
+    "ar": "PNG أو SVG مربع، ويُفضَّل بخلفية شفافة. ينتقل التصحيح تلقائيًا إلى الأقصى (H)."
+  },
+  "Taille du logo": {
+    "fr": "Taille du logo",
+    "en": "Logo size",
+    "ar": "حجم الشعار"
+  },
+  "Maximum lisible avec ce contenu et cette correction : {n}": {
+    "fr": "Maximum lisible avec ce contenu et cette correction : {n}",
+    "en": "Largest readable size with this content and correction: {n}",
+    "ar": "أقصى حجم مقروء مع هذا المحتوى وهذا التصحيح: {n}"
+  },
+  "Espace autour du logo": {
+    "fr": "Espace autour du logo",
+    "en": "Space around the logo",
+    "ar": "المسافة حول الشعار"
+  },
+  "En modules effacés autour du logo": {
+    "fr": "En modules effacés autour du logo",
+    "en": "In modules cleared around the logo",
+    "ar": "بعدد الوحدات المحذوفة حول الشعار"
+  },
+  "Fond derrière le logo": {
+    "fr": "Fond derrière le logo",
+    "en": "Background behind the logo",
+    "ar": "خلفية خلف الشعار"
+  },
+  "Une pastille de la couleur du fond, pour les logos transparents": {
+    "fr": "Une pastille de la couleur du fond, pour les logos transparents",
+    "en": "A plate in the background colour, for transparent logos",
+    "ar": "قرص بلون الخلفية، للشعارات الشفافة"
+  },
+  "Avec un logo, utilisez la correction Maximale (H).": {
+    "fr": "Avec un logo, utilisez la correction Maximale (H).",
+    "en": "With a logo, use Maximum (H) correction.",
+    "ar": "مع وجود شعار، استخدم التصحيح الأقصى (H)."
+  },
+  "Passer en H": {
+    "fr": "Passer en H",
+    "en": "Switch to H",
+    "ar": "التبديل إلى H"
+  },
+  "Ce contenu est trop dense pour accueillir un logo : raccourcissez-le, passez en correction H ou retirez le logo.": {
+    "fr": "Ce contenu est trop dense pour accueillir un logo : raccourcissez-le, passez en correction H ou retirez le logo.",
+    "en": "This content is too dense for a logo: shorten it, switch to H correction or remove the logo.",
+    "ar": "هذا المحتوى كثيف جدًا لإضافة شعار: اختصره أو انتقل إلى التصحيح H أو أزل الشعار."
+  },
+  "Texte du cadre": {
+    "fr": "Texte du cadre",
+    "en": "Frame text",
+    "ar": "نص الإطار"
+  },
+  "Court et lisible : 2 à 3 mots.": {
+    "fr": "Court et lisible : 2 à 3 mots.",
+    "en": "Short and readable: 2 to 3 words.",
+    "ar": "قصير ومقروء: كلمتان إلى ثلاث كلمات."
+  },
+  "Couleur du cadre": {
+    "fr": "Couleur du cadre",
+    "en": "Frame colour",
+    "ar": "لون الإطار"
+  },
+  "Couleur du texte": {
+    "fr": "Couleur du texte",
+    "en": "Text colour",
+    "ar": "لون النص"
+  },
+  "Niveau de correction d'erreur": {
+    "fr": "Niveau de correction d'erreur",
+    "en": "Error correction level",
+    "ar": "مستوى تصحيح الأخطاء"
+  },
+  "Part du code qui peut être abîmée ou cachée (logo) tout en restant lisible. Plus elle est élevée, plus le code est dense.": {
+    "fr": "Part du code qui peut être abîmée ou cachée (logo) tout en restant lisible. Plus elle est élevée, plus le code est dense.",
+    "en": "Share of the code that can be damaged or hidden (logo) while staying readable. The higher it is, the denser the code.",
+    "ar": "الجزء من الرمز الذي يمكن أن يتلف أو يُخفى (شعار) مع بقائه مقروءًا. كلما ارتفع، زادت كثافة الرمز."
+  },
+  "Version {v} · {n} × {n} modules": {
+    "fr": "Version {v} · {n} × {n} modules",
+    "en": "Version {v} · {n} × {n} modules",
+    "ar": "الإصدار {v} · ‏{n} × {n} وحدة"
+  },
+  "Marge (zone de silence)": {
+    "fr": "Marge (zone de silence)",
+    "en": "Margin (quiet zone)",
+    "ar": "الهامش (المنطقة الهادئة)"
+  },
+  "En modules. 4 est la norme ; 2 au minimum.": {
+    "fr": "En modules. 4 est la norme ; 2 au minimum.",
+    "en": "In modules. 4 is the standard; 2 at least.",
+    "ar": "بالوحدات. ‏4 هو المعيار؛ ‏2 كحد أدنى."
+  },
+  "Taille d'export (PNG)": {
+    "fr": "Taille d'export (PNG)",
+    "en": "Export size (PNG)",
+    "ar": "حجم التصدير (PNG)"
+  },
+  "Largeur en pixels": {
+    "fr": "Largeur en pixels",
+    "en": "Width in pixels",
+    "ar": "العرض بالبكسل"
+  },
+  "Aide à l'impression": {
+    "fr": "Aide à l'impression",
+    "en": "Printing guide",
+    "ar": "مساعدة الطباعة"
+  },
+  "{px} px imprimés à 300 dpi = {cm} cm de large.": {
+    "fr": "{px} px imprimés à 300 dpi = {cm} cm de large.",
+    "en": "{px} px printed at 300 dpi = {cm} cm wide.",
+    "ar": "‏{px} بكسل مطبوعة بدقة 300 نقطة/بوصة = عرض {cm} سم."
+  },
+  "Taille minimale conseillée : {cm} cm (au moins 2 cm, et 1/10 de la distance de lecture).": {
+    "fr": "Taille minimale conseillée : {cm} cm (au moins 2 cm, et 1/10 de la distance de lecture).",
+    "en": "Recommended minimum size: {cm} cm (at least 2 cm, and 1/10 of the scanning distance).",
+    "ar": "الحجم الأدنى المُوصى به: {cm} سم (2 سم على الأقل، و1/10 من مسافة المسح)."
+  },
+  "Pour une affiche lue à 2 m : au moins 20 cm. Pour un grand format, exportez en SVG ou PDF (vectoriel ou haute définition).": {
+    "fr": "Pour une affiche lue à 2 m : au moins 20 cm. Pour un grand format, exportez en SVG ou PDF (vectoriel ou haute définition).",
+    "en": "For a poster scanned from 2 m: at least 20 cm. For large formats, export as SVG or PDF (vector or high definition).",
+    "ar": "لملصق يُمسح من مسافة 2 م: 20 سم على الأقل. للأحجام الكبيرة، صدّر بصيغة SVG أو PDF (متجه أو عالي الدقة)."
+  },
+  "Pour imprimer {cm} cm à 300 dpi, exportez au moins en {px} px.": {
+    "fr": "Pour imprimer {cm} cm à 300 dpi, exportez au moins en {px} px.",
+    "en": "To print {cm} cm at 300 dpi, export at least {px} px.",
+    "ar": "لطباعة {cm} سم بدقة 300 نقطة/بوصة، صدّر بحجم {px} بكسل على الأقل."
+  },
+  "Contenu": {
+    "fr": "Contenu",
+    "en": "Content",
+    "ar": "المحتوى"
+  },
+  "Étapes": {
+    "fr": "Étapes",
+    "en": "Steps",
+    "ar": "الخطوات"
+  },
+  "Complétez les champs signalés avant de continuer.": {
+    "fr": "Complétez les champs signalés avant de continuer.",
+    "en": "Complete the highlighted fields before continuing.",
+    "ar": "أكمل الحقول المشار إليها قبل المتابعة."
+  },
+  "Complétez les champs signalés avant d'enregistrer.": {
+    "fr": "Complétez les champs signalés avant d'enregistrer.",
+    "en": "Complete the highlighted fields before saving.",
+    "ar": "أكمل الحقول المشار إليها قبل الحفظ."
+  },
+  "QR code enregistré": {
+    "fr": "QR code enregistré",
+    "en": "QR code saved",
+    "ar": "تم حفظ رمز QR"
+  },
+  "QR code créé : son lien court est prêt": {
+    "fr": "QR code créé : son lien court est prêt",
+    "en": "QR code created: its short link is ready",
+    "ar": "تم إنشاء رمز QR: رابطه المختصر جاهز"
+  },
+  "QR code créé": {
+    "fr": "QR code créé",
+    "en": "QR code created",
+    "ar": "تم إنشاء رمز QR"
+  },
+  "Nouveau QR code": {
+    "fr": "Nouveau QR code",
+    "en": "New QR code",
+    "ar": "رمز QR جديد"
+  },
+  "Choisissez un type, remplissez le contenu, puis personnalisez le design.": {
+    "fr": "Choisissez un type, remplissez le contenu, puis personnalisez le design.",
+    "en": "Choose a type, fill in the content, then customise the design.",
+    "ar": "اختر نوعًا، واملأ المحتوى، ثم خصّص التصميم."
+  },
+  "Créer le QR code": {
+    "fr": "Créer le QR code",
+    "en": "Create the QR code",
+    "ar": "إنشاء رمز QR"
+  },
+  "Changer de type": {
+    "fr": "Changer de type",
+    "en": "Change type",
+    "ar": "تغيير النوع"
+  },
+  "Nom et dossier": {
+    "fr": "Nom et dossier",
+    "en": "Name and folder",
+    "ar": "الاسم والمجلد"
+  },
+  "Pour retrouver le code dans la bibliothèque.": {
+    "fr": "Pour retrouver le code dans la bibliothèque.",
+    "en": "To find the code again in the library.",
+    "ar": "للعثور على الرمز في المكتبة."
+  },
+  "Nom du QR code": {
+    "fr": "Nom du QR code",
+    "en": "QR code name",
+    "ar": "اسم رمز QR"
+  },
+  "Visible uniquement dans l'administration.": {
+    "fr": "Visible uniquement dans l'administration.",
+    "en": "Only visible in the admin.",
+    "ar": "يظهر في لوحة الإدارة فقط."
+  },
+  "Ex. : Festival 2027, Badges, Clients…": {
+    "fr": "Ex. : Festival 2027, Badges, Clients…",
+    "en": "E.g.: Festival 2027, Badges, Clients…",
+    "ar": "مثال: مهرجان 2027، الشارات، العملاء…"
+  },
+  "Client / projet": {
+    "fr": "Client / projet",
+    "en": "Client / project",
+    "ar": "العميل / المشروع"
+  },
+  "Désactivé, le code affiche « QR code désactivé » au lieu du contenu.": {
+    "fr": "Désactivé, le code affiche « QR code désactivé » au lieu du contenu.",
+    "en": "When disabled, the code shows “QR code disabled” instead of the content.",
+    "ar": "عند التعطيل، يعرض الرمز «رمز QR معطّل» بدلًا من المحتوى."
+  },
+  "Date d'expiration (facultatif)": {
+    "fr": "Date d'expiration (facultatif)",
+    "en": "Expiry date (optional)",
+    "ar": "تاريخ الانتهاء (اختياري)"
+  },
+  "Après cette date, le code affiche « QR code expiré ».": {
+    "fr": "Après cette date, le code affiche « QR code expiré ».",
+    "en": "After this date, the code shows “QR code expired”.",
+    "ar": "بعد هذا التاريخ، يعرض الرمز «انتهت صلاحية رمز QR»."
+  },
+  "Suivant : design": {
+    "fr": "Suivant : design",
+    "en": "Next: design",
+    "ar": "التالي: التصميم"
+  },
+  "Formes, couleurs, logo et cadre. L'aperçu se met à jour en direct.": {
+    "fr": "Formes, couleurs, logo et cadre. L'aperçu se met à jour en direct.",
+    "en": "Shapes, colours, logo and frame. The preview updates live.",
+    "ar": "الأشكال والألوان والشعار والإطار. تتحدث المعاينة مباشرة."
+  },
+  "Dynamique ou statique": {
+    "fr": "Dynamique ou statique",
+    "en": "Dynamic or static",
+    "ar": "ديناميكي أو ثابت"
+  },
+  "Type de QR code": {
+    "fr": "Type de QR code",
+    "en": "QR code type",
+    "ar": "نوع رمز QR"
+  },
+  "Dynamique (recommandé)": {
+    "fr": "Dynamique (recommandé)",
+    "en": "Dynamic (recommended)",
+    "ar": "ديناميكي (موصى به)"
+  },
+  "Dynamique : le code contient un lien court. Vous pouvez modifier le contenu après l'impression, désactiver le code et suivre les scans (pays, ville, téléphone…).": {
+    "fr": "Dynamique : le code contient un lien court. Vous pouvez modifier le contenu après l'impression, désactiver le code et suivre les scans (pays, ville, téléphone…).",
+    "en": "Dynamic: the code contains a short link. You can edit the content after printing, disable the code and track scans (country, city, phone…).",
+    "ar": "ديناميكي: يحتوي الرمز على رابط مختصر. يمكنك تعديل المحتوى بعد الطباعة وتعطيل الرمز وتتبع عمليات المسح (البلد، المدينة، الهاتف…)."
+  },
+  "Un code déjà créé ne peut pas changer de mode.": {
+    "fr": "Un code déjà créé ne peut pas changer de mode.",
+    "en": "A code that already exists cannot change mode.",
+    "ar": "لا يمكن تغيير وضع رمز تم إنشاؤه بالفعل."
+  },
+  "QR code statique : non modifiable et non suivi": {
+    "fr": "QR code statique : non modifiable et non suivi",
+    "en": "Static QR code: cannot be edited or tracked",
+    "ar": "رمز QR ثابت: غير قابل للتعديل ولا للتتبع"
+  },
+  "Ce type de contenu est encodé directement dans le code (le téléphone le lit sans connexion). Une fois imprimé, il ne peut plus être modifié et ses scans ne peuvent pas être comptés.": {
+    "fr": "Ce type de contenu est encodé directement dans le code (le téléphone le lit sans connexion). Une fois imprimé, il ne peut plus être modifié et ses scans ne peuvent pas être comptés.",
+    "en": "This type of content is encoded directly in the code (the phone reads it offline). Once printed, it can no longer be edited and its scans cannot be counted.",
+    "ar": "يُرمَّز هذا النوع من المحتوى مباشرة داخل الرمز (يقرؤه الهاتف دون اتصال). بعد طباعته لا يمكن تعديله ولا يمكن احتساب عمليات مسحه."
+  },
+  "Le contenu est encodé directement dans le code : une fois imprimé, il ne peut plus être modifié, et ses scans ne peuvent pas être comptés. Choisissez « Dynamique » pour pouvoir le modifier et voir les statistiques.": {
+    "fr": "Le contenu est encodé directement dans le code : une fois imprimé, il ne peut plus être modifié, et ses scans ne peuvent pas être comptés. Choisissez « Dynamique » pour pouvoir le modifier et voir les statistiques.",
+    "en": "The content is encoded directly in the code: once printed, it can no longer be edited and its scans cannot be counted. Choose “Dynamic” to be able to edit it and see statistics.",
+    "ar": "يُرمَّز المحتوى مباشرة داخل الرمز: بعد طباعته لا يمكن تعديله ولا يمكن احتساب عمليات مسحه. اختر «ديناميكي» لتتمكن من تعديله ورؤية الإحصائيات."
+  },
+  "Le logo n'a pas pu être intégré au fichier (image inaccessible). Choisissez une image de la médiathèque.": {
+    "fr": "Le logo n'a pas pu être intégré au fichier (image inaccessible). Choisissez une image de la médiathèque.",
+    "en": "The logo could not be embedded in the file (image not reachable). Choose an image from the media library.",
+    "ar": "تعذّر تضمين الشعار في الملف (الصورة غير متاحة). اختر صورة من مكتبة الوسائط."
+  },
+  "Remplissez le contenu pour voir le code.": {
+    "fr": "Remplissez le contenu pour voir le code.",
+    "en": "Fill in the content to see the code.",
+    "ar": "املأ المحتوى لرؤية الرمز."
+  },
+  "Version {v} · {n} × {n} modules · correction {e}": {
+    "fr": "Version {v} · {n} × {n} modules · correction {e}",
+    "en": "Version {v} · {n} × {n} modules · correction {e}",
+    "ar": "الإصدار {v} · ‏{n} × {n} وحدة · التصحيح {e}"
+  },
+  "Lien court": {
+    "fr": "Lien court",
+    "en": "Short link",
+    "ar": "الرابط المختصر"
+  },
+  "Lien copié": {
+    "fr": "Lien copié",
+    "en": "Link copied",
+    "ar": "تم نسخ الرابط"
+  },
+  "Copie impossible": {
+    "fr": "Copie impossible",
+    "en": "Copy failed",
+    "ar": "تعذّر النسخ"
+  },
+  "Modifications non enregistrées : le code imprimé ne change pas, mais le contenu n'est mis à jour qu'à l'enregistrement.": {
+    "fr": "Modifications non enregistrées : le code imprimé ne change pas, mais le contenu n'est mis à jour qu'à l'enregistrement.",
+    "en": "Unsaved changes: the printed code does not change, but the content is only updated when you save.",
+    "ar": "تغييرات غير محفوظة: لا يتغير الرمز المطبوع، لكن المحتوى لا يتحدث إلا عند الحفظ."
+  },
+  "Le lien court (et le code définitif) est créé à l'enregistrement. Enregistrez avant de télécharger.": {
+    "fr": "Le lien court (et le code définitif) est créé à l'enregistrement. Enregistrez avant de télécharger.",
+    "en": "The short link (and the final code) is created when saving. Save before downloading.",
+    "ar": "يُنشأ الرابط المختصر (والرمز النهائي) عند الحفظ. احفظ قبل التنزيل."
+  },
+  "Statique : le contenu est dans le code. Il ne pourra plus être modifié une fois imprimé et les scans ne sont pas comptés.": {
+    "fr": "Statique : le contenu est dans le code. Il ne pourra plus être modifié une fois imprimé et les scans ne sont pas comptés.",
+    "en": "Static: the content is inside the code. It cannot be edited once printed and scans are not counted.",
+    "ar": "ثابت: المحتوى داخل الرمز. لا يمكن تعديله بعد الطباعة ولا تُحتسب عمليات المسح."
+  },
+  "Créer et obtenir le code": {
+    "fr": "Créer et obtenir le code",
+    "en": "Create and get the code",
+    "ar": "إنشاء الرمز والحصول عليه"
+  },
+  "PDF impression": {
+    "fr": "PDF impression",
+    "en": "Print PDF",
+    "ar": "PDF للطباعة"
+  },
+  "Largeur du PDF en centimètres": {
+    "fr": "Largeur du PDF en centimètres",
+    "en": "PDF width in centimetres",
+    "ar": "عرض ملف PDF بالسنتيمتر"
+  },
+  "PNG de {px} px = {cm} cm à 300 dpi. Taille minimale conseillée : {min} cm.": {
+    "fr": "PNG de {px} px = {cm} cm à 300 dpi. Taille minimale conseillée : {min} cm.",
+    "en": "{px} px PNG = {cm} cm at 300 dpi. Recommended minimum size: {min} cm.",
+    "ar": "PNG بحجم {px} بكسل = {cm} سم بدقة 300 نقطة/بوصة. الحجم الأدنى المُوصى به: {min} سم."
+  },
+  "Corrigez les problèmes de lisibilité avant de télécharger.": {
+    "fr": "Corrigez les problèmes de lisibilité avant de télécharger.",
+    "en": "Fix the readability problems before downloading.",
+    "ar": "أصلح مشكلات القراءة قبل التنزيل."
+  },
+  "Testez toujours le code avec deux ou trois téléphones avant d'imprimer.": {
+    "fr": "Testez toujours le code avec deux ou trois téléphones avant d'imprimer.",
+    "en": "Always test the code with two or three phones before printing.",
+    "ar": "اختبر الرمز دائمًا بهاتفين أو ثلاثة قبل الطباعة."
+  },
+  "QR code activé": {
+    "fr": "QR code activé",
+    "en": "QR code enabled",
+    "ar": "تم تفعيل رمز QR"
+  },
+  "QR code désactivé": {
+    "fr": "QR code désactivé",
+    "en": "QR code disabled",
+    "ar": "تم تعطيل رمز QR"
+  },
+  "QR code dupliqué": {
+    "fr": "QR code dupliqué",
+    "en": "QR code duplicated",
+    "ar": "تم تكرار رمز QR"
+  },
+  "Les codes déjà imprimés afficheront « QR code introuvable » et toutes les statistiques de scan seront supprimées. Pour suspendre le code sans perdre ses données, désactivez-le plutôt.": {
+    "fr": "Les codes déjà imprimés afficheront « QR code introuvable » et toutes les statistiques de scan seront supprimées. Pour suspendre le code sans perdre ses données, désactivez-le plutôt.",
+    "en": "Codes already printed will show “QR code not found” and all scan statistics will be deleted. To suspend the code without losing its data, disable it instead.",
+    "ar": "ستعرض الرموز المطبوعة «رمز QR غير موجود» وستُحذف كل إحصائيات المسح. لإيقاف الرمز مؤقتًا دون فقدان بياناته، عطّله بدلًا من ذلك."
+  },
+  "Le code est retiré de la bibliothèque. Les codes statiques déjà imprimés continuent de fonctionner.": {
+    "fr": "Le code est retiré de la bibliothèque. Les codes statiques déjà imprimés continuent de fonctionner.",
+    "en": "The code is removed from the library. Static codes already printed keep working.",
+    "ar": "يُزال الرمز من المكتبة. تستمر الرموز الثابتة المطبوعة في العمل."
+  },
+  "QR code supprimé": {
+    "fr": "QR code supprimé",
+    "en": "QR code deleted",
+    "ar": "تم حذف رمز QR"
+  },
+  "Créez des QR codes pour les clients, les projets, les festivals et les badges de l'équipe, puis suivez leurs scans.": {
+    "fr": "Créez des QR codes pour les clients, les projets, les festivals et les badges de l'équipe, puis suivez leurs scans.",
+    "en": "Create QR codes for clients, projects, festivals and team badges, then track their scans.",
+    "ar": "أنشئ رموز QR للعملاء والمشاريع والمهرجانات وشارات الفريق، ثم تتبّع عمليات مسحها."
+  },
+  "Créer un QR code": {
+    "fr": "Créer un QR code",
+    "en": "Create a QR code",
+    "ar": "إنشاء رمز QR"
+  },
+  "Créez votre premier QR code": {
+    "fr": "Créez votre premier QR code",
+    "en": "Create your first QR code",
+    "ar": "أنشئ أول رمز QR لك"
+  },
+  "Lien, carte de visite, Wi-Fi, localisation, événement, galerie… Personnalisez les formes, les couleurs et le logo, puis suivez les scans.": {
+    "fr": "Lien, carte de visite, Wi-Fi, localisation, événement, galerie… Personnalisez les formes, les couleurs et le logo, puis suivez les scans.",
+    "en": "Link, business card, Wi-Fi, location, event, gallery… Customise the shapes, colours and logo, then track the scans.",
+    "ar": "رابط، بطاقة عمل، واي فاي، موقع، حدث، معرض… خصّص الأشكال والألوان والشعار، ثم تتبّع عمليات المسح."
+  },
+  "Dynamiques (suivis)": {
+    "fr": "Dynamiques (suivis)",
+    "en": "Dynamic (tracked)",
+    "ar": "ديناميكية (متتبَّعة)"
+  },
+  "Scans au total": {
+    "fr": "Scans au total",
+    "en": "Total scans",
+    "ar": "إجمالي عمليات المسح"
+  },
+  "Scans sur 7 jours": {
+    "fr": "Scans sur 7 jours",
+    "en": "Scans over 7 days",
+    "ar": "عمليات المسح خلال 7 أيام"
+  },
+  "Rechercher un nom, un lien, un client…": {
+    "fr": "Rechercher un nom, un lien, un client…",
+    "en": "Search a name, a link, a client…",
+    "ar": "ابحث عن اسم أو رابط أو عميل…"
+  },
+  "Sans dossier": {
+    "fr": "Sans dossier",
+    "en": "No folder",
+    "ar": "بدون مجلد"
+  },
+  "Dynamiques et statiques": {
+    "fr": "Dynamiques et statiques",
+    "en": "Dynamic and static",
+    "ar": "الديناميكية والثابتة"
+  },
+  "Dynamiques": {
+    "fr": "Dynamiques",
+    "en": "Dynamic",
+    "ar": "الديناميكية"
+  },
+  "Statiques": {
+    "fr": "Statiques",
+    "en": "Static",
+    "ar": "الثابتة"
+  },
+  "Désactivés": {
+    "fr": "Désactivés",
+    "en": "Disabled",
+    "ar": "المعطّلة"
+  },
+  "Actualiser": {
+    "fr": "Actualiser",
+    "en": "Refresh",
+    "ar": "تحديث"
+  },
+  "{n} QR code": {
+    "fr": "{n} QR code",
+    "en": "{n} QR code",
+    "ar": "{n} رمز QR"
+  },
+  "{n} QR codes": {
+    "fr": "{n} QR codes",
+    "en": "{n} QR codes",
+    "ar": "{n} رموز QR"
+  },
+  "Effacer les filtres": {
+    "fr": "Effacer les filtres",
+    "en": "Clear filters",
+    "ar": "مسح عوامل التصفية"
+  },
+  "Aucun QR code ne correspond": {
+    "fr": "Aucun QR code ne correspond",
+    "en": "No QR code matches",
+    "ar": "لا يوجد رمز QR مطابق"
+  },
+  "Essayez une autre recherche ou effacez les filtres.": {
+    "fr": "Essayez une autre recherche ou effacez les filtres.",
+    "en": "Try another search or clear the filters.",
+    "ar": "جرّب بحثًا آخر أو امسح عوامل التصفية."
+  },
+  "Modifier « {name} »": {
+    "fr": "Modifier « {name} »",
+    "en": "Edit “{name}”",
+    "ar": "تعديل «{name}»"
+  },
+  "Télécharger en PNG": {
+    "fr": "Télécharger en PNG",
+    "en": "Download as PNG",
+    "ar": "تنزيل بصيغة PNG"
+  },
+  "Télécharger en SVG": {
+    "fr": "Télécharger en SVG",
+    "en": "Download as SVG",
+    "ar": "تنزيل بصيغة SVG"
+  },
+  "Filtrer par dossier": {
+    "fr": "Filtrer par dossier",
+    "en": "Filter by folder",
+    "ar": "التصفية حسب المجلد"
+  },
+  "{n} sur 7 jours · {u} uniques": {
+    "fr": "{n} sur 7 jours · {u} uniques",
+    "en": "{n} over 7 days · {u} unique",
+    "ar": "{n} خلال 7 أيام · {u} فريدة"
+  },
+  "Désactiver le QR code": {
+    "fr": "Désactiver le QR code",
+    "en": "Disable the QR code",
+    "ar": "تعطيل رمز QR"
+  },
+  "Activer le QR code": {
+    "fr": "Activer le QR code",
+    "en": "Enable the QR code",
+    "ar": "تفعيل رمز QR"
+  },
+  "Actif : cliquez pour désactiver": {
+    "fr": "Actif : cliquez pour désactiver",
+    "en": "Active: click to disable",
+    "ar": "نشط: انقر للتعطيل"
+  },
+  "Désactivé : cliquez pour activer": {
+    "fr": "Désactivé : cliquez pour activer",
+    "en": "Disabled: click to enable",
+    "ar": "معطّل: انقر للتفعيل"
+  },
+  "Statique : scans non suivis": {
+    "fr": "Statique : scans non suivis",
+    "en": "Static: scans not tracked",
+    "ar": "ثابت: عمليات المسح غير متتبَّعة"
+  },
+  "Contenu trop long pour un QR code : raccourcissez-le ou utilisez un QR code dynamique.": {
+    "fr": "Contenu trop long pour un QR code : raccourcissez-le ou utilisez un QR code dynamique.",
+    "en": "Content too long for a QR code: shorten it or use a dynamic QR code.",
+    "ar": "المحتوى طويل جدًا لرمز QR: اختصره أو استخدم رمز QR ديناميكيًا."
+  },
+  "Aperçu indisponible": {
+    "fr": "Aperçu indisponible",
+    "en": "Preview unavailable",
+    "ar": "المعاينة غير متاحة"
+  },
+  "Lien court modifiable, scans comptés": {
+    "fr": "Lien court modifiable, scans comptés",
+    "en": "Editable short link, scans counted",
+    "ar": "رابط مختصر قابل للتعديل، وتُحتسب عمليات المسح"
+  },
+  "Contenu encodé dans le code : ni modifiable ni suivi": {
+    "fr": "Contenu encodé dans le code : ni modifiable ni suivi",
+    "en": "Content encoded in the code: neither editable nor tracked",
+    "ar": "المحتوى مُرمَّز داخل الرمز: غير قابل للتعديل ولا للتتبع"
+  },
+  "Identique": {
+    "fr": "Identique",
+    "en": "Same",
+    "ar": "مطابق"
+  },
+  "Classique": {
+    "fr": "Classique",
+    "en": "Classic",
+    "ar": "كلاسيكي"
+  },
+  "Élégant": {
+    "fr": "Élégant",
+    "en": "Elegant",
+    "ar": "أنيق"
+  },
+  "Barres": {
+    "fr": "Barres",
+    "en": "Bars",
+    "ar": "أشرطة"
+  },
+  "Le logo cache trop de modules : le code ne sera pas lisible. Réduisez le logo ou choisissez une correction plus élevée.": {
+    "fr": "Le logo cache trop de modules : le code ne sera pas lisible. Réduisez le logo ou choisissez une correction plus élevée.",
+    "en": "The logo hides too many modules: the code will not be readable. Make the logo smaller or choose a higher correction.",
+    "ar": "يخفي الشعار عددًا كبيرًا من الوحدات: لن يكون الرمز مقروءًا. صغّر الشعار أو اختر تصحيحًا أعلى."
+  },
+  "Le logo utilise {n} % de la capacité de correction : testez le code avant d'imprimer.": {
+    "fr": "Le logo utilise {n} % de la capacité de correction : testez le code avant d'imprimer.",
+    "en": "The logo uses {n}% of the correction capacity: test the code before printing.",
+    "ar": "يستهلك الشعار {n}% من قدرة التصحيح: اختبر الرمز قبل الطباعة."
+  },
+  "Marge trop faible : gardez au moins 2 modules autour du code (4 idéalement).": {
+    "fr": "Marge trop faible : gardez au moins 2 modules autour du code (4 idéalement).",
+    "en": "Margin too small: keep at least 2 modules around the code (ideally 4).",
+    "ar": "الهامش صغير جدًا: اترك وحدتين على الأقل حول الرمز (4 مثاليًا)."
+  },
+  "Cette combinaison d'yeux est moins bien reconnue par certains lecteurs : testez avec plusieurs téléphones.": {
+    "fr": "Cette combinaison d'yeux est moins bien reconnue par certains lecteurs : testez avec plusieurs téléphones.",
+    "en": "This eye combination is less well recognised by some readers: test with several phones.",
+    "ar": "هذه التركيبة من العيون أقل تعرفًا لدى بعض القارئات: اختبر بعدة هواتف."
+  },
+  "Motif aéré : imprimez le code suffisamment grand.": {
+    "fr": "Motif aéré : imprimez le code suffisamment grand.",
+    "en": "Airy pattern: print the code large enough.",
+    "ar": "نقش متباعد: اطبع الرمز بحجم كافٍ."
+  },
+  "Code très dense (version {v}) : raccourcissez le contenu ou utilisez un QR code dynamique.": {
+    "fr": "Code très dense (version {v}) : raccourcissez le contenu ou utilisez un QR code dynamique.",
+    "en": "Very dense code (version {v}): shorten the content or use a dynamic QR code.",
+    "ar": "رمز كثيف جدًا (الإصدار {v}): اختصر المحتوى أو استخدم رمز QR ديناميكيًا."
+  },
+  "Fond transparent : placez le code sur un fond clair et uni.": {
+    "fr": "Fond transparent : placez le code sur un fond clair et uni.",
+    "en": "Transparent background: place the code on a plain light background.",
+    "ar": "خلفية شفافة: ضع الرمز على خلفية فاتحة وموحّدة."
+  },
+  "Lisibilité excellente": {
+    "fr": "Lisibilité excellente",
+    "en": "Excellent readability",
+    "ar": "قابلية قراءة ممتازة"
+  },
+  "Bonne lisibilité": {
+    "fr": "Bonne lisibilité",
+    "en": "Good readability",
+    "ar": "قابلية قراءة جيدة"
+  },
+  "À vérifier avant impression": {
+    "fr": "À vérifier avant impression",
+    "en": "Check before printing",
+    "ar": "يجب التحقق قبل الطباعة"
+  },
+  "Risque de non-lecture": {
+    "fr": "Risque de non-lecture",
+    "en": "Risk of not scanning",
+    "ar": "خطر عدم القراءة"
+  },
+  "Lien / site web": {
+    "fr": "Lien / site web",
+    "en": "Link / website",
+    "ar": "رابط / موقع ويب"
+  },
+  "Redirige vers une page web": {
+    "fr": "Redirige vers une page web",
+    "en": "Redirects to a web page",
+    "ar": "يعيد التوجيه إلى صفحة ويب"
+  },
+  "Carte de visite": {
+    "fr": "Carte de visite",
+    "en": "Business card",
+    "ar": "بطاقة عمل"
+  },
+  "Contact à enregistrer (vCard)": {
+    "fr": "Contact à enregistrer (vCard)",
+    "en": "Contact to save (vCard)",
+    "ar": "جهة اتصال للحفظ (vCard)"
+  },
+  "Événement": {
+    "fr": "Événement",
+    "en": "Event",
+    "ar": "حدث"
+  },
+  "Festival, concert, salon, conférence": {
+    "fr": "Festival, concert, salon, conférence",
+    "en": "Festival, concert, fair, conference",
+    "ar": "مهرجان، حفل، معرض، مؤتمر"
+  },
+  "Réseaux sociaux": {
+    "fr": "Réseaux sociaux",
+    "en": "Social media",
+    "ar": "شبكات التواصل"
+  },
+  "Page de liens (link in bio)": {
+    "fr": "Page de liens (link in bio)",
+    "en": "Links page (link in bio)",
+    "ar": "صفحة روابط (link in bio)"
+  },
+  "Galerie d'images": {
+    "fr": "Galerie d'images",
+    "en": "Image gallery",
+    "ar": "معرض صور"
+  },
+  "Photos affichées une par une": {
+    "fr": "Photos affichées une par une",
+    "en": "Photos shown one by one",
+    "ar": "صور تُعرض واحدة تلو الأخرى"
+  },
+  "PDF / fichier": {
+    "fr": "PDF / fichier",
+    "en": "PDF / file",
+    "ar": "PDF / ملف"
+  },
+  "Brochure, menu, catalogue": {
+    "fr": "Brochure, menu, catalogue",
+    "en": "Brochure, menu, catalogue",
+    "ar": "كتيّب، قائمة طعام، كتالوج"
+  },
+  "YouTube, Vimeo ou fichier vidéo": {
+    "fr": "YouTube, Vimeo ou fichier vidéo",
+    "en": "YouTube, Vimeo or video file",
+    "ar": "YouTube أو Vimeo أو ملف فيديو"
+  },
+  "Localisation": {
+    "fr": "Localisation",
+    "en": "Location",
+    "ar": "الموقع"
+  },
+  "Google Maps, Waze, Plans": {
+    "fr": "Google Maps, Waze, Plans",
+    "en": "Google Maps, Waze, Apple Maps",
+    "ar": "خرائط Google وWaze وخرائط Apple"
+  },
+  "Application": {
+    "fr": "Application",
+    "en": "App",
+    "ar": "تطبيق"
+  },
+  "App Store et Google Play": {
+    "fr": "App Store et Google Play",
+    "en": "App Store and Google Play",
+    "ar": "App Store وGoogle Play"
+  },
+  "Ouvre une discussion": {
+    "fr": "Ouvre une discussion",
+    "en": "Opens a chat",
+    "ar": "يفتح محادثة"
+  },
+  "Lance un appel": {
+    "fr": "Lance un appel",
+    "en": "Starts a call",
+    "ar": "يبدأ مكالمة"
+  },
+  "Wi-Fi": {
+    "fr": "Wi-Fi",
+    "en": "Wi-Fi",
+    "ar": "واي فاي"
+  },
+  "Connexion au réseau en un scan": {
+    "fr": "Connexion au réseau en un scan",
+    "en": "Join the network in one scan",
+    "ar": "الاتصال بالشبكة بمسح واحد"
+  },
+  "Texte brut affiché par le téléphone": {
+    "fr": "Texte brut affiché par le téléphone",
+    "en": "Plain text shown by the phone",
+    "ar": "نص عادي يعرضه الهاتف"
+  },
+  "Champ obligatoire": {
+    "fr": "Champ obligatoire",
+    "en": "Required field",
+    "ar": "حقل إلزامي"
+  },
+  "Lien invalide (https://… ou /uploads/…)": {
+    "fr": "Lien invalide (https://… ou /uploads/…)",
+    "en": "Invalid link (https://… or /uploads/…)",
+    "ar": "رابط غير صالح (https://… أو /uploads/…)"
+  },
+  "Numéro invalide": {
+    "fr": "Numéro invalide",
+    "en": "Invalid number",
+    "ar": "رقم غير صالح"
+  },
+  "Adresse e-mail invalide": {
+    "fr": "Adresse e-mail invalide",
+    "en": "Invalid email address",
+    "ar": "عنوان بريد إلكتروني غير صالح"
+  },
+  "Indiquez au moins un nom ou une société": {
+    "fr": "Indiquez au moins un nom ou une société",
+    "en": "Enter at least a name or a company",
+    "ar": "أدخل اسمًا أو شركة على الأقل"
+  },
+  "Ajoutez au moins une image": {
+    "fr": "Ajoutez au moins une image",
+    "en": "Add at least one image",
+    "ar": "أضف صورة واحدة على الأقل"
+  },
+  "Indiquez la latitude et la longitude": {
+    "fr": "Indiquez la latitude et la longitude",
+    "en": "Enter both latitude and longitude",
+    "ar": "أدخل خط العرض وخط الطول"
+  },
+  "Latitude invalide": {
+    "fr": "Latitude invalide",
+    "en": "Invalid latitude",
+    "ar": "خط عرض غير صالح"
+  },
+  "Longitude invalide": {
+    "fr": "Longitude invalide",
+    "en": "Invalid longitude",
+    "ar": "خط طول غير صالح"
+  },
+  "Indiquez une adresse ou des coordonnées": {
+    "fr": "Indiquez une adresse ou des coordonnées",
+    "en": "Enter an address or coordinates",
+    "ar": "أدخل عنوانًا أو إحداثيات"
+  },
+  "Ajoutez au moins un lien": {
+    "fr": "Ajoutez au moins un lien",
+    "en": "Add at least one link",
+    "ar": "أضف رابطًا واحدًا على الأقل"
+  },
+  "La fin doit être après le début": {
+    "fr": "La fin doit être après le début",
+    "en": "The end must be after the start",
+    "ar": "يجب أن تكون النهاية بعد البداية"
+  },
+  "Indiquez au moins un lien de téléchargement": {
+    "fr": "Indiquez au moins un lien de téléchargement",
+    "en": "Enter at least one download link",
+    "ar": "أدخل رابط تنزيل واحدًا على الأقل"
+  },
+  "Autre lien": {
+    "fr": "Autre lien",
+    "en": "Other link",
+    "ar": "رابط آخر"
+  },
+  "X (Twitter)": {
+    "fr": "X (Twitter)",
+    "en": "X (Twitter)",
+    "ar": "X (تويتر)"
+  }
+}

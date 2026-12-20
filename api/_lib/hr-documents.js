@@ -15,6 +15,7 @@ import { fail, sendJson, str } from './http.js';
 import { query, rows, one, getPool, ready, settingsAll, settingSet } from './db.js';
 import { logActivity } from './activity.js';
 import { bizSettings, formatNumber } from './business.js';
+import { forgetVerifications, verificationAction, verificationFor } from './verify.js';
 
 export const HR_TYPES = ['work_attestation', 'work_certificate', 'salary_attestation', 'payslip', 'internship_attestation', 'leave_attestation', 'mission_order', 'warning', 'hiring_letter'];
 /** @type {Record<string, string>} */
@@ -306,7 +307,7 @@ export async function hrDocumentsRoute(req, res, me, id, action, method, q, inpu
     }
     const row = decorate(await one('SELECT * FROM biz_hr_documents WHERE id = $1', [newId]));
     await logActivity(me, 'created', 'hr_document', newId, label(row));
-    return ok({ item: row }, 201);
+    return ok({ item: { ...row, verify: await verificationFor('hr_document', row, { recent: true, userId: me?.id ?? null }) } }, 201);
   }
 
   if (!id) fail(404, 'not_found');
@@ -314,7 +315,9 @@ export async function hrDocumentsRoute(req, res, me, id, action, method, q, inpu
   if (!row) fail(404, 'not_found');
   const doc = decorate(row);
 
-  if (!action && method === 'GET') return ok({ item: doc });
+  if (!action && method === 'GET') return ok({ item: { ...doc, verify: await verificationFor('hr_document', doc, { recent: true, userId: me?.id ?? null }) } });
+
+  if (action === 'verify') return ok({ verify: await verificationAction('hr_document', doc, method, me, { entity: 'hr_document', label: label(doc) }) });
 
   if (!action && (method === 'PUT' || method === 'PATCH')) {
     const f = await fields(input, doc);
@@ -326,10 +329,11 @@ export async function hrDocumentsRoute(req, res, me, id, action, method, q, inpu
     await query(`UPDATE biz_hr_documents SET ${cols.map((k, i) => `${k} = $${i + 1}`).join(', ')}, updated_at = LOCALTIMESTAMP(0) WHERE id = $${cols.length + 1}`, [...cols.map((k) => f[k]), id]);
     const full = decorate(await one('SELECT h.*, u.name AS created_by_name FROM biz_hr_documents h LEFT JOIN users u ON u.id = h.created_by WHERE h.id = $1', [id]));
     await logActivity(me, 'updated', 'hr_document', id, label(full));
-    return ok({ item: full });
+    return ok({ item: { ...full, verify: await verificationFor('hr_document', full, { recent: true, userId: me?.id ?? null }) } });
   }
 
   if (!action && method === 'DELETE') {
+    await forgetVerifications({ query }, 'hr_document', id);
     await query('DELETE FROM biz_hr_documents WHERE id = $1', [id]);
     await logActivity(me, 'deleted', 'hr_document', id, label(doc));
     return ok({ ok: true });

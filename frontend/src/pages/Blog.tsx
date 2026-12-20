@@ -1,23 +1,25 @@
 import { LayoutGroup, motion, useScroll, useSpring } from "motion/react";
-import { useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link, useParams } from "react-router";
 import { CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
 import { Cover } from "../components/Cover";
+import { RichText } from "../components/RichText";
 import { ArrowUpRight } from "../components/Icons";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { useLenis } from "../components/SmoothScroll";
 import { ShareButtons } from "../components/marketing/Share";
+import { articleBlocks, stripInline, type ArticleBlock } from "../lib/article";
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import type { Lang, Post } from "../lib/types";
-import { cn, formatDate, textBlocks } from "../lib/utils";
+import { cn, formatDate } from "../lib/utils";
 import NotFound from "./NotFound";
 
 /* ------------------------------------------------------------ helpers */
 
 /** Minutes to read the article body (≈ 200 words a minute). */
 export function readingTime(post: Post, lang: Lang) {
-  const text = String(post[`body_${lang}`] || post.body_en || "");
+  const text = stripInline(String(post[`body_${lang}`] || post.body_en || ""));
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
@@ -184,23 +186,107 @@ function ReadingProgress({ target }: { target: RefObject<HTMLElement | null> }) 
   return <motion.div aria-hidden="true" style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-brand rtl:origin-right" />;
 }
 
+/** One block of an article body (see lib/article.ts for the markup). */
+function ArticleBlockView({ block, id, lead = false }: { block: ArticleBlock; id?: string; lead?: boolean }) {
+  switch (block.type) {
+    case "h2":
+      return (
+        <h2 id={id} className="scroll-mt-28 pt-6 text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold leading-tight">
+          {stripInline(block.text)}
+        </h2>
+      );
+    case "h3":
+      return <h3 className="pt-2 text-xl font-semibold leading-snug sm:text-[1.35rem]">{stripInline(block.text)}</h3>;
+    case "ul":
+      return (
+        <ul className="space-y-3 text-lg text-white/70">
+          {block.items.map((it, j) => (
+            <li key={j} className="flex gap-3">
+              <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+              <span className="min-w-0 leading-relaxed">
+                <RichText text={it} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
+    case "ol":
+      return (
+        <ol className="space-y-4 text-lg text-white/70">
+          {block.items.map((it, j) => (
+            <li key={j} className="flex gap-4">
+              <span className="mt-[0.1em] grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand/15 text-sm font-semibold tabular-nums text-brand" aria-hidden="true">
+                {j + 1}
+              </span>
+              <span className="min-w-0 leading-relaxed">
+                <RichText text={it} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      );
+    case "faq":
+      return (
+        <section aria-labelledby={id} className="pt-6">
+          <h2 id={id} className="scroll-mt-28 text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold leading-tight">
+            {stripInline(block.title)}
+          </h2>
+          {block.intro.length > 0 && (
+            <div className="mt-6 space-y-6">
+              {block.intro.map((b, j) => (
+                <ArticleBlockView key={j} block={b} />
+              ))}
+            </div>
+          )}
+          {block.items.length > 0 && (
+            <div className="mt-8 divide-y divide-white/10 rounded-[22px] border border-white/10">
+              {block.items.map((item, j) => (
+                <div key={j} className="p-6 sm:p-8">
+                  <h3 className="text-lg font-semibold leading-snug text-white sm:text-xl">{stripInline(item.q)}</h3>
+                  <div className="mt-3 space-y-4 [&_ol]:text-base [&_p]:text-base [&_ul]:text-base sm:[&_ol]:text-lg sm:[&_p]:text-lg sm:[&_ul]:text-lg">
+                    {item.a.map((b, k) => (
+                      <ArticleBlockView key={k} block={b} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    default:
+      return (
+        <p className={cn("leading-relaxed", lead ? "text-[clamp(1.2rem,1.8vw,1.6rem)] font-medium text-white" : "text-lg text-white/70")}>
+          <RichText text={block.text} />
+        </p>
+      );
+  }
+}
+
 export function BlogPost() {
   const { slug } = useParams();
-  const { t, tf, path } = useI18n();
+  const { t, tf, path, lang } = useI18n();
   const { posts, services } = useSiteData();
   const lenis = useLenis();
   const articleRef = useRef<HTMLElement>(null);
   const post = posts.find((p) => p.slug === slug);
   useTitle(post ? tf(post, "title") : undefined);
+  // The article's own Google title (admin SEO card), when set, also names the browser tab.
+  const seoTitle = post ? String(post[`seo_title_${lang}`] || "").trim() : "";
+  useEffect(() => {
+    if (seoTitle) document.title = seoTitle;
+  }, [seoTitle]);
   if (!post) return <NotFound />;
 
   const title = tf(post, "title");
   const service = services.find((s) => s.id === post.service_id);
-  const blocks = textBlocks(tf(post, "body"));
+  const blocks = articleBlocks(tf(post, "body"));
   const excerpt = tf(post, "excerpt");
   const firstP = blocks.find((b) => b.type === "p");
   const showExcerpt = excerpt && (!firstP || firstP.text !== excerpt);
-  const headings = blocks.flatMap((b, i) => (b.type === "h" ? [{ id: `section-${i}`, text: b.text }] : []));
+  const headings = blocks.flatMap((b, i) =>
+    b.type === "h2" || b.type === "faq" ? [{ id: `section-${i}`, text: stripInline(b.type === "faq" ? b.title : b.text) }] : [],
+  );
   const tags = tagsOf(post);
 
   // Related: same category first, then shared tags, then the most recent.
@@ -289,32 +375,17 @@ export function BlogPost() {
               </FadeUp>
             )}
             {blocks.map((b, i) => {
-              if (b.type === "h")
+              if (b.type !== "p")
                 return (
                   <FadeUp key={i}>
-                    <h2 id={`section-${i}`} className="scroll-mt-28 pt-6 text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold leading-tight">
-                      {b.text}
-                    </h2>
-                  </FadeUp>
-                );
-              if (b.type === "ul")
-                return (
-                  <FadeUp key={i}>
-                    <ul className="space-y-3 text-lg text-white/70">
-                      {b.items.map((it, j) => (
-                        <li key={j} className="flex gap-3">
-                          <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />
-                          <span className="leading-relaxed">{it}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <ArticleBlockView block={b} id={`section-${i}`} />
                   </FadeUp>
                 );
               const lead = firstParagraph;
               firstParagraph = false;
               return (
                 <FadeUp key={i} delay={Math.min(0.05 * i, 0.3)}>
-                  <p className={cn("leading-relaxed", lead ? "text-[clamp(1.2rem,1.8vw,1.6rem)] font-medium text-white" : "text-lg text-white/70")}>{b.text}</p>
+                  <ArticleBlockView block={b} lead={lead} />
                 </FadeUp>
               );
             })}

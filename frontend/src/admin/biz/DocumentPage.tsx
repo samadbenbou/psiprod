@@ -12,6 +12,11 @@ import { ShareModal } from "./ShareModal";
 import { useBiz } from "./store";
 import type { BizDoc, DocRenderData, DocType, Party, Payment } from "./types";
 import { tr } from "../i18n";
+import { AuthPanel } from "./AuthPanel";
+import { VERIFY_DEFAULT_TYPES } from "./AuthQr";
+
+/** Status that issues a draft (the authenticity QR is only printed on issued documents). */
+const ISSUE_STATUS: Partial<Record<DocType, string>> = { quote: "sent", invoice: "pending", credit: "validated", purchase: "ordered" };
 
 type Related = { id: number; type: DocType; number: string; date: string; total: number; status: string; currency: string };
 
@@ -145,6 +150,7 @@ export function DocumentPage({ type }: { type: DocType }) {
   };
 
   const payable = (type === "invoice" || type === "purchase") && !["draft", "cancelled"].includes(doc.status) && doc.remaining > 0.005;
+  const issueStatus = doc.status === "draft" ? ISSUE_STATUS[type] : undefined;
   const more: MenuItem[] = [
     ...CONVERSIONS[type].map((c) => ({ label: tr(c.label), icon: "convert", onClick: () => convert(c.to), disabled: type === "delivery" && doc.status === "invoiced" })),
     ...(CONVERSIONS[type].length ? [{ label: "", divider: true }] : []),
@@ -199,6 +205,15 @@ export function DocumentPage({ type }: { type: DocType }) {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
+          {doc.verify?.state === "draft" && issueStatus && biz.print.verify_qr !== false && (biz.print.verify_types ?? VERIFY_DEFAULT_TYPES).includes(type) && (
+            <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-fg/[0.07] bg-surface px-4 py-2.5 text-sm">
+              <Icon name="qr" className="h-5 w-5 shrink-0 text-fg/45" />
+              <p className="min-w-0 flex-1 text-fg/65">{tr("Brouillon : le QR d’authenticité sera imprimé dès que le document sera émis.")}</p>
+              <Button size="sm" variant="dark" loading={busy === "status"} onClick={() => setStatus(issueStatus)}>
+                {tr("Marquer « {status} »", { status: tr(statusLabel(issueStatus, type)) })}
+              </Button>
+            </div>
+          )}
           <div className="rounded-2xl bg-fg/[0.04] p-3 sm:p-6">
             <div className="mx-auto max-w-[794px] overflow-hidden rounded-md shadow-[0_8px_40px_rgba(0,0,0,0.12)]">
               <ScaledPaper>
@@ -283,6 +298,17 @@ export function DocumentPage({ type }: { type: DocType }) {
               )}
             </Card>
           )}
+
+          <AuthPanel
+            endpoint={`admin/biz/documents/${doc.id}`}
+            kind={type}
+            verify={doc.verify}
+            print={biz.print}
+            issued={doc.status !== "draft"}
+            onChange={(v) => setDoc((d) => (d ? { ...d, verify: v } : d))}
+            issueLabel={issueStatus ? tr("Marquer « {status} »", { status: tr(statusLabel(issueStatus, type)) }) : undefined}
+            onIssue={issueStatus ? () => setStatus(issueStatus) : undefined}
+          />
 
           {related.length > 0 && (
             <Card title={tr("Documents liés")} padded={false}>

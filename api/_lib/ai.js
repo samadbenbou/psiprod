@@ -17,9 +17,9 @@ import { HttpError, LANGS, fail, jsonBody, sendJson, str } from './http.js';
 import { rateLimit } from './db.js';
 
 /** ANTHROPIC_BASE_URL (same variable as Anthropic's SDKs) can point to a gateway or a test server. */
-const apiUrl = () => `${(str(process.env.ANTHROPIC_BASE_URL).trim() || 'https://api.anthropic.com').replace(/\/+$/, '')}/v1/messages`;
-const API_VERSION = '2026-10-21';
-const DEFAULT_MODEL = 'claude-opus-5-5';
+export const apiUrl = () => `${(str(process.env.ANTHROPIC_BASE_URL).trim() || 'https://api.anthropic.com').replace(/\/+$/, '')}/v1/messages`;
+export const API_VERSION = '2026-10-21';
+export const DEFAULT_MODEL = 'claude-opus-5-5';
 
 const LANG_NAME = /** @type {Record<string, string>} */ ({ en: 'English', fr: 'French', ar: 'Arabic (Modern Standard Arabic, natural for Moroccan readers)' });
 
@@ -54,7 +54,11 @@ function fieldRules(/** @type {string} */ field, /** @type {string} */ resource)
   if (f === 'seo_keywords') rules.push('8 to 12 search keywords separated by commas, most important first, lowercase except proper nouns.');
   if (/^(summary|excerpt)$/.test(f)) rules.push('One or two sentences (max ~240 characters).');
   if (/^(requirements|benefits|deliverables)$/.test(f)) rules.push('A list: one item per line, each line starting with "- ". 4 to 8 items.');
-  if (f === 'body' && /^(posts|pages|jobs)$/.test(resource)) {
+  if (f === 'body' && resource === 'posts') {
+    rules.push(
+      'Long-form article. Formatting the site understands: "## " at the start of a line for a section heading, "### " for a sub-heading, "- " for bullet points, "1. " for numbered steps, an empty line between paragraphs, **bold** for a few key words. Links: [anchor text](/fr/services/branding) for pages of this website (real paths only: /<lang>/services/<slug>, /<lang>/works/<slug>, /<lang>/blog/<slug>, /<lang>/contact, in the language of the article) and [anchor text](https://…) for other sites (https only, real authoritative pages you are sure exist, never invented). Use descriptive anchor text, never "click here". To end with questions & answers, add a "## FAQ" section where each question is a "### " line followed by its answer paragraph. No tables, no images, no other Markdown.',
+    );
+  } else if (f === 'body' && /^(pages|jobs)$/.test(resource)) {
     rules.push('Long-form text. Formatting the site understands: "## " at the start of a line for a section heading, "- " for bullet points, an empty line between paragraphs. No other Markdown (no bold, no links syntax, no tables).');
   } else if (f === 'body' || f === 'bio' || f === 'text' || f === 'description' || f === 'answer') {
     rules.push('Plain paragraphs separated by an empty line. No Markdown.');
@@ -135,7 +139,7 @@ function contextBlock(/** @type {unknown} */ ctx) {
 }
 
 export const aiEnabled = () => !!process.env.ANTHROPIC_API_KEY;
-const model = () => str(process.env.ANTHROPIC_MODEL).trim() || DEFAULT_MODEL;
+export const model = () => str(process.env.ANTHROPIC_MODEL).trim() || DEFAULT_MODEL;
 
 /**
  * One call to the Messages API with a JSON-schema answer.
@@ -143,16 +147,36 @@ const model = () => str(process.env.ANTHROPIC_MODEL).trim() || DEFAULT_MODEL;
  * @returns {Promise<any>}
  */
 async function callClaude({ prompt, schema, maxTokens }) {
-  const m = model();
-  /** @type {Record<string, any>} */
-  const body = {
-    model: m,
+  const data = await postMessages({
     max_tokens: maxTokens,
     system: SYSTEM,
     // Copywriting is routine work: low effort keeps answers fast in the editor.
     output_config: { effort: 'low', format: { type: 'json_schema', schema } },
     messages: [{ role: 'user', content: prompt }],
-  };
+  });
+  if (data?.stop_reason === 'max_tokens') throw new HttpError(422, 'ai_too_long');
+  const text = (Array.isArray(data?.content) ? data.content : [])
+    .filter((/** @type {any} */ b) => b?.type === 'text')
+    .map((/** @type {any} */ b) => String(b.text || ''))
+    .join('');
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new HttpError(502, 'ai_failed');
+  }
+}
+
+/**
+ * POST /v1/messages with the configured key, model, API version and refusal fallback (shared by the
+ * writing assistant and the admin assistant). Throws HttpError ai_* codes; returns the response body.
+ * @param {Record<string, any>} payload  request body without `model`
+ * @param {{ timeout?: number }} [o]
+ * @returns {Promise<any>}
+ */
+export async function postMessages(payload, o = {}) {
+  const m = model();
+  /** @type {Record<string, any>} */
+  const body = { model: m, ...payload };
   /** @type {Record<string, string>} */
   const headers = {
     'content-type': 'application/json',
@@ -167,7 +191,7 @@ async function callClaude({ prompt, schema, maxTokens }) {
 
   let res;
   try {
-    res = await fetch(apiUrl(), { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(55_000) });
+    res = await fetch(apiUrl(), { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(o.timeout || 55_000) });
   } catch (e) {
     const timeout = /** @type {any} */ (e)?.name === 'TimeoutError';
     throw new HttpError(timeout ? 504 : 502, timeout ? 'ai_timeout' : 'ai_unreachable');
@@ -182,16 +206,7 @@ async function callClaude({ prompt, schema, maxTokens }) {
     throw new HttpError(502, 'ai_failed');
   }
   if (data?.stop_reason === 'refusal') throw new HttpError(422, 'ai_refused');
-  if (data?.stop_reason === 'max_tokens') throw new HttpError(422, 'ai_too_long');
-  const text = (Array.isArray(data?.content) ? data.content : [])
-    .filter((/** @type {any} */ b) => b?.type === 'text')
-    .map((/** @type {any} */ b) => String(b.text || ''))
-    .join('');
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new HttpError(502, 'ai_failed');
-  }
+  return data;
 }
 
 const tidy = (/** @type {unknown} */ s) =>

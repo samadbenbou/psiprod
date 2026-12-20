@@ -10,6 +10,8 @@ export default defineConfig({
       "/api": { target: process.env.PSI_API || "http://localhost:8080", changeOrigin: true },
       "/uploads": { target: process.env.PSI_API || "http://localhost:8080", changeOrigin: true },
       "/sitemap.xml": { target: process.env.PSI_API || "http://localhost:8080", changeOrigin: true },
+      // QR code scans and document authenticity pages are server-rendered (api/render.js).
+      "^/(q|v)/": { target: process.env.PSI_API || "http://localhost:8080", changeOrigin: true },
     },
   },
   build: {

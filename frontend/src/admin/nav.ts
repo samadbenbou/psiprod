@@ -87,6 +87,7 @@ export const NAV: NavGroup[] = [
       { to: "/admin/seo", label: "SEO", icon: "seo", section: "marketing", feature: "seo", keywords: "meta titles descriptions google audit" },
       { to: "/admin/marketing", label: "Marketing tools", icon: "megaphone", section: "marketing", feature: "marketing", keywords: "google analytics tag manager pixel utm" },
       { to: "/admin/subscribers", label: "Newsletter", icon: "mail", section: "marketing", feature: "marketing", keywords: "subscribers emails" },
+      { to: "/admin/qr", label: "QR codes", icon: "qr", section: "marketing", feature: "qr", keywords: "qr code generator vcard wifi map link event festival badge scan analytics" },
     ],
   },
   {

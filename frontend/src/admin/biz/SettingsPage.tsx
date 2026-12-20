@@ -8,11 +8,12 @@ import { CURRENCY_LABEL, DOC_META, TAX_OPTIONS, computeTotals, formatNumber, tod
 import { Alert } from "./components";
 import { DocumentView, ScaledPaper } from "./DocumentView";
 import { setBizSettings, useBiz } from "./store";
-import type { BizSettings, DocRenderData, DocType, Line, Numbering, NumberingKey } from "./types";
+import type { BizSettings, DocRenderData, DocType, Line, Numbering, NumberingKey, VerifyDocKind } from "./types";
+import { VERIFY_DEFAULT_TYPES } from "./AuthQr";
 import { ContractsSection } from "./ContractSettings";
 import { tr, trNode } from "../i18n";
 
-type Section = "company" | "legal" | "branding" | "numbering" | "columns" | "footer" | "tax" | "email" | "contracts";
+type Section = "company" | "legal" | "branding" | "numbering" | "columns" | "footer" | "tax" | "email" | "contracts" | "verify";
 
 const SECTIONS: { id: Section; label: string; icon: string; hint: string }[] = [
   { id: "company", label: "Coordonnées & Contact", icon: "idcard", hint: "Raison sociale, adresse, téléphones" },
@@ -24,9 +25,10 @@ const SECTIONS: { id: Section; label: string; icon: string; hint: string }[] = [
   { id: "tax", label: "Devises & TVA", icon: "percent", hint: "Devise, taux par défaut, taux de change" },
   { id: "email", label: "E-mail & dépenses", icon: "mail", hint: "Modèle d’envoi, catégories" },
   { id: "contracts", label: "Contrats", icon: "stamp", hint: "Signataire, conditions, bibliothèque de clauses FR / AR / EN" },
+  { id: "verify", label: "QR d’authenticité", icon: "qr", hint: "Vérification en ligne des documents émis" },
 ];
 
-const PREVIEW_SECTIONS: Section[] = ["company", "legal", "branding", "numbering", "columns", "footer"];
+const PREVIEW_SECTIONS: Section[] = ["company", "legal", "branding", "numbering", "columns", "footer", "verify"];
 
 const PRESETS: { name: string; primary: string; head_bg: string; head_text: string }[] = [
   { name: "Noir PSIPROD", primary: "#0b0b0c", head_bg: "#0b0b0c", head_text: "#ffffff" },
@@ -130,6 +132,7 @@ export function SettingsPage() {
             {section === "tax" && <TaxSection f={f} set={set} meta={meta} />}
             {section === "email" && <EmailSection f={f} patch={patch} set={set} mail={meta.mail} />}
             {section === "contracts" && <ContractsSection f={f} set={set} />}
+            {section === "verify" && <VerifySection f={f} patch={patch} />}
           </div>
           {showPreview && (
             <aside className="min-w-0 2xl:sticky 2xl:top-20 2xl:self-start">
@@ -716,6 +719,84 @@ function EmailSection({ f, patch, set, mail }: { f: BizSettings; patch: Patch; s
   );
 }
 
+/* ------------------------------------------------------------------ authenticity QR */
+
+const VERIFY_KINDS: { id: VerifyDocKind; label: string }[] = [
+  { id: "quote", label: "Devis" },
+  { id: "invoice", label: "Factures" },
+  { id: "credit", label: "Avoirs" },
+  { id: "delivery", label: "Bons de livraison" },
+  { id: "purchase", label: "Bons de commande" },
+  { id: "contract", label: "Contrats" },
+  { id: "hr", label: "Documents RH (attestations, bulletins de paie…)" },
+];
+
+function VerifySection({ f, patch }: { f: BizSettings; patch: Patch }) {
+  const p = f.print;
+  const on = p.verify_qr !== false;
+  const types = p.verify_types ?? VERIFY_DEFAULT_TYPES;
+  const pos = p.verify_position === "right" ? "right" : "left";
+  const setType = (k: VerifyDocKind, v: boolean) => patch("print", { verify_types: v ? [...types.filter((t) => t !== k), k] : types.filter((t) => t !== k) });
+  return (
+    <>
+      <Card
+        title="QR code d’authenticité"
+        description="Imprimé sur chaque document émis, il ouvre une page de notre site, servie depuis notre base de données, qui confirme que le document est authentique et affiche ses données clés et son empreinte. Une facture falsifiée ou modifiée est ainsi repérable."
+      >
+        <Toggle checked={on} onChange={(v) => patch("print", { verify_qr: v })} label={tr("Imprimer le QR d’authenticité sur les documents")} hint={tr("Les brouillons n’en portent pas : le QR est attribué à l’émission du document.")} />
+        {on && (
+          <div className="mt-5 space-y-5 border-t border-fg/[0.06] pt-5">
+            <Field label="Position sur la page">
+              <div className="grid max-w-md grid-cols-2 gap-2">
+                {(
+                  [
+                    ["left", "En bas à gauche"],
+                    ["right", "En bas à droite"],
+                  ] as const
+                ).map(([k, l]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => patch("print", { verify_position: k })}
+                    aria-pressed={pos === k}
+                    className={cn("flex items-center gap-3 rounded-xl border p-3 text-start text-sm transition-colors", pos === k ? "border-fg/40 bg-fg/[0.04] font-semibold" : "border-fg/10 hover:border-fg/25")}
+                  >
+                    {/* physical position on the paper: the page itself is always left-to-right */}
+                    <span dir="ltr" className="relative h-11 w-8 shrink-0 rounded-[3px] border border-zinc-300 bg-white" aria-hidden="true">
+                      <span className="absolute inset-x-1 top-1.5 h-0.5 rounded bg-zinc-300" />
+                      <span className="absolute inset-x-1 top-3 h-0.5 rounded bg-zinc-300" />
+                      <span className={cn("absolute bottom-1 h-2.5 w-2.5 rounded-[1px] bg-zinc-800", k === "left" ? "left-1" : "right-1")} />
+                    </span>
+                    {tr(l)}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label="Documents concernés">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {VERIFY_KINDS.map((k) => (
+                  <label key={k.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-fg/[0.03]">
+                    <input type="checkbox" checked={types.includes(k.id)} onChange={(e) => setType(k.id, e.target.checked)} className="h-4 w-4 accent-brand" />
+                    {tr(k.label)}
+                  </label>
+                ))}
+              </div>
+            </Field>
+          </div>
+        )}
+      </Card>
+      <Card title="Comment ça marche">
+        <ol className="list-decimal space-y-2 ps-5 text-sm text-fg/70 marker:text-fg/40">
+          <li>{tr("À l’émission d’un document (devis envoyé, facture validée…), le serveur lui attribue un code de vérification aléatoire, impossible à deviner.")}</li>
+          <li>{tr("Le QR imprimé contient l’adresse de vérification sur notre site : votre client la scanne avec son téléphone.")}</li>
+          <li>{tr("La page affiche les données enregistrées chez nous (numéro, date, client, montants, statut) et l’empreinte du document, à comparer avec l’exemplaire reçu.")}</li>
+          <li>{tr("Sur la page du document, vous voyez le nombre de vérifications et pouvez générer un nouveau QR ou le révoquer.")}</li>
+        </ol>
+      </Card>
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ preview sample */
 
 function sampleDoc(f: BizSettings, type: DocType): DocRenderData {
@@ -757,6 +838,8 @@ function sampleDoc(f: BizSettings, type: DocType): DocRenderData {
       remaining: t.total,
       credited: 0,
       lines,
+      // Example only (the real token is created by the server when a document is issued): leads to "not found".
+      verify: { state: "active", path: "/v/exemple-de-verification", fingerprint: "0000-0000-0000-0000" },
     },
     party: { name: "Client exemple SARL", contact_name: "Mme Exemple", address: "Bd d’Anfa", city: "Casablanca", ice: "000000000000000", email: "contact@exemple.ma" },
     biz: { company: f.company, legal: f.legal, bank: f.bank, branding: f.branding, print: f.print, columns: f.columns, footer: f.footer },

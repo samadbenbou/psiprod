@@ -23,7 +23,7 @@ export const ROLE_SECTIONS = {
 };
 
 /** Sections every signed-in user can use. */
-const OPEN = new Set(['stats', 'account', 'activity', 'me', 'notifications', 'ai']);
+const OPEN = new Set(['stats', 'account', 'activity', 'me', 'notifications', 'ai', 'assistant']);
 
 /** /api/admin/<first segment> => section */
 const SECTION_OF = /** @type {Record<string, string>} */ ({
@@ -51,6 +51,8 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   subscribers: 'marketing',
   chat: 'inbox',
   faqs: 'website',
+  qr: 'marketing',
+  'staff-files': 'staff',
 });
 
 export const isRole = (/** @type {unknown} */ r) => typeof r === 'string' && /** @type {readonly string[]} */ (ROLES).includes(r);
@@ -87,4 +89,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai'];
+export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant'];

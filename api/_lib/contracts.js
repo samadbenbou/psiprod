@@ -16,6 +16,7 @@ import { fail, sendJson, str, originOf } from './http.js';
 import { query, rows, one, scalar, getPool, ready } from './db.js';
 import { logActivity } from './activity.js';
 import { bizSettings, cleanLines, computeTotals, formatNumber } from './business.js';
+import { forgetVerifications, verificationAction, verificationFor } from './verify.js';
 
 export const CONTRACT_STATUSES = ['draft', 'sent', 'signed', 'cancelled'];
 const LANGS = ['fr', 'ar', 'en'];
@@ -257,8 +258,10 @@ export async function contractsRoute(req, res, me, id, action, method, q, input)
 
   if (!action && method === 'GET') {
     const party = await one('SELECT * FROM biz_clients WHERE id = $1', [k.client_id]);
-    return ok({ item: k, party });
+    return ok({ item: { ...k, verify: await verificationFor('contract', k, { recent: true, userId: me?.id ?? null }) }, party });
   }
+
+  if (action === 'verify') return ok({ verify: await verificationAction('contract', k, method, me, { entity: 'contract', label: label(k) }) });
 
   if (!action && (method === 'PUT' || method === 'PATCH')) {
     const f = await fields(input, biz, k);
@@ -275,6 +278,7 @@ export async function contractsRoute(req, res, me, id, action, method, q, input)
   }
 
   if (!action && method === 'DELETE') {
+    await forgetVerifications({ query }, 'contract', id);
     await query('DELETE FROM biz_contracts WHERE id = $1', [id]);
     await logActivity(me, 'deleted', 'contract', id, label(k));
     return ok({ ok: true });
@@ -337,6 +341,7 @@ export async function publicContract(token) {
     subtotal: k.subtotal, discount_total: k.discount_total, total_ht: k.total_ht, total_tax: k.total_tax, total: k.total, payment_schedule: k.payment_schedule,
     revisions: k.revisions, extra_rate: k.extra_rate, extra_unit: k.extra_unit, clauses: k.clauses, options: k.options, client_signatory: k.client_signatory,
     client_signatory_title: k.client_signatory_title, signed_at: k.signed_at, signer_name: k.signer_name, signer_title: k.signer_title, quote_number: k.quote_number,
+    verify: await verificationFor('contract', k, { public: true }),
   };
   // The clause library (overrides) is only needed when the contract has no clause snapshot.
   const c = biz.contract;

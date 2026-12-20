@@ -295,7 +295,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: {
       title: { label: "Title", type: "text", tr: true, required: true },
       excerpt: { label: "Excerpt", type: "textarea", tr: true, rows: 3, hint: "Short introduction shown on the blog cards." },
-      body: { label: "Article", type: "textarea", tr: true, rows: 16, hint: "Formatting: “## ” at the start of a line makes a heading (2 headings or more add a table of contents), “- ” makes a bullet point, an empty line starts a new paragraph." },
+      body: { label: "Article", type: "textarea", tr: true, rows: 16, hint: "Formatting: “## ” at the start of a line makes a heading (2 headings or more add a table of contents), “### ” a sub-heading, “- ” a bullet point, “1. ” a numbered step, an empty line a new paragraph, **text** bold. Links: [text](/fr/contact) for a page of the website, [text](https://…) for another website (opens in a new tab). A “## FAQ” section of “### Question” lines, each followed by its answer, becomes questions & answers (also given to Google)." },
       slug: { label: "URL slug", type: "text", hint: "Leave empty to generate it from the English title." },
       service_id: { label: "Category", type: "service" },
       published_at: { label: "Publication date", type: "date" },

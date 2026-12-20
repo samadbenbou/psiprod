@@ -27,6 +27,7 @@ import { PartySelect, Pill, docLabel } from "./components";
 import { useBiz } from "./store";
 import type { BizDoc, Currency, DocOptions, DocType, Item, Line, Party, Staff, TaxMode } from "./types";
 import { tr, trn, trNode } from "../i18n";
+import { usePrefill, type DocPrefill } from "../assistant/store";
 
 type Form = {
   number: string;
@@ -212,6 +213,22 @@ export function DocumentForm({ type }: { type: DocType }) {
   useUnsavedWarning(dirty && !saving);
 
   const set = useCallback(<K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => (f ? { ...f, [k]: v } : f)), []);
+  // Quote / invoice prepared by the assistant ("Modifier"): applied to a new document only.
+  const prefillKind = type === "invoice" ? "invoice" : "quote";
+  usePrefill<DocPrefill>(prefillKind, !!form && !editId && type === prefillKind, (d) =>
+    setForm((f) =>
+      f
+        ? {
+            ...f,
+            ...d,
+            date: d.date || f.date,
+            due_date: d.due_date || f.due_date,
+            notes: d.notes || f.notes,
+            lines: d.lines?.length ? d.lines.map((l) => ({ ...emptyLine(biz?.tax_rate ?? 20), ...l, _k: newKey() })) : f.lines,
+          }
+        : f,
+    ),
+  );
   const setLine = (i: number, patch: Partial<Line>) => setForm((f) => (f ? { ...f, lines: f.lines.map((l, j) => (j === i ? { ...l, ...patch } : l)) } : f));
   const removeLine = (i: number) => setForm((f) => (f ? { ...f, lines: f.lines.filter((_, j) => j !== i) } : f));
   const moveLine = (i: number, d: number) =>

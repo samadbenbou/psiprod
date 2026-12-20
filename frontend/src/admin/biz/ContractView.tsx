@@ -8,6 +8,7 @@ import { forwardRef, type CSSProperties, type ReactNode } from "react";
 import { computeTotals, lineNet } from "./calc";
 import { CONTRACT_TITLE, clauseLibrary } from "./contract-clauses";
 import { amountL, arAt, dateL, dateShort, iso, isRtl, moneyL, pctL, wordsL, type DocLang } from "./doc-i18n";
+import { PaperAuthQr, showsAuthQr } from "./AuthQr";
 import { Bidi, Caption, INK, LINE, Letterhead, MUTED, PaperFooter, StampBox, paperStyle } from "./paper";
 import type { ContractRenderData, PaymentStep } from "./types";
 
@@ -645,6 +646,12 @@ export const ContractView = forwardRef<HTMLDivElement, { data: ContractRenderDat
           </div>
         </div>
       </section>
+
+      {showsAuthQr(biz.print, "contract", k.verify) && (
+        <div className="doc-keep" style={{ marginTop: "5mm" }}>
+          <PaperAuthQr verify={k.verify} lang={lang} position={biz.print.verify_position} />
+        </div>
+      )}
 
       <PaperFooter biz={biz} />
     </div>

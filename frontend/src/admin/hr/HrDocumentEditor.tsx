@@ -7,6 +7,7 @@ import { Button, Card, Field, IconButton, Input, Loading, PageHeader, Select, Te
 import { CONTRACTS, formatNumber, money, today } from "../biz/calc";
 import { Alert, Menu, Pill } from "../biz/components";
 import { LangSwitch } from "../biz/ContractParts";
+import { AuthPanel } from "../biz/AuthPanel";
 import { ScaledPaper } from "../biz/DocumentView";
 import { PaperStage } from "../biz/paper";
 import { downloadBlob, pdfName, printStage, renderPdf } from "../biz/pdf";
@@ -195,6 +196,7 @@ export function HrDocumentEditor() {
             date: form.date,
             period: form.period,
             data: { employee: form.employee, fields: form.fields, payslip: form.type === "payslip" ? form.payslip : undefined, result, ytd: form.type === "payslip" ? ytd || undefined : undefined, signatory: form.signatory, place: form.place },
+            verify: saved?.verify,
           }
         : null,
     [form, result, ytd, saved, editNumber, autoNumber],
@@ -246,7 +248,7 @@ export function HrDocumentEditor() {
     };
     const r = saved ? await api<{ item: HrDoc }>(`admin/biz/hr-documents/${saved.id}`, { method: "PUT", json: body }) : await api<{ item: HrDoc }>("admin/biz/hr-documents", { method: "POST", json: body });
     const next = { ...form, number: r.item.number };
-    setSaved(r.item);
+    setSaved((p) => ({ ...r.item, verify: r.item.verify ?? p?.verify }));
     setForm(next);
     setInitial(JSON.stringify(next));
     if (!saved) {
@@ -580,6 +582,16 @@ export function HrDocumentEditor() {
               </Field>
             </div>
           </Card>
+          {saved && (
+            <AuthPanel
+              endpoint={`admin/biz/hr-documents/${saved.id}`}
+              kind="hr"
+              verify={saved.verify}
+              print={ctx.biz.print}
+              issued
+              onChange={(v) => setSaved((p) => (p ? { ...p, verify: v } : p))}
+            />
+          )}
           {errors.length > 0 && <p className="text-[13px] text-brand-600">{tr("À compléter :")} {errors.join(", ")}.</p>}
         </div>
 

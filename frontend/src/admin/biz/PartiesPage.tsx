@@ -9,6 +9,7 @@ import { METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
 import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
 import type { BizDoc, Expense, Party, Payment } from "./types";
 import { tr, trn } from "../i18n";
+import { usePrefill } from "../assistant/store";
 
 type Kind = "clients" | "suppliers";
 const BASE: Record<Kind, string> = { clients: "/admin/sales/clients", suppliers: "/admin/purchases/suppliers" };
@@ -21,6 +22,8 @@ export function PartiesPage({ kind }: { kind: Kind }) {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"all" | "credit" | "archived">("all");
   const [edit, setEdit] = useState<Partial<Party> | null>(null);
+  // Client prepared by the assistant ("Modifier") opens in the normal form.
+  usePrefill<Partial<Party>>("client", isClient && rows !== null, (d) => setEdit(d));
 
   const load = useCallback(async () => {
     try {

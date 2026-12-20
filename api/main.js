@@ -32,6 +32,9 @@ import { notificationsRoute } from './_lib/notifications.js';
 import { aiRoute } from './_lib/ai.js';
 import { accountRoute, authRoute, usersRoute } from './_lib/security.js';
 import { videosAdminRoute } from './_lib/videos.js';
+import { qrAdminRoute } from './_lib/qr.js';
+import { assistantRoute } from './_lib/assistant.js';
+import { staffFilesRoute } from './_lib/staff-files.js';
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -162,6 +165,9 @@ async function route(req, res) {
     if (res2 === 'notifications' && method === 'GET') return notificationsRoute(req, res, me);
     if (res2 === 'ai' && !seg[2]) return aiRoute(req, res, me, method);
     if (res2 === 'production_videos' && (seg[2] === 'import' || seg[2] === 'oembed')) return videosAdminRoute(req, res, me, seg, method);
+    if (res2 === 'qr') return qrAdminRoute(req, res, me, seg, method);
+    if (res2 === 'assistant') return assistantRoute(req, res, me, seg, method);
+    if (res2 === 'staff-files') return staffFilesRoute(req, res, me, seg, method);
     const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && (seg[2] === 'local' || seg[2] === 's3-proxy')) ? {} : await jsonBody(req);
 
     switch (res2) {
@@ -185,7 +191,7 @@ async function route(req, res) {
         const sectionOfEntity = {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
           client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
-          contract: 'biz', hr_document: 'staff', hr_settings: 'staff',
+          contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });

@@ -15,6 +15,8 @@ import path from 'node:path';
 import { one, ready } from './_lib/db.js';
 import { LANGS, cookies, escapeHtml, header, originOf, queryOf, str } from './_lib/http.js';
 import { isVideoFile, isoDuration, vimeoId, youtubeId, youtubeThumb } from './_lib/video-url.js';
+import { qrPublicPage } from './_lib/qr.js';
+import { verifyPublicPage } from './_lib/verify.js';
 
 /** @type {string | null} */
 let shell = null;
@@ -126,18 +128,47 @@ const ldJson = (/** @type {unknown} */ data) =>
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
 
-/** Plain text: no tags, no "## " / "- " markup, collapsed spaces. */
+/** Plain text: no tags, no "## " / "- " markup, links [text](url) and **bold** reduced to their text, collapsed spaces. */
 const plain = (/** @type {unknown} */ s) =>
   str(s)
     .replace(/<[^>]*>/g, '')
     .replace(/^\s*#+\s*/gm, '')
     .replace(/^\s*[-•*]\s+/gm, '')
+    .replace(/\[([^[\]\n]+)\]\(([^()\s]+)\)/g, '$1')
+    .replace(/\*\*(?=\S)([^*\n]*?\S)\*\*/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
 const cut = (/** @type {string} */ s, /** @type {number} */ n) => {
   const chars = [...s];
   return chars.length > n ? `${chars.slice(0, n - 1).join('').replace(/\s+\S*$/, '')}…` : s;
 };
+
+/** Same headings as frontend/src/lib/article.ts: a "## FAQ" section of an article. */
+const FAQ_TITLE = /^(?:faq|f\.a\.q|questions? fréquentes|foire aux questions|frequently asked questions|الأسئلة الشائعة|أسئلة شائعة)/i;
+
+/** Questions ("### …" or "Q: …") and answers of the "## FAQ" section of an article body, as plain text. */
+function faqOf(/** @type {unknown} */ body) {
+  /** @type {{ q: string, a: string[] }[]} */
+  const out = [];
+  /** @type {{ q: string, a: string[] } | null} */
+  let current = null;
+  let inFaq = false;
+  for (const raw of str(body).split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const h = line.match(/^(#+)\s*(.*)$/);
+    if (h && h[1].length < 3) {
+      inFaq = FAQ_TITLE.test(h[2].trim());
+      current = null;
+      continue;
+    }
+    if (!inFaq) continue;
+    const q = h ? h[2] : line.match(/^(?:Q|س)\s?[:：]\s*(.+)$/)?.[1];
+    if (q) out.push((current = { q: plain(q), a: [] }));
+    else if (current) current.a.push(plain(line.replace(/^(?:R|A|ج)\s?[:：]\s*/, '').replace(/^\d{1,2}[.)]\s+/, '')));
+  }
+  return out.filter((f) => f.q && f.a.length).map((f) => ({ q: f.q, a: f.a.join(' ') }));
+}
 
 /** Small text markup ("## h", "- item", blank line) to the simple HTML Google accepts in JobPosting.description. */
 function textToHtml(/** @type {unknown} */ text) {
@@ -211,6 +242,21 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
     res.end('Not found');
+    return;
+  }
+
+  // ---- QR code scans (/q/<code>) and document authenticity checks (/v/<token>): server-rendered, no SPA shell.
+  try {
+    if (segments[0] === 'q' && segments.length >= 2 && (await qrPublicPage(req, res, segments.slice(1)))) return;
+    if (segments[0] === 'v' && segments.length >= 2 && (await verifyPublicPage(req, res, segments.slice(1)))) return;
+  } catch (e) {
+    console.error('PSIPROD render (q/v):', e);
+    if (!res.headersSent) {
+      res.statusCode = 503;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end('Service temporarily unavailable.');
+    }
     return;
   }
 
@@ -332,6 +378,8 @@ export default async function handler(req, res) {
   let keywords = str(mk.keywords?.[lang]).split(',').map((k) => k.trim()).filter(Boolean);
   /** @type {Record<string, any> | null} */
   let entity = null;
+  /** schema.org FAQPage of the "## FAQ" section of an article. @type {Record<string, any> | null} */
+  let faqEntity = null;
   /** schema.org VideoObject of each video on a production (channel) page. @type {any[]} */
   let videoObjects = [];
   let ogUrl = '';
@@ -387,12 +435,24 @@ export default async function handler(req, res) {
           image: [image],
           datePublished: str(item.published_at || item.created_at).slice(0, 10) || undefined,
           dateModified: str(item.updated_at || item.published_at).slice(0, 19) || undefined,
-          author: str(item.author).trim() ? { '@type': 'Person', name: str(item.author).trim() } : { '@id': orgId },
+          // An article signed with the agency's own name is by the organisation, not a person.
+          author: str(item.author).trim() && str(item.author).trim().toLowerCase() !== siteName.toLowerCase() ? { '@type': 'Person', name: str(item.author).trim() } : { '@id': orgId },
           publisher: { '@id': orgId },
           mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
           inLanguage: lang,
           keywords: str(item.tags).trim() || undefined,
         };
+        const faq = faqOf(tf(item, 'body'));
+        if (faq.length) {
+          faqEntity = {
+            '@type': 'FAQPage',
+            '@id': `${pageUrl}#faq`,
+            url: pageUrl,
+            inLanguage: lang,
+            isPartOf: { '@id': `${pageUrl}#webpage` },
+            mainEntity: faq.slice(0, 20).map((f) => ({ '@type': 'Question', name: cut(f.q, 300), acceptedAnswer: { '@type': 'Answer', text: cut(f.a, 1500) } })),
+          };
+        }
       } else if (page === 'works' || page === 'productions') {
         let gallery = [];
         try {
@@ -549,6 +609,7 @@ export default async function handler(req, res) {
     });
     if (crumbs.length > 1) graph.push({ '@type': 'BreadcrumbList', '@id': `${pageUrl}#breadcrumb`, itemListElement: crumbs });
     if (entity) graph.push(entity);
+    if (faqEntity) graph.push(faqEntity);
     graph.push(...videoObjects);
   }
 

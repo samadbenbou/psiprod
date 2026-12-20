@@ -6,6 +6,7 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { METHODS, amount, amountInWords, computeTotals, dateFr, lineNet, pct, qty } from "./calc";
+import { PaperAuthQr, TicketAuthQr, showsAuthQr } from "./AuthQr";
 import type { DocRenderData, DocType, Line } from "./types";
 
 const TITLES: Record<DocType, string> = { quote: "Devis", invoice: "Facture", credit: "Avoir", delivery: "Bon de livraison", purchase: "Bon de commande" };
@@ -68,6 +69,7 @@ export const DocumentView = forwardRef<HTMLDivElement, { data: DocRenderData; va
   const bank = biz.bank;
   const hasBank = biz.print.show_bank && (bank.rib || bank.iban) && (doc.type === "invoice" || doc.type === "quote");
   const paidStamp = doc.type === "invoice" && doc.effective_status === "paid";
+  const authQr = showsAuthQr(biz.print, doc.type, doc.verify) ? doc.verify : null;
   const pad = "13mm";
 
   return (
@@ -347,8 +349,9 @@ export const DocumentView = forwardRef<HTMLDivElement, { data: DocRenderData; va
         </div>
       )}
 
-      {/* footer */}
+      {/* footer (+ authenticity QR of issued documents) */}
       <div style={{ position: "relative", marginTop: "auto", paddingTop: "6mm" }}>
+        {authQr && <PaperAuthQr verify={authQr} position={biz.print.verify_position} style={{ marginBottom: "4mm" }} />}
         {biz.footer.text && <div style={{ textAlign: "center", fontSize: "8.2pt", color: "#3a3a40", marginBottom: 6, whiteSpace: "pre-line" }}>{biz.footer.text}</div>}
         <div style={{ borderTop: `1px solid ${LINE}`, paddingTop: 6, textAlign: "center", fontSize: "7.4pt", color: MUTED, lineHeight: 1.55 }}>
           {biz.print.show_legal && <div>{legalLine(biz)}</div>}
@@ -450,6 +453,7 @@ const Ticket = forwardRef<HTMLDivElement, { data: DocRenderData }>(function Tick
       {sep}
       <div style={{ textAlign: "center" }}>{biz.footer.notes || "Merci pour votre confiance."}</div>
       <div style={{ textAlign: "center", marginTop: 2 }}>{biz.company.website}</div>
+      {showsAuthQr(biz.print, doc.type, doc.verify) && <TicketAuthQr verify={doc.verify} />}
     </div>
   );
 });

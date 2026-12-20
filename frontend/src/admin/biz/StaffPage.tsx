@@ -1,20 +1,16 @@
 /** Personnel: team directory (poste, contact, statut, contrat), optional link to an admin account. */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useSearchParams } from "react-router";
 import { api } from "../../lib/api";
-import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
-import { MediaField } from "../media";
 import { roleLabel } from "../roles";
-import { Button, Empty, Field, Icon, Input, Modal, PageHeader, Select, Textarea, useFeedback } from "../ui";
+import { Button, Empty, Icon, PageHeader, Select, useFeedback } from "../ui";
 import { CONTRACTS, STAFF_STATUS, dateFr, downloadCsv, money0 } from "./calc";
 import { Menu, Pill, SearchInput, Tabs, Toolbar } from "./components";
 import type { Staff } from "./types";
-import { tr, trNode } from "../i18n";
-
-type UserLite = { id: number; name: string; email: string; role: string };
-
-const DEPARTMENTS = ["Direction", "Création & direction artistique", "Design", "Développement", "Production vidéo", "3D & motion", "Contenu & rédaction", "Marketing", "Événementiel", "Administration & finance"];
+import { tr } from "../i18n";
+import { StaffModal, type StaffDraft, type UserLite } from "../assistant/StaffForm";
+import { usePrefill } from "../assistant/store";
 
 export function StaffPage() {
   const fb = useFeedback();
@@ -23,7 +19,8 @@ export function StaffPage() {
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"active" | "on_leave" | "left" | "all">("active");
   const [dept, setDept] = useState("");
-  const [edit, setEdit] = useState<Partial<Staff> | null>(null);
+  const [edit, setEdit] = useState<StaffDraft | null>(null);
+  const [params, setParams] = useSearchParams();
 
   const load = useCallback(async () => {
     try {
@@ -39,6 +36,16 @@ export function StaffPage() {
   useEffect(() => {
     void load();
   }, [load]);
+  // ?open=ID (link from the assistant) opens that person's file.
+  const openId = Number(params.get("open")) || 0;
+  useEffect(() => {
+    if (!openId || !rows) return;
+    const s = rows.find((x) => x.id === openId);
+    if (s) setEdit(s);
+    setParams((p) => (p.delete("open"), p), { replace: true });
+  }, [openId, rows, setParams]);
+  // Staff data prepared by the assistant ("Modifier").
+  usePrefill<StaffDraft>("staff", rows !== null, (d) => setEdit(d));
 
   const depts = useMemo(() => [...new Set((rows || []).map((s) => s.department).filter(Boolean))].sort(), [rows]);
   const list = useMemo(() => {
@@ -193,7 +200,7 @@ export function StaffPage() {
                     </div>
                   )}
                 </dl>
-                {(s.skills || s.user_role || s.documents || s.hr_documents) && (
+                {!!(s.skills || s.user_role || s.documents || s.hr_documents) && (
                   <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
                     {(s.skills || "")
                       .split(/[,\n]/)
@@ -229,201 +236,5 @@ export function StaffPage() {
         }}
       />
     </div>
-  );
-}
-
-function StaffModal({ person, users, onClose, onSaved }: { person: Partial<Staff> | null; users: UserLite[]; onClose: () => void; onSaved: () => void }) {
-  const fb = useFeedback();
-  const nav = useNavigate();
-  const [f, setF] = useState<Partial<Staff>>({});
-  const [saving, setSaving] = useState(false);
-  const [tried, setTried] = useState(false);
-  const [hr, setHr] = useState(false);
-  useEffect(() => {
-    if (person) {
-      setF({ status: "active", contract: "cdi", name: "", role: "", department: "", email: "", phone: "", photo: "", skills: "", permissions: "", notes: "", start_date: null, monthly_cost: null, user_id: null, ...person });
-      setTried(false);
-      setHr(false);
-    }
-  }, [person]);
-  const set = <K extends keyof Staff>(k: K, v: Staff[K]) => setF((x) => ({ ...x, [k]: v }));
-  const save = async () => {
-    setTried(true);
-    if (!f.name?.trim()) return;
-    setSaving(true);
-    try {
-      const empty = (v: unknown) => v === null || v === undefined || v === "";
-      const body = { ...f, monthly_cost: empty(f.monthly_cost) ? "" : f.monthly_cost, base_salary: empty(f.base_salary) ? "" : f.base_salary };
-      if (f.id) await api(`admin/biz/staff/${f.id}`, { method: "PUT", json: body });
-      else await api("admin/biz/staff", { method: "POST", json: body });
-      fb.success("Fiche enregistrée.");
-      onSaved();
-    } catch (e) {
-      fb.error(e);
-    } finally {
-      setSaving(false);
-    }
-  };
-  return (
-    <Modal
-      open={!!person}
-      onClose={onClose}
-      size="lg"
-      title={f.id ? f.name : tr("Nouveau membre")}
-      footer={
-        <>
-          {f.id && (
-            <Button icon="printer" className="sm:me-auto" onClick={() => nav(`/admin/hr-documents/new?staff=${f.id}`)}>
-              {tr("Imprimer un document")}
-            </Button>
-          )}
-          <Button variant="ghost" onClick={onClose}>
-            {tr("Annuler")}
-          </Button>
-          <Button variant="primary" icon="check" loading={saving} onClick={save}>
-            {tr("Enregistrer")}
-          </Button>
-        </>
-      }
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={tr("Nom complet")} required>
-          <Input value={f.name || ""} onChange={(e) => set("name", e.target.value)} className={cn(tried && !f.name?.trim() && "border-brand")} autoFocus />
-        </Field>
-        <Field label={tr("Poste")}>
-          <Input value={f.role || ""} onChange={(e) => set("role", e.target.value)} placeholder={tr("Directeur de création, monteur, développeur…")} />
-        </Field>
-        <Field label={tr("Département")}>
-          <Input value={f.department || ""} onChange={(e) => set("department", e.target.value)} list="staff-depts" />
-          <datalist id="staff-depts">
-            {DEPARTMENTS.map((d) => (
-              <option key={d} value={d} />
-            ))}
-          </datalist>
-        </Field>
-        <Field label={tr("Statut")}>
-          <Select value={f.status} onChange={(e) => set("status", e.target.value as Staff["status"])}>
-            {Object.entries(STAFF_STATUS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {trNode(v.label)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={tr("E-mail")}>
-          <Input type="email" value={f.email || ""} onChange={(e) => set("email", e.target.value)} />
-        </Field>
-        <Field label={tr("Téléphone")}>
-          <Input type="tel" value={f.phone || ""} onChange={(e) => set("phone", e.target.value)} />
-        </Field>
-        <Field label={tr("Contrat")}>
-          <Select value={f.contract} onChange={(e) => set("contract", e.target.value)}>
-            {Object.entries(CONTRACTS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={tr("Date d’entrée")}>
-          <Input type="date" value={f.start_date || ""} onChange={(e) => set("start_date", e.target.value || null)} />
-        </Field>
-        <Field label={tr("Coût mensuel (MAD)")} hint={tr("Salaire chargé ou forfait freelance — visible uniquement par l’administration et la finance.")}>
-          <Input type="number" step="0.01" min={0} value={f.monthly_cost ?? ""} onChange={(e) => set("monthly_cost", e.target.value === "" ? null : Number(e.target.value))} />
-        </Field>
-        <Field label={tr("Compte du tableau de bord")} hint={tr("Associe la fiche à un utilisateur (ses accès dépendent de son rôle).")}>
-          <Select value={f.user_id ?? ""} onChange={(e) => set("user_id", Number(e.target.value) || null)}>
-            <option value="">{tr("— Aucun —")}</option>
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name} — {roleLabel(u.role)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={tr("Compétences")} hint={tr("Séparées par des virgules (ex. After Effects, Cinema 4D, React).")} className="sm:col-span-2">
-          <Input value={f.skills || ""} onChange={(e) => set("skills", e.target.value)} />
-        </Field>
-        <Field label={tr("Affectations & permissions")} hint={tr("Projets, documents ou droits particuliers (note interne).")} className="sm:col-span-2">
-          <Textarea rows={2} value={f.permissions || ""} onChange={(e) => set("permissions", e.target.value)} />
-        </Field>
-        <div className="sm:col-span-2">
-          <MediaField label={tr("Photo")} value={f.photo || ""} onChange={(v) => set("photo", v)} aspect="aspect-square max-w-[140px]" />
-        </div>
-        <Field label={tr("Notes")} className="sm:col-span-2">
-          <Textarea rows={2} value={f.notes || ""} onChange={(e) => set("notes", e.target.value)} />
-        </Field>
-        <div className="sm:col-span-2 rounded-xl border border-fg/[0.08]">
-          <button type="button" onClick={() => setHr((v) => !v)} className="flex w-full items-center gap-2 px-4 py-3 text-start text-sm font-semibold" aria-expanded={hr}>
-            <Icon name="idcard" className="h-4 w-4 text-fg/50" />
-            {tr("Dossier RH")}
-            <span className="text-xs font-normal text-fg/45">{tr("CIN, CNSS, salaire, situation familiale, RIB — repris dans les attestations et bulletins de paie")}</span>
-            <Icon name={hr ? "up" : "down"} className="ms-auto h-4 w-4 shrink-0 text-fg/45" />
-          </button>
-          {hr && (
-            <div className="grid gap-4 border-t border-fg/[0.06] p-4 sm:grid-cols-2">
-              <Field label={tr("Civilité")}>
-                <Select value={f.gender || ""} onChange={(e) => set("gender", e.target.value as Staff["gender"])}>
-                  <option value="">—</option>
-                  <option value="m">{tr("Monsieur")}</option>
-                  <option value="f">{tr("Madame")}</option>
-                </Select>
-              </Field>
-              <Field label={tr("Matricule")}>
-                <Input value={f.matricule || ""} onChange={(e) => set("matricule", e.target.value)} />
-              </Field>
-              <Field label={tr("N° CIN")}>
-                <Input value={f.cin || ""} onChange={(e) => set("cin", e.target.value.toUpperCase())} />
-              </Field>
-              <Field label={tr("N° d’immatriculation CNSS")}>
-                <Input value={f.cnss_number || ""} inputMode="numeric" onChange={(e) => set("cnss_number", e.target.value)} />
-              </Field>
-              <Field label={tr("Date de naissance")}>
-                <Input type="date" value={f.birth_date || ""} onChange={(e) => set("birth_date", e.target.value || null)} />
-              </Field>
-              <Field label={tr("Lieu de naissance")}>
-                <Input value={f.birth_place || ""} onChange={(e) => set("birth_place", e.target.value)} />
-              </Field>
-              <Field label={tr("Nationalité")}>
-                <Input value={f.nationality || ""} placeholder={tr("Marocaine")} onChange={(e) => set("nationality", e.target.value)} />
-              </Field>
-              <Field label={tr("Catégorie / échelon")}>
-                <Input value={f.category || ""} onChange={(e) => set("category", e.target.value)} />
-              </Field>
-              <Field label={tr("Adresse")} className="sm:col-span-2">
-                <Input value={f.address || ""} dir="auto" onChange={(e) => set("address", e.target.value)} />
-              </Field>
-              <Field label={tr("Ville")}>
-                <Input value={f.city || ""} onChange={(e) => set("city", e.target.value)} />
-              </Field>
-              <Field label={tr("Date de sortie")} hint={tr("Pour le certificat de travail.")}>
-                <Input type="date" value={f.end_date || ""} onChange={(e) => set("end_date", e.target.value || null)} />
-              </Field>
-              <Field label={tr("Salaire de base mensuel brut (MAD)")} hint={tr("Utilisé par les bulletins de paie et attestations de salaire.")}>
-                <Input type="number" step="0.01" min={0} value={f.base_salary ?? ""} onChange={(e) => set("base_salary", e.target.value === "" ? null : Number(e.target.value))} />
-              </Field>
-              <Field label={tr("Situation familiale")}>
-                <Select value={f.family_status || ""} onChange={(e) => set("family_status", e.target.value as Staff["family_status"])}>
-                  <option value="">—</option>
-                  <option value="single">{tr("Célibataire")}</option>
-                  <option value="married">{tr("Marié(e)")}</option>
-                  <option value="divorced">{tr("Divorcé(e)")}</option>
-                  <option value="widowed">{tr("Veuf / veuve")}</option>
-                </Select>
-              </Field>
-              <Field label={tr("Enfants à charge")}>
-                <Input type="number" min={0} max={30} value={f.children ?? 0} onChange={(e) => set("children", Math.max(0, Math.round(Number(e.target.value) || 0)))} />
-              </Field>
-              <Field label={tr("Banque")}>
-                <Input value={f.bank_name || ""} onChange={(e) => set("bank_name", e.target.value)} />
-              </Field>
-              <Field label={tr("RIB (24 chiffres)")} className="sm:col-span-2">
-                <Input value={f.rib || ""} inputMode="numeric" onChange={(e) => set("rib", e.target.value)} />
-              </Field>
-            </div>
-          )}
-        </div>
-      </div>
-    </Modal>
   );
 }

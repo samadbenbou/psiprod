@@ -1,0 +1,952 @@
+{
+ "La dictée vocale n’est pas disponible dans ce navigateur. Utilisez Chrome, Edge ou Safari, ou le micro du clavier de votre téléphone.": {
+  "fr": "La dictée vocale n’est pas disponible dans ce navigateur. Utilisez Chrome, Edge ou Safari, ou le micro du clavier de votre téléphone.",
+  "en": "Voice dictation is not available in this browser. Use Chrome, Edge or Safari, or your phone keyboard’s microphone.",
+  "ar": "الإملاء الصوتي غير متاح في هذا المتصفح. استخدم Chrome أو Edge أو Safari، أو ميكروفون لوحة مفاتيح هاتفك."
+ },
+ "Accès au micro refusé. Autorisez le micro pour ce site dans les réglages du navigateur.": {
+  "fr": "Accès au micro refusé. Autorisez le micro pour ce site dans les réglages du navigateur.",
+  "en": "Microphone access denied. Allow the microphone for this site in your browser settings.",
+  "ar": "تم رفض الوصول إلى الميكروفون. اسمح باستخدام الميكروفون لهذا الموقع في إعدادات المتصفح."
+ },
+ "Je n’ai rien entendu. Réessayez en parlant près du micro.": {
+  "fr": "Je n’ai rien entendu. Réessayez en parlant près du micro.",
+  "en": "I didn’t hear anything. Try again, speaking close to the microphone.",
+  "ar": "لم أسمع شيئًا. أعد المحاولة وتحدث بالقرب من الميكروفون."
+ },
+ "La dictée vocale a besoin d’une connexion internet.": {
+  "fr": "La dictée vocale a besoin d’une connexion internet.",
+  "en": "Voice dictation needs an internet connection.",
+  "ar": "يحتاج الإملاء الصوتي إلى اتصال بالإنترنت."
+ },
+ "La dictée vocale s’est arrêtée. Réessayez.": {
+  "fr": "La dictée vocale s’est arrêtée. Réessayez.",
+  "en": "Voice dictation stopped. Please try again.",
+  "ar": "توقف الإملاء الصوتي. أعد المحاولة."
+ },
+ "Créer un devis…": {
+  "fr": "Créer un devis…",
+  "en": "Create a quote…",
+  "ar": "إنشاء عرض سعر…"
+ },
+ "Crée un devis pour ": {
+  "fr": "Crée un devis pour ",
+  "en": "Create a quote for ",
+  "ar": "أنشئ عرض سعر لـ "
+ },
+ "Créer une facture…": {
+  "fr": "Créer une facture…",
+  "en": "Create an invoice…",
+  "ar": "إنشاء فاتورة…"
+ },
+ "Crée une facture pour ": {
+  "fr": "Crée une facture pour ",
+  "en": "Create an invoice for ",
+  "ar": "أنشئ فاتورة لـ "
+ },
+ "Ajouter un client…": {
+  "fr": "Ajouter un client…",
+  "en": "Add a client…",
+  "ar": "إضافة عميل…"
+ },
+ "Ajoute le client ": {
+  "fr": "Ajoute le client ",
+  "en": "Add the client ",
+  "ar": "أضف العميل "
+ },
+ "Scanner une CIN…": {
+  "fr": "Scanner une CIN…",
+  "en": "Scan an ID card…",
+  "ar": "مسح بطاقة تعريف…"
+ },
+ "Ajouter un employé…": {
+  "fr": "Ajouter un employé…",
+  "en": "Add an employee…",
+  "ar": "إضافة موظف…"
+ },
+ "Ajoute l’employé ": {
+  "fr": "Ajoute l’employé ",
+  "en": "Add the employee ",
+  "ar": "أضف الموظف "
+ },
+ "Retrouver un document…": {
+  "fr": "Retrouver un document…",
+  "en": "Find a document…",
+  "ar": "البحث عن مستند…"
+ },
+ "Cherche les factures de ": {
+  "fr": "Cherche les factures de ",
+  "en": "Find the invoices of ",
+  "ar": "ابحث عن فواتير "
+ },
+ "Ouvrir une page…": {
+  "fr": "Ouvrir une page…",
+  "en": "Open a page…",
+  "ar": "فتح صفحة…"
+ },
+ "Ouvre ": {
+  "fr": "Ouvre ",
+  "en": "Open ",
+  "ar": "افتح "
+ },
+ "Ouvrir l’assistant IA ({key})": {
+  "fr": "Ouvrir l’assistant IA ({key})",
+  "en": "Open the AI assistant ({key})",
+  "ar": "فتح المساعد الذكي ({key})"
+ },
+ "Assistant IA ({key})": {
+  "fr": "Assistant IA ({key})",
+  "en": "AI assistant ({key})",
+  "ar": "المساعد الذكي ({key})"
+ },
+ "Deux photos maximum par message (par exemple recto et verso).": {
+  "fr": "Deux photos maximum par message (par exemple recto et verso).",
+  "en": "Two photos at most per message (for example front and back).",
+  "ar": "صورتان كحد أقصى في كل رسالة (مثلًا الوجه والظهر)."
+ },
+ "Impossible de lire cette image. Essayez une autre photo.": {
+  "fr": "Impossible de lire cette image. Essayez une autre photo.",
+  "en": "This image cannot be read. Try another photo.",
+  "ar": "تعذرت قراءة هذه الصورة. جرّب صورة أخرى."
+ },
+ "Voici la photo.": {
+  "fr": "Voici la photo.",
+  "en": "Here is the photo.",
+  "ar": "هذه هي الصورة."
+ },
+ "Je n’ai pas compris. Pouvez-vous reformuler ?": {
+  "fr": "Je n’ai pas compris. Pouvez-vous reformuler ?",
+  "en": "I didn’t understand. Could you rephrase?",
+  "ar": "لم أفهم. هل يمكنك إعادة الصياغة؟"
+ },
+ "Demande arrêtée.": {
+  "fr": "Demande arrêtée.",
+  "en": "Request stopped.",
+  "ar": "تم إيقاف الطلب."
+ },
+ "Attention : cette carte est expirée.": {
+  "fr": "Attention : cette carte est expirée.",
+  "en": "Warning: this card has expired.",
+  "ar": "تنبيه: هذه البطاقة منتهية الصلاحية."
+ },
+ "J’ai rempli la fiche ouverte avec la carte : vérifiez les champs surlignés, puis enregistrez.": {
+  "fr": "J’ai rempli la fiche ouverte avec la carte : vérifiez les champs surlignés, puis enregistrez.",
+  "en": "I filled the open file from the card: check the highlighted fields, then save.",
+  "ar": "ملأتُ البطاقة المفتوحة من بطاقة التعريف: راجع الحقول المميزة ثم احفظ."
+ },
+ "Voici les informations lues sur la carte. Complétez le poste si besoin, puis confirmez.": {
+  "fr": "Voici les informations lues sur la carte. Complétez le poste si besoin, puis confirmez.",
+  "en": "Here is what was read on the card. Add the job title if needed, then confirm.",
+  "ar": "هذه المعلومات المقروءة من البطاقة. أكمل المنصب إن لزم ثم أكّد."
+ },
+ "Assistant désactivé. Réactivez-le dans Mon compte ou avec {key}.": {
+  "fr": "Assistant désactivé. Réactivez-le dans Mon compte ou avec {key}.",
+  "en": "Assistant turned off. Turn it back on in My account or with {key}.",
+  "ar": "تم إيقاف المساعد. أعد تفعيله من «حسابي» أو بـ {key}."
+ },
+ "Non configuré": {
+  "fr": "Non configuré",
+  "en": "Not configured",
+  "ar": "غير مُعدّ"
+ },
+ "Réfléchit…": {
+  "fr": "Réfléchit…",
+  "en": "Thinking…",
+  "ar": "يفكّر…"
+ },
+ "Prêt · texte, voix ou photo": {
+  "fr": "Prêt · texte, voix ou photo",
+  "en": "Ready · text, voice or photo",
+  "ar": "جاهز · نص أو صوت أو صورة"
+ },
+ "Nouvelle conversation": {
+  "fr": "Nouvelle conversation",
+  "en": "New conversation",
+  "ar": "محادثة جديدة"
+ },
+ "Désactiver l’assistant": {
+  "fr": "Désactiver l’assistant",
+  "en": "Turn off the assistant",
+  "ar": "إيقاف المساعد"
+ },
+ "Conversation avec l’assistant": {
+  "fr": "Conversation avec l’assistant",
+  "en": "Conversation with the assistant",
+  "ar": "المحادثة مع المساعد"
+ },
+ "Bonjour {name}, que voulez-vous faire ?": {
+  "fr": "Bonjour {name}, que voulez-vous faire ?",
+  "en": "Hello {name}, what would you like to do?",
+  "ar": "مرحبًا {name}، ماذا تريد أن تفعل؟"
+ },
+ "Bonjour, que voulez-vous faire ?": {
+  "fr": "Bonjour, que voulez-vous faire ?",
+  "en": "Hello, what would you like to do?",
+  "ar": "مرحبًا، ماذا تريد أن تفعل؟"
+ },
+ "Décrivez votre demande à l’écrit ou à la voix, en français, en arabe, en darija ou en anglais. Je prépare tout, vous vérifiez puis confirmez.": {
+  "fr": "Décrivez votre demande à l’écrit ou à la voix, en français, en arabe, en darija ou en anglais. Je prépare tout, vous vérifiez puis confirmez.",
+  "en": "Describe what you need in writing or by voice, in French, Arabic, Darija or English. I prepare everything; you check and confirm.",
+  "ar": "صف طلبك كتابةً أو صوتًا، بالفرنسية أو العربية أو الدارجة أو الإنجليزية. أحضّر كل شيء، وأنت تراجع ثم تؤكد."
+ },
+ "Déposez la photo ici": {
+  "fr": "Déposez la photo ici",
+  "en": "Drop the photo here",
+  "ar": "أفلت الصورة هنا"
+ },
+ "Photo {n}": {
+  "fr": "Photo {n}",
+  "en": "Photo {n}",
+  "ar": "الصورة {n}"
+ },
+ "Retirer la photo": {
+  "fr": "Retirer la photo",
+  "en": "Remove the photo",
+  "ar": "إزالة الصورة"
+ },
+ "J’écoute… parlez, puis touchez le micro pour arrêter.": {
+  "fr": "J’écoute… parlez, puis touchez le micro pour arrêter.",
+  "en": "Listening… speak, then tap the microphone to stop.",
+  "ar": "أستمع… تحدّث، ثم المس الميكروفون للإيقاف."
+ },
+ "Joindre une photo": {
+  "fr": "Joindre une photo",
+  "en": "Attach a photo",
+  "ar": "إرفاق صورة"
+ },
+ "Joindre une photo (CIN, document…)": {
+  "fr": "Joindre une photo (CIN, document…)",
+  "en": "Attach a photo (ID card, document…)",
+  "ar": "إرفاق صورة (بطاقة تعريف، مستند…)"
+ },
+ "Prendre une photo": {
+  "fr": "Prendre une photo",
+  "en": "Take a photo",
+  "ar": "التقاط صورة"
+ },
+ "Choisir une image": {
+  "fr": "Choisir une image",
+  "en": "Choose an image",
+  "ar": "اختيار صورة"
+ },
+ "Parlez maintenant…": {
+  "fr": "Parlez maintenant…",
+  "en": "Speak now…",
+  "ar": "تحدث الآن…"
+ },
+ "Votre demande": {
+  "fr": "Votre demande",
+  "en": "Your request",
+  "ar": "طلبك"
+ },
+ "Arrêter la dictée": {
+  "fr": "Arrêter la dictée",
+  "en": "Stop dictation",
+  "ar": "إيقاف الإملاء"
+ },
+ "Dicter": {
+  "fr": "Dicter",
+  "en": "Dictate",
+  "ar": "إملاء صوتي"
+ },
+ "Arrêter": {
+  "fr": "Arrêter",
+  "en": "Stop",
+  "ar": "إيقاف"
+ },
+ "L’assistant prépare la réponse…": {
+  "fr": "L’assistant prépare la réponse…",
+  "en": "The assistant is preparing the answer…",
+  "ar": "المساعد يحضّر الرد…"
+ },
+ "Réessayer": {
+  "fr": "Réessayer",
+  "en": "Try again",
+  "ar": "إعادة المحاولة"
+ },
+ "Scanner une carte d’identité": {
+  "fr": "Scanner une carte d’identité",
+  "en": "Scan an ID card",
+  "ar": "مسح بطاقة تعريف"
+ },
+ "L’assistant IA n’est pas encore configuré": {
+  "fr": "L’assistant IA n’est pas encore configuré",
+  "en": "The AI assistant is not set up yet",
+  "ar": "المساعد الذكي غير مُعدّ بعد"
+ },
+ "La clé ANTHROPIC_API_KEY est manquante sur le serveur. Pour activer l’assistant :": {
+  "fr": "La clé ANTHROPIC_API_KEY est manquante sur le serveur. Pour activer l’assistant :",
+  "en": "The ANTHROPIC_API_KEY key is missing on the server. To turn on the assistant:",
+  "ar": "المفتاح ANTHROPIC_API_KEY غير موجود على الخادم. لتفعيل المساعد:"
+ },
+ "Créez une clé API sur console.anthropic.com.": {
+  "fr": "Créez une clé API sur console.anthropic.com.",
+  "en": "Create an API key on console.anthropic.com.",
+  "ar": "أنشئ مفتاح API على console.anthropic.com."
+ },
+ "Dans Vercel : projet → Settings → Environment Variables, ajoutez ANTHROPIC_API_KEY.": {
+  "fr": "Dans Vercel : projet → Settings → Environment Variables, ajoutez ANTHROPIC_API_KEY.",
+  "en": "In Vercel: project → Settings → Environment Variables, add ANTHROPIC_API_KEY.",
+  "ar": "في Vercel: المشروع ← Settings ← Environment Variables، أضف ANTHROPIC_API_KEY."
+ },
+ "Redéployez le site.": {
+  "fr": "Redéployez le site.",
+  "en": "Redeploy the site.",
+  "ar": "أعد نشر الموقع."
+ },
+ "Demandez à un administrateur de l’activer. En attendant, tout reste faisable à la main :": {
+  "fr": "Demandez à un administrateur de l’activer. En attendant, tout reste faisable à la main :",
+  "en": "Ask an administrator to turn it on. Meanwhile, everything can still be done by hand:",
+  "ar": "اطلب من مسؤول تفعيله. في الأثناء، يمكن إنجاز كل شيء يدويًا:"
+ },
+ "Raccourcis": {
+  "fr": "Raccourcis",
+  "en": "Shortcuts",
+  "ar": "اختصارات"
+ },
+ "1 photo": {
+  "fr": "1 photo",
+  "en": "1 photo",
+  "ar": "صورة واحدة"
+ },
+ "{n} photos": {
+  "fr": "{n} photos",
+  "en": "{n} photos",
+  "ar": "{n} صور"
+ },
+ "Créez devis, factures, clients et fiches employés à l’écrit, à la voix ou en photographiant une CIN.": {
+  "fr": "Créez devis, factures, clients et fiches employés à l’écrit, à la voix ou en photographiant une CIN.",
+  "en": "Create quotes, invoices, clients and employee files by text, by voice or by photographing an ID card.",
+  "ar": "أنشئ عروض الأسعار والفواتير والعملاء وملفات الموظفين كتابةً أو صوتًا أو بتصوير بطاقة التعريف."
+ },
+ "Afficher l’assistant": {
+  "fr": "Afficher l’assistant",
+  "en": "Show the assistant",
+  "ar": "إظهار المساعد"
+ },
+ "Bouton rond en bas de l’écran. Raccourci : {key}. Le choix est mémorisé sur ce navigateur ; tout reste faisable à la main.": {
+  "fr": "Bouton rond en bas de l’écran. Raccourci : {key}. Le choix est mémorisé sur ce navigateur ; tout reste faisable à la main.",
+  "en": "Round button at the bottom of the screen. Shortcut: {key}. The choice is kept in this browser; everything can still be done by hand.",
+  "ar": "زر دائري أسفل الشاشة. الاختصار: {key}. يُحفظ الاختيار في هذا المتصفح، ويمكن إنجاز كل شيء يدويًا."
+ },
+ "Ouvert dans le formulaire": {
+  "fr": "Ouvert dans le formulaire",
+  "en": "Opened in the form",
+  "ar": "مفتوح في النموذج"
+ },
+ "Client manquant.": {
+  "fr": "Client manquant.",
+  "en": "Client missing.",
+  "ar": "العميل غير محدد."
+ },
+ "Ajoutez au moins une ligne.": {
+  "fr": "Ajoutez au moins une ligne.",
+  "en": "Add at least one line.",
+  "ar": "أضف سطرًا واحدًا على الأقل."
+ },
+ "Ouvrir {doc} {number}": {
+  "fr": "Ouvrir {doc} {number}",
+  "en": "Open {doc} {number}",
+  "ar": "فتح {doc} {number}"
+ },
+ "Devis pour {client}": {
+  "fr": "Devis pour {client}",
+  "en": "Quote for {client}",
+  "ar": "عرض سعر لـ {client}"
+ },
+ "Facture pour {client}": {
+  "fr": "Facture pour {client}",
+  "en": "Invoice for {client}",
+  "ar": "فاتورة لـ {client}"
+ },
+ "Nouveau client : {name} sera créé à la confirmation.": {
+  "fr": "Nouveau client : {name} sera créé à la confirmation.",
+  "en": "New client: {name} will be created when you confirm.",
+  "ar": "عميل جديد: سيُنشأ {name} عند التأكيد."
+ },
+ "Retirer la ligne": {
+  "fr": "Retirer la ligne",
+  "en": "Remove the line",
+  "ar": "حذف السطر"
+ },
+ "Prix unitaire TTC": {
+  "fr": "Prix unitaire TTC",
+  "en": "Unit price incl. VAT",
+  "ar": "سعر الوحدة شامل الضريبة"
+ },
+ "Prix unitaire HT": {
+  "fr": "Prix unitaire HT",
+  "en": "Unit price excl. VAT",
+  "ar": "سعر الوحدة دون ضريبة"
+ },
+ "Remise {n} %": {
+  "fr": "Remise {n} %",
+  "en": "Discount {n} %",
+  "ar": "خصم {n} ٪"
+ },
+ "Exonéré de TVA": {
+  "fr": "Exonéré de TVA",
+  "en": "VAT exempt",
+  "ar": "معفى من الضريبة على القيمة المضافة"
+ },
+ "TVA {rate} %": {
+  "fr": "TVA {rate} %",
+  "en": "VAT {rate} %",
+  "ar": "ض.ق.م {rate} ٪"
+ },
+ "Prix saisis TTC.": {
+  "fr": "Prix saisis TTC.",
+  "en": "Prices entered incl. VAT.",
+  "ar": "الأسعار المدخلة شاملة الضريبة."
+ },
+ "Créer le devis": {
+  "fr": "Créer le devis",
+  "en": "Create the quote",
+  "ar": "إنشاء عرض السعر"
+ },
+ "Créer la facture": {
+  "fr": "Créer la facture",
+  "en": "Create the invoice",
+  "ar": "إنشاء الفاتورة"
+ },
+ "Créer le client et modifier": {
+  "fr": "Créer le client et modifier",
+  "en": "Create the client and edit",
+  "ar": "إنشاء العميل والتعديل"
+ },
+ "Nom / raison sociale": {
+  "fr": "Nom / raison sociale",
+  "en": "Name / company name",
+  "ar": "الاسم / الاسم التجاري"
+ },
+ "Le nom du client est obligatoire.": {
+  "fr": "Le nom du client est obligatoire.",
+  "en": "The client name is required.",
+  "ar": "اسم العميل إلزامي."
+ },
+ "Ouvrir la fiche de {name}": {
+  "fr": "Ouvrir la fiche de {name}",
+  "en": "Open {name}’s file",
+  "ar": "فتح ملف {name}"
+ },
+ "Créer le client": {
+  "fr": "Créer le client",
+  "en": "Create the client",
+  "ar": "إنشاء العميل"
+ },
+ "E-mail professionnel": {
+  "fr": "E-mail professionnel",
+  "en": "Work e-mail",
+  "ar": "البريد الإلكتروني المهني"
+ },
+ "Nom en arabe": {
+  "fr": "Nom en arabe",
+  "en": "Name in Arabic",
+  "ar": "الاسم بالعربية"
+ },
+ "CIN valable jusqu’au": {
+  "fr": "CIN valable jusqu’au",
+  "en": "ID card valid until",
+  "ar": "البطاقة صالحة حتى"
+ },
+ "L’IBAN lu ne passe pas le contrôle : vérifiez-le.": {
+  "fr": "L’IBAN lu ne passe pas le contrôle : vérifiez-le.",
+  "en": "The IBAN read fails the check: please verify it.",
+  "ar": "رقم IBAN المقروء لا يجتاز التحقق: يرجى مراجعته."
+ },
+ "La clé du RIB lu est incorrecte : vérifiez-le.": {
+  "fr": "La clé du RIB lu est incorrecte : vérifiez-le.",
+  "en": "The key of the RIB read is wrong: please verify it.",
+  "ar": "مفتاح RIB المقروء غير صحيح: يرجى مراجعته."
+ },
+ "La carte d’identité est expirée.": {
+  "fr": "La carte d’identité est expirée.",
+  "en": "The ID card has expired.",
+  "ar": "بطاقة التعريف منتهية الصلاحية."
+ },
+ "Le nom complet est obligatoire.": {
+  "fr": "Le nom complet est obligatoire.",
+  "en": "The full name is required.",
+  "ar": "الاسم الكامل إلزامي."
+ },
+ "IBAN invalide : vérifiez le format (MA + 26 chiffres) et la clé de contrôle.": {
+  "fr": "IBAN invalide : vérifiez le format (MA + 26 chiffres) et la clé de contrôle.",
+  "en": "Invalid IBAN: check the format (MA + 26 digits) and the check digits.",
+  "ar": "رقم IBAN غير صالح: تحقق من الصيغة (MA + 26 رقمًا) ومن أرقام التحقق."
+ },
+ "Code SWIFT / BIC invalide (8 ou 11 caractères).": {
+  "fr": "Code SWIFT / BIC invalide (8 ou 11 caractères).",
+  "en": "Invalid SWIFT / BIC code (8 or 11 characters).",
+  "ar": "رمز SWIFT / BIC غير صالح (8 أو 11 حرفًا)."
+ },
+ "Fiche enregistrée, mais {n} fichier n’a pas pu être envoyé.": {
+  "fr": "Fiche enregistrée, mais {n} fichier n’a pas pu être envoyé.",
+  "en": "File saved, but {n} document could not be uploaded.",
+  "ar": "تم حفظ الملف، لكن تعذر رفع مستند واحد."
+ },
+ "Fiche enregistrée, mais {n} fichiers n’ont pas pu être envoyés.": {
+  "fr": "Fiche enregistrée, mais {n} fichiers n’ont pas pu être envoyés.",
+  "en": "File saved, but {n} documents could not be uploaded.",
+  "ar": "تم حفظ الملف، لكن تعذر رفع {n} مستندات."
+ },
+ "Nouvel employé": {
+  "fr": "Nouvel employé",
+  "en": "New employee",
+  "ar": "موظف جديد"
+ },
+ "Garder la photo de la CIN dans le dossier privé": {
+  "fr": "Garder la photo de la CIN dans le dossier privé",
+  "en": "Keep the ID card photo in the private file",
+  "ar": "الاحتفاظ بصورة البطاقة في الملف الخاص"
+ },
+ "Garder les {n} photos de la CIN dans le dossier privé": {
+  "fr": "Garder les {n} photos de la CIN dans le dossier privé",
+  "en": "Keep the {n} ID card photos in the private file",
+  "ar": "الاحتفاظ بصور البطاقة ({n}) في الملف الخاص"
+ },
+ "Créer la fiche": {
+  "fr": "Créer la fiche",
+  "en": "Create the file",
+  "ar": "إنشاء الملف"
+ },
+ "Compléter la fiche": {
+  "fr": "Compléter la fiche",
+  "en": "Complete the file",
+  "ar": "إكمال الملف"
+ },
+ "Fiche employé remplie": {
+  "fr": "Fiche employé remplie",
+  "en": "Employee file filled in",
+  "ar": "تم ملء ملف الموظف"
+ },
+ "{n} champ pré-rempli : vérifiez-le puis enregistrez.": {
+  "fr": "{n} champ pré-rempli : vérifiez-le puis enregistrez.",
+  "en": "{n} field pre-filled: check it, then save.",
+  "ar": "حقل واحد مُعبأ مسبقًا: راجعه ثم احفظ."
+ },
+ "{n} champs pré-remplis : vérifiez-les puis enregistrez.": {
+  "fr": "{n} champs pré-remplis : vérifiez-les puis enregistrez.",
+  "en": "{n} fields pre-filled: check them, then save.",
+  "ar": "{n} حقول مُعبأة مسبقًا: راجعها ثم احفظ."
+ },
+ "Galerie": {
+  "fr": "Galerie",
+  "en": "Gallery",
+  "ar": "المعرض"
+ },
+ "Choisir": {
+  "fr": "Choisir",
+  "en": "Choose",
+  "ar": "اختيار"
+ },
+ "ou glissez l’image ici": {
+  "fr": "ou glissez l’image ici",
+  "en": "or drop the image here",
+  "ar": "أو اسحب الصورة إلى هنا"
+ },
+ "Choisissez une photo (JPG, PNG, WebP ou HEIC selon votre appareil).": {
+  "fr": "Choisissez une photo (JPG, PNG, WebP ou HEIC selon votre appareil).",
+  "en": "Choose a photo (JPG, PNG, WebP or HEIC depending on your device).",
+  "ar": "اختر صورة (JPG أو PNG أو WebP أو HEIC حسب جهازك)."
+ },
+ "Cette image ne ressemble pas à une carte d’identité marocaine. Reprenez la photo, carte bien à plat et sans reflet.": {
+  "fr": "Cette image ne ressemble pas à une carte d’identité marocaine. Reprenez la photo, carte bien à plat et sans reflet.",
+  "en": "This image does not look like a Moroccan ID card. Take the photo again, with the card flat and without glare.",
+  "ar": "لا تبدو هذه الصورة كبطاقة تعريف مغربية. أعد التصوير والبطاقة مسطحة ودون انعكاس."
+ },
+ "Recto": {
+  "fr": "Recto",
+  "en": "Front",
+  "ar": "الوجه"
+ },
+ "Verso": {
+  "fr": "Verso",
+  "en": "Back",
+  "ar": "الظهر"
+ },
+ "Les photos sont lues par l’assistant IA puis oubliées : elles ne sont conservées que si vous les enregistrez dans le dossier privé de l’employé. Les noms des parents et le n° d’état civil ne sont jamais extraits.": {
+  "fr": "Les photos sont lues par l’assistant IA puis oubliées : elles ne sont conservées que si vous les enregistrez dans le dossier privé de l’employé. Les noms des parents et le n° d’état civil ne sont jamais extraits.",
+  "en": "The photos are read by the AI assistant and then discarded: they are kept only if you save them in the employee’s private file. Parents’ names and the civil registry number are never extracted.",
+  "ar": "يقرأ المساعد الذكي الصور ثم لا يحتفظ بها: لا تُحفظ إلا إذا سجلتها في الملف الخاص للموظف. لا يتم أبدًا استخراج أسماء الوالدين ولا رقم الحالة المدنية."
+ },
+ "Lecture de la carte…": {
+  "fr": "Lecture de la carte…",
+  "en": "Reading the card…",
+  "ar": "جارٍ قراءة البطاقة…"
+ },
+ "Lire la carte": {
+  "fr": "Lire la carte",
+  "en": "Read the card",
+  "ar": "قراءة البطاقة"
+ },
+ "CIN recto": {
+  "fr": "CIN recto",
+  "en": "ID card front",
+  "ar": "البطاقة - الوجه"
+ },
+ "CIN verso": {
+  "fr": "CIN verso",
+  "en": "ID card back",
+  "ar": "البطاقة - الظهر"
+ },
+ "Fichier introuvable.": {
+  "fr": "Fichier introuvable.",
+  "en": "File not found.",
+  "ar": "الملف غير موجود."
+ },
+ "Fichier trop lourd (3 Mo maximum).": {
+  "fr": "Fichier trop lourd (3 Mo maximum).",
+  "en": "File too large (3 MB maximum).",
+  "ar": "الملف كبير جدًا (3 ميغابايت كحد أقصى)."
+ },
+ "Format non accepté : photo (JPG, PNG, WebP) ou PDF.": {
+  "fr": "Format non accepté : photo (JPG, PNG, WebP) ou PDF.",
+  "en": "Format not accepted: photo (JPG, PNG, WebP) or PDF.",
+  "ar": "صيغة غير مقبولة: صورة (JPG أو PNG أو WebP) أو PDF."
+ },
+ "Agrandir {name}": {
+  "fr": "Agrandir {name}",
+  "en": "Enlarge {name}",
+  "ar": "تكبير {name}"
+ },
+ "Supprimer « {name} » ?": {
+  "fr": "Supprimer « {name} » ?",
+  "en": "Delete “{name}”?",
+  "ar": "حذف «{name}»؟"
+ },
+ "Le fichier est supprimé définitivement du dossier privé.": {
+  "fr": "Le fichier est supprimé définitivement du dossier privé.",
+  "en": "The file is permanently deleted from the private folder.",
+  "ar": "يُحذف الملف نهائيًا من الملف الخاص."
+ },
+ "Fichier supprimé.": {
+  "fr": "Fichier supprimé.",
+  "en": "File deleted.",
+  "ar": "تم حذف الملف."
+ },
+ "À enregistrer": {
+  "fr": "À enregistrer",
+  "en": "To be saved",
+  "ar": "في انتظار الحفظ"
+ },
+ "Privé": {
+  "fr": "Privé",
+  "en": "Private",
+  "ar": "خاص"
+ },
+ "Documents personnels (CIN, RIB, attestations…) : stockés dans la base de données, visibles uniquement par les rôles ayant accès au personnel. Ils ne sont jamais publiés dans la médiathèque.": {
+  "fr": "Documents personnels (CIN, RIB, attestations…) : stockés dans la base de données, visibles uniquement par les rôles ayant accès au personnel. Ils ne sont jamais publiés dans la médiathèque.",
+  "en": "Personal documents (ID card, RIB, certificates…): stored in the database, visible only to roles with access to staff. They are never published in the media library.",
+  "ar": "المستندات الشخصية (البطاقة، RIB، الشهادات…): محفوظة في قاعدة البيانات ولا يراها إلا من لهم صلاحية الوصول إلى الموظفين. لا تُنشر أبدًا في مكتبة الوسائط."
+ },
+ "Ajouter un fichier": {
+  "fr": "Ajouter un fichier",
+  "en": "Add a file",
+  "ar": "إضافة ملف"
+ },
+ "Photo ou PDF, 3 Mo maximum": {
+  "fr": "Photo ou PDF, 3 Mo maximum",
+  "en": "Photo or PDF, 3 MB maximum",
+  "ar": "صورة أو PDF، 3 ميغابايت كحد أقصى"
+ },
+ "Aucun document pour le moment.": {
+  "fr": "Aucun document pour le moment.",
+  "en": "No documents yet.",
+  "ar": "لا توجد مستندات حاليًا."
+ },
+ "Identité": {
+  "fr": "Identité",
+  "en": "Identity",
+  "ar": "الهوية"
+ },
+ "Poste & contrat": {
+  "fr": "Poste & contrat",
+  "en": "Job & contract",
+  "ar": "المنصب والعقد"
+ },
+ "Paie & banque": {
+  "fr": "Paie & banque",
+  "en": "Pay & bank",
+  "ar": "الأجر والبنك"
+ },
+ "IBAN mal formé : au Maroc, MA suivi de 26 chiffres (28 caractères).": {
+  "fr": "IBAN mal formé : au Maroc, MA suivi de 26 chiffres (28 caractères).",
+  "en": "Malformed IBAN: in Morocco, MA followed by 26 digits (28 characters).",
+  "ar": "صيغة IBAN غير صحيحة: في المغرب، MA متبوعة بـ 26 رقمًا (28 حرفًا)."
+ },
+ "Clé de contrôle IBAN incorrecte : vérifiez les chiffres saisis.": {
+  "fr": "Clé de contrôle IBAN incorrecte : vérifiez les chiffres saisis.",
+  "en": "Wrong IBAN check digits: verify the digits entered.",
+  "ar": "أرقام التحقق في IBAN غير صحيحة: راجع الأرقام المدخلة."
+ },
+ "Le RIB doit contenir exactement 24 chiffres.": {
+  "fr": "Le RIB doit contenir exactement 24 chiffres.",
+  "en": "The RIB must contain exactly 24 digits.",
+  "ar": "يجب أن يتكون RIB من 24 رقمًا بالضبط."
+ },
+ "Clé RIB incorrecte : vérifiez les chiffres (les 2 derniers forment la clé).": {
+  "fr": "Clé RIB incorrecte : vérifiez les chiffres (les 2 derniers forment la clé).",
+  "en": "Wrong RIB key: check the digits (the last 2 are the key).",
+  "ar": "مفتاح RIB غير صحيح: راجع الأرقام (الرقمان الأخيران هما المفتاح)."
+ },
+ "L’IBAN ne correspond pas au RIB saisi.": {
+  "fr": "L’IBAN ne correspond pas au RIB saisi.",
+  "en": "The IBAN does not match the RIB entered.",
+  "ar": "رقم IBAN لا يطابق RIB المدخل."
+ },
+ "Code SWIFT / BIC invalide : 8 ou 11 caractères (ex. BCMAMAMC).": {
+  "fr": "Code SWIFT / BIC invalide : 8 ou 11 caractères (ex. BCMAMAMC).",
+  "en": "Invalid SWIFT / BIC code: 8 or 11 characters (e.g. BCMAMAMC).",
+  "ar": "رمز SWIFT / BIC غير صالح: 8 أو 11 حرفًا (مثل BCMAMAMC)."
+ },
+ "Lu par l’IA": {
+  "fr": "Lu par l’IA",
+  "en": "Read by AI",
+  "ar": "قرأه الذكاء الاصطناعي"
+ },
+ "À vérifier": {
+  "fr": "À vérifier",
+  "en": "Check",
+  "ar": "للمراجعة"
+ },
+ "Incertain": {
+  "fr": "Incertain",
+  "en": "Uncertain",
+  "ar": "غير مؤكد"
+ },
+ "Vérifiez les champs signalés en rouge.": {
+  "fr": "Vérifiez les champs signalés en rouge.",
+  "en": "Check the fields marked in red.",
+  "ar": "راجع الحقول المشار إليها بالأحمر."
+ },
+ "Format inhabituel : 1 ou 2 lettres puis des chiffres (ex. BE123456).": {
+  "fr": "Format inhabituel : 1 ou 2 lettres puis des chiffres (ex. BE123456).",
+  "en": "Unusual format: 1 or 2 letters followed by digits (e.g. BE123456).",
+  "ar": "صيغة غير معتادة: حرف أو حرفان ثم أرقام (مثل BE123456)."
+ },
+ "Carte expirée depuis le {date}.": {
+  "fr": "Carte expirée depuis le {date}.",
+  "en": "Card expired on {date}.",
+  "ar": "البطاقة منتهية منذ {date}."
+ },
+ "Expire dans {n} jour.": {
+  "fr": "Expire dans {n} jour.",
+  "en": "Expires in {n} day.",
+  "ar": "تنتهي خلال يوم واحد."
+ },
+ "Expire dans {n} jours.": {
+  "fr": "Expire dans {n} jours.",
+  "en": "Expires in {n} days.",
+  "ar": "تنتهي خلال {n} يومًا."
+ },
+ "Fiche employé": {
+  "fr": "Fiche employé",
+  "en": "Employee file",
+  "ar": "ملف الموظف"
+ },
+ "Sections de la fiche": {
+  "fr": "Sections de la fiche",
+  "en": "File sections",
+  "ar": "أقسام الملف"
+ },
+ "{n} champ à vérifier": {
+  "fr": "{n} champ à vérifier",
+  "en": "{n} field to check",
+  "ar": "حقل واحد للمراجعة"
+ },
+ "{n} champs à vérifier": {
+  "fr": "{n} champs à vérifier",
+  "en": "{n} fields to check",
+  "ar": "{n} حقول للمراجعة"
+ },
+ "Champs à corriger": {
+  "fr": "Champs à corriger",
+  "en": "Fields to fix",
+  "ar": "حقول تحتاج تصحيحًا"
+ },
+ "L’assistant a pré-rempli {n} champ : vérifiez-le avant d’enregistrer.": {
+  "fr": "L’assistant a pré-rempli {n} champ : vérifiez-le avant d’enregistrer.",
+  "en": "The assistant pre-filled {n} field: check it before saving.",
+  "ar": "ملأ المساعد حقلًا واحدًا مسبقًا: راجعه قبل الحفظ."
+ },
+ "L’assistant a pré-rempli {n} champs : vérifiez-les avant d’enregistrer.": {
+  "fr": "L’assistant a pré-rempli {n} champs : vérifiez-les avant d’enregistrer.",
+  "en": "The assistant pre-filled {n} fields: check them before saving.",
+  "ar": "ملأ المساعد {n} حقول مسبقًا: راجعها قبل الحفظ."
+ },
+ "lecture sûre": {
+  "fr": "lecture sûre",
+  "en": "reliable reading",
+  "ar": "قراءة موثوقة"
+ },
+ "à vérifier": {
+  "fr": "à vérifier",
+  "en": "to check",
+  "ar": "للمراجعة"
+ },
+ "incertain": {
+  "fr": "incertain",
+  "en": "uncertain",
+  "ar": "غير مؤكد"
+ },
+ "Cette carte d’identité est expirée.": {
+  "fr": "Cette carte d’identité est expirée.",
+  "en": "This ID card has expired.",
+  "ar": "بطاقة التعريف هذه منتهية الصلاحية."
+ },
+ "Garder les photos de la CIN dans le dossier privé de l’employé": {
+  "fr": "Garder les photos de la CIN dans le dossier privé de l’employé",
+  "en": "Keep the ID card photos in the employee’s private file",
+  "ar": "الاحتفاظ بصور البطاقة في الملف الخاص للموظف"
+ },
+ "Tout est vérifié": {
+  "fr": "Tout est vérifié",
+  "en": "All checked",
+  "ar": "تمت مراجعة الكل"
+ },
+ "Scanner la CIN (recto/verso)": {
+  "fr": "Scanner la CIN (recto/verso)",
+  "en": "Scan the ID card (front/back)",
+  "ar": "مسح البطاقة (الوجه/الظهر)"
+ },
+ "Remplir depuis la carte d’identité": {
+  "fr": "Remplir depuis la carte d’identité",
+  "en": "Fill in from the ID card",
+  "ar": "الملء من بطاقة التعريف"
+ },
+ "Photographiez la CIN : nom, prénom, n° CIN, dates et adresse sont remplis pour vérification.": {
+  "fr": "Photographiez la CIN : nom, prénom, n° CIN, dates et adresse sont remplis pour vérification.",
+  "en": "Photograph the ID card: last name, first name, ID number, dates and address are filled in for you to check.",
+  "ar": "صوّر البطاقة: يُملأ الاسم العائلي والشخصي ورقم البطاقة والتواريخ والعنوان لتراجعها."
+ },
+ "Prénom": {
+  "fr": "Prénom",
+  "en": "First name",
+  "ar": "الاسم الشخصي"
+ },
+ "Repris dans les attestations et bulletins de paie.": {
+  "fr": "Repris dans les attestations et bulletins de paie.",
+  "en": "Used in certificates and payslips.",
+  "ar": "يُستعمل في الشهادات وكشوف الأجور."
+ },
+ "Carte d’identité — fichiers privés": {
+  "fr": "Carte d’identité — fichiers privés",
+  "en": "ID card — private files",
+  "ar": "بطاقة التعريف — ملفات خاصة"
+ },
+ "Stockées dans la base de données, jamais dans la médiathèque publique.": {
+  "fr": "Stockées dans la base de données, jamais dans la médiathèque publique.",
+  "en": "Stored in the database, never in the public media library.",
+  "ar": "محفوظة في قاعدة البيانات، وليس أبدًا في مكتبة الوسائط العامة."
+ },
+ "Photo de profil": {
+  "fr": "Photo de profil",
+  "en": "Profile photo",
+  "ar": "صورة الملف الشخصي"
+ },
+ "Image de la médiathèque (publique) : n’utilisez pas la photo de la CIN.": {
+  "fr": "Image de la médiathèque (publique) : n’utilisez pas la photo de la CIN.",
+  "en": "Image from the media library (public): do not use the ID card photo.",
+  "ar": "صورة من مكتبة الوسائط (عامة): لا تستعمل صورة البطاقة."
+ },
+ "E-mail personnel": {
+  "fr": "E-mail personnel",
+  "en": "Personal e-mail",
+  "ar": "البريد الإلكتروني الشخصي"
+ },
+ "Contact d’urgence": {
+  "fr": "Contact d’urgence",
+  "en": "Emergency contact",
+  "ar": "جهة الاتصال في حالات الطوارئ"
+ },
+ "Nom et lien": {
+  "fr": "Nom et lien",
+  "en": "Name and relationship",
+  "ar": "الاسم وصلة القرابة"
+ },
+ "Ex. Amina Bennani (sœur)": {
+  "fr": "Ex. Amina Bennani (sœur)",
+  "en": "E.g. Amina Bennani (sister)",
+  "ar": "مثال: أمينة بناني (أخت)"
+ },
+ "Téléphone d’urgence": {
+  "fr": "Téléphone d’urgence",
+  "en": "Emergency phone",
+  "ar": "هاتف الطوارئ"
+ },
+ "N° CIMR": {
+  "fr": "N° CIMR",
+  "en": "CIMR number",
+  "ar": "رقم CIMR"
+ },
+ "Retraite complémentaire, si l’employé est affilié.": {
+  "fr": "Retraite complémentaire, si l’employé est affilié.",
+  "en": "Supplementary pension, if the employee is a member.",
+  "ar": "التقاعد التكميلي، إن كان الموظف منخرطًا."
+ },
+ "Ex. Attijariwafa bank, BMCE, CIH…": {
+  "fr": "Ex. Attijariwafa bank, BMCE, CIH…",
+  "en": "E.g. Attijariwafa bank, BMCE, CIH…",
+  "ar": "مثال: Attijariwafa bank، BMCE، CIH…"
+ },
+ "Code SWIFT / BIC": {
+  "fr": "Code SWIFT / BIC",
+  "en": "SWIFT / BIC code",
+  "ar": "رمز SWIFT / BIC"
+ },
+ "Clé RIB valide": {
+  "fr": "Clé RIB valide",
+  "en": "Valid RIB key",
+  "ar": "مفتاح RIB صحيح"
+ },
+ "Banque (3) · ville (3) · compte (16) · clé (2)": {
+  "fr": "Banque (3) · ville (3) · compte (16) · clé (2)",
+  "en": "Bank (3) · city (3) · account (16) · key (2)",
+  "ar": "البنك (3) · المدينة (3) · الحساب (16) · المفتاح (2)"
+ },
+ "Calculer depuis le RIB": {
+  "fr": "Calculer depuis le RIB",
+  "en": "Compute from the RIB",
+  "ar": "الحساب من RIB"
+ },
+ "IBAN valide": {
+  "fr": "IBAN valide",
+  "en": "Valid IBAN",
+  "ar": "رقم IBAN صحيح"
+ },
+ "MA + 2 chiffres de contrôle + RIB (28 caractères).": {
+  "fr": "MA + 2 chiffres de contrôle + RIB (28 caractères).",
+  "en": "MA + 2 check digits + RIB (28 characters).",
+  "ar": "MA + رقما تحقق + RIB (28 حرفًا)."
+ },
+ "Les fichiers « À enregistrer » sont envoyés quand vous enregistrez la fiche.": {
+  "fr": "Les fichiers « À enregistrer » sont envoyés quand vous enregistrez la fiche.",
+  "en": "Files marked “To be saved” are uploaded when you save the file.",
+  "ar": "تُرفع الملفات المعلّمة «في انتظار الحفظ» عند حفظ الملف."
+ },
+ "IBAN": {
+  "fr": "IBAN",
+  "en": "IBAN",
+  "ar": "IBAN"
+ },
+ "Un devis, une facture, un client…": {
+  "fr": "Un devis, une facture, un client…",
+  "en": "A quote, an invoice, a client…",
+  "ar": "عرض سعر، فاتورة، عميل…"
+ },
+ "Entrée : envoyer · Maj+Entrée : nouvelle ligne": {
+  "fr": "Entrée : envoyer · Maj+Entrée : nouvelle ligne",
+  "en": "Enter: send · Shift+Enter: new line",
+  "ar": "Enter: إرسال · Shift+Enter: سطر جديد"
+ },
+ "Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.": {
+  "fr": "Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.",
+  "en": "Nothing is saved without your confirmation. AI can make mistakes: always check.",
+  "ar": "لا يُحفظ أي شيء دون تأكيدك. قد يخطئ الذكاء الاصطناعي: راجع دائمًا."
+ },
+ "Nom de famille": {
+  "fr": "Nom de famille",
+  "en": "Last name",
+  "ar": "الاسم العائلي"
+ }
+}

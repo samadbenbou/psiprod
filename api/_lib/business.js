@@ -22,6 +22,8 @@ import { fail, sendJson, jsonBody, queryOf, str, isEmail, escapeHtml, originOf }
 import { query, rows, one, scalar, getPool, ready, settingsAll, settingSet } from './db.js';
 import { logActivity } from './activity.js';
 import { mailConfigured, sendMail } from './mail.js';
+import { forgetVerifications, verificationAction, verificationFor } from './verify.js';
+import { staffBankIds } from './bank-ids.js';
 
 // ------------------------------------------------------------------ constants
 
@@ -45,8 +47,8 @@ const STATUS_FR = {
 };
 /** @type {Record<string, string>} */
 const DEFAULT_STATUS = { quote: 'draft', invoice: 'pending', credit: 'validated', delivery: 'pending', purchase: 'ordered' };
-const CURRENCIES = ['MAD', 'EUR', 'USD', 'GBP', 'DZD'];
-const TAX_RATES = [0, 5.5, 7, 10, 14, 20];
+export const CURRENCIES = ['MAD', 'EUR', 'USD', 'GBP', 'DZD'];
+export const TAX_RATES = [0, 5.5, 7, 10, 14, 20];
 const METHODS = ['transfer', 'cash', 'check', 'card', 'lcr', 'direct_debit', 'other'];
 const COLUMN_KEYS = ['ref', 'designation', 'qty', 'unit', 'price', 'discount', 'tax', 'total_ht', 'total_ttc'];
 
@@ -113,7 +115,13 @@ export const BIZ_DEFAULTS = {
     /** @type {Array<{ key: string, lang: string, title: string, body: string, enabled: boolean, custom: boolean }>} */
     clauses: [],
   },
-  print: { compact: false, show_amount_words: true, show_bank: true, show_signature: true, show_legal: true, show_client_ice: true },
+  print: {
+    compact: false, show_amount_words: true, show_bank: true, show_signature: true, show_legal: true, show_client_ice: true,
+    /** Authenticity QR (verify.js): printed on issued documents of these types, bottom left or right of the page. */
+    verify_qr: true,
+    verify_position: 'left',
+    verify_types: ['quote', 'invoice', 'credit', 'delivery', 'contract', 'hr'],
+  },
   columns: [
     { key: 'ref', label: 'Réf.', visible: false },
     { key: 'designation', label: 'Désignation', visible: true },
@@ -275,6 +283,8 @@ function sanitizeBiz(input) {
   const desig = cols.find((c) => c.key === 'designation');
   if (desig) desig.visible = true; // the designation column is always shown
   b.columns = cols;
+  b.print.verify_position = oneOf(b.print.verify_position, ['left', 'right'], 'left');
+  b.print.verify_types = [...DOC_TYPES, 'contract', 'hr'].filter((t) => b.print.verify_types.includes(t));
   b.expense_categories = (Array.isArray(b.expense_categories) ? b.expense_categories : BIZ_DEFAULTS.expense_categories)
     .map((/** @type {unknown} */ c) => str(c).trim().slice(0, 80))
     .filter(Boolean)
@@ -488,6 +498,12 @@ async function getDoc(id) {
   return decorate(d);
 }
 
+/** Decorated document or null (public authenticity page, verify.js). @param {number} id */
+export async function findDoc(id) {
+  const d = await one(`${DOC_SELECT} WHERE d.id = $1`, [id]);
+  return d ? decorate(d) : null;
+}
+
 // ------------------------------------------------------------------ documents: write
 
 /** @param {any} d */
@@ -686,6 +702,9 @@ const TABLES = {
       matricule: ['str', 30], gender: ['str', 1, ['', 'm', 'f']], cin: ['str', 20], cnss_number: ['str', 30], birth_date: ['date'], birth_place: ['str', 120],
       nationality: ['str', 80], address: ['text'], city: ['str', 120], category: ['str', 120], base_salary: ['money'], end_date: ['date'],
       family_status: ['str', 20, ['', 'single', 'married', 'divorced', 'widowed']], children: ['int'], bank_name: ['str', 120], rib: ['str', 40],
+      // Identity & bank file (see ASSISTANT_DDL; CIN recto / verso images: staff-files.js)
+      first_name: ['str', 120], last_name: ['str', 120], name_ar: ['str', 190], cin_expiry: ['date'], personal_email: ['str', 190],
+      emergency_contact_name: ['str', 190], emergency_contact_phone: ['str', 60], iban: ['str', 64], swift: ['str', 20], cimr_number: ['str', 30],
     },
   },
   expenses: {
@@ -732,6 +751,7 @@ function cleanRow(name, input, partial) {
   }
   if (name === 'items' && 'tax_rate' in out) out.tax_rate = Math.min(100, Math.max(0, out.tax_rate));
   if (name === 'staff' && 'children' in out) out.children = Math.min(30, Math.max(0, out.children || 0));
+  if (name === 'staff') staffBankIds(out);
   if ((name === 'clients' || name === 'suppliers') && 'email' in out && out.email && !isEmail(out.email)) fail(422, 'invalid_email');
   return out;
 }
@@ -1540,8 +1560,12 @@ async function documentsRoute(req, res, me, id, action, method, q, input) {
     const party = doc.type === 'purchase'
       ? await one('SELECT * FROM biz_suppliers WHERE id = $1', [doc.supplier_id])
       : await one('SELECT * FROM biz_clients WHERE id = $1', [doc.client_id]);
+    doc.verify = await verificationFor('biz_document', doc, { recent: true, userId: me?.id ?? null });
     return ok({ item: doc, payments, related, party });
   }
+
+  // Authenticity QR: GET details, POST new token (the old QR stops working), DELETE revoke.
+  if (action === 'verify') return ok({ verify: await verificationAction('biz_document', doc, method, me, { entity: doc.type, label: docLabel(doc) }) });
 
   if (!action && (method === 'PUT' || method === 'PATCH')) {
     const f = await docFields(input, doc.type, biz, doc);
@@ -1579,6 +1603,7 @@ async function documentsRoute(req, res, me, id, action, method, q, input) {
         await c.query(`UPDATE biz_documents SET status = 'delivered', invoice_id = NULL WHERE id = $1 AND type = 'delivery' AND invoice_id = $2`, [doc.source_id, id]);
       }
       await c.query('DELETE FROM biz_payments WHERE document_id = $1', [id]);
+      await forgetVerifications(c, 'biz_document', id);
       await c.query('DELETE FROM biz_documents WHERE id = $1', [id]);
     });
     await logActivity(me, 'deleted', doc.type, id, docLabel(doc));
@@ -1733,6 +1758,7 @@ export async function publicDocRoute(req, res, seg, method) {
     discount_value: d.discount_value, subtotal: d.subtotal, discount_total: d.discount_total, total_ht: d.total_ht, total_tax: d.total_tax,
     total: d.total, status: d.status, effective_status: d.effective_status, notes: d.notes, terms: d.terms, options: d.options,
     paid: d.paid, credited: d.credited, remaining: d.remaining, party_name: d.party_name,
+    verify: await verificationFor('biz_document', d, { public: true }),
   };
   const { company, legal, bank, branding, print, columns, footer } = biz;
   sendJson(res, 200, { document: doc, party, biz: { company, legal, bank, branding, print, columns, footer } }, { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });

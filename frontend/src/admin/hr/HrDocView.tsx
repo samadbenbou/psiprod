@@ -4,11 +4,13 @@
  */
 import { forwardRef, type CSSProperties, type ReactNode } from "react";
 import { amountL, arAt, dateL, dateShort, iso, isRtl, monthL, pctL } from "../biz/doc-i18n";
+import { PaperAuthQr, showsAuthQr } from "../biz/AuthQr";
 import { Bidi, Caption, INK, LINE, Letterhead, MUTED, PaperFooter, Rich, StampBox, paperStyle, type PaperBiz } from "../biz/paper";
+import type { DocVerify } from "../biz/types";
 import { DOC_TITLES, hrContent } from "./templates";
 import type { HrData, HrLang, HrSettings, HrType } from "./types";
 
-export type HrRender = { type: HrType; lang: HrLang; number: string; date: string; period: string; data: HrData };
+export type HrRender = { type: HrType; lang: HrLang; number: string; date: string; period: string; data: HrData; verify?: DocVerify | null };
 
 const UI = {
   fr: { ref: "Réf.", doneAt: (p: string, d: string) => `Fait à ${p}, le ${d}`, forCompany: "Pour la société", stamp: "Signature et cachet", ack: "Reçu en main propre le ……………………", ackSign: "Signature du salarié", readAccepted: "« Lu et accepté » — signature" },
@@ -70,7 +72,14 @@ export const HrDocView = forwardRef<HTMLDivElement, { doc: HrRender; biz: PaperB
           <StampBox biz={biz} height={payslip ? "24mm" : "32mm"} />
         </div>
       </div>
-      <PaperFooter biz={biz} />
+      {showsAuthQr(biz.print, "hr", doc.verify) ? (
+        <div style={{ marginTop: "auto", paddingTop: "6mm" }}>
+          <PaperAuthQr verify={doc.verify} lang={lang} position={biz.print.verify_position} />
+          <PaperFooter biz={biz} />
+        </div>
+      ) : (
+        <PaperFooter biz={biz} />
+      )}
     </div>
   );
 });

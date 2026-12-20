@@ -1,5 +1,5 @@
 import type { PaperBiz } from "../biz/paper";
-import type { Lang3, Numbering, Staff } from "../biz/types";
+import type { DocVerify, Lang3, Numbering, Staff } from "../biz/types";
 
 export type HrType = "work_attestation" | "work_certificate" | "salary_attestation" | "payslip" | "internship_attestation" | "leave_attestation" | "mission_order" | "warning" | "hiring_letter";
 export type HrLang = "fr" | "ar" | "en";
@@ -150,6 +150,8 @@ export type HrDoc = {
   title: string;
   data: HrData;
   created_by_name?: string | null;
+  /** Authenticity QR (detail payload only). */
+  verify?: DocVerify | null;
   created_at: string;
   updated_at: string;
 };

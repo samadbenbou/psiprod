@@ -1,0 +1,802 @@
+/**
+ * Floating AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
+ * - Round button at the bottom end of the screen (raised above sticky save bars and dialog footers).
+ * - Side panel on desktop, bottom sheet on phones. Ctrl/Cmd + J toggles it.
+ * - "Désactiver l’assistant" hides everything (remembered in this browser); turn it back on in Mon compte or with
+ *   Ctrl/Cmd + J. Every action stays available manually.
+ */
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { api, ApiError } from "../../lib/api";
+import { cn } from "../../lib/utils";
+import { useAdmin } from "../context";
+import { tr, uiLang } from "../i18n";
+import { Icon, IconButton, errorMessage, useFeedback } from "../ui";
+import { ProposalView, proposalSummary, type Proposal } from "./Cards";
+import { CinScanBox, type ScanOutcome } from "./CinScan";
+import { AIcon } from "./icons";
+import { downscale, type Shot } from "./image";
+import { useSpeech, type SpeechError } from "./speech";
+import { loadAiStatus, openForm, setAssistantEnabled, setAssistantOpen, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
+
+type Img = { url: string; base64?: string; blob?: Blob };
+type Msg =
+  | { id: string; role: "user"; text: string; images?: Img[]; photos?: number }
+  | { id: string; role: "assistant"; text: string; proposals?: Proposal[] }
+  | { id: string; role: "error"; text: string; retry?: { text: string; images: Img[] } }
+  | { id: string; role: "scan" };
+
+type ChatResponse = { reply: string; proposals: Proposal[] };
+
+const CHAT_KEY = "psi_assistant_chat";
+const MAX_TURNS = 12;
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+function loadChat(): Msg[] {
+  try {
+    const raw = sessionStorage.getItem(CHAT_KEY);
+    return raw ? (JSON.parse(raw) as Msg[]).filter((m) => m.role !== "scan") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Conversation kept for this tab only (photos are not kept: their count is). */
+function saveChat(msgs: Msg[]) {
+  try {
+    const slim = msgs
+      .filter((m) => m.role !== "scan")
+      .slice(-40)
+      .map((m) => {
+        if (m.role === "user") return { id: m.id, role: m.role, text: m.text, photos: (m.images?.length || 0) + (m.photos || 0) };
+        if (m.role === "assistant") return { ...m, proposals: m.proposals?.map(({ images: _i, ...p }: Proposal & { images?: unknown }) => p) };
+        if (m.role === "error") return { id: m.id, role: m.role, text: m.text };
+        return m;
+      });
+    sessionStorage.setItem(CHAT_KEY, JSON.stringify(slim));
+  } catch {
+    /* storage full or blocked */
+  }
+}
+
+function useMobile() {
+  const q = "(max-width: 639px)";
+  const [m, setM] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const h = () => setM(mq.matches);
+    mq.addEventListener("change", h);
+    return () => mq.removeEventListener("change", h);
+  }, []);
+  return m;
+}
+
+/** How much to raise the round button so it never covers a sticky save bar or a dialog footer. */
+function useLift(active: boolean, mobile: boolean) {
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    let later = 0;
+    const measure = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+      const size = mobile ? 48 : 56;
+      const gap = mobile ? 16 : 24;
+      const rtl = document.documentElement.dir === "rtl";
+      const x1 = rtl ? gap : vw - gap - size;
+      const x2 = x1 + size;
+      let need = 0;
+      document.querySelectorAll<HTMLElement>(".sticky.bottom-4, [role=dialog] footer, [data-assistant-avoid]").forEach((el) => {
+        if (el.closest("[data-assistant-panel]")) return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || r.right < x1 - 8 || r.left > x2 + 8) return;
+        if (r.top < vh - gap + 4 && r.bottom > vh - gap - size - 8) need = Math.max(need, vh - r.top + 12 - gap);
+      });
+      setLift((v) => (Math.abs(v - need) > 1 ? Math.max(0, Math.round(need)) : v));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+      window.clearTimeout(later);
+      later = window.setTimeout(measure, 350); // after dialog / bar animations
+    };
+    schedule();
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      mo.disconnect();
+      window.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(raf);
+      window.clearTimeout(later);
+    };
+  }, [active, mobile]);
+  return lift;
+}
+
+const SPEECH_ERRORS: Record<SpeechError, string> = {
+  unsupported: "La dictée vocale n’est pas disponible dans ce navigateur. Utilisez Chrome, Edge ou Safari, ou le micro du clavier de votre téléphone.",
+  "not-allowed": "Accès au micro refusé. Autorisez le micro pour ce site dans les réglages du navigateur.",
+  "no-speech": "Je n’ai rien entendu. Réessayez en parlant près du micro.",
+  network: "La dictée vocale a besoin d’une connexion internet.",
+  failed: "La dictée vocale s’est arrêtée. Réessayez.",
+};
+
+type Quick = { id: string; icon: string; label: string; text?: string; scan?: boolean; need: "biz" | "staff" | "any" };
+const QUICK: Quick[] = [
+  { id: "quote", icon: "quote", label: "Créer un devis…", text: "Crée un devis pour ", need: "biz" },
+  { id: "invoice", icon: "invoice", label: "Créer une facture…", text: "Crée une facture pour ", need: "biz" },
+  { id: "client", icon: "clients", label: "Ajouter un client…", text: "Ajoute le client ", need: "biz" },
+  { id: "scan", icon: "idcard", label: "Scanner une CIN…", scan: true, need: "staff" },
+  { id: "staff", icon: "team", label: "Ajouter un employé…", text: "Ajoute l’employé ", need: "staff" },
+  { id: "find", icon: "search", label: "Retrouver un document…", text: "Cherche les factures de ", need: "biz" },
+  { id: "open", icon: "external", label: "Ouvrir une page…", text: "Ouvre ", need: "any" },
+];
+
+const SHORTCUTS: { to: string; icon: string; label: string; need: "biz" | "staff" }[] = [
+  { to: "/admin/sales/quotes/new", icon: "quote", label: "Nouveau devis", need: "biz" },
+  { to: "/admin/sales/invoices/new", icon: "invoice", label: "Nouvelle facture", need: "biz" },
+  { to: "/admin/sales/clients", icon: "clients", label: "Clients", need: "biz" },
+  { to: "/admin/staff", icon: "team", label: "Personnel", need: "staff" },
+];
+
+/* ------------------------------------------------------------------ main */
+
+export default function AssistantPanel() {
+  const { enabled, open } = useAssistant();
+  const mobile = useMobile();
+  const fabRef = useRef<HTMLButtonElement>(null);
+
+  // Ctrl/Cmd + J: open / close (and turn the assistant back on when it was switched off).
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "j") return;
+      e.preventDefault();
+      if (!enabled) {
+        setAssistantEnabled(true);
+        setAssistantOpen(true);
+      } else setAssistantOpen(!open);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [enabled, open]);
+
+  const lift = useLift(enabled && !open, mobile);
+
+  const close = useCallback(() => {
+    setAssistantOpen(false);
+    window.setTimeout(() => fabRef.current?.focus(), 50);
+  }, []);
+
+  if (!enabled) return null;
+  return (
+    <>
+      <AnimatePresence>
+        {!open && (
+          <motion.button
+            ref={fabRef}
+            type="button"
+            key="fab"
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            onClick={() => setAssistantOpen(true)}
+            style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${(mobile ? 16 : 24) + lift}px)` }}
+            className={cn(
+              "group fixed end-4 z-[105] grid place-items-center rounded-full bg-gradient-to-br from-brand to-brand-600 text-white shadow-[0_10px_30px_-8px_rgba(237,33,35,0.55)] ring-1 ring-white/20 transition-[bottom,transform] duration-300 hover:scale-105 active:scale-95 sm:end-6",
+              mobile ? "h-12 w-12" : "h-14 w-14",
+            )}
+            aria-label={tr("Ouvrir l’assistant IA ({key})", { key: shortcutLabel() })}
+            title={tr("Assistant IA ({key})", { key: shortcutLabel() })}
+          >
+            <Icon name="sparkles" className={mobile ? "h-5 w-5" : "h-6 w-6"} />
+          </motion.button>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>{open && <Panel key="panel" mobile={mobile} onClose={close} />}</AnimatePresence>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ panel */
+
+function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
+  const fb = useFeedback();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const { user, can } = useAdmin();
+  const status = useAiStatus();
+  const [msgs, setMsgs] = useState<Msg[]>(loadChat);
+  const [input, setInput] = useState("");
+  const [imgs, setImgs] = useState<Img[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [attachMenu, setAttachMenu] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const camRef = useRef<HTMLInputElement>(null);
+  const abort = useRef<AbortController | null>(null);
+  const base = useRef("");
+  const rtl = document.documentElement.dir === "rtl";
+
+  const ai: AiStatus | null | undefined = status;
+  const canBiz = ai ? ai.can.biz : can("biz");
+  const canStaff = ai ? ai.can.staff : can("staff");
+  const configured = ai?.enabled !== false;
+
+  const speech = useSpeech(uiLang(), (t) => setInput(base.current ? `${base.current} ${t}` : t));
+
+  useEffect(() => saveChat(msgs), [msgs]);
+  useEffect(() => {
+    taRef.current?.focus();
+  }, []);
+  // Keep the latest message in view.
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [msgs, busy]);
+  // Auto-grow the text box.
+  useEffect(() => {
+    const ta = taRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`;
+  }, [input]);
+  // Phones: the page behind the sheet does not scroll.
+  useEffect(() => {
+    if (!mobile) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobile]);
+  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    if (speech.error) setNote(SPEECH_ERRORS[speech.error]);
+  }, [speech.error]);
+
+  const updateProposal = (msgId: string, pid: string, patch: Partial<Proposal>) =>
+    setMsgs((l) => l.map((m) => (m.id === msgId && m.role === "assistant" ? { ...m, proposals: m.proposals?.map((p) => (p.id === pid ? ({ ...p, ...patch } as Proposal) : p)) } : m)));
+
+  const afterNavigate = () => {
+    if (mobile) onClose();
+  };
+
+  /* ---------------------------------------------------------------- attachments */
+
+  const addFiles = async (files: FileList | File[] | null) => {
+    setAttachMenu(false);
+    const list = Array.from(files || []).filter((f) => f.type.startsWith("image/"));
+    if (!list.length) return;
+    const room = 2 - imgs.length;
+    if (room <= 0) return setNote("Deux photos maximum par message (par exemple recto et verso).");
+    const out: Img[] = [];
+    for (const f of list.slice(0, room)) {
+      try {
+        const s: Shot = await downscale(f);
+        out.push({ url: s.url, base64: s.base64, blob: s.blob });
+      } catch {
+        setNote("Impossible de lire cette image. Essayez une autre photo.");
+      }
+    }
+    if (list.length > room) setNote("Deux photos maximum par message (par exemple recto et verso).");
+    setImgs((l) => [...l, ...out].slice(0, 2));
+    taRef.current?.focus();
+  };
+
+  const onPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const files = Array.from(e.clipboardData.files || []).filter((f) => f.type.startsWith("image/"));
+    if (files.length) {
+      e.preventDefault();
+      void addFiles(files);
+    }
+  };
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    if (configured) void addFiles(e.dataTransfer.files);
+  };
+
+  /* ---------------------------------------------------------------- send */
+
+  const send = async (retry?: { text: string; images: Img[] }) => {
+    if (busy) return;
+    if (speech.listening) speech.stop();
+    const images = retry ? retry.images : imgs;
+    const text = (retry ? retry.text : input).trim() || (images.length ? tr("Voici la photo.") : "");
+    if (!text) return;
+    setNote("");
+    const userMsg: Msg = { id: uid(), role: "user", text, images };
+    const history = [...msgs.filter((m) => !(retry && m.role === "error")), userMsg];
+    setMsgs(history);
+    if (!retry) {
+      setInput("");
+      setImgs([]);
+    }
+    setBusy(true);
+    const ctrl = new AbortController();
+    abort.current = ctrl;
+    const turns = history
+      .filter((m): m is Extract<Msg, { role: "user" | "assistant" }> => m.role === "user" || m.role === "assistant")
+      .slice(-MAX_TURNS)
+      .map((m) => ({ role: m.role, text: m.role === "assistant" ? [m.text, ...(m.proposals || []).map(proposalSummary)].filter(Boolean).join("\n") : m.text }));
+    try {
+      const form = openForm();
+      const r = await api<ChatResponse>("admin/assistant", {
+        method: "POST",
+        signal: ctrl.signal,
+        json: {
+          messages: turns,
+          images: images.filter((i) => i.base64).map((i) => ({ mime: "image/jpeg", data: i.base64 })),
+          lang: uiLang(),
+          page: loc.pathname,
+          form: form?.kind || "",
+        },
+      });
+      const photos = images.filter((i) => i.blob);
+      const cin = photos.length ? { front: photos[0].blob ?? null, back: photos[1]?.blob ?? null } : undefined;
+      let navigated = false;
+      const proposals: Proposal[] = (r.proposals || []).map((p) => {
+        if (p.type === "fill_form") {
+          const f = openForm();
+          if (f) {
+            f.apply(p.data, { images: cin });
+            return { ...p, status: "done" as const };
+          }
+          return { ...p, type: "create_staff" as const, images: cin, status: "open" as const };
+        }
+        if (p.type === "create_staff") return { ...p, images: cin, status: "open" as const };
+        if (p.type === "navigate" && !navigated) {
+          navigated = true;
+          nav(p.path);
+          return { ...p, status: "done" as const };
+        }
+        return { ...p, status: "open" as const };
+      });
+      setMsgs((l) => [...l, { id: uid(), role: "assistant", text: r.reply || (proposals.length ? "" : tr("Je n’ai pas compris. Pouvez-vous reformuler ?")), proposals }]);
+      if (navigated) afterNavigate();
+    } catch (e) {
+      if (ctrl.signal.aborted) {
+        setMsgs((l) => [...l, { id: uid(), role: "error", text: tr("Demande arrêtée.") }]);
+      } else {
+        if (e instanceof ApiError && e.data?.error === "ai_disabled") void loadAiStatus(true);
+        setMsgs((l) => [...l, { id: uid(), role: "error", text: errorMessage(e), retry: { text, images } }]);
+      }
+    } finally {
+      abort.current = null;
+      setBusy(false);
+    }
+  };
+
+  const onKey = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      void send();
+    }
+  };
+
+  const toggleMic = () => {
+    setNote("");
+    speech.clearError();
+    if (!speech.supported) return setNote(SPEECH_ERRORS.unsupported);
+    if (speech.listening) return speech.stop();
+    base.current = input.trim();
+    speech.start();
+  };
+
+  /* ---------------------------------------------------------------- CIN scan in the panel */
+
+  const startScan = () => {
+    setMsgs((l) => [...l.filter((m) => m.role !== "scan"), { id: uid(), role: "scan" }]);
+  };
+
+  const onScan = (scanId: string, o: ScanOutcome) => {
+    const extra = [...(o.expired ? [tr("Attention : cette carte est expirée.")] : []), ...o.warnings].map((w) => `• ${w}`).join("\n");
+    const f = openForm();
+    let msg: Msg;
+    if (f) {
+      f.apply(o.fields, { confidence: o.confidence, images: o.images });
+      msg = { id: uid(), role: "assistant", text: [tr("J’ai rempli la fiche ouverte avec la carte : vérifiez les champs surlignés, puis enregistrez."), extra].filter(Boolean).join("\n"), proposals: [{ id: "s1", type: "fill_form", form: "staff", data: o.fields, status: "done" }] };
+    } else {
+      msg = {
+        id: uid(),
+        role: "assistant",
+        text: [tr("Voici les informations lues sur la carte. Complétez le poste si besoin, puis confirmez."), extra].filter(Boolean).join("\n"),
+        proposals: [{ id: "s1", type: "create_staff", data: o.fields, warnings: o.expired ? ["cin_expired"] : [], images: o.images, status: "open" }],
+      };
+    }
+    setMsgs((l) => l.map((m) => (m.id === scanId ? msg : m)));
+  };
+
+  const quick = (q: Quick) => {
+    if (q.scan) return startScan();
+    const t = tr(q.text || "");
+    setInput(t);
+    window.setTimeout(() => {
+      const ta = taRef.current;
+      if (ta) {
+        ta.focus();
+        ta.setSelectionRange(t.length, t.length);
+      }
+    }, 0);
+  };
+
+  /* ---------------------------------------------------------------- keyboard: focus trap + Escape */
+
+  const onPanelKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      if (attachMenu) {
+        setAttachMenu(false);
+        e.stopPropagation();
+        return;
+      }
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (e.key !== "Tab" || !rootRef.current) return;
+    const items = Array.from(rootRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="file"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  const turnOff = () => {
+    setAssistantEnabled(false);
+    fb.success(tr("Assistant désactivé. Réactivez-le dans Mon compte ou avec {key}.", { key: shortcutLabel() }));
+  };
+
+  const firstName = (user?.name || "").split(/\s+/)[0];
+  const quicks = QUICK.filter((q) => (q.need === "biz" ? canBiz : q.need === "staff" ? canStaff : !canBiz && !canStaff));
+  const shortcuts = SHORTCUTS.filter((s) => (s.need === "biz" ? can("biz") : can("staff")));
+  const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+
+  return (
+    <>
+      {mobile && <motion.div className="fixed inset-0 z-[109] bg-ink/40 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />}
+      <motion.div
+        ref={rootRef}
+        data-assistant-panel
+        role="dialog"
+        aria-modal={mobile ? true : undefined}
+        aria-labelledby="assistant-title"
+        onKeyDown={onPanelKey}
+        onDragOver={(e) => {
+          if (!configured) return;
+          e.preventDefault();
+          setDragOver(true);
+        }}
+        onDragLeave={(e) => e.currentTarget === e.target && setDragOver(false)}
+        onDrop={onDrop}
+        initial={mobile ? { y: "100%" } : { opacity: 0, x: rtl ? -24 : 24, scale: 0.98 }}
+        animate={mobile ? { y: 0 } : { opacity: 1, x: 0, scale: 1 }}
+        exit={mobile ? { y: "100%" } : { opacity: 0, x: rtl ? -24 : 24, scale: 0.98 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className={cn(
+          "fixed z-[110] flex flex-col overflow-hidden border border-fg/[0.08] bg-canvas shadow-[0_24px_80px_-20px_rgba(0,0,0,0.35)]",
+          mobile ? "inset-x-0 bottom-0 h-[88dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]" : "bottom-3 end-3 top-3 w-[400px] max-w-[calc(100vw-24px)] rounded-2xl",
+        )}
+      >
+        {mobile && <span className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-fg/15" aria-hidden="true" />}
+        {/* header */}
+        <header className="flex shrink-0 items-center gap-2.5 border-b border-fg/[0.06] bg-surface px-3.5 py-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-600 text-white">
+            <Icon name="sparkles" className="h-[18px] w-[18px]" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="assistant-title" className="truncate text-[15px] font-semibold leading-tight">
+              {tr("Assistant IA")}
+            </h2>
+            <p className="flex items-center gap-1.5 truncate text-xs text-fg/50">
+              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", !configured ? "bg-fg/30" : busy ? "animate-pulse bg-amber-500" : "bg-emerald-500")} />
+              {!configured ? tr("Non configuré") : busy ? tr("Réfléchit…") : tr("Prêt · texte, voix ou photo")}
+            </p>
+          </div>
+          {msgs.length > 0 && <IconButton icon="refresh" label="Nouvelle conversation" onClick={() => (abort.current?.abort(), setMsgs([]), setNote(""), taRef.current?.focus())} />}
+          <button type="button" onClick={turnOff} className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg" title={tr("Désactiver l’assistant")} aria-label={tr("Désactiver l’assistant")}>
+            <AIcon name="power" className="h-4 w-4" />
+          </button>
+          <IconButton icon="x" label="Fermer" onClick={onClose} />
+        </header>
+
+        {/* conversation */}
+        <div ref={listRef} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 py-4" role="log" aria-live="polite" aria-relevant="additions" aria-label={tr("Conversation avec l’assistant")}>
+          {!configured ? (
+            <NotConfigured admin={!!ai?.admin} shortcuts={shortcuts} onNavigate={afterNavigate} />
+          ) : (
+            <>
+              {msgs.length === 0 && (
+                <div className="pb-2 pt-1">
+                  <p className="text-[17px] font-semibold leading-snug">{firstName ? tr("Bonjour {name}, que voulez-vous faire ?", { name: firstName }) : tr("Bonjour, que voulez-vous faire ?")}</p>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-fg/55">{tr("Décrivez votre demande à l’écrit ou à la voix, en français, en arabe, en darija ou en anglais. Je prépare tout, vous vérifiez puis confirmez.")}</p>
+                  <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-fg/40">
+                    <Icon name="shield" className="h-3.5 w-3.5 shrink-0" />
+                    {tr("Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.")}
+                  </p>
+                  <div className="mt-4 grid gap-1.5">
+                    {quicks.map((q) => (
+                      <button key={q.id} type="button" onClick={() => quick(q)} className="group flex items-center gap-3 rounded-xl border border-fg/[0.08] bg-surface px-3 py-2.5 text-start text-sm font-medium transition-colors hover:border-brand/30 hover:bg-brand/[0.03]">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-fg/[0.05] text-fg/60 group-hover:bg-brand/10 group-hover:text-brand">
+                          <Icon name={q.icon} className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate">{tr(q.label)}</span>
+                        <AIcon name="arrowEnd" className="h-4 w-4 shrink-0 text-fg/25 group-hover:text-brand" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="space-y-3">
+                {msgs.map((m) => (
+                  <MessageView key={m.id} m={m} onRetry={(r) => void send(r)} onScan={(o) => onScan(m.id, o)} onCancelScan={() => setMsgs((l) => l.filter((x) => x.id !== m.id))} onProposal={(pid, patch) => updateProposal(m.id, pid, patch)} onNavigate={afterNavigate} />
+                ))}
+                {busy && <Typing />}
+              </div>
+            </>
+          )}
+          {dragOver && (
+            <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-xl border-2 border-dashed border-brand/50 bg-brand/[0.04] text-sm font-medium text-brand-600 dark:text-red-400">
+              {tr("Déposez la photo ici")}
+            </div>
+          )}
+        </div>
+
+        {/* composer */}
+        {configured && (
+          <div className="shrink-0 border-t border-fg/[0.06] bg-surface px-3 pb-3 pt-2.5">
+            {note && (
+              <p className="mb-2 flex items-start gap-2 rounded-lg bg-amber-400/10 px-2.5 py-2 text-xs text-amber-800 dark:text-amber-300" role="status">
+                <Icon name="alert" className="mt-px h-3.5 w-3.5 shrink-0" />
+                <span className="flex-1">{tr(note)}</span>
+                <button type="button" onClick={() => setNote("")} className="shrink-0 text-amber-800/70 hover:text-amber-900" aria-label={tr("Fermer")}>
+                  <Icon name="x" className="h-3.5 w-3.5" />
+                </button>
+              </p>
+            )}
+            {imgs.length > 0 && (
+              <div className="mb-2 flex gap-2">
+                {imgs.map((im, i) => (
+                  <div key={im.url} className="relative h-14 w-20 overflow-hidden rounded-lg border border-fg/10">
+                    <img src={im.url} alt={tr("Photo {n}", { n: i + 1 })} className="h-full w-full object-cover" />
+                    <button type="button" onClick={() => setImgs((l) => l.filter((_, j) => j !== i))} className="absolute end-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-ink/75 text-white" aria-label={tr("Retirer la photo")}>
+                      <Icon name="x" className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {speech.listening && (
+              <p className="mb-1.5 flex items-center gap-2 text-xs font-medium text-brand-600 dark:text-red-400" role="status">
+                <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
+                  {[60, 100, 45, 80].map((h, i) => (
+                    <span key={i} className="w-[3px] animate-pulse rounded-full bg-brand" style={{ animationDelay: `${i * 0.15}s`, height: `${h}%` }} />
+                  ))}
+                </span>
+                {tr("J’écoute… parlez, puis touchez le micro pour arrêter.")}
+              </p>
+            )}
+            <div className={cn("flex items-end gap-1.5 rounded-2xl border bg-canvas p-1.5 transition-colors", speech.listening ? "border-brand/50" : "border-fg/[0.12] focus-within:border-brand/60 focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.08)]")}>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => (touch ? setAttachMenu((v) => !v) : fileRef.current?.click())}
+                  disabled={busy || imgs.length >= 2}
+                  className="grid h-9 w-9 place-items-center rounded-xl text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-40"
+                  aria-label={tr("Joindre une photo")}
+                  title={tr("Joindre une photo (CIN, document…)")}
+                  aria-expanded={touch ? attachMenu : undefined}
+                >
+                  <AIcon name="paperclip" className="h-[18px] w-[18px]" />
+                </button>
+                {attachMenu && (
+                  <div className="absolute bottom-11 start-0 z-10 w-48 overflow-hidden rounded-xl border border-fg/10 bg-surface py-1 shadow-xl">
+                    <button type="button" onClick={() => camRef.current?.click()} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm hover:bg-fg/5">
+                      <AIcon name="camera" className="h-4 w-4 text-fg/55" />
+                      {tr("Prendre une photo")}
+                    </button>
+                    <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm hover:bg-fg/5">
+                      <AIcon name="image" className="h-4 w-4 text-fg/55" />
+                      {tr("Choisir une image")}
+                    </button>
+                  </div>
+                )}
+              </div>
+              <textarea
+                ref={taRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onKey}
+                onPaste={onPaste}
+                rows={1}
+                dir="auto"
+                placeholder={speech.listening ? tr("Parlez maintenant…") : tr("Un devis, une facture, un client…")}
+                aria-label={tr("Votre demande")}
+                className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-1 py-2 text-[14px] leading-snug outline-none placeholder:text-fg/35"
+              />
+              <button
+                type="button"
+                onClick={toggleMic}
+                disabled={busy}
+                className={cn("relative grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors disabled:opacity-40", speech.listening ? "bg-brand text-white" : "text-fg/55 hover:bg-fg/5 hover:text-fg")}
+                aria-label={speech.listening ? tr("Arrêter la dictée") : tr("Dicter")}
+                aria-pressed={speech.listening}
+                title={speech.listening ? tr("Arrêter la dictée") : tr("Dicter")}
+              >
+                {speech.listening && <span className="absolute inset-0 animate-ping rounded-xl bg-brand/40" aria-hidden="true" />}
+                <AIcon name="mic" className="relative h-[18px] w-[18px]" />
+              </button>
+              {busy ? (
+                <button key="stop" type="button" onClick={() => abort.current?.abort()} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-fg text-surface" aria-label={tr("Arrêter")} title={tr("Arrêter")}>
+                  <AIcon name="stop" className="h-4 w-4" />
+                </button>
+              ) : (
+                <button key="send" type="button" onClick={() => void send()} disabled={!input.trim() && !imgs.length} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-white transition-colors hover:bg-brand-600 disabled:bg-fg/10 disabled:text-fg/35" aria-label={tr("Envoyer")} title={tr("Envoyer")}>
+                  <AIcon name="send" className="h-[17px] w-[17px] rtl:-scale-x-100" />
+                </button>
+              )}
+            </div>
+            {!mobile && <p className="mt-1.5 truncate px-1 text-[11px] text-fg/40">{tr("Entrée : envoyer · Maj+Entrée : nouvelle ligne")}</p>}
+            <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => (void addFiles(e.target.files), (e.target.value = ""))} />
+            <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => (void addFiles(e.target.files), (e.target.value = ""))} />
+          </div>
+        )}
+      </motion.div>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ pieces */
+
+function Typing() {
+  return (
+    <div className="flex items-center gap-2 text-xs text-fg/45">
+      <span className="inline-flex items-center gap-1 rounded-2xl rounded-ss-md bg-surface px-3 py-2.5 shadow-sm ring-1 ring-fg/[0.06]" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg/40" style={{ animationDelay: `${i * 0.15}s` }} />
+        ))}
+      </span>
+      <span>{tr("L’assistant prépare la réponse…")}</span>
+    </div>
+  );
+}
+
+/** Plain text with line breaks and "- " / "• " lists (no HTML). */
+function RichText({ text }: { text: string }) {
+  const blocks = text.split(/\n{2,}/);
+  return (
+    <>
+      {blocks.map((b, i) => {
+        const lines = b.split("\n");
+        if (lines.every((l) => /^\s*([-•*]|\d+[.)])\s+/.test(l)))
+          return (
+            <ul key={i} className="my-1 list-disc space-y-0.5 ps-4">
+              {lines.map((l, j) => (
+                <li key={j}>{l.replace(/^\s*([-•*]|\d+[.)])\s+/, "").replace(/\*\*/g, "")}</li>
+              ))}
+            </ul>
+          );
+        return (
+          <p key={i} className="whitespace-pre-wrap [&:not(:first-child)]:mt-2">
+            {b.replace(/\*\*/g, "")}
+          </p>
+        );
+      })}
+    </>
+  );
+}
+
+function MessageView({ m, onRetry, onScan, onCancelScan, onProposal, onNavigate }: { m: Msg; onRetry: (r: { text: string; images: Img[] }) => void; onScan: (o: ScanOutcome) => void; onCancelScan: () => void; onProposal: (pid: string, patch: Partial<Proposal>) => void; onNavigate: () => void }) {
+  if (m.role === "user") {
+    const n = m.photos || 0;
+    return (
+      <div className="flex flex-col items-end gap-1.5 ps-10">
+        {!!m.images?.length && (
+          <div className="flex gap-1.5">
+            {m.images.map((im) => (
+              <img key={im.url} src={im.url} alt="" className="h-20 w-28 rounded-xl object-cover ring-1 ring-fg/10" />
+            ))}
+          </div>
+        )}
+        {n > 0 && !m.images?.length && (
+          <span className="inline-flex items-center gap-1 text-[11px] text-fg/45">
+            <AIcon name="image" className="h-3.5 w-3.5" />
+            {n === 1 ? tr("1 photo") : tr("{n} photos", { n })}
+          </span>
+        )}
+        <div className="max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-se-md bg-fg px-3.5 py-2 text-[14px] leading-relaxed text-surface" dir="auto">
+          {m.text}
+        </div>
+      </div>
+    );
+  }
+  if (m.role === "error")
+    return (
+      <div className="flex items-start gap-2 rounded-xl border border-brand/20 bg-brand/[0.05] px-3 py-2.5 text-[13px] text-brand-600 dark:text-red-400" role="alert">
+        <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+        <span className="flex-1">{m.text}</span>
+        {m.retry && (
+          <button type="button" onClick={() => onRetry(m.retry!)} className="shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold hover:bg-brand/10">
+            {tr("Réessayer")}
+          </button>
+        )}
+      </div>
+    );
+  if (m.role === "scan")
+    return (
+      <div>
+        <p className="mb-2 flex items-center gap-2 text-[13px] font-semibold">
+          <AIcon name="scan" className="h-4 w-4 text-brand" />
+          {tr("Scanner une carte d’identité")}
+        </p>
+        <CinScanBox onDone={onScan} onCancel={onCancelScan} className="bg-surface" />
+      </div>
+    );
+  return (
+    <div className="pe-4">
+      {m.text && (
+        <div className="rounded-2xl rounded-ss-md bg-surface px-3.5 py-2.5 text-[14px] leading-relaxed shadow-sm ring-1 ring-fg/[0.06]" dir="auto">
+          <RichText text={m.text} />
+        </div>
+      )}
+      {m.proposals?.map((p) => (
+        <ProposalView key={p.id} p={p} onChange={(patch) => onProposal(p.id, patch)} onNavigate={onNavigate} />
+      ))}
+    </div>
+  );
+}
+
+function NotConfigured({ admin, shortcuts, onNavigate }: { admin: boolean; shortcuts: typeof SHORTCUTS; onNavigate: () => void }) {
+  return (
+    <div>
+      <div className="rounded-xl border border-amber-500/25 bg-amber-400/[0.08] p-3.5">
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          <Icon name="alert" className="h-4 w-4 text-amber-700 dark:text-amber-300" />
+          {tr("L’assistant IA n’est pas encore configuré")}
+        </p>
+        {admin ? (
+          <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-fg/70">
+            <p>{tr("La clé ANTHROPIC_API_KEY est manquante sur le serveur. Pour activer l’assistant :")}</p>
+            <ol className="list-decimal space-y-1 ps-5">
+              <li>{tr("Créez une clé API sur console.anthropic.com.")}</li>
+              <li>{tr("Dans Vercel : projet → Settings → Environment Variables, ajoutez ANTHROPIC_API_KEY.")}</li>
+              <li>{tr("Redéployez le site.")}</li>
+            </ol>
+          </div>
+        ) : (
+          <p className="mt-2 text-[13px] text-fg/70">{tr("Demandez à un administrateur de l’activer. En attendant, tout reste faisable à la main :")}</p>
+        )}
+      </div>
+      {shortcuts.length > 0 && (
+        <div className="mt-4">
+          <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-fg/45">{tr("Raccourcis")}</p>
+          <div className="grid gap-1.5">
+            {shortcuts.map((s) => (
+              <Link key={s.to} to={s.to} onClick={onNavigate} className="flex items-center gap-3 rounded-xl border border-fg/[0.08] bg-surface px-3 py-2.5 text-sm font-medium hover:border-brand/30">
+                <Icon name={s.icon} className="h-4 w-4 text-fg/55" />
+                <span className="flex-1">{tr(s.label)}</span>
+                <AIcon name="arrowEnd" className="h-4 w-4 text-fg/25" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

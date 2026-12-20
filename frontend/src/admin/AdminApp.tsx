@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "../components/Logo";
 import { api } from "../lib/api";
@@ -10,6 +10,7 @@ import { TextsPage, SettingsPage } from "./content";
 import { AdminCtx, useAdmin, type AdminUser } from "./context";
 import { MARKETING_ROUTES } from "./marketing/routes";
 import { CHAT_ROUTES } from "./chat/routes";
+import { QR_ROUTES } from "./qr/routes";
 import { NAV, QUICK_CREATE, type NavItem } from "./nav";
 import { Dashboard } from "./DashboardPage";
 import { LoginPage } from "./LoginPage";
@@ -26,7 +27,8 @@ import { Button, FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, us
 import { applyUiLang, setUiLang, setUiLangGuard, tr, trNode, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
 import { LangMenu } from "./LangSwitch";
 
-const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...CHAT_ROUTES];
+const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES];
+const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
 
 /** Section of each generic content resource (route guard). */
 const RESOURCE_SECTION: Record<string, Section> = { posts: "blog", pages: "website", jobs: "careers", faqs: "website" };
@@ -538,6 +540,11 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
           )}
         </AnimatePresence>
         <CommandPalette open={palette} onClose={() => setPalette(false)} />
+        {features.includes("assistant") && (
+          <Suspense fallback={null}>
+            <AssistantPanel />
+          </Suspense>
+        )}
 
         <main className={cn("transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", collapsed ? "lg:ps-[76px]" : "lg:ps-64")}>
           <TopBar onSearch={() => setPalette(true)} theme={theme} />

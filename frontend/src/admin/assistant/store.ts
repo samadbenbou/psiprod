@@ -1,0 +1,191 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { api } from "../../lib/api";
+import type { Line } from "../biz/types";
+
+/**
+ * Shared state of the admin assistant: on / off (remembered in this browser), panel open, the form that is open on
+ * the screen (so the assistant can fill it) and the hand-off of pre-filled data to the normal forms ("Modifier").
+ */
+
+const ENABLED_KEY = "psi_assistant_enabled";
+const PREFILL_KEY = "psi_assistant_prefill";
+const PREFILL_EVENT = "psi:assistant-prefill";
+
+type State = { enabled: boolean; open: boolean; form: FormBridge | null };
+
+function readEnabled() {
+  try {
+    return localStorage.getItem(ENABLED_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+let state: State = { enabled: readEnabled(), open: false, form: null };
+const subs = new Set<() => void>();
+const emit = (next: Partial<State>) => {
+  state = { ...state, ...next };
+  subs.forEach((f) => f());
+};
+const subscribe = (f: () => void) => {
+  subs.add(f);
+  return () => {
+    subs.delete(f);
+  };
+};
+
+/** "⌘J" on Apple devices, "Ctrl+J" elsewhere. */
+export const shortcutLabel = () => (typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘J" : "Ctrl+J");
+
+export function useAssistant() {
+  return useSyncExternalStore(subscribe, () => state, () => state);
+}
+
+/** Turn the assistant on or off (the floating button disappears when off). */
+export function setAssistantEnabled(on: boolean) {
+  try {
+    localStorage.setItem(ENABLED_KEY, on ? "1" : "0");
+  } catch {
+    /* private mode */
+  }
+  emit({ enabled: on, open: on ? state.open : false });
+}
+
+export function setAssistantOpen(open: boolean) {
+  emit({ open: open && state.enabled });
+}
+
+/* ------------------------------------------------------------------ server status */
+
+/** What the server says: AI configured (`enabled`), admin (shown the set-up help), sections the user can use. */
+export type AiStatus = { enabled: boolean; admin: boolean; can: { biz: boolean; staff: boolean } };
+let statusP: Promise<AiStatus | null> | null = null;
+let statusV: AiStatus | null | undefined;
+
+export function loadAiStatus(force = false) {
+  if (!statusP || force)
+    statusP = api<AiStatus>("admin/assistant").then(
+      (v) => (statusV = v),
+      () => {
+        statusP = null;
+        return (statusV = null);
+      },
+    );
+  return statusP;
+}
+
+/** `undefined` while loading, `null` when the status could not be read. */
+export function useAiStatus() {
+  const [s, setS] = useState(statusV);
+  useEffect(() => {
+    let alive = true;
+    void loadAiStatus().then((v) => alive && setS(v));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return s;
+}
+
+/* ------------------------------------------------------------------ open form bridge */
+
+/** Staff fields the assistant can fill (see api/_lib/assistant.js STAFF_PROPS). */
+export type StaffFill = Record<string, string | number>;
+/** Field confidence after an ID card scan: highlighted in the form until the user edits the field. */
+export type Confidence = "high" | "medium" | "low";
+
+export type FormBridge = {
+  kind: "staff";
+  /** Fill the open form (never saves it). `images` are the ID card photos of a scan, kept as private files on save. */
+  apply: (fields: StaffFill, o?: { confidence?: Record<string, Confidence>; images?: CinImages }) => void;
+};
+
+export type CinImages = { front?: Blob | null; back?: Blob | null };
+
+/** Register the form that is open on the screen (one at a time); returns the cleanup. */
+export function useFormBridge(bridge: FormBridge | null) {
+  const ref = useRef(bridge);
+  ref.current = bridge;
+  const active = !!bridge;
+  useEffect(() => {
+    if (!active) return;
+    const proxy: FormBridge = { kind: "staff", apply: (f, o) => ref.current?.apply(f, o) };
+    emit({ form: proxy });
+    return () => {
+      if (state.form === proxy) emit({ form: null });
+    };
+  }, [active]);
+}
+
+export const openForm = () => state.form;
+
+/** ID card photos handed to the staff form opened with "Modifier" (blobs cannot go through sessionStorage). */
+let stashed: CinImages | null = null;
+export const stashImages = (i: CinImages | null) => {
+  stashed = i;
+};
+export const takeImages = () => {
+  const i = stashed;
+  stashed = null;
+  return i;
+};
+
+/* ------------------------------------------------------------------ pre-filled forms ("Modifier") */
+
+export type PrefillKind = "quote" | "invoice" | "client" | "staff";
+export type DocPrefill = Partial<{
+  client_id: number | null;
+  date: string;
+  due_date: string;
+  subject: string;
+  currency: "MAD" | "EUR" | "USD" | "GBP" | "DZD";
+  tax_mode: "ht" | "ttc";
+  lines: Line[];
+  discount_type: "percent" | "amount";
+  discount_value: number;
+  notes: string;
+}>;
+
+/** Store data for a form, then open it with navigate(): the page picks it up with usePrefill(). */
+export function sendPrefill(kind: PrefillKind, data: unknown) {
+  try {
+    sessionStorage.setItem(PREFILL_KEY, JSON.stringify({ kind, data, at: Date.now() }));
+  } catch {
+    /* ignore */
+  }
+  // Already on that page: it is told directly.
+  window.dispatchEvent(new CustomEvent(PREFILL_EVENT, { detail: kind }));
+}
+
+function takePrefill<T>(kind: PrefillKind): T | null {
+  try {
+    const raw = sessionStorage.getItem(PREFILL_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as { kind: string; data: T; at: number };
+    if (p.kind !== kind) return null;
+    sessionStorage.removeItem(PREFILL_KEY);
+    return Date.now() - p.at < 10 * 60_000 ? p.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Apply data sent by the assistant to this page's form, once the page is `ready`
+ * (on arrival, or later when the assistant sends data while the page is open).
+ */
+export function usePrefill<T>(kind: PrefillKind, ready: boolean, apply: (data: T) => void) {
+  const fn = useRef(apply);
+  fn.current = apply;
+  useEffect(() => {
+    if (!ready) return;
+    const run = () => {
+      const d = takePrefill<T>(kind);
+      if (d) fn.current(d);
+    };
+    run();
+    const h = (e: Event) => (e as CustomEvent).detail === kind && run();
+    window.addEventListener(PREFILL_EVENT, h);
+    return () => window.removeEventListener(PREFILL_EVENT, h);
+  }, [kind, ready]);
+}

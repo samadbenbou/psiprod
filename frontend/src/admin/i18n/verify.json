@@ -1,0 +1,237 @@
+{
+  "Authenticité": {
+    "fr": "Authenticité",
+    "en": "Authenticity",
+    "ar": "الأصالة"
+  },
+  "QR actif": {
+    "fr": "QR actif",
+    "en": "QR active",
+    "ar": "رمز QR مفعّل"
+  },
+  "Révoqué": {
+    "fr": "Révoqué",
+    "en": "Revoked",
+    "ar": "مُبطَل"
+  },
+  "Générer un nouveau QR d’authenticité ?": {
+    "fr": "Générer un nouveau QR d’authenticité ?",
+    "en": "Generate a new authenticity QR code?",
+    "ar": "إنشاء رمز QR جديد للتحقق من الأصالة؟"
+  },
+  "L’ancien QR code ne fonctionnera plus : les exemplaires déjà envoyés afficheront « Document introuvable ou révoqué ». Réimprimez ou renvoyez ensuite le document.": {
+    "fr": "L’ancien QR code ne fonctionnera plus : les exemplaires déjà envoyés afficheront « Document introuvable ou révoqué ». Réimprimez ou renvoyez ensuite le document.",
+    "en": "The old QR code will stop working: copies already sent will show “Document not found or revoked”. Then reprint or resend the document.",
+    "ar": "سيتوقف رمز QR القديم عن العمل: ستعرض النسخ المرسلة سابقًا «الوثيقة غير موجودة أو تم إبطال رمزها». أعد بعد ذلك طباعة الوثيقة أو إرسالها."
+  },
+  "Générer un nouveau QR": {
+    "fr": "Générer un nouveau QR",
+    "en": "Generate a new QR code",
+    "ar": "إنشاء رمز QR جديد"
+  },
+  "Nouveau QR d’authenticité généré.": {
+    "fr": "Nouveau QR d’authenticité généré.",
+    "en": "New authenticity QR code generated.",
+    "ar": "تم إنشاء رمز QR جديد للتحقق من الأصالة."
+  },
+  "Révoquer le QR d’authenticité ?": {
+    "fr": "Révoquer le QR d’authenticité ?",
+    "en": "Revoke the authenticity QR code?",
+    "ar": "إبطال رمز QR الخاص بالتحقق من الأصالة؟"
+  },
+  "Les exemplaires existants afficheront « Document introuvable ou révoqué » et le document ne portera plus de QR jusqu’à ce que vous en génériez un nouveau.": {
+    "fr": "Les exemplaires existants afficheront « Document introuvable ou révoqué » et le document ne portera plus de QR jusqu’à ce que vous en génériez un nouveau.",
+    "en": "Existing copies will show “Document not found or revoked” and the document will carry no QR code until you generate a new one.",
+    "ar": "ستعرض النسخ الموجودة «الوثيقة غير موجودة أو تم إبطال رمزها»، ولن تحمل الوثيقة أي رمز QR إلى أن تنشئ رمزًا جديدًا."
+  },
+  "Révoquer": {
+    "fr": "Révoquer",
+    "en": "Revoke",
+    "ar": "إبطال"
+  },
+  "QR d’authenticité révoqué.": {
+    "fr": "QR d’authenticité révoqué.",
+    "en": "Authenticity QR code revoked.",
+    "ar": "تم إبطال رمز QR الخاص بالتحقق من الأصالة."
+  },
+  "Copie impossible : sélectionnez le lien à la main.": {
+    "fr": "Copie impossible : sélectionnez le lien à la main.",
+    "en": "Could not copy: select the link manually.",
+    "ar": "تعذّر النسخ: حدّد الرابط يدويًا."
+  },
+  "Ouvrir la page de vérification": {
+    "fr": "Ouvrir la page de vérification",
+    "en": "Open the verification page",
+    "ar": "فتح صفحة التحقق"
+  },
+  "Lien de vérification": {
+    "fr": "Lien de vérification",
+    "en": "Verification link",
+    "ar": "رابط التحقق"
+  },
+  "Copier le lien": {
+    "fr": "Copier le lien",
+    "en": "Copy link",
+    "ar": "نسخ الرابط"
+  },
+  "Empreinte imprimée sous le QR": {
+    "fr": "Empreinte imprimée sous le QR",
+    "en": "Fingerprint printed under the QR code",
+    "ar": "البصمة المطبوعة تحت رمز QR"
+  },
+  "Vérifications": {
+    "fr": "Vérifications",
+    "en": "Checks",
+    "ar": "عمليات التحقق"
+  },
+  "Dernière vérification": {
+    "fr": "Dernière vérification",
+    "en": "Last check",
+    "ar": "آخر تحقق"
+  },
+  "Tablette": {
+    "fr": "Tablette",
+    "en": "Tablet",
+    "ar": "جهاز لوحي"
+  },
+  "Ordinateur": {
+    "fr": "Ordinateur",
+    "en": "Computer",
+    "ar": "حاسوب"
+  },
+  "Appareil": {
+    "fr": "Appareil",
+    "en": "Device",
+    "ar": "جهاز"
+  },
+  "Le QR n’est pas imprimé sur ce type de document.": {
+    "fr": "Le QR n’est pas imprimé sur ce type de document.",
+    "en": "The QR code is not printed on this document type.",
+    "ar": "لا يُطبع رمز QR على هذا النوع من الوثائق."
+  },
+  "Paramètres": {
+    "fr": "Paramètres",
+    "en": "Settings",
+    "ar": "الإعدادات"
+  },
+  "Le QR imprimé ouvre une page de notre site, servie depuis notre base de données, qui confirme que le document est authentique.": {
+    "fr": "Le QR imprimé ouvre une page de notre site, servie depuis notre base de données, qui confirme que le document est authentique.",
+    "en": "The printed QR code opens a page on our website, served from our database, which confirms that the document is authentic.",
+    "ar": "يفتح رمز QR المطبوع صفحة على موقعنا، تُعرض من قاعدة بياناتنا، وتؤكد أن الوثيقة أصلية."
+  },
+  "Nouveau QR": {
+    "fr": "Nouveau QR",
+    "en": "New QR code",
+    "ar": "رمز QR جديد"
+  },
+  "Le QR d’authenticité est attribué à l’émission du document : un brouillon n’en porte pas.": {
+    "fr": "Le QR d’authenticité est attribué à l’émission du document : un brouillon n’en porte pas.",
+    "en": "The authenticity QR code is assigned when the document is issued: a draft has none.",
+    "ar": "يُمنح رمز QR الخاص بالأصالة عند إصدار الوثيقة: المسودة لا تحمله."
+  },
+  "QR révoqué le {date}.": {
+    "fr": "QR révoqué le {date}.",
+    "en": "QR code revoked on {date}.",
+    "ar": "أُبطل رمز QR في {date}."
+  },
+  "QR révoqué.": {
+    "fr": "QR révoqué.",
+    "en": "QR code revoked.",
+    "ar": "أُبطل رمز QR."
+  },
+  "Les anciens exemplaires affichent « Document introuvable ou révoqué » et le document n’a plus de QR.": {
+    "fr": "Les anciens exemplaires affichent « Document introuvable ou révoqué » et le document n’a plus de QR.",
+    "en": "Old copies show “Document not found or revoked” and the document no longer has a QR code.",
+    "ar": "تعرض النسخ القديمة «الوثيقة غير موجودة أو تم إبطال رمزها»، ولم يعد للوثيقة رمز QR."
+  },
+  "Vérification indisponible pour le moment.": {
+    "fr": "Vérification indisponible pour le moment.",
+    "en": "Verification is unavailable at the moment.",
+    "ar": "التحقق غير متاح حاليًا."
+  },
+  "Brouillon : le QR d’authenticité sera imprimé dès que le document sera émis.": {
+    "fr": "Brouillon : le QR d’authenticité sera imprimé dès que le document sera émis.",
+    "en": "Draft: the authenticity QR code will be printed as soon as the document is issued.",
+    "ar": "مسودة: سيُطبع رمز QR الخاص بالأصالة فور إصدار الوثيقة."
+  },
+  "Marquer « {status} »": {
+    "fr": "Marquer « {status} »",
+    "en": "Mark as “{status}”",
+    "ar": "وضع علامة «{status}»"
+  },
+  "QR d’authenticité": {
+    "fr": "QR d’authenticité",
+    "en": "Authenticity QR code",
+    "ar": "رمز QR للأصالة"
+  },
+  "Vérification en ligne des documents émis": {
+    "fr": "Vérification en ligne des documents émis",
+    "en": "Online verification of issued documents",
+    "ar": "التحقق عبر الإنترنت من الوثائق الصادرة"
+  },
+  "QR code d’authenticité": {
+    "fr": "QR code d’authenticité",
+    "en": "Authenticity QR code",
+    "ar": "رمز QR للتحقق من الأصالة"
+  },
+  "Imprimé sur chaque document émis, il ouvre une page de notre site, servie depuis notre base de données, qui confirme que le document est authentique et affiche ses données clés et son empreinte. Une facture falsifiée ou modifiée est ainsi repérable.": {
+    "fr": "Imprimé sur chaque document émis, il ouvre une page de notre site, servie depuis notre base de données, qui confirme que le document est authentique et affiche ses données clés et son empreinte. Une facture falsifiée ou modifiée est ainsi repérable.",
+    "en": "Printed on every issued document, it opens a page on our website, served from our database, which confirms that the document is authentic and shows its key data and fingerprint. A forged or altered invoice is easy to spot.",
+    "ar": "يُطبع على كل وثيقة صادرة، ويفتح صفحة على موقعنا، تُعرض من قاعدة بياناتنا، تؤكد أن الوثيقة أصلية وتعرض بياناتها الأساسية وبصمتها. وبذلك يسهل كشف أي فاتورة مزوّرة أو معدّلة."
+  },
+  "Imprimer le QR d’authenticité sur les documents": {
+    "fr": "Imprimer le QR d’authenticité sur les documents",
+    "en": "Print the authenticity QR code on documents",
+    "ar": "طباعة رمز QR للأصالة على الوثائق"
+  },
+  "Les brouillons n’en portent pas : le QR est attribué à l’émission du document.": {
+    "fr": "Les brouillons n’en portent pas : le QR est attribué à l’émission du document.",
+    "en": "Drafts have none: the QR code is assigned when the document is issued.",
+    "ar": "لا تحمله المسودات: يُمنح رمز QR عند إصدار الوثيقة."
+  },
+  "Position sur la page": {
+    "fr": "Position sur la page",
+    "en": "Position on the page",
+    "ar": "الموضع في الصفحة"
+  },
+  "En bas à gauche": {
+    "fr": "En bas à gauche",
+    "en": "Bottom left",
+    "ar": "أسفل اليسار"
+  },
+  "En bas à droite": {
+    "fr": "En bas à droite",
+    "en": "Bottom right",
+    "ar": "أسفل اليمين"
+  },
+  "Documents concernés": {
+    "fr": "Documents concernés",
+    "en": "Documents concerned",
+    "ar": "الوثائق المعنية"
+  },
+  "Comment ça marche": {
+    "fr": "Comment ça marche",
+    "en": "How it works",
+    "ar": "كيف يعمل"
+  },
+  "À l’émission d’un document (devis envoyé, facture validée…), le serveur lui attribue un code de vérification aléatoire, impossible à deviner.": {
+    "fr": "À l’émission d’un document (devis envoyé, facture validée…), le serveur lui attribue un code de vérification aléatoire, impossible à deviner.",
+    "en": "When a document is issued (quote sent, invoice validated…), the server assigns it a random verification code that cannot be guessed.",
+    "ar": "عند إصدار وثيقة (عرض سعر مُرسل، فاتورة معتمدة…)، يمنحها الخادم رمز تحقق عشوائيًا يستحيل تخمينه."
+  },
+  "Le QR imprimé contient l’adresse de vérification sur notre site : votre client la scanne avec son téléphone.": {
+    "fr": "Le QR imprimé contient l’adresse de vérification sur notre site : votre client la scanne avec son téléphone.",
+    "en": "The printed QR code contains the verification address on our website: your client scans it with their phone.",
+    "ar": "يحتوي رمز QR المطبوع على عنوان التحقق في موقعنا: يمسحه عميلك بهاتفه."
+  },
+  "La page affiche les données enregistrées chez nous (numéro, date, client, montants, statut) et l’empreinte du document, à comparer avec l’exemplaire reçu.": {
+    "fr": "La page affiche les données enregistrées chez nous (numéro, date, client, montants, statut) et l’empreinte du document, à comparer avec l’exemplaire reçu.",
+    "en": "The page shows the data stored on our side (number, date, client, amounts, status) and the document’s fingerprint, to compare with the copy received.",
+    "ar": "تعرض الصفحة البيانات المسجلة لدينا (الرقم، التاريخ، العميل، المبالغ، الحالة) وبصمة الوثيقة، لمقارنتها بالنسخة المستلمة."
+  },
+  "Sur la page du document, vous voyez le nombre de vérifications et pouvez générer un nouveau QR ou le révoquer.": {
+    "fr": "Sur la page du document, vous voyez le nombre de vérifications et pouvez générer un nouveau QR ou le révoquer.",
+    "en": "On the document page, you see how many times it was checked and can generate a new QR code or revoke it.",
+    "ar": "في صفحة الوثيقة، ترى عدد عمليات التحقق ويمكنك إنشاء رمز QR جديد أو إبطاله."
+  }
+}

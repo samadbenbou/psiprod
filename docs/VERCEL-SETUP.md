@@ -10,7 +10,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 | --- | --- | --- |
 | `DATABASE_URL` | everything | Added by the Neon integration (Project → Storage) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin account | Set by you; remove `ADMIN_PASSWORD` once you have signed in |
-| `ANTHROPIC_API_KEY` | AI writing help next to the admin inputs | console.anthropic.com → API keys |
+| `ANTHROPIC_API_KEY` | AI writing help, AI assistant, ID-card scan | console.anthropic.com → API keys |
 | `ANTHROPIC_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai.js` |
 | `BLOB_READ_WRITE_TOKEN` | uploads (option A) | Added when you connect a Vercel Blob store |
 | `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | uploads (option B) | Added by the Neon integration (Neon storage) or set by you for R2 / S3 |
@@ -22,7 +22,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 
 ## 2. AI on Vercel
 
-The AI features call the Claude API from the server (`api/_lib/ai.js`). The API key
+The AI features call the Claude API from the server (`api/_lib/ai.js`, `api/_lib/assistant.js`). The API key
 never reaches the browser.
 
 1. Create a key at **console.anthropic.com → API keys**. Set a monthly spend limit there (Billing → Limits).
@@ -31,8 +31,15 @@ never reaches the browser.
    only, so AI buttons are hidden on Preview deployments. Add Preview too if you test there.
 3. Redeploy.
 
-What uses it: the ✨ buttons next to the admin inputs (write or rewrite texts, SEO titles and descriptions,
-translations).
+What uses it:
+- **✨ buttons** next to the admin inputs: write or rewrite texts, SEO titles and descriptions, translations.
+- **AI assistant** (round button at the bottom of the admin, or Ctrl/⌘ + J): type or dictate a request
+  ("crée un devis pour …", "ajoute le client …", "ajoute un employé …"). It searches clients, the catalogue and
+  staff, then shows what it wants to create. **Nothing is saved until you confirm.** Every user can turn it off
+  (and back on from **My account**); the admin keeps working manually.
+- **ID-card scan** (staff form): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
+  address for review. The photo sent for the scan is not stored. CIN recto/verso images you choose to keep are stored
+  privately in the database, never in the public media library.
 
 Without the key, AI buttons are hidden and the assistant shows how to enable it.
 
@@ -74,7 +81,12 @@ uploaded to the S3 bucket keep working.
 Set the `SMTP_*` variables (Hostinger example: host `smtp.hostinger.com`, port `465`, user and password of the
 mailbox). Messages, chats and applications always appear in the admin even without e-mail.
 
-## 5. Public route for stored files
+## 5. New public routes (handled by `api/render.js`, no `vercel.json` change)
 
-`/api/media/f/<file>` serves files kept in the S3-compatible storage (signed redirect). It goes through the existing
-`/api/(.*)` rewrite, so `vercel.json` does not change.
+| Path | What it is |
+| --- | --- |
+| `/q/<code>` | Dynamic QR codes: redirect or landing page (vCard, event, links…), with scan statistics |
+| `/v/<token>` | Authenticity page opened by the QR code printed on quotes and invoices |
+| `/api/media/f/<file>` | Files stored in the S3-compatible storage |
+
+These pages are never indexed by search engines (`X-Robots-Tag: noindex`).

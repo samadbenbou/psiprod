@@ -146,7 +146,50 @@ export const SEO_META_DDL = ['projects', 'posts', 'services', 'productions', 'jo
   addCols(t, [...trCols('seo_keywords', V(255)), `og_image ${V(500)}`, `canonical_url ${V(500)}`, 'noindex BOOLEAN NOT NULL DEFAULT false']),
 );
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL];
+/* ------------------------------------------------------------ QR codes: generator, dynamic links, scan analytics, team badges */
+export const QR_DDL = [
+  // content / style: JSON objects (type-specific fields, design). ref links a badge code to a person ("staff:12", "team:3").
+  `CREATE TABLE IF NOT EXISTS qr_codes (id SERIAL PRIMARY KEY, code VARCHAR(16) NOT NULL UNIQUE, name ${V(190)}, type VARCHAR(20) NOT NULL DEFAULT 'url', dynamic BOOLEAN NOT NULL DEFAULT true, content JSONB NOT NULL DEFAULT '{}'::jsonb, style JSONB NOT NULL DEFAULT '{}'::jsonb, folder ${V(120)}, client ${V(190)}, ref ${V(60)}, active BOOLEAN NOT NULL DEFAULT true, expires_at TIMESTAMP(0) NULL, created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_qr_codes_ref ON qr_codes (ref) WHERE ref <> ''`,
+  // One row per scan, in UTC. No IP: ip_hash = sha256(secret, day, IP, user agent), unique_day = first scan of that scanner that day.
+  `CREATE TABLE IF NOT EXISTS qr_scans (id BIGSERIAL PRIMARY KEY, qr_id INT NOT NULL REFERENCES qr_codes(id) ON DELETE CASCADE, created_at TIMESTAMP(0) NOT NULL DEFAULT (now() AT TIME ZONE 'utc'), country ${V(2)}, region ${V(80)}, city ${V(100)}, device ${V(10)}, os ${V(30)}, os_version ${V(20)}, browser ${V(30)}, brand ${V(30)}, lang ${V(10)}, ip_hash ${V(64)}, unique_day BOOLEAN NOT NULL DEFAULT true)`,
+  `CREATE INDEX IF NOT EXISTS idx_qr_scans_qr_ts ON qr_scans (qr_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_qr_scans_ts ON qr_scans (created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_qr_scans_hash ON qr_scans (qr_id, ip_hash)`,
+];
+
+/* ------------------------------------------------------------ authenticity QR on quotes / invoices (public /v/<token> page) */
+export const VERIFY_DDL = [
+  // One active random token per issued document (kind: biz_document | contract | hr_document); revoked tokens are kept so their QR shows "not found".
+  `CREATE TABLE IF NOT EXISTS doc_verifications (token VARCHAR(64) PRIMARY KEY, kind VARCHAR(20) NOT NULL, ref_id INT NOT NULL, checks INT NOT NULL DEFAULT 0, last_check_at TIMESTAMP(0) NULL, revoked_at TIMESTAMP(0) NULL, created_by INT NULL, created_at ${TS})`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_doc_verif_active ON doc_verifications (kind, ref_id) WHERE revoked_at IS NULL`,
+  `CREATE INDEX IF NOT EXISTS idx_doc_verif_ref ON doc_verifications (kind, ref_id)`,
+  // Short history of the checks (no IP address).
+  `CREATE TABLE IF NOT EXISTS doc_verification_checks (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL, country ${V(2)}, device ${V(10)}, lang ${V(2)}, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_doc_verif_checks ON doc_verification_checks (token, id)`,
+];
+
+/* ------------------------------------------------------------ AI assistant + staff identity file (CIN recto/verso, IBAN) */
+export const ASSISTANT_DDL = [
+  // Staff identity file: Latin first / last name + Arabic full name (as on the CNIE), CIN expiry, contact, bank (IBAN, SWIFT), CIMR.
+  ...addCols('biz_staff', [
+    `first_name ${V(120)}`,
+    `last_name ${V(120)}`,
+    `name_ar ${V(190)}`,
+    'cin_expiry DATE NULL',
+    `personal_email ${V(190)}`,
+    `emergency_contact_name ${V(190)}`,
+    `emergency_contact_phone ${V(60)}`,
+    `iban ${V(34)}`,
+    `swift ${V(11)}`,
+    `cimr_number ${V(30)}`,
+  ]),
+  // Private staff files (CIN recto / verso, RIB...): kept in the database, never in the public media library.
+  `CREATE TABLE IF NOT EXISTS biz_staff_files (id SERIAL PRIMARY KEY, staff_id INT NOT NULL REFERENCES biz_staff (id) ON DELETE CASCADE, kind VARCHAR(20) NOT NULL DEFAULT 'other', name ${V(190)}, mime VARCHAR(60) NOT NULL, size INT NOT NULL DEFAULT 0, data BYTEA NOT NULL, uploaded_by INT NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_biz_staff_files_staff ON biz_staff_files (staff_id, kind)`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL];
 
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.
@@ -215,6 +258,33 @@ export const DATA_MIGRATIONS = [
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true)`,
           [f.category, f.keywords, f.link, f.question_en, f.question_fr, f.question_ar, f.answer_en, f.answer_fr, f.answer_ar, i + 1],
         );
+      }
+    },
+  },
+  {
+    // Authenticity QR: a verification token for every document issued before the feature (drafts get theirs when issued).
+    id: 'doc_verifications_backfill',
+    run: async (c) => {
+      const token = `translate(encode(decode(replace(gen_random_uuid()::text, '-', ''), 'hex'), 'base64'), '+/=', '-_')`;
+      const missing = (/** @type {string} */ kind) => `NOT EXISTS (SELECT 1 FROM doc_verifications v WHERE v.kind = '${kind}' AND v.ref_id = t.id)`;
+      await c.query(`INSERT INTO doc_verifications (token, kind, ref_id) SELECT ${token}, 'biz_document', t.id FROM biz_documents t WHERE t.status <> 'draft' AND ${missing('biz_document')}`);
+      await c.query(`INSERT INTO doc_verifications (token, kind, ref_id) SELECT ${token}, 'contract', t.id FROM biz_contracts t WHERE t.status <> 'draft' AND ${missing('contract')}`);
+      await c.query(`INSERT INTO doc_verifications (token, kind, ref_id) SELECT ${token}, 'hr_document', t.id FROM biz_hr_documents t WHERE ${missing('hr_document')}`);
+    },
+  },
+  {
+    // SEO blog articles for Moroccan searches (seed-blog-seo.js, docs/SEO-PLAN.md). Only slugs not taken yet are added.
+    id: 'blog_seo_articles_morocco',
+    run: async (c) => {
+      const { default: posts } = await import('./seed-blog-seo.js');
+      const services = new Map((await c.query('SELECT id, slug FROM services')).rows.map((r) => [r.slug, r.id]));
+      const langs = /** @type {const} */ (['en', 'fr', 'ar']);
+      const fields = /** @type {const} */ (['title', 'excerpt', 'body', 'seo_title', 'seo_description', 'seo_keywords']);
+      const cols = ['slug', 'service_id', 'cover', 'published_at', 'author', 'tags', 'featured', 'sort', 'active', ...fields.flatMap((f) => langs.map((l) => `${f}_${l}`))];
+      const sql = `INSERT INTO posts (${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')}) ON CONFLICT (slug) DO NOTHING`;
+      for (const p of posts) {
+        const texts = fields.flatMap((f) => langs.map((l) => p[l][f]));
+        await c.query(sql, [p.slug, services.get(p.service) ?? null, p.cover, p.published_at, p.author, p.tags, p.featured, 0, true, ...texts]);
       }
     },
   },

@@ -108,9 +108,13 @@ function History() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [printing]);
-  const output = (d: HrDoc, action: "print" | "pdf") => {
+  const output = async (d: HrDoc, action: "print" | "pdf") => {
+    // the list has no authenticity block: read it from the document (if that fails, the copy prints without the QR)
+    const verify = await api<{ item: HrDoc }>(`admin/biz/hr-documents/${d.id}`)
+      .then((r) => r.item.verify)
+      .catch(() => null);
     pending.current = action;
-    setPrinting({ ...d });
+    setPrinting({ ...d, verify });
   };
 
   const remove = async (d: HrDoc) => {
@@ -242,7 +246,7 @@ function History() {
       )}
       {printing && ctx && (
         <PaperStage>
-          <HrDocView ref={stageRef} doc={{ type: printing.type, lang: printing.lang, number: printing.number, date: printing.date, period: printing.period, data: printing.data }} biz={ctx.biz} settings={ctx.settings} />
+          <HrDocView ref={stageRef} doc={{ type: printing.type, lang: printing.lang, number: printing.number, date: printing.date, period: printing.period, data: printing.data, verify: printing.verify }} biz={ctx.biz} settings={ctx.settings} />
         </PaperStage>
       )}
     </>

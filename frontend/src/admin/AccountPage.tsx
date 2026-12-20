@@ -10,6 +10,7 @@ import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, Pa
 import { createPasskey, passkeyCancelled, passkeysSupported, platformAuthenticator } from "./webauthn";
 import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
+import { AssistantPrefs } from "./assistant/AssistantPrefs";
 
 type Passkey = { id: number; name: string; created_at: string; last_used_at: string | null };
 type LoginEvent = { id: number; method: string; success: boolean; ip: string; device: string; created_at: string };
@@ -438,6 +439,7 @@ export function AccountPage() {
           <Card title={tr("Langue de l'interface")} description={tr("La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.")}>
             <LangSwitch />
           </Card>
+          {has("assistant") && <AssistantPrefs />}
 
           <Card title={tr("Mot de passe")} description={sec?.password_changed_at ? tr("Dernière modification : {date}", { date: formatDate(sec.password_changed_at) }) : tr("Au moins 8 caractères. Une phrase de plusieurs mots est plus sûre et plus facile à retenir.")}>
             <form

@@ -3,6 +3,9 @@ import core from "./i18n/core.json";
 import content from "./i18n/content.json";
 import modules from "./i18n/modules.json";
 import biz from "./i18n/biz.json";
+import qr from "./i18n/qr.json";
+import verify from "./i18n/verify.json";
+import assistant from "./i18n/assistant.json";
 import storage from "./i18n/storage.json";
 
 /**
@@ -27,7 +30,7 @@ export const UI_LANGS: { code: UiLang; label: string; short: string; locale: str
 ];
 
 const KEY = "psi_admin_lang";
-const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, storage) as Record<string, Entry>;
+const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, qr, verify, assistant, storage) as Record<string, Entry>;
 
 function initial(): UiLang {
   try {
