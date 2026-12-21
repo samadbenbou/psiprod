@@ -23,7 +23,7 @@ const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 200;
 const MAX_BODY = 2_000_000; // characters kept from an email body
 const MAX_RECIPIENTS = 5;
-const FOLDERS = ['inbox', 'sent', 'drafts', 'trash', 'starred', 'archive'];
+const FOLDERS = ['inbox', 'sent', 'drafts', 'trash', 'starred', 'archive', 'spam', 'scheduled'];
 // Compared against when an account does not exist, so a wrong address takes as long as a wrong password.
 const DUMMY_HASH = '$2b$10$cwDxhvDnl8O6DAO0gW9uIux.LTHVCwFMRjHr8HuXm0TwPynAf2NeW';
 
@@ -341,6 +341,9 @@ export async function mailRoute(req, res, seg, method) {
 
   if (action === 'messages') return messagesRoute(req, res, account, seg, method);
   if (action === 'send' && method === 'POST') return sendRoute(req, res, account);
+  if (action === 'settings') return settingsRoute(req, res, account, seg, method);
+  if (action === 'signatures') return signaturesRoute(req, res, account, seg, method);
+  if (action === 'calendar') return calendarRoute(req, res, account, seg, method);
   fail(404, 'not_found');
 }
 
@@ -357,6 +360,10 @@ function folderWhere(/** @type {string} */ folder) {
       return `is_archived = true AND is_deleted = false AND folder <> 'trash'`;
     case 'drafts':
       return `folder = 'drafts' AND is_deleted = false`;
+    case 'spam':
+      return `is_spam = true AND is_deleted = false`;
+    case 'scheduled':
+      return `scheduled_send_at IS NOT NULL AND is_deleted = false`;
     default:
       return `folder = 'inbox' AND is_deleted = false AND is_archived = false`;
   }

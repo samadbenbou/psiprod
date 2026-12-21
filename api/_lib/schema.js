@@ -201,6 +201,18 @@ export const MAIL_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_mail_messages_thread ON mail_messages (account_id, message_id)`,
   `CREATE TABLE IF NOT EXISTS mail_attachments (id SERIAL PRIMARY KEY, message_id INT NOT NULL REFERENCES mail_messages (id) ON DELETE CASCADE, filename VARCHAR(255) NOT NULL, mime_type VARCHAR(190) NOT NULL DEFAULT 'application/octet-stream', size_bytes INT NOT NULL DEFAULT 0, storage_url TEXT, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_mail_attachments_message ON mail_attachments (message_id)`,
+  // Settings: layout, language, default signature.
+  `CREATE TABLE IF NOT EXISTS mail_settings (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, layout VARCHAR(10) NOT NULL DEFAULT 'column', language VARCHAR(5) NOT NULL DEFAULT 'en', signature_id INT NULL, created_at ${TS}, updated_at ${TS})`,
+  // Signatures: one or more per account with HTML content.
+  `CREATE TABLE IF NOT EXISTS mail_signatures (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name VARCHAR(120) NOT NULL, html_content TEXT NOT NULL DEFAULT '', is_default BOOLEAN NOT NULL DEFAULT false, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_signatures_account ON mail_signatures (account_id)`,
+  // Calendar events: title, description, start/end time, timezone, all-day flag.
+  `CREATE TABLE IF NOT EXISTS mail_calendar_events (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, title VARCHAR(255) NOT NULL, description TEXT, start_time TIMESTAMP(0) NOT NULL, end_time TIMESTAMP(0) NOT NULL, timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', all_day BOOLEAN NOT NULL DEFAULT false, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_calendar_events_account ON mail_calendar_events (account_id, start_time)`,
+  // Spam and scheduled send columns on mail_messages.
+  ...addCols('mail_messages', ['is_spam BOOLEAN NOT NULL DEFAULT false', 'scheduled_send_at TIMESTAMP(0) NULL']),
+  `CREATE INDEX IF NOT EXISTS idx_mail_messages_spam ON mail_messages (account_id, is_spam, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_messages_scheduled ON mail_messages (account_id, scheduled_send_at) WHERE scheduled_send_at IS NOT NULL`,
 ];
 
 export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL];
