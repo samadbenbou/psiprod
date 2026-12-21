@@ -95,6 +95,50 @@ function htmlToText(/** @type {string} */ html) {
     .trim();
 }
 
+/** Spam detection using heuristic analysis. */
+function detectSpam(/** @type {string} */ combined, /** @type {string} */ from) {
+  if (!combined) return false;
+
+  const spamKeywords = [
+    'viagra', 'cialis', 'pharmacy', 'casino', 'lottery', 'prize', 'winner', 'congratulations',
+    'claim reward', 'click here', 'act now', 'urgent', 'verify account', 'confirm identity',
+    'update payment', 'suspended', 'limited time', 'nigerian prince', 'inheritance', 'million dollars',
+    'work from home', 'earn money', 'free money', 'guaranteed', 'no risk', 'risk free',
+    'weight loss', 'cheap', 'free shipping', 'best price', 'unsubscribe', 're-activate'
+  ];
+
+  let spamScore = 0;
+
+  // Check for spam keywords
+  for (const keyword of spamKeywords) {
+    if (combined.includes(keyword)) spamScore += 2;
+  }
+
+  // Check for all-caps text (long sequences)
+  const capsRatio = (combined.match(/[A-Z]/g) || []).length / (combined.length || 1);
+  if (capsRatio > 0.5 && combined.length > 50) spamScore += 3;
+
+  // Check for excessive punctuation
+  const puncCount = (combined.match(/[!?]{2,}/g) || []).length;
+  if (puncCount > 0) spamScore += puncCount * 2;
+
+  // Check for excessive links/URLs
+  const urlCount = (combined.match(/https?:\/\/|www\./gi) || []).length;
+  if (urlCount > 3) spamScore += urlCount;
+
+  // Check for suspicious sender
+  if (from && from.includes('noreply@') || from.includes('no-reply@')) spamScore += 1;
+  if (from && !from.includes('@')) spamScore += 5;
+
+  // Check for common spam domains
+  const suspiciousDomains = ['bit.ly', 'tinyurl', 'example.com', 'test.com', 'mail.ru', 'yandex.ru'];
+  for (const domain of suspiciousDomains) {
+    if (from && from.includes(domain)) spamScore += 3;
+  }
+
+  return spamScore >= 5;
+}
+
 /* ============================================================ inbound webhook */
 
 /**
@@ -178,9 +222,13 @@ export async function inboundMailRoute(req, res, method) {
   let text = clip(f.text, MAX_BODY);
   if (!text && html) text = clip(htmlToText(html), MAX_BODY);
 
+  // Basic spam detection heuristics
+  const combined = `${f.subject || ''} ${text || ''} ${f.from || ''}`.toLowerCase();
+  const isSpam = detectSpam(combined, f.from || '');
+
   const row = await one(
-    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder)
-     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, 'inbox') RETURNING id`,
+    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam)
+     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
     [
       account.id,
       clip(f.from, 320),
@@ -191,6 +239,8 @@ export async function inboundMailRoute(req, res, method) {
       html || null,
       f.messageId || null,
       f.inReplyTo || null,
+      isSpam ? 'spam' : 'inbox',
+      isSpam ? 1 : 0,
     ],
   );
 
@@ -440,7 +490,7 @@ async function messagesRoute(req, res, account, seg, method) {
     if (input.is_archived !== undefined) add('is_archived', !!input.is_archived);
     if (input.folder !== undefined) {
       const folder = str(input.folder);
-      if (!['inbox', 'sent', 'drafts', 'trash'].includes(folder)) fail(422, 'validation', { fields: { folder: 'invalid' } });
+      if (!['inbox', 'sent', 'drafts', 'trash', 'spam'].includes(folder)) fail(422, 'validation', { fields: { folder: 'invalid' } });
       add('folder', folder);
       add('is_deleted', folder === 'trash');
     } else if (input.is_deleted !== undefined) {
@@ -537,6 +587,287 @@ async function sendRoute(req, res, account) {
     [account.id, account.email, clip(toList.join(', '), 4000), clip(ccList.join(', '), 4000), subject, text, html || null, resendId, inReplyTo || null],
   );
   return sendJson(res, 201, { ok: true, id: row.id, provider_id: resendId });
+}
+
+/**
+ * GET  /api/mail/settings              fetch user settings (lazy-create if not exists)
+ * PATCH /api/mail/settings             { layout, language, signature_id }
+ * POST /api/mail/settings/password     { current_password, new_password } — change password
+ * @param {import('node:http').IncomingMessage & { body?: unknown }} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{ id: number, email: string }} account
+ * @param {string[]} seg
+ * @param {string} method
+ */
+async function settingsRoute(req, res, account, seg, method) {
+  if (method === 'GET') {
+    let settings = await one(
+      `SELECT id, layout, language, signature_id FROM mail_settings WHERE account_id = $1`,
+      [account.id],
+    );
+    if (!settings) {
+      settings = await one(
+        `INSERT INTO mail_settings (account_id, layout, language) VALUES ($1, 'column', 'en')
+         ON CONFLICT (account_id) DO UPDATE SET layout = mail_settings.layout
+         RETURNING id, layout, language, signature_id`,
+        [account.id],
+      );
+    }
+    return sendJson(res, 200, { settings });
+  }
+
+  if (method === 'PATCH') {
+    const input = await jsonBody(req);
+    /** @type {string[]} */
+    const sets = [];
+    /** @type {unknown[]} */
+    const params = [account.id];
+    if (input.layout !== undefined) {
+      const layout = str(input.layout);
+      if (!['row', 'column'].includes(layout)) fail(422, 'validation', { fields: { layout: 'invalid' } });
+      params.push(layout);
+      sets.push(`layout = $${params.length}`);
+    }
+    if (input.language !== undefined) {
+      const lang = str(input.language).toLowerCase();
+      if (!['en', 'fr', 'ar'].includes(lang)) fail(422, 'validation', { fields: { language: 'invalid' } });
+      params.push(lang);
+      sets.push(`language = $${params.length}`);
+    }
+    if (input.signature_id !== undefined) {
+      const sig_id = input.signature_id === null ? null : Number(input.signature_id) || null;
+      params.push(sig_id);
+      sets.push(`signature_id = $${params.length}`);
+    }
+    if (!sets.length) fail(422, 'validation', { fields: {} });
+    const updated = await one(
+      `UPDATE mail_settings SET ${sets.join(', ')} WHERE account_id = $1 RETURNING id, layout, language, signature_id`,
+      params,
+    );
+    if (!updated) {
+      await query(`INSERT INTO mail_settings (account_id, layout, language) VALUES ($1, 'column', 'en') ON CONFLICT (account_id) DO NOTHING`, [account.id]);
+      const created = await one(`SELECT id, layout, language, signature_id FROM mail_settings WHERE account_id = $1`, [account.id]);
+      return sendJson(res, 200, { settings: created });
+    }
+    return sendJson(res, 200, { settings: updated });
+  }
+
+  if (method === 'POST' && seg[2] === 'password') {
+    const input = await jsonBody(req);
+    const currentPassword = str(input.current_password);
+    const newPassword = str(input.new_password);
+    /** @type {Record<string, string>} */
+    const fields = {};
+    if (currentPassword.length < MIN_PASSWORD || currentPassword.length > MAX_PASSWORD) fields.current_password = 'invalid';
+    if (newPassword.length < MIN_PASSWORD || newPassword.length > MAX_PASSWORD) fields.new_password = 'invalid';
+    if (Object.keys(fields).length) fail(422, 'validation', { fields });
+    const account_row = await one('SELECT password_hash FROM mail_accounts WHERE id = $1', [account.id]);
+    if (!account_row || !(await bcrypt.compare(currentPassword, account_row.password_hash))) {
+      fail(401, 'invalid_password');
+    }
+    const newHash = await bcrypt.hash(newPassword, 12);
+    await query('UPDATE mail_accounts SET password_hash = $1 WHERE id = $2', [newHash, account.id]);
+    endSession(req, res);
+    return sendJson(res, 200, { ok: true, message: 'Password changed. Please log in again.' });
+  }
+
+  fail(405, 'method_not_allowed');
+}
+
+/**
+ * GET    /api/mail/signatures           list all signatures for account
+ * POST   /api/mail/signatures           { name, html_content, is_default }
+ * PATCH  /api/mail/signatures/<id>      { name, html_content, is_default }
+ * DELETE /api/mail/signatures/<id>      delete signature
+ * @param {import('node:http').IncomingMessage & { body?: unknown }} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{ id: number }} account
+ * @param {string[]} seg
+ * @param {string} method
+ */
+async function signaturesRoute(req, res, account, seg, method) {
+  const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
+
+  if (method === 'GET' && id === null) {
+    const sigs = await rows(
+      `SELECT id, name, html_content, is_default, created_at FROM mail_signatures WHERE account_id = $1 ORDER BY is_default DESC, created_at DESC`,
+      [account.id],
+    );
+    return sendJson(res, 200, { items: sigs });
+  }
+
+  if (method === 'POST' && id === null) {
+    const input = await jsonBody(req);
+    const name = clip(str(input.name).trim(), 120);
+    const html_content = clip(str(input.html_content), 50_000);
+    const is_default = !!input.is_default;
+    /** @type {Record<string, string>} */
+    const fields = {};
+    if (!name) fields.name = 'required';
+    if (!html_content) fields.html_content = 'required';
+    if (Object.keys(fields).length) fail(422, 'validation', { fields });
+    if (is_default) {
+      await query(`UPDATE mail_signatures SET is_default = false WHERE account_id = $1`, [account.id]);
+    }
+    const row = await one(
+      `INSERT INTO mail_signatures (account_id, name, html_content, is_default) VALUES ($1, $2, $3, $4) RETURNING id, name, html_content, is_default, created_at`,
+      [account.id, name, html_content, is_default],
+    );
+    return sendJson(res, 201, { item: row });
+  }
+
+  if (method === 'PATCH' && id !== null) {
+    const existing = await one(`SELECT id FROM mail_signatures WHERE id = $1 AND account_id = $2`, [id, account.id]);
+    if (!existing) fail(404, 'not_found');
+    const input = await jsonBody(req);
+    /** @type {string[]} */
+    const sets = [];
+    /** @type {unknown[]} */
+    const params = [id, account.id];
+    if (input.name !== undefined) {
+      const name = clip(str(input.name).trim(), 120);
+      if (!name) fail(422, 'validation', { fields: { name: 'required' } });
+      params.push(name);
+      sets.push(`name = $${params.length}`);
+    }
+    if (input.html_content !== undefined) {
+      const html = clip(str(input.html_content), 50_000);
+      if (!html) fail(422, 'validation', { fields: { html_content: 'required' } });
+      params.push(html);
+      sets.push(`html_content = $${params.length}`);
+    }
+    if (input.is_default !== undefined && !!input.is_default) {
+      await query(`UPDATE mail_signatures SET is_default = false WHERE account_id = $1`, [account.id]);
+      sets.push(`is_default = true`);
+    }
+    if (!sets.length) fail(422, 'validation', { fields: {} });
+    const row = await one(
+      `UPDATE mail_signatures SET ${sets.join(', ')} WHERE id = $1 AND account_id = $2 RETURNING id, name, html_content, is_default, created_at`,
+      params,
+    );
+    return sendJson(res, 200, { item: row });
+  }
+
+  if (method === 'DELETE' && id !== null) {
+    const row = await one(`DELETE FROM mail_signatures WHERE id = $1 AND account_id = $2 RETURNING id`, [id, account.id]);
+    if (!row) fail(404, 'not_found');
+    await query(`UPDATE mail_settings SET signature_id = NULL WHERE account_id = $1 AND signature_id = $2`, [account.id, id]);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  fail(405, 'method_not_allowed');
+}
+
+/**
+ * GET    /api/mail/calendar?start=<iso>&end=<iso>   list events in range (or all if no dates)
+ * POST   /api/mail/calendar                          { title, description?, start_time, end_time, timezone?, all_day }
+ * PATCH  /api/mail/calendar/<id>                     { title, description, start_time, end_time, timezone, all_day }
+ * DELETE /api/mail/calendar/<id>                     delete event
+ * @param {import('node:http').IncomingMessage & { body?: unknown }} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{ id: number }} account
+ * @param {string[]} seg
+ * @param {string} method
+ */
+async function calendarRoute(req, res, account, seg, method) {
+  const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
+
+  if (method === 'GET' && id === null) {
+    /** @type {unknown[]} */
+    const params = [account.id];
+    let where = `account_id = $1`;
+    const qs = queryOf(req);
+    const start = str(qs.start).trim();
+    const end = str(qs.end).trim();
+    if (start) {
+      params.push(start);
+      where += ` AND start_time >= $${params.length}`;
+    }
+    if (end) {
+      params.push(end);
+      where += ` AND end_time <= $${params.length}`;
+    }
+    const events = await rows(
+      `SELECT id, title, description, start_time, end_time, timezone, all_day, created_at FROM mail_calendar_events WHERE ${where} ORDER BY start_time ASC`,
+      params,
+    );
+    return sendJson(res, 200, { items: events });
+  }
+
+  if (method === 'POST' && id === null) {
+    const input = await jsonBody(req);
+    const title = clip(str(input.title).trim(), 255);
+    const description = clip(str(input.description).trim(), 2000);
+    const start_time = str(input.start_time).trim();
+    const end_time = str(input.end_time).trim();
+    const timezone = clip(str(input.timezone || 'Africa/Casablanca').trim(), 60);
+    const all_day = !!input.all_day;
+    /** @type {Record<string, string>} */
+    const fields = {};
+    if (!title) fields.title = 'required';
+    if (!start_time) fields.start_time = 'required';
+    if (!end_time) fields.end_time = 'required';
+    if (Object.keys(fields).length) fail(422, 'validation', { fields });
+    const row = await one(
+      `INSERT INTO mail_calendar_events (account_id, title, description, start_time, end_time, timezone, all_day)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, title, description, start_time, end_time, timezone, all_day, created_at`,
+      [account.id, title, description || null, start_time, end_time, timezone, all_day],
+    );
+    return sendJson(res, 201, { item: row });
+  }
+
+  if (method === 'PATCH' && id !== null) {
+    const existing = await one(`SELECT id FROM mail_calendar_events WHERE id = $1 AND account_id = $2`, [id, account.id]);
+    if (!existing) fail(404, 'not_found');
+    const input = await jsonBody(req);
+    /** @type {string[]} */
+    const sets = [];
+    /** @type {unknown[]} */
+    const params = [id, account.id];
+    if (input.title !== undefined) {
+      const title = clip(str(input.title).trim(), 255);
+      if (!title) fail(422, 'validation', { fields: { title: 'required' } });
+      params.push(title);
+      sets.push(`title = $${params.length}`);
+    }
+    if (input.description !== undefined) {
+      params.push(clip(str(input.description).trim(), 2000) || null);
+      sets.push(`description = $${params.length}`);
+    }
+    if (input.start_time !== undefined) {
+      const st = str(input.start_time).trim();
+      if (!st) fail(422, 'validation', { fields: { start_time: 'required' } });
+      params.push(st);
+      sets.push(`start_time = $${params.length}`);
+    }
+    if (input.end_time !== undefined) {
+      const et = str(input.end_time).trim();
+      if (!et) fail(422, 'validation', { fields: { end_time: 'required' } });
+      params.push(et);
+      sets.push(`end_time = $${params.length}`);
+    }
+    if (input.timezone !== undefined) {
+      params.push(clip(str(input.timezone).trim(), 60));
+      sets.push(`timezone = $${params.length}`);
+    }
+    if (input.all_day !== undefined) {
+      sets.push(`all_day = ${!!input.all_day}`);
+    }
+    if (!sets.length) fail(422, 'validation', { fields: {} });
+    const row = await one(
+      `UPDATE mail_calendar_events SET ${sets.join(', ')} WHERE id = $1 AND account_id = $2 RETURNING id, title, description, start_time, end_time, timezone, all_day, created_at`,
+      params,
+    );
+    return sendJson(res, 200, { item: row });
+  }
+
+  if (method === 'DELETE' && id !== null) {
+    const row = await one(`DELETE FROM mail_calendar_events WHERE id = $1 AND account_id = $2 RETURNING id`, [id, account.id]);
+    if (!row) fail(404, 'not_found');
+    return sendJson(res, 200, { ok: true });
+  }
+
+  fail(405, 'method_not_allowed');
 }
 
 /* ============================================================ admin: mail accounts */
