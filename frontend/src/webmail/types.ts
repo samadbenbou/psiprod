@@ -1,6 +1,6 @@
 export type WebmailUser = { id: number; email: string; display_name: string; role?: string };
 
-export type MailFolder = "inbox" | "starred" | "sent" | "trash";
+export type MailFolder = "inbox" | "starred" | "sent" | "trash" | "spam" | "archive" | "drafts" | "scheduled";
 
 export type EmailRow = {
   id: number;
@@ -40,9 +40,36 @@ export type EmailFull = {
   is_starred: boolean;
   is_archived: boolean;
   is_deleted: boolean;
+  is_spam: boolean;
   folder: string;
   message_id: string | null;
   in_reply_to: string | null;
   created_at: string;
   attachments: MailAttachment[];
+};
+
+export type Signature = {
+  id: number;
+  name: string;
+  html_content: string;
+  is_default: boolean;
+  created_at: string;
+};
+
+export type CalendarEvent = {
+  id: number;
+  title: string;
+  description: string | null;
+  start_time: string;
+  end_time: string;
+  timezone: string;
+  all_day: boolean;
+  created_at: string;
+};
+
+export type Settings = {
+  id: number;
+  layout: "row" | "column";
+  language: "en" | "fr" | "ar";
+  signature_id: number | null;
 };

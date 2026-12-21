@@ -442,6 +442,10 @@ const FOLDER_TABS: { id: MailFolder; label: string; icon: string }[] = [
   { id: "inbox", label: "Inbox", icon: "inbox" },
   { id: "starred", label: "Starred", icon: "star" },
   { id: "sent", label: "Sent", icon: "send" },
+  { id: "drafts", label: "Drafts", icon: "file" },
+  { id: "archive", label: "Archive", icon: "archive" },
+  { id: "scheduled", label: "Scheduled", icon: "clock" },
+  { id: "spam", label: "Spam", icon: "shield" },
   { id: "trash", label: "Trash", icon: "trash" },
 ];
 
@@ -449,6 +453,10 @@ const EMPTY_COPY: Record<MailFolder, { title: string; hint: string }> = {
   inbox: { title: "Your inbox is empty", hint: "Messages sent to your address will appear here." },
   starred: { title: "No starred messages", hint: "Click the star on a message to find it here." },
   sent: { title: "No sent messages yet", hint: "Messages you send will be saved here." },
+  drafts: { title: "No drafts", hint: "Messages you save as drafts will appear here." },
+  archive: { title: "Archive is empty", hint: "Archived messages will appear here." },
+  scheduled: { title: "No scheduled messages", hint: "Messages scheduled to send later will appear here." },
+  spam: { title: "No spam", hint: "Spam messages will appear here." },
   trash: { title: "Trash is empty", hint: "Deleted messages will appear here." },
 };
 
@@ -476,12 +484,20 @@ function Mailbox({
   const [q, setQ] = useState("");
   const [searchQ, setSearchQ] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [compose, setCompose] = useState<{ key: number; to: string; subject: string; inReplyTo?: string } | null>(null);
+  const [compose, setCompose] = useState<{ key: number; to: string; subject: string; inReplyTo?: string; scheduledFor?: string } | null>(null);
   const [toast, setToast] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [signaturesOpen, setSignaturesOpen] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [signatures, setSignatures] = useState<Signature[] | null>(null);
+  const [events, setEvents] = useState<CalendarEvent[] | null>(null);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const composeSeq = useRef(0);
   const openSeq = useRef(0);
   const toastTimer = useRef<number | null>(null);
+  const lastUnread = useRef(0);
 
   const showToast = useCallback((tone: "ok" | "err", text: string) => {
     setToast({ tone, text });
@@ -556,6 +572,40 @@ function Mailbox({
       window.removeEventListener("focus", tick);
     };
   }, [folder, searchQ, loadList]);
+
+  useEffect(() => {
+    void call<{ settings: Settings }>("mail/settings").then((r) => setSettings(r.settings)).catch(() => {});
+  }, [call]);
+
+  useEffect(() => {
+    if (signaturesOpen) {
+      void call<{ signatures: Signature[] }>("mail/signatures").then((r) => setSignatures(r.signatures)).catch(() => {});
+    }
+  }, [signaturesOpen, call]);
+
+  useEffect(() => {
+    if (calendarOpen) {
+      void call<{ events: CalendarEvent[] }>("mail/calendar").then((r) => setEvents(r.events)).catch(() => {});
+    }
+  }, [calendarOpen, call]);
+
+  useEffect(() => {
+    if (notificationsEnabled && "Notification" in window) {
+      const poll = async () => {
+        try {
+          const r = await call<{ messages: EmailRow[]; unread: number }>("mail/messages?folder=inbox");
+          const newCount = r.unread;
+          if (newCount > lastUnread.current && lastUnread.current > 0) {
+            new Notification("PSIPROD Mail", { body: `You have ${newCount} unread message${newCount > 1 ? "s" : ""}`, icon: "/favicon.ico" });
+          }
+          lastUnread.current = newCount;
+        } catch {}
+      };
+      void poll();
+      const t = window.setInterval(poll, 60000);
+      return () => window.clearInterval(t);
+    }
+  }, [notificationsEnabled, call]);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -1021,6 +1071,10 @@ function Mailbox({
           </div>
         </div>
       )}
+
+      {settingsOpen && <SettingsModal user={user} settings={settings} signatures={signatures} call={call} showToast={showToast} onClose={() => { setSettingsOpen(false); setSettings(null); }} onSettingsChange={(s) => setSettings(s)} />}
+      {signaturesOpen && <SignaturesModal signatures={signatures} call={call} showToast={showToast} onClose={() => setSignaturesOpen(false)} onChange={() => { void call<{ signatures: Signature[] }>("mail/signatures").then((r) => setSignatures(r.signatures)).catch(() => {}); }} />}
+      {calendarOpen && <CalendarModal events={events} call={call} showToast={showToast} onClose={() => setCalendarOpen(false)} onChange={() => { void call<{ events: CalendarEvent[] }>("mail/calendar").then((r) => setEvents(r.events)).catch(() => {}); }} />}
     </div>
   );
 }
