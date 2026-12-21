@@ -189,7 +189,21 @@ export const ASSISTANT_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_biz_staff_files_staff ON biz_staff_files (staff_id, kind)`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL];
+/* ------------------------------------------------------------ webmail (mail_accounts @psiprod.com + mail_messages + mail_attachments) */
+export const MAIL_DDL = [
+  // One row per mailbox (contact@psiprod.com, samad@psiprod.com...). Emails are stored lowercase.
+  // role 'admin' accounts are the default recipients for catch-all inbound mail.
+  `CREATE TABLE IF NOT EXISTS mail_accounts (id SERIAL PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, display_name VARCHAR(190) NOT NULL DEFAULT '', password_hash VARCHAR(255) NOT NULL, role VARCHAR(10) NOT NULL DEFAULT 'user', is_active BOOLEAN NOT NULL DEFAULT true, created_at ${TS})`,
+  // Inbound and outbound messages. Deleting an account deletes its messages.
+  `CREATE TABLE IF NOT EXISTS mail_messages (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, direction VARCHAR(10) NOT NULL DEFAULT 'inbound', from_address VARCHAR(320) NOT NULL DEFAULT '', to_addresses TEXT NOT NULL DEFAULT '', cc_addresses TEXT NOT NULL DEFAULT '', subject TEXT, body_text TEXT, body_html TEXT, resend_id VARCHAR(190), message_id VARCHAR(500), in_reply_to VARCHAR(500), is_read BOOLEAN NOT NULL DEFAULT false, is_starred BOOLEAN NOT NULL DEFAULT false, is_archived BOOLEAN NOT NULL DEFAULT false, is_deleted BOOLEAN NOT NULL DEFAULT false, folder VARCHAR(20) NOT NULL DEFAULT 'inbox', created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_messages_account ON mail_messages (account_id, folder, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_messages_unread ON mail_messages (account_id, is_read)`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_messages_thread ON mail_messages (account_id, message_id)`,
+  `CREATE TABLE IF NOT EXISTS mail_attachments (id SERIAL PRIMARY KEY, message_id INT NOT NULL REFERENCES mail_messages (id) ON DELETE CASCADE, filename VARCHAR(255) NOT NULL, mime_type VARCHAR(190) NOT NULL DEFAULT 'application/octet-stream', size_bytes INT NOT NULL DEFAULT 0, storage_url TEXT, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_attachments_message ON mail_attachments (message_id)`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL];
 
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.

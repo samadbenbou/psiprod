@@ -289,6 +289,18 @@ export default async function handler(req, res) {
     return;
   }
 
+  // ---- Webmail (mail.psiprod.com, or /mail on any domain): plain shell, never indexed or cached.
+  const host = (header(req, 'x-forwarded-host') || header(req, 'host') || '').split(',')[0].split(':')[0].trim().toLowerCase();
+  if (host.startsWith('mail.') || segments[0] === 'mail' || segments[0] === 'webmail') {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', '<title>PSIPROD Mail</title><meta name="robots" content="noindex, nofollow">'));
+    return;
+  }
+
   // ---- Language prefix redirect: /works -> /fr/works
   const first = segments[0] || '';
   if (!LANGS.includes(/** @type {any} */ (first))) {

@@ -35,6 +35,7 @@ import { videosAdminRoute } from './_lib/videos.js';
 import { qrAdminRoute } from './_lib/qr.js';
 import { assistantRoute } from './_lib/assistant.js';
 import { staffFilesRoute } from './_lib/staff-files.js';
+import { mailAccountsRoute, mailRoute } from './_lib/webmail.js';
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -96,6 +97,7 @@ async function route(req, res) {
   if (seg[0] === 'careers') return careersPublicRoute(req, res, seg, method);
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
+  if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   // Uploaded files on S3-compatible storage: /api/media/f/<key> -> signed redirect.
   if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));
 
@@ -168,6 +170,7 @@ async function route(req, res) {
     if (res2 === 'qr') return qrAdminRoute(req, res, me, seg, method);
     if (res2 === 'assistant') return assistantRoute(req, res, me, seg, method);
     if (res2 === 'staff-files') return staffFilesRoute(req, res, me, seg, method);
+    if (res2 === 'mail-accounts') return mailAccountsRoute(req, res, seg, method);
     const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && (seg[2] === 'local' || seg[2] === 's3-proxy')) ? {} : await jsonBody(req);
 
     switch (res2) {

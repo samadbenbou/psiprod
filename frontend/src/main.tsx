@@ -5,7 +5,16 @@ import { SiteProvider } from "./lib/site";
 import "./styles.css";
 
 const path = window.location.pathname;
-const isAdmin = path === "/admin" || path.startsWith("/admin/") || path.startsWith("/doc/");
+const isMail = window.location.hostname.toLowerCase().startsWith("mail.");
+const isAdmin =
+  path === "/admin" ||
+  path.startsWith("/admin/") ||
+  path.startsWith("/doc/") ||
+  isMail ||
+  path === "/mail" ||
+  path.startsWith("/mail/") ||
+  path === "/webmail" ||
+  path.startsWith("/webmail/");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

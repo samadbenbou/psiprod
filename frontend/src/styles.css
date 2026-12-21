@@ -71,6 +71,12 @@
   /* Admin panel: light UI by default, dark UI with html.admin-dark */
   html.admin-mode, html.admin-mode body { background: var(--color-canvas); color: var(--color-fg); }
   html.admin-mode ::selection { background: rgba(237, 33, 35, 0.18); color: inherit; }
+  /* Webmail (mail.psiprod.com): same light / dark tokens as the admin, without the admin chrome. */
+  html.webmail-mode, html.webmail-mode body { background: var(--color-canvas); color: var(--color-fg); }
+  html.webmail-mode ::selection { background: rgba(237, 33, 35, 0.18); color: inherit; }
+  html.webmail-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
+  html.webmail-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+  html.webmail-mode ::-webkit-scrollbar-track { background: transparent; }
   html.admin-dark {
     color-scheme: dark;
     --color-fg: #ececee;

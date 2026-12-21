@@ -21,8 +21,44 @@ export default [
   "size": 93628
  },
  {
+  "path": "/media/blog/agence-communication-casablanca.webp",
+  "size": 88936
+ },
+ {
+  "path": "/media/blog/agence-evenementielle-casablanca.webp",
+  "size": 88438
+ },
+ {
+  "path": "/media/blog/community-management-maroc.webp",
+  "size": 37714
+ },
+ {
+  "path": "/media/blog/creation-site-web-maroc.webp",
+  "size": 49550
+ },
+ {
+  "path": "/media/blog/film-institutionnel-maroc.webp",
+  "size": 25862
+ },
+ {
+  "path": "/media/blog/identite-visuelle-maroc.webp",
+  "size": 27024
+ },
+ {
+  "path": "/media/blog/motion-design-maroc.webp",
+  "size": 29154
+ },
+ {
+  "path": "/media/blog/referencement-seo-maroc.webp",
+  "size": 30904
+ },
+ {
   "path": "/media/blog/technology-events.webp",
   "size": 144744
+ },
+ {
+  "path": "/media/blog/tournage-au-maroc.webp",
+  "size": 95368
  },
  {
   "path": "/media/blog/what-are-events.webp",

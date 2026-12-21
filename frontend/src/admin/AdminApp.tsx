@@ -29,6 +29,7 @@ import { LangMenu } from "./LangSwitch";
 
 const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
+const MailAccountsPage = lazy(() => import("./mail/MailAccountsPage"));
 
 /** Section of each generic content resource (route guard). */
 const RESOURCE_SECTION: Record<string, Section> = { posts: "blog", pages: "website", jobs: "careers", faqs: "website" };
@@ -590,6 +591,14 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
                 <Route path="messages" element={<Guard section="inbox"><MessagesPage /></Guard>} />
                 <Route path="media" element={<Guard section="media"><MediaPage /></Guard>} />
                 <Route path="users" element={<Guard section="users"><UsersPage /></Guard>} />
+                <Route
+                  path="mail-accounts"
+                  element={
+                    <Guard section="users" feature="mail">
+                      <MailAccountsPage />
+                    </Guard>
+                  }
+                />
                 <Route path="account" element={<AccountPage />} />
                 <Route path="*" element={<Navigate to="/admin" replace />} />
               </Routes>

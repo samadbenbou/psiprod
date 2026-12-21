@@ -53,6 +53,7 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   faqs: 'website',
   qr: 'marketing',
   'staff-files': 'staff',
+  'mail-accounts': 'users',
 });
 
 export const isRole = (/** @type {unknown} */ r) => typeof r === 'string' && /** @type {readonly string[]} */ (ROLES).includes(r);
@@ -89,4 +90,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant'];
+export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail'];
