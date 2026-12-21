@@ -4,15 +4,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Always resolved relative to this file — cwd does not matter.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+console.log(`[vercel-build] root: ${root}`);
+
 const run = (cmd, cwd = root) => execSync(cmd, { cwd, stdio: 'inherit' });
 
-if (!fs.existsSync(path.join(root, 'frontend/node_modules'))) run('npm ci', path.join(root, 'frontend'));
-run('npm run build', path.join(root, 'frontend'));
+const frontendDir = path.join(root, 'frontend');
+if (!fs.existsSync(path.join(frontendDir, 'node_modules'))) {
+  console.log('[vercel-build] installing frontend dependencies…');
+  run('npm ci', frontendDir);
+}
+run('npm run build', frontendDir);
 
 // "/" must reach the render function (language redirect + SEO tags), not a static index.html.
 const dist = path.join(root, 'frontend/dist');
-fs.renameSync(path.join(dist, 'index.html'), path.join(dist, 'app.html'));
+const indexHtml = path.join(dist, 'index.html');
+const appHtml = path.join(dist, 'app.html');
+if (!fs.existsSync(indexHtml)) throw new Error(`Expected ${indexHtml} after Vite build — build may have failed.`);
+fs.renameSync(indexHtml, appHtml);
 
-run('node scripts/media-manifest.mjs');
-console.log('Vercel build ready: frontend/dist');
+run(`node "${path.join(root, 'scripts/media-manifest.mjs')}"`);
+console.log('[vercel-build] done: frontend/dist ready');
