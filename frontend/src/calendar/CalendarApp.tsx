@@ -299,7 +299,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             onMenu={openMenu}
             title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onStep={step} onToday={today} />}
             actions={viewSelect("hidden md:block")}
-            onAskAi={me.ai ? () => setDialog({ type: "ai" }) : undefined}
             settings={{
               onAllSettings: () => setDialog({ type: "settings" }),
               onConnect: () => setDialog({ type: "sync" }),

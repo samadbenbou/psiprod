@@ -5,7 +5,7 @@ import { I } from "../suite/icons";
 import { LANG_LABELS, type Lang } from "../suite/lang";
 import { useSuite, type SuiteSettings } from "../suite/session";
 import type { Theme } from "../suite/theme";
-import { Button, Field, Input, Modal, Notice, Toggle, fieldCls } from "../suite/ui";
+import { Button, Field, Input, Modal, Notice, Toggle, cardCls, fieldCls } from "../suite/ui";
 import { errorText } from "./errors";
 import { EMAIL_RE } from "./format";
 import { disablePush, enablePush, pushEnabled, pushSupported } from "./push";
@@ -28,17 +28,18 @@ export function SettingsPage({ section, onSection, signatures, onSignatures }: {
   const t = useT();
   const current = SECTIONS.some(([id]) => id === section) ? section : "general";
   return (
-    <div className="flex min-h-0 flex-1 flex-col border-t border-fg/[0.08] md:flex-row">
-      <nav aria-label={t("Settings")} className="flex shrink-0 gap-1 overflow-x-auto border-b border-fg/[0.08] p-2 md:w-60 md:flex-col md:border-b-0 md:border-e md:p-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 lg:flex-row lg:gap-6 lg:px-10">
+      <nav aria-label={t("Settings")} className="flex shrink-0 gap-1 overflow-x-auto lg:w-64 lg:flex-col">
         {SECTIONS.map(([id, label, icon]) => (
-          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("flex h-10 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm", current === id ? "bg-fg/[0.1] font-semibold" : "text-fg/75 hover:bg-fg/[0.05]")}>
-            <I n={icon} className="h-[18px] w-[18px] shrink-0" />
+          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("relative flex h-9 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm transition-colors", current === id ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/65 hover:bg-fg/[0.04] hover:text-fg")}>
+            {current === id && <span className="absolute inset-y-2 start-0 hidden w-[3px] rounded-full bg-brand lg:block" />}
+            <I n={icon} />
             {t(label)}
           </button>
         ))}
       </nav>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
-        <div className="mx-auto max-w-3xl space-y-5">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <div className="max-w-3xl space-y-5">
           {current === "general" && <General />}
           {current === "identity" && <Identity />}
           {current === "signatures" && <Signatures items={signatures} reload={onSignatures} />}
@@ -54,9 +55,9 @@ export function SettingsPage({ section, onSection, signatures, onSignatures }: {
 
 function Card({ title, text, children, action, icon }: { title: string; text?: string; children?: ReactNode; action?: ReactNode; icon?: string }) {
   return (
-    <section className="rounded-2xl border border-fg/[0.12] p-5">
+    <section className={cn(cardCls, "p-5 sm:p-6")}>
       <div className="flex flex-wrap items-center gap-4">
-        {icon && <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-fg/[0.07]"><I n={icon} /></span>}
+        {icon && <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-fg/[0.05] text-fg/60"><I n={icon} /></span>}
         <div className="min-w-48 flex-1">
           <h2 className="font-semibold">{title}</h2>
           {text && <p className="mt-0.5 text-sm text-fg/65">{text}</p>}
@@ -90,20 +91,20 @@ function General() {
   return (
     <Card title={t("General")}>
       <Field label={t("Layout")}>
-        <select value={settings.layout} onChange={(e) => void save({ layout: e.target.value as SuiteSettings["layout"] }, true)} className={cn(fieldCls, "bg-canvas")}>
+        <select value={settings.layout} onChange={(e) => void save({ layout: e.target.value as SuiteSettings["layout"] }, true)} className={cn(fieldCls, "cursor-pointer")}>
           <option value="row">{t("Row: full-width list")}</option>
           <option value="column">{t("Column: list and message side by side")}</option>
         </select>
       </Field>
       <Field label={t("Theme")}>
-        <select value={settings.theme} onChange={(e) => void save({ theme: e.target.value as Theme }, true)} className={cn(fieldCls, "bg-canvas")}>
+        <select value={settings.theme} onChange={(e) => void save({ theme: e.target.value as Theme }, true)} className={cn(fieldCls, "cursor-pointer")}>
           <option value="system">{t("System")}</option>
           <option value="dark">{t("Dark")}</option>
           <option value="light">{t("Light")}</option>
         </select>
       </Field>
       <Field label={t("Language")}>
-        <select value={settings.language} onChange={(e) => void save({ language: e.target.value as Lang }, true)} className={cn(fieldCls, "bg-canvas")}>
+        <select value={settings.language} onChange={(e) => void save({ language: e.target.value as Lang }, true)} className={cn(fieldCls, "cursor-pointer")}>
           {Object.entries(LANG_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </Field>
@@ -149,7 +150,7 @@ function Signatures({ items, reload }: { items: Signature[] | null; reload: () =
   return (
     <Card title={t("Signatures")} text={t("The default signature is added to new messages. You can choose another one while writing.")}>
       <div className="flex flex-wrap gap-2">
-        <select aria-label={t("Signature")} value={current?.id ?? "new"} onChange={(e) => setPicked(e.target.value === "new" ? "new" : Number(e.target.value))} className={cn(fieldCls, "min-w-0 flex-1 bg-canvas")}>
+        <select aria-label={t("Signature")} value={current?.id ?? "new"} onChange={(e) => setPicked(e.target.value === "new" ? "new" : Number(e.target.value))} className={cn(fieldCls, "min-w-0 flex-1 cursor-pointer")}>
           {!current && <option value="new">{t("New signature")}</option>}
           {items.map((s) => <option key={s.id} value={s.id}>{s.name}{s.is_default ? ` (${t("default")})` : ""}</option>)}
         </select>
@@ -422,7 +423,7 @@ function Ai() {
   return (
     <Card title={t("AI personalization")} text={t("How the assistant writes for you.")}>
       <Field label={t("Tone")}>
-        <select value={tone} onChange={(e) => setTone(e.target.value as SuiteSettings["ai_tone"])} className={cn(fieldCls, "bg-canvas")}>
+        <select value={tone} onChange={(e) => setTone(e.target.value as SuiteSettings["ai_tone"])} className={cn(fieldCls, "cursor-pointer")}>
           {[["professional", "Professional"], ["friendly", "Friendly"], ["formal", "Formal"], ["concise", "Concise"]].map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
         </select>
       </Field>
@@ -440,7 +441,7 @@ function Connect() {
   const t = useT();
   return (
     <>
-      <Card icon="calendar" title={t("Calendar")} text={t("Your PSIPROD calendar, with the same account.")} action={<a href="/calendar" className="inline-flex h-10 items-center rounded-xl border border-fg/[0.14] px-4 text-sm font-semibold hover:bg-fg/[0.06]">{t("Open")}</a>} />
+      <Card icon="calendar" title={t("Calendar")} text={t("Your PSIPROD calendar, with the same account.")} action={<a href="/calendar" className="inline-flex h-10 items-center rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">{t("Open")}</a>} />
       <Card icon="devices" title={t("Phone and tablet")} text={t("Open this page on your device and choose \"Add to Home Screen\" in the browser menu. PSIPROD Mail then opens like an app.")} />
       <Card icon="mail" title={t("Outlook, Apple Mail and Gmail")} text={t("These programs cannot connect to this mailbox: it does not offer IMAP. Use the webmail.")} />
     </>

@@ -76,7 +76,7 @@ export function MessageList({
 
   return (
     <>
-      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-fg/[0.08] px-3 py-2 md:px-5">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-fg/[0.06] px-3 py-2 md:px-5">
         <span className="flex items-center">
           <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
           <span className="relative grid h-8 w-6 place-items-center text-fg/65">
@@ -94,12 +94,12 @@ export function MessageList({
             {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
           </div>
         ) : (
-          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact && "order-last basis-full md:order-last")}>
-            {reading && FILTERS.map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-8 shrink-0 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition-colors", filter === id ? "border-fg bg-fg text-canvas" : "border-fg/[0.14] text-fg/75 hover:bg-fg/[0.06] hover:text-fg")}>
+          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact ? "order-last basis-full" : "order-last basis-full md:order-none md:basis-0")}>
+            {reading && <div className="inline-flex shrink-0 rounded-xl bg-fg/[0.05] p-1">{FILTERS.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-7 shrink-0 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors", filter === id ? "bg-surface text-fg shadow-sm" : "text-fg/60 hover:text-fg")}>
                 {t(label)}
               </button>
-            ))}
+            ))}</div>}
             {place.folder === "trash" && messages.length > 0 && <Button variant="danger" className="h-8 px-2.5 text-[13px]" onClick={onEmptyTrash}>{t("Empty trash")}</Button>}
           </div>
         )}
@@ -182,7 +182,7 @@ function Row({ m, compact, place, selected, checked, onOpen, onStar, onCheck }: 
     </span>
   );
   return (
-    <li className={cn("flex items-center gap-2 border-b border-fg/[0.07] px-3 transition-colors hover:bg-fg/[0.04] md:px-5", selected && "bg-fg/[0.08]", checked && "bg-brand/10")}>
+    <li className={cn("flex items-center gap-2 border-b border-fg/[0.05] px-3 transition-colors hover:bg-fg/[0.04] md:px-5", selected && "bg-fg/[0.08]", checked && "bg-brand/10")}>
       <input type="checkbox" checked={checked} onChange={onCheck} aria-label={t("Select: {subject}", { subject })} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />
       <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("grid h-8 w-7 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg")}>
         <I n="star" className="h-4 w-4" fill={m.is_starred ? "currentColor" : "none"} />

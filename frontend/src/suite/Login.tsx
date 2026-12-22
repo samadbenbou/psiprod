@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ApiError, api } from "../lib/api";
-import { LogoMark } from "../components/Logo";
+import { Logo, LogoMark } from "../components/Logo";
 import type { SuiteApp, SuiteUser } from "./session";
 import { useSuiteT } from "./strings";
 import type { Theme } from "./theme";
@@ -53,48 +53,61 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
 
   const dark = document.documentElement.classList.contains("admin-dark");
   return (
-    <div className="relative grid min-h-dvh place-items-center bg-canvas px-4 py-10 text-fg">
-      <IconButton icon={dark ? "sun" : "moon"} label={`${t("Theme")}: ${t(theme === "dark" ? "Dark" : theme === "light" ? "Light" : "System")}`} onClick={() => onTheme(dark ? "light" : "dark")} className="absolute end-4 top-4" />
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <LogoMark className="h-12 w-12" />
+    <div className="grid min-h-dvh bg-surface text-fg lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden bg-[#0b0b0c] text-white lg:block">
+        <div className="absolute -bottom-40 -start-40 h-[640px] w-[640px] rounded-full bg-brand/30 blur-[140px]" />
+        <LogoMark className="absolute -end-28 -top-28 h-[460px] w-[460px] opacity-90" />
+        <div className="relative flex h-full flex-col items-start justify-between p-12">
+          <Logo className="h-10 w-auto" />
           <div>
-            <h1 className="text-xl font-semibold">{ticket ? t("Two-factor authentication") : `PSIPROD ${t(app === "mail" ? "Mail" : "Calendar")}`}</h1>
-            <p className="mt-1 text-sm text-fg/60">
-              {ticket ? t("Enter the 6-digit code from your authenticator app, or one of your recovery codes.") : t("Sign in with your @psiprod.com address")}
+            <p className="max-w-md text-4xl font-bold leading-tight tracking-tight">
+              {t("We create visual stories that")} <span className="text-brand">{t("make brands grow.")}</span>
             </p>
+            <p className="mt-4 text-sm text-white/60">PSIPROD {t(app === "mail" ? "Mail" : "Calendar")}</p>
           </div>
         </div>
-        <form onSubmit={submit} className="space-y-4 rounded-2xl border border-fg/[0.1] bg-surface p-6" noValidate>
-          {expired && !error && !ticket && <Notice tone="info">{t("Your session has ended. Please sign in again.")}</Notice>}
-          {ticket ? (
-            <Field label={t("Code")}>
-              <Input key="code" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} autoFocus dir="ltr" className="text-center text-lg tracking-widest" />
-            </Field>
-          ) : (
-            <>
-              <Field label={t("Email address")}>
-                <Input key="email" type="email" autoComplete="username" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@psiprod.com" dir="ltr" />
+      </div>
+      <div className="relative flex flex-col items-center justify-center px-6 py-12">
+        <IconButton icon={dark ? "sun" : "moon"} label={`${t("Theme")}: ${t(theme === "dark" ? "Dark" : theme === "light" ? "Light" : "System")}`} onClick={() => onTheme(dark ? "light" : "dark")} className="absolute end-4 top-4 sm:end-6 sm:top-6" />
+        <div className="w-full max-w-sm">
+          <div className="mb-10 lg:hidden">
+            <Logo className="h-9 w-auto text-fg" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight">{ticket ? t("Two-factor authentication") : `PSIPROD ${t(app === "mail" ? "Mail" : "Calendar")}`}</h1>
+          <p className="mt-1.5 text-sm text-fg/60">
+            {ticket ? t("Enter the 6-digit code from your authenticator app, or one of your recovery codes.") : t("Sign in with your @psiprod.com address")}
+          </p>
+          <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
+            {expired && !error && !ticket && <Notice tone="info">{t("Your session has ended. Please sign in again.")}</Notice>}
+            {ticket ? (
+              <Field label={t("Code")}>
+                <Input key="code" value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} autoFocus dir="ltr" className="text-center text-lg tracking-widest" />
               </Field>
-              <div className="relative">
-                <Field label={t("Password")}>
-                  <Input type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" className="pe-11" />
+            ) : (
+              <>
+                <Field label={t("Email address")}>
+                  <Input key="email" type="email" autoComplete="username" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@psiprod.com" dir="ltr" />
                 </Field>
-                <IconButton icon={show ? "eyeOff" : "eye"} label={t(show ? "Hide password" : "Show password")} onClick={() => setShow(!show)} className="absolute bottom-1 end-1" />
-              </div>
-            </>
-          )}
-          {error && <Notice>{error}</Notice>}
-          <Button type="submit" variant="primary" className="h-11 w-full" disabled={busy || (ticket ? !code.trim() : !email.trim() || !password)}>
-            {busy ? t("Signing in…") : t(ticket ? "Verify" : "Sign in")}
-          </Button>
-          {ticket && (
-            <Button variant="ghost" className="w-full" onClick={() => (setTicket(""), setCode(""), setError(""))}>
-              {t("Back")}
+                <div className="relative">
+                  <Field label={t("Password")}>
+                    <Input type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" className="pe-11" />
+                  </Field>
+                  <IconButton icon={show ? "eyeOff" : "eye"} label={t(show ? "Hide password" : "Show password")} onClick={() => setShow(!show)} className="absolute bottom-0.5 end-0.5" />
+                </div>
+              </>
+            )}
+            {error && <Notice>{error}</Notice>}
+            <Button type="submit" variant="primary" className="h-11 w-full" disabled={busy || (ticket ? !code.trim() : !email.trim() || !password)}>
+              {busy ? t("Signing in…") : t(ticket ? "Verify" : "Sign in")}
             </Button>
-          )}
-        </form>
-        {!ticket && <p className="mt-5 text-center text-xs text-fg/55">{t("Forgot your password? Contact a PSIPROD administrator.")}</p>}
+            {ticket && (
+              <Button variant="ghost" className="w-full" onClick={() => (setTicket(""), setCode(""), setError(""))}>
+                {t("Back")}
+              </Button>
+            )}
+          </form>
+          {!ticket && <p className="mt-8 text-xs text-fg/60">{t("Forgot your password? Contact a PSIPROD administrator.")}</p>}
+        </div>
       </div>
     </div>
   );

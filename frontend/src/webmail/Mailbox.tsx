@@ -5,9 +5,8 @@ import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
-import { QuickRow, QuickToggle, SidebarItem, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
-import { Button, Field, IconButton, Input, Modal, Notice, Spinner, useDismiss } from "../suite/ui";
-import { AiPanel } from "./AiPanel";
+import { QuickRow, QuickToggle, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
+import { Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { Compose } from "./Compose";
 import { ContactsPage } from "./ContactsPage";
 import { errorText } from "./errors";
@@ -67,7 +66,6 @@ export function Mailbox() {
   const [contactQuery, setContactQuery] = useState("");
   const [signatures, setSignatures] = useState<Signature[] | null>(null);
   const [aiEnabled, setAiEnabled] = useState(false);
-  const [aiOpen, setAiOpen] = useState(false);
   const [folderForm, setFolderForm] = useState<Folder | "new" | null>(null);
   const [emptying, setEmptying] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
@@ -273,7 +271,6 @@ export function Mailbox() {
         sidebar={(close) => (
           <SuiteSidebar
             view={page === "contacts" ? "contacts" : "mail"}
-            cta={{ label: t("New message"), icon: "pencil", onClick: () => (close(), startCompose({})) }}
             onView={(v) => {
               if (v === "calendar") return false;
               close();
@@ -281,6 +278,7 @@ export function Mailbox() {
               return true;
             }}
           >
+            <SidebarTitle>{t("Mailbox")}</SidebarTitle>
             <nav aria-label={t("Folders")} className="space-y-0.5">
               {FOLDERS.map((f) => (
                 <SidebarItem
@@ -309,10 +307,7 @@ export function Mailbox() {
                   )}
                 </SidebarItem>
               ))}
-              <div className="flex h-10 items-center pt-2 text-sm">
-                <span className="flex-1 ps-3 text-xs font-semibold text-fg/60">{t("Folders")}</span>
-                <IconButton icon="plus" label={t("New folder")} onClick={() => setFolderForm("new")} />
-              </div>
+              <SidebarTitle action={<IconButton icon="plus" label={t("New folder")} onClick={() => setFolderForm("new")} className="h-7 w-7" />}>{t("Folders")}</SidebarTitle>
               {folders.folders.map((f) => (
                 <SidebarItem key={f.id} icon="folder" label={f.name} active={page === "mail" && place.id === f.id} count={f.unread} onClick={() => (close(), go({ folder: "custom", id: f.id }))}>
                   <button type="button" onClick={() => setFolderForm(f)} aria-label={t("Edit folder {name}", { name: f.name })} title={t("Edit folder {name}", { name: f.name })} className="me-1.5 grid h-7 w-7 place-items-center rounded-md text-fg/60 opacity-0 hover:bg-fg/[0.08] hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
@@ -327,10 +322,10 @@ export function Mailbox() {
           <SuiteHeader
             title={page === "contacts" ? t("Contacts") : page === "settings" ? t("Settings") : label}
             onMenu={openMenu}
-            onAskAi={() => setAiOpen(true)}
+            cta={{ label: t("New message"), icon: "pencil", onClick: () => startCompose({}) }}
             actions={
               page === "mail" && (
-                <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden rounded-full border border-fg/[0.12] md:grid" />
+                <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden h-10 w-10 rounded-xl border border-fg/10 bg-surface md:grid" />
               )
             }
             settings={{
@@ -339,7 +334,7 @@ export function Mailbox() {
               onAi: () => goTo("/mail/settings/ai"),
               children: (
                 <>
-                  <p className="px-3 pb-1 pt-2 text-xs font-semibold text-fg/60">{t("Layout")}</p>
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{t("Layout")}</p>
                   {(["row", "column"] as const).map((l) => (
                     <label key={l} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-fg/[0.05]">
                       <input type="radio" name="layout" checked={settings.layout === l} onChange={() => void saveSettings({ layout: l }).catch((e) => toast(errorText(e, t), "err"))} className="h-4 w-4 accent-brand" />
@@ -355,8 +350,9 @@ export function Mailbox() {
           >
             {page === "mail" && <SearchBar words={words} search={search} onWords={setWords} onSearch={(s) => (closeMessage(), setSearch(s), setWords(s.q), setPageNo(1))} />}
             {page === "contacts" && (
-              <div className="w-full max-w-xl">
-                <Input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t("Search contacts")} aria-label={t("Search contacts")} />
+              <div className="relative w-full">
+                <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/50" />
+                <input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t("Search contacts")} aria-label={t("Search contacts")} className={cn(searchCls, "pe-3.5")} />
               </div>
             )}
           </SuiteHeader>
@@ -367,9 +363,9 @@ export function Mailbox() {
         ) : page === "settings" ? (
           <SettingsPage section={path[1] || "general"} onSection={(s) => navigate(`/mail/settings/${s}`)} signatures={signatures} onSignatures={loadSignatures} />
         ) : (
-          <main className="flex min-h-0 flex-1 border-t border-fg/[0.08]">
+          <main className={cn(cardCls, "mx-4 mb-4 flex min-h-0 flex-1 overflow-hidden lg:mx-10 lg:mb-8")}>
             {showList && (
-              <section aria-label={t("Messages")} className={cn("min-w-0 flex-col", column ? "w-full border-fg/[0.08] md:flex md:w-[380px] md:shrink-0 md:border-e" : "flex flex-1", column && (open ? "hidden" : "flex"))}>
+              <section aria-label={t("Messages")} className={cn("min-w-0 flex-col", column ? "w-full border-fg/[0.06] md:flex md:w-[340px] md:shrink-0 xl:w-[380px] md:border-e" : "flex flex-1", column && (open ? "hidden" : "flex"))}>
                 <MessageList
                   data={data} place={place} error={error} compact={column} selectedId={open?.row.id ?? null} checked={checked} filter={filter} sort={sort} searching={searching}
                   onFilter={(f) => (setFilter(f), setPageNo(1))}
@@ -398,7 +394,6 @@ export function Mailbox() {
                     onReply={reply}
                     onAction={(a, id) => void act([open.row], a, id)}
                     onStar={(m) => void star(m)}
-                    onAskAi={aiEnabled ? () => setAiOpen(true) : undefined}
                     onCancelSchedule={() => open.email && void cancelSchedule(open.email)}
                     onReschedule={() => setRescheduling(true)}
                   />
@@ -410,18 +405,6 @@ export function Mailbox() {
       </SuiteShell>
 
       {compose && signatures && <Compose key={compose.key} draft={compose.draft} contacts={contacts} signatures={signatures} aiEnabled={aiEnabled} onClose={() => setCompose(null)} onChanged={() => (void loadRef.current(true), loadContacts())} />}
-      {aiOpen && (
-        <AiPanel
-          email={page === "mail" ? open?.email ?? null : null}
-          enabled={aiEnabled}
-          onClose={() => setAiOpen(false)}
-          onUse={(text) => {
-            setAiOpen(false);
-            if (page === "mail" && open?.email) reply(open.email, false, text);
-            else startCompose({ html: textToHtml(text) });
-          }}
-        />
-      )}
       {folderForm && <FolderModal folder={folderForm} onClose={() => setFolderForm(null)} onSaved={(s, removed) => (setFolders(s), setFolderForm(null), removed ? place.id === removed ? go({ folder: "inbox" }) : void loadRef.current(true) : undefined)} />}
       {emptying && (
         <Modal title={t("Empty trash")} onClose={() => setEmptying(false)} footer={<><Button variant="ghost" onClick={() => setEmptying(false)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => void emptyTrash()}>{t("Delete forever")}</Button></>}>
@@ -443,6 +426,9 @@ function LayoutPreview({ column, active }: { column: boolean; active: boolean })
   );
 }
 
+/** Search field of the top bar, as in the admin. */
+const searchCls = "h-10 w-full rounded-xl border border-fg/10 bg-surface ps-10 text-sm outline-none transition-colors placeholder:text-fg/50 hover:border-fg/20 focus:border-brand";
+
 function SearchBar({ words, search, onWords, onSearch }: { words: string; search: Search; onWords: (v: string) => void; onSearch: (s: Search) => void }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -455,10 +441,10 @@ function SearchBar({ words, search, onWords, onSearch }: { words: string; search
     </Field>
   );
   return (
-    <div ref={ref} className="relative w-full max-w-xl">
-      <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-5 w-5 text-fg/55" />
-      <input value={words} onChange={(e) => onWords(e.target.value)} placeholder={t("Search mail")} aria-label={t("Search mail")} dir="auto" className="h-11 w-full rounded-xl border border-fg/[0.14] bg-transparent pe-20 ps-11 text-sm outline-none placeholder:text-fg/55 focus:border-brand" />
-      <span className="absolute end-1 top-1 flex">
+    <div ref={ref} className="relative w-full">
+      <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/50" />
+      <input value={words} onChange={(e) => onWords(e.target.value)} placeholder={t("Search mail")} aria-label={t("Search mail")} dir="auto" className={cn(searchCls, "pe-20")} />
+      <span className="absolute end-0.5 top-0.5 flex">
         {(words || advanced) && <IconButton icon="x" label={t("Clear search")} onClick={() => onSearch(EMPTY_SEARCH)} />}
         <IconButton icon="filter" label={t("Advanced search")} aria-expanded={open} active={advanced} onClick={() => (setForm({ ...search, q: words }), setOpen(!open))} className={cn(advanced && "bg-brand/20")} />
       </span>
@@ -469,7 +455,7 @@ function SearchBar({ words, search, onWords, onSearch }: { words: string; search
             onSearch({ ...form, q: form.q.trim() });
             setOpen(false);
           }}
-          className="absolute inset-x-0 top-12 z-30 grid gap-4 rounded-2xl border border-fg/[0.12] bg-raised p-4 shadow-2xl sm:grid-cols-2"
+          className="absolute inset-x-0 top-12 z-30 grid gap-4 rounded-xl border border-fg/10 bg-surface p-4 shadow-xl sm:grid-cols-2"
         >
           {text("from", "From")}
           {text("to", "To")}

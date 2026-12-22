@@ -1,12 +1,13 @@
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useStoredState } from "../admin/theme";
 import { cn } from "../lib/utils";
-import { LogoMark } from "../components/Logo";
+import { Logo, LogoMark } from "../components/Logo";
 import { I } from "./icons";
 import { LANG_LABELS, type Lang } from "./lang";
 import { useSuite, type SuiteApp } from "./session";
 import { useSuiteT } from "./strings";
 import type { Theme } from "./theme";
-import { Avatar, IconButton, Toggle, useDismiss } from "./ui";
+import { Button, IconButton, Toggle, useDismiss } from "./ui";
 
 export type SuiteView = SuiteApp | "contacts";
 const HREF: Record<SuiteView, string> = { mail: "/mail", calendar: "/calendar", contacts: "/mail/contacts" };
@@ -16,17 +17,38 @@ const VIEWS: { id: SuiteView; label: string; icon: string }[] = [
   { id: "contacts", label: "Contacts", icon: "users" },
 ];
 
+const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void }>({ collapsed: false });
+
 /**
- * Page frame of Mail and Calendar. `sidebar` and `header` are usually <SuiteSidebar> and <SuiteHeader>;
- * on phones the sidebar slides in from the menu button of the header.
+ * Page frame of Mail and Calendar, the same as /admin: a sidebar that can be reduced to icons, and a top bar.
+ * `sidebar` and `header` are usually <SuiteSidebar> and <SuiteHeader>; on phones the sidebar slides in.
  */
 export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () => void) => ReactNode; header: (openMenu: () => void) => ReactNode; children: ReactNode }) {
   const t = useSuiteT();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useStoredState("psi_suite_sidebar_collapsed", false);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [open]);
+  const frame = "flex h-full flex-col border-e border-fg/[0.07] bg-surface text-fg";
   return (
     <div className="flex h-dvh overflow-hidden bg-canvas text-fg">
-      {open && <button type="button" aria-label={t("Close")} className="fixed inset-0 z-40 bg-black/55 md:hidden" onClick={() => setOpen(false)} />}
-      <aside className={cn("z-40 w-64 shrink-0 flex-col overflow-y-auto border-e border-fg/[0.08] bg-canvas md:flex", open ? "fixed inset-y-0 start-0 flex" : "hidden")}>{sidebar(() => setOpen(false))}</aside>
+      <aside className={cn("relative z-30 hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
+        <SidebarCtx.Provider value={{ collapsed, toggle: () => setCollapsed((c) => !c) }}>
+          <div className={frame}>{sidebar(() => {})}</div>
+        </SidebarCtx.Provider>
+      </aside>
+      {open && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button type="button" aria-label={t("Close")} className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">
+            <div className={frame}>{sidebar(() => setOpen(false))}</div>
+          </aside>
+        </div>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         {header(() => setOpen(true))}
         {children}
@@ -35,7 +57,25 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
   );
 }
 
-/** Logo, main button, app content (`children`), the Mail / Calendar / Contacts switcher and an optional `footer`. */
+/** Small uppercase title of a group of the sidebar. `children` is an optional button at its end. */
+export function SidebarTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  const { collapsed } = useContext(SidebarCtx);
+  if (collapsed) return <div className="mx-auto mb-2 mt-3 h-px w-6 bg-fg/10" />;
+  return (
+    <div className="mb-1 mt-4 flex min-h-7 items-center justify-between gap-2 pe-1 ps-3">
+      <span className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-fg/50">{children}</span>
+      {action}
+    </div>
+  );
+}
+
+/** True when the sidebar shows icons only: hide what has no icon. */
+export const useSidebarCollapsed = () => useContext(SidebarCtx).collapsed;
+
+/**
+ * Logo, the Mail / Calendar / Contacts pages, app content (`children`), an optional `footer`, and the account.
+ * The main button belongs to the top bar (`cta` of SuiteHeader), as in the admin.
+ */
 export function SuiteSidebar({
   view,
   cta,
@@ -44,84 +84,255 @@ export function SuiteSidebar({
   onView,
 }: {
   view: SuiteView;
-  cta: { label: string; icon: string; onClick: () => void };
+  cta?: { label: string; icon: string; onClick: () => void };
   children?: ReactNode;
   footer?: ReactNode;
   /** Return true when the app shows this view itself, without loading another page. */
   onView?: (v: SuiteView) => boolean;
 }) {
   const t = useSuiteT();
-  const { app } = useSuite();
+  const { user, logout } = useSuite();
+  const { collapsed, toggle } = useContext(SidebarCtx);
+  const name = user.display_name || user.email.split("@")[0];
+  const folders = view === "mail"; // the open folder has the red bar
+  const small = "grid shrink-0 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg";
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center gap-2.5 px-4">
-        <LogoMark className="h-8 w-8" />
-        <p className="text-[15px] font-semibold tracking-tight">
-          PSIPROD <span className="mx-1 font-normal text-fg/30">|</span> <span className="font-normal">{t(app === "mail" ? "Mail" : "Calendar")}</span>
-        </p>
+      <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center px-2" : "justify-between px-5")}>
+        <a href={HREF.mail} aria-label="PSIPROD" onClick={(e) => !e.metaKey && !e.ctrlKey && !e.shiftKey && onView?.("mail") && e.preventDefault()}>
+          {collapsed ? <LogoMark className="h-9 w-9" /> : <Logo className="h-9 w-auto text-fg" />}
+        </a>
+        {toggle && !collapsed && (
+          <button type="button" onClick={toggle} title={t("Collapse menu")} aria-label={t("Collapse menu")} className={cn(small, "h-8 w-8")}>
+            <I n="collapse" className="h-4 w-4" />
+          </button>
+        )}
       </div>
-      <div className="px-3 pb-3 pt-1">
-        <button type="button" onClick={cta.onClick} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-600">
-          <I n={cta.icon} />
-          {cta.label}
+      <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-3", collapsed ? "px-2" : "px-3")}>
+        {cta && !collapsed && (
+          <Button variant="primary" onClick={cta.onClick} className="mb-3 w-full">
+            <I n={cta.icon} />
+            {cta.label}
+          </Button>
+        )}
+        <nav className="space-y-0.5" aria-label={t("Applications")}>
+          {VIEWS.map((v) => (
+            <a
+              key={v.id}
+              href={HREF[v.id]}
+              title={collapsed ? t(v.label) : undefined}
+              aria-label={t(v.label)}
+              aria-current={view === v.id ? "page" : undefined}
+              onClick={(e) => {
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && (view === v.id || onView?.(v.id))) e.preventDefault();
+              }}
+              className={cn(rowCls(view === v.id && !folders, collapsed), !collapsed && "gap-3 px-3", view === v.id && folders && "font-medium text-fg")}
+            >
+              {view === v.id && !folders && <ActiveBar collapsed={collapsed} />}
+              <I n={v.icon} />
+              {!collapsed && <span className="flex-1 truncate">{t(v.label)}</span>}
+            </a>
+          ))}
+        </nav>
+        {/* The calendar layers have no icons to show in the narrow sidebar. */}
+        {collapsed && view === "calendar" ? null : children}
+      </div>
+      {footer && !collapsed && <div className="shrink-0 px-3 pb-3">{footer}</div>}
+      <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "space-y-1 p-2" : "flex items-center gap-1 p-3")}>
+        {collapsed && toggle && (
+          <button type="button" onClick={toggle} title={t("Expand menu")} aria-label={t("Expand menu")} className={cn(small, "mx-auto h-10 w-10")}>
+            <I n="expand" />
+          </button>
+        )}
+        <a href="/mail/settings" title={t("All settings")} className={cn("flex items-center rounded-lg hover:bg-fg/[0.04]", collapsed ? "mx-auto h-10 w-10 justify-center" : "min-w-0 flex-1 gap-3 px-2 py-2")}>
+          <UserAvatar name={name} className={collapsed ? "h-7 w-7 rounded-full text-[11px]" : "h-[34px] w-[34px] rounded-full text-[13px]"} />
+          {!collapsed && (
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{name}</span>
+              <span className="block truncate text-xs text-fg/55" dir="ltr">{user.email}</span>
+            </span>
+          )}
+        </a>
+        <button type="button" onClick={() => void logout()} title={t("Sign out")} aria-label={t("Sign out")} className={cn(small, collapsed ? "mx-auto h-10 w-10" : "h-8 w-8")}>
+          <I n="logout" className="h-4 w-4" />
         </button>
       </div>
-      <div className="flex-1 px-3">{children}</div>
-      {footer && <div className="p-3">{footer}</div>}
-      <nav className="sticky bottom-0 grid grid-cols-3 gap-1 border-t border-fg/[0.08] bg-canvas p-2" aria-label={t("Applications")}>
-        {VIEWS.map((v) => (
-          <a
-            key={v.id}
-            href={HREF[v.id]}
-            aria-current={view === v.id ? "page" : undefined}
-            onClick={(e) => {
-              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && (view === v.id || onView?.(v.id))) e.preventDefault();
-            }}
-            className={cn("flex flex-col items-center gap-1 rounded-lg py-2 text-[11px] font-medium transition-colors", view === v.id ? "bg-fg/[0.08] text-fg" : "text-fg/60 hover:bg-fg/[0.05] hover:text-fg")}
-          >
-            <I n={v.icon} />
-            {t(v.label)}
-          </a>
-        ))}
-      </nav>
     </>
   );
 }
 
+const rowCls = (active: boolean | undefined, collapsed: boolean) =>
+  cn(
+    "group relative flex items-center rounded-lg text-sm transition-colors",
+    collapsed ? "mx-auto h-10 w-10 justify-center" : "h-9",
+    active ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/65 hover:bg-fg/[0.04] hover:text-fg",
+  );
+
+const ActiveBar = ({ collapsed }: { collapsed: boolean }) => <span className={cn("absolute w-[3px] rounded-full bg-brand", collapsed ? "inset-y-2.5 -start-2" : "inset-y-2 start-0")} />;
+
 /** One line of the sidebar (folder, calendar…). */
 export function SidebarItem({ icon, label, active, count, highlight, onClick, children }: { icon: string; label: string; active?: boolean; count?: number; highlight?: boolean; onClick: () => void; children?: ReactNode }) {
+  const { collapsed } = useContext(SidebarCtx);
+  if (collapsed)
+    return (
+      <button type="button" onClick={onClick} title={label} aria-label={label} aria-current={active ? "page" : undefined} className={rowCls(active, true)}>
+        {active && <ActiveBar collapsed />}
+        <I n={icon} />
+        {!!count && highlight && <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-brand" />}
+      </button>
+    );
   return (
-    <div className={cn("group flex h-10 items-center rounded-lg transition-colors", active ? "bg-fg/[0.1]" : "hover:bg-fg/[0.05]")}>
-      <button type="button" onClick={onClick} aria-current={active ? "page" : undefined} className="flex h-full min-w-0 flex-1 items-center gap-3 ps-3 text-sm">
-        <I n={icon} className="h-[18px] w-[18px] shrink-0 text-fg/75" />
+    <div className={rowCls(active, false)}>
+      {active && <ActiveBar collapsed={false} />}
+      <button type="button" onClick={onClick} aria-current={active ? "page" : undefined} className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-lg ps-3">
+        <I n={icon} />
         <span className="flex-1 truncate text-start">{label}</span>
-        {!!count && <span className={cn("me-2 text-xs font-semibold tabular-nums", highlight ? "rounded-full bg-brand px-1.5 py-0.5 text-white" : "text-fg/60")}>{count > 999 ? "999+" : count}</span>}
+        {!!count && (
+          <span className={cn("me-2 tabular-nums", highlight ? "grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white" : "text-xs font-semibold text-fg/55")}>{count > 999 ? "999+" : count}</span>
+        )}
       </button>
       {children}
     </div>
   );
 }
 
-/** Title, center slot (search), extra buttons, quick settings, Ask AI and the profile menu. */
-export function SuiteHeader({ title, onMenu, children, actions, settings, onAskAi }: { title: ReactNode; onMenu: () => void; children?: ReactNode; actions?: ReactNode; settings: QuickSettingsProps; onAskAi?: () => void }) {
+const barBtn = "h-10 shrink-0 items-center rounded-xl border border-fg/10 bg-surface text-fg/65 transition-colors hover:text-fg";
+
+/**
+ * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
+ * Under it, the page title with its own buttons (`actions`).
+ */
+export function SuiteHeader({
+  title,
+  description,
+  onMenu,
+  cta,
+  children,
+  actions,
+  settings,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  onMenu: () => void;
+  cta?: { label: string; icon: string; onClick: () => void };
+  children?: ReactNode;
+  actions?: ReactNode;
+  settings: QuickSettingsProps;
+}) {
   const t = useSuiteT();
+  const { settings: prefs, saveSettings, toast } = useSuite();
+  const save = (patch: Parameters<typeof saveSettings>[0]) => void saveSettings(patch).catch(() => toast(t("Network error. Check your connection and try again."), "err"));
+  const wide = useWide();
+  const dark = document.documentElement.classList.contains("admin-dark");
   return (
-    <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 md:flex-nowrap md:px-5">
-      <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="md:hidden" />
-      <div className="min-w-0 flex-1 truncate text-lg font-semibold md:flex-none lg:min-w-40">{title}</div>
-      {children && <div className="order-last flex w-full min-w-0 justify-center md:order-none md:w-auto md:flex-1">{children}</div>}
-      <div className={cn("flex shrink-0 items-center gap-1.5", !children && "md:ms-auto")}>
-        {actions}
-        <QuickSettings {...settings} />
-        {onAskAi && (
-          <button type="button" onClick={onAskAi} aria-label={t("Ask AI")} className="flex h-9 items-center gap-2 rounded-full border border-brand px-2.5 text-sm font-semibold transition-colors hover:bg-brand/15 lg:px-3.5">
-            <I n="sparkles" className="h-4 w-4 text-brand-600" />
-            <span className="hidden lg:inline">{t("Ask AI")}</span>
-          </button>
-        )}
-        <ProfileMenu onSettings={settings.onAllSettings} />
+    <header className="shrink-0">
+      <div className="flex h-14 items-center gap-1 border-b border-fg/[0.07] bg-surface px-4 lg:h-16 lg:gap-2 lg:bg-canvas lg:px-10">
+        <a href={HREF.mail} aria-label="PSIPROD" className="lg:hidden">
+          <Logo className="h-8 w-auto text-fg" />
+        </a>
+        {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
+        <div className="ms-auto flex items-center gap-1 lg:gap-2">
+          {wide && cta && (
+            <Button variant="primary" onClick={cta.onClick}>
+              <I n={cta.icon} />
+              {cta.label}
+            </Button>
+          )}
+          <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
+            {(close) =>
+              (Object.entries(LANG_LABELS) as [Lang, string][]).map(([v, l]) => (
+                <Choice key={v} on={prefs.language === v} onClick={() => (close(), save({ language: v }))} lead={<span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{SHORT[v]}</span>}>
+                  {l}
+                </Choice>
+              ))
+            }
+          </Menu>
+          <Menu label={t("Theme")} title={t("Theme")} className={cn(barBtn, "hidden w-10 justify-center sm:flex")} button={<I n={dark ? "moon" : "sun"} />}>
+            {(close) =>
+              THEMES.map(([v, l, icon]) => (
+                <Choice key={v} on={prefs.theme === v} onClick={() => (close(), save({ theme: v }))} lead={<I n={icon} className="h-4 w-4" />}>
+                  {t(l)}
+                </Choice>
+              ))
+            }
+          </Menu>
+          <QuickSettings {...settings} />
+          <ProfileMenu onSettings={settings.onAllSettings} />
+          <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="h-10 w-10 lg:hidden" />
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-4 lg:px-10 lg:pb-4 lg:pt-6">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-2xl font-bold tracking-tight sm:text-[28px] sm:leading-9">{title}</div>
+          {description && <p className="mt-1 text-sm text-fg/60">{description}</p>}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {actions}
+          {!wide && cta && (
+            <Button variant="primary" onClick={cta.onClick} aria-label={cta.label} title={cta.label} className="w-10 px-0">
+              <I n={cta.icon} />
+            </Button>
+          )}
+        </div>
+        {!wide && children && <div className="flex w-full min-w-0">{children}</div>}
       </div>
     </header>
+  );
+}
+
+/** Same limit as Tailwind's `lg`: the sidebar is visible and the search sits in the top bar. */
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(media.matches);
+    on();
+    media.addEventListener("change", on);
+    return () => media.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
+const SHORT: Record<Lang, string> = { en: "EN", fr: "FR", ar: "ع" };
+const THEMES: [Theme, string, string][] = [["light", "Light", "sun"], ["dark", "Dark", "moon"], ["system", "System", "monitor"]];
+
+/** Button of the top bar that opens a small menu. */
+function Menu({ label, title, button, className, children }: { label: string; title: string; button: ReactNode; className: string; children: (close: () => void) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+  return (
+    <div ref={ref} className="relative">
+      <button type="button" onClick={() => setOpen(!open)} aria-label={label} title={title} aria-expanded={open} className={className}>
+        {button}
+      </button>
+      {open && (
+        <div className={cn(panelCls, "absolute end-0 top-full mt-2 min-w-[230px]")}>
+          <p className="px-3 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{title}</p>
+          {children(() => setOpen(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const panelCls = "z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
+
+function Choice({ on, onClick, lead, children }: { on: boolean; onClick: () => void; lead: ReactNode; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm", on ? "bg-brand/10 font-medium text-fg" : "text-fg/70 hover:bg-fg/[0.05]")}>
+      {lead}
+      <span className="flex-1 text-start">{children}</span>
+      {on && <I n="check" className="h-4 w-4 text-brand" />}
+    </button>
+  );
+}
+
+function UserAvatar({ name, className }: { name: string; className: string }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
+  return (
+    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>
+      {initials || "?"}
+    </span>
   );
 }
 
@@ -145,9 +356,9 @@ export function QuickSettings({ onAllSettings, onConnect, onAi, children }: Quic
   };
   return (
     <div ref={ref} className="relative">
-      <IconButton icon="settings" label={t("Quick settings")} aria-expanded={open} onClick={() => setOpen(!open)} className={cn("rounded-full border border-fg/[0.12]", open && "bg-fg/[0.08] text-fg")} />
+      <IconButton icon="settings" label={t("Quick settings")} aria-expanded={open} onClick={() => setOpen(!open)} className={cn("h-10 w-10 lg:rounded-xl lg:border lg:border-fg/10 lg:bg-surface", open && "text-fg")} />
       {open && (
-        <div className="fixed inset-x-3 top-16 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-fg/[0.12] bg-raised p-2 shadow-2xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-11 sm:w-80">
+        <div className={cn(panelCls, "fixed inset-x-3 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80")}>
           <QuickLink icon="settings" label={t("All settings")} onClick={go(onAllSettings)} />
           <Divider />
           {children && (
@@ -171,12 +382,12 @@ export function QuickSettings({ onAllSettings, onConnect, onAi, children }: Quic
   );
 }
 
-const Divider = () => <div className="mx-3 my-1.5 border-t border-fg/[0.1]" />;
+const Divider = () => <div className="mx-3 my-1.5 border-t border-fg/[0.06]" />;
 
 export function QuickRow({ icon, label, children }: { icon: string; label: string; children: ReactNode }) {
   return (
     <div className="flex h-11 items-center gap-3 px-3 text-sm">
-      <I n={icon} className="h-[18px] w-[18px] shrink-0 text-fg/75" />
+      <I n={icon} className="h-[18px] w-[18px] shrink-0 text-fg/60" />
       <span className="flex-1">{label}</span>
       {children}
     </div>
@@ -193,7 +404,7 @@ export function QuickToggle({ icon, label, checked, onChange }: { icon: string; 
 
 function QuickSelect({ label, value, options, onChange }: { label: string; value: string; options: string[][]; onChange: (v: string) => void }) {
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 cursor-pointer rounded-lg bg-raised px-1 text-sm font-medium text-brand-600 outline-none focus-visible:ring-2 focus-visible:ring-brand">
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 cursor-pointer rounded-lg bg-surface px-1 text-sm font-medium text-brand-600 outline-none focus-visible:ring-2 focus-visible:ring-brand">
       {options.map(([v, l]) => (
         <option key={v} value={v}>
           {l}
@@ -205,8 +416,8 @@ function QuickSelect({ label, value, options, onChange }: { label: string; value
 
 function QuickLink({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-sm hover:bg-fg/[0.06]">
-      <I n={icon} className="h-[18px] w-[18px] shrink-0 text-fg/75" />
+    <button type="button" onClick={onClick} className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-start text-sm text-fg/80 hover:bg-fg/[0.05] hover:text-fg">
+      <I n={icon} className="h-[18px] w-[18px] shrink-0 text-fg/60" />
       {label}
     </button>
   );
@@ -215,15 +426,18 @@ function QuickLink({ icon, label, onClick }: { icon: string; label: string; onCl
 function ProfileMenu({ onSettings }: { onSettings: () => void }) {
   const t = useSuiteT();
   const { user, logout } = useSuite();
+  const name = user.display_name || user.email.split("@")[0];
   const [open, setOpen] = useState(false);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-label={t("Account")} aria-expanded={open} className="block rounded-full focus-visible:ring-2 focus-visible:ring-brand">
-        <Avatar email={user.email} className="h-9 w-9 text-sm" />
+      <button type="button" onClick={() => setOpen(!open)} aria-label={t("Account")} aria-expanded={open} className={cn(barBtn, "hidden gap-2 pe-3 ps-1.5 lg:flex")}>
+        <UserAvatar name={name} className="h-7 w-7 rounded-lg text-[11px]" />
+        <span className="max-w-[140px] truncate text-sm font-medium text-fg">{name.split(/[\s,;]/)[0]}</span>
+        <I n="chevronDown" className="h-3.5 w-3.5 text-fg/50" />
       </button>
       {open && (
-        <div className="absolute end-0 top-11 z-40 w-64 rounded-2xl border border-fg/[0.12] bg-raised p-2 shadow-2xl">
+        <div className={cn(panelCls, "absolute end-0 top-full mt-2 w-64")}>
           <div className="px-3 py-2">
             <p className="truncate text-sm font-semibold">{user.display_name || user.email}</p>
             <p className="truncate text-xs text-fg/60" dir="ltr">{user.email}</p>
