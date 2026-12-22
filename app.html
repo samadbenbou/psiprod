@@ -12,7 +12,7 @@
     <script>
       // Admin theme before first paint (no light flash in dark mode).
       try {
-        if (location.pathname === "/admin" || location.pathname.indexOf("/admin/") === 0) {
+        if (location.pathname === "/admin" || location.pathname.indexOf("/admin/") === 0 || /^\/app(\/|$)/.test(location.pathname)) {
           var t = localStorage.getItem("psi_admin_theme");
           document.documentElement.classList.add("admin-mode");
           if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("admin-dark");
@@ -21,11 +21,11 @@
     </script>
     <title>PSIPROD — Media Production & Creative Agency</title>
     <!--psi-head-->
-    <script type="module" crossorigin src="/assets/index-Du3LlS2n.js"></script>
+    <script type="module" crossorigin src="/assets/index-Bz9_L7O_.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-Dd404Og2.js">
     <link rel="modulepreload" crossorigin href="/assets/motion-CHYJOLHb.js">
-    <link rel="modulepreload" crossorigin href="/assets/react-nILtc0Lo.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DPZ9d1rG.css">
+    <link rel="modulepreload" crossorigin href="/assets/react-C0zdIZiw.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-n5WHowNM.css">
   </head>
   <body>
     <div id="root"></div>
