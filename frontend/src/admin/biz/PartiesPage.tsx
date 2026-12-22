@@ -8,6 +8,7 @@ import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, useFeedback
 import { METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
 import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
 import type { BizDoc, Expense, Party, Payment } from "./types";
+import { useAdmin } from "../context";
 import { tr, trn } from "../i18n";
 import { usePrefill } from "../assistant/store";
 
@@ -18,6 +19,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
   const isClient = kind === "clients";
   const nav = useNavigate();
   const fb = useFeedback();
+  const { has } = useAdmin();
   const [rows, setRows] = useState<Party[] | null>(null);
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"all" | "credit" | "archived">("all");
@@ -213,6 +215,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                             ? [
                                 { label: "Nouvelle facture", icon: "invoice", to: `/admin/sales/invoices/new?client=${p.id}` },
                                 { label: "Nouveau devis", icon: "quote", to: `/admin/sales/quotes/new?client=${p.id}` },
+                                ...(has("calendar") ? [{ label: "Nouveau rendez-vous", icon: "calendar", to: `/admin/meetings?new=1&client=${p.id}` }] : []),
                                 { label: "Paiements du client", icon: "wallet", to: `/admin/sales/payments?client=${p.id}` },
                               ]
                             : [{ label: "Nouveau bon de commande", icon: "cart", to: `/admin/purchases/orders/new?supplier=${p.id}` }]),
@@ -250,6 +253,7 @@ export function PartyDetail({ kind }: { kind: Kind }) {
   const { id } = useParams();
   const nav = useNavigate();
   const fb = useFeedback();
+  const { has } = useAdmin();
   const [data, setData] = useState<{ item: Party; documents: BizDoc[]; payments: Payment[]; expenses: Expense[] } | null>(null);
   const [edit, setEdit] = useState(false);
   const [pay, setPay] = useState(false);
@@ -286,6 +290,11 @@ export function PartyDetail({ kind }: { kind: Kind }) {
             </Button>
             {isClient ? (
               <>
+                {has("calendar") && (
+                  <Button icon="calendar" onClick={() => nav(`/admin/meetings?client=${p.id}`)}>
+                    {tr("Rendez-vous")}
+                  </Button>
+                )}
                 <Button icon="quote" onClick={() => nav(`/admin/sales/quotes/new?client=${p.id}`)}>
                   {tr("Devis")}
                 </Button>

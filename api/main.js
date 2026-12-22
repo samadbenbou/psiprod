@@ -8,6 +8,7 @@
  *          POST /api/newsletter     newsletter sign-up
  *          /api/careers/...         job applications (CV upload + form)
  *          GET  /api/doc/<token>    shared commercial document (read-only link)
+ *          /api/calendar/...        calendar app, booking pages, .ics feeds (_lib/calendar.js)
  *          GET  /sitemap.xml
  * Auth:    POST /api/auth/login | /api/auth/logout, GET /api/auth/me, two-step codes, passkeys,
  *          forgot / reset password (_lib/security.js)
@@ -35,6 +36,7 @@ import { videosAdminRoute } from './_lib/videos.js';
 import { qrAdminRoute } from './_lib/qr.js';
 import { assistantRoute } from './_lib/assistant.js';
 import { staffFilesRoute } from './_lib/staff-files.js';
+import { calendarAdminRoute, calendarRoute } from './_lib/calendar.js';
 import { mailAccountsRoute, mailRoute } from './_lib/webmail.js';
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
@@ -98,6 +100,7 @@ async function route(req, res) {
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
+  if (seg[0] === 'calendar') return calendarRoute(req, res, seg, method);
   // Uploaded files on S3-compatible storage: /api/media/f/<key> -> signed redirect.
   if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));
 
@@ -170,6 +173,7 @@ async function route(req, res) {
     if (res2 === 'qr') return qrAdminRoute(req, res, me, seg, method);
     if (res2 === 'assistant') return assistantRoute(req, res, me, seg, method);
     if (res2 === 'staff-files') return staffFilesRoute(req, res, me, seg, method);
+    if (res2 === 'calendar') return calendarAdminRoute(req, res, me, seg, method);
     if (res2 === 'mail-accounts') return mailAccountsRoute(req, res, seg, method);
     const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && (seg[2] === 'local' || seg[2] === 's3-proxy')) ? {} : await jsonBody(req);
 
@@ -194,7 +198,7 @@ async function route(req, res) {
         const sectionOfEntity = {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
           client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
-          contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff',
+          contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });
