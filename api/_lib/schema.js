@@ -213,6 +213,19 @@ export const MAIL_DDL = [
   ...addCols('mail_messages', ['is_spam BOOLEAN NOT NULL DEFAULT false', 'scheduled_send_at TIMESTAMP(0) NULL']),
   `CREATE INDEX IF NOT EXISTS idx_mail_messages_spam ON mail_messages (account_id, is_spam, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_mail_messages_scheduled ON mail_messages (account_id, scheduled_send_at) WHERE scheduled_send_at IS NOT NULL`,
+  // Webmail: Bcc, custom folders, drafts and failed deliveries.
+  `CREATE TABLE IF NOT EXISTS mail_folders (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name VARCHAR(60) NOT NULL, created_at ${TS})`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_mail_folders_name ON mail_folders (account_id, lower(name))`,
+  ...addCols('mail_messages', [`bcc_addresses TEXT NOT NULL DEFAULT ''`, 'folder_id INT NULL REFERENCES mail_folders (id) ON DELETE SET NULL', `send_error ${V(300)}`]),
+  // Webmail: appearance, conversations, automatic Bcc and AI preferences.
+  ...addCols('mail_settings', [`theme VARCHAR(10) NOT NULL DEFAULT 'dark'`, 'conversation_view BOOLEAN NOT NULL DEFAULT false', `always_bcc ${V(190)}`, `ai_tone VARCHAR(20) NOT NULL DEFAULT 'professional'`, `ai_instructions TEXT NOT NULL DEFAULT ''`]),
+  // Webmail: two-step verification (secrets are encrypted, see webmail-2fa.js).
+  ...addCols('mail_accounts', ['totp_enabled BOOLEAN NOT NULL DEFAULT false', 'totp_secret TEXT', 'totp_pending TEXT', 'totp_last_step INT NOT NULL DEFAULT 0', 'recovery_codes TEXT']),
+  // Webmail: senders reported as spam / not spam, contacts, browsers that receive notifications.
+  `CREATE TABLE IF NOT EXISTS mail_spam_rules (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, is_spam BOOLEAN NOT NULL, created_at ${TS}, PRIMARY KEY (account_id, address))`,
+  `CREATE TABLE IF NOT EXISTS mail_contacts (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name ${V(190)}, email VARCHAR(190) NOT NULL, phone ${V(60)}, company ${V(190)}, notes TEXT NOT NULL DEFAULT '', created_at ${TS})`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_mail_contacts_email ON mail_contacts (account_id, email)`,
+  `CREATE TABLE IF NOT EXISTS mail_push_subscriptions (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, created_at ${TS})`,
 ];
 
 /* ------------------------------------------------------------ calendar (calendar.psiprod.com): layers, events, invitations, rooms, booking links */

@@ -3,7 +3,7 @@ import { ApiError, api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { LogoMark } from "../components/Logo";
 import { HtmlBody } from "./MessageBody";
-import { I } from "./icons";
+import { I } from "../suite/icons";
 import { formatFull, formatTime } from "./format";
 import type { EmailFull, EmailRow, MailFolder, WebmailUser } from "./types";
 

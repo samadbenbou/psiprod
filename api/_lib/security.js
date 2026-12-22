@@ -144,7 +144,7 @@ async function completeLogin(req, res, user, method, remember) {
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
-function base32Encode(/** @type {Buffer} */ buf) {
+export function base32Encode(/** @type {Buffer} */ buf) {
   let bits = 0;
   let value = 0;
   let out = '';
@@ -205,13 +205,13 @@ export const totpNow = (/** @type {string} */ secret, at = Date.now()) => hotp(b
 async function secretKey() {
   return sha256(`psiprod-2fa|${await getSessionSecret()}`);
 }
-async function seal(/** @type {string} */ plain) {
+export async function seal(/** @type {string} */ plain) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', await secretKey(), iv);
   const ct = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
   return `v1:${Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64url')}`;
 }
-async function unseal(/** @type {unknown} */ sealed) {
+export async function unseal(/** @type {unknown} */ sealed) {
   const s = str(sealed);
   if (!s.startsWith('v1:')) return '';
   try {
@@ -224,17 +224,17 @@ async function unseal(/** @type {unknown} */ sealed) {
   }
 }
 
-const normCode = (/** @type {string} */ c) => c.toLowerCase().replace(/[^a-z0-9]/g, '');
-const hashRecovery = (/** @type {string} */ c) => sha256hex(`psiprod-recovery|${normCode(c)}`);
+export const normCode = (/** @type {string} */ c) => c.toLowerCase().replace(/[^a-z0-9]/g, '');
+export const hashRecovery = (/** @type {string} */ c) => sha256hex(`psiprod-recovery|${normCode(c)}`);
 
-function newRecoveryCodes() {
+export function newRecoveryCodes() {
   return Array.from({ length: 10 }, () => {
     const s = base32Encode(crypto.randomBytes(5)).toLowerCase();
     return `${s.slice(0, 4)}-${s.slice(4, 8)}`;
   });
 }
 
-function recoveryList(/** @type {unknown} */ v) {
+export function recoveryList(/** @type {unknown} */ v) {
   try {
     const a = JSON.parse(str(v) || '[]');
     return Array.isArray(a) ? a.map(String) : [];
