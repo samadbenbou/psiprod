@@ -286,6 +286,7 @@ export function ShareModal({
                 lang="fr"
                 value={message}
                 resource="biz_documents"
+                personal
                 multiline
                 compact
                 context={() => ({ document: `${trNode(meta0.label)} n° ${doc.number}`, client: vars.client, total: vars.total, due_date: doc.due_date && doc.type === "invoice" ? vars.due_date : "", subject, company: vars.company })}
