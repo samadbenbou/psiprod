@@ -80,7 +80,6 @@ export type Me = {
   calendars: Calendar[];
   resources: Resource[];
   people: Person[];
-  ai: boolean;
   mail: boolean;
 };
 

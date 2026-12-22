@@ -1,18 +1,16 @@
-const PATHS: Record<string, string[]> = {
-  pin: ["M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z", "M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"],
-  video: ["M4 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z", "m15 10.500 6-3.500v10l-6-3.500"],
-  door: ["M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16", "M3 21h18", "M15 12h.01"],
-  sync: ["M8 2v4", "M16 2v4", "M3 10h18", "M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h6", "M14 18h7", "m18 15 3 3-3 3"],
-  more: ["M12 5h.01", "M12 12h.01", "M12 19h.01"],
+const PATHS: Record<string, string> = {
+  pin: "M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  video: "M23 7l-7 5 7 5V7zM1 5h15v14H1z",
+  door: "M5 21V4h14v17M3 21h18M15 12.5h.01",
+  sync: "M23 4v6h-6M1 20v-6h6M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15",
+  more: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
 };
 
-/** Icons used only by the calendar; the shared ones are in ../suite/icons. */
+/** Icons used only by the calendar, drawn like those of the admin; the shared ones are in ../suite/icons. */
 export function CalIcon({ n, className = "h-[18px] w-[18px]" }: { n: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={n === "more" ? 2.6 : 1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      {PATHS[n].map((d) => (
-        <path key={d} d={d} />
-      ))}
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d={PATHS[n]} stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

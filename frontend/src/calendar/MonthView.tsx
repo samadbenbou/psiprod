@@ -33,7 +33,7 @@ export function MonthView({ anchor, weekStart, items, now, onCreate, onOpen, onD
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="grid grid-cols-7 border-b border-fg/[0.1]">
         {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className="py-2 text-center text-xs text-fg/65">
+          <div key={i} className="py-2.5 text-center text-xs font-medium text-fg/60">
             {fmt(first + i * DAY, locale, { weekday: "short" })}
           </div>
         ))}

@@ -16,8 +16,8 @@ import type { GuestStatus } from "./types";
 type Page = { slug: string; title: string; description: string; duration: number; timezone: string; max_days: number; location_type: "video" | "phone" | "place"; location: string; host: string };
 type Booking = { token: string; status: "confirmed" | "cancelled"; name: string; email: string; lang: Lang; timezone: string; title: string; host: string; slug: string | null; start: string; end: string; location: string; video_url: string };
 
-const Card = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("rounded-2xl border border-fg/[0.1] bg-surface p-5 sm:p-7", className)}>{children}</div>;
-const linkButton = "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-fg/[0.14] px-4 text-sm font-semibold hover:bg-fg/[0.06]";
+const Card = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn("rounded-2xl border border-fg/[0.07] bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-7", className)}>{children}</div>;
+const linkButton = "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]";
 
 function Missing({ text }: { text: string }) {
   const t = useT();
@@ -124,7 +124,7 @@ function SlotPicker({ page, booking, value, onChange, tz, onTz, version }: { pag
             <h2 className="mb-3 font-semibold first-letter:uppercase">{fmt(day, locale, { weekday: "long", day: "numeric", month: "long" })}</h2>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {list.map((s) => (
-                <button key={s} type="button" aria-pressed={value === s} onClick={() => onChange(s)} className={cn("h-11 rounded-xl border text-sm font-semibold tabular-nums", value === s ? "border-brand bg-brand text-white" : "border-fg/[0.16] hover:border-brand hover:bg-brand/10")}>
+                <button key={s} type="button" aria-pressed={value === s} onClick={() => onChange(s)} className={cn("h-11 rounded-lg border text-sm font-semibold tabular-nums", value === s ? "border-brand bg-brand text-white" : "border-fg/[0.16] hover:border-brand hover:bg-brand/10")}>
                   {hm(toWall(Date.parse(s), tz))}
                 </button>
               ))}
@@ -239,7 +239,7 @@ function Book() {
         </>
       ) : (
         <form onSubmit={submit} className="max-w-xl space-y-4" noValidate>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand/10 px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-brand/10 px-4 py-3 text-sm">
             <span className="font-semibold first-letter:uppercase">{whenText({ start: slot!, end: new Date(Date.parse(slot!) + page.duration * 60000).toISOString() }, tz, lang)}</span>
             <button type="button" onClick={() => setDetails(false)} className="font-semibold text-brand-600 hover:underline">
               {t("Change")}
@@ -556,7 +556,7 @@ function Answer({ data, token, send }: { data: Rsvp | null; token: string; send:
             <legend className="mb-2 text-sm font-semibold">{t("Will you attend?")}</legend>
             <div className="grid grid-cols-3 gap-2">
               {ANSWERS.map(([s, label]) => (
-                <button key={s} type="button" aria-pressed={status === s} onClick={() => (setStatus(s), setSaved(false))} className={cn("h-11 rounded-xl border text-sm font-semibold", status === s ? "border-brand bg-brand text-white" : "border-fg/[0.16] hover:bg-fg/[0.05]")}>
+                <button key={s} type="button" aria-pressed={status === s} onClick={() => (setStatus(s), setSaved(false))} className={cn("h-11 rounded-lg border text-sm font-semibold", status === s ? "border-brand bg-brand text-white" : "border-fg/[0.16] hover:bg-fg/[0.05]")}>
                   {t(label)}
                 </button>
               ))}

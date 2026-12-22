@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
@@ -11,7 +11,7 @@ import { BookingLinksModal } from "./BookingLinks";
 import { CalendarSettingsModal, HolidaysModal, LayerModal, RoomsModal, SyncModal } from "./dialogs";
 import { EventDetails, ScopeDialog } from "./EventDetails";
 import EventModal, { type Scope } from "./EventModal";
-import { Check, Textarea, errorText } from "./form";
+import { Check, errorText } from "./form";
 import { place, type Placed } from "./layout";
 import { MiniMonth } from "./MiniMonth";
 import { MonthView } from "./MonthView";
@@ -37,7 +37,7 @@ export type Dialog =
   | { type: "edit"; e: Placed; scope: Scope }
   | { type: "move"; m: Move }
   | { type: "layer"; calendar?: Calendar }
-  | { type: "holidays" | "sync" | "booking" | "rooms" | "settings" | "ai" }
+  | { type: "holidays" | "sync" | "booking" | "rooms" | "settings" }
   | null;
 
 export default function CalendarApp() {
@@ -265,16 +265,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     return () => document.removeEventListener("keydown", on);
   }, []);
 
-  const viewSelect = (cls: string) => (
-    <select aria-label={t("View")} value={view} onChange={(e) => setView(e.target.value as View)} className={cn("h-9 cursor-pointer rounded-full border border-fg/[0.12] bg-canvas px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand", cls)}>
-      {VIEWS.map(([v, label]) => (
-        <option key={v} value={v}>
-          {t(label)}
-        </option>
-      ))}
-    </select>
-  );
-
   return (
     <>
       <SuiteShell
@@ -297,9 +287,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onStep={step} onToday={today} />}
-            actions={viewSelect("hidden md:block")}
-            onAskAi={me.ai ? () => setDialog({ type: "ai" }) : undefined}
+            title={null}
             settings={{
               onAllSettings: () => setDialog({ type: "settings" }),
               onConnect: () => setDialog({ type: "sync" }),
@@ -326,11 +314,15 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               }}
               tz={tz}
             />
-            {viewSelect("ms-2 md:hidden")}
           </SuiteHeader>
         )}
       >
-        <main className="relative flex min-h-0 flex-1 flex-col border-t border-fg/[0.08] overflow-hidden bg-surface md:me-3 md:mb-3 md:rounded-2xl md:border" aria-busy={state === "loading"}>
+        <main className="flex min-h-0 flex-1 flex-col gap-3 pt-3 sm:gap-5 sm:px-6 sm:pb-6 sm:pt-5 lg:px-10" aria-busy={state === "loading"}>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 sm:px-0">
+            <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onStep={step} onToday={today} />
+            <ViewTabs view={view} onChange={setView} />
+          </div>
+          <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-fg/[0.07] bg-surface sm:rounded-2xl sm:border sm:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -361,6 +353,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               onDay={openDay}
             />
           )}
+          </section>
         </main>
       </SuiteShell>
 
@@ -369,7 +362,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       {dialog?.type === "scope" && <ScopeDialog title={t("Which events do you want to edit?")} onClose={close} onPick={(scope) => setDialog({ type: "edit", e: dialog.e, scope })} />}
       {dialog?.type === "edit" && <EventModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
       {dialog?.type === "move" && <MoveDialog m={dialog.m} mail={me.mail} onClose={close} onMove={(scope, notify) => void applyMove(dialog.m, scope, notify)} />}
-      {dialog?.type === "ai" && <AiModal onClose={close} onDone={(prefill) => setDialog({ type: "new", prefill })} />}
       {dialog?.type === "layer" && <LayerModal me={me} calendar={dialog.calendar} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "holidays" && <HolidaysModal me={me} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "sync" && <SyncModal me={me} onClose={close} setCalendars={setCalendars} />}
@@ -381,7 +373,21 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   );
 }
 
-/** "December 2026 ▾ ‹ › Today" */
+/** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
+function ViewTabs({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+  const t = useT();
+  return (
+    <div role="group" aria-label={t("View")} className="flex rounded-lg border border-fg/10 bg-surface p-1 max-sm:w-full">
+      {VIEWS.map(([v, label]) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-8 rounded-md px-3 text-[13px] font-medium transition-colors max-sm:flex-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
+          {t(label)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** "December 2026 ▾  ‹ Today ›" */
 function Period({ view, from, anchor, now, first, onPick, onStep, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onStep: (n: number) => void; onToday: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
@@ -391,19 +397,22 @@ function Period({ view, from, anchor, now, first, onPick, onStep, onToday }: { v
   const shown = view === "week" ? from + 3 * DAY : anchor;
   const label = view === "day" ? fmt(anchor, locale, { day: "numeric", month: "long", year: "numeric" }) : fmt(shown, locale, { month: "long", year: "numeric" });
   return (
-    <div className="flex items-center gap-0.5" ref={ref}>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-9 min-w-0 items-center gap-1.5 rounded-lg px-1.5 text-base font-semibold hover:bg-fg/[0.06] sm:text-lg">
-        <span className="truncate first-letter:uppercase max-sm:hidden">{label}</span>
-        <span className="truncate first-letter:uppercase sm:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" })}</span>
-        <I n="chevronDown" className="h-4 w-4 shrink-0" />
-      </button>
-      <IconButton icon="chevronLeft" label={t("Previous")} onClick={() => onStep(-1)} className="rtl:rotate-180" />
-      <IconButton icon="chevronRight" label={t("Next")} onClick={() => onStep(1)} className="rtl:rotate-180" />
-      <button type="button" onClick={onToday} className="ms-1 h-8 rounded-lg border border-fg/[0.14] px-3 text-sm font-medium hover:bg-fg/[0.06] max-sm:hidden">
-        {t("Today")}
-      </button>
+    <div className="relative flex min-w-0 items-center gap-2 max-sm:w-full" ref={ref}>
+      <h1 className="-ms-2 min-w-0 max-sm:flex-1">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-10 max-w-full items-center gap-2 rounded-lg px-2 text-xl font-bold tracking-tight hover:bg-fg/[0.04] sm:text-2xl">
+          <span className="truncate first-letter:uppercase">{label}</span>
+          <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
+        </button>
+      </h1>
+      <div className="flex items-center rounded-lg border border-fg/10 bg-surface">
+        <IconButton icon="chevronLeft" label={t("Previous")} onClick={() => onStep(-1)} className="rtl:rotate-180" />
+        <button type="button" onClick={onToday} className="h-9 border-x border-fg/10 px-3 text-sm font-medium hover:bg-fg/[0.03]">
+          {t("Today")}
+        </button>
+        <IconButton icon="chevronRight" label={t("Next")} onClick={() => onStep(1)} className="rtl:rotate-180" />
+      </div>
       {open && (
-        <div className="fixed start-3 top-[60px] z-40 w-72 rounded-2xl border border-fg/[0.12] bg-raised p-3 text-sm font-normal shadow-2xl md:start-[17rem]">
+        <div className="absolute start-0 top-full z-40 mt-2 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm shadow-xl">
           <MiniMonth
             value={anchor}
             now={now}
@@ -451,10 +460,10 @@ function Search({ onPick, tz }: { onPick: (e: CalItem) => void; tz: string }) {
   }, [q, call]);
   return (
     <div ref={ref} className="relative min-w-0 flex-1 md:max-w-md">
-      <I n="search" className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-fg/60" />
-      <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t("Search events, people, places")} aria-label={t("Search events, people, places")} className="h-9 w-full rounded-full border border-fg/[0.12] bg-surface pe-3 ps-9 text-sm outline-none placeholder:text-fg/55 focus:border-brand focus:ring-2 focus:ring-brand/25" />
+      <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/45" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t("Search events, people, places")} aria-label={t("Search events, people, places")} className="h-10 w-full rounded-xl border border-fg/10 bg-surface pe-3 ps-10 text-sm outline-none transition-colors placeholder:text-fg/45 hover:border-fg/20 focus:border-brand focus:ring-2 focus:ring-brand/25" />
       {found && (
-        <ul className="absolute inset-x-0 top-11 z-40 max-h-96 overflow-y-auto rounded-2xl border border-fg/[0.12] bg-raised p-1.5 shadow-2xl">
+        <ul className="absolute inset-x-0 top-12 z-40 max-h-96 overflow-y-auto rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl">
           {!found.length && <li className="px-3 py-3 text-sm text-fg/65">{t("Nothing found")}</li>}
           {found.map((e) => {
             const w = e.all_day ? parseWall(e.start) : toWall(Date.parse(e.start), tz);
@@ -527,41 +536,6 @@ function MoveDialog({ m, mail, onClose, onMove }: { m: Move; mail: boolean; onCl
           </Button>
         </div>
       )}
-    </Modal>
-  );
-}
-
-function AiModal({ onClose, onDone }: { onClose: () => void; onDone: (p: Prefill) => void }) {
-  const t = useT();
-  const { call } = useSuite();
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const go = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    setBusy(true);
-    setError("");
-    try {
-      onDone((await call<{ event: Prefill }>("calendar/ai", { method: "POST", json: { text } })).event);
-    } catch (x) {
-      setError(errorText(x, t));
-      setBusy(false);
-    }
-  };
-  return (
-    <Modal title={t("Ask AI")} onClose={onClose}>
-      <form onSubmit={go} className="space-y-4">
-        <p className="text-sm text-fg/75">{t("Describe the event in your own words. You check it before it is saved.")}</p>
-        {error && <Notice>{error}</Notice>}
-        <Textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={3} aria-label={t("Describe the event")} placeholder={t("Lunch with Sara tomorrow at 1 pm at Rick's Café")} />
-        <div className="flex justify-end">
-          <Button type="submit" variant="primary" disabled={busy || !text.trim()}>
-            <I n="sparkles" />
-            {busy ? t("One moment…") : t("Prepare the event")}
-          </Button>
-        </div>
-      </form>
     </Modal>
   );
 }

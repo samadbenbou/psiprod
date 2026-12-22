@@ -154,10 +154,10 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
     >
       <form id="cal-event" onSubmit={submit} className="space-y-5" noValidate>
         {error && <Notice>{error}</Notice>}
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Add a title")} aria-label={t("Title")} maxLength={255} autoFocus className="h-12 text-base font-semibold" />
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Add a title")} aria-label={t("Title")} maxLength={255} autoFocus className="!h-12 !text-base font-semibold" />
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("Type")}>
           {KINDS.map(([k, label]) => (
-            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("h-8 rounded-full border px-3.5 text-sm", kind === k ? "border-brand bg-brand font-semibold text-white" : "border-fg/[0.16] text-fg/75 hover:bg-fg/[0.06]")}>
+            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("h-8 rounded-lg border px-3 text-[13px] font-medium", kind === k ? "border-brand bg-brand text-white" : "border-fg/10 text-fg/60 hover:bg-fg/[0.03] hover:text-fg")}>
               {t(label)}
             </button>
           ))}
@@ -202,7 +202,7 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
                     changeStart(x.slice(0, 16));
                     setSlots(null);
                   }}
-                  className="h-9 rounded-xl border border-fg/[0.16] px-3 text-sm hover:border-brand hover:bg-brand/10"
+                  className="h-9 rounded-lg border border-fg/10 px-3 text-sm hover:border-brand hover:bg-brand/10"
                 >
                   {day(x)}, {x.slice(11, 16)}
                 </button>
@@ -329,7 +329,7 @@ function RepeatFields({ rule, start, onChange }: { rule: Rule; start: number; on
   const lang = useLang();
   const unit = { DAILY: "day(s)", WEEKLY: "week(s)", MONTHLY: "month(s)", YEARLY: "year(s)" }[rule.freq];
   return (
-    <div className="space-y-4 rounded-xl border border-fg/[0.12] p-4">
+    <div className="space-y-4 rounded-xl border border-fg/[0.07] p-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span>{t("Every")}</span>
         <Input type="number" min={1} max={99} aria-label={t("Interval")} value={rule.interval} onChange={(e) => onChange({ ...rule, interval: Math.min(99, Math.max(1, Number(e.target.value) || 1)) })} className="!h-9 !w-20" />

@@ -24,7 +24,6 @@ export const useT = translator({
   "The calendar could not be loaded.": ["Impossible de charger le calendrier.", "تعذر تحميل التقويم."],
   "The events could not be loaded.": ["Impossible de charger les événements.", "تعذر تحميل الأحداث."],
   "Try again": ["Réessayer", "إعادة المحاولة"],
-  "Ask AI": ["Demander à l’IA", "اسأل الذكاء الاصطناعي"],
   "Week starts on": ["Début de la semaine", "بداية الأسبوع"],
 
   // Sidebar and layers
@@ -33,6 +32,7 @@ export const useT = translator({
   "Client meetings": ["Rendez-vous clients", "اجتماعات العملاء"],
   "Holidays in Morocco": ["Jours fériés au Maroc", "العطل في المغرب"],
   "Holidays in France": ["Jours fériés en France", "العطل في فرنسا"],
+  "My calendars": ["Mes calendriers", "تقاويمي"],
   "Other calendars": ["Autres calendriers", "تقاويم أخرى"],
   "Add calendar": ["Ajouter un calendrier", "إضافة تقويم"],
   "New calendar": ["Nouveau calendrier", "تقويم جديد"],
@@ -205,11 +205,6 @@ export const useT = translator({
   "This event no longer exists.": ["Cet événement n’existe plus.", "هذا الحدث لم يعد موجودا."],
   Dismiss: ["Fermer", "إغلاق"],
 
-  // Assistant
-  "Describe the event": ["Décrivez l’événement", "صف الحدث"],
-  "Describe the event in your own words. You check it before it is saved.": ["Décrivez l’événement avec vos mots. Vous le vérifiez avant l’enregistrement.", "صف الحدث بكلماتك. ستراجعه قبل حفظه."],
-  "Lunch with Sara tomorrow at 1 pm at Rick's Café": ["Déjeuner avec Sara demain à 13 h au Rick's Café", "غداء مع سارة غدا على الساعة الواحدة في Rick's Café"],
-  "Prepare the event": ["Préparer l’événement", "تحضير الحدث"],
   "One moment…": ["Un instant…", "لحظة…"],
 
   // Settings and rooms
@@ -321,8 +316,6 @@ export const useT = translator({
   "This link is already used. Choose another one.": ["Ce lien est déjà utilisé. Choisissez-en un autre.", "هذا الرابط مستخدم بالفعل. اختر رابطا آخر."],
   "This calendar could not be read. Check the link and that it is shared.": ["Ce calendrier n’a pas pu être lu. Vérifiez le lien et son partage.", "تعذرت قراءة هذا التقويم. تحقق من الرابط ومن أنه مشترك."],
   "This file is not a calendar (.ics) file.": ["Ce fichier n’est pas un calendrier (.ics).", "هذا الملف ليس ملف تقويم (‎.ics)."],
-  "No date was found in this text.": ["Aucune date trouvée dans ce texte.", "لم يتم العثور على تاريخ في هذا النص."],
-  "The assistant is not available right now. Please try again.": ["L’assistant n’est pas disponible pour le moment. Réessayez.", "المساعد غير متاح الآن. يرجى المحاولة مرة أخرى."],
   "One of the guest addresses is not valid.": ["L’adresse d’un invité n’est pas valide.", "أحد عناوين المدعوين غير صحيح."],
   "The video link must start with https://": ["Le lien vidéo doit commencer par https://", "يجب أن يبدأ رابط الفيديو بـ https://"],
   "Enter a calendar link that starts with https:// or webcal://": ["Indiquez un lien de calendrier commençant par https:// ou webcal://", "أدخل رابط تقويم يبدأ بـ https:// أو webcal://"],
