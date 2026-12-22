@@ -15,6 +15,7 @@ type Mailbox = {
   created_at: string;
   unread: number;
   total: number;
+  totp_enabled: boolean;
 };
 
 const USERNAME_RE = /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/;
@@ -83,6 +84,24 @@ export default function MailAccountsPage() {
     } catch (e) {
       if (e instanceof ApiError && e.data?.error === "last_admin") fb.error(tr(LAST_ADMIN_MESSAGE));
       else fb.error(e);
+    }
+  };
+
+  const resetTwoFactor = async (m: Mailbox) => {
+    const ok = await fb.confirm({
+      title: tr("Désactiver la double authentification ?"),
+      text: tr("{email} pourra se connecter avec son mot de passe seul, puis réactiver la double authentification. À utiliser si le titulaire a perdu son téléphone et ses codes de secours.", { email: m.email }),
+      confirmLabel: tr("Désactiver"),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api(`admin/mail-accounts/${m.id}`, { method: "PATCH", json: { reset_two_factor: true } });
+      fb.success(tr("Double authentification désactivée"));
+      setEditing(null);
+      void reload();
+    } catch (e) {
+      fb.error(e);
     }
   };
 
@@ -156,7 +175,7 @@ export default function MailAccountsPage() {
                     {m.role === "admin" ? <Badge tone="amber">{tr("Administrateur")}</Badge> : <Badge>{tr("Utilisateur")}</Badge>}
                   </td>
                   <td className="px-5 py-3">
-                    {m.is_active ? <Badge tone="green">{tr("Actif")}</Badge> : <Badge>{tr("Désactivé")}</Badge>}
+                    {m.is_active ? <Badge tone="green">{tr("Actif")}</Badge> : <Badge>{tr("Désactivé")}</Badge>} {m.totp_enabled && <Badge>2FA</Badge>}
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-2 text-fg/60">
@@ -239,7 +258,7 @@ export default function MailAccountsPage() {
           <Field
             label={isNew ? tr("Mot de passe") : tr("Nouveau mot de passe")}
             required={isNew}
-            hint={isNew ? tr("Au moins 8 caractères. Transmettez-le de façon privée ; le titulaire ne peut pas le changer lui-même.") : tr("Laissez vide pour garder le mot de passe actuel. S'il est changé, toutes ses sessions webmail sont fermées.")}
+            hint={isNew ? tr("Au moins 8 caractères. Transmettez-le de façon privée ; le titulaire pourra le changer dans les paramètres du webmail.") : tr("Laissez vide pour garder le mot de passe actuel. S'il est changé, toutes ses sessions webmail sont fermées.")}
           >
             <div>
               <div className="flex gap-2">
@@ -261,6 +280,13 @@ export default function MailAccountsPage() {
                   {form.is_active ? tr("Actif — cliquer pour désactiver") : tr("Désactivé — cliquer pour activer")}
                 </Button>
               </div>
+            </Field>
+          )}
+          {target?.totp_enabled && (
+            <Field label={tr("Double authentification")} hint={tr("Active : un code est demandé à chaque connexion au webmail.")}>
+              <Button type="button" size="sm" icon="lock" onClick={() => void resetTwoFactor(target)}>
+                {tr("Désactiver la double authentification")}
+              </Button>
             </Field>
           )}
           <button type="submit" className="hidden" />

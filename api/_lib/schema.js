@@ -216,7 +216,7 @@ export const MAIL_DDL = [
   // Webmail: Bcc, custom folders, drafts and failed deliveries.
   `CREATE TABLE IF NOT EXISTS mail_folders (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name VARCHAR(60) NOT NULL, created_at ${TS})`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_mail_folders_name ON mail_folders (account_id, lower(name))`,
-  ...addCols('mail_messages', [`bcc_addresses TEXT NOT NULL DEFAULT ''`, 'folder_id INT NULL REFERENCES mail_folders (id) ON DELETE SET NULL', `send_error ${V(300)}`]),
+  ...addCols('mail_messages', [`from_name ${V(190)}`, `bcc_addresses TEXT NOT NULL DEFAULT ''`, 'folder_id INT NULL REFERENCES mail_folders (id) ON DELETE SET NULL', `send_error ${V(300)}`]),
   // Webmail: appearance, conversations, automatic Bcc and AI preferences.
   ...addCols('mail_settings', [`theme VARCHAR(10) NOT NULL DEFAULT 'dark'`, 'conversation_view BOOLEAN NOT NULL DEFAULT false', `always_bcc ${V(190)}`, `ai_tone VARCHAR(20) NOT NULL DEFAULT 'professional'`, `ai_instructions TEXT NOT NULL DEFAULT ''`]),
   // Webmail: two-step verification (secrets are encrypted, see webmail-2fa.js).
