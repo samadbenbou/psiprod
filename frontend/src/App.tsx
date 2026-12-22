@@ -1,5 +1,5 @@
-import React, { lazy, Suspense } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import React, { lazy, Suspense, useEffect } from "react";
+import { createBrowserRouter, RouterProvider, useLocation } from "react-router";
 import { SiteLayout } from "./components/SiteLayout";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -14,11 +14,13 @@ import Productions, { ProductionDetail } from "./pages/Productions";
 import Artists from "./pages/Artists";
 import Blog, { BlogPost } from "./pages/Blog";
 import CustomPage from "./pages/CustomPage";
-import { surface } from "./lib/surface";
+import { surface, surfaceOf } from "./lib/surface";
 
+const loadMail = () => import("./webmail/WebmailApp");
+const loadCalendar = () => import("./calendar/CalendarApp");
 const AdminApp = lazy(() => import("./admin/AdminApp"));
-const WebmailApp = lazy(() => import("./webmail/WebmailApp"));
-const CalendarApp = lazy(() => import("./calendar/CalendarApp"));
+const WebmailApp = lazy(loadMail);
+const CalendarApp = lazy(loadCalendar);
 const BookPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.BookPage })));
 const ManageBooking = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.ManageBooking })));
 const RsvpPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.RsvpPage })));
@@ -29,28 +31,28 @@ const Team = lazy(() => import("./pages/Team"));
 
 const lazyPage = (el: React.ReactNode) => <Suspense fallback={<div className="min-h-screen" />}>{el}</Suspense>;
 
+/** Mail and Calendar in one page: switching between them never reloads it. */
+function Suite() {
+  const calendar = surfaceOf(window.location.hostname, useLocation().pathname) === "calendar";
+  // The other app is fetched in advance, so that switching to it is immediate.
+  useEffect(() => {
+    const timer = window.setTimeout(() => void (calendar ? loadMail() : loadCalendar()).catch(() => {}), 1500);
+    return () => window.clearTimeout(timer);
+  }, [calendar]);
+  return calendar ? <CalendarApp /> : <WebmailApp />;
+}
+
 // The admin panel gets its own router: otherwise public routes such as /:lang/clients
 // would outrank /admin/* for URLs like /admin/clients.
 const createRouter = () =>
-  surface === "calendar"
-    ? createBrowserRouter([{ path: "/*", element: lazyPage(<CalendarApp />) }])
+  surface === "calendar" || surface === "mail"
+    ? createBrowserRouter([{ path: "/*", element: lazyPage(<Suite />) }])
     : surface === "booking"
     ? createBrowserRouter([
         { path: "/book/:slug", element: lazyPage(<BookPage />) },
         { path: "/booking/:token", element: lazyPage(<ManageBooking />) },
         { path: "/rsvp/:token", element: lazyPage(<RsvpPage />) },
         { path: "*", element: lazyPage(<BookPage />) },
-      ])
-    : surface === "mail"
-    ? createBrowserRouter([
-        {
-          path: "/*",
-          element: (
-            <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#f4f4f5] text-ink">…</div>}>
-              <WebmailApp />
-            </Suspense>
-          ),
-        },
       ])
     : surface === "admin"
     ? createBrowserRouter([

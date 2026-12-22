@@ -95,7 +95,14 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void save(), 2500);
   }, [save]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Leaving the page (to the calendar, for example) keeps what was just written.
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      void save();
+    },
+    [save],
+  );
 
   const replaceBody = (next: string) => {
     html.current = next;

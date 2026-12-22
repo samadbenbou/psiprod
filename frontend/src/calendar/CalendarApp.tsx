@@ -281,14 +281,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         sidebar={(shut) => (
           <SuiteSidebar
             view="calendar"
-            cta={{
-              label: t("Add event"),
-              icon: "plus",
-              onClick: () => {
-                shut();
-                newEvent();
-              },
-            }}
             footer={<SyncCard onClick={() => (shut(), setDialog({ type: "sync" }))} />}
           >
             <SidebarContent me={me} email={user.email} setCalendars={setCalendars} open={(d) => (shut(), setDialog(d))} />
@@ -297,6 +289,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
+            cta={{ label: t("Add event"), icon: "plus", onClick: () => newEvent() }}
             title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onStep={step} onToday={today} />}
             actions={viewSelect("hidden md:block")}
             settings={{
