@@ -38,9 +38,9 @@ The AI features call their service from the server; the keys never reach the bro
    environments, then redeploy.
 
 It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and article editor),
-which corrects an article and its SEO fields in every language. The free plan allows about 8,000 tokens a minute and
-200,000 a day (December 2026): the admin cuts long articles into parts and waits when the minute is used up, so a long
-article in three languages takes a few minutes, and about 7 of them fit in a day. When `GROQ_API_KEY` is set, website
+which corrects an article and its SEO fields in every language. The free plan allows about 8,000 tokens a minute,
+and 200,000 tokens or 100 requests a day (December 2026; yours are at console.groq.com/settings/limits): the admin cuts long articles into parts and waits when the minute is used up, so a long
+article in three languages takes a few minutes, and about 5 of them fit in a day. When `GROQ_API_KEY` is set, website
 texts never use the paid key, even when the free quota is used up.
 
 ### Client messages and assistant: Claude (optional, paid)

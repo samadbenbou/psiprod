@@ -6,7 +6,8 @@
  *
  * Needs GROQ_API_KEY; GROQ_MODEL optionally overrides the model, GROQ_VISION_MODEL the one
  * that reads photos, and GROQ_BASE_URL the API address.
- * Free plan of openai/gpt-oss-120b, December 2026: 30 requests and 8,000 tokens per minute, 200,000 tokens per day.
+ * Limits of openai/gpt-oss-120b on its rate-limits page, December 2026: 10 requests and 8,000 tokens per minute, 100
+ * requests and 200,000 tokens per day (exact values: console.groq.com/settings/limits).
  * The space reserved for the answer is kept inside the minute limit, and long texts are cut by the browser (admin/ai-correct.ts).
  */
 import { HttpError, str } from './http.js';
