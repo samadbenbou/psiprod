@@ -1,0 +1,122 @@
+import type { Lang } from "../suite/lang";
+
+export type Reminder = { minutes: number; method: "popup" | "email" };
+export type EventKind = "event" | "meeting" | "focus" | "task" | "holiday";
+export type GuestStatus = "pending" | "accepted" | "declined" | "tentative";
+export type Guest = { email: string; name: string; status: GuestStatus; comment?: string };
+export type Resource = { id: number; name: string; kind: "room" | "equipment"; capacity: number; location: string };
+export type Person = { id: number; email: string; display_name: string };
+
+/** One occurrence. `start` / `end` are UTC instants, or dates for all-day events (end excluded). */
+export type CalItem = {
+  key: string;
+  /** null for holidays and events of external calendars (read-only). */
+  id: number | null;
+  calendar_id: number;
+  title: string | null;
+  start: string;
+  end: string;
+  /** Local time in the event's own time zone. */
+  start_wall: string;
+  end_wall: string;
+  timezone: string;
+  all_day: boolean;
+  busy: boolean;
+  recurring: boolean;
+  original_start?: string;
+  rrule?: string | null;
+  private: boolean;
+  is_private?: boolean;
+  kind: EventKind;
+  done: boolean;
+  description?: string;
+  location?: string;
+  video_url?: string;
+  color?: string;
+  reminders: Reminder[];
+  attendees: Guest[];
+  resources: { id: number; name: string; kind: string }[];
+  organizer?: { id: number; email: string; name: string } | null;
+  client_name?: string | null;
+  my_status: GuestStatus | null;
+  can_edit: boolean;
+  estimated?: boolean;
+  source?: string;
+};
+
+export type Calendar = {
+  id: number;
+  name: string;
+  color: string;
+  kind: "personal" | "team" | "holiday" | "ics";
+  access: "owner" | "write" | "read" | "freebusy";
+  is_default: boolean;
+  visible: boolean;
+  editable: boolean;
+  blocks_time: boolean;
+  holiday_country: string;
+  owner: { email: string; name: string } | null;
+  ics_url?: string;
+  ics_synced_at?: string | null;
+  ics_error?: string;
+  feed_token?: string | null;
+};
+
+export type View = "day" | "week" | "month" | "agenda";
+export type CalSettings = {
+  timezone: string;
+  week_start: 0 | 1 | 6;
+  default_view: View;
+  default_duration: number;
+  reminders: Reminder[];
+  work_start: string;
+  work_end: string;
+  video_link: string;
+  language: Lang;
+};
+export type Me = {
+  user: { id: number; email: string; display_name: string; role: string };
+  settings: CalSettings;
+  calendars: Calendar[];
+  resources: Resource[];
+  people: Person[];
+  ai: boolean;
+  mail: boolean;
+};
+
+/** Values for a new event; times are local ("YYYY-MM-DDTHH:mm") in `timezone`. */
+export type Prefill = {
+  title?: string;
+  start: string;
+  end: string;
+  all_day?: boolean;
+  timezone?: string;
+  description?: string;
+  location?: string;
+  attendees?: string[];
+  rrule?: string;
+  kind?: EventKind;
+  calendar_id?: number;
+};
+export type MailResult = { sent: number; failed: number; reason?: string } | null;
+export type Conflict = { type: "person" | "resource"; who: string; title: string; start: string; end: string };
+
+export type BookingPageConfig = {
+  id: number;
+  calendar_id: number | null;
+  slug: string;
+  title: string;
+  description: string | null;
+  duration: number;
+  buffer_before: number;
+  buffer_after: number;
+  min_notice: number;
+  max_days: number;
+  daily_limit: number;
+  timezone: string;
+  availability: Record<string, [string, string][]>;
+  skip_holidays: string;
+  location_type: "video" | "phone" | "place";
+  location: string;
+  active: boolean;
+};

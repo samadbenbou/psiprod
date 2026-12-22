@@ -209,6 +209,7 @@ async function eventsRoute(req, res, me, seg, method) {
     delete input.client_id;
     const target = input.calendar_id !== undefined && Number(input.calendar_id) !== row.calendar_id ? writable(calendars, input.calendar_id).id : undefined;
     const { event, removed } = await changeEvent(row, input, target);
+    /** @type {any} */
     let mail = null;
     if (input.notify) {
       mail = event.attendees.length ? await invite(event, 'update', req, me) : null;
@@ -222,6 +223,7 @@ async function eventsRoute(req, res, me, seg, method) {
     const scope = str(q.scope) || 'all';
     const original = parseWall(q.original_start);
     const what = await removeEvent(row, scope, original);
+    /** @type {any} */
     let mail = null;
     if (str(q.notify) === '1') {
       const invited = row.attendees.filter((/** @type {any} */ a) => a.invited_at);
