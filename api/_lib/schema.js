@@ -215,7 +215,44 @@ export const MAIL_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_mail_messages_scheduled ON mail_messages (account_id, scheduled_send_at) WHERE scheduled_send_at IS NOT NULL`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL];
+/* ------------------------------------------------------------ calendar (calendar.psiprod.com): layers, events, invitations, rooms, booking links */
+export const CALENDAR_DDL = [
+  // Layers. account_id NULL = team calendar "Client meetings", shared by every mailbox and by /admin/calendar.
+  // kind: personal | team | holiday (holiday_country) | ics (external calendar read from ics_url).
+  `CREATE TABLE IF NOT EXISTS cal_calendars (id SERIAL PRIMARY KEY, account_id INT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name VARCHAR(120) NOT NULL, color VARCHAR(9) NOT NULL DEFAULT '#6d4aff', kind VARCHAR(12) NOT NULL DEFAULT 'personal', is_default BOOLEAN NOT NULL DEFAULT false, holiday_country ${V(2)}, ics_url ${V(1000)}, ics_data TEXT, ics_synced_at TIMESTAMP(0) NULL, ics_error ${V(60)}, blocks_time BOOLEAN NOT NULL DEFAULT true, feed_token VARCHAR(64) NULL UNIQUE, sort INT NOT NULL DEFAULT 0, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_calendars_account ON cal_calendars (account_id)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_cal_calendars_team ON cal_calendars (kind) WHERE kind = 'team'`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_cal_calendars_default ON cal_calendars (account_id) WHERE is_default`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_cal_calendars_holiday ON cal_calendars (account_id, holiday_country) WHERE kind = 'holiday'`,
+  // Sharing with other mailboxes. permission: freebusy | read | write.
+  `CREATE TABLE IF NOT EXISTS cal_shares (calendar_id INT NOT NULL REFERENCES cal_calendars (id) ON DELETE CASCADE, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, permission VARCHAR(10) NOT NULL DEFAULT 'read', created_at ${TS}, PRIMARY KEY (calendar_id, account_id))`,
+  // What each person sees: a hidden layer, their own colour for a shared one.
+  `CREATE TABLE IF NOT EXISTS cal_prefs (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, calendar_id INT NOT NULL REFERENCES cal_calendars (id) ON DELETE CASCADE, visible BOOLEAN NOT NULL DEFAULT true, color ${V(9)}, PRIMARY KEY (account_id, calendar_id))`,
+  `CREATE TABLE IF NOT EXISTS cal_settings (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', week_start INT NOT NULL DEFAULT 1, default_view VARCHAR(10) NOT NULL DEFAULT 'week', default_duration INT NOT NULL DEFAULT 60, reminders TEXT NOT NULL DEFAULT '[{"minutes":10,"method":"popup"}]', work_start VARCHAR(5) NOT NULL DEFAULT '09:00', work_end VARCHAR(5) NOT NULL DEFAULT '18:00', video_link ${V(500)}, updated_at ${TS})`,
+  // start_wall / end_wall: local time in "timezone" (all-day events: dates, end excluded). start_at / end_at: the same in UTC.
+  // series_end: last instant a repeating event can reach (NULL = no end). A changed occurrence is a row with recurring_id + original_start.
+  `CREATE TABLE IF NOT EXISTS cal_events (id SERIAL PRIMARY KEY, uid VARCHAR(255) NOT NULL, calendar_id INT NOT NULL REFERENCES cal_calendars (id) ON DELETE CASCADE, account_id INT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, title VARCHAR(255) NOT NULL, description TEXT, location ${V(500)}, video_url ${V(500)}, start_wall VARCHAR(19) NOT NULL, end_wall VARCHAR(19) NOT NULL, timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', start_at TIMESTAMP(0) NOT NULL, end_at TIMESTAMP(0) NOT NULL, all_day BOOLEAN NOT NULL DEFAULT false, rrule VARCHAR(300) NULL, exdates TEXT NOT NULL DEFAULT '[]', series_end TIMESTAMP(0) NULL, recurring_id INT NULL REFERENCES cal_events (id) ON DELETE CASCADE, original_start VARCHAR(19) NULL, kind VARCHAR(12) NOT NULL DEFAULT 'event', done BOOLEAN NOT NULL DEFAULT false, busy BOOLEAN NOT NULL DEFAULT true, is_private BOOLEAN NOT NULL DEFAULT false, status VARCHAR(12) NOT NULL DEFAULT 'confirmed', color ${V(9)}, reminders TEXT NOT NULL DEFAULT '[]', client_id INT NULL, source VARCHAR(12) NOT NULL DEFAULT 'manual', source_message_id INT NULL, sequence INT NOT NULL DEFAULT 0, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_events_calendar ON cal_events (calendar_id, start_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_events_account ON cal_events (account_id, start_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_events_uid ON cal_events (calendar_id, uid)`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_events_client ON cal_events (client_id) WHERE client_id IS NOT NULL`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_cal_events_occurrence ON cal_events (recurring_id, original_start) WHERE recurring_id IS NOT NULL`,
+  // Guests. status: pending | accepted | declined | tentative. token opens the public answer page.
+  `CREATE TABLE IF NOT EXISTS cal_attendees (id SERIAL PRIMARY KEY, event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, email VARCHAR(190) NOT NULL, name ${V(190)}, status VARCHAR(10) NOT NULL DEFAULT 'pending', comment ${V(500)}, token VARCHAR(64) NOT NULL UNIQUE, invited_at TIMESTAMP(0) NULL, responded_at TIMESTAMP(0) NULL, created_at ${TS}, UNIQUE (event_id, email))`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_attendees_email ON cal_attendees (email)`,
+  // Rooms and equipment that can be reserved with an event.
+  `CREATE TABLE IF NOT EXISTS cal_resources (id SERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL, kind VARCHAR(12) NOT NULL DEFAULT 'room', capacity INT NOT NULL DEFAULT 0, location ${V(255)}, active BOOLEAN NOT NULL DEFAULT true, sort INT NOT NULL DEFAULT 0, created_at ${TS})`,
+  `CREATE TABLE IF NOT EXISTS cal_event_resources (event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, resource_id INT NOT NULL REFERENCES cal_resources (id) ON DELETE CASCADE, PRIMARY KEY (event_id, resource_id))`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_event_resources ON cal_event_resources (resource_id)`,
+  // Booking links: /book/<slug>. availability: { "1": [["09:00","12:00"]], ... } by ISO weekday (1 = Monday), in "timezone".
+  `CREATE TABLE IF NOT EXISTS cal_booking_pages (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, calendar_id INT NULL REFERENCES cal_calendars (id) ON DELETE SET NULL, slug VARCHAR(80) NOT NULL UNIQUE, title VARCHAR(160) NOT NULL, description TEXT, duration INT NOT NULL DEFAULT 30, buffer_before INT NOT NULL DEFAULT 0, buffer_after INT NOT NULL DEFAULT 0, min_notice INT NOT NULL DEFAULT 240, max_days INT NOT NULL DEFAULT 60, daily_limit INT NOT NULL DEFAULT 0, timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', availability TEXT NOT NULL DEFAULT '{}', skip_holidays ${V(2)}, location_type VARCHAR(10) NOT NULL DEFAULT 'video', location ${V(500)}, active BOOLEAN NOT NULL DEFAULT true, created_at ${TS}, updated_at ${TS})`,
+  `CREATE TABLE IF NOT EXISTS cal_bookings (id SERIAL PRIMARY KEY, page_id INT NULL REFERENCES cal_booking_pages (id) ON DELETE SET NULL, event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, token VARCHAR(64) NOT NULL UNIQUE, name VARCHAR(190) NOT NULL, email VARCHAR(190) NOT NULL, phone ${V(60)}, company ${V(190)}, notes TEXT, lang VARCHAR(2) NOT NULL DEFAULT 'fr', timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', status VARCHAR(12) NOT NULL DEFAULT 'confirmed', ip ${V(45)}, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_bookings_event ON cal_bookings (event_id)`,
+  // One row per e-mail reminder already sent (occurrence = UTC start).
+  `CREATE TABLE IF NOT EXISTS cal_reminders_sent (event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, occurrence TIMESTAMP(0) NOT NULL, minutes INT NOT NULL, recipient VARCHAR(190) NOT NULL, sent_at ${TS}, PRIMARY KEY (event_id, occurrence, minutes, recipient))`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...CALENDAR_DDL];
 
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.
@@ -311,6 +348,30 @@ export const DATA_MIGRATIONS = [
       for (const p of posts) {
         const texts = fields.flatMap((f) => langs.map((l) => p[l][f]));
         await c.query(sql, [p.slug, services.get(p.service) ?? null, p.cover, p.published_at, p.author, p.tags, p.featured, 0, true, ...texts]);
+      }
+    },
+  },
+  {
+    // Calendar: the shared "Client meetings" calendar, one default calendar per mailbox, and the events of the first webmail calendar.
+    id: 'calendar_v1',
+    run: async (c) => {
+      await c.query(`INSERT INTO cal_calendars (account_id, name, color, kind) VALUES (NULL, 'Client meetings', '#ed2123', 'team') ON CONFLICT DO NOTHING`);
+      await c.query(`INSERT INTO cal_calendars (account_id, name, color, kind, is_default) SELECT id, 'Calendar', '#6d4aff', 'personal', true FROM mail_accounts ON CONFLICT DO NOTHING`);
+      const old = (await c.query('SELECT e.*, k.id AS cal FROM mail_calendar_events e JOIN cal_calendars k ON k.account_id = e.account_id AND k.is_default')).rows;
+      const { DAY, dbTime, isTimeZone, isoWall, wallToUtc, wallMs } = await import('./calendar-time.js');
+      for (const e of old) {
+        const tz = isTimeZone(e.timezone) ? e.timezone : 'Africa/Casablanca';
+        let start = String(e.start_time).replace(' ', 'T');
+        let end = String(e.end_time).replace(' ', 'T');
+        if (e.all_day) {
+          start = `${start.slice(0, 10)}T00:00:00`;
+          end = isoWall(Math.max(wallMs(`${end.slice(0, 10)}T00:00:00`), wallMs(start) + DAY));
+        }
+        const at = (/** @type {string} */ w) => dbTime(e.all_day ? wallMs(w) : wallToUtc(w, tz));
+        await c.query(
+          `INSERT INTO cal_events (uid, calendar_id, account_id, title, description, start_wall, end_wall, timezone, start_at, end_at, series_end, all_day) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$11)`,
+          [`mail-${e.id}@psiprod.com`, e.cal, e.account_id, e.title, e.description, start, end, tz, at(start), at(end), e.all_day],
+        );
       }
     },
   },

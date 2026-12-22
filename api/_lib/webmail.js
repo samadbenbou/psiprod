@@ -319,7 +319,7 @@ function endSession(req, res) {
  * @param {import('node:http').ServerResponse} res
  * @returns {Promise<{ id: number, email: string, display_name: string, role: string } | null>}
  */
-async function currentAccount(req, res) {
+export async function currentAccount(req, res) {
   const data = await readSession(req);
   if (!data || !data.mid) return null;
   const t = now();
@@ -337,7 +337,7 @@ async function currentAccount(req, res) {
 }
 
 /** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
-async function requireAccount(req, res) {
+export async function requireAccount(req, res) {
   const account = await currentAccount(req, res);
   if (!account) fail(401, 'unauthorized');
   return account;
@@ -393,7 +393,6 @@ export async function mailRoute(req, res, seg, method) {
   if (action === 'send' && method === 'POST') return sendRoute(req, res, account);
   if (action === 'settings') return settingsRoute(req, res, account, seg, method);
   if (action === 'signatures') return signaturesRoute(req, res, account, seg, method);
-  if (action === 'calendar') return calendarRoute(req, res, account, seg, method);
   fail(404, 'not_found');
 }
 
@@ -752,118 +751,6 @@ async function signaturesRoute(req, res, account, seg, method) {
     const row = await one(`DELETE FROM mail_signatures WHERE id = $1 AND account_id = $2 RETURNING id`, [id, account.id]);
     if (!row) fail(404, 'not_found');
     await query(`UPDATE mail_settings SET signature_id = NULL WHERE account_id = $1 AND signature_id = $2`, [account.id, id]);
-    return sendJson(res, 200, { ok: true });
-  }
-
-  fail(405, 'method_not_allowed');
-}
-
-/**
- * GET    /api/mail/calendar?start=<iso>&end=<iso>   list events in range (or all if no dates)
- * POST   /api/mail/calendar                          { title, description?, start_time, end_time, timezone?, all_day }
- * PATCH  /api/mail/calendar/<id>                     { title, description, start_time, end_time, timezone, all_day }
- * DELETE /api/mail/calendar/<id>                     delete event
- * @param {import('node:http').IncomingMessage & { body?: unknown }} req
- * @param {import('node:http').ServerResponse} res
- * @param {{ id: number }} account
- * @param {string[]} seg
- * @param {string} method
- */
-async function calendarRoute(req, res, account, seg, method) {
-  const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
-
-  if (method === 'GET' && id === null) {
-    /** @type {unknown[]} */
-    const params = [account.id];
-    let where = `account_id = $1`;
-    const qs = queryOf(req);
-    const start = str(qs.start).trim();
-    const end = str(qs.end).trim();
-    if (start) {
-      params.push(start);
-      where += ` AND start_time >= $${params.length}`;
-    }
-    if (end) {
-      params.push(end);
-      where += ` AND end_time <= $${params.length}`;
-    }
-    const events = await rows(
-      `SELECT id, title, description, start_time, end_time, timezone, all_day, created_at FROM mail_calendar_events WHERE ${where} ORDER BY start_time ASC`,
-      params,
-    );
-    return sendJson(res, 200, { items: events });
-  }
-
-  if (method === 'POST' && id === null) {
-    const input = await jsonBody(req);
-    const title = clip(str(input.title).trim(), 255);
-    const description = clip(str(input.description).trim(), 2000);
-    const start_time = str(input.start_time).trim();
-    const end_time = str(input.end_time).trim();
-    const timezone = clip(str(input.timezone || 'Africa/Casablanca').trim(), 60);
-    const all_day = !!input.all_day;
-    /** @type {Record<string, string>} */
-    const fields = {};
-    if (!title) fields.title = 'required';
-    if (!start_time) fields.start_time = 'required';
-    if (!end_time) fields.end_time = 'required';
-    if (Object.keys(fields).length) fail(422, 'validation', { fields });
-    const row = await one(
-      `INSERT INTO mail_calendar_events (account_id, title, description, start_time, end_time, timezone, all_day)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, title, description, start_time, end_time, timezone, all_day, created_at`,
-      [account.id, title, description || null, start_time, end_time, timezone, all_day],
-    );
-    return sendJson(res, 201, { item: row });
-  }
-
-  if (method === 'PATCH' && id !== null) {
-    const existing = await one(`SELECT id FROM mail_calendar_events WHERE id = $1 AND account_id = $2`, [id, account.id]);
-    if (!existing) fail(404, 'not_found');
-    const input = await jsonBody(req);
-    /** @type {string[]} */
-    const sets = [];
-    /** @type {unknown[]} */
-    const params = [id, account.id];
-    if (input.title !== undefined) {
-      const title = clip(str(input.title).trim(), 255);
-      if (!title) fail(422, 'validation', { fields: { title: 'required' } });
-      params.push(title);
-      sets.push(`title = $${params.length}`);
-    }
-    if (input.description !== undefined) {
-      params.push(clip(str(input.description).trim(), 2000) || null);
-      sets.push(`description = $${params.length}`);
-    }
-    if (input.start_time !== undefined) {
-      const st = str(input.start_time).trim();
-      if (!st) fail(422, 'validation', { fields: { start_time: 'required' } });
-      params.push(st);
-      sets.push(`start_time = $${params.length}`);
-    }
-    if (input.end_time !== undefined) {
-      const et = str(input.end_time).trim();
-      if (!et) fail(422, 'validation', { fields: { end_time: 'required' } });
-      params.push(et);
-      sets.push(`end_time = $${params.length}`);
-    }
-    if (input.timezone !== undefined) {
-      params.push(clip(str(input.timezone).trim(), 60));
-      sets.push(`timezone = $${params.length}`);
-    }
-    if (input.all_day !== undefined) {
-      sets.push(`all_day = ${!!input.all_day}`);
-    }
-    if (!sets.length) fail(422, 'validation', { fields: {} });
-    const row = await one(
-      `UPDATE mail_calendar_events SET ${sets.join(', ')} WHERE id = $1 AND account_id = $2 RETURNING id, title, description, start_time, end_time, timezone, all_day, created_at`,
-      params,
-    );
-    return sendJson(res, 200, { item: row });
-  }
-
-  if (method === 'DELETE' && id !== null) {
-    const row = await one(`DELETE FROM mail_calendar_events WHERE id = $1 AND account_id = $2 RETURNING id`, [id, account.id]);
-    if (!row) fail(404, 'not_found');
     return sendJson(res, 200, { ok: true });
   }
 
