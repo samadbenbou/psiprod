@@ -105,7 +105,10 @@ const THREAD_KEY = `CASE WHEN btrim(COALESCE(subject, '')) = '' THEN 'id:' || id
   ELSE lower(btrim(regexp_replace(subject, '^(\\s*(re|fwd?|tr|rép|رد)\\s*:\\s*)+', '', 'i'))) || '|' ||
        lower(CASE direction WHEN 'inbound' THEN from_address ELSE btrim(split_part(to_addresses, ',', 1)) END) END`;
 
-const LIST_COLS = `id, direction, from_address, to_addresses, cc_addresses, subject, is_read, is_starred, folder, folder_id, created_at, scheduled_send_at, send_error,
+/** Name of the sender: the saved contact first, then the name written in the message. */
+const FROM_NAME = `COALESCE(NULLIF((SELECT c.name FROM mail_contacts c WHERE c.account_id = mail_messages.account_id AND c.email = lower(mail_messages.from_address)), ''), from_name) AS from_name`;
+
+const LIST_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_addresses, subject, is_read, is_starred, folder, folder_id, created_at, scheduled_send_at, send_error,
   regexp_replace(LEFT(COALESCE(body_text, ''), 300), '\\s+', ' ', 'g') AS preview,
   EXISTS (SELECT 1 FROM mail_attachments a WHERE a.message_id = mail_messages.id) AS has_attachments`;
 
@@ -147,9 +150,9 @@ async function listMessages(req, res, account) {
 
   if (text('q')) {
     const v = p(like(text('q')));
-    where.push(`(${['subject', 'from_address', 'to_addresses', 'cc_addresses', 'body_text'].map((c) => `COALESCE(${c}, '') ILIKE ${v}`).join(' OR ')})`);
+    where.push(`(${['subject', 'from_address', 'from_name', 'to_addresses', 'cc_addresses', 'body_text'].map((c) => `COALESCE(${c}, '') ILIKE ${v}`).join(' OR ')})`);
   }
-  if (text('from')) where.push(`from_address ILIKE ${p(like(text('from')))}`);
+  if (text('from')) where.push(`(from_address || ' ' || from_name) ILIKE ${p(like(text('from')))}`);
   if (text('to')) {
     const v = p(like(text('to')));
     where.push(`(to_addresses ILIKE ${v} OR cc_addresses ILIKE ${v})`);
@@ -184,7 +187,7 @@ async function listMessages(req, res, account) {
   return sendJson(res, 200, { folder, messages, total, page, pages, ...(await folderCounts(account.id)) });
 }
 
-const FULL_COLS = `id, direction, from_address, to_addresses, cc_addresses, bcc_addresses, subject, body_html, body_text, is_read, is_starred, is_deleted, is_spam,
+const FULL_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_addresses, bcc_addresses, subject, body_html, body_text, is_read, is_starred, is_deleted, is_spam,
   folder, folder_id, message_id, in_reply_to, resend_id, created_at, scheduled_send_at, send_error`;
 
 /**

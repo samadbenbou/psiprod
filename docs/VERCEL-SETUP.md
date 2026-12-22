@@ -16,6 +16,9 @@ them go to **Deployments → ⋯ → Redeploy**.
 | `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | uploads (option B) | Added by the Neon integration (Neon storage) or set by you for R2 / S3 |
 | `S3_BUCKET`, `S3_PUBLIC_URL` | optional storage settings | See section 3 |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | e-mails (contact form, sending quotes and invoices, password reset) | Your mailbox (e.g. Hostinger) |
+| `RESEND_API_KEY` | webmail: sending, scheduled sending | resend.com → API keys, permission **Full access** (see section 4) |
+| `MAIL_WEBHOOK_SECRET` | webmail: receiving messages | Random string, also set in the service that forwards incoming mail |
+| `WEBMAIL_JWT_SECRET` | optional, webmail sign-in | Random string; when empty the session secret is used. Changing it signs everyone out |
 | `SESSION_SECRET` | optional | Random string; when empty one is generated and kept in the database |
 
 `.env.example` at the root lists the same variables for local development.
@@ -80,6 +83,17 @@ uploaded to the S3 bucket keep working.
 
 Set the `SMTP_*` variables (Hostinger example: host `smtp.hostinger.com`, port `465`, user and password of the
 mailbox). Messages, chats and applications always appear in the admin even without e-mail.
+
+### Webmail (mail.psiprod.com)
+
+- Outgoing messages go through Resend. Scheduled messages wait at Resend (30 days at most), so cancelling or moving one
+  needs a key with **Full access**: with a *Sending access* key, sending and scheduling work but cancelling is refused.
+- Incoming messages arrive on `POST /api/mail/inbound` with the header `x-webhook-secret: MAIL_WEBHOOK_SECRET`.
+  Spam is sorted there; "Spam" and "Not spam" in the webmail teach the mailbox its own list of senders.
+- Browser notifications need no variable: the keys are created on first use and kept in the database.
+- "Ask AI" uses `ANTHROPIC_API_KEY`, like the admin.
+- Images in signatures and messages use the storage of section 3.
+- Someone who lost their phone and recovery codes: **/admin → Comptes mail → edit → turn off two-factor authentication**.
 
 ## 5. New public routes (handled by `api/render.js`, no `vercel.json` change)
 

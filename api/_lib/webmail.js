@@ -47,6 +47,13 @@ function safeEqual(/** @type {string} */ a, /** @type {string} */ b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
+/** "Name <a@b>", { name, address } or [{ name }] -> "Name". @param {unknown} v @returns {string} */
+function displayName(v) {
+  const first = Array.isArray(v) ? v[0] : v;
+  const name = first && typeof first === 'object' ? str(/** @type {any} */ (first).name) : (str(first).match(/^\s*"?([^"<]*?)"?\s*</) || [])[1] || '';
+  return clip(name.trim(), 190);
+}
+
 /** "Name <user@psiprod.com>" or { address } -> "user@psiprod.com" (lowercase). */
 function addressOf(/** @type {unknown} */ v) {
   return addressList(v)[0] || '';
@@ -86,6 +93,7 @@ function inboundFields(input) {
   const to = addressList(pick('to', 'to_addresses', 'toAddresses', 'recipients', 'envelope_to', 'rcpt_to'));
   const cc = addressList(pick('cc', 'cc_addresses', 'ccAddresses'));
   const from = addressOf(pick('from', 'from_address', 'fromAddress', 'sender')) || 'unknown@unknown';
+  const fromName = displayName(pick('from', 'sender')) || clip(str(p.from_name || p.fromName).trim(), 190);
   const subject = str(pick('subject')).trim();
   const html = str(pick('html', 'body_html', 'bodyHtml'));
   let text = str(pick('text', 'body_text', 'bodyText', 'plain'));
@@ -94,7 +102,7 @@ function inboundFields(input) {
   const inReplyTo = str(pick('in_reply_to', 'inReplyTo')) || h('in-reply-to');
   const authResults = h('authentication-results');
   const attachments = Array.isArray(p.attachments) ? /** @type {unknown[]} */ (p.attachments) : [];
-  return { from, to, cc, subject, html, text, messageId: clip(messageId.trim(), 500), inReplyTo: clip(inReplyTo.trim(), 500), authResults, attachments };
+  return { from, fromName, to, cc, subject, html, text, messageId: clip(messageId.trim(), 500), inReplyTo: clip(inReplyTo.trim(), 500), authResults, attachments };
 }
 
 /**
@@ -140,8 +148,8 @@ export async function inboundMailRoute(req, res, method) {
   const isSpam = rule ? rule.is_spam : spamScore({ from: f.from, subject: f.subject, text, html, authResults: f.authResults }).spam;
 
   const row = await one(
-    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam)
-     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam, from_name)
+     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
     [
       account.id,
       clip(f.from, 320),
@@ -154,6 +162,7 @@ export async function inboundMailRoute(req, res, method) {
       f.inReplyTo || null,
       isSpam ? 'spam' : 'inbox',
       isSpam,
+      f.fromName,
     ],
   );
 

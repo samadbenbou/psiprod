@@ -73,7 +73,7 @@ export async function pushRoute(req, res, account, seg, method) {
   if (method === 'GET' && !seg[2]) return sendJson(res, 200, { public_key: (await vapidKeys()).publicKey });
   if (method === 'GET' && seg[2] === 'latest') {
     const item = await one(
-      `SELECT id, from_address, subject FROM mail_messages
+      `SELECT id, from_address, from_name, subject FROM mail_messages
         WHERE account_id = $1 AND direction = 'inbound' AND folder = 'inbox' AND is_deleted = false AND is_archived = false AND is_read = false
         ORDER BY id DESC LIMIT 1`,
       [account.id],

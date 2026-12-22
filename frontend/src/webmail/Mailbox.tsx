@@ -1,0 +1,534 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { ApiError } from "../lib/api";
+import { cn } from "../lib/utils";
+import { I } from "../suite/icons";
+import { LOCALES, useLang } from "../suite/lang";
+import { useSuite } from "../suite/session";
+import { QuickRow, QuickToggle, SidebarItem, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
+import { Button, Field, IconButton, Input, Modal, Notice, Spinner, useDismiss } from "../suite/ui";
+import { AiPanel } from "./AiPanel";
+import { Compose } from "./Compose";
+import { ContactsPage } from "./ContactsPage";
+import { errorText } from "./errors";
+import { escapeHtml, formatFull, splitList, textToHtml, utcDate } from "./format";
+import { MessageList } from "./MessageList";
+import { MessageView } from "./MessageView";
+import { ScheduleModal } from "./ScheduleModal";
+import { SettingsPage } from "./SettingsPage";
+import { useT } from "./strings";
+import { EMPTY_SEARCH, type ComposeDraft, type ContactList, type EmailFull, type EmailRow, type Filter, type Folder, type FolderState, type ListState, type MailAction, type MailFolder, type Place, type Search, type Signature } from "./types";
+
+const FOLDERS: { id: MailFolder; label: string; icon: string }[] = [
+  { id: "inbox", label: "Inbox", icon: "inbox" },
+  { id: "starred", label: "Starred", icon: "star" },
+  { id: "drafts", label: "Drafts", icon: "file" },
+  { id: "scheduled", label: "Scheduled", icon: "clock" },
+  { id: "sent", label: "Sent", icon: "send" },
+  { id: "archive", label: "Archive", icon: "archive" },
+  { id: "spam", label: "Spam", icon: "spam" },
+  { id: "trash", label: "Trash", icon: "trash" },
+];
+const DONE: Partial<Record<MailAction, string>> = {
+  trash: "Moved to trash",
+  delete: "Deleted",
+  restore: "Restored",
+  inbox: "Moved to inbox",
+  archive: "Archived",
+  spam: "Moved to spam. Next messages from this sender will go there too.",
+  not_spam: "Moved to inbox. This sender is no longer treated as spam.",
+  move: "Moved",
+};
+const unauthorized = (e: unknown) => e instanceof ApiError && e.status === 401;
+
+export function Mailbox() {
+  const t = useT();
+  const locale = LOCALES[useLang()];
+  const { user, settings, saveSettings, call, toast } = useSuite();
+  const navigate = useNavigate();
+  // /mail, /mail/contacts and /mail/settings/<section>; on mail.psiprod.com the /mail prefix is optional.
+  const path = useLocation().pathname.replace(/^\/(mail|webmail)(?=\/|$)/, "").split("/").filter(Boolean);
+  const page = path[0] === "contacts" || path[0] === "settings" ? path[0] : "mail";
+
+  const [place, setPlace] = useState<Place>({ folder: "inbox" });
+  const [filter, setFilter] = useState<Filter>("all");
+  const [sort, setSort] = useState<"desc" | "asc">("desc");
+  const [pageNo, setPageNo] = useState(1);
+  const [search, setSearch] = useState<Search>(EMPTY_SEARCH);
+  const [words, setWords] = useState("");
+  const [data, setData] = useState<ListState | null>(null);
+  const [folders, setFolders] = useState<FolderState>({ counts: { inbox: 0, spam: 0, drafts: 0, scheduled: 0 }, folders: [] });
+  const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [checked, setChecked] = useState<Set<number>>(new Set());
+  const [open, setOpen] = useState<{ row: EmailRow; email: EmailFull | null; thread: EmailFull[] } | null>(null);
+  const [compose, setCompose] = useState<{ key: number; draft: ComposeDraft } | null>(null);
+  const [contacts, setContacts] = useState<ContactList | null>(null);
+  const [contactQuery, setContactQuery] = useState("");
+  const [signatures, setSignatures] = useState<Signature[] | null>(null);
+  const [aiEnabled, setAiEnabled] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [folderForm, setFolderForm] = useState<Folder | "new" | null>(null);
+  const [emptying, setEmptying] = useState(false);
+  const [rescheduling, setRescheduling] = useState(false);
+
+  const threads = settings.conversation_view;
+  const column = settings.layout === "column";
+  const searching = Object.values(search).some(Boolean);
+  const seq = useRef(0);
+  const openSeq = useRef(0);
+
+  /* ------------------------------------------------------------ list */
+
+  const load = useCallback(
+    async (quiet = false) => {
+      const n = ++seq.current;
+      const qs = new URLSearchParams({ folder: place.folder, filter, sort, page: String(pageNo) });
+      if (place.id) qs.set("folder_id", String(place.id));
+      if (threads) qs.set("threads", "1");
+      for (const [k, v] of Object.entries(search)) if (v) qs.set(k, v);
+      if (!quiet) setData(null);
+      try {
+        const r = await call<ListState>(`mail/messages?${qs}`);
+        if (n !== seq.current) return;
+        setData(r);
+        setFolders(r);
+        setError("");
+        setChecked((c) => new Set(r.messages.filter((m) => c.has(m.id)).map((m) => m.id)));
+      } catch (e) {
+        if (n === seq.current && !quiet && !unauthorized(e)) setError(errorText(e, t));
+      }
+    },
+    [call, place, filter, sort, pageNo, search, threads, t],
+  );
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  useEffect(() => {
+    void loadRef.current();
+  }, [place, filter, sort, pageNo, search, threads]);
+  useEffect(() => {
+    const tick = () => document.visibilityState === "visible" && void loadRef.current(true);
+    const timer = window.setInterval(tick, 45_000);
+    window.addEventListener("focus", tick);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", tick);
+    };
+  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (words.trim() !== search.q) (setSearch((s) => ({ ...s, q: words.trim() })), setPageNo(1));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [words, search.q]);
+  useEffect(() => {
+    document.title = `${folders.counts.inbox ? `(${folders.counts.inbox}) ` : ""}PSIPROD Mail`;
+  }, [folders.counts.inbox]);
+
+  /* ------------------------------------------------------------ data used by several screens */
+
+  const loadContacts = useCallback(() => void call<ContactList>("mail/contacts").then(setContacts).catch(() => {}), [call]);
+  const loadSignatures = useCallback(() => call<{ items: Signature[] }>("mail/signatures").then((r) => setSignatures(r.items)).catch(() => {}), [call]);
+  useEffect(() => {
+    loadContacts();
+    void loadSignatures();
+    call<{ enabled: boolean }>("mail/ai").then((r) => setAiEnabled(r.enabled)).catch(() => {});
+  }, [call, loadContacts, loadSignatures]);
+
+  /* ------------------------------------------------------------ navigation */
+
+  const closeMessage = () => {
+    openSeq.current++;
+    setOpen(null);
+  };
+  const go = (p: Place) => {
+    setPlace(p);
+    setFilter("all");
+    setPageNo(1);
+    setChecked(new Set());
+    setSearch(EMPTY_SEARCH);
+    setWords("");
+    closeMessage();
+    if (page !== "mail") navigate("/mail");
+  };
+  const goTo = (to: string) => {
+    closeMessage();
+    navigate(to);
+  };
+
+  /* ------------------------------------------------------------ messages */
+
+  const startCompose = (draft: Partial<ComposeDraft>) => {
+    if (compose) return toast(t("Finish or close the message you are writing first."), "err");
+    setCompose({ key: Date.now(), draft: { to: "", cc: "", bcc: "", subject: "", html: "", ...draft } });
+  };
+
+  const openRow = async (row: EmailRow) => {
+    const n = ++openSeq.current;
+    if (row.folder !== "drafts") setOpen({ row, email: null, thread: [] });
+    try {
+      const r = await call<{ email: EmailFull; thread: EmailFull[] }>(`mail/messages/${row.id}${threads ? "?thread=1" : ""}`);
+      if (n !== openSeq.current) return;
+      const m = r.email;
+      if (m.folder === "drafts") return startCompose({ id: m.id, to: m.to_addresses, cc: m.cc_addresses, bcc: m.bcc_addresses, subject: m.subject || "", html: m.body_html || "", inReplyTo: m.in_reply_to || undefined, signed: true });
+      setOpen({ row, email: m, thread: r.thread });
+      const unread = [...new Set([...r.thread.filter((x) => !x.is_read).map((x) => x.id), ...(row.thread_unread ? row.thread_ids ?? [] : [])])];
+      if (unread.length) {
+        setData((d) => d && { ...d, messages: d.messages.map((x) => (x.id === row.id ? { ...x, is_read: true, thread_unread: x.thread_unread === undefined ? undefined : false } : x)) });
+        await call<FolderState>("mail/messages/actions", { method: "POST", json: { ids: unread, action: "read" } }).then(setFolders).catch(() => {});
+      }
+    } catch (e) {
+      if (n !== openSeq.current || unauthorized(e)) return;
+      setOpen(null);
+      toast(t("Could not open this message."), "err");
+    }
+  };
+
+  const act = async (rows: EmailRow[], action: MailAction, folderId?: number) => {
+    const ids = rows.flatMap((r) => r.thread_ids ?? [r.id]);
+    if (!ids.length) return;
+    try {
+      setFolders(await call<FolderState>("mail/messages/actions", { method: "POST", json: { ids, action, folder_id: folderId } }));
+      if (DONE[action]) toast(t(DONE[action]));
+      setChecked(new Set());
+      if (open && action !== "star" && action !== "unstar" && rows.some((r) => r.id === open.row.id)) closeMessage();
+    } catch (e) {
+      if (!unauthorized(e)) toast(errorText(e, t), "err");
+    }
+    await loadRef.current(true);
+  };
+  const actChecked = (action: MailAction, folderId?: number) => void act((data?.messages ?? []).filter((m) => checked.has(m.id)), action, folderId);
+
+  const star = async (m: { id: number; is_starred: boolean }) => {
+    const paint = (v: boolean) => {
+      setData((d) => d && { ...d, messages: d.messages.map((x) => (x.id === m.id ? { ...x, is_starred: v } : x)) });
+      setOpen((o) => o && { ...o, email: o.email?.id === m.id ? { ...o.email, is_starred: v } : o.email, thread: o.thread.map((x) => (x.id === m.id ? { ...x, is_starred: v } : x)) });
+    };
+    paint(!m.is_starred);
+    try {
+      await call(`mail/messages/${m.id}`, { method: "PATCH", json: { is_starred: !m.is_starred } });
+    } catch (e) {
+      paint(m.is_starred);
+      if (!unauthorized(e)) toast(errorText(e, t), "err");
+    }
+  };
+
+  const reply = (m: EmailFull, all: boolean, text = "") => {
+    const inbound = m.direction === "inbound";
+    const to = inbound ? m.from_address : m.to_addresses;
+    const others = all ? [...splitList(inbound ? m.to_addresses : ""), ...splitList(m.cc_addresses)].filter((a) => a.toLowerCase() !== user.email && !splitList(to).includes(a)) : [];
+    const subject = m.subject || "";
+    const intro = t("On {date}, {name} wrote:", { date: formatFull(m.created_at, locale), name: m.from_name || m.from_address });
+    const quote = `<div data-quote="1"><br><div>${escapeHtml(intro)}</div><blockquote style="margin:0 0 0 8px;padding-left:12px;border-left:2px solid #ccc;color:#555">${textToHtml((m.body_text || "").slice(0, 50_000))}</blockquote></div>`;
+    startCompose({ to, cc: [...new Set(others)].join(", "), subject: /^\s*re\s*:/i.test(subject) ? subject : `Re: ${subject}`, html: `${text ? textToHtml(text) : "<div><br></div>"}${quote}`, inReplyTo: m.message_id || undefined });
+  };
+
+  const cancelSchedule = async (m: EmailFull) => {
+    try {
+      await call(`mail/scheduled/${m.id}/cancel`, { method: "POST", json: {} });
+      closeMessage();
+      toast(t("Sending cancelled. The message is in your drafts."));
+    } catch (e) {
+      if (!unauthorized(e)) toast(errorText(e, t), "err");
+    }
+    void loadRef.current(true);
+  };
+  const reschedule = async (m: EmailFull, at: Date) => {
+    setRescheduling(false);
+    try {
+      const r = await call<{ scheduled_at: string }>(`mail/scheduled/${m.id}/reschedule`, { method: "POST", json: { scheduled_at: at.toISOString() } });
+      setOpen((o) => (o?.email ? { ...o, email: { ...o.email, scheduled_send_at: r.scheduled_at } } : o));
+      toast(t("Message scheduled"));
+    } catch (e) {
+      if (!unauthorized(e)) toast(errorText(e, t), "err");
+    }
+    void loadRef.current(true);
+  };
+
+  const emptyTrash = async () => {
+    setEmptying(false);
+    try {
+      // Page by page: the list holds up to 50 messages.
+      for (let i = 0; i < 100; i++) {
+        const r = await call<ListState>("mail/messages?folder=trash");
+        if (!r.messages.length) break;
+        await call("mail/messages/actions", { method: "POST", json: { ids: r.messages.map((m) => m.id), action: "delete" } });
+      }
+      toast(t("Trash emptied"));
+    } catch (e) {
+      if (!unauthorized(e)) toast(errorText(e, t), "err");
+    }
+    closeMessage();
+    void loadRef.current(true);
+  };
+
+  /* ------------------------------------------------------------ screen */
+
+  const label = place.folder === "custom" ? folders.folders.find((f) => f.id === place.id)?.name ?? "" : t(FOLDERS.find((f) => f.id === place.folder)!.label);
+  const showList = !open || column;
+
+  return (
+    <>
+      <SuiteShell
+        sidebar={(close) => (
+          <SuiteSidebar
+            view={page === "contacts" ? "contacts" : "mail"}
+            cta={{ label: t("New message"), icon: "pencil", onClick: () => (close(), startCompose({})) }}
+            onView={(v) => {
+              if (v === "calendar") return false;
+              close();
+              goTo(v === "mail" ? "/mail" : "/mail/contacts");
+              return true;
+            }}
+          >
+            <nav aria-label={t("Folders")} className="space-y-0.5">
+              {FOLDERS.map((f) => (
+                <SidebarItem
+                  key={f.id}
+                  icon={f.icon}
+                  label={t(f.label)}
+                  active={page === "mail" && place.folder === f.id}
+                  count={folders.counts[f.id as keyof FolderState["counts"]]}
+                  highlight={f.id === "inbox"}
+                  onClick={() => (close(), go({ folder: f.id }))}
+                >
+                  {f.id === "inbox" && (
+                    <button
+                      type="button"
+                      aria-label={t("Refresh")}
+                      title={t("Refresh")}
+                      onClick={async () => {
+                        setRefreshing(true);
+                        await loadRef.current(true);
+                        setRefreshing(false);
+                      }}
+                      className="me-1.5 grid h-7 w-7 place-items-center rounded-md text-fg/60 hover:bg-fg/[0.08] hover:text-fg"
+                    >
+                      <I n="refresh" className={cn("h-4 w-4", refreshing && "animate-spin")} />
+                    </button>
+                  )}
+                </SidebarItem>
+              ))}
+              <div className="flex h-10 items-center pt-2 text-sm">
+                <span className="flex-1 ps-3 text-xs font-semibold text-fg/60">{t("Folders")}</span>
+                <IconButton icon="plus" label={t("New folder")} onClick={() => setFolderForm("new")} />
+              </div>
+              {folders.folders.map((f) => (
+                <SidebarItem key={f.id} icon="folder" label={f.name} active={page === "mail" && place.id === f.id} count={f.unread} onClick={() => (close(), go({ folder: "custom", id: f.id }))}>
+                  <button type="button" onClick={() => setFolderForm(f)} aria-label={t("Edit folder {name}", { name: f.name })} title={t("Edit folder {name}", { name: f.name })} className="me-1.5 grid h-7 w-7 place-items-center rounded-md text-fg/60 opacity-0 hover:bg-fg/[0.08] hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                    <I n="pencil" className="h-3.5 w-3.5" />
+                  </button>
+                </SidebarItem>
+              ))}
+            </nav>
+          </SuiteSidebar>
+        )}
+        header={(openMenu) => (
+          <SuiteHeader
+            title={page === "contacts" ? t("Contacts") : page === "settings" ? t("Settings") : label}
+            onMenu={openMenu}
+            onAskAi={() => setAiOpen(true)}
+            actions={
+              page === "mail" && (
+                <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden rounded-full border border-fg/[0.12] md:grid" />
+              )
+            }
+            settings={{
+              onAllSettings: () => goTo("/mail/settings"),
+              onConnect: () => goTo("/mail/settings/connect"),
+              onAi: () => goTo("/mail/settings/ai"),
+              children: (
+                <>
+                  <p className="px-3 pb-1 pt-2 text-xs font-semibold text-fg/60">{t("Layout")}</p>
+                  {(["row", "column"] as const).map((l) => (
+                    <label key={l} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-fg/[0.05]">
+                      <input type="radio" name="layout" checked={settings.layout === l} onChange={() => void saveSettings({ layout: l }).catch((e) => toast(errorText(e, t), "err"))} className="h-4 w-4 accent-brand" />
+                      <span className="flex-1">{t(l === "row" ? "Row" : "Column")}</span>
+                      <LayoutPreview column={l === "column"} active={settings.layout === l} />
+                    </label>
+                  ))}
+                  <QuickToggle icon="threads" label={t("Conversation view")} checked={threads} onChange={(v) => (closeMessage(), setPageNo(1), void saveSettings({ conversation_view: v }).catch((e) => toast(errorText(e, t), "err")))} />
+                  {place.folder === "trash" && data && data.total > 0 && <QuickRow icon="trash" label={t("Trash")}><Button variant="danger" className="h-8 px-2" onClick={() => setEmptying(true)}>{t("Empty trash")}</Button></QuickRow>}
+                </>
+              ),
+            }}
+          >
+            {page === "mail" && <SearchBar words={words} search={search} onWords={setWords} onSearch={(s) => (closeMessage(), setSearch(s), setWords(s.q), setPageNo(1))} />}
+            {page === "contacts" && (
+              <div className="w-full max-w-xl">
+                <Input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t("Search contacts")} aria-label={t("Search contacts")} />
+              </div>
+            )}
+          </SuiteHeader>
+        )}
+      >
+        {page === "contacts" ? (
+          <ContactsPage data={contacts} query={contactQuery} onReload={() => (loadContacts(), void loadRef.current(true))} onWrite={(email) => startCompose({ to: email })} />
+        ) : page === "settings" ? (
+          <SettingsPage section={path[1] || "general"} onSection={(s) => navigate(`/mail/settings/${s}`)} signatures={signatures} onSignatures={loadSignatures} />
+        ) : (
+          <main className="flex min-h-0 flex-1 border-t border-fg/[0.08]">
+            {showList && (
+              <section aria-label={t("Messages")} className={cn("min-w-0 flex-col", column ? "w-full border-fg/[0.08] md:flex md:w-[380px] md:shrink-0 md:border-e" : "flex flex-1", column && (open ? "hidden" : "flex"))}>
+                <MessageList
+                  data={data} place={place} error={error} compact={column} selectedId={open?.row.id ?? null} checked={checked} filter={filter} sort={sort} searching={searching}
+                  onFilter={(f) => (setFilter(f), setPageNo(1))}
+                  onSort={() => (setSort(sort === "desc" ? "asc" : "desc"), setPageNo(1))}
+                  onPage={setPageNo}
+                  onCheck={setChecked}
+                  onOpen={(m) => void openRow(m)}
+                  onStar={(m) => void star(m)}
+                  onAction={actChecked}
+                  onRetry={() => void load()}
+                  onEmptyTrash={() => setEmptying(true)}
+                />
+              </section>
+            )}
+            {(open || column) && (
+              <section aria-label={t("Message")} className={cn("min-w-0 flex-1 flex-col", open ? "flex" : "hidden md:flex")}>
+                {!open ? (
+                  <p className="m-auto p-8 text-center text-sm text-fg/60">{t("Select a message to read")}</p>
+                ) : !open.email ? (
+                  <div className="m-auto"><Spinner /></div>
+                ) : (
+                  <MessageView
+                    key={open.email.id}
+                    email={open.email} thread={open.thread} place={place} folders={folders.folders} showBack={!column}
+                    onBack={closeMessage}
+                    onReply={reply}
+                    onAction={(a, id) => void act([open.row], a, id)}
+                    onStar={(m) => void star(m)}
+                    onAskAi={aiEnabled ? () => setAiOpen(true) : undefined}
+                    onCancelSchedule={() => open.email && void cancelSchedule(open.email)}
+                    onReschedule={() => setRescheduling(true)}
+                  />
+                )}
+              </section>
+            )}
+          </main>
+        )}
+      </SuiteShell>
+
+      {compose && signatures && <Compose key={compose.key} draft={compose.draft} contacts={contacts} signatures={signatures} aiEnabled={aiEnabled} onClose={() => setCompose(null)} onChanged={() => (void loadRef.current(true), loadContacts())} />}
+      {aiOpen && (
+        <AiPanel
+          email={page === "mail" ? open?.email ?? null : null}
+          enabled={aiEnabled}
+          onClose={() => setAiOpen(false)}
+          onUse={(text) => {
+            setAiOpen(false);
+            if (page === "mail" && open?.email) reply(open.email, false, text);
+            else startCompose({ html: textToHtml(text) });
+          }}
+        />
+      )}
+      {folderForm && <FolderModal folder={folderForm} onClose={() => setFolderForm(null)} onSaved={(s, removed) => (setFolders(s), setFolderForm(null), removed ? place.id === removed ? go({ folder: "inbox" }) : void loadRef.current(true) : undefined)} />}
+      {emptying && (
+        <Modal title={t("Empty trash")} onClose={() => setEmptying(false)} footer={<><Button variant="ghost" onClick={() => setEmptying(false)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => void emptyTrash()}>{t("Delete forever")}</Button></>}>
+          <p className="text-sm">{t("Every message in the trash will be deleted. This cannot be undone.")}</p>
+        </Modal>
+      )}
+      {rescheduling && open?.email && <ScheduleModal initial={open.email.scheduled_send_at ? utcDate(open.email.scheduled_send_at) : undefined} onPick={(d) => open.email && void reschedule(open.email, d)} onClose={() => setRescheduling(false)} />}
+    </>
+  );
+}
+
+function LayoutPreview({ column, active }: { column: boolean; active: boolean }) {
+  return (
+    <span aria-hidden="true" className={cn("flex h-9 w-14 gap-1 rounded-md border p-1", active ? "border-brand bg-brand/20" : "border-fg/20 bg-fg/[0.06]")}>
+      <span className="w-1.5 rounded-sm bg-fg/25" />
+      <span className="flex flex-1 flex-col justify-between py-0.5">{[0, 1, 2, 3].map((i) => <span key={i} className="h-0.5 rounded bg-fg/45" />)}</span>
+      {column && <span className="w-4 rounded-sm bg-fg/35" />}
+    </span>
+  );
+}
+
+function SearchBar({ words, search, onWords, onSearch }: { words: string; search: Search; onWords: (v: string) => void; onSearch: (s: Search) => void }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(search);
+  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+  const advanced = Object.entries(search).some(([k, v]) => k !== "q" && v);
+  const text = (k: "from" | "to" | "subject", label: string) => (
+    <Field label={t(label)}>
+      <Input value={form[k]} maxLength={120} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+    </Field>
+  );
+  return (
+    <div ref={ref} className="relative w-full max-w-xl">
+      <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-5 w-5 text-fg/55" />
+      <input value={words} onChange={(e) => onWords(e.target.value)} placeholder={t("Search mail")} aria-label={t("Search mail")} dir="auto" className="h-11 w-full rounded-xl border border-fg/[0.14] bg-transparent pe-20 ps-11 text-sm outline-none placeholder:text-fg/55 focus:border-brand" />
+      <span className="absolute end-1 top-1 flex">
+        {(words || advanced) && <IconButton icon="x" label={t("Clear search")} onClick={() => onSearch(EMPTY_SEARCH)} />}
+        <IconButton icon="filter" label={t("Advanced search")} aria-expanded={open} active={advanced} onClick={() => (setForm({ ...search, q: words }), setOpen(!open))} className={cn(advanced && "bg-brand/20")} />
+      </span>
+      {open && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSearch({ ...form, q: form.q.trim() });
+            setOpen(false);
+          }}
+          className="absolute inset-x-0 top-12 z-30 grid gap-4 rounded-2xl border border-fg/[0.12] bg-raised p-4 shadow-2xl sm:grid-cols-2"
+        >
+          {text("from", "From")}
+          {text("to", "To")}
+          {text("subject", "Subject")}
+          <Field label={t("Contains the words")}>
+            <Input value={form.q} maxLength={120} onChange={(e) => setForm({ ...form, q: e.target.value })} />
+          </Field>
+          <Field label={t("After")}>
+            <Input type="date" value={form.after} onChange={(e) => setForm({ ...form, after: e.target.value })} />
+          </Field>
+          <Field label={t("Before")}>
+            <Input type="date" value={form.before} onChange={(e) => setForm({ ...form, before: e.target.value })} />
+          </Field>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={!!form.has_attachment} onChange={(e) => setForm({ ...form, has_attachment: e.target.checked ? "1" : "" })} className="h-4 w-4 accent-brand" />
+            {t("Has attachments")}
+          </label>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => (onSearch(EMPTY_SEARCH), setOpen(false))}>{t("Clear")}</Button>
+            <Button type="submit" variant="primary">{t("Search")}</Button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function FolderModal({ folder, onClose, onSaved }: { folder: Folder | "new"; onClose: () => void; onSaved: (s: FolderState, removed?: number) => void }) {
+  const t = useT();
+  const { call } = useSuite();
+  const existing = folder === "new" ? null : folder;
+  const [name, setName] = useState(existing?.name ?? "");
+  const [error, setError] = useState("");
+  const run = async (method: string) => {
+    setError("");
+    try {
+      onSaved(await call<FolderState>(`mail/folders${existing ? `/${existing.id}` : ""}`, { method, ...(method === "DELETE" ? {} : { json: { name: name.trim() } }) }), method === "DELETE" ? existing?.id : undefined);
+    } catch (e) {
+      setError(errorText(e, t));
+    }
+  };
+  const save = () => void run(existing ? "PATCH" : "POST");
+  return (
+    <Modal
+      title={t(existing ? "Edit folder" : "New folder")}
+      onClose={onClose}
+      footer={
+        <>
+          {existing && <Button variant="danger" className="me-auto" onClick={() => void run("DELETE")}>{t("Delete folder")}</Button>}
+          <Button variant="primary" disabled={!name.trim()} onClick={save}>{t(existing ? "Save" : "Create")}</Button>
+        </>
+      }
+    >
+      <form onSubmit={(e) => (e.preventDefault(), name.trim() && save())} className="space-y-4">
+        <Field label={t("Name")} hint={existing ? t("If you delete the folder, its messages go back to the inbox.") : undefined}>
+          <Input value={name} autoFocus maxLength={60} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        {error && <Notice>{error}</Notice>}
+      </form>
+    </Modal>
+  );
+}
