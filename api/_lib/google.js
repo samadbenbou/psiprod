@@ -19,6 +19,11 @@ const enc = encodeURIComponent;
 
 export const googleConfigured = () => !!(env('GOOGLE_CLIENT_ID') && env('GOOGLE_CLIENT_SECRET'));
 export const googleAccount = () => one('SELECT account_id, email, error, connected_at FROM cal_google WHERE id = 1');
+/** True when new video links can be Google Meet links. */
+export async function meetReady() {
+  const g = googleConfigured() ? await googleAccount() : null;
+  return !!g && !g.error;
+}
 const redirectUri = (/** @type {string} */ origin) => `${origin}/api/calendar/google/callback`;
 
 /** Error of a Google call, with the HTTP status. */

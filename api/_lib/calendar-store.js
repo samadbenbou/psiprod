@@ -9,7 +9,7 @@ import { getPool, one, query, ready, rows } from './db.js';
 import { fail, isEmail, str } from './http.js';
 import { DAY, DEFAULT_TZ, MINUTE, cleanRule, dbTime, expand, holidays, isTimeZone, isoWall, parseWall, ruleUntil, seriesEnd, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, downloadIcs, parseIcs } from './calendar-ics.js';
-import { syncGoogle, syncGoogleEvents, useMeet } from './google.js';
+import { meetReady, syncGoogle, syncGoogleEvents, useMeet } from './google.js';
 import { calendarMailReady, deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 
 /** @typedef {{ id: number, email: string, display_name: string, role: string }} Account */
@@ -480,6 +480,12 @@ const guarded = (resources, fn) => (resources.length ? withLock('resources', fn)
  * @returns {Promise<any>} the event with details
  */
 export async function createEvent({ accountId, calendarId, input, source }) {
+  // "meet": only a Google Meet link will do (a link put in an e-mail), so there is no other room to fall back to.
+  const meetOnly = input.video_url === 'meet';
+  if (meetOnly) {
+    if (!(await meetReady())) fail(409, 'google_not_connected');
+    input = { ...input, video_url: 'auto' };
+  }
   const columns = eventColumns(input);
   const guests = cleanGuests(input.attendees);
   const resources = ids(input.resources);
@@ -491,6 +497,10 @@ export async function createEvent({ accountId, calendarId, input, source }) {
     return e;
   });
   if (input.video_url === 'auto') await useMeet(row);
+  if (meetOnly && !row.video_url.startsWith('https://meet.google.com/')) {
+    await query('DELETE FROM cal_events WHERE id = $1', [row.id]);
+    fail(502, 'google_failed');
+  }
   return (await withDetails([row]))[0];
 }
 

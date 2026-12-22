@@ -26,7 +26,7 @@ import { requireAccount } from './webmail.js';
 import { logActivity } from './activity.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, expand, isTimeZone, isoWall, parseWall, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, calendarUrl, parseIcs } from './calendar-ics.js';
-import { chooseCalendars, consentUrl, disconnectGoogle, finishConsent, googleAccount, googleCalendars, googleConfigured, syncGoogle } from './google.js';
+import { chooseCalendars, consentUrl, disconnectGoogle, finishConsent, googleAccount, googleCalendars, googleConfigured, meetReady, syncGoogle } from './google.js';
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
@@ -114,8 +114,9 @@ async function meRoute(res, me) {
 
 /** The Google account of the team (administrators). @param {Req} req @param {Res} res @param {Account} me @param {string[]} seg @param {string} method */
 async function googleRoute(req, res, me, seg, method) {
-  if (me.role !== 'admin') fail(403, 'forbidden');
   const action = seg[2] || '';
+  if (method === 'GET' && !action) return sendJson(res, 200, { configured: googleConfigured(), connected: await meetReady() });
+  if (me.role !== 'admin') fail(403, 'forbidden');
   if (method === 'DELETE' && !action) {
     await disconnectGoogle();
     return sendJson(res, 200, { calendars: await calendarsOf(me) });
