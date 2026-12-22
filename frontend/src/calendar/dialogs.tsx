@@ -20,7 +20,6 @@ export function CopyField({ value, label }: { value: string; label: string }) {
     <div className="flex gap-2">
       <Input readOnly value={value} aria-label={label} dir="ltr" onFocus={(e) => e.target.select()} className="min-w-0 text-xs" />
       <Button
-        className="h-11"
         onClick={() =>
           navigator.clipboard.writeText(value).then(
             () => toast(t("Link copied")),
@@ -339,7 +338,7 @@ export function SyncModal({ me, onClose, setCalendars }: LayerProps) {
           <div className="grid gap-3 sm:grid-cols-[2fr_1fr_auto]">
             <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/basic.ics" aria-label={t("Calendar link")} dir="ltr" required />
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Name (optional)")} aria-label={t("Name (optional)")} maxLength={120} />
-            <Button type="submit" variant="primary" className="h-11" disabled={busy || !url.trim()}>
+            <Button type="submit" variant="primary" disabled={busy || !url.trim()}>
               {t("Add")}
             </Button>
           </div>

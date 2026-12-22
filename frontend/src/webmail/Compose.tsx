@@ -286,7 +286,7 @@ function AddressField({ label, value, onChange, contacts, autoFocus, children }:
       </label>
       {children}
       {matches.length > 0 && (
-        <ul className="absolute inset-x-4 top-full z-10 rounded-xl border border-fg/[0.12] bg-raised p-1 shadow-xl">
+        <ul className="absolute inset-x-4 top-full z-10 rounded-xl border border-fg/10 bg-surface p-1 shadow-xl">
           {matches.map((p, i) => (
             <li key={p.email}>
               <button type="button" onClick={() => pick(p.email)} className={cn("flex w-full gap-2 rounded-lg px-3 py-2 text-start text-sm hover:bg-fg/[0.08]", i === active && "bg-fg/[0.08]")}>

@@ -5,7 +5,7 @@ import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { SuiteGate, useSuite } from "../suite/session";
 import { QuickRow, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
-import { Button, IconButton, Modal, Notice, Spinner, useDismiss } from "../suite/ui";
+import { Button, IconButton, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { AGENDA_DAYS, AgendaView } from "./AgendaView";
 import { BookingLinksModal } from "./BookingLinks";
 import { CalendarSettingsModal, HolidaysModal, LayerModal, RoomsModal, SyncModal } from "./dialogs";
@@ -84,7 +84,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const t = useT();
   const lang = useLang();
   const locale = LOCALES[lang];
-  const { call, toast, user } = useSuite();
+  const { call, toast } = useSuite();
   const s = me.settings;
   const tz = s.timezone;
   const [params, setParams] = useSearchParams();
@@ -271,23 +271,22 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         sidebar={(shut) => (
           <SuiteSidebar
             view="calendar"
-            cta={{
-              label: t("Add event"),
-              icon: "plus",
-              onClick: () => {
-                shut();
-                newEvent();
-              },
-            }}
             footer={<SyncCard onClick={() => (shut(), setDialog({ type: "sync" }))} />}
           >
-            <SidebarContent me={me} email={user.email} setCalendars={setCalendars} open={(d) => (shut(), setDialog(d))} />
+            <SidebarContent me={me} setCalendars={setCalendars} open={(d) => (shut(), setDialog(d))} />
           </SuiteSidebar>
         )}
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            title={null}
+            cta={{ label: t("Add event"), icon: "plus", onClick: () => newEvent() }}
+            title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={today} />}
+            actions={
+              <>
+                <Steps onStep={step} onToday={today} />
+                <ViewTabs view={view} onChange={setView} className="max-sm:hidden" />
+              </>
+            }
             settings={{
               onAllSettings: () => setDialog({ type: "settings" }),
               onConnect: () => setDialog({ type: "sync" }),
@@ -317,12 +316,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className="flex min-h-0 flex-1 flex-col gap-3 pt-3 sm:gap-5 sm:px-6 sm:pb-6 sm:pt-5 lg:px-10" aria-busy={state === "loading"}>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-3 sm:px-0">
-            <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onStep={step} onToday={today} />
-            <ViewTabs view={view} onChange={setView} />
-          </div>
-          <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-t border-fg/[0.07] bg-surface sm:rounded-2xl sm:border sm:shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <main className="flex min-h-0 flex-1 flex-col gap-3 sm:px-4 sm:pb-4 lg:px-10 lg:pb-8" aria-busy={state === "loading"}>
+          <ViewTabs view={view} onChange={setView} className="mx-4 sm:hidden" />
+          <section className={cn(cardCls, "relative flex min-h-0 flex-1 flex-col overflow-hidden max-sm:rounded-none max-sm:border-x-0")}>
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -374,12 +370,12 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 }
 
 /** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
-function ViewTabs({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+function ViewTabs({ view, onChange, className }: { view: View; onChange: (v: View) => void; className?: string }) {
   const t = useT();
   return (
-    <div role="group" aria-label={t("View")} className="flex rounded-lg border border-fg/10 bg-surface p-1 max-sm:w-full">
+    <div role="group" aria-label={t("View")} className={cn("flex h-10 items-center rounded-lg border border-fg/10 bg-surface p-1", className)}>
       {VIEWS.map(([v, label]) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-8 rounded-md px-3 text-[13px] font-medium transition-colors max-sm:flex-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full rounded-md px-3 text-[13px] font-medium transition-colors max-sm:flex-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
           {t(label)}
         </button>
       ))}
@@ -387,32 +383,50 @@ function ViewTabs({ view, onChange }: { view: View; onChange: (v: View) => void 
   );
 }
 
-/** "December 2026 ▾  ‹ Today ›" */
-function Period({ view, from, anchor, now, first, onPick, onStep, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onStep: (n: number) => void; onToday: () => void }) {
+function Steps({ onStep, onToday }: { onStep: (n: number) => void; onToday: () => void }) {
+  const t = useT();
+  return (
+    <div className="flex h-10 items-center rounded-lg border border-fg/10 bg-surface">
+      <IconButton icon="chevronLeft" label={t("Previous")} onClick={() => onStep(-1)} className="rtl:rotate-180" />
+      <button type="button" onClick={onToday} className="h-full border-x border-fg/10 px-3 text-sm font-medium hover:bg-fg/[0.03]">
+        {t("Today")}
+      </button>
+      <IconButton icon="chevronRight" label={t("Next")} onClick={() => onStep(1)} className="rtl:rotate-180" />
+    </div>
+  );
+}
+
+/** "December 2026 ▾": opens a small month to pick a date. */
+function Period({ view, from, anchor, now, first, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onToday: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const [open, setOpen] = useState(false);
+  // The header clips what is longer than a line, so the month is placed on the window.
+  const [at, setAt] = useState<{ top: number; insetInlineStart: number }>();
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   // A week belongs to the month of its fourth day.
   const shown = view === "week" ? from + 3 * DAY : anchor;
   const label = view === "day" ? fmt(anchor, locale, { day: "numeric", month: "long", year: "numeric" }) : fmt(shown, locale, { month: "long", year: "numeric" });
   return (
-    <div className="relative flex min-w-0 items-center gap-2 max-sm:w-full" ref={ref}>
-      <h1 className="-ms-2 min-w-0 max-sm:flex-1">
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-10 max-w-full items-center gap-2 rounded-lg px-2 text-xl font-bold tracking-tight hover:bg-fg/[0.04] sm:text-2xl">
-          <span className="truncate first-letter:uppercase">{label}</span>
+    <div ref={ref}>
+      <h1>
+        <button
+          type="button"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
+            setOpen(!open);
+          }}
+          aria-expanded={open}
+          className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
+        >
+          <span className="truncate first-letter:uppercase max-sm:hidden">{label}</span>
+          <span className="truncate first-letter:uppercase sm:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
           <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
         </button>
       </h1>
-      <div className="flex items-center rounded-lg border border-fg/10 bg-surface">
-        <IconButton icon="chevronLeft" label={t("Previous")} onClick={() => onStep(-1)} className="rtl:rotate-180" />
-        <button type="button" onClick={onToday} className="h-9 border-x border-fg/10 px-3 text-sm font-medium hover:bg-fg/[0.03]">
-          {t("Today")}
-        </button>
-        <IconButton icon="chevronRight" label={t("Next")} onClick={() => onStep(1)} className="rtl:rotate-180" />
-      </div>
       {open && (
-        <div className="absolute start-0 top-full z-40 mt-2 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm shadow-xl">
+        <div style={at} className="fixed z-40 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm font-normal tracking-normal shadow-xl">
           <MiniMonth
             value={anchor}
             now={now}

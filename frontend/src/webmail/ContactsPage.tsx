@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { cn } from "../lib/utils";
+import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
-import { Avatar, Button, Field, IconButton, Input, Modal, Notice, Spinner } from "../suite/ui";
+import { Avatar, Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls } from "../suite/ui";
 import { errorText } from "./errors";
 import { EMAIL_RE } from "./format";
 import { useT } from "./strings";
@@ -16,16 +18,16 @@ export function ContactsPage({ data, query, onReload, onWrite }: { data: Contact
   const items = data.items.filter((c) => !q || `${c.name} ${c.email} ${c.company} ${c.phone}`.toLowerCase().includes(q));
   const suggestions = data.suggestions.filter((s) => !q || s.email.includes(q)).slice(0, 30);
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto border-t border-fg/[0.08] px-4 py-5 md:px-6">
-      <div className="mx-auto max-w-4xl">
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 lg:px-10">
+      <div>
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className="text-sm text-fg/65">{data.items.length === 1 ? t("1 contact") : t("{n} contacts", { n: data.items.length })}</p>
-          <Button variant="primary" onClick={() => setEditing(EMPTY)}>{t("Add contact")}</Button>
+          <Button variant="primary" onClick={() => setEditing(EMPTY)}><I n="plus" />{t("Add contact")}</Button>
         </div>
-        {items.length === 0 && <p className="rounded-xl border border-dashed border-fg/[0.15] p-8 text-center text-sm text-fg/65">{t(q ? "No contacts match" : "Save the people you write to often, and find them while you type an address.")}</p>}
-        <ul>
+        {items.length === 0 && <p className="rounded-2xl border border-dashed border-fg/[0.15] p-8 text-center text-sm text-fg/65">{t(q ? "No contacts match" : "Save the people you write to often, and find them while you type an address.")}</p>}
+        <ul className={cn(items.length > 0 && cardCls)}>
           {items.map((c) => (
-            <li key={c.id} className="flex items-center gap-3 border-b border-fg/[0.07] py-3">
+            <li key={c.id} className="flex items-center gap-3 border-b border-fg/[0.05] px-5 py-3 last:border-0">
               <Avatar email={c.email} className="h-9 w-9 text-sm" />
               <button type="button" onClick={() => setEditing(c)} className="min-w-0 flex-1 text-start">
                 <span className="block truncate text-sm font-semibold">{c.name || c.email}{c.company && <span className="ms-2 font-normal text-fg/60">{c.company}</span>}</span>
@@ -37,10 +39,10 @@ export function ContactsPage({ data, query, onReload, onWrite }: { data: Contact
         </ul>
         {suggestions.length > 0 && (
           <>
-            <h2 className="mb-1 mt-8 text-sm font-semibold">{t("From your messages")}</h2>
-            <ul>
+            <h2 className="mb-3 mt-8 font-semibold">{t("From your messages")}</h2>
+            <ul className={cardCls}>
               {suggestions.map((s) => (
-                <li key={s.email} className="flex items-center gap-3 border-b border-fg/[0.07] py-2.5">
+                <li key={s.email} className="flex items-center gap-3 border-b border-fg/[0.05] px-5 py-2 last:border-0">
                   <Avatar email={s.email} className="h-8 w-8 text-xs" />
                   <span className="min-w-0 flex-1 truncate text-sm" dir="ltr">{s.email}</span>
                   <Button variant="ghost" onClick={() => setEditing({ ...EMPTY, email: s.email })}>{t("Add")}</Button>

@@ -264,7 +264,7 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
           <Group label={t("Video call")}>
             <div className="flex gap-2">
               <Input value={video === "auto" ? t("A link is created when you save") : video} readOnly={video === "auto"} onChange={(e) => setVideo(e.target.value)} placeholder="https://" aria-label={t("Video call link")} dir={video === "auto" ? undefined : "ltr"} />
-              <Button className="h-11" onClick={() => setVideo(video ? "" : s.video_link || "auto")}>{video ? t("Remove") : t("Add link")}</Button>
+              <Button onClick={() => setVideo(video ? "" : s.video_link || "auto")}>{video ? t("Remove") : t("Add link")}</Button>
             </div>
           </Group>
         </div>

@@ -11,7 +11,7 @@ import { useT } from "./strings";
 import type { EmailFull, Folder, MailAction, Place } from "./types";
 
 export function MessageView({
-  email, thread, place, folders, showBack, onBack, onReply, onAction, onStar, onAskAi, onCancelSchedule, onReschedule,
+  email, thread, place, folders, showBack, onBack, onReply, onAction, onStar, onCancelSchedule, onReschedule,
 }: {
   email: EmailFull;
   thread: EmailFull[];
@@ -22,7 +22,6 @@ export function MessageView({
   onReply: (m: EmailFull, all: boolean) => void;
   onAction: (a: MailAction, folderId?: number) => void;
   onStar: (m: EmailFull) => void;
-  onAskAi?: () => void;
   onCancelSchedule: () => void;
   onReschedule: () => void;
 }) {
@@ -36,16 +35,15 @@ export function MessageView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center border-b border-fg/[0.08] px-2 py-1.5 md:px-4">
+      <div className="flex shrink-0 flex-wrap items-center border-b border-fg/[0.06] px-2 py-1.5 md:px-4">
         <IconButton icon="back" label={t("Back to messages")} onClick={onBack} className={showBack ? "rtl:rotate-180" : "md:hidden rtl:rotate-180"} />
         {actionsFor(place).filter(([a]) => a !== "read").map(([a, icon, label]) => <IconButton key={a} icon={icon} label={t(label)} onClick={() => onAction(a)} />)}
         {movable && <MoveSelect folders={folders.filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
-        {onAskAi && <IconButton icon="sparkles" label={t("Ask AI about this message")} onClick={onAskAi} />}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
         <div className="mx-auto max-w-4xl">
-          <h1 className="text-xl font-semibold" dir="auto">{email.subject || t("(no subject)")}</h1>
+          <h1 className="text-xl font-bold tracking-tight" dir="auto">{email.subject || t("(no subject)")}</h1>
           {email.folder === "scheduled" && email.scheduled_send_at && (
             <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-brand/50 bg-brand/10 px-4 py-3 text-sm">
               <I n="clock" className="h-4 w-4 shrink-0" />

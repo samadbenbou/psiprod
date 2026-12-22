@@ -1,6 +1,7 @@
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
+import { SidebarTitle } from "../suite/SuiteShell";
 import type { Dialog } from "./CalendarApp";
 import { errorText } from "./form";
 import { CalIcon } from "./icons";
@@ -13,7 +14,7 @@ export function calendarName(c: Calendar, t: (s: string) => string) {
 }
 
 /** Account, layers (one tick each), and what can be added. */
-export function SidebarContent({ me, email, setCalendars, open }: { me: Me; email: string; setCalendars: (c: Calendar[]) => void; open: (d: Dialog) => void }) {
+export function SidebarContent({ me, setCalendars, open }: { me: Me; setCalendars: (c: Calendar[]) => void; open: (d: Dialog) => void }) {
   const t = useT();
   const { call, toast } = useSuite();
   const toggle = async (c: Calendar) => {
@@ -51,18 +52,18 @@ export function SidebarContent({ me, email, setCalendars, open }: { me: Me; emai
   );
   const plus = <I n="plus" className="h-[18px] w-[18px] shrink-0" />;
   return (
-    <div className="space-y-4 pb-3">
+    <div>
       <section>
-        <h2 className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-fg/55" title={email}>{t("My calendars")}</h2>
+        <SidebarTitle>{t("My calendars")}</SidebarTitle>
         <ul>{mine.map(layer)}</ul>
         {action(plus, t("Add calendar"), { type: "layer" })}
       </section>
       <section>
-        <h2 className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-fg/55">{t("Other calendars")}</h2>
+        <SidebarTitle>{t("Other calendars")}</SidebarTitle>
         <ul>{other.map(layer)}</ul>
         {action(plus, t("Add holiday calendars"), { type: "holidays" })}
       </section>
-      <section className="border-t border-fg/[0.07] pt-3">
+      <section className="mt-3 border-t border-fg/[0.07] pt-3">
         {action(<I n="link" className="h-[18px] w-[18px] shrink-0" />, t("Booking links"), { type: "booking" })}
         {me.user.role === "admin" && action(<CalIcon n="door" className="h-[18px] w-[18px] shrink-0" />, t("Rooms and equipment"), { type: "rooms" })}
       </section>
