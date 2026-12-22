@@ -125,7 +125,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
             <p className="mb-2 font-semibold">{t("Will you attend?")}</p>
             <div className="flex flex-wrap gap-2">
               {(["accepted", "tentative", "declined"] as const).map((x) => (
-                <Button key={x} variant={e.my_status === x ? "primary" : "outline"} className="h-9" onClick={() => void run(() => call(`calendar/events/${e.id}/rsvp`, { method: "POST", json: { status: x } }), t("Answer saved"))}>
+                <Button key={x} variant={e.my_status === x ? "primary" : "outline"} className="!h-9" onClick={() => void run(() => call(`calendar/events/${e.id}/rsvp`, { method: "POST", json: { status: x } }), t("Answer saved"))}>
                   {t({ accepted: "Yes", tentative: "Maybe", declined: "No" }[x])}
                 </Button>
               ))}

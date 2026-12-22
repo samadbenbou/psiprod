@@ -101,9 +101,9 @@ function SlotPicker({ page, booking, value, onChange, tz, onTz, version }: { pag
           }}
         />
         <label className="mt-4 flex items-center gap-2 text-sm text-fg/70">
-          <I n="language" className="h-4 w-4 shrink-0" />
+          <I n="clock" className="h-4 w-4 shrink-0" />
           <span className="sr-only">{t("Time zone")}</span>
-          <Select value={tz} onChange={(e) => onTz(e.target.value)} className="h-9">
+          <Select value={tz} onChange={(e) => onTz(e.target.value)} className="!h-9">
             {zoneList(tz).map((z) => (
               <option key={z} value={z}>
                 {z === "Africa/Casablanca" ? "Casablanca" : z.replace(/_/g, " ")}

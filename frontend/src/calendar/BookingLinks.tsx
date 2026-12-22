@@ -213,9 +213,9 @@ function PageForm({ me, page, onBack, onSaved, onDeleted }: { me: Me; page: Part
                   <div className="space-y-2">
                     {ranges.map((r, j) => (
                       <div key={j} className="flex items-center gap-2" dir="ltr">
-                        <Input type="time" aria-label={`${name}, ${t("from")}`} value={r[0]} onChange={(e) => setDay(i + 1, ranges.map((x, k) => (k === j ? [e.target.value, x[1]] : x)))} className="h-9 w-28 px-2" />
+                        <Input type="time" aria-label={`${name}, ${t("from")}`} value={r[0]} onChange={(e) => setDay(i + 1, ranges.map((x, k) => (k === j ? [e.target.value, x[1]] : x)))} className="!h-9 !w-28 !px-2" />
                         <span>–</span>
-                        <Input type="time" aria-label={`${name}, ${t("to")}`} value={r[1]} onChange={(e) => setDay(i + 1, ranges.map((x, k) => (k === j ? [x[0], e.target.value] : x)))} className="h-9 w-28 px-2" />
+                        <Input type="time" aria-label={`${name}, ${t("to")}`} value={r[1]} onChange={(e) => setDay(i + 1, ranges.map((x, k) => (k === j ? [x[0], e.target.value] : x)))} className="!h-9 !w-28 !px-2" />
                         <IconButton icon="x" label={t("Remove these hours")} onClick={() => setDay(i + 1, ranges.filter((_, k) => k !== j))} />
                         {j === ranges.length - 1 && ranges.length < 6 && <IconButton icon="plus" label={t("Add hours")} onClick={() => setDay(i + 1, [...ranges, ["19:00", "20:00"]])} />}
                       </div>

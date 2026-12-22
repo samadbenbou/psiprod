@@ -174,7 +174,7 @@ function Shares({ me, id }: { me: Me; id: number }) {
           {shares.map((x) => (
             <div key={x.account_id} className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate text-sm">{x.display_name || x.email}</span>
-              <Select aria-label={t("Permission of {name}", { name: x.email })} value={x.permission} onChange={(e) => void put(shares.map((y) => (y === x ? { ...y, permission: e.target.value as Share["permission"] } : y)))} className="h-9 w-44">
+              <Select aria-label={t("Permission of {name}", { name: x.email })} value={x.permission} onChange={(e) => void put(shares.map((y) => (y === x ? { ...y, permission: e.target.value as Share["permission"] } : y)))} className="!h-9 !w-44">
                 <option value="freebusy">{t("Free or busy only")}</option>
                 <option value="read">{t("Can view")}</option>
                 <option value="write">{t("Can edit")}</option>

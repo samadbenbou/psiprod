@@ -34,7 +34,7 @@ export function AgendaView({ from, items, now, onOpen, onCreate }: { from: numbe
         <section key={d} className="flex gap-3 border-b border-fg/[0.08] py-3 sm:gap-6">
           <h2 className="w-14 shrink-0 text-center sm:w-20">
             <span className={cn("mx-auto grid h-9 w-9 place-items-center rounded-lg text-lg font-semibold tabular-nums", d === today && "bg-brand text-white")}>{new Date(d).getUTCDate()}</span>
-            <span className="text-xs text-fg/60">{fmt(d, locale, { weekday: "short", month: "short" })}</span>
+            <span className="text-xs text-fg/60">{fmt(d, locale, { weekday: "short" })}, {fmt(d, locale, { month: "short" })}</span>
           </h2>
           <ul className="min-w-0 flex-1 space-y-0.5">
             {list.map((e) => (

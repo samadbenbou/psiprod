@@ -38,7 +38,8 @@ export function fromWall(wall: number, tz: string) {
 /** "YYYY-MM-DDTHH:mm" */
 export const wallText = (wall: number) => new Date(wall).toISOString().slice(0, 16);
 export const dateText = (wall: number) => new Date(wall).toISOString().slice(0, 10);
-export const parseWall = (s: string) => Date.parse(`${s.length === 10 ? `${s}T00:00` : s.slice(0, 16)}:00Z`);
+/** NaN when the text is not a date. */
+export const parseWall = (s: string) => (/^\d{4}-\d\d-\d\d/.test(s) ? Date.parse(`${s.length === 10 ? `${s}T00:00` : s.slice(0, 16)}:00Z`) : NaN);
 export const startOfDay = (wall: number) => Math.floor(wall / DAY) * DAY;
 export const startOfWeek = (wall: number, first: number) => {
   const d = startOfDay(wall);

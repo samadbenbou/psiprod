@@ -128,7 +128,7 @@ export function TimeGrid({
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" tabIndex={-1}>
         <div className="sticky top-0 z-20 bg-canvas">
           <div className="flex border-b border-fg/[0.1]">
-            <div className="flex w-14 shrink-0 items-center justify-end pe-2 text-[11px] text-fg/60 sm:w-20 sm:text-xs">
+            <div className="flex w-14 shrink-0 items-center justify-end pe-1 text-[10px] text-fg/60 sm:pe-2 sm:w-20 sm:text-xs">
               <span className="truncate" title={tz}>{zoneName(tz)}</span>
             </div>
             <div className="grid flex-1" style={cols}>
@@ -200,11 +200,11 @@ export function TimeGrid({
                         ev.stopPropagation();
                         if (!dragged.current) onOpen(e);
                       }}
-                      className={cn("absolute overflow-hidden rounded-md px-1.5 py-0.5 text-start text-xs leading-tight shadow-sm focus-visible:z-10", look.className, e.can_edit && "sm:cursor-grab", draft?.e?.key === e.key && "opacity-40")}
+                      className={cn("absolute flex flex-col justify-start overflow-hidden rounded-md px-1.5 py-1 text-start text-xs leading-tight shadow-sm focus-visible:z-10", look.className, e.can_edit && "sm:cursor-grab", draft?.e?.key === e.key && "opacity-40")}
                       style={{ ...look.style, top: (top / 60) * ROW + 1, height, insetInlineStart: `calc(${(col / n) * 100}% + 2px)`, width: `calc(${100 / n}% - 5px)` }}
                       title={`${eventTitle(e, t)} · ${hm(e.from)} – ${hm(e.to)}`}
                     >
-                      <span className={cn("block font-semibold", height < 34 ? "truncate" : "line-clamp-2 break-words")}>
+                      <span className={cn("block shrink-0 font-semibold", height < 56 ? "truncate" : "line-clamp-2 break-words")}>
                         {e.kind === "focus" && <span aria-hidden="true">◆ </span>}
                         {eventTitle(e, t)}
                         {height < 34 && <span className="font-normal opacity-85">, {hm(e.from)}</span>}
@@ -246,7 +246,7 @@ export function EventBar({ e, onOpen, className, style, time }: { e: Placed; onO
         onOpen(e);
       }}
       title={eventTitle(e, t)}
-      className={cn("flex min-w-0 items-center gap-1.5 overflow-hidden rounded-md px-1.5 text-start text-xs", look.className, className)}
+      className={cn("flex min-w-0 items-center gap-1 overflow-hidden rounded-md px-1 text-start text-[11px] sm:gap-1.5 sm:px-1.5 sm:text-xs", look.className, className)}
       style={{ ...look.style, ...style }}
     >
       {time && !e.ghost && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: e.tint }} />}

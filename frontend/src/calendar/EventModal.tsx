@@ -102,6 +102,8 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
+    // An address left half typed must not be dropped silently.
+    if ((ev.target as HTMLElement).querySelector('[aria-invalid="true"]')) return setError(t("One of the guest addresses is not valid."));
     if (!title.trim()) return setError(t("Add a title."));
     if (!validTimes) return setError(t("The end must be after the start."));
     setSaving(true);
@@ -261,8 +263,8 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
           </Field>
           <Group label={t("Video call")}>
             <div className="flex gap-2">
-              <Input value={video === "auto" ? t("A link is created when you save") : video} readOnly={video === "auto"} onChange={(e) => setVideo(e.target.value)} placeholder="https://" aria-label={t("Video call link")} dir={video && video !== "auto" ? "ltr" : undefined} />
-              <Button onClick={() => setVideo(video ? "" : s.video_link || "auto")}>{video ? t("Remove") : t("Add link")}</Button>
+              <Input value={video === "auto" ? t("A link is created when you save") : video} readOnly={video === "auto"} onChange={(e) => setVideo(e.target.value)} placeholder="https://" aria-label={t("Video call link")} dir={video === "auto" ? undefined : "ltr"} />
+              <Button className="h-11" onClick={() => setVideo(video ? "" : s.video_link || "auto")}>{video ? t("Remove") : t("Add link")}</Button>
             </div>
           </Group>
         </div>
@@ -330,7 +332,7 @@ function RepeatFields({ rule, start, onChange }: { rule: Rule; start: number; on
     <div className="space-y-4 rounded-xl border border-fg/[0.12] p-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span>{t("Every")}</span>
-        <Input type="number" min={1} max={99} aria-label={t("Interval")} value={rule.interval} onChange={(e) => onChange({ ...rule, interval: Math.min(99, Math.max(1, Number(e.target.value) || 1)) })} className="h-9 w-20" />
+        <Input type="number" min={1} max={99} aria-label={t("Interval")} value={rule.interval} onChange={(e) => onChange({ ...rule, interval: Math.min(99, Math.max(1, Number(e.target.value) || 1)) })} className="!h-9 !w-20" />
         <span>{t(unit)}</span>
       </div>
       {rule.freq === "WEEKLY" && (
@@ -346,19 +348,19 @@ function RepeatFields({ rule, start, onChange }: { rule: Rule; start: number; on
         </div>
       )}
       {rule.freq === "MONTHLY" && (
-        <Select aria-label={t("Day of the month")} value={rule.monthly} onChange={(e) => onChange({ ...rule, monthly: e.target.value as Rule["monthly"] })} className="h-10 sm:w-72">
+        <Select aria-label={t("Day of the month")} value={rule.monthly} onChange={(e) => onChange({ ...rule, monthly: e.target.value as Rule["monthly"] })} className="!h-10 sm:!w-72">
           <option value="date">{t("On day {n}", { n: new Date(start).getUTCDate() })}</option>
           <option value="weekday">{nthText(start, lang, t)}</option>
         </Select>
       )}
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Select aria-label={t("Ends")} value={rule.end} onChange={(e) => onChange({ ...rule, end: e.target.value as Rule["end"] })} className="h-10 w-auto">
+        <Select aria-label={t("Ends")} value={rule.end} onChange={(e) => onChange({ ...rule, end: e.target.value as Rule["end"] })} className="!h-10 !w-auto">
           <option value="never">{t("Never ends")}</option>
           <option value="until">{t("Ends on a date")}</option>
           <option value="count">{t("Ends after a number of times")}</option>
         </Select>
-        {rule.end === "until" && <Input type="date" aria-label={t("End date")} value={rule.until} min={wallText(start).slice(0, 10)} onChange={(e) => e.target.value && onChange({ ...rule, until: e.target.value })} className="h-10 w-44" />}
-        {rule.end === "count" && <Input type="number" min={1} max={999} aria-label={t("Number of times")} value={rule.count} onChange={(e) => onChange({ ...rule, count: Math.min(999, Math.max(1, Number(e.target.value) || 1)) })} className="h-10 w-24" />}
+        {rule.end === "until" && <Input type="date" aria-label={t("End date")} value={rule.until} min={wallText(start).slice(0, 10)} onChange={(e) => e.target.value && onChange({ ...rule, until: e.target.value })} className="!h-10 !w-44" />}
+        {rule.end === "count" && <Input type="number" min={1} max={999} aria-label={t("Number of times")} value={rule.count} onChange={(e) => onChange({ ...rule, count: Math.min(999, Math.max(1, Number(e.target.value) || 1)) })} className="!h-10 !w-24" />}
       </div>
     </div>
   );

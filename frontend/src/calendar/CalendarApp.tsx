@@ -255,7 +255,10 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
+      if (!"dwmatnjck".includes(e.key) && !e.key.startsWith("Arrow")) return;
       if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) || document.querySelector('[role="dialog"]')) return;
+      // The letter must not be typed in the form it opens.
+      if (e.key.length === 1) e.preventDefault();
       keys.current(e.key);
     };
     document.addEventListener("keydown", on);
@@ -327,7 +330,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className="relative flex min-h-0 flex-1 flex-col border-t border-fg/[0.08] bg-surface md:me-3 md:mb-3 md:rounded-2xl md:border" aria-busy={state === "loading"}>
+        <main className="relative flex min-h-0 flex-1 flex-col border-t border-fg/[0.08] overflow-hidden bg-surface md:me-3 md:mb-3 md:rounded-2xl md:border" aria-busy={state === "loading"}>
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -390,7 +393,8 @@ function Period({ view, from, anchor, now, first, onPick, onStep, onToday }: { v
   return (
     <div className="flex items-center gap-0.5" ref={ref}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-9 min-w-0 items-center gap-1.5 rounded-lg px-1.5 text-base font-semibold hover:bg-fg/[0.06] sm:text-lg">
-        <span className="truncate first-letter:uppercase">{label}</span>
+        <span className="truncate first-letter:uppercase max-sm:hidden">{label}</span>
+        <span className="truncate first-letter:uppercase sm:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" })}</span>
         <I n="chevronDown" className="h-4 w-4 shrink-0" />
       </button>
       <IconButton icon="chevronLeft" label={t("Previous")} onClick={() => onStep(-1)} className="rtl:rotate-180" />

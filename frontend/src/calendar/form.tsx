@@ -92,7 +92,7 @@ export function GuestInput({ value, onChange, people }: { value: string[]; onCha
             if (/[,;\s]$/.test(e.target.value) && e.target.value.trim()) add(e.target.value);
             else setText(e.target.value);
           }}
-          onBlur={() => window.setTimeout(() => text.trim() && add(text), 150)}
+          onBlur={() => text.trim() && add(text)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && text.trim()) {
               e.preventDefault();
@@ -143,14 +143,14 @@ export function ReminderList({ value, onChange }: { value: Reminder[]; onChange:
     <div className="space-y-2">
       {value.map((r, i) => (
         <div key={i} className="flex gap-2">
-          <Select aria-label={t("When")} value={r.minutes} onChange={(e) => set(i, { minutes: Number(e.target.value) })} className="h-10 min-w-0 flex-1">
+          <Select aria-label={t("When")} value={r.minutes} onChange={(e) => set(i, { minutes: Number(e.target.value) })} className="!h-10 min-w-0 flex-1">
             {[...new Set([...LEADS, r.minutes])].sort((a, b) => a - b).map((m) => (
               <option key={m} value={m}>
                 {leadText(m, t)}
               </option>
             ))}
           </Select>
-          <Select aria-label={t("How")} value={r.method} onChange={(e) => set(i, { method: e.target.value as Reminder["method"] })} className="h-10 w-32 sm:w-40">
+          <Select aria-label={t("How")} value={r.method} onChange={(e) => set(i, { method: e.target.value as Reminder["method"] })} className="!h-10 !w-32 sm:!w-40">
             <option value="popup">{t("Notification")}</option>
             <option value="email">{t("Email")}</option>
           </Select>

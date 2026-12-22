@@ -19,6 +19,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 | `RESEND_API_KEY` | webmail: sending, scheduled sending | resend.com → API keys, permission **Full access** (see section 4) |
 | `MAIL_WEBHOOK_SECRET` | webmail: receiving messages | Random string, also set in the service that forwards incoming mail |
 | `WEBMAIL_JWT_SECRET` | optional, webmail sign-in | Random string; when empty the session secret is used. Changing it signs everyone out |
+| `CRON_SECRET` | optional, calendar reminders by e-mail on time | Random string, also given to the scheduler (see section 4, Calendar) |
 | `SESSION_SECRET` | optional | Random string; when empty one is generated and kept in the database |
 
 `.env.example` at the root lists the same variables for local development.
@@ -95,12 +96,37 @@ mailbox). Messages, chats and applications always appear in the admin even witho
 - Images in signatures and messages use the storage of section 3.
 - Someone who lost their phone and recovery codes: **/admin → Comptes mail → edit → turn off two-factor authentication**.
 
+### Calendar (calendar.psiprod.com)
+
+The calendar already works at `/calendar` on every domain of the project. To open it at its own address:
+
+1. Vercel → Project → **Settings** → **Domains** → add `calendar.psiprod.com`.
+2. Hostinger → **Domains** → psiprod.com → **DNS** → add the `CNAME` record that Vercel shows (name `calendar`).
+
+People sign in with their webmail account (**/admin → Comptes mail**). The session belongs to one address, so someone
+signed in on `mail.psiprod.com` signs in once more on `calendar.psiprod.com`.
+
+- **Reminders by e-mail** are sent while somebody uses the calendar, at most once a minute. To send them on time at any
+  hour, set `CRON_SECRET` and call `GET /api/calendar/cron` every 5 minutes with the header
+  `Authorization: Bearer <CRON_SECRET>`, from an external scheduler or from a Vercel cron job (the Hobby plan only runs
+  cron jobs once a day). Reminders already sent are never sent twice.
+- **Other calendar apps** read a private `.ics` link (Google, Apple, Outlook) and external `.ics` links can be shown in the
+  calendar. Two-way CalDAV is not included.
+- **Client meetings** are in **/admin → Rendez-vous**: the shared "Client meetings" calendar, meetings linked to a client and
+  bookings. Personal events are never shown there.
+- **Video links** created automatically are rooms on meet.jit.si, where the first person may have to sign in. A permanent
+  Zoom, Meet or Teams link can be saved in the calendar settings instead.
+- Dates of Moroccan religious holidays are estimates.
+
 ## 5. New public routes (handled by `api/render.js`, no `vercel.json` change)
 
 | Path | What it is |
 | --- | --- |
 | `/q/<code>` | Dynamic QR codes: redirect or landing page (vCard, event, links…), with scan statistics |
 | `/v/<token>` | Authenticity page opened by the QR code printed on quotes and invoices |
+| `/book/<name>` | Booking link: a client chooses a free time |
+| `/booking/<token>` | The client's own booking: move or cancel |
+| `/rsvp/<token>` | Answer to an invitation |
 | `/api/media/f/<file>` | Files stored in the S3-compatible storage |
 
 These pages are never indexed by search engines (`X-Robots-Tag: noindex`).
