@@ -11,7 +11,7 @@
  *     back to the paid service when its free quota is used up.
  *   - The Claude Messages API (paid), with ANTHROPIC_API_KEY; ANTHROPIC_MODEL optionally overrides the model and
  *     ANTHROPIC_BASE_URL the API address. Used for the texts when there is no Groq key, and for everything that
- *     holds personal data: client messages (live chat, e-mails), the assistant and the ID-card scan.
+ *     holds personal data: client messages (live chat, e-mails) and the assistant. The ID-card scan uses Groq when its key is set.
  * Answers are constrained to a JSON schema (structured outputs), so they always parse.
  *
  * What the editor typed is sent to the AI service only when someone clicks an AI action.

@@ -31,12 +31,15 @@ const pause = (ms: number, signal: AbortSignal) =>
     else signal.addEventListener("abort", stop, { once: true });
   });
 
-/** One AI request; waits and tries again while the service asks to slow down. */
-export async function askAi(json: Record<string, unknown>, { signal, onWait }: Waiter): Promise<AiAnswer> {
+/** One AI request about a text (see api/_lib/ai.js). */
+export const askAi = (json: Record<string, unknown>, w: Waiter) => patiently<AiAnswer>("admin/ai", json, w);
+
+/** Sends an AI request; waits and tries again while the service asks to slow down. */
+export async function patiently<T>(path: string, json: Record<string, unknown>, { signal, onWait }: Waiter): Promise<T> {
   for (let i = 1; ; i++) {
     signal.throwIfAborted();
     try {
-      return await api<AiAnswer>("admin/ai", { method: "POST", json, signal });
+      return await api<T>(path, { method: "POST", json, signal });
     } catch (e) {
       const code = e instanceof ApiError ? String(e.data?.error || "") : "";
       if ((code !== "ai_busy" && code !== "too_many_requests") || i >= MAX_TRIES) throw e;

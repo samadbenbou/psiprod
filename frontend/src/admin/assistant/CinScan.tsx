@@ -4,8 +4,8 @@
  * decides what to do with the result (fill the form for review, never saved automatically).
  */
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
+import { patiently } from "../ai-correct";
 import { tr, uiLang } from "../i18n";
 import { Button, Icon, Spinner, errorMessage } from "../ui";
 import { AIcon } from "./icons";
@@ -116,11 +116,14 @@ export function CinScanBox({ onDone, onCancel, className }: { onDone: (o: ScanOu
   const [back, setBack] = useState<Shot | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [waiting, setWaiting] = useState(0);
   const alive = useRef(true);
+  const work = useRef<AbortController | null>(null);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
+      work.current?.abort();
     };
   }, []);
 
@@ -139,10 +142,10 @@ export function CinScanBox({ onDone, onCancel, className }: { onDone: (o: ScanOu
     setBusy(true);
     setErr("");
     try {
-      const r = await api<ScanResponse>("admin/assistant/scan-id", {
-        method: "POST",
-        json: { ...(front ? { front: front.base64 } : {}), ...(back ? { back: back.base64 } : {}), mime: "image/jpeg", lang: uiLang() },
-      });
+      work.current = new AbortController();
+      const json = { ...(front ? { front: front.base64 } : {}), ...(back ? { back: back.base64 } : {}), mime: "image/jpeg", lang: uiLang() };
+      // The free service reads about one card per minute: a second one waits its turn.
+      const r = await patiently<ScanResponse>("admin/assistant/scan-id", json, { signal: work.current.signal, onWait: (s) => alive.current && setWaiting(s) });
       if (!alive.current) return;
       if (r.document === "other") {
         setErr(tr("Cette image ne ressemble pas à une carte d’identité marocaine. Reprenez la photo, carte bien à plat et sans reflet."));
@@ -165,7 +168,7 @@ export function CinScanBox({ onDone, onCancel, className }: { onDone: (o: ScanOu
       </div>
       <p className="mt-3 flex gap-2 text-[11.5px] leading-relaxed text-fg/50">
         <Icon name="lock" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        {tr("Les photos sont lues par l’assistant IA puis oubliées : elles ne sont conservées que si vous les enregistrez dans le dossier privé de l’employé. Les noms des parents et le n° d’état civil ne sont jamais extraits.")}
+        {tr("Demandez l’accord de l’employé : les photos sont envoyées à un service d’IA à l’étranger pour être lues. PSIPROD ne les conserve que si vous les enregistrez dans son dossier privé. Les noms des parents et le n° d’état civil ne sont jamais extraits.")}
       </p>
       {err && (
         <p role="alert" className="mt-3 rounded-lg bg-brand/[0.07] px-3 py-2 text-[13px] text-brand-600 dark:text-red-400">
@@ -182,6 +185,7 @@ export function CinScanBox({ onDone, onCancel, className }: { onDone: (o: ScanOu
           {busy ? tr("Lecture de la carte…") : tr("Lire la carte")}
         </Button>
       </div>
+      {busy && waiting > 0 && <p className="mt-2 text-end text-xs text-fg/50">{tr("Limite gratuite par minute atteinte, reprise dans {n} s…", { n: waiting })}</p>}
       {busy && (
         <div className="sr-only" aria-live="polite">
           <Spinner /> {tr("Lecture de la carte…")}

@@ -10,9 +10,9 @@ them go to **Deployments → ⋯ → Redeploy**.
 | --- | --- | --- |
 | `DATABASE_URL` | everything | Added by the Neon integration (Project → Storage) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin account | Set by you; remove `ADMIN_PASSWORD` once you have signed in |
-| `GROQ_API_KEY` | free AI for website texts: blog correction, SEO, translations | console.groq.com → API Keys (no card) |
+| `GROQ_API_KEY` | free AI for website texts (blog correction, SEO, translations) and the ID-card scan | console.groq.com → API Keys (no card) |
 | `GROQ_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai-groq.js` |
-| `ANTHROPIC_API_KEY` | optional, paid: AI for client messages, AI assistant, ID-card scan | console.anthropic.com → API keys |
+| `ANTHROPIC_API_KEY` | optional, paid: AI for client messages, AI assistant | console.anthropic.com → API keys |
 | `ANTHROPIC_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai.js` |
 | `BLOB_READ_WRITE_TOKEN` | uploads (option A) | Added when you connect a Vercel Blob store |
 | `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | uploads (option B) | Added by the Neon integration (Neon storage) or set by you for R2 / S3 |
@@ -30,7 +30,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 
 The AI features call their service from the server; the keys never reach the browser.
 
-### Website texts: free, with Groq
+### Website texts and ID-card scan: free, with Groq
 
 1. Create an account at **console.groq.com** and a key under **API Keys**. No card is needed on the free plan.
    In **Settings → Data Controls** you can turn on Zero Data Retention.
@@ -43,7 +43,7 @@ which corrects an article and its SEO fields in every language. The free plan al
 article in three languages takes a few minutes, and about 7 of them fit in a day. When `GROQ_API_KEY` is set, website
 texts never use the paid key, even when the free quota is used up.
 
-### Client messages, assistant and ID-card scan: Claude (optional, paid)
+### Client messages and assistant: Claude (optional, paid)
 
 1. Create a key at **console.anthropic.com → API keys**. Set a monthly spend limit there (Billing → Limits).
 2. Vercel → Project → **Settings → Environment Variables** → add `ANTHROPIC_API_KEY`, tick **Sensitive**, and
@@ -57,7 +57,7 @@ What uses it:
   ("crée un devis pour …", "ajoute le client …", "ajoute un employé …"). It searches clients, the catalogue and
   staff, then shows what it wants to create. **Nothing is saved until you confirm.** Every user can turn it off
   (and back on from **My account**); the admin keeps working manually.
-- **ID-card scan** (staff form): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
+- **ID-card scan** (staff form; uses `GROQ_API_KEY` when it is set, about one card a minute, and Groq labels its photo model a preview): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
   address for review. The photo sent for the scan is not stored. CIN recto/verso images you choose to keep are stored
   privately in the database, never in the public media library.
 
