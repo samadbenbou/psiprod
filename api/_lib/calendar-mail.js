@@ -79,7 +79,7 @@ export function renderMail(m) {
 
   const rtl = m.lang === 'ar';
   const button = (/** @type {string} */ href, /** @type {string} */ label, solid = false) =>
-    `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 6px 6px 0;padding:10px 18px;border-radius:8px;font-weight:600;text-decoration:none;${solid ? 'background:#5b3df5;color:#ffffff' : 'background:#f1f1f4;color:#17181b'}">${escapeHtml(label)}</a>`;
+    `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 6px 6px 0;padding:10px 18px;border-radius:8px;font-weight:600;text-decoration:none;${solid ? 'background:#ed2123;color:#ffffff' : 'background:#f1f1f4;color:#17181b'}">${escapeHtml(label)}</a>`;
   const actions = [];
   if (live && m.video && /^https:\/\//.test(m.video)) actions.push(button(m.video, t.join, true));
   if (live && m.manage) actions.push(button(m.manage, t.manage));
