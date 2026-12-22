@@ -1,0 +1,302 @@
+{
+ "Rendez-vous clients": {
+  "fr": "Rendez-vous clients",
+  "en": "Client meetings",
+  "ar": "اجتماعات العملاء"
+ },
+ "Rendez-vous": {
+  "fr": "Rendez-vous",
+  "en": "Meetings",
+  "ar": "المواعيد"
+ },
+ "Nouveau rendez-vous": {
+  "fr": "Nouveau rendez-vous",
+  "en": "New meeting",
+  "ar": "موعد جديد"
+ },
+ "Modifier le rendez-vous": {
+  "fr": "Modifier le rendez-vous",
+  "en": "Edit meeting",
+  "ar": "تعديل الموعد"
+ },
+ "Réunions avec les clients et réservations faites depuis vos liens. Heures de Casablanca.": {
+  "fr": "Réunions avec les clients et réservations faites depuis vos liens. Heures de Casablanca.",
+  "en": "Meetings with clients and bookings made from your links. Casablanca time.",
+  "ar": "اجتماعات العملاء والحجوزات من روابطك. بتوقيت الدار البيضاء."
+ },
+ "Liens de réservation": {
+  "fr": "Liens de réservation",
+  "en": "Booking links",
+  "ar": "روابط الحجز"
+ },
+ "Ouvrir le calendrier": {
+  "fr": "Ouvrir le calendrier",
+  "en": "Open the calendar",
+  "ar": "فتح التقويم"
+ },
+ "À venir": {
+  "fr": "À venir",
+  "en": "Upcoming",
+  "ar": "القادمة"
+ },
+ "Passés": {
+  "fr": "Passés",
+  "en": "Past",
+  "ar": "السابقة"
+ },
+ "Client, invité, titre…": {
+  "fr": "Client, invité, titre…",
+  "en": "Client, guest, title…",
+  "ar": "عميل أو مدعو أو عنوان…"
+ },
+ "Aucun rendez-vous à venir": {
+  "fr": "Aucun rendez-vous à venir",
+  "en": "No upcoming meeting",
+  "ar": "لا توجد مواعيد قادمة"
+ },
+ "Aucun rendez-vous passé": {
+  "fr": "Aucun rendez-vous passé",
+  "en": "No past meeting",
+  "ar": "لا توجد مواعيد سابقة"
+ },
+ "Planifiez un rendez-vous ou envoyez un lien de réservation à un client.": {
+  "fr": "Planifiez un rendez-vous ou envoyez un lien de réservation à un client.",
+  "en": "Schedule a meeting or send a booking link to a client.",
+  "ar": "حدد موعدا أو أرسل رابط حجز إلى عميل."
+ },
+ "Annuler ce rendez-vous ?": {
+  "fr": "Annuler ce rendez-vous ?",
+  "en": "Cancel this meeting?",
+  "ar": "إلغاء هذا الموعد؟"
+ },
+ "Annuler le rendez-vous": {
+  "fr": "Annuler le rendez-vous",
+  "en": "Cancel the meeting",
+  "ar": "إلغاء الموعد"
+ },
+ "{title} : les invités sont prévenus par e-mail.": {
+  "fr": "{title} : les invités sont prévenus par e-mail.",
+  "en": "{title}: guests are told by email.",
+  "ar": "{title}: سيتم إبلاغ المدعوين بالبريد."
+ },
+ "Rendez-vous annulé.": {
+  "fr": "Rendez-vous annulé.",
+  "en": "Meeting cancelled.",
+  "ar": "تم إلغاء الموعد."
+ },
+ "Client associé au rendez-vous.": {
+  "fr": "Client associé au rendez-vous.",
+  "en": "Client linked to the meeting.",
+  "ar": "تم ربط العميل بالموعد."
+ },
+ "Rendez-vous enregistré, {n} invitation envoyée.": {
+  "fr": "Rendez-vous enregistré, {n} invitation envoyée.",
+  "en": "Meeting saved, {n} invitation sent.",
+  "ar": "تم حفظ الموعد وإرسال دعوة واحدة."
+ },
+ "Rendez-vous enregistré, {n} invitations envoyées.": {
+  "fr": "Rendez-vous enregistré, {n} invitations envoyées.",
+  "en": "Meeting saved, {n} invitations sent.",
+  "ar": "تم حفظ الموعد وإرسال {n} دعوات."
+ },
+ "Rendez-vous enregistré.": {
+  "fr": "Rendez-vous enregistré.",
+  "en": "Meeting saved.",
+  "ar": "تم حفظ الموعد."
+ },
+ "{n} e-mail(s) n’ont pas pu être envoyés.": {
+  "fr": "{n} e-mail(s) n’ont pas pu être envoyés.",
+  "en": "{n} email(s) could not be sent.",
+  "ar": "تعذر إرسال {n} رسالة."
+ },
+ "Envoyez un lien à un client : il choisit un créneau libre et le rendez-vous apparaît ici. Les horaires se règlent dans le calendrier.": {
+  "fr": "Envoyez un lien à un client : il choisit un créneau libre et le rendez-vous apparaît ici. Les horaires se règlent dans le calendrier.",
+  "en": "Send a link to a client: they choose a free time and the meeting appears here. Hours are set in the calendar.",
+  "ar": "أرسل رابطا إلى عميل ليختار وقتا متاحا فيظهر الموعد هنا. تضبط الأوقات في التقويم."
+ },
+ "Fermé": {
+  "fr": "Fermé",
+  "en": "Closed",
+  "ar": "مغلق"
+ },
+ "Aucun lien pour le moment. Créez-en un dans le calendrier, rubrique « Liens de réservation ».": {
+  "fr": "Aucun lien pour le moment. Créez-en un dans le calendrier, rubrique « Liens de réservation ».",
+  "en": "No link yet. Create one in the calendar, under “Booking links”.",
+  "ar": "لا يوجد رابط بعد. أنشئ واحدا في التقويم ضمن «روابط الحجز»."
+ },
+ "Voir la fiche client": {
+  "fr": "Voir la fiche client",
+  "en": "Open client record",
+  "ar": "عرض بطاقة العميل"
+ },
+ "Associer à un client": {
+  "fr": "Associer à un client",
+  "en": "Link to a client",
+  "ar": "ربط بعميل"
+ },
+ "Créer la fiche client": {
+  "fr": "Créer la fiche client",
+  "en": "Create client record",
+  "ar": "إنشاء بطاقة العميل"
+ },
+ "Journée": {
+  "fr": "Journée",
+  "en": "All day",
+  "ar": "طوال اليوم"
+ },
+ "Avec {name}": {
+  "fr": "Avec {name}",
+  "en": "With {name}",
+  "ar": "مع {name}"
+ },
+ "Réservation en ligne": {
+  "fr": "Réservation en ligne",
+  "en": "Booked online",
+  "ar": "حجز عبر الإنترنت"
+ },
+ "Rejoindre": {
+  "fr": "Rejoindre",
+  "en": "Join",
+  "ar": "انضمام"
+ },
+ "Présent": {
+  "fr": "Présent",
+  "en": "Going",
+  "ar": "سيحضر"
+ },
+ "Absent": {
+  "fr": "Absent",
+  "en": "Not going",
+  "ar": "لن يحضر"
+ },
+ "Peut-être": {
+  "fr": "Peut-être",
+  "en": "Maybe",
+  "ar": "ربما"
+ },
+ "Sans réponse": {
+  "fr": "Sans réponse",
+  "en": "No answer",
+  "ar": "بلا رد"
+ },
+ "Indiquez l’objet du rendez-vous.": {
+  "fr": "Indiquez l’objet du rendez-vous.",
+  "en": "Enter the subject of the meeting.",
+  "ar": "أدخل موضوع الموعد."
+ },
+ "Choisissez une date.": {
+  "fr": "Choisissez une date.",
+  "en": "Choose a date.",
+  "ar": "اختر تاريخا."
+ },
+ "L’adresse d’un invité n’est pas valide.": {
+  "fr": "L’adresse d’un invité n’est pas valide.",
+  "en": "A guest address is not valid.",
+  "ar": "عنوان أحد المدعوين غير صحيح."
+ },
+ "Déjà occupé à cette heure": {
+  "fr": "Déjà occupé à cette heure",
+  "en": "Already busy at that time",
+  "ar": "مشغول في هذا الوقت"
+ },
+ "Enregistrer quand même ?": {
+  "fr": "Enregistrer quand même ?",
+  "en": "Save anyway?",
+  "ar": "الحفظ على أي حال؟"
+ },
+ "Enregistrer quand même": {
+  "fr": "Enregistrer quand même",
+  "en": "Save anyway",
+  "ar": "الحفظ على أي حال"
+ },
+ "Cette salle est déjà réservée à cette heure.": {
+  "fr": "Cette salle est déjà réservée à cette heure.",
+  "en": "This room is already reserved at that time.",
+  "ar": "هذه القاعة محجوزة في هذا الوقت."
+ },
+ "Créez d’abord une boîte mail : elle sert de compte pour le calendrier.": {
+  "fr": "Créez d’abord une boîte mail : elle sert de compte pour le calendrier.",
+  "en": "Create a mailbox first: it is the account used by the calendar.",
+  "ar": "أنشئ صندوق بريد أولا فهو حساب التقويم."
+ },
+ "Rendez-vous avec {name}": {
+  "fr": "Rendez-vous avec {name}",
+  "en": "Meeting with {name}",
+  "ar": "موعد مع {name}"
+ },
+ "Responsable": {
+  "fr": "Responsable",
+  "en": "Host",
+  "ar": "المسؤول"
+ },
+ "Date et heure (Casablanca)": {
+  "fr": "Date et heure (Casablanca)",
+  "en": "Date and time (Casablanca)",
+  "ar": "التاريخ والوقت (الدار البيضاء)"
+ },
+ "Durée": {
+  "fr": "Durée",
+  "en": "Length",
+  "ar": "المدة"
+ },
+ "Appel vidéo": {
+  "fr": "Appel vidéo",
+  "en": "Video call",
+  "ar": "مكالمة فيديو"
+ },
+ "Sur place ou par téléphone": {
+  "fr": "Sur place ou par téléphone",
+  "en": "In person or by phone",
+  "ar": "حضوريا أو بالهاتف"
+ },
+ "Lien vidéo": {
+  "fr": "Lien vidéo",
+  "en": "Video link",
+  "ar": "رابط الفيديو"
+ },
+ "Vide : un lien est créé automatiquement.": {
+  "fr": "Vide : un lien est créé automatiquement.",
+  "en": "Empty: a link is created automatically.",
+  "ar": "فارغ: يتم إنشاء رابط تلقائيا."
+ },
+ "Adresse ou téléphone": {
+  "fr": "Adresse ou téléphone",
+  "en": "Address or phone",
+  "ar": "العنوان أو الهاتف"
+ },
+ "Salle ou matériel": {
+  "fr": "Salle ou matériel",
+  "en": "Room or equipment",
+  "ar": "قاعة أو معدات"
+ },
+ "Invités (e-mails)": {
+  "fr": "Invités (e-mails)",
+  "en": "Guests (emails)",
+  "ar": "المدعوون (البريد)"
+ },
+ "Séparez les adresses par une virgule.": {
+  "fr": "Séparez les adresses par une virgule.",
+  "en": "Separate addresses with a comma.",
+  "ar": "افصل بين العناوين بفاصلة."
+ },
+ "Envoyer l’invitation par e-mail": {
+  "fr": "Envoyer l’invitation par e-mail",
+  "en": "Send the invitation by email",
+  "ar": "إرسال الدعوة بالبريد"
+ },
+ "Prévenir les invités par e-mail": {
+  "fr": "Prévenir les invités par e-mail",
+  "en": "Tell guests by email",
+  "ar": "إبلاغ المدعوين بالبريد"
+ },
+ "L’envoi d’e-mails n’est pas configuré : les invités ne seront pas prévenus.": {
+  "fr": "L’envoi d’e-mails n’est pas configuré : les invités ne seront pas prévenus.",
+  "en": "Emails are not set up: guests will not be told.",
+  "ar": "لم يتم إعداد البريد: لن يتم إبلاغ المدعوين."
+ },
+ "Comptes mail": {
+  "fr": "Comptes mail",
+  "en": "Mailboxes",
+  "ar": "صناديق البريد"
+ }
+}

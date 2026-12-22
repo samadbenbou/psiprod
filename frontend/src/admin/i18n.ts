@@ -7,6 +7,7 @@ import qr from "./i18n/qr.json";
 import verify from "./i18n/verify.json";
 import assistant from "./i18n/assistant.json";
 import storage from "./i18n/storage.json";
+import calendar from "./i18n/calendar.json";
 
 /**
  * Admin interface language (French, English or Arabic), chosen by each staff member and kept in this browser.
@@ -30,7 +31,7 @@ export const UI_LANGS: { code: UiLang; label: string; short: string; locale: str
 ];
 
 const KEY = "psi_admin_lang";
-const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, qr, verify, assistant, storage) as Record<string, Entry>;
+const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, qr, verify, assistant, storage, calendar) as Record<string, Entry>;
 
 function initial(): UiLang {
   try {

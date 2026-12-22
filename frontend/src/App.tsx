@@ -14,24 +14,34 @@ import Productions, { ProductionDetail } from "./pages/Productions";
 import Artists from "./pages/Artists";
 import Blog, { BlogPost } from "./pages/Blog";
 import CustomPage from "./pages/CustomPage";
+import { surface } from "./lib/surface";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 const WebmailApp = lazy(() => import("./webmail/WebmailApp"));
+const CalendarApp = lazy(() => import("./calendar/CalendarApp"));
+const BookPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.BookPage })));
+const ManageBooking = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.ManageBooking })));
+const RsvpPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.RsvpPage })));
 const SharedDocument = lazy(() => import("./pages/SharedDocument"));
 const Careers = lazy(() => import("./pages/Careers"));
 const JobDetail = lazy(() => import("./pages/Careers").then((m) => ({ default: m.JobDetail })));
 const Team = lazy(() => import("./pages/Team"));
 
-const isAdminPath = (p: string) => p === "/admin" || p.startsWith("/admin/");
-export const isDocPath = (p: string) => p.startsWith("/doc/");
-const isMailHost = () => window.location.hostname.toLowerCase().startsWith("mail.");
-const isWebmailPath = (p: string) => p === "/mail" || p.startsWith("/mail/") || p === "/webmail" || p.startsWith("/webmail/");
 const lazyPage = (el: React.ReactNode) => <Suspense fallback={<div className="min-h-screen" />}>{el}</Suspense>;
 
 // The admin panel gets its own router: otherwise public routes such as /:lang/clients
 // would outrank /admin/* for URLs like /admin/clients.
 const createRouter = () =>
-  isMailHost() || isWebmailPath(window.location.pathname)
+  surface === "calendar"
+    ? createBrowserRouter([{ path: "/*", element: lazyPage(<CalendarApp />) }])
+    : surface === "booking"
+    ? createBrowserRouter([
+        { path: "/book/:slug", element: lazyPage(<BookPage />) },
+        { path: "/booking/:token", element: lazyPage(<ManageBooking />) },
+        { path: "/rsvp/:token", element: lazyPage(<RsvpPage />) },
+        { path: "*", element: lazyPage(<BookPage />) },
+      ])
+    : surface === "mail"
     ? createBrowserRouter([
         {
           path: "/*",
@@ -42,7 +52,7 @@ const createRouter = () =>
           ),
         },
       ])
-    : isAdminPath(window.location.pathname)
+    : surface === "admin"
     ? createBrowserRouter([
         {
           path: "/admin/*",
@@ -53,7 +63,7 @@ const createRouter = () =>
           ),
         },
       ])
-    : isDocPath(window.location.pathname)
+    : surface === "doc"
     ? createBrowserRouter([{ path: "/doc/:token", element: lazyPage(<SharedDocument />) }])
     : createBrowserRouter([
         { path: "/", element: <SiteLayout /> },

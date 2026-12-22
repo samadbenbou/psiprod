@@ -5,6 +5,7 @@ import { Logo, LogoMark } from "../components/Logo";
 import { api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
+import { CALENDAR_ROUTES } from "./calendar/routes";
 import { CAREERS_ROUTES } from "./careers/routes";
 import { TextsPage, SettingsPage } from "./content";
 import { AdminCtx, useAdmin, type AdminUser } from "./context";
@@ -27,7 +28,7 @@ import { Button, FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, us
 import { applyUiLang, setUiLang, setUiLangGuard, tr, trNode, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
 import { LangMenu } from "./LangSwitch";
 
-const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES];
+const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
 const MailAccountsPage = lazy(() => import("./mail/MailAccountsPage"));
 
