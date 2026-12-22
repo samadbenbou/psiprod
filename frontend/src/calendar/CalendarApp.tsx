@@ -309,7 +309,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             settings={{
               onAllSettings: () => setDialog({ type: "settings" }),
               onConnect: () => setDialog({ type: "sync" }),
-              onAi: () => window.location.assign("/mail/settings/ai"),
               children: (
                 <QuickRow icon="calendar" label={t("Week starts on")}>
                   <select aria-label={t("Week starts on")} value={s.week_start} onChange={(e) => void saveSettings({ week_start: Number(e.target.value) as 0 | 1 | 6 })} className="h-8 cursor-pointer rounded-lg bg-raised px-1 text-sm font-medium text-brand-600 outline-none">

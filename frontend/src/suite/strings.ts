@@ -21,7 +21,6 @@ export const useSuiteT = translator({
   Light: ["Clair", "فاتح"],
   Language: ["Langue", "اللغة"],
   "Connect apps & devices": ["Connecter des applis et appareils", "ربط التطبيقات والأجهزة"],
-  "AI personalization": ["Personnalisation de l'IA", "تخصيص الذكاء الاصطناعي"],
   Account: ["Compte", "الحساب"],
   "Sign out": ["Se déconnecter", "تسجيل الخروج"],
   "Sign in": ["Se connecter", "تسجيل الدخول"],
