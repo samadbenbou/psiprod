@@ -53,10 +53,16 @@ function storedLang(): Lang {
 
 type Account = { user: SuiteUser; settings: SuiteSettings; two_factor: TwoFactor };
 
+/** The signed-in account, kept in memory so that switching between Mail and Calendar shows no loading screen. */
+let known: Account | null = null;
+
 /** Shared shell of Mail and Calendar: session, sign-in (with 2FA), language, theme and preferences. */
 export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; children: ReactNode; onBeforeLogout?: () => Promise<void> }) {
   const { theme, setTheme } = useSuiteTheme();
-  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+  const [account, setAccount] = useState<Account | null | undefined>(known ?? undefined);
+  useEffect(() => {
+    if (account !== undefined) known = account;
+  }, [account]);
   const [expired, setExpired] = useState(false);
   const [lang, setLang] = useState<Lang>(storedLang);
   const [message, setMessage] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
@@ -70,13 +76,19 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
         setAccount({ user: u, ...r });
         setLang(r.settings.language);
         setTheme(r.settings.theme);
-      } catch {
-        setAccount(null);
+      } catch (e) {
+        // A network error keeps the account already shown.
+        if (!known || (e instanceof ApiError && e.status === 401)) setAccount(null);
       }
     },
     [setTheme],
   );
   useEffect(() => void load(), [load]);
+
+  // The mail app writes its own title, with the unread count.
+  useEffect(() => {
+    if (app === "calendar") document.title = "PSIPROD Calendar";
+  }, [app]);
 
   useEffect(() => {
     document.documentElement.lang = lang;

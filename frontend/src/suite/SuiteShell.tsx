@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { cn } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
@@ -79,13 +80,11 @@ export const useSidebarCollapsed = () => useContext(SidebarCtx).collapsed;
  */
 export function SuiteSidebar({
   view,
-  cta,
   children,
   footer,
   onView,
 }: {
   view: SuiteView;
-  cta?: { label: string; icon: string; onClick: () => void };
   children?: ReactNode;
   footer?: ReactNode;
   /** Return true when the app shows this view itself, without loading another page. */
@@ -93,22 +92,27 @@ export function SuiteSidebar({
 }) {
   const t = useSuiteT();
   const { user, logout } = useSuite();
+  const navigate = useNavigate();
   const { collapsed, toggle } = useContext(SidebarCtx);
   const name = user.display_name || user.email.split("@")[0];
+  // Mail and Calendar share one router (App.tsx), so the page stays in place when switching.
+  const open = (e: MouseEvent, v: SuiteView) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (view !== v && !onView?.(v)) void navigate(HREF[v]);
+  };
   const link = (v: (typeof APPS)[number]) => ({
     href: HREF[v.id],
     title: collapsed ? t(v.label) : undefined,
     "aria-label": t(v.label),
     "aria-current": view === v.id ? ("page" as const) : undefined,
-    onClick: (e: MouseEvent) => {
-      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && (view === v.id || onView?.(v.id))) e.preventDefault();
-    },
+    onClick: (e: MouseEvent) => open(e, v.id),
   });
   const small = "grid shrink-0 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg";
   return (
     <>
       <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center px-2" : "justify-between px-5")}>
-        <a href={HREF.mail} aria-label="PSIPROD" onClick={(e) => !e.metaKey && !e.ctrlKey && !e.shiftKey && onView?.("mail") && e.preventDefault()}>
+        <a href={HREF.mail} aria-label="PSIPROD" onClick={(e) => open(e, "mail")}>
           {collapsed ? <LogoMark className="h-9 w-9" /> : <Logo className="h-9 w-auto text-fg" />}
         </a>
         {toggle && !collapsed && (
@@ -118,12 +122,6 @@ export function SuiteSidebar({
         )}
       </div>
       <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-3", collapsed ? "px-2" : "px-3")}>
-        {cta && !collapsed && (
-          <Button variant="primary" onClick={cta.onClick} className="mb-3 w-full">
-            <I n={cta.icon} />
-            {cta.label}
-          </Button>
-        )}
         <nav aria-label={t("Applications")} className={collapsed ? "space-y-0.5" : "mb-4 mt-1 grid grid-cols-2 rounded-xl bg-fg/[0.05] p-1"}>
           {APPS.map((v) => (
             <a
@@ -249,7 +247,8 @@ export function SuiteHeader({
         {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
         <div className="ms-auto flex items-center gap-1 lg:gap-2">
           {wide && cta && (
-            <Button variant="primary" onClick={cta.onClick}>
+            /* One width for "New message" and "Add event", so nothing moves between Mail and Calendar. */
+            <Button variant="primary" onClick={cta.onClick} className="min-w-[200px]">
               <I n={cta.icon} />
               {cta.label}
             </Button>

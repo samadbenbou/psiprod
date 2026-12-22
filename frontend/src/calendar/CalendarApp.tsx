@@ -31,7 +31,7 @@ const VIEWS: [View, string, string][] = [
 ];
 
 /** Same margins as the messages of Mail, so that nothing moves between the two apps. */
-const MAIN = "flex min-h-0 flex-1 flex-col gap-3 px-4 pb-4 lg:px-10 lg:pb-8";
+const MAIN = "flex min-h-0 flex-1 flex-col px-4 pb-4 lg:px-10 lg:pb-8";
 const CARD = "relative min-h-0 flex-1 overflow-hidden";
 
 export type Dialog =
@@ -128,6 +128,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       const n = new URLSearchParams(p);
       n.set("view", view);
       n.set("date", dateText(anchor));
+      n.delete("day");
       return n;
     }, { replace: true });
   }, [view, anchor, setParams]);
@@ -363,8 +364,10 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         )}
       >
         <main className={MAIN} aria-busy={state === "loading"}>
-          <ViewTabs view={view} onChange={setView} className="sm:hidden" />
           <section className={cn(cardCls, CARD, "flex flex-col")}>
+          <div className="shrink-0 border-b border-fg/[0.07] p-2 sm:hidden">
+            <ViewTabs view={view} onChange={setView} />
+          </div>
           {state === "error" && (
             <div className="p-3">
               <Notice>

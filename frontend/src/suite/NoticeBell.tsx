@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { cn } from "../lib/utils";
 import { enablePush, pushEnabled, pushSupported } from "../webmail/push";
@@ -14,8 +14,8 @@ type Feed = { items: Notice[]; unseen: number };
 const EVERY = 60_000;
 const POPUPS = 3;
 
-/** Kept between Mail and Calendar, so that the count does not blink when switching. */
-let kept: { user: number; feed: Feed } | null = null;
+/** Kept while the bar is drawn again (Mail to Calendar, loading to ready), so that the count and the pop-ups stay. */
+let kept: { user: number; feed: Feed; popups: Notice[] } | null = null;
 
 /** Notices not shown yet as a pop-up in this browser. Shared by its tabs, so that each one appears once. */
 function claim(user: number, items: Notice[]) {
@@ -41,23 +41,19 @@ function ago(seconds: number, locale: string, now: string) {
 export function NoticeBell() {
   const t = useSuiteT();
   const lang = useLang();
-  const { app, user, call, toast } = useSuite();
+  const { user, call, toast } = useSuite();
   const navigate = useNavigate();
-  const [feed, setFeedState] = useState<Feed>(() => (kept?.user === user.id ? kept.feed : { items: [], unseen: 0 }));
-  const [popups, setPopups] = useState<Notice[]>([]);
+  const [feed, setFeed] = useState<Feed>(() => (kept?.user === user.id ? kept.feed : { items: [], unseen: 0 }));
+  const [popups, setPopups] = useState<Notice[]>(() => (kept?.user === user.id ? kept.popups : []));
   const [open, setOpen] = useState(false);
   const [offer, setOffer] = useState(false);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   const opened = useRef(false);
   opened.current = open;
 
-  const setFeed = useCallback(
-    (f: Feed) => {
-      kept = { user: user.id, feed: f };
-      setFeedState(f);
-    },
-    [user.id],
-  );
+  useEffect(() => {
+    kept = { user: user.id, feed, popups };
+  }, [user.id, feed, popups]);
 
   useEffect(() => {
     let alive = true;
@@ -81,7 +77,9 @@ export function NoticeBell() {
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", load);
     };
-  }, [call, user.id, setFeed, lang]);
+  }, [call, user.id, lang]);
+
+  const seen = (id: number) => void call("calendar/notices/seen", { method: "POST", json: { id } }).catch(() => {});
 
   const toggle = () => {
     setOpen(!open);
@@ -90,7 +88,7 @@ export function NoticeBell() {
     if (pushSupported() && Notification.permission !== "denied") pushEnabled().then((on) => setOffer(!on), () => {});
     if (!feed.unseen) return;
     setFeed({ ...feed, unseen: 0 });
-    void call("calendar/notices/seen", { method: "POST", json: { id: feed.items[0].id } }).catch(() => {});
+    seen(feed.items[0].id);
   };
 
   const turnOn = () =>
@@ -102,8 +100,13 @@ export function NoticeBell() {
   const go = (n: Notice) => {
     setOpen(false);
     setPopups((x) => x.filter((y) => y.id !== n.id));
-    if (app === "calendar") void navigate(n.url);
-    else window.location.assign(n.url);
+    // Opened from its pop-up: this one and the older ones are read.
+    if (!open && n.unseen) {
+      const items = feed.items.map((x) => (x.id <= n.id ? { ...x, unseen: false } : x));
+      setFeed({ items, unseen: items.filter((x) => x.unseen).length });
+      seen(n.id);
+    }
+    void navigate(n.url);
   };
 
   const line = (n: Notice) => (

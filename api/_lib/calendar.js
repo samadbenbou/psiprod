@@ -233,7 +233,11 @@ async function eventsRoute(req, res, me, seg, method) {
   if (id === null) fail(405, 'method_not_allowed');
   const { row, access, calendars } = await openEvent(me, /** @type {number} */ (id));
 
-  if (method === 'GET') return sendJson(res, 200, { item: itemOf(row, me, access) });
+  if (method === 'GET') {
+    // An invitation from a calendar this account does not have is shown in its own calendar, as in the list.
+    const known = calendars.some((k) => k.id === row.calendar_id);
+    return sendJson(res, 200, { item: { ...itemOf(row, me, access), ...(known ? {} : { calendar_id: calendars.find((k) => k.is_default)?.id }) } });
+  }
 
   if (method === 'POST' && seg[3] === 'rsvp') {
     const status = str((await jsonBody(req)).status);
