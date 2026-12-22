@@ -16,13 +16,20 @@
  *   - action tools (create_client, create_quote, create_invoice, create_staff, fill_current_form, navigate) are NOT
  *     executed: their input is checked, completed (catalogue prices, totals) and returned to the browser as a
  *     proposal. The user confirms it on a card and the browser calls the usual admin endpoints.
+ * With GROQ_API_KEY the text and voice requests go to the free AI instead (assistant-free.js); photos stay on Claude.
+ *   POST /api/admin/assistant/transcribe  { audio (base64 WAV), lang } → { text }
+ *   POST /api/admin/assistant/send-email  { to, subject, message, document_id? } → { ok }  (the "Envoyer" of an e-mail card)
  * The conversation is kept by the browser (text only); images are sent with one message and never stored.
  */
-import { fail, jsonBody, sendJson, str } from './http.js';
-import { one, rateLimit, rows } from './db.js';
+import { escapeHtml, fail, isEmail, jsonBody, originOf, sendJson, str } from './http.js';
+import { one, query, rateLimit, rows } from './db.js';
 import { can } from './roles.js';
 import { aiEnabled, postMessages } from './ai.js';
-import { CURRENCIES, TAX_RATES, bizSettings, computeTotals } from './business.js';
+import { groqEnabled, groqTranscribe } from './ai-groq.js';
+import { freeChat } from './assistant-free.js';
+import { calendarMailReady, deliver } from './calendar-mail.js';
+import { logActivity } from './activity.js';
+import { CURRENCIES, TAX_RATES, bizSettings, computeTotals, shareToken } from './business.js';
 import { compactIban, validIban, validRib } from './bank-ids.js';
 
 const LANG_NAME = /** @type {Record<string, string>} */ ({ fr: 'French', en: 'English', ar: 'Arabic (Modern Standard Arabic)' });
@@ -262,9 +269,7 @@ function toolsFor(r, form) {
       });
     }
   }
-  const pages = Object.entries(PAGES)
-    .filter(([, [, section]]) => section === 'open' || can(r.role, section))
-    .map(([k]) => k);
+  const pages = pagesFor(r);
   t.push({
     name: 'navigate',
     description: 'Open a page of the admin. Pages ending in a singular noun (quote, invoice, client) need the record id; "staff" with an id opens that person\'s file.',
@@ -289,7 +294,7 @@ const isoDate = (/** @type {unknown} */ v) => {
   const s = str(v).trim().slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) ? s : '';
 };
-const todayMa = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca' }).format(new Date());
+export const todayMa = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca' }).format(new Date());
 const isObj = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const likeWord = (/** @type {string} */ w) => `%${w.replace(/[%_\\]/g, '\\$&')}%`;
 const words = (/** @type {unknown} */ q) =>
@@ -411,10 +416,10 @@ async function readTool(name, input, r) {
 
 /* ------------------------------------------------------------------ action tools → proposals */
 
-class ToolInputError extends Error {}
+export class ToolInputError extends Error {}
 
 /** @param {any} v */
-function clientData(v) {
+export function clientData(v) {
   const o = isObj(v) ? v : {};
   const name = clip(o.name);
   if (!name) throw new ToolInputError('The client name is missing: ask the user.');
@@ -437,7 +442,7 @@ function clientData(v) {
 }
 
 /** @param {'quote' | 'invoice'} type @param {any} input */
-async function docProposal(type, input) {
+export async function docProposal(type, input) {
   const biz = await bizSettings();
   /** @type {any} */
   let client = null;
@@ -516,7 +521,7 @@ const STAFF_ENUMS = /** @type {Record<string, string[]>} */ ({
 });
 
 /** Staff fields the model gave, cleaned (unknown keys dropped). @param {any} v */
-function staffData(v) {
+export function staffData(v) {
   const o = isObj(v) ? v : {};
   /** @type {Record<string, any>} */
   const out = {};
@@ -550,6 +555,25 @@ function staffData(v) {
   return { data: out, warnings };
 }
 
+/** Pages this user may open. @param {{ role: string }} r */
+export const pagesFor = (r) =>
+  Object.entries(PAGES)
+    .filter(([, [, section]]) => section === 'open' || can(r.role, section))
+    .map(([k]) => k);
+
+/** @param {any} input @param {{ role: string }} r */
+export function navigateProposal(input, r) {
+  const page = PAGES[str(input?.page)];
+  if (!page || (page[1] !== 'open' && !can(r.role, page[1]))) throw new ToolInputError('This page is not available for this user.');
+  const id = Number.isInteger(input?.id) && input.id > 0 ? input.id : null;
+  let path = page[0];
+  if (path.includes(':id')) {
+    if (!id) throw new ToolInputError('This page needs the record id: search it first.');
+    path = path.replace(':id', String(id));
+  } else if (str(input?.page) === 'staff' && id) path = `${path}?open=${id}`;
+  return { type: 'navigate', path, label: page[2] };
+}
+
 /**
  * Check an action tool call and turn it into a proposal for the browser.
  * @param {string} name @param {any} input @param {{ biz: boolean, staff: boolean, role: string }} r @param {string} form
@@ -567,17 +591,7 @@ async function actionTool(name, input, r, form) {
     if (!Object.keys(s.data).length) throw new ToolInputError('No field to fill.');
     return { type: 'fill_form', form: 'staff', ...s };
   }
-  if (name === 'navigate') {
-    const page = PAGES[str(input?.page)];
-    if (!page || (page[1] !== 'open' && !can(r.role, page[1]))) throw new ToolInputError('This page is not available for this user.');
-    const id = Number.isInteger(input?.id) && input.id > 0 ? input.id : null;
-    let path = page[0];
-    if (path.includes(':id')) {
-      if (!id) throw new ToolInputError('This page needs the record id: search it first.');
-      path = path.replace(':id', String(id));
-    } else if (str(input?.page) === 'staff' && id) path = `${path}?open=${id}`;
-    return { type: 'navigate', path, label: page[2] };
-  }
+  if (name === 'navigate') return navigateProposal(input, r);
   throw new ToolInputError('This tool is not available for your role.');
 }
 
@@ -628,6 +642,9 @@ async function chat(input, me) {
   const lastMsg = messages[messages.length - 1];
   if (!lastMsg || lastMsg.role !== 'user') fail(422, 'validation', { field: 'messages' });
   const images = imagesOf(input.images);
+  // The free AI answers as soon as it has a key. It reads no photos: those need the Claude key.
+  if (images.length && !aiEnabled()) fail(422, 'ai_no_photos');
+  if (groqEnabled() && !images.length) return freeChat(messages, r, { lang, form });
 
   const missing = [!r.biz && 'clients, quotes, invoices, catalogue and documents (commercial module)', !r.staff && 'staff / personnel files'].filter(Boolean);
   const context = [
@@ -839,6 +856,45 @@ async function scanId(input, lang) {
   };
 }
 
+/* ------------------------------------------------------------------ voice and e-mail */
+
+/** A voice recording (WAV, mono, 16 kHz, at most a minute) into text. Not stored. @param {Record<string, any>} input */
+async function transcribe(input) {
+  const audio = str(input.audio);
+  if (audio.length > 2_800_000) fail(413, 'file_too_large');
+  const wav = Buffer.from(audio, 'base64');
+  if (wav.length < 1000 || wav.toString('latin1', 0, 4) !== 'RIFF') fail(422, 'file_type_not_allowed');
+  const lang = /** @type {'darija' | 'fr' | 'ar' | 'en'} */ (['fr', 'ar', 'en'].includes(str(input.lang)) ? str(input.lang) : 'darija');
+  return { text: (await groqTranscribe(wav, lang)).slice(0, 2000) };
+}
+
+/**
+ * Send the e-mail of a card, after the user pressed "Envoyer". With a document, its online link is added.
+ * @param {import('node:http').IncomingMessage} req @param {Record<string, any>} input
+ * @param {{ id: number, name?: string }} me @param {{ biz: boolean }} r
+ */
+async function sendEmail(req, input, me, r) {
+  if (!r.biz) fail(403, 'forbidden');
+  if (!calendarMailReady()) fail(503, 'mail_not_configured');
+  const to = str(input.to).trim();
+  const subject = str(input.subject).replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+  let text = str(input.message).trim().slice(0, 10_000);
+  if (!isEmail(to)) fail(422, 'invalid_email');
+  if (!subject || !text) fail(422, 'validation', { field: subject ? 'message' : 'subject' });
+  if (!(await rateLimit('assistant_mail', `user:${me.id}`, 30, 3600))) fail(429, 'too_many_requests');
+  const id = Number.isInteger(input.document_id) ? input.document_id : null;
+  const doc = id ? await one("SELECT id, type, number, status, share_token FROM biz_documents WHERE id = $1 AND type IN ('quote', 'invoice')", [id]) : null;
+  if (id && !doc) fail(404, 'not_found');
+  if (doc) text += `\n\n${originOf(req)}/doc/${await shareToken(doc)}`;
+  const { company } = await bizSettings();
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#111">${escapeHtml(text).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>').replace(/\n/g, '<br>')}</div>`;
+  const sent = await deliver({ from: { email: str(company?.email) || 'contact@psiprod.com', name: str(company?.name) || 'PSIPROD' }, to, subject, text, html });
+  if (!sent) fail(502, 'send_failed');
+  if (doc) await query(`UPDATE biz_documents SET sent_at = LOCALTIMESTAMP(0)${doc.type === 'quote' && doc.status === 'draft' ? ", status = 'sent'" : ''} WHERE id = $1`, [doc.id]);
+  await logActivity(me, 'sent', doc ? doc.type : 'email', doc ? Number(doc.id) : null, `${doc ? doc.number : subject} → ${to}`);
+  return { ok: true };
+}
+
 /* ------------------------------------------------------------------ route */
 
 /**
@@ -851,12 +907,14 @@ async function scanId(input, lang) {
 export async function assistantRoute(req, res, me, seg, method) {
   const action = seg[2] || '';
   const r = { biz: can(me.role, 'biz'), staff: can(me.role, 'staff') };
-  if (!action && method === 'GET') return sendJson(res, 200, { enabled: aiEnabled(), admin: me.role === 'admin', can: r });
-  if (method !== 'POST' || (action && action !== 'scan-id') || seg[3]) fail(404, 'not_found');
-  if (!aiEnabled()) fail(503, 'ai_disabled');
+  if (!action && method === 'GET') return sendJson(res, 200, { enabled: groqEnabled() || aiEnabled(), photos: aiEnabled(), record: groqEnabled(), admin: me.role === 'admin', can: r });
+  if (method !== 'POST' || (action && !['scan-id', 'transcribe', 'send-email'].includes(action)) || seg[3]) fail(404, 'not_found');
+  if (action === 'send-email') return sendJson(res, 200, await sendEmail(req, await jsonBody(req), me, r));
+  if (action === 'transcribe' ? !groqEnabled() : action === 'scan-id' ? !aiEnabled() : !groqEnabled() && !aiEnabled()) fail(503, 'ai_disabled');
   if (action === 'scan-id' && !r.staff && !r.biz) fail(403, 'forbidden');
-  if (!(await rateLimit('assistant', `user:${me.id}`, 30, 600))) fail(429, 'too_many_requests');
+  if (!(await rateLimit('assistant', `user:${me.id}`, 60, 600))) fail(429, 'too_many_requests');
   const input = await jsonBody(req);
+  if (action === 'transcribe') return sendJson(res, 200, await transcribe(input));
   if (action === 'scan-id') return sendJson(res, 200, await scanId(input, str(input.lang)));
   return sendJson(res, 200, await chat(input, me));
 }

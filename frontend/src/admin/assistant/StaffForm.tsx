@@ -482,7 +482,7 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
       <div id="sf-panel" role="tabpanel" aria-labelledby={`sf-tab-${tab}`} className="sm:min-h-[440px]">
         {tab === "identity" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            {ai?.enabled &&
+            {ai?.photos &&
               (scanOpen ? (
                 <div className="sm:col-span-2">
                   <p className="mb-2 flex items-center gap-2 text-sm font-semibold">

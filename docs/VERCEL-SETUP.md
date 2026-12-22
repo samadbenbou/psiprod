@@ -10,7 +10,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 | --- | --- | --- |
 | `DATABASE_URL` | everything | Added by the Neon integration (Project → Storage) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin account | Set by you; remove `ADMIN_PASSWORD` once you have signed in |
-| `GROQ_API_KEY` | free AI for website texts: blog correction, SEO, translations | console.groq.com → API Keys (no card) |
+| `GROQ_API_KEY` | free AI for website texts (blog correction, SEO, translations) and for the admin assistant with voice | console.groq.com → API Keys (no card) |
 | `GROQ_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai-groq.js` |
 | `ANTHROPIC_API_KEY` | optional, paid: AI for client messages, AI assistant, ID-card scan | console.anthropic.com → API keys |
 | `ANTHROPIC_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai.js` |
@@ -42,6 +42,21 @@ which corrects an article and its SEO fields in every language. The free plan al
 200,000 a day (December 2026): the admin cuts long articles into parts and waits when the minute is used up, so a long
 article in three languages takes a few minutes, and about 7 of them fit in a day. When `GROQ_API_KEY` is set, website
 texts never use the paid key, even when the free quota is used up.
+
+### Admin assistant and voice: free, with the same Groq key
+
+The round button of the admin (or Ctrl/⌘ + J) takes a request in Moroccan Darija, French, Arabic or English, spoken or typed:
+"صاوب ليا فاكتورة ل Atlas Films، مونطاج ب 5000 درهم", "sift lih la facture", "werri liya les factures li ma khellsouch".
+It prepares quotes, invoices, clients, employees and e-mails, finds documents and opens pages.
+
+- **Nothing is saved or sent before you press the button on the card.** When a name is not clear, the card asks which client it is.
+- One command is one small request (`api/_lib/assistant-free.js`), so that it fits the free limits, which it shares with the website texts.
+- Groq receives what you say or type, the assistant's previous answers and a short summary of the cards of the conversation
+  (client name, lines, amounts). The client list, the catalogue, search results and e-mail addresses found by the site are not sent.
+- Speech: Chrome, Edge and Safari use the browser's own recognition (Google's or Apple's service). Elsewhere the recording goes to
+  Groq (Whisper), which is weaker in Darija. Recordings are not stored by the site.
+- E-mails leave from the company address of the commercial settings, with `RESEND_API_KEY` (or `SMTP_*`), and replies come back there.
+  An invoice or a quote is sent as its online link.
 
 ### Client messages, assistant and ID-card scan: Claude (optional, paid)
 

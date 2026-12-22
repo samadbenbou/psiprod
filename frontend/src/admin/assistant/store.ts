@@ -57,8 +57,11 @@ export function setAssistantOpen(open: boolean) {
 
 /* ------------------------------------------------------------------ server status */
 
-/** What the server says: AI configured (`enabled`), admin (shown the set-up help), sections the user can use. */
-export type AiStatus = { enabled: boolean; admin: boolean; can: { biz: boolean; staff: boolean } };
+/**
+ * What the server says: AI configured (`enabled`), it reads photos (`photos`), it writes down voice recordings (`record`),
+ * admin (shown the set-up help), sections the user can use.
+ */
+export type AiStatus = { enabled: boolean; photos: boolean; record: boolean; admin: boolean; can: { biz: boolean; staff: boolean } };
 let statusP: Promise<AiStatus | null> | null = null;
 let statusV: AiStatus | null | undefined;
 
