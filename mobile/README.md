@@ -10,13 +10,19 @@ Made with [Ionic](https://ionicframework.com) and [Capacitor](https://capacitorj
 
 ## Install it
 
-**Android.** GitHub → *Actions* → *Mobile app* → latest run → *Artifacts* → `psiprod-android`. Unzip it, send
-`app-debug.apk` to the phone, open it and allow the installation. This is a test version: it is signed with a
-temporary key, so uninstall the previous one before you install a newer one.
+**https://app.psiprod.com** has the Android app and the steps for iPhone.
 
-**iPhone.** Without an Apple Developer account: open psiprod.com/app in Safari → *Share* → *Add to Home Screen*.
-For the real app (TestFlight or App Store): an Apple Developer account and a Mac with Xcode, then `npm install`,
-`npx cap sync ios`, `npx cap open ios`, choose the team in *Signing & Capabilities*, and *Product → Archive*.
+- **Android:** the page offers the latest GitHub release. An installed app shows a notice when a newer one exists.
+- **iPhone:** psiprod.com/app in Safari → *Share* → *Add to Home Screen*. It is always up to date. For the App Store or
+  TestFlight: an Apple Developer account and a Mac with Xcode, then `npm install`, `npx cap sync ios`,
+  `npx cap open ios`, choose the team in *Signing & Capabilities*, and *Product → Archive*.
+
+## Publish a new Android version
+
+Raise `version` in `mobile/package.json` and push to `main`. The *Mobile app* workflow signs the app and publishes it.
+
+It needs the `ANDROID_SIGNING_KEY` secret (`password:base64 of the PKCS12 keystore`). Keep a copy of that key: Android only
+installs an update signed with the same key, so without it everyone would have to uninstall the app first.
 
 ## Work on it
 

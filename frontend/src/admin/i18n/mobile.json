@@ -113,5 +113,15 @@
   "fr": "Pour imprimer depuis l'application, téléchargez le PDF puis choisissez Imprimer dans le menu de partage.",
   "en": "To print from the app, download the PDF, then choose Print in the share menu.",
   "ar": "للطباعة من التطبيق، نزّل ملف PDF ثم اختر «طباعة» من قائمة المشاركة."
+ },
+ "Nouvelle version {v} disponible": {
+  "fr": "Nouvelle version {v} disponible",
+  "en": "New version {v} available",
+  "ar": "يتوفر إصدار جديد {v}"
+ },
+ "Touchez pour la télécharger. Vous restez connecté.": {
+  "fr": "Touchez pour la télécharger. Vous restez connecté.",
+  "en": "Tap to download it. You stay signed in.",
+  "ar": "اضغط للتنزيل. يبقى تسجيل دخولك محفوظًا."
  }
 }

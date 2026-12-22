@@ -24,6 +24,7 @@ const WebmailApp = lazy(loadMail);
 const CalendarApp = lazy(loadCalendar);
 const MobileShell = lazy(() => import("./mobile/MobileShell"));
 const MobileHome = lazy(() => import("./mobile/Home"));
+const DownloadPage = lazy(() => import("./mobile/DownloadPage"));
 const BookPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.BookPage })));
 const ManageBooking = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.ManageBooking })));
 const RsvpPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.RsvpPage })));
@@ -62,6 +63,8 @@ const createRouter = () =>
       ])
     : surface === "calendar" || surface === "mail"
     ? createBrowserRouter([{ path: "/*", element: lazyPage(<Suite />) }])
+    : surface === "download"
+    ? createBrowserRouter([{ path: "*", element: lazyPage(<DownloadPage />) }])
     : surface === "booking"
     ? createBrowserRouter([
         { path: "/book/:slug", element: lazyPage(<BookPage />) },

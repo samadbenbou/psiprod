@@ -1,4 +1,5 @@
-# Checks that the Android and iPhone apps (mobile/) build, and keeps a test APK to install on a phone.
+# Checks that the Android and iPhone apps (mobile/) build. On main, a new "version" in mobile/package.json is signed
+# and published as a GitHub release: app.psiprod.com offers it, and the installed apps announce it.
 name: Mobile app
 
 on:
@@ -36,13 +37,62 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug
+      - run: ./gradlew assembleRelease
         working-directory: mobile/android
-      - uses: actions/upload-artifact@v4
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is this version already published?
+        id: version
+        run: |
+          tag="mobile-v$(jq -r .version package.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" > /dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Read the signing key
+        if: steps.version.outputs.new == 'true'
+        env:
+          KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Add the ANDROID_SIGNING_KEY secret (Settings > Secrets and variables > Actions), then re-run this job."
+            exit 1
+          fi
+          echo "::add-mask::${KEY%%:*}"
+          printf '%s' "${KEY#*:}" | base64 -d > "$RUNNER_TEMP/psiprod.p12"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/psiprod.p12" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=${KEY%%:*}" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.new == 'true'
         with:
-          name: psiprod-android
-          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.new == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Build and publish
+        if: steps.version.outputs.new == 'true'
+        run: |
+          npm ci
+          npx cap sync android
+          (cd android && ./gradlew assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk PSIPROD.apk
+          gh release create "${{ steps.version.outputs.tag }}" PSIPROD.apk --latest --target "$GITHUB_SHA" \
+            --title "PSIPROD app $(jq -r .version package.json)" --notes "Install it from https://app.psiprod.com"
 
   ios:
     runs-on: macos-latest

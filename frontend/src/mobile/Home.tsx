@@ -11,8 +11,10 @@ import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, t
 import type { CalItem, Me } from "../calendar/types";
 import { Logo } from "../components/Logo";
 import { ApiError, api } from "../lib/api";
+import { isNative } from "../lib/app-mode";
 import type { ListState } from "../webmail/types";
 import "./ionic";
+import { DOWNLOAD_PAGE, isNewer, latestRelease } from "./release";
 
 type Overview = { unpaid: { count: number; amount: number }; overdue: { count: number; amount: number } };
 type Business = { user: AdminUser; features: string[]; overview: Overview | null; unread: number | null; chats: number | null; applications: number | null };
@@ -117,6 +119,8 @@ export default function Home() {
             <p className="mt-1 text-sm text-fg/55 first-letter:uppercase">{new Date().toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
           </div>
 
+          <UpdateNotice />
+
           {quick.length > 0 && (
             <nav aria-label={tr("Actions rapides")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               {quick.map((q) => (
@@ -171,6 +175,30 @@ export default function Home() {
         </main>
       </ion-content>
     </div>
+  );
+}
+
+/** Android app: a newer version can be downloaded. (On iPhone, the App Store or the browser updates the app.) */
+function UpdateNotice() {
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    if (!isNative) return;
+    void (async () => {
+      const [{ Capacitor }, { App }] = await Promise.all([import("@capacitor/core"), import("@capacitor/app")]);
+      if (Capacitor.getPlatform() !== "android") return;
+      const [installed, latest] = await Promise.all([App.getInfo(), latestRelease()]);
+      if (latest && isNewer(latest.version, installed.version)) setVersion(latest.version);
+    })().catch(() => {});
+  }, []);
+  if (!version) return null;
+  return (
+    <a href={DOWNLOAD_PAGE} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-2xl bg-brand p-4 text-white">
+      <Icon name="download" className="h-5 w-5 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{tr("Nouvelle version {v} disponible", { v: version })}</span>
+        <span className="block text-sm text-white/85">{tr("Touchez pour la télécharger. Vous restez connecté.")}</span>
+      </span>
+    </a>
   );
 }
 
