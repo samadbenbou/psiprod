@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ring and bars of the PSIPROD logo. Android only uses the shape, in the colour set in AndroidManifest.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="160" android:viewportHeight="160">
+    <group android:translateX="80" android:translateY="80">
+        <path android:pathData="M-68.5,0 A68.5,68.5 0 1,1 68.5,0 A68.5,68.5 0 1,1 -68.5,0 Z" android:strokeColor="#FFFFFF" android:strokeWidth="10" />
+        <path android:pathData="M0,-24 V33" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:pathData="M-27,-24 V2" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineCap="round" />
+        <path android:pathData="M27,-24 V2" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineCap="round" />
+    </group>
+</vector>

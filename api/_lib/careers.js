@@ -17,6 +17,7 @@
  */
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
+import { pushToAdmins } from './push.js';
 import { getSessionSecret, one, query, rateLimit, rows, scalar, settingSet, settingsAll } from './db.js';
 import { LANGS, charLength, clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, readRaw, sendJson, str } from './http.js';
 import { mailConfigured, sendMail } from './mail.js';
@@ -221,6 +222,7 @@ async function apply(req, res) {
 
   await logActivity(null, 'created', 'application', app.id, `${name} — ${jobTitle}`);
   waitUntil(recordEvent(req, 'apply', `/careers/${job ? job.slug : 'spontaneous'}`).catch(() => {}));
+  pushToAdmins('careers', 'application', { name, text: jobTitle, url: `/admin/applications?id=${app.id}`, tag: `app-${app.id}` });
   if (mailConfigured()) waitUntil(notify(req, app.id, values, !!letterId).catch((e) => console.error('PSIPROD mail failed:', e?.message)));
   return sendJson(res, 201, { ok: true, id: app.id });
 }

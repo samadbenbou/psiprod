@@ -33,6 +33,14 @@ export default function MobileShell() {
   go.current = navigate;
   useEffect(() => {
     if (isNative) void import("./native").then((m) => m.startNative((to) => void go.current(to)));
+    // A notification was touched while the app is open (public/mail-sw.js).
+    const open = (e: MessageEvent<{ open?: string }>) => {
+      if (typeof e.data?.open !== "string" || !e.data.open.startsWith("/")) return;
+      e.ports[0]?.postMessage(true);
+      void go.current(e.data.open);
+    };
+    navigator.serviceWorker?.addEventListener("message", open);
+    return () => navigator.serviceWorker?.removeEventListener("message", open);
   }, []);
 
   return (

@@ -8,7 +8,7 @@ import type { Theme } from "../suite/theme";
 import { Button, Field, Input, Modal, Notice, Toggle, cardCls, fieldCls } from "../suite/ui";
 import { errorText } from "./errors";
 import { EMAIL_RE } from "./format";
-import { disablePush, enablePush, pushEnabled, pushSupported } from "./push";
+import { disablePush, enablePush, pushEnabled, pushSupport } from "../lib/push";
 import { RichEditor } from "./RichEditor";
 import { isEmptyHtml } from "./sanitize";
 import { useT } from "./strings";
@@ -384,10 +384,13 @@ function DisableTwoFactor({ onClose }: { onClose: () => void }) {
 function Notifications() {
   const t = useT();
   const { toast } = useSuite();
-  const supported = pushSupported();
+  const [supported, setSupported] = useState(true);
   const [on, setOn] = useState<boolean | null>(null);
   const [error, setError] = useState("");
-  useEffect(() => void pushEnabled().then(setOn, () => setOn(false)), []);
+  useEffect(() => {
+    void pushSupport().then((s) => setSupported(s === "yes"), () => {});
+    void pushEnabled().then(setOn, () => setOn(false));
+  }, []);
   const change = async (next: boolean) => {
     setError("");
     setOn(null);

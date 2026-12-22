@@ -19,6 +19,9 @@
     },
     "Keyboard": {
       "resize": "native"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["sound", "banner", "list"]
     }
   }
 }

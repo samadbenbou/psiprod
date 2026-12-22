@@ -22,7 +22,7 @@ import { apiUpload } from './media.js';
 import { mailAiRoute } from './webmail-ai.js';
 import { contactsRoute } from './webmail-contacts.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
-import { pushNewMail, pushRoute } from './webmail-push.js';
+import { pushLatestRoute, pushNewMail } from './webmail-push.js';
 import { spamScore } from './webmail-spam.js';
 import { twoFactorDisable, twoFactorEnable, twoFactorSetup, twoFactorStatus, twoFactorVerify } from './webmail-2fa.js';
 
@@ -174,7 +174,8 @@ export async function inboundMailRoute(req, res, method) {
     await query('INSERT INTO mail_attachments (message_id, filename, mime_type, size_bytes) VALUES ($1, $2, $3, $4)', [row.id, filename, mime, size]);
   }
 
-  if (!isSpam) waitUntil(pushNewMail(account.id).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
+  const note = { title: f.fromName || f.from, body: f.subject, url: '/mail', tag: `mail-${row.id}` };
+  if (!isSpam) waitUntil(pushNewMail(account.id, note).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
   return sendJson(res, 200, { ok: true, id: row.id });
 }
 
@@ -340,7 +341,7 @@ export async function mailRoute(req, res, seg, method) {
   if (action === 'drafts') return draftsRoute(req, res, account, method);
   if (action === 'scheduled') return scheduledRoute(req, res, account, seg, method);
   if (action === 'contacts') return contactsRoute(req, res, account, seg, method);
-  if (action === 'push') return pushRoute(req, res, account, seg, method);
+  if (action === 'push') return pushLatestRoute(res, account, seg, method);
   if (action === 'ai') return mailAiRoute(req, res, account, method);
   if (action === '2fa' && method === 'POST') return twoFactorRoute(req, res, account, seg[2] || '');
   if (action === 'uploads' && method === 'POST') {
