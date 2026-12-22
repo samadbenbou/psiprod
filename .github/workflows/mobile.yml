@@ -37,7 +37,7 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npx cap sync android
-      - run: ./gradlew assembleRelease
+      - run: ./gradlew -I ci.init.gradle assembleRelease
         working-directory: mobile/android
 
   publish:
@@ -89,7 +89,7 @@ jobs:
         run: |
           npm ci
           npx cap sync android
-          (cd android && ./gradlew assembleRelease)
+          (cd android && ./gradlew -I ci.init.gradle assembleRelease)
           cp android/app/build/outputs/apk/release/app-release.apk PSIPROD.apk
           gh release create "${{ steps.version.outputs.tag }}" PSIPROD.apk --latest --target "$GITHUB_SHA" \
             --title "PSIPROD app $(jq -r .version package.json)" --notes "Install it from https://app.psiprod.com"
