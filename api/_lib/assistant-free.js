@@ -153,9 +153,8 @@ export function similarity(heard, real) {
 
 /**
  * Best matches of a spoken name. `sure` is set only for one clear winner.
- * @template {{ name: string }} T
- * @param {string} heard @param {T[]} list @param {{ min?: number, max?: number }} [o]
- * @returns {{ sure: T | null, near: T[] }}
+ * @param {string} heard @param {any[]} list  rows with a `name` @param {{ min?: number, max?: number }} [o]
+ * @returns {{ sure: any, near: any[] }}
  */
 export function bestMatches(heard, list, { min = 0.5, max = 5 } = {}) {
   const scored = list

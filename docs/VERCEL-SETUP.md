@@ -58,7 +58,7 @@ It prepares quotes, invoices, clients, employees and e-mails, finds documents an
 - E-mails leave from the company address of the commercial settings, with `RESEND_API_KEY` (or `SMTP_*`), and replies come back there.
   An invoice or a quote is sent as its online link.
 
-### Client messages, assistant and ID-card scan: Claude (optional, paid)
+### Client messages, photos and ID-card scan: Claude (optional, paid)
 
 1. Create a key at **console.anthropic.com → API keys**. Set a monthly spend limit there (Billing → Limits).
 2. Vercel → Project → **Settings → Environment Variables** → add `ANTHROPIC_API_KEY`, tick **Sensitive**, and
@@ -68,15 +68,12 @@ It prepares quotes, invoices, clients, employees and e-mails, finds documents an
 
 What uses it:
 - **✨ buttons** for live-chat replies and e-mails to clients (and for website texts only when there is no `GROQ_API_KEY`).
-- **AI assistant** (round button at the bottom of the admin, or Ctrl/⌘ + J): type or dictate a request
-  ("crée un devis pour …", "ajoute le client …", "ajoute un employé …"). It searches clients, the catalogue and
-  staff, then shows what it wants to create. **Nothing is saved until you confirm.** Every user can turn it off
-  (and back on from **My account**); the admin keeps working manually.
+- **AI assistant**: requests with a photo, and every request when there is no `GROQ_API_KEY`.
 - **ID-card scan** (staff form): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
   address for review. The photo sent for the scan is not stored. CIN recto/verso images you choose to keep are stored
   privately in the database, never in the public media library.
 
-Without the key, AI buttons are hidden and the assistant shows how to enable it.
+Without either key, AI buttons are hidden and the assistant shows how to enable it.
 
 ## 3. Uploaded files (media library)
 
