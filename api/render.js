@@ -277,6 +277,15 @@ export default async function handler(req, res) {
     () => false,
   );
 
+  // ---- app.psiprod.com: page to download the mobile app. Its other addresses are those of the main site.
+  const appHost = (header(req, 'x-forwarded-host') || header(req, 'host') || '').trim().toLowerCase().startsWith('app.');
+  if (appHost && segments.length) {
+    res.statusCode = 302;
+    res.setHeader('Location', `https://psiprod.com/${segments.map(encodeURIComponent).join('/')}${search ? `?${search}` : ''}`);
+    res.end();
+    return;
+  }
+
   // ---- Admin panel and shared documents (/doc/<token>): plain shell, never indexed or cached.
   if (segments[0] === 'admin' || segments[0] === 'doc') {
     const title = segments[0] === 'doc' ? 'Document — PSIPROD' : 'PSIPROD Admin';
@@ -286,6 +295,22 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', `<title>${title}</title><meta name="robots" content="noindex, nofollow">`));
+    return;
+  }
+
+  // ---- Mobile app (/app): plain shell with the manifest that lets a phone add it to its home screen.
+  // The download page (app.psiprod.com, or /app/download) has none: adding it to the home screen would not open the app.
+  if (appHost || segments[0] === 'app') {
+    const head =
+      appHost || segments[1] === 'download'
+        ? '<title>Application PSIPROD</title>'
+        : '<title>PSIPROD</title><link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PSIPROD">';
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', `${head}<meta name="robots" content="noindex, nofollow">`));
     return;
   }
 

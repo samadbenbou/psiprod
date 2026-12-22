@@ -9,6 +9,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
+    "@ionic/core": "^9.1.1",
     "@vercel/blob": "^2.9.0",
     "html2canvas-pro": "^1.6.7",
     "jspdf": "^3.0.4",

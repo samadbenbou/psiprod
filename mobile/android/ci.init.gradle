@@ -1,0 +1,7 @@
+// Used by .github/workflows/mobile.yml only: Maven Central limits GitHub's shared machines (HTTP 429),
+// so its official mirror at Google is asked first.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+allprojects {
+    buildscript.repositories { maven { url = mirror } }
+    repositories { maven { url = mirror } }
+}

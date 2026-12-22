@@ -120,6 +120,12 @@ To start again from the starter content instead, empty the database in hPanel â†
 
 ---
 
+## Mobile app
+
+`/app` puts the admin, Mail and Calendar under one tab bar, for phones. The iPhone and Android apps that open it are in [mobile/](mobile/README.md).
+
+---
+
 ## What you can edit in `/admin`
 
 | Section | Content |
