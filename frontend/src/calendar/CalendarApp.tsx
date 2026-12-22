@@ -30,6 +30,10 @@ const VIEWS: [View, string, string][] = [
   ["agenda", "Agenda", "a"],
 ];
 
+/** Same margins as the messages of Mail, so that nothing moves between the two apps. */
+const MAIN = "flex min-h-0 flex-1 flex-col gap-3 px-4 pb-4 lg:px-10 lg:pb-8";
+const CARD = "relative min-h-0 flex-1 overflow-hidden";
+
 export type Dialog =
   | { type: "new"; prefill: Prefill }
   | { type: "open"; e: Placed }
@@ -48,19 +52,28 @@ export default function CalendarApp() {
   );
 }
 
+/** Last answer of the server, so that coming back from Mail shows the calendar at once. */
+let kept: Me | null = null;
+
 function Loader() {
   const t = useT();
-  const { call } = useSuite();
-  const [me, setMe] = useState<Me | null>(null);
+  const { call, user } = useSuite();
+  const [me, setMeState] = useState<Me | null>(() => (kept?.user.id === user.id ? kept : null));
+  const setMe = useCallback((f: Me | ((m: Me | null) => Me | null)) => setMeState((m) => (kept = typeof f === "function" ? f(m) : f)), []);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
     setFailed(false);
     call<Me>("calendar/me").then(setMe, () => setFailed(true));
-  }, [call]);
+  }, [call, setMe]);
   useEffect(load, [load]);
   if (me) return <Workspace me={me} setMe={setMe} />;
   return (
-    <div className="grid min-h-dvh place-items-center bg-canvas text-fg">
+    <SuiteShell
+      sidebar={() => <SuiteSidebar view="calendar" />}
+      header={(openMenu) => <SuiteHeader onMenu={openMenu} cta={{ label: t("Add event"), icon: "plus", onClick: () => {} }} title={t("Calendar")} settings={{ onAllSettings: () => {}, onConnect: () => {} }} />}
+    >
+      <main className={MAIN}>
+      <section className={cn(cardCls, CARD, "grid place-items-center")}>
       {failed ? (
         <div className="text-center">
           <p className="mb-3">{t("The calendar could not be loaded.")}</p>
@@ -69,7 +82,9 @@ function Loader() {
       ) : (
         <Spinner />
       )}
-    </div>
+      </section>
+      </main>
+    </SuiteShell>
   );
 }
 
@@ -169,6 +184,19 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       .catch(() => toast(t("This event no longer exists."), "err"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted]);
+
+  // /calendar?day=2026-12-24 (a colleague's event that this account cannot open) shows that day.
+  const day = parseWall(params.get("day") || "");
+  useEffect(() => {
+    if (!day) return;
+    setParams((p) => {
+      p.delete("day");
+      return p;
+    }, { replace: true });
+    setViewState("day");
+    setAnchor(startOfDay(day));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day]);
 
   // Back from Google's consent page.
   const google = params.get("google");
@@ -334,9 +362,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className="flex min-h-0 flex-1 flex-col gap-3 sm:px-4 sm:pb-4 lg:px-10 lg:pb-8" aria-busy={state === "loading"}>
-          <ViewTabs view={view} onChange={setView} className="mx-4 sm:hidden" />
-          <section className={cn(cardCls, "relative flex min-h-0 flex-1 flex-col overflow-hidden max-sm:rounded-none max-sm:border-x-0")}>
+        <main className={MAIN} aria-busy={state === "loading"}>
+          <ViewTabs view={view} onChange={setView} className="sm:hidden" />
+          <section className={cn(cardCls, CARD, "flex flex-col")}>
           {state === "error" && (
             <div className="p-3">
               <Notice>

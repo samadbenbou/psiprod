@@ -9,7 +9,9 @@
  *   GET|PATCH|DELETE /api/calendar/events/<id>             scope: this | following | all
  *   POST           /api/calendar/events/<id>/rsvp          answer an invitation in the app
  *   GET            /api/calendar/search?q=
- *   POST           /api/calendar/conflicts | suggest | ai
+ *   POST           /api/calendar/conflicts | suggest
+ *   GET            /api/calendar/notices                   what colleagues added (bell of Mail and Calendar)
+ *   POST           /api/calendar/notices/seen              { id } newest notice seen
  *   POST|PATCH|DELETE /api/calendar/calendars[/<id>]       layers, holiday calendars, subscriptions
  *   PUT            /api/calendar/calendars/<id>/shares | feed | prefs ; POST .../sync | import
  *   /api/calendar/booking-pages, /api/calendar/resources
@@ -27,6 +29,7 @@ import { logActivity } from './activity.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, expand, isTimeZone, isoWall, parseWall, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, calendarUrl, parseIcs } from './calendar-ics.js';
 import { chooseCalendars, consentUrl, disconnectGoogle, finishConsent, googleAccount, googleCalendars, googleConfigured, meetReady, syncGoogle } from './google.js';
+import { announce, markSeen, noticesOf } from './team-notices.js';
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
@@ -72,6 +75,13 @@ export async function calendarRoute(req, res, seg, method) {
       return eventsRoute(req, res, me, seg, method);
     case 'search':
       if (method === 'GET') return searchRoute(req, res, me);
+      break;
+    case 'notices':
+      if (method === 'GET' && !seg[2]) return sendJson(res, 200, await noticesOf(me));
+      if (method === 'POST' && seg[2] === 'seen') {
+        await markSeen(me.id, Math.min(2 ** 31 - 1, Math.max(0, Math.floor(Number((await jsonBody(req)).id)) || 0)));
+        return sendJson(res, 200, { ok: true });
+      }
       break;
     case 'conflicts':
     case 'suggest':
@@ -215,6 +225,7 @@ async function eventsRoute(req, res, me, seg, method) {
     if (input.client_id !== undefined) delete input.client_id; // clients are linked from /admin
     if (input.source_message_id && !(await one('SELECT id FROM mail_messages WHERE id = $1 AND account_id = $2', [Number(input.source_message_id) || 0, me.id]))) delete input.source_message_id;
     const event = await createEvent({ accountId: me.id, calendarId: /** @type {any} */ (calendar).id, input, source: input.source === 'mail' ? 'mail' : 'manual' });
+    announce(event.id, { accountId: me.id, name: me.display_name || me.email });
     const mail = input.notify && event.attendees.length ? await invite(event, 'invite', req, me) : null;
     return sendJson(res, 201, { item: itemOf(event, me, 'owner'), mail });
   }
@@ -572,6 +583,7 @@ export async function calendarAdminRoute(req, res, user, seg, method) {
       if (conflicts.length) fail(409, 'host_busy', { conflicts });
     }
     const event = await createEvent({ accountId: host.id, calendarId: (await teamCalendar()).id, input: { ...input, kind: 'meeting' }, source: 'admin' });
+    announce(event.id, { name: user.name });
     const mail = input.notify && event.attendees.length ? await invite(event, 'invite', req, host) : null;
     await logActivity(user, 'created', 'meeting', event.id, `${event.title}${event.client_name ? ` — ${event.client_name}` : ''}`);
     return sendJson(res, 201, { item: itemOf(event, { id: 0, email: '', display_name: '', role: '' }, 'write'), mail });

@@ -13,6 +13,7 @@ import { one, query, rateLimit, rows } from './db.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, slugify, str } from './http.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, holidays, isTimeZone, isoWall, utcToWall, wallToUtc } from './calendar-time.js';
 import { useMeet } from './google.js';
+import { announce } from './team-notices.js';
 import { busyTimes, defaultCalendar, eventColumns, googleLater, icsOf, insertEvent, newToken, notifyGuests, senderOf, setGuests, teamCalendar, updateEvent, withDetails, withLock } from './calendar-store.js';
 import { deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 import { buildIcs } from './calendar-ics.js';
@@ -210,6 +211,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
       return { event: (await withDetails([row]))[0], booking: b };
     });
     if (page.location_type === 'video' && !page.location) await useMeet(event);
+    announce(event.id, { name });
     later(Promise.all([confirmGuest(event, booking, 'booked', originOf(req)), tellHost(event, booking, 'host')]));
     return sendJson(res, 201, { booking: await bookingOut(booking, event, page) });
   }

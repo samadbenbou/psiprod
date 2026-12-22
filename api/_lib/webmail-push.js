@@ -6,6 +6,7 @@
  */
 import crypto from 'node:crypto';
 import { one, query, rows } from './db.js';
+import { latestNotice } from './team-notices.js';
 import { fail, jsonBody, sendJson, str } from './http.js';
 
 // Only real push services: the endpoint comes from the browser and this server sends requests to it.
@@ -34,7 +35,7 @@ async function vapidKeys() {
   return { publicKey, privateKey: crypto.createPrivateKey({ key: jwk, format: 'jwk' }) };
 }
 
-/** Wake every subscribed browser of an account. Expired subscriptions are removed. @param {number} accountId */
+/** Wake every subscribed browser of an account, for a new mail or a team notice. Expired subscriptions are removed. @param {number} accountId */
 export async function pushNewMail(accountId) {
   const subs = await rows('SELECT id, endpoint FROM mail_push_subscriptions WHERE account_id = $1 ORDER BY id DESC LIMIT 20', [accountId]);
   if (!subs.length) return;
@@ -63,22 +64,22 @@ export async function pushNewMail(accountId) {
 
 /**
  * GET  /api/mail/push           { public_key }
- * GET  /api/mail/push/latest    newest unread message, read by the service worker
+ * GET  /api/mail/push/latest    newest unread message, or `notice` when a colleague's event is newer; read by the service worker
  * POST /api/mail/push           { endpoint } subscribe this browser
  * POST /api/mail/push/remove    { endpoint }
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
- * @param {{ id: number }} account @param {string[]} seg @param {string} method
+ * @param {import('./calendar-store.js').Account} account @param {string[]} seg @param {string} method
  */
 export async function pushRoute(req, res, account, seg, method) {
   if (method === 'GET' && !seg[2]) return sendJson(res, 200, { public_key: (await vapidKeys()).publicKey });
   if (method === 'GET' && seg[2] === 'latest') {
     const item = await one(
-      `SELECT id, from_address, from_name, subject FROM mail_messages
+      `SELECT id, from_address, from_name, subject, created_at FROM mail_messages
         WHERE account_id = $1 AND direction = 'inbound' AND folder = 'inbox' AND is_deleted = false AND is_archived = false AND is_read = false
         ORDER BY id DESC LIMIT 1`,
       [account.id],
     );
-    return sendJson(res, 200, { item });
+    return sendJson(res, 200, { item, notice: await latestNotice(account, item?.created_at) });
   }
   if (method !== 'POST') fail(405, 'method_not_allowed');
   const endpoint = str((await jsonBody(req)).endpoint).trim();

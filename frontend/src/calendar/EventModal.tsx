@@ -317,6 +317,7 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
             </div>
           </>
         )}
+        {!event && (kind === "event" || kind === "meeting") && <p className="text-xs text-fg/60">{secret ? t("Your team is not notified of private events.") : t("Your team will be notified.")}</p>}
         {event?.recurring && scope !== "all" && <p className="text-xs text-fg/60">{scope === "this" ? t("Only this occurrence changes.") : t("This and the following occurrences change.")}</p>}
         {!allDay && tz !== s.timezone && validTimes && <p className="text-xs text-fg/60">{t("Times are in {zone}.", { zone: zoneName(tz) })}</p>}
       </form>

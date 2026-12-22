@@ -4,6 +4,7 @@ import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, Toggle } from "../suite/ui";
+import { enablePush, pushEnabled, pushSupported } from "../webmail/push";
 import { Check, Group, ReminderList, Select, Swatches, errorText, PALETTE } from "./form";
 import { GoogleAccount } from "./GoogleAccount";
 import { calendarName } from "./Sidebar";
@@ -374,6 +375,12 @@ export function CalendarSettingsModal({ me, onClose, save, onRooms }: { me: Me; 
   const [v, setV] = useState<CalSettings>(me.settings);
   const [busy, setBusy] = useState(false);
   const [perm, setPerm] = useState(() => ("Notification" in window ? Notification.permission : "denied"));
+  const [push, setPush] = useState(false);
+  useEffect(() => void pushEnabled().then(setPush, () => {}), []);
+  const allow = () =>
+    (pushSupported() ? enablePush().then(() => setPush(true)) : Notification.requestPermission())
+      .catch(() => {})
+      .finally(() => setPerm(Notification.permission));
   const set = (p: Partial<CalSettings>) => setV((x) => ({ ...x, ...p }));
   const bad = v.work_end <= v.work_start;
   const submit = async (e: FormEvent) => {
@@ -456,12 +463,14 @@ export function CalendarSettingsModal({ me, onClose, save, onRooms }: { me: Me; 
         </Group>
         <div className="space-y-4">
           <Group label={t("Notifications on this device")}>
-            {perm === "granted" ? (
-              <p className="text-sm text-fg/70">{t("Allowed. Reminders appear while the calendar is open in a tab.")}</p>
+            {perm === "granted" && (push || !pushSupported()) ? (
+              <p className="text-sm text-fg/70">
+                {push && t("On. You also hear about new events of the team when the app is closed.")} {t("Reminders appear while the calendar is open in a tab.")}
+              </p>
             ) : perm === "denied" ? (
               <p className="text-sm text-fg/70">{t("Blocked in the settings of this browser.")}</p>
             ) : (
-              <Button onClick={() => void Notification.requestPermission().then(setPerm)}>{t("Allow notifications")}</Button>
+              <Button onClick={() => void allow()}>{t("Allow notifications")}</Button>
             )}
           </Group>
           {me.user.role === "admin" && <Button onClick={onRooms}>{t("Rooms and equipment")}</Button>}
