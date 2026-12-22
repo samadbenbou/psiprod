@@ -11,6 +11,7 @@
   --color-brand: #ed2123;
   --color-brand-600: #c8161a;
   --color-brand-300: #ff5a5c;
+  --color-danger: #c8161a;
   --color-ink: #0b0b0c;
   --color-ink-2: #131416;
   --color-ink-3: #1c1d20;
@@ -73,7 +74,12 @@
   html.admin-mode ::selection { background: rgba(237, 33, 35, 0.18); color: inherit; }
   /* Webmail (mail.psiprod.com): same light / dark tokens as the admin, without the admin chrome. */
   html.webmail-mode, html.webmail-mode body { background: var(--color-canvas); color: var(--color-fg); }
-  html.webmail-mode ::selection { background: rgba(237, 33, 35, 0.18); color: inherit; }
+  html.webmail-mode ::selection { background: rgba(98, 71, 224, 0.3); color: inherit; }
+  /* Mail and Calendar use a purple accent (the site and the admin keep the brand red). */
+  html.webmail-mode { --color-brand: #6247e0; --color-brand-600: #5237cc; --color-canvas: #f7f7f9; }
+  html.webmail-mode.admin-dark { --color-canvas: #18181b; --color-surface: #1f1f23; --color-raised: #242428; --color-danger: #f58f8c; }
+  html.webmail-mode.admin-dark .text-brand-600 { color: #a99bff; }
+  html.webmail-mode :is(a, button, select, [role="switch"]):focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
   html.webmail-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
   html.webmail-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
   html.webmail-mode ::-webkit-scrollbar-track { background: transparent; }

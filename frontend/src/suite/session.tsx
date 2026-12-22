@@ -1,0 +1,175 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ApiError, api } from "../lib/api";
+import { cn } from "../lib/utils";
+import { LogoMark } from "../components/Logo";
+import { I } from "./icons";
+import { LangProvider, type Lang } from "./lang";
+import { Login } from "./Login";
+import { useSuiteTheme, type Theme } from "./theme";
+
+export type SuiteApp = "mail" | "calendar";
+export type SuiteUser = { id: number; email: string; display_name: string; role?: string };
+export type SuiteSettings = {
+  layout: "row" | "column";
+  language: Lang;
+  theme: Theme;
+  conversation_view: boolean;
+  always_bcc: string;
+  ai_tone: "professional" | "friendly" | "formal" | "concise";
+  ai_instructions: string;
+};
+export type TwoFactor = { enabled: boolean; recovery_left: number };
+
+type Suite = {
+  app: SuiteApp;
+  user: SuiteUser;
+  settings: SuiteSettings;
+  twoFactor: TwoFactor;
+  setTwoFactor: (v: TwoFactor) => void;
+  /** Saves preferences (and `display_name`) for this account. Throws ApiError. */
+  saveSettings: (patch: Partial<SuiteSettings> & { display_name?: string }) => Promise<void>;
+  /** Same as api(), and returns to the sign-in screen when the session has ended. */
+  call: <T>(path: string, options?: { method?: string; json?: unknown }) => Promise<T>;
+  toast: (text: string, tone?: "ok" | "err") => void;
+  logout: () => Promise<void>;
+};
+
+const Ctx = createContext<Suite | null>(null);
+
+export function useSuite() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useSuite must be used inside <SuiteGate>");
+  return v;
+}
+
+const LANG_KEY = "psi_webmail_lang";
+function storedLang(): Lang {
+  try {
+    const v = localStorage.getItem(LANG_KEY);
+    if (v === "en" || v === "fr" || v === "ar") return v;
+  } catch {}
+  return "en";
+}
+
+type Account = { user: SuiteUser; settings: SuiteSettings; two_factor: TwoFactor };
+
+/** Shared shell of Mail and Calendar: session, sign-in (with 2FA), language, theme and preferences. */
+export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; children: ReactNode; onBeforeLogout?: () => Promise<void> }) {
+  const { theme, setTheme } = useSuiteTheme();
+  const [account, setAccount] = useState<Account | null | undefined>(undefined);
+  const [expired, setExpired] = useState(false);
+  const [lang, setLang] = useState<Lang>(storedLang);
+  const [message, setMessage] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const timer = useRef(0);
+
+  const load = useCallback(
+    async (user?: SuiteUser) => {
+      try {
+        const u = user ?? (await api<{ user: SuiteUser }>("mail/me")).user;
+        const r = await api<{ settings: SuiteSettings; two_factor: TwoFactor }>("mail/settings");
+        setAccount({ user: u, ...r });
+        setLang(r.settings.language);
+        setTheme(r.settings.theme);
+      } catch {
+        setAccount(null);
+      }
+    },
+    [setTheme],
+  );
+  useEffect(() => void load(), [load]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {}
+  }, [lang]);
+
+  const call = useCallback(async <T,>(path: string, options?: { method?: string; json?: unknown }): Promise<T> => {
+    try {
+      return await api<T>(path, options);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        setExpired(true);
+        setAccount(null);
+      }
+      throw e;
+    }
+  }, []);
+
+  const toast = useCallback((text: string, tone: "ok" | "err" = "ok") => {
+    setMessage({ tone, text });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setMessage(null), 4000);
+  }, []);
+
+  const saveSettings = useCallback<Suite["saveSettings"]>(
+    async (patch) => {
+      const r = await call<{ settings: SuiteSettings; user: SuiteUser }>("mail/settings", { method: "PATCH", json: patch });
+      setAccount((a) => a && { ...a, user: r.user, settings: r.settings });
+      setLang(r.settings.language);
+      setTheme(r.settings.theme);
+    },
+    [call, setTheme],
+  );
+
+  const value = useMemo<Suite | null>(
+    () =>
+      account
+        ? {
+            app,
+            user: account.user,
+            settings: account.settings,
+            twoFactor: account.two_factor,
+            setTwoFactor: (v) => setAccount((a) => a && { ...a, two_factor: v }),
+            saveSettings,
+            call,
+            toast,
+            logout: async () => {
+              await onBeforeLogout?.().catch(() => {});
+              await api("mail/logout", { method: "POST" }).catch(() => {});
+              setExpired(false);
+              setAccount(null);
+            },
+          }
+        : null,
+    [account, app, saveSettings, call, toast, onBeforeLogout],
+  );
+
+  if (account === undefined) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-canvas">
+        <LogoMark className="h-12 w-12 animate-pulse" />
+      </div>
+    );
+  }
+  return (
+    <LangProvider value={lang}>
+      {!value ? (
+        <Login
+          app={app}
+          expired={expired}
+          theme={theme}
+          onTheme={setTheme}
+          onLogin={(u) => {
+            setExpired(false);
+            return load(u);
+          }}
+        />
+      ) : (
+        <Ctx.Provider value={value}>
+          {children}
+          {message && (
+            <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[60] flex justify-center px-4">
+              <div role="status" className={cn("flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white shadow-xl", message.tone === "ok" ? "bg-[#2f3036]" : "bg-[#c02626]")}>
+                <I n={message.tone === "ok" ? "check" : "alert"} className="h-4 w-4 shrink-0" />
+                {message.text}
+              </div>
+            </div>
+          )}
+        </Ctx.Provider>
+      )}
+    </LangProvider>
+  );
+}

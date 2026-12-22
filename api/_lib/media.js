@@ -14,7 +14,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { handleUpload } from '@vercel/blob/client';
-import { del } from '@vercel/blob';
+import { del, put } from '@vercel/blob';
 import { one, query, rows } from './db.js';
 import { HttpError, header, originOf, readRaw, slugify, str } from './http.js';
 import { presignUrl, s3Bucket, s3Config, s3EnsureCors, s3Error, s3PublicUrl, s3Request } from './s3.js';
@@ -293,6 +293,38 @@ export async function localUpload(req) {
   fs.mkdirSync(path.join(LOCAL_UPLOAD_DIR, sub), { recursive: true });
   fs.writeFileSync(path.join(LOCAL_UPLOAD_DIR, sub, `${base}.${ext}`), data);
   return insertMedia(`/uploads/${sub}/${base}.${ext}`, name.slice(0, 250), mime, data.length, Number(header(req, 'x-width')) || 0, Number(header(req, 'x-height')) || 0);
+}
+
+/**
+ * Small image or PDF sent through the API (webmail signatures), whichever storage is connected.
+ * Raw body, name in x-file-name. SVG is refused: mail programs do not show it.
+ * @param {import('node:http').IncomingMessage} req
+ */
+export async function apiUpload(req) {
+  const mime = header(req, 'content-type').split(';')[0].trim();
+  const ext = /** @type {Record<string, string>} */ (UPLOAD_TYPES)[mime];
+  if (!ext || !/^image\/(?!svg)|^application\/pdf$/.test(mime)) throw new HttpError(415, 'file_type_not_allowed', { mime });
+  const mode = uploadMode();
+  if (mode === 'none') throw new HttpError(503, 'storage_not_configured');
+  if (Number(header(req, 'content-length')) > PROXY_MAX) throw new HttpError(413, 'file_too_large');
+  if (mode === 'local') return localUpload(req);
+  let name = 'file';
+  try {
+    name = decodeURIComponent(header(req, 'x-file-name')).slice(0, 250) || 'file';
+  } catch {
+    /* keep default */
+  }
+  if (mode === 's3') {
+    const slot = await s3Slot(req, { mime, name, size: 1 });
+    const done = await s3ProxyUpload(req, slot.key);
+    return insertMedia(slot.path, name, mime, done.size, 0, 0);
+  }
+  const data = await readRaw(req, PROXY_MAX);
+  if (!data.length) throw new HttpError(400, 'upload_failed');
+  const d = new Date();
+  const base = slugify(name.replace(/\.[^.]+$/, '')).slice(0, 60) || 'file';
+  const blob = await put(`uploads/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${base}.${ext}`, data, { access: 'public', contentType: mime, addRandomSuffix: true });
+  return insertMedia(blob.url, name, mime, data.length, 0, 0);
 }
 
 /**
