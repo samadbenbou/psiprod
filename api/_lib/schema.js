@@ -261,8 +261,17 @@ export const CALENDAR_DDL = [
   `CREATE TABLE IF NOT EXISTS cal_booking_pages (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, calendar_id INT NULL REFERENCES cal_calendars (id) ON DELETE SET NULL, slug VARCHAR(80) NOT NULL UNIQUE, title VARCHAR(160) NOT NULL, description TEXT, duration INT NOT NULL DEFAULT 30, buffer_before INT NOT NULL DEFAULT 0, buffer_after INT NOT NULL DEFAULT 0, min_notice INT NOT NULL DEFAULT 240, max_days INT NOT NULL DEFAULT 60, daily_limit INT NOT NULL DEFAULT 0, timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', availability TEXT NOT NULL DEFAULT '{}', skip_holidays ${V(2)}, location_type VARCHAR(10) NOT NULL DEFAULT 'video', location ${V(500)}, active BOOLEAN NOT NULL DEFAULT true, created_at ${TS}, updated_at ${TS})`,
   `CREATE TABLE IF NOT EXISTS cal_bookings (id SERIAL PRIMARY KEY, page_id INT NULL REFERENCES cal_booking_pages (id) ON DELETE SET NULL, event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, token VARCHAR(64) NOT NULL UNIQUE, name VARCHAR(190) NOT NULL, email VARCHAR(190) NOT NULL, phone ${V(60)}, company ${V(190)}, notes TEXT, lang VARCHAR(2) NOT NULL DEFAULT 'fr', timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', status VARCHAR(12) NOT NULL DEFAULT 'confirmed', ip ${V(45)}, created_at ${TS}, updated_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_cal_bookings_event ON cal_bookings (event_id)`,
+  // The Google account of the team (one row, tokens encrypted) and its events that carry a Meet link, see google.js.
+  ...addCols('cal_calendars', [`google_id ${V(255)}`]),
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_cal_calendars_google ON cal_calendars (google_id) WHERE kind = 'google'`,
+  `CREATE TABLE IF NOT EXISTS cal_google (id INT PRIMARY KEY CHECK (id = 1), account_id INT NULL REFERENCES mail_accounts (id) ON DELETE SET NULL, email VARCHAR(255) NOT NULL, refresh_token TEXT NOT NULL, access_token TEXT, expires_at BIGINT NOT NULL DEFAULT 0, error ${V(60)}, connected_at ${TS})`,
+  `CREATE TABLE IF NOT EXISTS cal_google_events (google_event_id VARCHAR(1024) PRIMARY KEY, event_id INT NULL REFERENCES cal_events (id) ON DELETE SET NULL, meet_url VARCHAR(500) NOT NULL, hash VARCHAR(32) NOT NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_google_events_event ON cal_google_events (event_id)`,
   // One row per e-mail reminder already sent (occurrence = UTC start).
   `CREATE TABLE IF NOT EXISTS cal_reminders_sent (event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, occurrence TIMESTAMP(0) NOT NULL, minutes INT NOT NULL, recipient VARCHAR(190) NOT NULL, sent_at ${TS}, PRIMARY KEY (event_id, occurrence, minutes, recipient))`,
+  // "Something was added to the calendar", for every mailbox (team-notices.js), and the last one each mailbox has seen.
+  `CREATE TABLE IF NOT EXISTS team_notices (id SERIAL PRIMARY KEY, event_id INT NOT NULL UNIQUE REFERENCES cal_events (id) ON DELETE CASCADE, actor_id INT NULL REFERENCES mail_accounts (id) ON DELETE SET NULL, actor_name ${V(190)}, created_at ${TS})`,
+  `CREATE TABLE IF NOT EXISTS team_notices_seen (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, notice_id INT NOT NULL DEFAULT 0)`,
 ];
 
 export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...CALENDAR_DDL];

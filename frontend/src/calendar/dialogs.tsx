@@ -4,7 +4,9 @@ import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, Toggle } from "../suite/ui";
+import { enablePush, pushEnabled, pushSupported } from "../webmail/push";
 import { Check, Group, ReminderList, Select, Swatches, errorText, PALETTE } from "./form";
+import { GoogleAccount } from "./GoogleAccount";
 import { calendarName } from "./Sidebar";
 import { useT } from "./strings";
 import { zoneList } from "./time";
@@ -20,7 +22,6 @@ export function CopyField({ value, label }: { value: string; label: string }) {
     <div className="flex gap-2">
       <Input readOnly value={value} aria-label={label} dir="ltr" onFocus={(e) => e.target.select()} className="min-w-0 text-xs" />
       <Button
-        className="h-11"
         onClick={() =>
           navigator.clipboard.writeText(value).then(
             () => toast(t("Link copied")),
@@ -124,10 +125,10 @@ export function LayerModal({ me, calendar, onClose, setCalendars }: LayerProps &
             {t("Its events make me busy for bookings and conflict checks")}
           </Check>
         )}
-        {c?.kind === "ics" && own && (
+        {(c?.kind === "ics" || c?.kind === "google") && own && (
           <div className="space-y-2">
             {c.ics_error && <Notice>{t("The last update failed. The previous copy is shown.")}</Notice>}
-            <CopyField value={c.ics_url || ""} label={t("Calendar link")} />
+            {c.kind === "ics" && <CopyField value={c.ics_url || ""} label={t("Calendar link")} />}
             <Button onClick={() => void sync()} disabled={busy}>
               <I n="refresh" className="h-4 w-4" />
               {t("Update now")}
@@ -135,7 +136,7 @@ export function LayerModal({ me, calendar, onClose, setCalendars }: LayerProps &
           </div>
         )}
       </form>
-      {c && own && c.kind === "personal" && <Shares me={me} id={c.id} />}
+      {c && own && (c.kind === "personal" || c.kind === "google") && <Shares me={me} id={c.id} />}
       {c && c.editable && (own || me.user.role === "admin") && (
         <div className="mt-6 border-t border-fg/[0.08] pt-5">
           <FeedField c={c} setCalendars={setCalendars} />
@@ -223,13 +224,13 @@ function FeedField({ c, setCalendars }: { c: Calendar; setCalendars: (c: Calenda
         <>
           <CopyField value={url} label={t("Calendar link")} />
           <div className="flex flex-wrap gap-2">
-            <a className="inline-flex h-9 items-center rounded-xl border border-fg/[0.14] px-3 text-sm font-semibold hover:bg-fg/[0.06]" href={url.replace(/^https?:/, "webcal:")}>
+            <a className="inline-flex h-9 items-center rounded-lg border border-fg/10 bg-surface px-3 text-sm font-medium hover:bg-fg/[0.03]" href={url.replace(/^https?:/, "webcal:")}>
               Apple
             </a>
-            <a className="inline-flex h-9 items-center rounded-xl border border-fg/[0.14] px-3 text-sm font-semibold hover:bg-fg/[0.06]" target="_blank" rel="noreferrer" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(url.replace(/^https?:/, "webcal:"))}`}>
+            <a className="inline-flex h-9 items-center rounded-lg border border-fg/10 bg-surface px-3 text-sm font-medium hover:bg-fg/[0.03]" target="_blank" rel="noreferrer" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(url.replace(/^https?:/, "webcal:"))}`}>
               Google
             </a>
-            <a className="inline-flex h-9 items-center rounded-xl border border-fg/[0.14] px-3 text-sm font-semibold hover:bg-fg/[0.06]" target="_blank" rel="noreferrer" href={`https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=${encodeURIComponent(`PSIPROD ${c.name}`)}`}>
+            <a className="inline-flex h-9 items-center rounded-lg border border-fg/10 bg-surface px-3 text-sm font-medium hover:bg-fg/[0.03]" target="_blank" rel="noreferrer" href={`https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=${encodeURIComponent(`PSIPROD ${c.name}`)}`}>
               Outlook
             </a>
           </div>
@@ -273,7 +274,7 @@ export function HolidaysModal({ me, onClose, setCalendars }: LayerProps) {
   );
 }
 
-export function SyncModal({ me, onClose, setCalendars }: LayerProps) {
+export function SyncModal({ me, onClose, setCalendars, setGoogle }: LayerProps & { setGoogle: (g: Me["google"]) => void }) {
   const t = useT();
   const { call } = useSuite();
   const mine = me.calendars.filter((c) => c.access === "owner" && c.kind === "personal");
@@ -319,7 +320,16 @@ export function SyncModal({ me, onClose, setCalendars }: LayerProps) {
     <Modal title={t("Sync your calendar")} onClose={onClose} wide>
       <div className="space-y-7">
         {note && <Notice tone={note.tone}>{note.text}</Notice>}
-        <section className="space-y-3">
+        {me.user.role === "admin" && (
+          <GoogleAccount
+            me={me}
+            onChange={(p) => {
+              if (p.google) setGoogle(p.google);
+              if (p.calendars) setCalendars(p.calendars);
+            }}
+          />
+        )}
+        <section className={me.user.role === "admin" ? "space-y-3 border-t border-fg/[0.08] pt-6" : "space-y-3"}>
           <h3 className="font-semibold">{t("See PSIPROD events on your phone or computer")}</h3>
           <p className="text-sm text-fg/70">{t("Google, Apple and Outlook read the private link and update by themselves, usually within a few hours. Changes are made here.")}</p>
           {mine.length > 1 && (
@@ -339,7 +349,7 @@ export function SyncModal({ me, onClose, setCalendars }: LayerProps) {
           <div className="grid gap-3 sm:grid-cols-[2fr_1fr_auto]">
             <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/basic.ics" aria-label={t("Calendar link")} dir="ltr" required />
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Name (optional)")} aria-label={t("Name (optional)")} maxLength={120} />
-            <Button type="submit" variant="primary" className="h-11" disabled={busy || !url.trim()}>
+            <Button type="submit" variant="primary" disabled={busy || !url.trim()}>
               {t("Add")}
             </Button>
           </div>
@@ -365,6 +375,12 @@ export function CalendarSettingsModal({ me, onClose, save, onRooms }: { me: Me; 
   const [v, setV] = useState<CalSettings>(me.settings);
   const [busy, setBusy] = useState(false);
   const [perm, setPerm] = useState(() => ("Notification" in window ? Notification.permission : "denied"));
+  const [push, setPush] = useState(false);
+  useEffect(() => void pushEnabled().then(setPush, () => {}), []);
+  const allow = () =>
+    (pushSupported() ? enablePush().then(() => setPush(true)) : Notification.requestPermission())
+      .catch(() => {})
+      .finally(() => setPerm(Notification.permission));
   const set = (p: Partial<CalSettings>) => setV((x) => ({ ...x, ...p }));
   const bad = v.work_end <= v.work_start;
   const submit = async (e: FormEvent) => {
@@ -447,12 +463,14 @@ export function CalendarSettingsModal({ me, onClose, save, onRooms }: { me: Me; 
         </Group>
         <div className="space-y-4">
           <Group label={t("Notifications on this device")}>
-            {perm === "granted" ? (
-              <p className="text-sm text-fg/70">{t("Allowed. Reminders appear while the calendar is open in a tab.")}</p>
+            {perm === "granted" && (push || !pushSupported()) ? (
+              <p className="text-sm text-fg/70">
+                {push && t("On. You also hear about new events of the team when the app is closed.")} {t("Reminders appear while the calendar is open in a tab.")}
+              </p>
             ) : perm === "denied" ? (
               <p className="text-sm text-fg/70">{t("Blocked in the settings of this browser.")}</p>
             ) : (
-              <Button onClick={() => void Notification.requestPermission().then(setPerm)}>{t("Allow notifications")}</Button>
+              <Button onClick={() => void allow()}>{t("Allow notifications")}</Button>
             )}
           </Group>
           {me.user.role === "admin" && <Button onClick={onRooms}>{t("Rooms and equipment")}</Button>}
@@ -496,7 +514,7 @@ export function RoomsModal({ onClose, onChange }: { onClose: () => void; onChang
           <Spinner />
         ) : (
           items.map((r) => (
-            <div key={r.id} className="flex items-center gap-2 rounded-xl border border-fg/[0.12] py-2 pe-2 ps-3 text-sm">
+            <div key={r.id} className="flex items-center gap-2 rounded-xl border border-fg/[0.07] py-2 pe-2 ps-3 text-sm">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{r.name}</span>
                 <span className="text-xs text-fg/60">{[r.kind === "room" ? t("Room") : t("Equipment"), r.capacity > 0 && t("{n} seats", { n: r.capacity }), r.location].filter(Boolean).join(" · ")}</span>
@@ -512,7 +530,7 @@ export function RoomsModal({ onClose, onChange }: { onClose: () => void; onChang
               e.preventDefault();
               void send(edit.id ? `calendar/resources/${edit.id}` : "calendar/resources", edit.id ? "PATCH" : "POST", edit);
             }}
-            className="grid gap-3 rounded-xl border border-fg/[0.12] p-4 sm:grid-cols-2"
+            className="grid gap-3 rounded-xl border border-fg/[0.07] p-4 sm:grid-cols-2"
           >
             <Field label={t("Name")}>
               <Input value={edit.name ?? ""} onChange={(e) => setEdit({ ...edit, name: e.target.value })} required autoFocus maxLength={120} />

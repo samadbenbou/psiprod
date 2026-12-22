@@ -41,6 +41,8 @@ export type CalItem = {
   my_status: GuestStatus | null;
   can_edit: boolean;
   estimated?: boolean;
+  /** Page of the event in Google Calendar. */
+  link?: string;
   source?: string;
 };
 
@@ -48,7 +50,7 @@ export type Calendar = {
   id: number;
   name: string;
   color: string;
-  kind: "personal" | "team" | "holiday" | "ics";
+  kind: "personal" | "team" | "holiday" | "ics" | "google";
   access: "owner" | "write" | "read" | "freebusy";
   is_default: boolean;
   visible: boolean;
@@ -80,7 +82,8 @@ export type Me = {
   calendars: Calendar[];
   resources: Resource[];
   people: Person[];
-  ai: boolean;
+  /** Google account of the team; its address and state are only sent to administrators. */
+  google: { configured: boolean; connected: boolean; email?: string; error?: string };
   mail: boolean;
 };
 

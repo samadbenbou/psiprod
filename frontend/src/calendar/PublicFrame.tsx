@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { LogoMark } from "../components/Logo";
+import { Logo } from "../components/Logo";
 import { LANG_LABELS, LangProvider, LOCALES, type Lang } from "../suite/lang";
 import { DAY, fmt, hm, startOfDay, toWall, zoneName } from "./time";
 
@@ -42,9 +42,8 @@ export function PublicFrame({ children, preferred }: { children: ReactNode; pref
     <LangProvider value={lang}>
       <div className="flex min-h-dvh flex-col bg-canvas text-fg">
         <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <a href="https://psiprod.com" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <LogoMark className="h-8 w-8" />
-            PSIPROD
+          <a href="https://psiprod.com" aria-label="PSIPROD">
+            <Logo className="h-9 w-auto text-fg" />
           </a>
           <select
             aria-label="Language / Langue / اللغة"
@@ -57,7 +56,7 @@ export function PublicFrame({ children, preferred }: { children: ReactNode; pref
                 localStorage.setItem(KEY, v);
               } catch {}
             }}
-            className="h-9 cursor-pointer rounded-full border border-fg/[0.14] bg-canvas px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="h-10 cursor-pointer rounded-lg border border-fg/10 bg-surface px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             {Object.entries(LANG_LABELS).map(([k, l]) => (
               <option key={k} value={k}>

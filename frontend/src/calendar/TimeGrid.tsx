@@ -126,7 +126,7 @@ export function TimeGrid({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" tabIndex={-1}>
-        <div className="sticky top-0 z-20 bg-canvas">
+        <div className="sticky top-0 z-20 bg-surface">
           <div className="flex border-b border-fg/[0.1]">
             <div className="flex w-14 shrink-0 items-center justify-end pe-1 text-[10px] text-fg/60 sm:pe-2 sm:w-20 sm:text-xs">
               <span className="truncate" title={tz}>{zoneName(tz)}</span>

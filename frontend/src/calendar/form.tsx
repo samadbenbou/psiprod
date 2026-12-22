@@ -20,7 +20,7 @@ export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
 export function Group({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
+      <legend className="mb-1.5 text-[13px] font-medium text-fg/75">{label}</legend>
       {children}
       {hint && <p className="mt-1.5 text-xs text-fg/60">{hint}</p>}
     </fieldset>
@@ -41,7 +41,7 @@ export function Swatches({ value, onChange, allowNone }: { value: string; onChan
   return (
     <div className="flex flex-wrap gap-2">
       {allowNone && (
-        <button type="button" aria-pressed={!value} onClick={() => onChange("")} className={cn("h-7 rounded-full border px-3 text-xs", !value ? "border-brand font-semibold" : "border-fg/20 text-fg/65")}>
+        <button type="button" aria-pressed={!value} onClick={() => onChange("")} className={cn("h-7 rounded-md border px-3 text-xs", !value ? "border-brand font-semibold" : "border-fg/20 text-fg/65")}>
           {t("Calendar colour")}
         </button>
       )}
@@ -71,7 +71,7 @@ export function GuestInput({ value, onChange, people }: { value: string[]; onCha
   const hints = q ? people.filter((p) => !value.includes(p.email) && `${p.email} ${p.display_name}`.toLowerCase().includes(q)).slice(0, 5) : [];
   return (
     <div className="relative">
-      <div className={cn("flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl border border-fg/[0.14] p-1.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25", bad && "border-danger")}>
+      <div className={cn("flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border border-fg/[0.12] bg-surface p-1 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25", bad && "border-danger")}>
         {value.map((v) => (
           <span key={v} className="flex h-7 max-w-full items-center gap-1 rounded-lg bg-fg/[0.09] ps-2.5 text-sm" dir="ltr">
             <span className="truncate">{v}</span>
@@ -104,7 +104,7 @@ export function GuestInput({ value, onChange, people }: { value: string[]; onCha
         />
       </div>
       {hints.length > 0 && (
-        <ul className="absolute inset-x-0 top-full z-20 mt-1 rounded-xl border border-fg/[0.12] bg-raised p-1 shadow-xl">
+        <ul className="absolute inset-x-0 top-full z-20 mt-1 rounded-xl border border-fg/10 bg-surface p-1 shadow-xl">
           {hints.map((p) => (
             <li key={p.id}>
               <button
@@ -179,8 +179,7 @@ export function errorText(e: unknown, t: (s: string, v?: Record<string, string |
   if (code === "slug_taken") return t("This link is already used. Choose another one.");
   if (code === "sync_failed") return t("This calendar could not be read. Check the link and that it is shared.");
   if (code === "invalid_ics") return t("This file is not a calendar (.ics) file.");
-  if (code === "ai_no_date") return t("No date was found in this text.");
-  if (code.startsWith("ai_")) return t("The assistant is not available right now. Please try again.");
+  if (code.startsWith("google_")) return t("Google did not answer. Please try again.");
   if (code === "validation") {
     if (fields.end_time) return t("The end must be after the start.");
     if (fields.attendees) return t("One of the guest addresses is not valid.");

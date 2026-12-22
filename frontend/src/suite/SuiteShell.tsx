@@ -4,6 +4,7 @@ import { useStoredState } from "../admin/theme";
 import { cn } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
 import { I } from "./icons";
+import { NoticeBell } from "./NoticeBell";
 import { LANG_LABELS, type Lang } from "./lang";
 import { useSuite, type SuiteApp } from "./session";
 import { useSuiteT } from "./strings";
@@ -252,6 +253,7 @@ export function SuiteHeader({
               {cta.label}
             </Button>
           )}
+          <NoticeBell />
           <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
             {(close) =>
               (Object.entries(LANG_LABELS) as [Lang, string][]).map(([v, l]) => (

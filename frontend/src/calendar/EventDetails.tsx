@@ -68,10 +68,17 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
         </Line>
         {e.video_url && (
           <Line icon="video">
-            <a href={e.video_url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-xl bg-brand px-4 font-semibold text-white hover:bg-brand-600">
+            <a href={e.video_url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg bg-brand px-4 font-medium text-white hover:bg-brand-600">
               {t("Join the call")}
             </a>
             <p className="mt-1.5 break-all text-xs text-fg/60" dir="ltr">{e.video_url}</p>
+          </Line>
+        )}
+        {e.link && (
+          <Line icon="external">
+            <a href={e.link} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:underline">
+              {t("Open in Google Calendar")}
+            </a>
           </Line>
         )}
         {e.location && (
@@ -121,7 +128,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
           </Line>
         )}
         {e.my_status && e.id && (
-          <div className="rounded-xl border border-fg/[0.12] p-3">
+          <div className="rounded-xl border border-fg/[0.07] p-3">
             <p className="mb-2 font-semibold">{t("Will you attend?")}</p>
             <div className="flex flex-wrap gap-2">
               {(["accepted", "tentative", "declined"] as const).map((x) => (
@@ -140,7 +147,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
 function Line({ icon, children }: { icon: string; children: ReactNode }) {
   return (
     <div className="flex gap-3">
-      {["pin", "video", "door"].includes(icon) ? <CalIcon n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" /> : <I n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" />}
+      {["pin", "video", "door", "external"].includes(icon) ? <CalIcon n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" /> : <I n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" />}
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

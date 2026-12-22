@@ -64,7 +64,7 @@ export function BookingLinksModal({ me, onClose }: { me: Me; onClose: () => void
           <Spinner />
         ) : (
           items.map((p) => (
-            <article key={p.id} className="space-y-3 rounded-xl border border-fg/[0.12] p-4">
+            <article key={p.id} className="space-y-3 rounded-xl border border-fg/[0.07] p-4">
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate font-semibold">{p.title}</h3>
@@ -199,7 +199,7 @@ function PageForm({ me, page, onBack, onSaved, onDeleted }: { me: Me; page: Part
           )}
         </div>
         <Group label={t("Weekly hours")}>
-          <div className="divide-y divide-fg/[0.08] rounded-xl border border-fg/[0.12]">
+          <div className="divide-y divide-fg/[0.08] rounded-xl border border-fg/[0.07]">
             {WEEKDAYS.map((code, i) => {
               const ranges = hours[i + 1] || [];
               const name = weekdayName(code, lang, "long");

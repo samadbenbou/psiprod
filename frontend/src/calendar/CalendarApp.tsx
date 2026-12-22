@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { SuiteGate, useSuite } from "../suite/session";
 import { QuickRow, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
-import { Button, IconButton, Modal, Notice, Spinner, useDismiss } from "../suite/ui";
+import { Button, IconButton, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { AGENDA_DAYS, AgendaView } from "./AgendaView";
 import { BookingLinksModal } from "./BookingLinks";
 import { CalendarSettingsModal, HolidaysModal, LayerModal, RoomsModal, SyncModal } from "./dialogs";
 import { EventDetails, ScopeDialog } from "./EventDetails";
 import EventModal, { type Scope } from "./EventModal";
-import { Check, Textarea, errorText } from "./form";
+import { Check, errorText } from "./form";
 import { place, type Placed } from "./layout";
 import { MiniMonth } from "./MiniMonth";
 import { MonthView } from "./MonthView";
@@ -30,6 +30,10 @@ const VIEWS: [View, string, string][] = [
   ["agenda", "Agenda", "a"],
 ];
 
+/** Same margins as the messages of Mail, so that nothing moves between the two apps. */
+const MAIN = "flex min-h-0 flex-1 flex-col px-4 pb-4 lg:px-10 lg:pb-8";
+const CARD = "relative min-h-0 flex-1 overflow-hidden";
+
 export type Dialog =
   | { type: "new"; prefill: Prefill }
   | { type: "open"; e: Placed }
@@ -37,7 +41,7 @@ export type Dialog =
   | { type: "edit"; e: Placed; scope: Scope }
   | { type: "move"; m: Move }
   | { type: "layer"; calendar?: Calendar }
-  | { type: "holidays" | "sync" | "booking" | "rooms" | "settings" | "ai" }
+  | { type: "holidays" | "sync" | "booking" | "rooms" | "settings" }
   | null;
 
 export default function CalendarApp() {
@@ -48,19 +52,28 @@ export default function CalendarApp() {
   );
 }
 
+/** Last answer of the server, so that coming back from Mail shows the calendar at once. */
+let kept: Me | null = null;
+
 function Loader() {
   const t = useT();
-  const { call } = useSuite();
-  const [me, setMe] = useState<Me | null>(null);
+  const { call, user } = useSuite();
+  const [me, setMeState] = useState<Me | null>(() => (kept?.user.id === user.id ? kept : null));
+  const setMe = useCallback((f: Me | ((m: Me | null) => Me | null)) => setMeState((m) => (kept = typeof f === "function" ? f(m) : f)), []);
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
     setFailed(false);
     call<Me>("calendar/me").then(setMe, () => setFailed(true));
-  }, [call]);
+  }, [call, setMe]);
   useEffect(load, [load]);
   if (me) return <Workspace me={me} setMe={setMe} />;
   return (
-    <div className="grid min-h-dvh place-items-center bg-canvas text-fg">
+    <SuiteShell
+      sidebar={() => <SuiteSidebar view="calendar" />}
+      header={(openMenu) => <SuiteHeader onMenu={openMenu} cta={{ label: t("Add event"), icon: "plus", onClick: () => {} }} title={t("Calendar")} settings={{ onAllSettings: () => {}, onConnect: () => {} }} />}
+    >
+      <main className={MAIN}>
+      <section className={cn(cardCls, CARD, "grid place-items-center")}>
       {failed ? (
         <div className="text-center">
           <p className="mb-3">{t("The calendar could not be loaded.")}</p>
@@ -69,7 +82,9 @@ function Loader() {
       ) : (
         <Spinner />
       )}
-    </div>
+      </section>
+      </main>
+    </SuiteShell>
   );
 }
 
@@ -84,7 +99,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const t = useT();
   const lang = useLang();
   const locale = LOCALES[lang];
-  const { call, toast, user } = useSuite();
+  const { call, toast } = useSuite();
   const s = me.settings;
   const tz = s.timezone;
   const [params, setParams] = useSearchParams();
@@ -113,6 +128,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       const n = new URLSearchParams(p);
       n.set("view", view);
       n.set("date", dateText(anchor));
+      n.delete("day");
       return n;
     }, { replace: true });
   }, [view, anchor, setParams]);
@@ -169,6 +185,38 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       .catch(() => toast(t("This event no longer exists."), "err"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted]);
+
+  // /calendar?day=2026-12-24 (a colleague's event that this account cannot open) shows that day.
+  const day = parseWall(params.get("day") || "");
+  useEffect(() => {
+    if (!day) return;
+    setParams((p) => {
+      p.delete("day");
+      return p;
+    }, { replace: true });
+    setViewState("day");
+    setAnchor(startOfDay(day));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day]);
+
+  // Back from Google's consent page.
+  const google = params.get("google");
+  useEffect(() => {
+    if (!google) return;
+    setParams((p) => {
+      p.delete("google");
+      return p;
+    }, { replace: true });
+    const said: Record<string, string> = {
+      ok: "Google account connected.",
+      refused: "Google was not connected: the access was refused.",
+      permissions: "Google was not connected: tick every permission on Google's page, then try again.",
+      expired: "Google was not connected: the request expired. Try again.",
+    };
+    toast(t(said[google] ?? "Google could not be connected. Try again."), google === "ok" ? undefined : "err");
+    setDialog({ type: "sync" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [google]);
 
   const setView = (v: View) => setViewState(v);
   const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
@@ -265,16 +313,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     return () => document.removeEventListener("keydown", on);
   }, []);
 
-  const viewSelect = (cls: string) => (
-    <select aria-label={t("View")} value={view} onChange={(e) => setView(e.target.value as View)} className={cn("h-9 cursor-pointer rounded-full border border-fg/[0.12] bg-canvas px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand", cls)}>
-      {VIEWS.map(([v, label]) => (
-        <option key={v} value={v}>
-          {t(label)}
-        </option>
-      ))}
-    </select>
-  );
-
   return (
     <>
       <SuiteShell
@@ -283,15 +321,20 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             view="calendar"
             footer={<SyncCard onClick={() => (shut(), setDialog({ type: "sync" }))} />}
           >
-            <SidebarContent me={me} email={user.email} setCalendars={setCalendars} open={(d) => (shut(), setDialog(d))} />
+            <SidebarContent me={me} setCalendars={setCalendars} open={(d) => (shut(), setDialog(d))} />
           </SuiteSidebar>
         )}
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
             cta={{ label: t("Add event"), icon: "plus", onClick: () => newEvent() }}
-            title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onStep={step} onToday={today} />}
-            actions={viewSelect("hidden md:block")}
+            title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={today} />}
+            actions={
+              <>
+                <Steps onStep={step} onToday={today} />
+                <ViewTabs view={view} onChange={setView} className="max-sm:hidden" />
+              </>
+            }
             settings={{
               onAllSettings: () => setDialog({ type: "settings" }),
               onConnect: () => setDialog({ type: "sync" }),
@@ -317,11 +360,14 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               }}
               tz={tz}
             />
-            {viewSelect("ms-2 md:hidden")}
           </SuiteHeader>
         )}
       >
-        <main className="relative flex min-h-0 flex-1 flex-col border-t border-fg/[0.08] overflow-hidden bg-surface md:me-3 md:mb-3 md:rounded-2xl md:border" aria-busy={state === "loading"}>
+        <main className={MAIN} aria-busy={state === "loading"}>
+          <section className={cn(cardCls, CARD, "flex flex-col")}>
+          <div className="shrink-0 border-b border-fg/[0.07] p-2 sm:hidden">
+            <ViewTabs view={view} onChange={setView} />
+          </div>
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -352,6 +398,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               onDay={openDay}
             />
           )}
+          </section>
         </main>
       </SuiteShell>
 
@@ -360,10 +407,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       {dialog?.type === "scope" && <ScopeDialog title={t("Which events do you want to edit?")} onClose={close} onPick={(scope) => setDialog({ type: "edit", e: dialog.e, scope })} />}
       {dialog?.type === "edit" && <EventModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
       {dialog?.type === "move" && <MoveDialog m={dialog.m} mail={me.mail} onClose={close} onMove={(scope, notify) => void applyMove(dialog.m, scope, notify)} />}
-      {dialog?.type === "ai" && <AiModal onClose={close} onDone={(prefill) => setDialog({ type: "new", prefill })} />}
       {dialog?.type === "layer" && <LayerModal me={me} calendar={dialog.calendar} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "holidays" && <HolidaysModal me={me} onClose={close} setCalendars={setCalendars} />}
-      {dialog?.type === "sync" && <SyncModal me={me} onClose={close} setCalendars={setCalendars} />}
+      {dialog?.type === "sync" && <SyncModal me={me} onClose={close} setCalendars={setCalendars} setGoogle={(google) => setMe((m) => m && { ...m, google })} />}
       {dialog?.type === "settings" && <CalendarSettingsModal me={me} onClose={close} save={saveSettings} onRooms={() => setDialog({ type: "rooms" })} />}
       {dialog?.type === "rooms" && <RoomsModal onClose={close} onChange={(resources) => setMe((m) => m && { ...m, resources })} />}
       {dialog?.type === "booking" && <BookingLinksModal me={me} onClose={close} />}
@@ -372,29 +418,64 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   );
 }
 
-/** "December 2026 ▾ ‹ › Today" */
-function Period({ view, from, anchor, now, first, onPick, onStep, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onStep: (n: number) => void; onToday: () => void }) {
+/** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
+function ViewTabs({ view, onChange, className }: { view: View; onChange: (v: View) => void; className?: string }) {
+  const t = useT();
+  return (
+    <div role="group" aria-label={t("View")} className={cn("flex h-10 items-center rounded-lg border border-fg/10 bg-surface p-1", className)}>
+      {VIEWS.map(([v, label]) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full rounded-md px-3 text-[13px] font-medium transition-colors max-sm:flex-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
+          {t(label)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Steps({ onStep, onToday }: { onStep: (n: number) => void; onToday: () => void }) {
+  const t = useT();
+  return (
+    <div className="flex h-10 items-center rounded-lg border border-fg/10 bg-surface">
+      <IconButton icon="chevronLeft" label={t("Previous")} onClick={() => onStep(-1)} className="rtl:rotate-180" />
+      <button type="button" onClick={onToday} className="h-full border-x border-fg/10 px-3 text-sm font-medium hover:bg-fg/[0.03]">
+        {t("Today")}
+      </button>
+      <IconButton icon="chevronRight" label={t("Next")} onClick={() => onStep(1)} className="rtl:rotate-180" />
+    </div>
+  );
+}
+
+/** "December 2026 ▾": opens a small month to pick a date. */
+function Period({ view, from, anchor, now, first, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onToday: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const [open, setOpen] = useState(false);
+  // The header clips what is longer than a line, so the month is placed on the window.
+  const [at, setAt] = useState<{ top: number; insetInlineStart: number }>();
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   // A week belongs to the month of its fourth day.
   const shown = view === "week" ? from + 3 * DAY : anchor;
   const label = view === "day" ? fmt(anchor, locale, { day: "numeric", month: "long", year: "numeric" }) : fmt(shown, locale, { month: "long", year: "numeric" });
   return (
-    <div className="flex items-center gap-0.5" ref={ref}>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-9 min-w-0 items-center gap-1.5 rounded-lg px-1.5 text-base font-semibold hover:bg-fg/[0.06] sm:text-lg">
-        <span className="truncate first-letter:uppercase max-sm:hidden">{label}</span>
-        <span className="truncate first-letter:uppercase sm:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "2-digit" })}</span>
-        <I n="chevronDown" className="h-4 w-4 shrink-0" />
-      </button>
-      <IconButton icon="chevronLeft" label={t("Previous")} onClick={() => onStep(-1)} className="rtl:rotate-180" />
-      <IconButton icon="chevronRight" label={t("Next")} onClick={() => onStep(1)} className="rtl:rotate-180" />
-      <button type="button" onClick={onToday} className="ms-1 h-8 rounded-lg border border-fg/[0.14] px-3 text-sm font-medium hover:bg-fg/[0.06] max-sm:hidden">
-        {t("Today")}
-      </button>
+    <div ref={ref}>
+      <h1>
+        <button
+          type="button"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
+            setOpen(!open);
+          }}
+          aria-expanded={open}
+          className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
+        >
+          <span className="truncate first-letter:uppercase max-sm:hidden">{label}</span>
+          <span className="truncate first-letter:uppercase sm:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
+          <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
+        </button>
+      </h1>
       {open && (
-        <div className="fixed start-3 top-[60px] z-40 w-72 rounded-2xl border border-fg/[0.12] bg-raised p-3 text-sm font-normal shadow-2xl md:start-[17rem]">
+        <div style={at} className="fixed z-40 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm font-normal tracking-normal shadow-xl">
           <MiniMonth
             value={anchor}
             now={now}
@@ -442,10 +523,10 @@ function Search({ onPick, tz }: { onPick: (e: CalItem) => void; tz: string }) {
   }, [q, call]);
   return (
     <div ref={ref} className="relative min-w-0 flex-1 md:max-w-md">
-      <I n="search" className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-fg/60" />
-      <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t("Search events, people, places")} aria-label={t("Search events, people, places")} className="h-9 w-full rounded-full border border-fg/[0.12] bg-surface pe-3 ps-9 text-sm outline-none placeholder:text-fg/55 focus:border-brand focus:ring-2 focus:ring-brand/25" />
+      <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/45" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t("Search events, people, places")} aria-label={t("Search events, people, places")} className="h-10 w-full rounded-xl border border-fg/10 bg-surface pe-3 ps-10 text-sm outline-none transition-colors placeholder:text-fg/45 hover:border-fg/20 focus:border-brand focus:ring-2 focus:ring-brand/25" />
       {found && (
-        <ul className="absolute inset-x-0 top-11 z-40 max-h-96 overflow-y-auto rounded-2xl border border-fg/[0.12] bg-raised p-1.5 shadow-2xl">
+        <ul className="absolute inset-x-0 top-12 z-40 max-h-96 overflow-y-auto rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl">
           {!found.length && <li className="px-3 py-3 text-sm text-fg/65">{t("Nothing found")}</li>}
           {found.map((e) => {
             const w = e.all_day ? parseWall(e.start) : toWall(Date.parse(e.start), tz);
@@ -518,41 +599,6 @@ function MoveDialog({ m, mail, onClose, onMove }: { m: Move; mail: boolean; onCl
           </Button>
         </div>
       )}
-    </Modal>
-  );
-}
-
-function AiModal({ onClose, onDone }: { onClose: () => void; onDone: (p: Prefill) => void }) {
-  const t = useT();
-  const { call } = useSuite();
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const go = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    setBusy(true);
-    setError("");
-    try {
-      onDone((await call<{ event: Prefill }>("calendar/ai", { method: "POST", json: { text } })).event);
-    } catch (x) {
-      setError(errorText(x, t));
-      setBusy(false);
-    }
-  };
-  return (
-    <Modal title={t("Ask AI")} onClose={onClose}>
-      <form onSubmit={go} className="space-y-4">
-        <p className="text-sm text-fg/75">{t("Describe the event in your own words. You check it before it is saved.")}</p>
-        {error && <Notice>{error}</Notice>}
-        <Textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} rows={3} aria-label={t("Describe the event")} placeholder={t("Lunch with Sara tomorrow at 1 pm at Rick's Café")} />
-        <div className="flex justify-end">
-          <Button type="submit" variant="primary" disabled={busy || !text.trim()}>
-            <I n="sparkles" />
-            {busy ? t("One moment…") : t("Prepare the event")}
-          </Button>
-        </div>
-      </form>
     </Modal>
   );
 }

@@ -114,9 +114,32 @@ signed in on `mail.psiprod.com` signs in once more on `calendar.psiprod.com`.
   calendar. Two-way CalDAV is not included.
 - **Client meetings** are in **/admin → Rendez-vous**: the shared "Client meetings" calendar, meetings linked to a client and
   bookings. Personal events are never shown there.
-- **Video links** created automatically are rooms on meet.jit.si, where the first person may have to sign in. A permanent
-  Zoom, Meet or Teams link can be saved in the calendar settings instead.
+- **Video links** created automatically are Google Meet links once the Google account below is connected. Before that they
+  are rooms on meet.jit.si, where the first person may have to sign in. A permanent link can also be saved in the
+  calendar settings.
 - Dates of Moroccan religious holidays are estimates.
+
+### Google account: Meet links and Google Calendar
+
+One Google account serves the whole team. To connect it:
+
+1. Open [Google Cloud](https://console.cloud.google.com) signed in with that account and create a project.
+2. **APIs & Services → Library** → enable **Google Calendar API**.
+3. **Google Auth Platform**: fill in the app name and e-mail, choose the audience **External**, then **Audience → Publish
+   app**. While the app stays in "Testing", Google ends the connection after 7 days.
+4. **Clients → Create client → Web application**, with one *Authorized redirect URI* per address where the calendar is used:
+   - `https://psiprod.com/api/calendar/google/callback`
+   - `https://mail.psiprod.com/api/calendar/google/callback`
+   - `https://calendar.psiprod.com/api/calendar/google/callback`
+5. Vercel → **Settings → Environment Variables**: add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then redeploy.
+6. In the calendar, with an *admin* mailbox: **Sync your calendar → Connect Google**. Google warns that the app is not
+   verified: **Advanced → Go to …**, then tick every permission.
+
+- Each Meet link has an event in the Google Calendar of the account. It follows the PSIPROD event when that one is moved,
+  renamed or deleted, and it is not shown twice here. Google does not write to the guests: invitations come from PSIPROD.
+- The other events of the chosen Google calendars are read every 5 minutes while the calendar is open, from 60 days ago to
+  one year ahead. They are read-only here, and block the bookings of the person who connected the account.
+- The tokens are stored encrypted with the session secret: after changing `SESSION_SECRET`, connect the account again.
 
 ## 5. New public routes (handled by `api/render.js`, no `vercel.json` change)
 

@@ -4,10 +4,12 @@
  * invitations and reminders. Shared by the calendar app, the public booking pages and /admin/calendar.
  */
 import crypto from 'node:crypto';
+import { waitUntil } from '@vercel/functions';
 import { getPool, one, query, ready, rows } from './db.js';
 import { fail, isEmail, str } from './http.js';
 import { DAY, DEFAULT_TZ, MINUTE, cleanRule, dbTime, expand, holidays, isTimeZone, isoWall, parseWall, ruleUntil, seriesEnd, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, downloadIcs, parseIcs } from './calendar-ics.js';
+import { meetReady, syncGoogle, syncGoogleEvents, useMeet } from './google.js';
 import { calendarMailReady, deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 
 /** @typedef {{ id: number, email: string, display_name: string, role: string }} Account */
@@ -90,7 +92,7 @@ export async function calendarsOf(me) {
       id: k.id, name: k.name, color: k.shown_color, kind: k.kind, access, is_default: own && k.is_default, visible: k.visible, blocks_time: k.blocks_time,
       editable: (own || access === 'write') && (k.kind === 'personal' || k.kind === 'team'),
       holiday_country: k.holiday_country, owner: own || k.kind === 'team' ? null : { email: k.owner_email, name: k.owner_name },
-      ...(own && k.kind === 'ics' ? { ics_url: k.ics_url, ics_synced_at: k.ics_synced_at, ics_error: k.ics_error } : {}),
+      ...(own && (k.kind === 'ics' || k.kind === 'google') ? { ics_url: k.ics_url, ics_synced_at: k.ics_synced_at, ics_error: k.ics_error } : {}),
       ...(own || k.kind === 'team' ? { feed_token: k.feed_token } : {}),
     };
   });
@@ -170,7 +172,8 @@ function externalEvents(k) {
   let list = parsed.get(key);
   if (!list) {
     try {
-      list = parseIcs(k.ics_data).events;
+      // A Google calendar is kept as a ready list, see google.js.
+      list = k.ics_data.startsWith('[') ? JSON.parse(k.ics_data) : parseIcs(k.ics_data).events;
     } catch {
       list = [];
     }
@@ -197,7 +200,7 @@ export async function syncExternal(k) {
 /** Refreshes subscriptions older than 30 minutes. @param {number} accountId */
 export async function syncStale(accountId) {
   const list = await rows(`SELECT id, ics_url FROM cal_calendars WHERE account_id = $1 AND kind = 'ics' AND (ics_synced_at IS NULL OR ics_synced_at < (now() AT TIME ZONE 'utc') - INTERVAL '30 minutes') LIMIT 10`, [accountId]);
-  await Promise.all(list.map(syncExternal));
+  await Promise.all([syncGoogle(), ...list.map(syncExternal)]);
 }
 
 /**
@@ -227,7 +230,7 @@ export async function listEvents(me, from, to, lang) {
       }
     }
   }
-  const external = calendars.filter((k) => k.kind === 'ics').map((k) => k.id);
+  const external = calendars.filter((k) => k.kind === 'ics' || k.kind === 'google').map((k) => k.id);
   if (external.length) {
     for (const k of await rows('SELECT id, ics_synced_at, ics_data FROM cal_calendars WHERE id = ANY($1)', [external])) {
       const busyOnly = access.get(k.id) === 'freebusy';
@@ -237,7 +240,7 @@ export async function listEvents(me, from, to, lang) {
         for (const o of expand(e, from, to, 500)) {
           const endWall = isoWall(wallMs(o.original) + length);
           out.push(readOnly(k.id, `x${k.id}:${i}:${o.original}`, {
-            title: busyOnly ? null : e.title, private: busyOnly, description: busyOnly ? '' : e.description, location: busyOnly ? '' : e.location, all_day: e.all_day, timezone: e.tz, busy: e.busy, recurring: !!e.rrule, kind: 'event',
+            title: busyOnly ? null : e.title, private: busyOnly, description: busyOnly ? '' : e.description, location: busyOnly ? '' : e.location, video_url: busyOnly ? '' : e.video_url || '', link: busyOnly ? '' : e.link || '', all_day: e.all_day, timezone: e.tz, busy: e.busy, recurring: !!e.rrule, kind: 'event',
             start: e.all_day ? o.original.slice(0, 10) : `${isoWall(o.start)}Z`, end: e.all_day ? endWall.slice(0, 10) : `${isoWall(o.end)}Z`, start_wall: o.original, end_wall: endWall,
           }));
         }
@@ -285,7 +288,7 @@ export async function busyTimes(accountId, email, from, to, except = []) {
     if (r.attendees.some((/** @type {any} */ a) => a.email === email && a.status === 'declined')) continue;
     push(seriesOf(r), r.is_private ? '' : r.title, r.id);
   }
-  for (const k of await rows(`SELECT id, ics_synced_at, ics_data FROM cal_calendars WHERE account_id = $1 AND kind = 'ics' AND blocks_time`, [accountId])) {
+  for (const k of await rows(`SELECT id, ics_synced_at, ics_data FROM cal_calendars WHERE account_id = $1 AND kind IN ('ics', 'google') AND blocks_time`, [accountId])) {
     for (const e of externalEvents(k)) if (e.busy && !e.cancelled) push(e, '', null);
   }
   return out.sort((a, b) => a.start - b.start);
@@ -346,7 +349,7 @@ export function cleanReminders(v) {
     .slice(0, 5);
 }
 
-/** Video link: "auto" makes a new room, anything else must be an https link. @param {unknown} v */
+/** Video link: "auto" makes a new room (useMeet then replaces it by a Google Meet when the account is connected), anything else must be an https link. @param {unknown} v */
 export function videoUrl(v) {
   const s = str(v).trim();
   if (!s) return '';
@@ -466,6 +469,9 @@ async function checkRooms(columns, resources, except) {
   if (found.length) fail(409, 'resource_conflict', { conflicts: found });
 }
 
+/** The Google events that carry a Meet link follow, after the answer is sent. */
+export const googleLater = () => waitUntil(syncGoogleEvents(withLock).catch((e) => console.error('PSIPROD Google events failed:', e?.message)));
+
 /** @param {number[]} resources @param {() => Promise<any>} fn */
 const guarded = (resources, fn) => (resources.length ? withLock('resources', fn) : fn());
 
@@ -474,6 +480,12 @@ const guarded = (resources, fn) => (resources.length ? withLock('resources', fn)
  * @returns {Promise<any>} the event with details
  */
 export async function createEvent({ accountId, calendarId, input, source }) {
+  // "meet": only a Google Meet link will do (a link put in an e-mail), so there is no other room to fall back to.
+  const meetOnly = input.video_url === 'meet';
+  if (meetOnly) {
+    if (!(await meetReady())) fail(409, 'google_not_connected');
+    input = { ...input, video_url: 'auto' };
+  }
   const columns = eventColumns(input);
   const guests = cleanGuests(input.attendees);
   const resources = ids(input.resources);
@@ -484,6 +496,11 @@ export async function createEvent({ accountId, calendarId, input, source }) {
     await setResources(e.id, resources);
     return e;
   });
+  if (input.video_url === 'auto') await useMeet(row);
+  if (meetOnly && !row.video_url.startsWith('https://meet.google.com/')) {
+    await query('DELETE FROM cal_events WHERE id = $1', [row.id]);
+    fail(502, 'google_failed');
+  }
   return (await withDetails([row]))[0];
 }
 
@@ -499,7 +516,7 @@ export async function changeEvent(row, input, calendarId) {
   const original = input.original_start ? parseWall(input.original_start) : null;
   const move = calendarId ? { calendar_id: calendarId } : {};
 
-  return guarded(resources, async () => {
+  const done = await guarded(resources, async () => {
     /** @type {any} */
     let saved;
     /** @type {any[]} */
@@ -557,6 +574,9 @@ export async function changeEvent(row, input, calendarId) {
     await setResources(saved.id, resources);
     return { event: (await withDetails([saved]))[0], removed };
   });
+  if (input.video_url === 'auto') await useMeet(done.event);
+  googleLater();
+  return done;
 }
 
 /** Ends a series before an occurrence. @param {any} row @param {string} original */
@@ -572,6 +592,13 @@ async function cutSeries(row, original) {
  * @param {any} row @param {string} scope @param {string | null} original @returns {Promise<'all' | 'part'>}
  */
 export async function removeEvent(row, scope, original) {
+  const what = await removeRows(row, scope, original);
+  googleLater();
+  return what;
+}
+
+/** @param {any} row @param {string} scope @param {string | null} original @returns {Promise<'all' | 'part'>} */
+async function removeRows(row, scope, original) {
   if (row.rrule && original && scope === 'this') {
     const skip = json(row.exdates, /** @type {string[]} */ ([]));
     await updateEvent(row.id, { exdates: JSON.stringify([...new Set([...skip, original])]) });
