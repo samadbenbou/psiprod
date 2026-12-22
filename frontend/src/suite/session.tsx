@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { readThemePref } from "../admin/theme";
 import { ApiError, api } from "../lib/api";
+import { inApp } from "../lib/app-mode";
 import { cn } from "../lib/utils";
 import { LogoMark } from "../components/Logo";
 import { I } from "./icons";
@@ -42,13 +44,20 @@ export function useSuite() {
   return v;
 }
 
-const LANG_KEY = "psi_webmail_lang";
+/** The mobile app has one language for the admin, Mail and Calendar. */
+const LANG_KEY = inApp ? "psi_admin_lang" : "psi_webmail_lang";
 function storedLang(): Lang {
   try {
     const v = localStorage.getItem(LANG_KEY);
     if (v === "en" || v === "fr" || v === "ar") return v;
   } catch {}
-  return "en";
+  return inApp ? "fr" : "en";
+}
+
+/** In the mobile app, language and theme are those of the phone's app, not the ones saved for the mailbox. */
+function onDevice(saved: SuiteSettings, patch: Partial<SuiteSettings> = {}): SuiteSettings {
+  if (!inApp) return saved;
+  return { ...saved, language: patch.language ?? storedLang(), theme: patch.theme ?? readThemePref() };
 }
 
 type Account = { user: SuiteUser; settings: SuiteSettings; two_factor: TwoFactor };
@@ -73,9 +82,10 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
       try {
         const u = user ?? (await api<{ user: SuiteUser }>("mail/me")).user;
         const r = await api<{ settings: SuiteSettings; two_factor: TwoFactor }>("mail/settings");
-        setAccount({ user: u, ...r });
-        setLang(r.settings.language);
-        setTheme(r.settings.theme);
+        const settings = onDevice(r.settings);
+        setAccount({ user: u, ...r, settings });
+        setLang(settings.language);
+        setTheme(settings.theme);
       } catch (e) {
         // A network error keeps the account already shown.
         if (!known || (e instanceof ApiError && e.status === 401)) setAccount(null);
@@ -119,9 +129,10 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
   const saveSettings = useCallback<Suite["saveSettings"]>(
     async (patch) => {
       const r = await call<{ settings: SuiteSettings; user: SuiteUser }>("mail/settings", { method: "PATCH", json: patch });
-      setAccount((a) => a && { ...a, user: r.user, settings: r.settings });
-      setLang(r.settings.language);
-      setTheme(r.settings.theme);
+      const settings = onDevice(r.settings, patch);
+      setAccount((a) => a && { ...a, user: r.user, settings });
+      setLang(settings.language);
+      setTheme(settings.theme);
     },
     [call, setTheme],
   );

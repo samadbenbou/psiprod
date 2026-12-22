@@ -12,7 +12,7 @@
     <script>
       // Admin theme before first paint (no light flash in dark mode).
       try {
-        if (location.pathname === "/admin" || location.pathname.indexOf("/admin/") === 0) {
+        if (location.pathname === "/admin" || location.pathname.indexOf("/admin/") === 0 || /^\/app(\/|$)/.test(location.pathname)) {
           var t = localStorage.getItem("psi_admin_theme");
           document.documentElement.classList.add("admin-mode");
           if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("admin-dark");

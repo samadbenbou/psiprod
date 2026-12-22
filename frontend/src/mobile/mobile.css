@@ -1,0 +1,51 @@
+/* Mobile app (html.in-app): room for the status bar and the tab bar around the admin, Mail and Calendar. */
+html.in-app {
+  --app-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --app-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --app-tabs: calc(3.5rem + var(--app-bottom));
+  --ion-font-family: inherit;
+  --ion-background-color: var(--color-canvas);
+  --ion-text-color: var(--color-fg);
+  --ion-color-primary: var(--color-brand);
+  -webkit-tap-highlight-color: transparent;
+}
+html.in-app.app-typing { --app-tabs: 0px; }
+html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs); overscroll-behavior-y: none; }
+
+.app-status { position: fixed; inset: 0 0 auto; z-index: 45; height: var(--app-top); background: var(--color-surface); }
+.app-tabs {
+  --background: var(--color-surface);
+  --border: 1px solid color-mix(in oklab, var(--color-fg) 9%, transparent);
+  --color: color-mix(in oklab, var(--color-fg) 62%, transparent);
+  --color-selected: var(--color-brand-600);
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 35;
+  height: 3.5rem;
+  padding-bottom: var(--app-bottom);
+  contain: none;
+}
+html.admin-dark .app-tabs { --color-selected: #ff6b6d; }
+html.app-typing .app-tabs { display: none; }
+.app-home { position: fixed; inset: var(--app-top) 0 var(--app-tabs); }
+
+/* Full-height screens end above the tab bar. */
+html.in-app .h-dvh { height: calc(100dvh - var(--app-top) - var(--app-tabs)); }
+html.in-app :is(.min-h-dvh, .min-h-screen) { min-height: calc(100dvh - var(--app-top) - var(--app-tabs)); }
+html.in-app header.sticky.top-0 { top: var(--app-top); }
+html.in-app .fixed.top-16 { top: calc(4rem + var(--app-top)); }
+html.in-app .fixed.top-3 { top: calc(0.75rem + var(--app-top)); }
+html.in-app .fixed.top-\[4\.5rem\] { top: calc(4.5rem + var(--app-top)); }
+html.in-app aside.fixed.inset-y-0 { top: var(--app-top); bottom: var(--app-tabs); }
+
+/* Drawers and dialogs stay clear of the status bar and the home indicator. */
+html.in-app .fixed.inset-0 { top: var(--app-top); border-bottom: var(--app-bottom) solid var(--color-surface); }
+
+/* Save bars and messages float above the tab bar. */
+html.in-app .sticky.bottom-4 { bottom: calc(1rem + var(--app-tabs)); }
+html.in-app .fixed:is(.bottom-4, .bottom-5) { bottom: calc(1rem + var(--app-tabs)); }
+
+/* iPhones zoom into smaller fields when typing. */
+@media (max-width: 639px) {
+  html.in-app :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
+}

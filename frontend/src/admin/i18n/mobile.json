@@ -1,0 +1,127 @@
+{
+ "Accueil": {
+  "fr": "Accueil",
+  "en": "Home",
+  "ar": "الرئيسية"
+ },
+ "Mail": {
+  "fr": "Mail",
+  "en": "Mail",
+  "ar": "البريد"
+ },
+ "Calendrier": {
+  "fr": "Calendrier",
+  "en": "Calendar",
+  "ar": "التقويم"
+ },
+ "Demain": {
+  "fr": "Demain",
+  "en": "Tomorrow",
+  "ar": "غدًا"
+ },
+ "Toute la journée": {
+  "fr": "Toute la journée",
+  "en": "All day",
+  "ar": "طوال اليوم"
+ },
+ "Occupé": {
+  "fr": "Occupé",
+  "en": "Busy",
+  "ar": "مشغول"
+ },
+ "Prochains rendez-vous": {
+  "fr": "Prochains rendez-vous",
+  "en": "Next events",
+  "ar": "المواعيد القادمة"
+ },
+ "Rien de prévu dans les 7 prochains jours.": {
+  "fr": "Rien de prévu dans les 7 prochains jours.",
+  "en": "Nothing planned in the next 7 days.",
+  "ar": "لا شيء مخطط خلال الأيام السبعة القادمة."
+ },
+ "Aucun message.": {
+  "fr": "Aucun message.",
+  "en": "No messages.",
+  "ar": "لا توجد رسائل."
+ },
+ "(sans objet)": {
+  "fr": "(sans objet)",
+  "en": "(no subject)",
+  "ar": "(بدون موضوع)"
+ },
+ "Boîte mail et calendrier": {
+  "fr": "Boîte mail et calendrier",
+  "en": "Mailbox and calendar",
+  "ar": "البريد والتقويم"
+ },
+ "Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous.": {
+  "fr": "Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous.",
+  "en": "Sign in with your @psiprod.com address to see your emails and events.",
+  "ar": "سجّل الدخول بعنوانك ‎@psiprod.com لرؤية رسائلك ومواعيدك."
+ },
+ "Administration": {
+  "fr": "Administration",
+  "en": "Administration",
+  "ar": "الإدارة"
+ },
+ "Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures.": {
+  "fr": "Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures.",
+  "en": "Sign in to the admin to see sales, messages and applications.",
+  "ar": "سجّل الدخول إلى الإدارة لرؤية المبيعات والرسائل وطلبات التوظيف."
+ },
+ "Connexion impossible. Vérifiez votre réseau.": {
+  "fr": "Connexion impossible. Vérifiez votre réseau.",
+  "en": "No connection. Check your network.",
+  "ar": "تعذّر الاتصال. تحقّق من الشبكة."
+ },
+ "Messages du site": {
+  "fr": "Messages du site",
+  "en": "Website messages",
+  "ar": "رسائل الموقع"
+ },
+ "non lu": {
+  "fr": "non lu",
+  "en": "unread",
+  "ar": "غير مقروءة"
+ },
+ "non lus": {
+  "fr": "non lus",
+  "en": "unread",
+  "ar": "غير مقروءة"
+ },
+ "à répondre": {
+  "fr": "à répondre",
+  "en": "to answer",
+  "ar": "بانتظار الرد"
+ },
+ "nouvelle": {
+  "fr": "nouvelle",
+  "en": "new",
+  "ar": "جديدة"
+ },
+ "nouvelles": {
+  "fr": "nouvelles",
+  "en": "new",
+  "ar": "جديدة"
+ },
+ "Le fichier n'a pas pu être ouvert. Vérifiez votre connexion et réessayez.": {
+  "fr": "Le fichier n'a pas pu être ouvert. Vérifiez votre connexion et réessayez.",
+  "en": "The file could not be opened. Check your connection and try again.",
+  "ar": "تعذّر فتح الملف. تحقّق من الاتصال وحاول مجددًا."
+ },
+ "Pour imprimer depuis l'application, téléchargez le PDF puis choisissez Imprimer dans le menu de partage.": {
+  "fr": "Pour imprimer depuis l'application, téléchargez le PDF puis choisissez Imprimer dans le menu de partage.",
+  "en": "To print from the app, download the PDF, then choose Print in the share menu.",
+  "ar": "للطباعة من التطبيق، نزّل ملف PDF ثم اختر «طباعة» من قائمة المشاركة."
+ },
+ "Nouvelle version {v} disponible": {
+  "fr": "Nouvelle version {v} disponible",
+  "en": "New version {v} available",
+  "ar": "يتوفر إصدار جديد {v}"
+ },
+ "Touchez pour la télécharger. Vous restez connecté.": {
+  "fr": "Touchez pour la télécharger. Vous restez connecté.",
+  "en": "Tap to download it. You stay signed in.",
+  "ar": "اضغط للتنزيل. يبقى تسجيل دخولك محفوظًا."
+ }
+}
