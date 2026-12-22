@@ -14,6 +14,7 @@ import Productions, { ProductionDetail } from "./pages/Productions";
 import Artists from "./pages/Artists";
 import Blog, { BlogPost } from "./pages/Blog";
 import CustomPage from "./pages/CustomPage";
+import { inApp } from "./lib/app-mode";
 import { surface, surfaceOf } from "./lib/surface";
 
 const loadMail = () => import("./webmail/WebmailApp");
@@ -21,6 +22,8 @@ const loadCalendar = () => import("./calendar/CalendarApp");
 const AdminApp = lazy(() => import("./admin/AdminApp"));
 const WebmailApp = lazy(loadMail);
 const CalendarApp = lazy(loadCalendar);
+const MobileShell = lazy(() => import("./mobile/MobileShell"));
+const MobileHome = lazy(() => import("./mobile/Home"));
 const BookPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.BookPage })));
 const ManageBooking = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.ManageBooking })));
 const RsvpPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.RsvpPage })));
@@ -45,7 +48,19 @@ function Suite() {
 // The admin panel gets its own router: otherwise public routes such as /:lang/clients
 // would outrank /admin/* for URLs like /admin/clients.
 const createRouter = () =>
-  surface === "calendar" || surface === "mail"
+  inApp && ["app", "admin", "mail", "calendar"].includes(surface)
+    ? // Mobile app: everything in one router, under one tab bar.
+      createBrowserRouter([
+        {
+          element: lazyPage(<MobileShell />),
+          children: [
+            { path: "/app/*", element: lazyPage(<MobileHome />) },
+            { path: "/admin/*", element: lazyPage(<AdminApp />) },
+            { path: "/*", element: lazyPage(<Suite />) },
+          ],
+        },
+      ])
+    : surface === "calendar" || surface === "mail"
     ? createBrowserRouter([{ path: "/*", element: lazyPage(<Suite />) }])
     : surface === "booking"
     ? createBrowserRouter([

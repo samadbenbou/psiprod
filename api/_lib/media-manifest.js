@@ -65,6 +65,18 @@ export default [
   "size": 86218
  },
  {
+  "path": "/media/brand/app-icon-192.png",
+  "size": 21037
+ },
+ {
+  "path": "/media/brand/app-icon-512.png",
+  "size": 111269
+ },
+ {
+  "path": "/media/brand/app-icon-maskable.png",
+  "size": 82372
+ },
+ {
   "path": "/media/brand/apple-touch-icon.png",
   "size": 25629
  },

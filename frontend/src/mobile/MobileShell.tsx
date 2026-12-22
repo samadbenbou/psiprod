@@ -1,0 +1,52 @@
+import { useEffect, useRef } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router";
+import { Icon } from "../admin/icons";
+import { tr, useUiLang } from "../admin/i18n";
+import { isNative } from "../lib/app-mode";
+import { surfaceOf } from "../lib/surface";
+import "./ionic";
+import "./mobile.css";
+
+const TABS = [
+  { id: "app", root: "/app", label: "Accueil", icon: "home" },
+  { id: "mail", root: "/mail", label: "Mail", icon: "mail" },
+  { id: "calendar", root: "/calendar", label: "Calendrier", icon: "calendar" },
+  { id: "admin", root: "/admin", label: "Admin", icon: "dashboard" },
+];
+
+/** Tab bar of the mobile app, under the home page, Mail, Calendar and the admin. */
+export default function MobileShell() {
+  useUiLang();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const current = surfaceOf(window.location.hostname, location.pathname);
+  // A tab opens where it was left; touching the open tab goes back to its first page.
+  const last = useRef<Record<string, string>>({});
+  useEffect(() => {
+    last.current[current] = location.pathname + location.search;
+  }, [current, location]);
+
+  useEffect(() => {
+    document.documentElement.classList.add("in-app");
+  }, []);
+  const go = useRef(navigate);
+  go.current = navigate;
+  useEffect(() => {
+    if (isNative) void import("./native").then((m) => m.startNative((to) => void go.current(to)));
+  }, []);
+
+  return (
+    <>
+      <div className="app-status" aria-hidden="true" />
+      <Outlet />
+      <ion-tab-bar selectedTab={current} class="app-tabs" data-assistant-avoid="">
+        {TABS.map((t) => (
+          <ion-tab-button key={t.id} tab={t.id} onClick={() => void navigate(t.id === current ? t.root : (last.current[t.id] ?? t.root))}>
+            <Icon name={t.icon} className="h-[22px] w-[22px]" />
+            <span className="mt-1 text-[11px] font-medium leading-none">{tr(t.label)}</span>
+          </ion-tab-button>
+        ))}
+      </ion-tab-bar>
+    </>
+  );
+}

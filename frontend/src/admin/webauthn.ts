@@ -1,4 +1,5 @@
 /** Passkeys (Face ID, Touch ID, Windows Hello, phone) — WebAuthn helpers for the admin sign-in. */
+import { isNative } from "../lib/app-mode";
 
 const fromB64 = (s: string) => {
   const b = atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "="));
@@ -15,7 +16,8 @@ const toB64 = (buf: ArrayBuffer | null | undefined) => {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
-export const passkeysSupported = () => typeof window !== "undefined" && !!window.PublicKeyCredential && !!navigator.credentials && window.isSecureContext;
+/** Not in the mobile app: its web view has no access to the passkeys of psiprod.com. */
+export const passkeysSupported = () => typeof window !== "undefined" && !isNative && !!window.PublicKeyCredential && !!navigator.credentials && window.isSecureContext;
 
 /** Is a built-in authenticator (Face ID, Touch ID, Windows Hello) available on this device? */
 export async function platformAuthenticator() {

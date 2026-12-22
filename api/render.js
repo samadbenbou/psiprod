@@ -289,6 +289,21 @@ export default async function handler(req, res) {
     return;
   }
 
+  // ---- Mobile app (/app): plain shell with the manifest that lets a phone add it to its home screen.
+  if (segments[0] === 'app') {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.end(
+      html
+        .replace(/<title>[\s\S]*?<\/title>/, '')
+        .replace('<!--psi-head-->', '<title>PSIPROD</title><meta name="robots" content="noindex, nofollow"><link rel="manifest" href="/app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PSIPROD">'),
+    );
+    return;
+  }
+
   const host = (header(req, 'x-forwarded-host') || header(req, 'host') || '').split(',')[0].split(':')[0].trim().toLowerCase();
 
   // ---- Calendar (calendar.psiprod.com, or /calendar on any domain) and its public pages. Same rules as frontend/src/lib/surface.ts.

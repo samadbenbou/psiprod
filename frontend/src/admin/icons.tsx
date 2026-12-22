@@ -2,6 +2,7 @@ import { cn } from "../lib/utils";
 
 /** Icon set of the admin, also used by Mail and Calendar (see ../suite/icons.tsx). */
 export const ICON_PATHS: Record<string, string> = {
+  home: "M3 11 12 3l9 8v10h-6v-6H9v6H3z",
   dashboard: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z",
   texts: "M4 7V4h16v3M9 20h6M12 4v16",
   settings:

@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
+import { inApp } from "../lib/app-mode";
 
 export type Theme = "system" | "dark" | "light";
-const KEY = "psi_webmail_theme";
+
+/** The mobile app has one theme for the admin, Mail and Calendar. */
+const KEY = inApp ? "psi_admin_theme" : "psi_webmail_theme";
 
 function stored(): Theme {
   try {
     const v = localStorage.getItem(KEY);
     if (v === "system" || v === "light" || v === "dark") return v;
   } catch {}
-  return "dark";
+  return inApp ? "system" : "dark";
 }
 
 /** Theme of Mail and Calendar: dark by default, kept in this browser so that the sign-in screen matches. */
