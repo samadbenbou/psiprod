@@ -4,15 +4,27 @@
  *
  *   POST /api/mail/inbound            inbound webhook (header x-webhook-secret = MAIL_WEBHOOK_SECRET)
  *   POST /api/mail/login|logout       standalone webmail session (cookie webmail_session, WEBMAIL_JWT_SECRET)
+ *   POST /api/mail/login/2fa          second step of the sign-in { token, code }
  *   GET  /api/mail/me                 signed-in account
- *   /api/mail/messages[/<id>]         list / read / flag / move to trash / delete (always scoped to the account)
- *   POST /api/mail/send               send through Resend (RESEND_API_KEY) and keep a copy in folder 'sent'
+ *   /api/mail/messages|folders|drafts|send|scheduled   webmail-messages.js
+ *   /api/mail/settings|2fa|signatures|uploads          preferences, security, signatures and their images
+ *   /api/mail/contacts|push|ai        webmail-contacts.js, webmail-push.js, webmail-ai.js
  *   /api/admin/mail-accounts          account management from /admin (existing admin session)
+ *
+ * The session is shared by the apps on *.psiprod.com (mail, calendar): use requireAccount() in their routes.
  */
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { waitUntil } from '@vercel/functions';
 import { getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar } from './db.js';
-import { clientIp, cookies, fail, header, isEmail, isHttps, jsonBody, queryOf, sendJson, str } from './http.js';
+import { clientIp, cookies, fail, header, isEmail, isHttps, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
+import { apiUpload } from './media.js';
+import { mailAiRoute } from './webmail-ai.js';
+import { contactsRoute } from './webmail-contacts.js';
+import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
+import { pushNewMail, pushRoute } from './webmail-push.js';
+import { spamScore } from './webmail-spam.js';
+import { twoFactorDisable, twoFactorEnable, twoFactorSetup, twoFactorStatus, twoFactorVerify } from './webmail-2fa.js';
 
 const COOKIE = 'webmail_session';
 const DOMAIN = 'psiprod.com';
@@ -21,9 +33,7 @@ const MAX_AGE = 7 * 24 * 3600; // absolute session limit, seconds
 const REFRESH_AFTER = 300; // re-issue the cookie at most every 5 minutes
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 200;
-const MAX_BODY = 2_000_000; // characters kept from an email body
-const MAX_RECIPIENTS = 5;
-const FOLDERS = ['inbox', 'sent', 'drafts', 'trash', 'starred', 'archive', 'spam', 'scheduled'];
+const MFA_TTL = 600; // time to type the code after the password, seconds
 // Compared against when an account does not exist, so a wrong address takes as long as a wrong password.
 const DUMMY_HASH = '$2b$10$cwDxhvDnl8O6DAO0gW9uIux.LTHVCwFMRjHr8HuXm0TwPynAf2NeW';
 
@@ -37,106 +47,16 @@ function safeEqual(/** @type {string} */ a, /** @type {string} */ b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
-/**
- * Any of "Name <a@b>", "a@b, c@d", ["Name <a@b>"], [{ address: "a@b" }] -> ["a@b", "c@d"] (lowercase).
- * @param {unknown} v
- * @returns {string[]}
- */
-function addressList(v) {
-  /** @type {string[]} */
-  const out = [];
-  /** @param {unknown} item */
-  const push = (item) => {
-    if (item === undefined || item === null) return;
-    if (Array.isArray(item)) {
-      item.forEach(push);
-      return;
-    }
-    if (typeof item === 'object') {
-      const obj = /** @type {Record<string, unknown>} */ (item);
-      const s = str(obj.address || obj.email || obj.value || '');
-      if (s) push(s);
-      return;
-    }
-    for (const part of String(item).split(/[,;]/)) {
-      const m = part.match(/<([^<>\s]+@[^<>\s]+)>/);
-      const a = (m ? m[1] : part).trim().toLowerCase();
-      if (a && a.includes('@') && a.length <= 320) out.push(a);
-    }
-  };
-  push(v);
-  return [...new Set(out)];
+/** "Name <a@b>", { name, address } or [{ name }] -> "Name". @param {unknown} v @returns {string} */
+function displayName(v) {
+  const first = Array.isArray(v) ? v[0] : v;
+  const name = first && typeof first === 'object' ? str(/** @type {any} */ (first).name) : (str(first).match(/^\s*"?([^"<]*?)"?\s*</) || [])[1] || '';
+  return clip(name.trim(), 190);
 }
 
 /** "Name <user@psiprod.com>" or { address } -> "user@psiprod.com" (lowercase). */
 function addressOf(/** @type {unknown} */ v) {
   return addressList(v)[0] || '';
-}
-
-const clip = (/** @type {string} */ s, /** @type {number} */ n) => (s.length <= n ? s : [...s].slice(0, n).join(''));
-
-/** Plain-text version of an HTML email (used for previews and text-only clients). */
-function htmlToText(/** @type {string} */ html) {
-  return html
-    .replace(/<(script|style|head)[\s\S]*?<\/\1>/gi, '')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|tr|li|h[1-6]|table|blockquote)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#0?39;/gi, "'")
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
-/** Spam detection using heuristic analysis. */
-function detectSpam(/** @type {string} */ combined, /** @type {string} */ from) {
-  if (!combined) return false;
-
-  const spamKeywords = [
-    'viagra', 'cialis', 'pharmacy', 'casino', 'lottery', 'prize', 'winner', 'congratulations',
-    'claim reward', 'click here', 'act now', 'urgent', 'verify account', 'confirm identity',
-    'update payment', 'suspended', 'limited time', 'nigerian prince', 'inheritance', 'million dollars',
-    'work from home', 'earn money', 'free money', 'guaranteed', 'no risk', 'risk free',
-    'weight loss', 'cheap', 'free shipping', 'best price', 'unsubscribe', 're-activate'
-  ];
-
-  let spamScore = 0;
-
-  // Check for spam keywords
-  for (const keyword of spamKeywords) {
-    if (combined.includes(keyword)) spamScore += 2;
-  }
-
-  // Check for all-caps text (long sequences)
-  const capsRatio = (combined.match(/[A-Z]/g) || []).length / (combined.length || 1);
-  if (capsRatio > 0.5 && combined.length > 50) spamScore += 3;
-
-  // Check for excessive punctuation
-  const puncCount = (combined.match(/[!?]{2,}/g) || []).length;
-  if (puncCount > 0) spamScore += puncCount * 2;
-
-  // Check for excessive links/URLs
-  const urlCount = (combined.match(/https?:\/\/|www\./gi) || []).length;
-  if (urlCount > 3) spamScore += urlCount;
-
-  // Check for suspicious sender
-  if (from && from.includes('noreply@') || from.includes('no-reply@')) spamScore += 1;
-  if (from && !from.includes('@')) spamScore += 5;
-
-  // Check for common spam domains
-  const suspiciousDomains = ['bit.ly', 'tinyurl', 'example.com', 'test.com', 'mail.ru', 'yandex.ru'];
-  for (const domain of suspiciousDomains) {
-    if (from && from.includes(domain)) spamScore += 3;
-  }
-
-  return spamScore >= 5;
 }
 
 /* ============================================================ inbound webhook */
@@ -173,14 +93,16 @@ function inboundFields(input) {
   const to = addressList(pick('to', 'to_addresses', 'toAddresses', 'recipients', 'envelope_to', 'rcpt_to'));
   const cc = addressList(pick('cc', 'cc_addresses', 'ccAddresses'));
   const from = addressOf(pick('from', 'from_address', 'fromAddress', 'sender')) || 'unknown@unknown';
+  const fromName = displayName(pick('from', 'sender')) || clip(str(p.from_name || p.fromName).trim(), 190);
   const subject = str(pick('subject')).trim();
   const html = str(pick('html', 'body_html', 'bodyHtml'));
   let text = str(pick('text', 'body_text', 'bodyText', 'plain'));
   if (!text && !html && typeof p.body === 'string') text = p.body;
   const messageId = str(pick('message_id', 'messageId')) || h('message-id');
   const inReplyTo = str(pick('in_reply_to', 'inReplyTo')) || h('in-reply-to');
+  const authResults = h('authentication-results');
   const attachments = Array.isArray(p.attachments) ? /** @type {unknown[]} */ (p.attachments) : [];
-  return { from, to, cc, subject, html, text, messageId: clip(messageId.trim(), 500), inReplyTo: clip(inReplyTo.trim(), 500), attachments };
+  return { from, fromName, to, cc, subject, html, text, messageId: clip(messageId.trim(), 500), inReplyTo: clip(inReplyTo.trim(), 500), authResults, attachments };
 }
 
 /**
@@ -222,13 +144,12 @@ export async function inboundMailRoute(req, res, method) {
   let text = clip(f.text, MAX_BODY);
   if (!text && html) text = clip(htmlToText(html), MAX_BODY);
 
-  // Basic spam detection heuristics
-  const combined = `${f.subject || ''} ${text || ''} ${f.from || ''}`.toLowerCase();
-  const isSpam = detectSpam(combined, f.from || '');
+  const rule = await one('SELECT is_spam FROM mail_spam_rules WHERE account_id = $1 AND address = $2', [account.id, f.from]);
+  const isSpam = rule ? rule.is_spam : spamScore({ from: f.from, subject: f.subject, text, html, authResults: f.authResults }).spam;
 
   const row = await one(
-    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam)
-     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam, from_name)
+     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
     [
       account.id,
       clip(f.from, 320),
@@ -240,7 +161,8 @@ export async function inboundMailRoute(req, res, method) {
       f.messageId || null,
       f.inReplyTo || null,
       isSpam ? 'spam' : 'inbox',
-      isSpam ? 1 : 0,
+      isSpam,
+      f.fromName,
     ],
   );
 
@@ -252,6 +174,7 @@ export async function inboundMailRoute(req, res, method) {
     await query('INSERT INTO mail_attachments (message_id, filename, mime_type, size_bytes) VALUES ($1, $2, $3, $4)', [row.id, filename, mime, size]);
   }
 
+  if (!isSpam) waitUntil(pushNewMail(account.id).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
   return sendJson(res, 200, { ok: true, id: row.id });
 }
 
@@ -274,11 +197,14 @@ async function sign(/** @type {string} */ payload) {
  * @param {number} [maxAge]
  */
 function setCookie(req, res, value, maxAge) {
-  const parts = [`${COOKIE}=${value}`, 'Path=/', 'HttpOnly', 'SameSite=Lax'];
-  if (isHttps(req)) parts.push('Secure');
-  if (maxAge !== undefined) parts.push(`Max-Age=${maxAge}`);
+  const build = (/** @type {string} */ v, /** @type {number | undefined} */ age, /** @type {string} */ domain) =>
+    [`${COOKIE}=${v}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', domain && `Domain=${domain}`, isHttps(req) && 'Secure', age !== undefined && `Max-Age=${age}`].filter(Boolean).join('; ');
+  const host = new URL(originOf(req)).hostname;
+  const shared = host === DOMAIN || host.endsWith(`.${DOMAIN}`);
+  // Shared by mail. and calendar.psiprod.com; the older cookie of a single host is removed so it never shadows it.
+  const next = shared ? [build('', 0, ''), build(value, maxAge, DOMAIN)] : [build(value, maxAge, '')];
   const prev = res.getHeader('Set-Cookie');
-  res.setHeader('Set-Cookie', [...(Array.isArray(prev) ? prev : prev ? [String(prev)] : []), parts.join('; ')]);
+  res.setHeader('Set-Cookie', [...(Array.isArray(prev) ? prev : prev ? [String(prev)] : []), ...next]);
 }
 
 /**
@@ -293,19 +219,22 @@ async function startSession(req, res, account, issuedAt) {
   setCookie(req, res, `${payload}.${await sign(payload)}`, MAX_AGE);
 }
 
-/** @param {import('node:http').IncomingMessage} req */
-async function readSession(req) {
-  const raw = cookies(req)[COOKIE];
+/** Content of a value signed by sign(), or null. @param {string} raw */
+async function readSigned(raw) {
   if (!raw || !raw.includes('.')) return null;
   const [payload, mac] = raw.split('.', 2);
-  const expected = await sign(payload);
-  if (mac.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
+  const expected = Buffer.from(await sign(payload));
+  const given = Buffer.from(mac);
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
   try {
-    return /** @type {{ mid?: number, pv?: string, iat?: number, seen?: number }} */ (JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')));
+    return /** @type {{ mid?: number, mfa?: number, exp?: number, pv?: string, iat?: number, seen?: number }} */ (JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')));
   } catch {
     return null;
   }
 }
+
+/** @param {Record<string, any>} a */
+const publicAccount = (a) => ({ id: a.id, email: a.email, display_name: a.display_name, role: a.role });
 
 /** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
 function endSession(req, res) {
@@ -319,8 +248,8 @@ function endSession(req, res) {
  * @param {import('node:http').ServerResponse} res
  * @returns {Promise<{ id: number, email: string, display_name: string, role: string } | null>}
  */
-async function currentAccount(req, res) {
-  const data = await readSession(req);
+export async function currentAccount(req, res) {
+  const data = await readSigned(cookies(req)[COOKIE]);
   if (!data || !data.mid) return null;
   const t = now();
   if (!data.seen || !data.iat || t - data.seen > IDLE || t - data.iat > MAX_AGE) {
@@ -333,11 +262,11 @@ async function currentAccount(req, res) {
     return null;
   }
   if (t - data.seen > REFRESH_AFTER) await startSession(req, res, account, data.iat);
-  return { id: account.id, email: account.email, display_name: account.display_name, role: account.role };
+  return publicAccount(account);
 }
 
 /** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
-async function requireAccount(req, res) {
+export async function requireAccount(req, res) {
   const account = await currentAccount(req, res);
   if (!account) fail(401, 'unauthorized');
   return account;
@@ -359,22 +288,39 @@ export async function mailRoute(req, res, seg, method) {
 
   if (method !== 'GET' && header(req, 'x-requested-with') !== 'psiprod') fail(403, 'csrf_check_failed');
 
-  if (action === 'login' && method === 'POST') {
+  if (action === 'login' && seg[2] === '2fa' && method === 'POST') {
+    const input = await jsonBody(req);
+    const data = await readSigned(str(input.token));
+    if (!data?.mfa || !data.exp || data.exp < now()) fail(401, 'two_factor_expired');
+    const account = await one('SELECT id, email, display_name, role, password_hash, is_active FROM mail_accounts WHERE id = $1', [data.mfa]);
+    if (!account?.is_active || passwordVersion(account.password_hash) !== data.pv) fail(401, 'two_factor_expired');
+    if (!(await rateLimit('webmail_2fa', String(account.id), 5, 900))) fail(429, 'too_many_attempts');
+    if (!(await twoFactorVerify(account.id, str(input.code).slice(0, 40)))) fail(401, 'invalid_code');
+    await rateLimitClear('webmail_2fa', String(account.id));
+    await startSession(req, res, account);
+    return sendJson(res, 200, { user: publicAccount(account) });
+  }
+
+  if (action === 'login' && !seg[2] && method === 'POST') {
     const ip = clientIp(req);
     if (!(await rateLimit('webmail_login', ip, 10, 900))) fail(429, 'too_many_attempts');
     const input = await jsonBody(req);
     let email = str(input.email).trim().toLowerCase();
     if (email && !email.includes('@')) email += `@${DOMAIN}`;
     const password = str(input.password);
-    const account = isEmail(email) ? await one('SELECT id, email, display_name, role, password_hash, is_active FROM mail_accounts WHERE email = $1', [email]) : null;
+    const account = isEmail(email) ? await one('SELECT id, email, display_name, role, password_hash, is_active, totp_enabled FROM mail_accounts WHERE email = $1', [email]) : null;
     const ok = !!account && account.is_active && password.length > 0 && password.length <= MAX_PASSWORD && (await bcrypt.compare(password, account.password_hash));
     if (!ok) {
       if (!account) await bcrypt.compare(password.slice(0, MAX_PASSWORD), DUMMY_HASH);
       fail(401, 'invalid_credentials');
     }
     await rateLimitClear('webmail_login', ip);
+    if (account.totp_enabled) {
+      const payload = b64(JSON.stringify({ mfa: account.id, pv: passwordVersion(account.password_hash), exp: now() + MFA_TTL }));
+      return sendJson(res, 200, { two_factor: true, token: `${payload}.${await sign(payload)}` });
+    }
     await startSession(req, res, account);
-    return sendJson(res, 200, { user: { id: account.id, email: account.email, display_name: account.display_name, role: account.role } });
+    return sendJson(res, 200, { user: publicAccount(account) });
   }
 
   if (action === 'logout' && method === 'POST') {
@@ -390,6 +336,18 @@ export async function mailRoute(req, res, seg, method) {
   const account = await requireAccount(req, res);
 
   if (action === 'messages') return messagesRoute(req, res, account, seg, method);
+  if (action === 'folders') return foldersRoute(req, res, account, seg, method);
+  if (action === 'drafts') return draftsRoute(req, res, account, method);
+  if (action === 'scheduled') return scheduledRoute(req, res, account, seg, method);
+  if (action === 'contacts') return contactsRoute(req, res, account, seg, method);
+  if (action === 'push') return pushRoute(req, res, account, seg, method);
+  if (action === 'ai') return mailAiRoute(req, res, account, method);
+  if (action === '2fa' && method === 'POST') return twoFactorRoute(req, res, account, seg[2] || '');
+  if (action === 'uploads' && method === 'POST') {
+    if (!(await rateLimit('mail_upload', String(account.id), 30, 3600))) fail(429, 'too_many_requests');
+    const file = await apiUpload(req);
+    return sendJson(res, 201, { url: new URL(file.path, originOf(req)).href, name: file.name, mime: file.mime });
+  }
   if (action === 'send' && method === 'POST') return sendRoute(req, res, account);
   if (action === 'settings') return settingsRoute(req, res, account, seg, method);
   if (action === 'signatures') return signaturesRoute(req, res, account, seg, method);
@@ -397,202 +355,26 @@ export async function mailRoute(req, res, seg, method) {
   fail(404, 'not_found');
 }
 
-/** SQL condition for a folder tab (always combined with `account_id = $1`). */
-function folderWhere(/** @type {string} */ folder) {
-  switch (folder) {
-    case 'sent':
-      return `folder = 'sent' AND is_deleted = false`;
-    case 'trash':
-      return `(folder = 'trash' OR is_deleted = true)`;
-    case 'starred':
-      return `is_starred = true AND is_deleted = false AND folder <> 'trash'`;
-    case 'archive':
-      return `is_archived = true AND is_deleted = false AND folder <> 'trash'`;
-    case 'drafts':
-      return `folder = 'drafts' AND is_deleted = false`;
-    case 'spam':
-      return `is_spam = true AND is_deleted = false`;
-    case 'scheduled':
-      return `scheduled_send_at IS NOT NULL AND is_deleted = false`;
-    default:
-      return `folder = 'inbox' AND is_deleted = false AND is_archived = false`;
-  }
+const SETTINGS_COLS = 'layout, language, theme, conversation_view, always_bcc, ai_tone, ai_instructions';
+
+/** @param {number} accountId */
+async function settingsOf(accountId) {
+  await query('INSERT INTO mail_settings (account_id) VALUES ($1) ON CONFLICT (account_id) DO NOTHING', [accountId]);
+  return one(`SELECT ${SETTINGS_COLS} FROM mail_settings WHERE account_id = $1`, [accountId]);
+}
+
+/** The current password, asked again before a security change. @param {number} accountId @param {string} password */
+async function confirmPassword(accountId, password) {
+  if (!(await rateLimit('webmail_confirm', String(accountId), 10, 900))) fail(429, 'too_many_attempts');
+  const row = await one('SELECT password_hash FROM mail_accounts WHERE id = $1', [accountId]);
+  if (!password || password.length > MAX_PASSWORD || !(await bcrypt.compare(password, row.password_hash))) fail(422, 'invalid_password');
+  await rateLimitClear('webmail_confirm', String(accountId));
 }
 
 /**
- * GET    /api/mail/messages?folder=inbox|sent|starred|trash|archive&q=   list (preview only)
- * GET    /api/mail/messages/<id>                                         full message + attachments
- * PATCH  /api/mail/messages/<id>                                         { is_read, is_starred, is_archived, is_deleted, folder }
- * DELETE /api/mail/messages/<id>                                         permanent delete
- * @param {import('node:http').IncomingMessage & { body?: unknown }} req
- * @param {import('node:http').ServerResponse} res
- * @param {{ id: number }} account
- * @param {string[]} seg
- * @param {string} method
- */
-async function messagesRoute(req, res, account, seg, method) {
-  const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
-
-  if (method === 'GET' && id === null) {
-    const qs = queryOf(req);
-    const folder = FOLDERS.includes(str(qs.folder)) ? str(qs.folder) : 'inbox';
-    const term = clip(str(qs.q).trim(), 120);
-    /** @type {unknown[]} */
-    const params = [account.id];
-    let where = `account_id = $1 AND ${folderWhere(folder)}`;
-    if (term) {
-      params.push(`%${term.replace(/[\\%_]/g, '\\$&')}%`);
-      where += ` AND (COALESCE(subject, '') ILIKE $2 ESCAPE '\\' OR from_address ILIKE $2 ESCAPE '\\' OR to_addresses ILIKE $2 ESCAPE '\\' OR cc_addresses ILIKE $2 ESCAPE '\\' OR COALESCE(body_text, '') ILIKE $2 ESCAPE '\\')`;
-    }
-    const messages = await rows(
-      `SELECT id, direction, from_address, to_addresses, cc_addresses, subject, is_read, is_starred, is_archived, is_deleted, folder, created_at,
-              LEFT(COALESCE(body_text, ''), 300) AS preview,
-              (COALESCE(body_html, '') <> '') AS has_html
-         FROM mail_messages
-        WHERE ${where}
-        ORDER BY created_at DESC, id DESC
-        LIMIT 200`,
-      params,
-    );
-    const unread = Number(
-      await scalar(
-        `SELECT COUNT(*) FROM mail_messages WHERE account_id = $1 AND direction = 'inbound' AND folder = 'inbox' AND is_deleted = false AND is_read = false`,
-        [account.id],
-      ),
-    );
-    return sendJson(res, 200, { folder, messages, unread });
-  }
-
-  if (method === 'GET' && id !== null) {
-    const email = await one(
-      `SELECT id, direction, from_address, to_addresses, cc_addresses, subject, body_html, body_text, is_read, is_starred, is_archived, is_deleted, folder, message_id, in_reply_to, resend_id, created_at
-         FROM mail_messages WHERE id = $1 AND account_id = $2`,
-      [id, account.id],
-    );
-    if (!email) fail(404, 'not_found');
-    const attachments = await rows(`SELECT id, filename, mime_type, size_bytes, storage_url FROM mail_attachments WHERE message_id = $1 ORDER BY id ASC`, [id]);
-    return sendJson(res, 200, { email: { ...email, attachments } });
-  }
-
-  if (method === 'PATCH' && id !== null) {
-    const input = await jsonBody(req);
-    /** @type {string[]} */
-    const sets = [];
-    /** @type {unknown[]} */
-    const params = [id, account.id];
-    /** @param {string} column @param {unknown} value */
-    const add = (column, value) => {
-      params.push(value);
-      sets.push(`${column} = $${params.length}`);
-    };
-    if (input.is_read !== undefined) add('is_read', !!input.is_read);
-    if (input.is_starred !== undefined) add('is_starred', !!input.is_starred);
-    if (input.is_archived !== undefined) add('is_archived', !!input.is_archived);
-    if (input.folder !== undefined) {
-      const folder = str(input.folder);
-      if (!['inbox', 'sent', 'drafts', 'trash', 'spam'].includes(folder)) fail(422, 'validation', { fields: { folder: 'invalid' } });
-      add('folder', folder);
-      add('is_deleted', folder === 'trash');
-    } else if (input.is_deleted !== undefined) {
-      add('is_deleted', !!input.is_deleted);
-      if (input.is_deleted) sets.push(`folder = 'trash'`);
-    }
-    if (!sets.length) fail(422, 'validation', { fields: {} });
-    const row = await one(
-      `UPDATE mail_messages SET ${sets.join(', ')} WHERE id = $1 AND account_id = $2
-       RETURNING id, is_read, is_starred, is_archived, is_deleted, folder`,
-      params,
-    );
-    if (!row) fail(404, 'not_found');
-    return sendJson(res, 200, { ok: true, item: row });
-  }
-
-  if (method === 'DELETE' && id !== null) {
-    const row = await one(`DELETE FROM mail_messages WHERE id = $1 AND account_id = $2 RETURNING id`, [id, account.id]);
-    if (!row) fail(404, 'not_found');
-    return sendJson(res, 200, { ok: true });
-  }
-
-  fail(405, 'method_not_allowed');
-}
-
-/** "Display Name" <user@psiprod.com>, with characters that would break the header removed. */
-function fromHeader(/** @type {{ email: string, display_name: string }} */ account) {
-  const name = (account.display_name || account.email.split('@')[0]).replace(/["<>\\\r\n]/g, '').trim().slice(0, 120);
-  return name ? `${name} <${account.email}>` : account.email;
-}
-
-/**
- * POST /api/mail/send — sends through Resend and stores the sent copy (folder 'sent').
- * Body: { to, cc?, subject, text, html?, in_reply_to? }.
- * @param {import('node:http').IncomingMessage & { body?: unknown }} req
- * @param {import('node:http').ServerResponse} res
- * @param {{ id: number, email: string, display_name: string }} account
- */
-async function sendRoute(req, res, account) {
-  const input = await jsonBody(req);
-  const toList = addressList(input.to);
-  const ccList = addressList(input.cc);
-  /** @type {Record<string, string>} */
-  const fields = {};
-  if (!toList.length || toList.length > MAX_RECIPIENTS || toList.some((r) => !isEmail(r))) fields.to = 'invalid';
-  if (ccList.length > MAX_RECIPIENTS || ccList.some((r) => !isEmail(r))) fields.cc = 'invalid';
-  const subject = clip(str(input.subject).trim(), 500);
-  if (!subject) fields.subject = 'invalid';
-  const html = clip(str(input.html), MAX_BODY);
-  let text = clip(str(input.text), MAX_BODY);
-  if (!text && html) text = clip(htmlToText(html), MAX_BODY);
-  if (!text) fields.text = 'invalid';
-  if (Object.keys(fields).length) fail(422, 'validation', { fields });
-
-  const apiKey = (process.env.RESEND_API_KEY || '').trim();
-  if (!apiKey) fail(503, 'mail_not_configured');
-  if (!(await rateLimit('mail_send', String(account.id), 60, 3600))) fail(429, 'too_many_requests');
-
-  const inReplyTo = clip(str(input.in_reply_to).trim(), 500);
-
-  /** @type {Response} */
-  let r;
-  /** @type {any} */
-  let data = {};
-  try {
-    r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: fromHeader(account),
-        to: toList,
-        ...(ccList.length ? { cc: ccList } : {}),
-        subject,
-        text,
-        ...(html ? { html } : {}),
-        ...(inReplyTo ? { headers: { 'In-Reply-To': inReplyTo, References: inReplyTo } } : {}),
-      }),
-    });
-    data = await r.json().catch(() => ({}));
-  } catch (e) {
-    console.error('PSIPROD Resend request failed:', e);
-    fail(502, 'send_failed', { message: 'Could not reach the mail service. Try again in a moment.' });
-  }
-  if (!r.ok) {
-    console.error('PSIPROD Resend error:', r.status, data);
-    const message = str(data?.message || data?.error || `HTTP ${r.status}`);
-    fail(502, 'send_failed', { message: clip(message, 300) });
-  }
-
-  const resendId = str(data?.id) || null;
-  const row = await one(
-    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, resend_id, in_reply_to, is_read, folder)
-     VALUES ($1, 'outbound', $2, $3, $4, $5, $6, $7, $8, $9, true, 'sent') RETURNING id`,
-    [account.id, account.email, clip(toList.join(', '), 4000), clip(ccList.join(', '), 4000), subject, text, html || null, resendId, inReplyTo || null],
-  );
-  return sendJson(res, 201, { ok: true, id: row.id, provider_id: resendId });
-}
-
-/**
- * GET  /api/mail/settings              fetch user settings (lazy-create if not exists)
- * PATCH /api/mail/settings             { layout, language, signature_id }
- * POST /api/mail/settings/password     { current_password, new_password } — change password
+ * GET   /api/mail/settings             { settings, two_factor }
+ * PATCH /api/mail/settings             { layout, language, theme, conversation_view, always_bcc, ai_tone, ai_instructions, display_name }
+ * POST  /api/mail/settings/password    { current_password, new_password }: the other devices are signed out
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req
  * @param {import('node:http').ServerResponse} res
  * @param {{ id: number, email: string }} account
@@ -600,78 +382,72 @@ async function sendRoute(req, res, account) {
  * @param {string} method
  */
 async function settingsRoute(req, res, account, seg, method) {
-  if (method === 'GET') {
-    let settings = await one(
-      `SELECT id, layout, language, signature_id FROM mail_settings WHERE account_id = $1`,
-      [account.id],
-    );
-    if (!settings) {
-      settings = await one(
-        `INSERT INTO mail_settings (account_id, layout, language) VALUES ($1, 'column', 'en')
-         ON CONFLICT (account_id) DO UPDATE SET layout = mail_settings.layout
-         RETURNING id, layout, language, signature_id`,
-        [account.id],
-      );
-    }
-    return sendJson(res, 200, { settings });
-  }
+  if (method === 'GET') return sendJson(res, 200, { settings: await settingsOf(account.id), two_factor: await twoFactorStatus(account.id) });
 
   if (method === 'PATCH') {
     const input = await jsonBody(req);
-    /** @type {string[]} */
-    const sets = [];
-    /** @type {unknown[]} */
-    const params = [account.id];
-    if (input.layout !== undefined) {
-      const layout = str(input.layout);
-      if (!['row', 'column'].includes(layout)) fail(422, 'validation', { fields: { layout: 'invalid' } });
-      params.push(layout);
-      sets.push(`layout = $${params.length}`);
+    await settingsOf(account.id);
+    /** @type {Record<string, unknown>} */
+    const next = {};
+    const choice = (/** @type {string} */ key, /** @type {string[]} */ allowed) => {
+      if (input[key] === undefined) return;
+      if (!allowed.includes(str(input[key]))) fail(422, 'validation', { fields: { [key]: 'invalid' } });
+      next[key] = str(input[key]);
+    };
+    choice('layout', ['row', 'column']);
+    choice('language', ['en', 'fr', 'ar']);
+    choice('theme', ['system', 'dark', 'light']);
+    choice('ai_tone', ['professional', 'friendly', 'formal', 'concise']);
+    if (input.conversation_view !== undefined) next.conversation_view = !!input.conversation_view;
+    if (input.ai_instructions !== undefined) next.ai_instructions = clip(str(input.ai_instructions).trim(), 1000);
+    if (input.always_bcc !== undefined) {
+      const bcc = str(input.always_bcc).trim().toLowerCase();
+      if (bcc && !isEmail(bcc)) fail(422, 'validation', { fields: { always_bcc: 'invalid' } });
+      next.always_bcc = bcc;
     }
-    if (input.language !== undefined) {
-      const lang = str(input.language).toLowerCase();
-      if (!['en', 'fr', 'ar'].includes(lang)) fail(422, 'validation', { fields: { language: 'invalid' } });
-      params.push(lang);
-      sets.push(`language = $${params.length}`);
-    }
-    if (input.signature_id !== undefined) {
-      const sig_id = input.signature_id === null ? null : Number(input.signature_id) || null;
-      params.push(sig_id);
-      sets.push(`signature_id = $${params.length}`);
-    }
-    if (!sets.length) fail(422, 'validation', { fields: {} });
-    const updated = await one(
-      `UPDATE mail_settings SET ${sets.join(', ')} WHERE account_id = $1 RETURNING id, layout, language, signature_id`,
-      params,
-    );
-    if (!updated) {
-      await query(`INSERT INTO mail_settings (account_id, layout, language) VALUES ($1, 'column', 'en') ON CONFLICT (account_id) DO NOTHING`, [account.id]);
-      const created = await one(`SELECT id, layout, language, signature_id FROM mail_settings WHERE account_id = $1`, [account.id]);
-      return sendJson(res, 200, { settings: created });
-    }
-    return sendJson(res, 200, { settings: updated });
+    const keys = Object.keys(next);
+    if (keys.length) await query(`UPDATE mail_settings SET ${keys.map((k, i) => `${k} = $${i + 2}`).join(', ')}, updated_at = LOCALTIMESTAMP(0) WHERE account_id = $1`, [account.id, ...Object.values(next)]);
+    if (input.display_name !== undefined) await query('UPDATE mail_accounts SET display_name = $1 WHERE id = $2', [clip(str(input.display_name).trim(), 120), account.id]);
+    const user = await one('SELECT id, email, display_name, role FROM mail_accounts WHERE id = $1', [account.id]);
+    return sendJson(res, 200, { settings: await settingsOf(account.id), user });
   }
 
   if (method === 'POST' && seg[2] === 'password') {
     const input = await jsonBody(req);
-    const currentPassword = str(input.current_password);
-    const newPassword = str(input.new_password);
-    /** @type {Record<string, string>} */
-    const fields = {};
-    if (currentPassword.length < MIN_PASSWORD || currentPassword.length > MAX_PASSWORD) fields.current_password = 'invalid';
-    if (newPassword.length < MIN_PASSWORD || newPassword.length > MAX_PASSWORD) fields.new_password = 'invalid';
-    if (Object.keys(fields).length) fail(422, 'validation', { fields });
-    const account_row = await one('SELECT password_hash FROM mail_accounts WHERE id = $1', [account.id]);
-    if (!account_row || !(await bcrypt.compare(currentPassword, account_row.password_hash))) {
-      fail(401, 'invalid_password');
-    }
-    const newHash = await bcrypt.hash(newPassword, 12);
-    await query('UPDATE mail_accounts SET password_hash = $1 WHERE id = $2', [newHash, account.id]);
-    endSession(req, res);
-    return sendJson(res, 200, { ok: true, message: 'Password changed. Please log in again.' });
+    const next = str(input.new_password);
+    if (next.length < MIN_PASSWORD || next.length > MAX_PASSWORD) fail(422, 'validation', { fields: { new_password: 'invalid' } });
+    await confirmPassword(account.id, str(input.current_password));
+    const updated = await one('UPDATE mail_accounts SET password_hash = $1 WHERE id = $2 RETURNING id, password_hash', [await bcrypt.hash(next, 12), account.id]);
+    await startSession(req, res, updated); // this browser stays signed in, every other session ends
+    return sendJson(res, 200, { ok: true });
   }
 
   fail(405, 'method_not_allowed');
+}
+
+/**
+ * POST /api/mail/2fa/setup    { password } → { secret, uri }
+ * POST /api/mail/2fa/enable   { code } → { recovery_codes }
+ * POST /api/mail/2fa/disable  { password }
+ * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
+ * @param {{ id: number, email: string }} account @param {string} step
+ */
+async function twoFactorRoute(req, res, account, step) {
+  const input = await jsonBody(req);
+  if (step === 'setup') {
+    await confirmPassword(account.id, str(input.password));
+    return sendJson(res, 200, await twoFactorSetup(account));
+  }
+  if (step === 'enable') {
+    if (!(await rateLimit('webmail_2fa_setup', String(account.id), 10, 900))) fail(429, 'too_many_attempts');
+    return sendJson(res, 200, { recovery_codes: await twoFactorEnable(account.id, str(input.code)), two_factor: await twoFactorStatus(account.id) });
+  }
+  if (step === 'disable') {
+    await confirmPassword(account.id, str(input.password));
+    await twoFactorDisable(account.id);
+    return sendJson(res, 200, { ok: true, two_factor: await twoFactorStatus(account.id) });
+  }
+  fail(404, 'not_found');
 }
 
 /**
@@ -736,9 +512,9 @@ async function signaturesRoute(req, res, account, seg, method) {
       params.push(html);
       sets.push(`html_content = $${params.length}`);
     }
-    if (input.is_default !== undefined && !!input.is_default) {
-      await query(`UPDATE mail_signatures SET is_default = false WHERE account_id = $1`, [account.id]);
-      sets.push(`is_default = true`);
+    if (input.is_default !== undefined) {
+      if (input.is_default) await query(`UPDATE mail_signatures SET is_default = false WHERE account_id = $1`, [account.id]);
+      sets.push(`is_default = ${!!input.is_default}`);
     }
     if (!sets.length) fail(422, 'validation', { fields: {} });
     const row = await one(
@@ -872,7 +648,7 @@ async function calendarRoute(req, res, account, seg, method) {
 
 /* ============================================================ admin: mail accounts */
 
-const ACCOUNT_COLS = `m.id, m.email, m.display_name, m.role, m.is_active, m.created_at,
+const ACCOUNT_COLS = `m.id, m.email, m.display_name, m.role, m.is_active, m.totp_enabled, m.created_at,
   (SELECT COUNT(*) FROM mail_messages e WHERE e.account_id = m.id AND e.direction = 'inbound' AND e.folder = 'inbox' AND e.is_deleted = false AND e.is_read = false)::int AS unread,
   (SELECT COUNT(*) FROM mail_messages e WHERE e.account_id = m.id AND e.is_deleted = false)::int AS total`;
 
@@ -931,6 +707,7 @@ export async function mailAccountsRoute(req, res, seg, method) {
       if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) fail(422, 'validation', { fields: { password: 'invalid' } });
       await query('UPDATE mail_accounts SET password_hash = $1 WHERE id = $2', [await bcrypt.hash(password, 12), id]);
     }
+    if (input.reset_two_factor) await twoFactorDisable(id);
     if (input.is_active !== undefined) await query('UPDATE mail_accounts SET is_active = $1 WHERE id = $2', [nextActive, id]);
     if (input.display_name !== undefined) await query('UPDATE mail_accounts SET display_name = $1 WHERE id = $2', [clip(str(input.display_name).trim(), 120), id]);
     if (input.role !== undefined) await query('UPDATE mail_accounts SET role = $1 WHERE id = $2', [nextRole, id]);

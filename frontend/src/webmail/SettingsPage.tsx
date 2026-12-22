@@ -1,0 +1,448 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { cn } from "../lib/utils";
+import { qrSvgPath } from "../admin/qr";
+import { I } from "../suite/icons";
+import { LANG_LABELS, type Lang } from "../suite/lang";
+import { useSuite, type SuiteSettings } from "../suite/session";
+import type { Theme } from "../suite/theme";
+import { Button, Field, Input, Modal, Notice, Toggle, fieldCls } from "../suite/ui";
+import { errorText } from "./errors";
+import { EMAIL_RE } from "./format";
+import { disablePush, enablePush, pushEnabled, pushSupported } from "./push";
+import { RichEditor } from "./RichEditor";
+import { isEmptyHtml } from "./sanitize";
+import { useT } from "./strings";
+import type { Signature } from "./types";
+
+const SECTIONS = [
+  ["general", "General", "settings"],
+  ["identity", "Sender name and Bcc", "user"],
+  ["signatures", "Signatures", "pencil"],
+  ["security", "Password and 2FA", "shield"],
+  ["notifications", "Notifications", "bell"],
+  ["ai", "AI personalization", "sparkles"],
+  ["connect", "Connect apps & devices", "devices"],
+] as const;
+
+export function SettingsPage({ section, onSection, signatures, onSignatures }: { section: string; onSection: (s: string) => void; signatures: Signature[] | null; onSignatures: () => Promise<void> }) {
+  const t = useT();
+  const current = SECTIONS.some(([id]) => id === section) ? section : "general";
+  return (
+    <div className="flex min-h-0 flex-1 flex-col border-t border-fg/[0.08] md:flex-row">
+      <nav aria-label={t("Settings")} className="flex shrink-0 gap-1 overflow-x-auto border-b border-fg/[0.08] p-2 md:w-60 md:flex-col md:border-b-0 md:border-e md:p-3">
+        {SECTIONS.map(([id, label, icon]) => (
+          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("flex h-10 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm", current === id ? "bg-fg/[0.1] font-semibold" : "text-fg/75 hover:bg-fg/[0.05]")}>
+            <I n={icon} className="h-[18px] w-[18px] shrink-0" />
+            {t(label)}
+          </button>
+        ))}
+      </nav>
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
+        <div className="mx-auto max-w-3xl space-y-5">
+          {current === "general" && <General />}
+          {current === "identity" && <Identity />}
+          {current === "signatures" && <Signatures items={signatures} reload={onSignatures} />}
+          {current === "security" && <Security />}
+          {current === "notifications" && <Notifications />}
+          {current === "ai" && <Ai />}
+          {current === "connect" && <Connect />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Card({ title, text, children, action, icon }: { title: string; text?: string; children?: ReactNode; action?: ReactNode; icon?: string }) {
+  return (
+    <section className="rounded-2xl border border-fg/[0.12] p-5">
+      <div className="flex flex-wrap items-center gap-4">
+        {icon && <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-fg/[0.07]"><I n={icon} /></span>}
+        <div className="min-w-48 flex-1">
+          <h2 className="font-semibold">{title}</h2>
+          {text && <p className="mt-0.5 text-sm text-fg/65">{text}</p>}
+        </div>
+        {action}
+      </div>
+      {children && <div className="mt-5 space-y-5">{children}</div>}
+    </section>
+  );
+}
+
+function useSave() {
+  const t = useT();
+  const { saveSettings, toast } = useSuite();
+  return async (patch: Parameters<typeof saveSettings>[0], quiet = false) => {
+    try {
+      await saveSettings(patch);
+      if (!quiet) toast(t("Changes saved"));
+      return true;
+    } catch (e) {
+      toast(errorText(e, t), "err");
+      return false;
+    }
+  };
+}
+
+function General() {
+  const t = useT();
+  const { settings } = useSuite();
+  const save = useSave();
+  return (
+    <Card title={t("General")}>
+      <Field label={t("Layout")}>
+        <select value={settings.layout} onChange={(e) => void save({ layout: e.target.value as SuiteSettings["layout"] }, true)} className={cn(fieldCls, "bg-canvas")}>
+          <option value="row">{t("Row: full-width list")}</option>
+          <option value="column">{t("Column: list and message side by side")}</option>
+        </select>
+      </Field>
+      <Field label={t("Theme")}>
+        <select value={settings.theme} onChange={(e) => void save({ theme: e.target.value as Theme }, true)} className={cn(fieldCls, "bg-canvas")}>
+          <option value="system">{t("System")}</option>
+          <option value="dark">{t("Dark")}</option>
+          <option value="light">{t("Light")}</option>
+        </select>
+      </Field>
+      <Field label={t("Language")}>
+        <select value={settings.language} onChange={(e) => void save({ language: e.target.value as Lang }, true)} className={cn(fieldCls, "bg-canvas")}>
+          {Object.entries(LANG_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </Field>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold">{t("Conversation view")}</p>
+          <p className="mt-0.5 text-xs text-fg/60">{t("Group the messages of one exchange together.")}</p>
+        </div>
+        <Toggle checked={settings.conversation_view} onChange={(v) => void save({ conversation_view: v }, true)} label={t("Conversation view")} />
+      </div>
+    </Card>
+  );
+}
+
+function Identity() {
+  const t = useT();
+  const { user, settings } = useSuite();
+  const save = useSave();
+  const [name, setName] = useState(user.display_name);
+  const [bcc, setBcc] = useState(settings.always_bcc);
+  const bad = !!bcc.trim() && !EMAIL_RE.test(bcc.trim());
+  const changed = name.trim() !== user.display_name || bcc.trim().toLowerCase() !== settings.always_bcc;
+  return (
+    <Card title={t("Sender name and Bcc")} text={user.email}>
+      <Field label={t("Sender name")} hint={t("Optional, but recommended. If left empty, only your email address is shown.")}>
+        <Input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label={t("Always Bcc")} hint={t("This address receives a hidden copy of every message you send.")} error={bad ? t("Enter one valid email address.") : undefined}>
+        <Input type="email" value={bcc} dir="ltr" placeholder="name@example.com" onChange={(e) => setBcc(e.target.value)} />
+      </Field>
+      <div className="flex justify-end">
+        <Button variant="primary" disabled={!changed || bad} onClick={() => void save({ display_name: name.trim(), always_bcc: bcc.trim() })}>{t("Save changes")}</Button>
+      </div>
+    </Card>
+  );
+}
+
+function Signatures({ items, reload }: { items: Signature[] | null; reload: () => Promise<void> }) {
+  const t = useT();
+  const [picked, setPicked] = useState<number | "new" | null>(null);
+  if (!items) return null;
+  const current = picked === "new" ? null : items.find((s) => s.id === picked) ?? items[0] ?? null;
+  return (
+    <Card title={t("Signatures")} text={t("The default signature is added to new messages. You can choose another one while writing.")}>
+      <div className="flex flex-wrap gap-2">
+        <select aria-label={t("Signature")} value={current?.id ?? "new"} onChange={(e) => setPicked(e.target.value === "new" ? "new" : Number(e.target.value))} className={cn(fieldCls, "min-w-0 flex-1 bg-canvas")}>
+          {!current && <option value="new">{t("New signature")}</option>}
+          {items.map((s) => <option key={s.id} value={s.id}>{s.name}{s.is_default ? ` (${t("default")})` : ""}</option>)}
+        </select>
+        <Button className="h-11" disabled={!current} onClick={() => setPicked("new")}><I n="plus" className="h-4 w-4" />{t("Create new")}</Button>
+      </div>
+      <SignatureForm key={current?.id ?? "new"} signature={current} first={!items.length} onDone={async (id) => (await reload(), setPicked(id))} />
+    </Card>
+  );
+}
+
+function SignatureForm({ signature, first, onDone }: { signature: Signature | null; first: boolean; onDone: (id: number | null) => Promise<void> }) {
+  const t = useT();
+  const { call, toast } = useSuite();
+  const [name, setName] = useState(signature?.name ?? (first ? "Default" : ""));
+  const [html, setHtml] = useState(signature?.html_content ?? "");
+  const [isDefault, setDefault] = useState(signature?.is_default ?? first);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const changed = !signature || name.trim() !== signature.name || html !== signature.html_content || isDefault !== signature.is_default;
+  const run = async (remove: boolean) => {
+    setBusy(true);
+    try {
+      const r = await call<{ item?: Signature }>(`mail/signatures${signature ? `/${signature.id}` : ""}`, remove ? { method: "DELETE" } : { method: signature ? "PATCH" : "POST", json: { name: name.trim(), html_content: html, is_default: isDefault } });
+      toast(t(remove ? "Signature deleted" : "Signature saved"));
+      await onDone(r.item?.id ?? null);
+    } catch (e) {
+      toast(errorText(e, t), "err");
+    } finally {
+      setBusy(false);
+      setConfirm(false);
+    }
+  };
+  return (
+    <>
+      <Field label={t("Signature name")}>
+        <Input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <RichEditor initial={html} onChange={setHtml} attachments label={t("Signature")} placeholder={t("For example: Best regards, your name, title and contact details")} className="h-80" />
+      <div className="flex items-center justify-between gap-4 text-sm">
+        {t("Add to new messages by default")}
+        <Toggle checked={isDefault} onChange={setDefault} label={t("Add to new messages by default")} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {signature ? <Button variant="danger" disabled={busy} onClick={() => (confirm ? void run(true) : setConfirm(true))}><I n="trash" className="h-4 w-4" />{t(confirm ? "Press again to delete" : "Delete signature")}</Button> : <span />}
+        <Button variant="primary" disabled={busy || !changed || !name.trim() || isEmptyHtml(html)} onClick={() => void run(false)}>{t("Save")}</Button>
+      </div>
+    </>
+  );
+}
+
+function strongPassword() {
+  const sets = ["abcdefghijkmnpqrstuvwxyz", "ABCDEFGHJKLMNPQRSTUVWXYZ", "23456789", "!@#$%*-_=+?"];
+  const all = sets.join("");
+  const rnd = (n: number) => {
+    // Rejection sampling: every character is equally likely.
+    const limit = 256 - (256 % n);
+    for (;;) {
+      const [b] = crypto.getRandomValues(new Uint8Array(1));
+      if (b < limit) return b % n;
+    }
+  };
+  const chars = [...sets.map((s) => s[rnd(s.length)]), ...Array.from({ length: 16 }, () => all[rnd(all.length)])];
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = rnd(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
+}
+
+function Security() {
+  const t = useT();
+  const { twoFactor } = useSuite();
+  const [modal, setModal] = useState<"password" | "enable" | "disable" | null>(null);
+  const close = () => setModal(null);
+  return (
+    <>
+      <Card icon="key" title={t("Password")} text={t("Changing it signs out your other devices.")} action={<Button onClick={() => setModal("password")}>{t("Change password")}</Button>} />
+      <Card
+        icon="shield"
+        title={t("Two-factor authentication")}
+        text={twoFactor.enabled ? t("On. {n} recovery codes left.", { n: twoFactor.recovery_left }) : t("Even if someone gets your password, they cannot open your inbox without the code from your phone.")}
+        action={twoFactor.enabled ? <Button onClick={() => setModal("disable")}>{t("Turn off 2FA")}</Button> : <Button variant="primary" onClick={() => setModal("enable")}>{t("Enable 2FA")}</Button>}
+      />
+      {modal === "password" && <PasswordModal onClose={close} />}
+      {modal === "enable" && <EnableTwoFactor onClose={close} />}
+      {modal === "disable" && <DisableTwoFactor onClose={close} />}
+    </>
+  );
+}
+
+function PasswordModal({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const { call, toast } = useSuite();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await call("mail/settings/password", { method: "POST", json: { current_password: current, new_password: next } });
+      toast(t("Password changed"));
+      onClose();
+    } catch (e) {
+      setError(errorText(e, t));
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal title={t("Change password")} onClose={onClose} footer={<Button variant="primary" disabled={busy || !current || next.length < 8} onClick={() => void save()}>{t("Change password")}</Button>}>
+      <div className="space-y-4">
+        <Field label={t("Current password")}>
+          <Input type="password" autoComplete="current-password" autoFocus dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} />
+        </Field>
+        <Field label={t("New password")} hint={t("At least 8 characters.")}>
+          <Input type={show ? "text" : "password"} autoComplete="new-password" dir="ltr" value={next} onChange={(e) => setNext(e.target.value)} className={show ? "font-mono" : ""} />
+        </Field>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => (setNext(strongPassword()), setShow(true))}><I n="key" className="h-4 w-4" />{t("Generate a strong password")}</Button>
+          <Button variant="ghost" onClick={() => setShow(!show)}>{t(show ? "Hide" : "Show")}</Button>
+          {next && <CopyButton text={next} />}
+        </div>
+        {error && <Notice>{error}</Notice>}
+      </div>
+    </Modal>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const t = useT();
+  const { toast } = useSuite();
+  return (
+    <Button variant="ghost" onClick={() => void navigator.clipboard.writeText(text).then(() => toast(t("Copied")), () => toast(t("Could not copy"), "err"))}>
+      <I n="copy" className="h-4 w-4" />
+      {t("Copy")}
+    </Button>
+  );
+}
+
+function EnableTwoFactor({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const { call, setTwoFactor } = useSuite();
+  const [password, setPassword] = useState("");
+  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const qr = useMemo(() => (setup ? qrSvgPath(setup.uri) : null), [setup]);
+  const step = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError("");
+    try {
+      await fn();
+    } catch (e) {
+      setError(errorText(e, t));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const begin = () => step(async () => setSetup(await call("mail/2fa/setup", { method: "POST", json: { password } })));
+  const confirm = () =>
+    step(async () => {
+      const r = await call<{ recovery_codes: string[]; two_factor: { enabled: boolean; recovery_left: number } }>("mail/2fa/enable", { method: "POST", json: { code } });
+      setCodes(r.recovery_codes);
+      setTwoFactor(r.two_factor);
+    });
+  const footer = codes ? (
+    <Button variant="primary" onClick={onClose}>{t("I saved my codes")}</Button>
+  ) : setup ? (
+    <Button variant="primary" disabled={busy || code.replace(/\s/g, "").length !== 6} onClick={() => void confirm()}>{t("Turn on")}</Button>
+  ) : (
+    <Button variant="primary" disabled={busy || !password} onClick={() => void begin()}>{t("Continue")}</Button>
+  );
+  return (
+    <Modal title={t("Two-factor authentication")} onClose={onClose} footer={footer}>
+      <div className="space-y-4 text-sm">
+        {codes ? (
+          <>
+            <p>{t("2FA is on. Keep these recovery codes in a safe place: each one lets you sign in once if you lose your phone. They will not be shown again.")}</p>
+            <ul className="grid grid-cols-2 gap-2 rounded-xl bg-fg/[0.05] p-4 text-center font-mono" dir="ltr">{codes.map((c) => <li key={c}>{c}</li>)}</ul>
+            <CopyButton text={codes.join("\n")} />
+          </>
+        ) : setup && qr ? (
+          <>
+            <p>{t("Scan this code with an authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password, then enter the 6 digits it shows.")}</p>
+            <svg viewBox={`0 0 ${qr.size} ${qr.size}`} className="mx-auto h-52 w-52 rounded-xl bg-white" role="img" aria-label={t("QR code")}><path d={qr.d} fill="#000" /></svg>
+            <p className="break-all text-center text-xs text-fg/65">{t("Or type this key:")} <span className="font-mono" dir="ltr">{setup.secret.replace(/(.{4})/g, "$1 ")}</span></p>
+            <Field label={t("Code")}>
+              <Input key="code" value={code} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={7} dir="ltr" onChange={(e) => setCode(e.target.value)} className="text-center text-lg tracking-widest" />
+            </Field>
+          </>
+        ) : (
+          <Field label={t("Current password")}>
+            <Input key="password" type="password" autoComplete="current-password" autoFocus dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </Field>
+        )}
+        {error && <Notice>{error}</Notice>}
+      </div>
+    </Modal>
+  );
+}
+
+function DisableTwoFactor({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const { call, setTwoFactor, toast } = useSuite();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const off = async () => {
+    try {
+      const r = await call<{ two_factor: { enabled: boolean; recovery_left: number } }>("mail/2fa/disable", { method: "POST", json: { password } });
+      setTwoFactor(r.two_factor);
+      toast(t("2FA is off"));
+      onClose();
+    } catch (e) {
+      setError(errorText(e, t));
+    }
+  };
+  return (
+    <Modal title={t("Turn off 2FA")} onClose={onClose} footer={<Button variant="primary" disabled={!password} onClick={() => void off()}>{t("Turn off 2FA")}</Button>}>
+      <div className="space-y-4">
+        <Field label={t("Current password")}>
+          <Input type="password" autoComplete="current-password" autoFocus dir="ltr" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </Field>
+        {error && <Notice>{error}</Notice>}
+      </div>
+    </Modal>
+  );
+}
+
+function Notifications() {
+  const t = useT();
+  const { toast } = useSuite();
+  const supported = pushSupported();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => void pushEnabled().then(setOn, () => setOn(false)), []);
+  const change = async (next: boolean) => {
+    setError("");
+    setOn(null);
+    try {
+      await (next ? enablePush() : disablePush());
+      setOn(next);
+      toast(t(next ? "Notifications are on in this browser" : "Notifications are off in this browser"));
+    } catch (e) {
+      setOn(!next);
+      setError(e instanceof Error && e.message === "denied" ? t("Notifications are blocked. Allow them for this site in your browser settings, then try again.") : t("Notifications could not be changed in this browser."));
+    }
+  };
+  return (
+    <Card title={t("Notifications")} text={t("Get notified about new messages in this browser, even when the webmail is closed.")}>
+      <div className="flex items-center justify-between gap-4 text-sm">
+        {t("New email notifications")}
+        <Toggle checked={!!on} disabled={!supported || on === null} onChange={(v) => void change(v)} label={t("New email notifications")} />
+      </div>
+      {!supported && <Notice tone="info">{t("This browser cannot receive notifications. On iPhone and iPad, first add this page to the Home Screen.")}</Notice>}
+      {error && <Notice>{error}</Notice>}
+    </Card>
+  );
+}
+
+function Ai() {
+  const t = useT();
+  const { settings } = useSuite();
+  const save = useSave();
+  const [tone, setTone] = useState(settings.ai_tone);
+  const [text, setText] = useState(settings.ai_instructions);
+  return (
+    <Card title={t("AI personalization")} text={t("How the assistant writes for you.")}>
+      <Field label={t("Tone")}>
+        <select value={tone} onChange={(e) => setTone(e.target.value as SuiteSettings["ai_tone"])} className={cn(fieldCls, "bg-canvas")}>
+          {[["professional", "Professional"], ["friendly", "Friendly"], ["formal", "Formal"], ["concise", "Concise"]].map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+        </select>
+      </Field>
+      <Field label={t("About you and your preferences")}>
+        <textarea value={text} rows={5} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={t("For example: I manage video productions. Always offer a call before sending a quote.")} className="w-full rounded-xl border border-fg/[0.14] bg-transparent p-3 text-sm outline-none focus:border-brand" />
+      </Field>
+      <div className="flex justify-end">
+        <Button variant="primary" disabled={tone === settings.ai_tone && text.trim() === settings.ai_instructions} onClick={() => void save({ ai_tone: tone, ai_instructions: text })}>{t("Save changes")}</Button>
+      </div>
+    </Card>
+  );
+}
+
+function Connect() {
+  const t = useT();
+  return (
+    <>
+      <Card icon="calendar" title={t("Calendar")} text={t("Your PSIPROD calendar, with the same account.")} action={<a href="/calendar" className="inline-flex h-10 items-center rounded-xl border border-fg/[0.14] px-4 text-sm font-semibold hover:bg-fg/[0.06]">{t("Open")}</a>} />
+      <Card icon="devices" title={t("Phone and tablet")} text={t("Open this page on your device and choose \"Add to Home Screen\" in the browser menu. PSIPROD Mail then opens like an app.")} />
+      <Card icon="mail" title={t("Outlook, Apple Mail and Gmail")} text={t("These programs cannot connect to this mailbox: it does not offer IMAP. Use the webmail.")} />
+    </>
+  );
+}

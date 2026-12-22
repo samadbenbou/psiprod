@@ -1,0 +1,209 @@
+import { useEffect, useRef } from "react";
+import { cn } from "../lib/utils";
+import { I } from "../suite/icons";
+import { LOCALES, useLang } from "../suite/lang";
+import { Button, IconButton, Spinner } from "../suite/ui";
+import { formatFull, formatTime } from "./format";
+import { useT } from "./strings";
+import type { EmailRow, Filter, Folder, ListState, MailAction, Place } from "./types";
+
+const FILTERS: [Filter, string][] = [["all", "All mail"], ["unread", "Unread"], ["read", "Read"], ["starred", "Starred"]];
+export const unreadOf = (m: EmailRow) => m.thread_unread ?? !m.is_read;
+
+/** Actions offered for a selection, depending on the folder. */
+export function actionsFor(place: Place): [MailAction, string, string][] {
+  const f = place.folder;
+  if (f === "trash") return [["restore", "restore", "Restore"], ["delete", "trash", "Delete forever"]];
+  if (f === "drafts") return [["trash", "trash", "Move to trash"]];
+  if (f === "scheduled") return [["trash", "trash", "Cancel sending and move to trash"]];
+  const base: [MailAction, string, string][] = [["read", "mailOpen", "Mark as read"], ["unread", "mail", "Mark as unread"]];
+  if (f === "spam") return [...base, ["not_spam", "shield", "Not spam"], ["trash", "trash", "Move to trash"]];
+  if (f === "sent") return [["trash", "trash", "Move to trash"]];
+  return [...base, f === "archive" || f === "custom" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
+}
+
+export function MoveSelect({ folders, onMove }: { folders: Folder[]; onMove: (id: number) => void }) {
+  const t = useT();
+  if (!folders.length) return null;
+  return (
+    <span className="relative grid h-9 w-9 place-items-center rounded-lg text-fg/65 hover:bg-fg/[0.07] hover:text-fg" title={t("Move to folder")}>
+      <I n="folder" />
+      <select aria-label={t("Move to folder")} value="" onChange={(e) => e.target.value && onMove(Number(e.target.value))} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
+        <option value="">{t("Move to folder")}</option>
+        {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+      </select>
+    </span>
+  );
+}
+
+export function MessageList({
+  data, place, error, compact, selectedId, checked, filter, sort, searching,
+  onFilter, onSort, onPage, onCheck, onOpen, onStar, onAction, onRetry, onEmptyTrash,
+}: {
+  data: ListState | null;
+  place: Place;
+  error: string;
+  /** Column layout: narrow list next to the message. */
+  compact: boolean;
+  selectedId: number | null;
+  checked: Set<number>;
+  filter: Filter;
+  sort: "desc" | "asc";
+  searching: boolean;
+  onFilter: (f: Filter) => void;
+  onSort: () => void;
+  onPage: (p: number) => void;
+  onCheck: (ids: Set<number>) => void;
+  onOpen: (m: EmailRow) => void;
+  onStar: (m: EmailRow) => void;
+  onAction: (action: MailAction, folderId?: number) => void;
+  onRetry: () => void;
+  onEmptyTrash: () => void;
+}) {
+  const t = useT();
+  const messages = data?.messages ?? [];
+  const all = messages.length > 0 && messages.every((m) => checked.has(m.id));
+  const some = checked.size > 0;
+  const master = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (master.current) master.current.indeterminate = some && !all;
+  }, [some, all]);
+  const pick = (which: string) => {
+    const test: Record<string, (m: EmailRow) => boolean> = { all: () => true, none: () => false, read: (m) => !unreadOf(m), unread: unreadOf, starred: (m) => m.is_starred, unstarred: (m) => !m.is_starred };
+    if (test[which]) onCheck(new Set(messages.filter(test[which]).map((m) => m.id)));
+  };
+  const reading = !["drafts", "scheduled"].includes(place.folder);
+
+  return (
+    <>
+      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-fg/[0.08] px-3 py-2 md:px-5">
+        <span className="flex items-center">
+          <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
+          <span className="relative grid h-8 w-6 place-items-center text-fg/65">
+            <I n="chevronDown" className="h-4 w-4" />
+            <select aria-label={t("Select")} value="" onChange={(e) => pick(e.target.value)} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
+              <option value="">{t("Select")}</option>
+              {[["all", "All"], ["none", "None"], ["read", "Read"], ["unread", "Unread"], ["starred", "Starred"], ["unstarred", "Not starred"]].map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+            </select>
+          </span>
+        </span>
+        {some ? (
+          <div className={cn("flex min-w-0 flex-1 items-center", compact ? "order-last basis-full" : "flex-wrap")}>
+            <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: checked.size })}</span>
+            {actionsFor(place).map(([a, icon, label]) => <IconButton key={a} icon={icon} label={t(label)} onClick={() => onAction(a)} />)}
+            {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
+          </div>
+        ) : (
+          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact && "order-last basis-full md:order-last")}>
+            {reading && FILTERS.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-8 shrink-0 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition-colors", filter === id ? "border-fg bg-fg text-canvas" : "border-fg/[0.14] text-fg/75 hover:bg-fg/[0.06] hover:text-fg")}>
+                {t(label)}
+              </button>
+            ))}
+            {place.folder === "trash" && messages.length > 0 && <Button variant="danger" className="h-8 px-2.5 text-[13px]" onClick={onEmptyTrash}>{t("Empty trash")}</Button>}
+          </div>
+        )}
+        <div className="ms-auto flex shrink-0 items-center">
+          <IconButton icon="sort" label={t(sort === "desc" ? "Newest first. Show oldest first" : "Oldest first. Show newest first")} active={sort === "asc"} onClick={onSort} />
+          <IconButton icon="chevronLeft" label={t("Previous page")} disabled={!data || data.page <= 1} onClick={() => data && onPage(data.page - 1)} className="rtl:rotate-180" />
+          <span className="min-w-8 text-center text-xs tabular-nums text-fg/65" dir="ltr">{data ? `${data.page}/${data.pages}` : "–"}</span>
+          <IconButton icon="chevronRight" label={t("Next page")} disabled={!data || data.page >= data.pages} onClick={() => data && onPage(data.page + 1)} className="rtl:rotate-180" />
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {error ? (
+          <div className="px-5 py-12 text-center text-sm text-fg/70">
+            <p className="mb-3">{error}</p>
+            <Button onClick={onRetry}>{t("Try again")}</Button>
+          </div>
+        ) : !data ? (
+          <div className="flex justify-center py-14"><Spinner /></div>
+        ) : !messages.length ? (
+          <div className="px-5 py-16 text-center">
+            <p className="text-sm font-semibold">{t(searching || filter !== "all" ? "No messages match" : "Nothing here yet")}</p>
+            <p className="mt-1 text-sm text-fg/60">{t(searching || filter !== "all" ? "Try other words or remove a filter." : EMPTY[place.folder] || "Messages you move here will appear in this folder.")}</p>
+          </div>
+        ) : (
+          <ul>
+            {messages.map((m) => (
+              <Row key={m.id} m={m} compact={compact} place={place} selected={selectedId === m.id} checked={checked.has(m.id)} onOpen={() => onOpen(m)} onStar={() => onStar(m)}
+                onCheck={() => {
+                  const next = new Set(checked);
+                  if (!next.delete(m.id)) next.add(m.id);
+                  onCheck(next);
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
+
+const EMPTY: Record<string, string> = {
+  inbox: "Messages sent to your address will appear here.",
+  starred: "Click the star on a message to find it here.",
+  sent: "Messages you send will be saved here.",
+  drafts: "Messages you start writing are saved here.",
+  archive: "Archived messages will appear here.",
+  scheduled: "Messages scheduled to send later will appear here.",
+  spam: "Unwanted messages will appear here.",
+  trash: "Deleted messages will appear here.",
+};
+
+function Row({ m, compact, place, selected, checked, onOpen, onStar, onCheck }: { m: EmailRow; compact: boolean; place: Place; selected: boolean; checked: boolean; onOpen: () => void; onStar: () => void; onCheck: () => void }) {
+  const t = useT();
+  const locale = LOCALES[useLang()];
+  const unread = unreadOf(m);
+  const who = m.direction === "inbound" ? m.from_name || m.from_address : t("To: {name}", { name: m.to_addresses || "…" });
+  const subject = m.subject || t("(no subject)");
+  const when = place.folder === "scheduled" && m.scheduled_send_at ? formatFull(m.scheduled_send_at, locale) : formatTime(m.created_at, locale);
+  const count = (m.thread_count ?? 1) > 1 && <span className="ms-1.5 shrink-0 text-xs font-normal text-fg/60">{m.thread_count}</span>;
+  const extras = (
+    <>
+      {m.send_error && <span className="shrink-0 rounded bg-danger/15 px-1.5 text-xs font-medium text-danger">{t("Not delivered")}</span>}
+      {m.has_attachments && <I n="paperclip" className="h-3.5 w-3.5 shrink-0 text-fg/55" />}
+    </>
+  );
+  const stacked = (
+    <span className="block min-w-0 flex-1 py-2.5">
+      <span className="flex items-baseline gap-2">
+        <span className={cn("flex min-w-0 flex-1 text-sm", unread ? "font-semibold" : "text-fg/75")}><span className="truncate">{who}</span>{count}</span>
+        <span className="shrink-0 text-xs text-fg/60">{when}</span>
+      </span>
+      <span className="mt-0.5 flex items-center gap-2 text-[13px]">
+        <span className={cn("min-w-0 flex-1 truncate", "rtl:text-right", unread ? "font-medium" : "text-fg/70")} dir="auto">{subject}</span>
+        {extras}
+        {unread && <Dot label={t("Unread")} />}
+      </span>
+      <span className="mt-0.5 block truncate text-xs text-fg/55 rtl:text-right" dir="auto">{m.preview || "\u00a0"}</span>
+    </span>
+  );
+  return (
+    <li className={cn("flex items-center gap-2 border-b border-fg/[0.07] px-3 transition-colors hover:bg-fg/[0.04] md:px-5", selected && "bg-fg/[0.08]", checked && "bg-brand/10")}>
+      <input type="checkbox" checked={checked} onChange={onCheck} aria-label={t("Select: {subject}", { subject })} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />
+      <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("grid h-8 w-7 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg")}>
+        <I n="star" className="h-4 w-4" fill={m.is_starred ? "currentColor" : "none"} />
+      </button>
+      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 text-start">
+        <span className={cn("flex min-w-0 flex-1", !compact && "lg:hidden")}>{stacked}</span>
+        {!compact && (
+          <span className="hidden h-12 min-w-0 flex-1 items-center gap-3 text-sm lg:flex">
+            <span className={cn("flex w-52 shrink-0 xl:w-64", unread ? "font-semibold" : "text-fg/70")}><span className="truncate">{who}</span>{count}</span>
+            <span className="grid w-3 shrink-0 place-items-center">{unread && <Dot label={t("Unread")} />}</span>
+            <span className="min-w-0 flex-1 truncate rtl:text-right" dir="auto">
+              <span className={unread ? "font-semibold" : "text-fg/75"}>{subject}</span>
+              <span className="text-fg/50">{m.preview && `  ${m.preview}`}</span>
+            </span>
+            {extras}
+            <span className="shrink-0 text-[13px] text-fg/60">{when}</span>
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
+
+const Dot = ({ label }: { label: string }) => <span role="img" aria-label={label} className="h-2 w-2 shrink-0 rounded-full bg-[#a99bff]" />;

@@ -1,75 +1,51 @@
-export type WebmailUser = { id: number; email: string; display_name: string; role?: string };
-
-export type MailFolder = "inbox" | "starred" | "sent" | "trash" | "spam" | "archive" | "drafts" | "scheduled";
+export type MailFolder = "inbox" | "starred" | "sent" | "trash" | "spam" | "archive" | "drafts" | "scheduled" | "custom";
+/** What the list shows: a built-in folder, or a custom one with its id. */
+export type Place = { folder: MailFolder; id?: number };
 
 export type EmailRow = {
   id: number;
   direction: "inbound" | "outbound";
   from_address: string;
+  from_name: string;
   to_addresses: string;
   cc_addresses: string;
   subject: string | null;
   is_read: boolean;
   is_starred: boolean;
-  is_archived: boolean;
-  is_deleted: boolean;
-  folder: string;
+  folder: MailFolder;
   created_at: string;
+  scheduled_send_at: string | null;
+  send_error: string;
   preview: string;
-  has_html: boolean;
+  has_attachments: boolean;
+  thread_count?: number;
+  thread_unread?: boolean;
+  thread_ids?: number[];
 };
 
-export type MailAttachment = {
-  id: number;
-  filename: string;
-  mime_type: string;
-  size_bytes: number;
-  storage_url: string | null;
-};
+export type MailAttachment = { id: number; filename: string; mime_type: string; size_bytes: number };
 
-export type EmailFull = {
-  id: number;
-  direction: "inbound" | "outbound";
-  from_address: string;
-  to_addresses: string;
-  cc_addresses: string;
-  subject: string | null;
+export type EmailFull = Omit<EmailRow, "preview" | "has_attachments"> & {
+  bcc_addresses: string;
   body_html: string | null;
   body_text: string | null;
-  is_read: boolean;
-  is_starred: boolean;
-  is_archived: boolean;
-  is_deleted: boolean;
-  is_spam: boolean;
-  folder: string;
   message_id: string | null;
   in_reply_to: string | null;
-  created_at: string;
   attachments: MailAttachment[];
 };
 
-export type Signature = {
-  id: number;
-  name: string;
-  html_content: string;
-  is_default: boolean;
-  created_at: string;
-};
+export type Folder = { id: number; name: string; unread: number };
+export type FolderState = { counts: { inbox: number; spam: number; drafts: number; scheduled: number }; folders: Folder[] };
+export type ListState = FolderState & { messages: EmailRow[]; total: number; page: number; pages: number };
 
-export type CalendarEvent = {
-  id: number;
-  title: string;
-  description: string | null;
-  start_time: string;
-  end_time: string;
-  timezone: string;
-  all_day: boolean;
-  created_at: string;
-};
+export type Filter = "all" | "unread" | "read" | "starred";
+export type Search = { q: string; from: string; to: string; subject: string; after: string; before: string; has_attachment: string };
+export const EMPTY_SEARCH: Search = { q: "", from: "", to: "", subject: "", after: "", before: "", has_attachment: "" };
 
-export type Settings = {
-  id: number;
-  layout: "row" | "column";
-  language: "en" | "fr" | "ar";
-  signature_id: number | null;
-};
+export type MailAction = "read" | "unread" | "star" | "unstar" | "trash" | "delete" | "restore" | "inbox" | "archive" | "spam" | "not_spam" | "move";
+
+export type Signature = { id: number; name: string; html_content: string; is_default: boolean };
+export type Contact = { id: number; name: string; email: string; phone: string; company: string; notes: string };
+export type ContactList = { items: Contact[]; suggestions: { email: string; messages: number }[] };
+
+export type ComposeDraft = { id?: number; to: string; cc: string; bcc: string; subject: string; html: string; inReplyTo?: string; signed?: boolean };
