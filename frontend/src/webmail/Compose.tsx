@@ -4,7 +4,8 @@ import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
 import { Button, IconButton, Notice, useDismiss } from "../suite/ui";
 import { errorText } from "./errors";
-import { EMAIL_RE, splitList, textToHtml } from "./format";
+import { EMAIL_RE, escapeHtml, splitList, textToHtml } from "./format";
+import { MeetModal, type Meeting } from "./MeetModal";
 import { RichEditor } from "./RichEditor";
 import { isEmptyHtml, sanitizeHtml } from "./sanitize";
 import { ScheduleModal } from "./ScheduleModal";
@@ -29,6 +30,18 @@ function withSignature(html: string, signature: string) {
   return doc.body.innerHTML;
 }
 
+/** Adds the meeting at the end of the text, above the signature and the quoted message. */
+function withMeeting(html: string, m: Meeting) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const div = doc.createElement("div");
+  const url = escapeHtml(m.url);
+  div.innerHTML = `<div><br></div><div><b>${escapeHtml(m.title)}</b></div><div>${escapeHtml(m.when)}</div><div>Google Meet: <a href="${url}">${url}</a></div><div><br></div>`;
+  const next = doc.querySelector("[data-signature],[data-quote]");
+  if (next) next.before(...div.childNodes);
+  else doc.body.append(...div.childNodes);
+  return doc.body.innerHTML;
+}
+
 export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onChanged }: { draft: ComposeDraft; contacts: ContactList | null; signatures: Signature[]; aiEnabled: boolean; onClose: () => void; onChanged: () => void }) {
   const t = useT();
   const { call, toast } = useSuite();
@@ -44,6 +57,8 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
   const [hasBody, setHasBody] = useState(!isEmptyHtml(body.html));
   const [big, setBig] = useState(false);
   const [schedule, setSchedule] = useState(false);
+  const [meet, setMeet] = useState(false);
+  const meetings = useRef<Meeting[]>([]);
   const [ai, setAi] = useState<string | null>(null);
   const [busy, setBusy] = useState<"" | "send" | "ai">("");
   const [error, setError] = useState("");
@@ -89,6 +104,11 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
     touch();
   };
 
+  /** Meetings made here whose link is not in the message in the end are removed from the calendar. */
+  const dropMeetings = (sent: string) => {
+    for (const m of meetings.current) if (!sent.includes(m.url)) void call(`calendar/events/${m.id}`, { method: "DELETE" }).catch(() => {});
+  };
+
   const close = async () => {
     window.clearTimeout(timer.current);
     if (dirty.current) {
@@ -104,6 +124,7 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
     await saving.current;
     done.current = true;
     if (id.current) await call("mail/messages/actions", { method: "POST", json: { ids: [id.current], action: "trash" } }).catch(() => {});
+    dropMeetings("");
     onChanged();
     onClose();
   };
@@ -124,6 +145,7 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
         json: { to: splitList(to).join(", "), cc: splitList(cc).join(", "), bcc: splitList(bcc).join(", "), subject: subject.trim(), html: html.current, in_reply_to: draft.inReplyTo, draft_id: id.current, scheduled_at: at?.toISOString() },
       });
       done.current = true;
+      dropMeetings(html.current);
       toast(t(at ? "Message scheduled" : "Message sent"));
       onChanged();
       onClose();
@@ -233,10 +255,22 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
               {signatures.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           )}
+          <IconButton icon="video" label={t("Add a Google Meet link")} onClick={() => setMeet(true)} disabled={!!busy} />
           {aiEnabled && <IconButton icon="sparkles" label={t("Write with AI")} active={ai !== null} onClick={() => setAi(ai === null ? "" : null)} />}
           <IconButton icon="trash" label={t("Discard draft")} onClick={() => void discard()} disabled={busy === "send"} className="ms-auto" />
         </footer>
       </div>
+      {meet && (
+        <MeetModal
+          subject={subject}
+          onClose={() => setMeet(false)}
+          onDone={(m) => {
+            meetings.current.push(m);
+            replaceBody(withMeeting(html.current, m));
+            setMeet(false);
+          }}
+        />
+      )}
       {schedule && <ScheduleModal onPick={(d) => void send(d)} onClose={() => setSchedule(false)} />}
     </>
   );

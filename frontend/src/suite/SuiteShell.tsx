@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useStoredState } from "../admin/theme";
 import { cn } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
@@ -11,11 +11,11 @@ import { Button, IconButton, Toggle, useDismiss } from "./ui";
 
 export type SuiteView = SuiteApp | "contacts";
 const HREF: Record<SuiteView, string> = { mail: "/mail", calendar: "/calendar", contacts: "/mail/contacts" };
-const VIEWS: { id: SuiteView; label: string; icon: string }[] = [
+const APPS: { id: SuiteView; label: string; icon: string }[] = [
   { id: "mail", label: "Mail", icon: "mail" },
   { id: "calendar", label: "Calendar", icon: "calendar" },
-  { id: "contacts", label: "Contacts", icon: "users" },
 ];
+const CONTACTS: (typeof APPS)[number] = { id: "contacts", label: "Contacts", icon: "users" };
 
 const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void }>({ collapsed: false });
 
@@ -73,7 +73,7 @@ export function SidebarTitle({ children, action }: { children: ReactNode; action
 export const useSidebarCollapsed = () => useContext(SidebarCtx).collapsed;
 
 /**
- * Logo, the Mail / Calendar / Contacts pages, app content (`children`), an optional `footer`, and the account.
+ * Logo, the Mail / Calendar switch, app content (`children`), an optional `footer`, Contacts, and on phones the account.
  * The main button belongs to the top bar (`cta` of SuiteHeader), as in the admin.
  */
 export function SuiteSidebar({
@@ -94,7 +94,15 @@ export function SuiteSidebar({
   const { user, logout } = useSuite();
   const { collapsed, toggle } = useContext(SidebarCtx);
   const name = user.display_name || user.email.split("@")[0];
-  const folders = view === "mail"; // the open folder has the red bar
+  const link = (v: (typeof APPS)[number]) => ({
+    href: HREF[v.id],
+    title: collapsed ? t(v.label) : undefined,
+    "aria-label": t(v.label),
+    "aria-current": view === v.id ? ("page" as const) : undefined,
+    onClick: (e: MouseEvent) => {
+      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && (view === v.id || onView?.(v.id))) e.preventDefault();
+    },
+  });
   const small = "grid shrink-0 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg";
   return (
     <>
@@ -115,22 +123,19 @@ export function SuiteSidebar({
             {cta.label}
           </Button>
         )}
-        <nav className="space-y-0.5" aria-label={t("Applications")}>
-          {VIEWS.map((v) => (
+        <nav aria-label={t("Applications")} className={collapsed ? "space-y-0.5" : "mb-4 mt-1 grid grid-cols-2 rounded-xl bg-fg/[0.05] p-1"}>
+          {APPS.map((v) => (
             <a
               key={v.id}
-              href={HREF[v.id]}
-              title={collapsed ? t(v.label) : undefined}
-              aria-label={t(v.label)}
-              aria-current={view === v.id ? "page" : undefined}
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && (view === v.id || onView?.(v.id))) e.preventDefault();
-              }}
-              className={cn(rowCls(view === v.id && !folders, collapsed), !collapsed && "gap-3 px-3", view === v.id && folders && "font-medium text-fg")}
+              {...link(v)}
+              className={
+                collapsed
+                  ? rowCls(view === v.id, true)
+                  : cn("flex h-8 items-center justify-center gap-2 rounded-lg text-[13px] font-medium transition-colors", view === v.id ? "bg-surface text-fg shadow-sm" : "text-fg/60 hover:text-fg")
+              }
             >
-              {view === v.id && !folders && <ActiveBar collapsed={collapsed} />}
-              <I n={v.icon} />
-              {!collapsed && <span className="flex-1 truncate">{t(v.label)}</span>}
+              <I n={v.icon} className={collapsed ? undefined : cn("h-4 w-4", view === v.id && "text-brand")} />
+              {!collapsed && t(v.label)}
             </a>
           ))}
         </nav>
@@ -138,25 +143,35 @@ export function SuiteSidebar({
         {collapsed && view === "calendar" ? null : children}
       </div>
       {footer && !collapsed && <div className="shrink-0 px-3 pb-3">{footer}</div>}
-      <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "space-y-1 p-2" : "flex items-center gap-1 p-3")}>
-        {collapsed && toggle && (
-          <button type="button" onClick={toggle} title={t("Expand menu")} aria-label={t("Expand menu")} className={cn(small, "mx-auto h-10 w-10")}>
-            <I n="expand" />
-          </button>
-        )}
-        <a href="/mail/settings" title={t("All settings")} className={cn("flex items-center rounded-lg hover:bg-fg/[0.04]", collapsed ? "mx-auto h-10 w-10 justify-center" : "min-w-0 flex-1 gap-3 px-2 py-2")}>
-          <UserAvatar name={name} className={collapsed ? "h-7 w-7 rounded-full text-[11px]" : "h-[34px] w-[34px] rounded-full text-[13px]"} />
-          {!collapsed && (
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{name}</span>
-              <span className="block truncate text-xs text-fg/55" dir="ltr">{user.email}</span>
-            </span>
-          )}
+      <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "p-2" : "p-3")}>
+        <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3")}>
+          {view === "contacts" && <ActiveBar collapsed={collapsed} />}
+          <I n={CONTACTS.icon} />
+          {!collapsed && <span className="flex-1 truncate">{t(CONTACTS.label)}</span>}
         </a>
-        <button type="button" onClick={() => void logout()} title={t("Sign out")} aria-label={t("Sign out")} className={cn(small, collapsed ? "mx-auto h-10 w-10" : "h-8 w-8")}>
-          <I n="logout" className="h-4 w-4" />
-        </button>
       </div>
+      {toggle
+        ? collapsed && (
+            <div className="shrink-0 border-t border-fg/[0.07] p-2">
+              <button type="button" onClick={toggle} title={t("Expand menu")} aria-label={t("Expand menu")} className={cn(small, "mx-auto h-10 w-10")}>
+                <I n="expand" />
+              </button>
+            </div>
+          )
+        : /* Phones: the account menu of the top bar is not shown there. */ (
+            <div className="flex shrink-0 items-center gap-1 border-t border-fg/[0.07] p-3">
+              <a href="/mail/settings" title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 hover:bg-fg/[0.04]">
+                <UserAvatar name={name} className="h-[34px] w-[34px] rounded-full text-[13px]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{name}</span>
+                  <span className="block truncate text-xs text-fg/55" dir="ltr">{user.email}</span>
+                </span>
+              </a>
+              <button type="button" onClick={() => void logout()} title={t("Sign out")} aria-label={t("Sign out")} className={cn(small, "h-8 w-8")}>
+                <I n="logout" className="h-4 w-4" />
+              </button>
+            </div>
+          )}
     </>
   );
 }
@@ -339,12 +354,11 @@ function UserAvatar({ name, className }: { name: string; className: string }) {
 export type QuickSettingsProps = {
   onAllSettings: () => void;
   onConnect: () => void;
-  onAi: () => void;
   /** Settings of the app itself, shown first (mail layout, calendar week start…). */
   children?: ReactNode;
 };
 
-export function QuickSettings({ onAllSettings, onConnect, onAi, children }: QuickSettingsProps) {
+export function QuickSettings({ onAllSettings, onConnect, children }: QuickSettingsProps) {
   const t = useSuiteT();
   const { settings, saveSettings, toast } = useSuite();
   const [open, setOpen] = useState(false);
@@ -375,7 +389,6 @@ export function QuickSettings({ onAllSettings, onConnect, onAi, children }: Quic
           </QuickRow>
           <Divider />
           <QuickLink icon="devices" label={t("Connect apps & devices")} onClick={go(onConnect)} />
-          <QuickLink icon="sparkles" label={t("AI personalization")} onClick={go(onAi)} />
         </div>
       )}
     </div>

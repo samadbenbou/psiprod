@@ -331,7 +331,6 @@ export function Mailbox() {
             settings={{
               onAllSettings: () => goTo("/mail/settings"),
               onConnect: () => goTo("/mail/settings/connect"),
-              onAi: () => goTo("/mail/settings/ai"),
               children: (
                 <>
                   <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{t("Layout")}</p>

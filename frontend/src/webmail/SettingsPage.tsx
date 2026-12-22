@@ -20,7 +20,6 @@ const SECTIONS = [
   ["signatures", "Signatures", "pencil"],
   ["security", "Password and 2FA", "shield"],
   ["notifications", "Notifications", "bell"],
-  ["ai", "AI personalization", "sparkles"],
   ["connect", "Connect apps & devices", "devices"],
 ] as const;
 
@@ -45,7 +44,6 @@ export function SettingsPage({ section, onSection, signatures, onSignatures }: {
           {current === "signatures" && <Signatures items={signatures} reload={onSignatures} />}
           {current === "security" && <Security />}
           {current === "notifications" && <Notifications />}
-          {current === "ai" && <Ai />}
           {current === "connect" && <Connect />}
         </div>
       </div>
@@ -64,7 +62,7 @@ function Card({ title, text, children, action, icon }: { title: string; text?: s
         </div>
         {action}
       </div>
-      {children && <div className="mt-5 space-y-5">{children}</div>}
+      {children && <div className="mt-5 space-y-5 empty:hidden">{children}</div>}
     </section>
   );
 }
@@ -414,25 +412,39 @@ function Notifications() {
   );
 }
 
-function Ai() {
+/** The Google account of the team, connected once by an administrator. */
+function GoogleCard() {
   const t = useT();
-  const { settings } = useSuite();
-  const save = useSave();
-  const [tone, setTone] = useState(settings.ai_tone);
-  const [text, setText] = useState(settings.ai_instructions);
+  const { call, user } = useSuite();
+  const [google, setGoogle] = useState<{ configured: boolean; connected: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    call<{ configured: boolean; connected: boolean }>("calendar/google").then(setGoogle, () => setGoogle({ configured: false, connected: false }));
+  }, [call]);
+  const connect = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      window.location.assign((await call<{ url: string }>("calendar/google/connect", { method: "POST" })).url);
+    } catch (e) {
+      setError(errorText(e, t));
+      setBusy(false);
+    }
+  };
+  const canConnect = !!google?.configured && !google.connected && user.role === "admin";
+  let status = "";
+  if (google?.connected) status = "Google is connected. Use the camera button when you write a message.";
+  else if (google && !google.configured) status = "Google is not connected yet. The Google keys must first be added in Vercel.";
+  else if (google && !canConnect) status = "Google is not connected yet. An administrator must connect it.";
   return (
-    <Card title={t("AI personalization")} text={t("How the assistant writes for you.")}>
-      <Field label={t("Tone")}>
-        <select value={tone} onChange={(e) => setTone(e.target.value as SuiteSettings["ai_tone"])} className={cn(fieldCls, "cursor-pointer")}>
-          {[["professional", "Professional"], ["friendly", "Friendly"], ["formal", "Formal"], ["concise", "Concise"]].map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
-        </select>
-      </Field>
-      <Field label={t("About you and your preferences")}>
-        <textarea value={text} rows={5} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={t("For example: I manage video productions. Always offer a call before sending a quote.")} className="w-full rounded-xl border border-fg/[0.14] bg-transparent p-3 text-sm outline-none focus:border-brand" />
-      </Field>
-      <div className="flex justify-end">
-        <Button variant="primary" disabled={tone === settings.ai_tone && text.trim() === settings.ai_instructions} onClick={() => void save({ ai_tone: tone, ai_instructions: text })}>{t("Save changes")}</Button>
-      </div>
+    <Card
+      icon="video"
+      title={t("Google Meet and Google Calendar")}
+      text={t("Send Google Meet links in your messages and see the Google Calendar of PSIPROD in your calendar.")}
+      action={canConnect && <Button variant="primary" disabled={busy} onClick={() => void connect()}>{t("Connect Google")}</Button>}
+    >
+      {error ? <Notice>{error}</Notice> : status && <p className="text-sm font-medium">{t(status)}</p>}
     </Card>
   );
 }
@@ -442,8 +454,8 @@ function Connect() {
   return (
     <>
       <Card icon="calendar" title={t("Calendar")} text={t("Your PSIPROD calendar, with the same account.")} action={<a href="/calendar" className="inline-flex h-10 items-center rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">{t("Open")}</a>} />
+      <GoogleCard />
       <Card icon="devices" title={t("Phone and tablet")} text={t("Open this page on your device and choose \"Add to Home Screen\" in the browser menu. PSIPROD Mail then opens like an app.")} />
-      <Card icon="mail" title={t("Outlook, Apple Mail and Gmail")} text={t("These programs cannot connect to this mailbox: it does not offer IMAP. Use the webmail.")} />
     </>
   );
 }
