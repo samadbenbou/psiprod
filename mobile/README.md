@@ -24,6 +24,9 @@ Raise `version` in `mobile/package.json` and push to `main`. The *Mobile app* wo
 It needs the `ANDROID_SIGNING_KEY` secret (`password:base64 of the PKCS12 keystore`). Keep a copy of that key: Android only
 installs an update signed with the same key, so without it everyone would have to uninstall the app first.
 
+Without the secret, the workflow leaves the unsigned app in a draft release. Sign it with `apksigner` and the same key,
+replace the file by `PSIPROD.apk` and publish the draft.
+
 ## Notifications
 
 New mail, team events, website messages, live chat and applications (`api/_lib/push.js`). Each person turns them on from
