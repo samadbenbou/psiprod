@@ -3,15 +3,20 @@
  * Groq (console.groq.com): the free AI service used for the texts of the website (articles, SEO, pages...).
  * Takes the same request as the Claude Messages API (system, messages, JSON-schema answer) and returns the same
  * shape, so ai.js can use either. postGroqTools is the admin assistant's request (assistant-free.js) and
- * groqTranscribe turns a voice recording into text. No images.
+ * groqTranscribe turns a voice recording into text. postGroqVision reads
+ * photos, for the ID-card scan.
  *
- * Needs GROQ_API_KEY; GROQ_MODEL optionally overrides the model and GROQ_BASE_URL the API address.
- * Free plan of openai/gpt-oss-120b, December 2026: 30 requests and 8,000 tokens per minute, 200,000 tokens per day.
+ * Needs GROQ_API_KEY; GROQ_MODEL optionally overrides the model, GROQ_VISION_MODEL the one
+ * that reads photos, and GROQ_BASE_URL the API address.
+ * Limits of openai/gpt-oss-120b on its rate-limits page, December 2026: 10 requests and 8,000 tokens per minute, 100
+ * requests and 200,000 tokens per day (exact values: console.groq.com/settings/limits).
  * The space reserved for the answer is kept inside the minute limit, and long texts are cut by the browser (admin/ai-correct.ts).
  */
 import { HttpError, str } from './http.js';
 
 export const GROQ_DEFAULT_MODEL = 'openai/gpt-oss-120b';
+/** The only model with image input open to every Groq account (December 2026); Groq calls it a preview, so it can change. */
+export const GROQ_VISION_MODEL = 'qwen/qwen3.8-27b';
 const TOKENS_PER_MINUTE = 8000;
 /** Smallest answer worth asking for. */
 const MIN_ANSWER = 600;
@@ -141,4 +146,36 @@ export async function groqTranscribe(wav, lang) {
   if (VOICE_HINT[lang]) form.append('prompt', VOICE_HINT[lang]);
   const data = await request('/audio/transcriptions', form, 30_000);
   return str(data?.text).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Reads photos with a vision model and answers with a JSON object. The caller checks every value: this mode does not
+ * enforce the schema, it only describes it to the model.
+ * @param {{ text: string, images: { type: string, data: string }[], schema: object, maxTokens: number }} o  images: MIME type and base64
+ * @returns {Promise<any>} the parsed object
+ */
+export async function postGroqVision({ text, images, schema, maxTokens }) {
+  const data = await request('/chat/completions', {
+    model: str(process.env.GROQ_VISION_MODEL).trim() || GROQ_VISION_MODEL,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          ...images.map((im) => ({ type: 'image_url', image_url: { url: `data:${im.type};base64,${im.data}` } })),
+          { type: 'text', text: `${text}\n\nAnswer with one JSON object that follows this JSON schema, and nothing else:\n${JSON.stringify(schema)}` },
+        ],
+      },
+    ],
+    max_completion_tokens: maxTokens,
+    temperature: 0,
+    reasoning_effort: 'none',
+    response_format: { type: 'json_object' },
+  });
+  try {
+    const out = JSON.parse(str(data?.choices?.[0]?.message?.content));
+    if (out && typeof out === 'object' && !Array.isArray(out)) return out;
+  } catch {
+    /* not JSON: reported below */
+  }
+  throw new HttpError(502, 'ai_failed');
 }

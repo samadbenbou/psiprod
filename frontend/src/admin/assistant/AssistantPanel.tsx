@@ -477,7 +477,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   };
 
   const firstName = (user?.name || "").split(/\s+/)[0];
-  const quicks = QUICK.filter((q) => (!q.scan || photos) && (q.need === "biz" ? canBiz : q.need === "staff" ? canStaff : !canBiz && !canStaff));
+  const quicks = QUICK.filter((q) => (!q.scan || !!ai?.scan) && (q.need === "biz" ? canBiz : q.need === "staff" ? canStaff : !canBiz && !canStaff));
   const shortcuts = SHORTCUTS.filter((s) => (s.need === "biz" ? can("biz") : can("staff")));
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 

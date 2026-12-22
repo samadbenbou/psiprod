@@ -482,7 +482,12 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
       <div id="sf-panel" role="tabpanel" aria-labelledby={`sf-tab-${tab}`} className="sm:min-h-[440px]">
         {tab === "identity" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            {ai?.photos &&
+            {ai && !ai.scan && ai.admin && (
+              <p className="rounded-xl bg-amber-500/10 p-3 text-[13px] text-amber-700 sm:col-span-2">
+                {tr("Pour remplir la fiche depuis la CIN :")} {tr("Ajoutez la clé gratuite GROQ_API_KEY (console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.")}
+              </p>
+            )}
+            {ai?.scan &&
               (scanOpen ? (
                 <div className="sm:col-span-2">
                   <p className="mb-2 flex items-center gap-2 text-sm font-semibold">

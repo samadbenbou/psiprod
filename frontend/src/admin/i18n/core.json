@@ -2454,10 +2454,10 @@
   "en": "Add the free GROQ_API_KEY key (console.groq.com) in Vercel → Settings → Environment Variables, then redeploy.",
   "ar": "أضف المفتاح المجاني GROQ_API_KEY (console.groq.com) في Vercel → Settings → Environment Variables، ثم أعد النشر."
  },
- "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 7 articles de ce type par jour. Gardez cette page ouverte.": {
-  "fr": "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 7 articles de ce type par jour. Gardez cette page ouverte.",
-  "en": "Free service: allow a few minutes per long article in three languages, and about 7 such articles a day. Keep this page open.",
-  "ar": "خدمة مجانية: يحتاج كل مقال طويل بثلاث لغات إلى بضع دقائق، ونحو 7 مقالات من هذا النوع في اليوم. أبقِ هذه الصفحة مفتوحة."
+ "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 5 articles de ce type par jour. Gardez cette page ouverte.": {
+  "fr": "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 5 articles de ce type par jour. Gardez cette page ouverte.",
+  "en": "Free service: allow a few minutes per long article in three languages, and about 5 such articles a day. Keep this page open.",
+  "ar": "خدمة مجانية: يحتاج كل مقال طويل بثلاث لغات إلى بضع دقائق، ونحو 5 مقالات من هذا النوع في اليوم. أبقِ هذه الصفحة مفتوحة."
  },
  "Aucun article avec un titre et un texte dans la même langue.": {
   "fr": "Aucun article avec un titre et un texte dans la même langue.",
