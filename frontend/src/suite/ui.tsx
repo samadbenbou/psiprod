@@ -85,7 +85,7 @@ export function Spinner() {
   return <span className="h-6 w-6 animate-spin rounded-full border-2 border-fg/15 border-t-brand" role="status" aria-label={t("Loading")} />;
 }
 
-const AVATAR_COLORS = ["bg-[#6d4fe0]", "bg-[#257de0]", "bg-[#0c8574]", "bg-[#b45309]", "bg-[#8a4a9e]", "bg-[#3a57b0]"];
+const AVATAR_COLORS = ["bg-[#c8161a]", "bg-[#257de0]", "bg-[#0c8574]", "bg-[#b45309]", "bg-[#8a4a9e]", "bg-[#3a57b0]"];
 
 export function Avatar({ email, className }: { email: string; className?: string }) {
   const key = (email || "?").trim().toLowerCase();

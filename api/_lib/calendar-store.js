@@ -55,7 +55,7 @@ export async function defaultCalendar(accountId) {
   const sql = 'SELECT * FROM cal_calendars WHERE account_id = $1 AND is_default';
   const found = await one(sql, [accountId]);
   if (found) return found;
-  await query(`INSERT INTO cal_calendars (account_id, name, is_default) VALUES ($1, 'Calendar', true) ON CONFLICT DO NOTHING`, [accountId]);
+  await query(`INSERT INTO cal_calendars (account_id, name, color, is_default) VALUES ($1, 'Calendar', '#257de0', true) ON CONFLICT DO NOTHING`, [accountId]);
   return one(sql, [accountId]);
 }
 

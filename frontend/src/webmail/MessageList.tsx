@@ -206,4 +206,4 @@ function Row({ m, compact, place, selected, checked, onOpen, onStar, onCheck }: 
   );
 }
 
-const Dot = ({ label }: { label: string }) => <span role="img" aria-label={label} className="h-2 w-2 shrink-0 rounded-full bg-[#a99bff]" />;
+const Dot = ({ label }: { label: string }) => <span role="img" aria-label={label} className="h-2 w-2 shrink-0 rounded-full bg-brand" />;

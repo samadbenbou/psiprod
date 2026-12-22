@@ -221,8 +221,8 @@ export function TimeGrid({
                   </div>
                 )}
                 {d === today && (
-                  <div className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-danger" style={{ top: ((now - d) / HOUR) * ROW }}>
-                    <span className="absolute -start-1 -top-[3px] h-2 w-2 rounded-full bg-danger" />
+                  <div className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-fg" style={{ top: ((now - d) / HOUR) * ROW }}>
+                    <span className="absolute -start-1 -top-[3px] h-2 w-2 rounded-full bg-fg" />
                   </div>
                 )}
               </div>

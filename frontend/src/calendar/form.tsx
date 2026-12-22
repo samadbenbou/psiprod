@@ -6,7 +6,7 @@ import { fieldCls } from "../suite/ui";
 import { useT } from "./strings";
 import type { Person, Reminder } from "./types";
 
-export const PALETTE = ["#6d4aff", "#257de0", "#0c8574", "#16803c", "#b45309", "#d1352b", "#c2418d", "#64748b"];
+export const PALETTE = ["#ed2123", "#257de0", "#0c8574", "#16803c", "#b45309", "#c2418d", "#64748b"];
 export const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z0-9-]{2,}$/i;
 
 export function Select({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {

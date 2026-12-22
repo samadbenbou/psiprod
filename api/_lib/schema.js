@@ -388,4 +388,12 @@ export const DATA_MIGRATIONS = [
       }
     },
   },
+  {
+    // PSIPROD palette: personal calendars leave the first purple default for blue. Red stays for "Client meetings".
+    id: 'calendar_default_color',
+    run: async (c) => {
+      await c.query(`UPDATE cal_calendars SET color = '#257de0' WHERE is_default AND kind = 'personal' AND color = '#6d4aff'`);
+      await c.query(`ALTER TABLE cal_calendars ALTER COLUMN color SET DEFAULT '#257de0'`);
+    },
+  },
 ];

@@ -39,7 +39,7 @@ import {
 /** @typedef {import('./calendar-store.js').Account} Account */
 
 const clip = (/** @type {unknown} */ s, /** @type {number} */ n) => [...str(s).trim()].slice(0, n).join('');
-const COLORS = ['#6d4aff', '#0f9d8a', '#257de0', '#d97706', '#c2418d', '#16a34a', '#64748b', '#ed2123'];
+const COLORS = ['#257de0', '#0f9d8a', '#d97706', '#c2418d', '#16a34a', '#64748b', '#ed2123'];
 
 /** @param {Req} req @param {Res} res @param {string[]} seg @param {string} method */
 export async function calendarRoute(req, res, seg, method) {

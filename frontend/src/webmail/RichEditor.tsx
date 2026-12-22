@@ -227,7 +227,7 @@ const selectCls = "h-8 rounded-md bg-white px-1 text-sm text-[#2b2b31] outline-n
 
 function Tool({ icon, label, onClick, disabled, pressed }: { icon: string; label: ReactNode & string; onClick: () => void; disabled?: boolean; pressed?: boolean }) {
   return (
-    <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick} className={cn(toolCls, pressed && "bg-brand/15 text-[#5237cc]")}>
+    <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick} className={cn(toolCls, pressed && "bg-brand/15 text-[#c8161a]")}>
       <I n={icon} className="h-4 w-4" />
     </button>
   );

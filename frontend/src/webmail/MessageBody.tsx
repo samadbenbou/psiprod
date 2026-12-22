@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { detectDates, type FoundDate } from "./dates";
 
-const FRAME_STYLE = `html,body{margin:0;padding:0;background:#fff;color:#111;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:anywhere;word-break:break-word}body{padding:16px}img{max-width:100%;height:auto}table{max-width:100%!important}pre{white-space:pre-wrap}a{color:#5237cc}blockquote{margin:0 0 0 .8em;padding-left:.8em;border-left:2px solid #e5e5e5}mark[data-date]{background:#e6e0ff;color:inherit;border-bottom:1px dashed #6247e0;cursor:pointer}`;
+const FRAME_STYLE = `html,body{margin:0;padding:0;background:#fff;color:#111;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:anywhere;word-break:break-word}body{padding:16px}img{max-width:100%;height:auto}table{max-width:100%!important}pre{white-space:pre-wrap}a{color:#c8161a}blockquote{margin:0 0 0 .8em;padding-left:.8em;border-left:2px solid #e5e5e5}mark[data-date]{background:#fde3e3;color:inherit;border-bottom:1px dashed #ed2123;cursor:pointer}`;
 
 /** Wraps the dates found in the text of the frame; a click on one calls `onDate`. */
 function markDates(doc: Document, base: Date, onDate: (d: FoundDate) => void) {
