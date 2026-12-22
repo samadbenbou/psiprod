@@ -26,10 +26,11 @@ import { requireAccount } from './webmail.js';
 import { logActivity } from './activity.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, expand, isTimeZone, isoWall, parseWall, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, calendarUrl, parseIcs } from './calendar-ics.js';
+import { chooseCalendars, consentUrl, disconnectGoogle, finishConsent, googleAccount, googleCalendars, googleConfigured, syncGoogle } from './google.js';
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
-  COLOR, busyTimes, calendarsOf, changeEvent, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, icsOf, insertEvent, listEvents, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
+  COLOR, busyTimes, calendarsOf, changeEvent, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
   teamCalendar, toItem, videoUrl, withDetails,
 } from './calendar-store.js';
 
@@ -49,6 +50,7 @@ export async function calendarRoute(req, res, seg, method) {
     const given = header(req, 'authorization').replace(/^Bearer\s+/i, '');
     const same = secret && given.length === secret.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret));
     if (!same) fail(401, 'unauthorized');
+    googleLater();
     return sendJson(res, 200, await runReminders({ force: true }));
   }
   if (part === 'public') {
@@ -77,6 +79,8 @@ export async function calendarRoute(req, res, seg, method) {
       break;
     case 'calendars':
       return calendarsRoute(req, res, me, seg, method);
+    case 'google':
+      return googleRoute(req, res, me, seg, method);
     case 'booking-pages':
       return bookingPagesRoute(req, res, me, seg, method);
     case 'resources':
@@ -96,13 +100,43 @@ async function settingsOf(id) {
 
 /** @param {Res} res @param {Account} me */
 async function meRoute(res, me) {
-  const [settings, calendars, resources, people] = await Promise.all([
+  const [settings, calendars, resources, people, account] = await Promise.all([
     settingsOf(me.id),
     calendarsOf(me),
     rows('SELECT id, name, kind, capacity, location FROM cal_resources WHERE active ORDER BY sort, id'),
     rows('SELECT id, email, display_name FROM mail_accounts WHERE is_active ORDER BY email'),
+    googleAccount(),
   ]);
-  return sendJson(res, 200, { user: me, settings, calendars, resources, people, mail: calendarMailReady() });
+  // Everyone may know that Meet links are on; the account itself is for administrators.
+  const google = { configured: googleConfigured(), connected: googleConfigured() && !!account, ...(me.role === 'admin' ? { email: account?.email || '', error: account?.error || '' } : {}) };
+  return sendJson(res, 200, { user: me, settings, calendars, resources, people, google, mail: calendarMailReady() });
+}
+
+/** The Google account of the team (administrators). @param {Req} req @param {Res} res @param {Account} me @param {string[]} seg @param {string} method */
+async function googleRoute(req, res, me, seg, method) {
+  if (me.role !== 'admin') fail(403, 'forbidden');
+  const action = seg[2] || '';
+  if (method === 'DELETE' && !action) {
+    await disconnectGoogle();
+    return sendJson(res, 200, { calendars: await calendarsOf(me) });
+  }
+  if (!googleConfigured()) fail(503, 'google_not_configured');
+  if (method === 'POST' && action === 'connect') return sendJson(res, 200, { url: await consentUrl(me.id, originOf(req)) });
+  if (method === 'GET' && action === 'callback') {
+    const result = await finishConsent(me, originOf(req), queryOf(req));
+    res.statusCode = 303;
+    res.setHeader('Location', `/calendar?google=${result}`);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.end();
+  }
+  if (!(await googleAccount())) fail(404, 'not_found');
+  if (method === 'GET' && action === 'calendars') return sendJson(res, 200, { items: await googleCalendars() });
+  if (method === 'PUT' && action === 'calendars') {
+    const { ids } = await jsonBody(req);
+    await chooseCalendars(me.id, (Array.isArray(ids) ? ids : []).map(str));
+    return sendJson(res, 200, { calendars: await calendarsOf(me) });
+  }
+  fail(405, 'method_not_allowed');
 }
 
 /** @param {Req} req @param {Res} res @param {Account} me */
@@ -364,7 +398,7 @@ async function calendarsRoute(req, res, me, seg, method) {
   }
 
   if (action === 'shares') {
-    if (!own || k.kind !== 'personal') fail(403, 'forbidden');
+    if (!own || (k.kind !== 'personal' && k.kind !== 'google')) fail(403, 'forbidden');
     if (method === 'PUT') {
       const input = await jsonBody(req);
       const wanted = (Array.isArray(input.shares) ? input.shares : []).filter((s) => ['freebusy', 'read', 'write'].includes(s?.permission) && Number(s.account_id) && Number(s.account_id) !== me.id).slice(0, 100);
@@ -377,8 +411,13 @@ async function calendarsRoute(req, res, me, seg, method) {
   }
 
   if (action === 'sync' && method === 'POST') {
-    if (!own || k.kind !== 'ics') fail(403, 'forbidden');
+    if (!own || (k.kind !== 'ics' && k.kind !== 'google')) fail(403, 'forbidden');
     if (!(await rateLimit('cal_ics', `a${me.id}`, 20, 3600))) fail(429, 'too_many_requests');
+    if (k.kind === 'google') {
+      await syncGoogle(true);
+      const now = await calendarsOf(me);
+      return sendJson(res, 200, { calendars: now, ok: !now.find((x) => x.id === id)?.ics_error });
+    }
     const r = await syncExternal(await one('SELECT id, ics_url FROM cal_calendars WHERE id = $1', [id]));
     return list(200, { ok: r.ok });
   }

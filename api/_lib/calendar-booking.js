@@ -12,7 +12,8 @@ import { waitUntil } from '@vercel/functions';
 import { one, query, rateLimit, rows } from './db.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, slugify, str } from './http.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, holidays, isTimeZone, isoWall, utcToWall, wallToUtc } from './calendar-time.js';
-import { busyTimes, defaultCalendar, eventColumns, icsOf, insertEvent, newToken, notifyGuests, senderOf, setGuests, teamCalendar, updateEvent, withDetails, withLock } from './calendar-store.js';
+import { useMeet } from './google.js';
+import { busyTimes, defaultCalendar, eventColumns, googleLater, icsOf, insertEvent, newToken, notifyGuests, senderOf, setGuests, teamCalendar, updateEvent, withDetails, withLock } from './calendar-store.js';
 import { deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 import { buildIcs } from './calendar-ics.js';
 
@@ -208,6 +209,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
       const b = await one('INSERT INTO cal_bookings (page_id, event_id, token, name, email, phone, company, notes, lang, timezone, ip) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *', [page.id, row.id, newToken(), name, email, phone, company, notes, lang, timezone, ip]);
       return { event: (await withDetails([row]))[0], booking: b };
     });
+    if (page.location_type === 'video' && !page.location) await useMeet(event);
     later(Promise.all([confirmGuest(event, booking, 'booked', originOf(req)), tellHost(event, booking, 'host')]));
     return sendJson(res, 201, { booking: await bookingOut(booking, event, page) });
   }
@@ -229,6 +231,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
       await query(`UPDATE cal_events SET status = 'cancelled', sequence = sequence + 1, updated_at = LOCALTIMESTAMP(0) WHERE id = $1`, [event.id]);
       booking.status = 'cancelled';
       await query(`UPDATE cal_bookings SET status = 'cancelled', updated_at = LOCALTIMESTAMP(0) WHERE id = $1`, [booking.id]);
+      googleLater();
       later(Promise.all([notifyGuests({ ...event, status: 'cancelled' }, 'cancel', originOf(req)), tellHost(event, booking, 'hostCancel')]));
       return sendJson(res, 200, { booking: await bookingOut(booking, event, page) });
     }
@@ -241,6 +244,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
         return (await withDetails([await updateEvent(event.id, columns)]))[0];
       });
       await query('DELETE FROM cal_reminders_sent WHERE event_id = $1', [event.id]);
+      googleLater();
       later(Promise.all([confirmGuest(event, booking, 'moved', originOf(req)), tellHost(event, booking, 'hostMoved')]));
       return sendJson(res, 200, { booking: await bookingOut(booking, event, page) });
     }

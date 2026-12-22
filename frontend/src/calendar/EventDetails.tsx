@@ -74,6 +74,13 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
             <p className="mt-1.5 break-all text-xs text-fg/60" dir="ltr">{e.video_url}</p>
           </Line>
         )}
+        {e.link && (
+          <Line icon="external">
+            <a href={e.link} target="_blank" rel="noreferrer" className="font-medium text-brand-600 hover:underline">
+              {t("Open in Google Calendar")}
+            </a>
+          </Line>
+        )}
         {e.location && (
           <Line icon="pin">
             {/^https?:\/\//.test(e.location) ? (
@@ -140,7 +147,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
 function Line({ icon, children }: { icon: string; children: ReactNode }) {
   return (
     <div className="flex gap-3">
-      {["pin", "video", "door"].includes(icon) ? <CalIcon n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" /> : <I n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" />}
+      {["pin", "video", "door", "external"].includes(icon) ? <CalIcon n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" /> : <I n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" />}
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

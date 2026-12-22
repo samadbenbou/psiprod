@@ -179,6 +179,7 @@ export function errorText(e: unknown, t: (s: string, v?: Record<string, string |
   if (code === "slug_taken") return t("This link is already used. Choose another one.");
   if (code === "sync_failed") return t("This calendar could not be read. Check the link and that it is shared.");
   if (code === "invalid_ics") return t("This file is not a calendar (.ics) file.");
+  if (code.startsWith("google_")) return t("Google did not answer. Please try again.");
   if (code === "validation") {
     if (fields.end_time) return t("The end must be after the start.");
     if (fields.attendees) return t("One of the guest addresses is not valid.");

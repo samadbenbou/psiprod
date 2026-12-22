@@ -5,6 +5,7 @@ import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, Toggle } from "../suite/ui";
 import { Check, Group, ReminderList, Select, Swatches, errorText, PALETTE } from "./form";
+import { GoogleAccount } from "./GoogleAccount";
 import { calendarName } from "./Sidebar";
 import { useT } from "./strings";
 import { zoneList } from "./time";
@@ -123,10 +124,10 @@ export function LayerModal({ me, calendar, onClose, setCalendars }: LayerProps &
             {t("Its events make me busy for bookings and conflict checks")}
           </Check>
         )}
-        {c?.kind === "ics" && own && (
+        {(c?.kind === "ics" || c?.kind === "google") && own && (
           <div className="space-y-2">
             {c.ics_error && <Notice>{t("The last update failed. The previous copy is shown.")}</Notice>}
-            <CopyField value={c.ics_url || ""} label={t("Calendar link")} />
+            {c.kind === "ics" && <CopyField value={c.ics_url || ""} label={t("Calendar link")} />}
             <Button onClick={() => void sync()} disabled={busy}>
               <I n="refresh" className="h-4 w-4" />
               {t("Update now")}
@@ -134,7 +135,7 @@ export function LayerModal({ me, calendar, onClose, setCalendars }: LayerProps &
           </div>
         )}
       </form>
-      {c && own && c.kind === "personal" && <Shares me={me} id={c.id} />}
+      {c && own && (c.kind === "personal" || c.kind === "google") && <Shares me={me} id={c.id} />}
       {c && c.editable && (own || me.user.role === "admin") && (
         <div className="mt-6 border-t border-fg/[0.08] pt-5">
           <FeedField c={c} setCalendars={setCalendars} />
@@ -272,7 +273,7 @@ export function HolidaysModal({ me, onClose, setCalendars }: LayerProps) {
   );
 }
 
-export function SyncModal({ me, onClose, setCalendars }: LayerProps) {
+export function SyncModal({ me, onClose, setCalendars, setGoogle }: LayerProps & { setGoogle: (g: Me["google"]) => void }) {
   const t = useT();
   const { call } = useSuite();
   const mine = me.calendars.filter((c) => c.access === "owner" && c.kind === "personal");
@@ -318,7 +319,16 @@ export function SyncModal({ me, onClose, setCalendars }: LayerProps) {
     <Modal title={t("Sync your calendar")} onClose={onClose} wide>
       <div className="space-y-7">
         {note && <Notice tone={note.tone}>{note.text}</Notice>}
-        <section className="space-y-3">
+        {me.user.role === "admin" && (
+          <GoogleAccount
+            me={me}
+            onChange={(p) => {
+              if (p.google) setGoogle(p.google);
+              if (p.calendars) setCalendars(p.calendars);
+            }}
+          />
+        )}
+        <section className={me.user.role === "admin" ? "space-y-3 border-t border-fg/[0.08] pt-6" : "space-y-3"}>
           <h3 className="font-semibold">{t("See PSIPROD events on your phone or computer")}</h3>
           <p className="text-sm text-fg/70">{t("Google, Apple and Outlook read the private link and update by themselves, usually within a few hours. Changes are made here.")}</p>
           {mine.length > 1 && (

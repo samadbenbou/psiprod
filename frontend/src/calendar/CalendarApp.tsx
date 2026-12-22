@@ -170,6 +170,25 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted]);
 
+  // Back from Google's consent page.
+  const google = params.get("google");
+  useEffect(() => {
+    if (!google) return;
+    setParams((p) => {
+      p.delete("google");
+      return p;
+    }, { replace: true });
+    const said: Record<string, string> = {
+      ok: "Google account connected.",
+      refused: "Google was not connected: the access was refused.",
+      permissions: "Google was not connected: tick every permission on Google's page, then try again.",
+      expired: "Google was not connected: the request expired. Try again.",
+    };
+    toast(t(said[google] ?? "Google could not be connected. Try again."), google === "ok" ? undefined : "err");
+    setDialog({ type: "sync" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [google]);
+
   const setView = (v: View) => setViewState(v);
   const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
   const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
@@ -360,7 +379,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       {dialog?.type === "move" && <MoveDialog m={dialog.m} mail={me.mail} onClose={close} onMove={(scope, notify) => void applyMove(dialog.m, scope, notify)} />}
       {dialog?.type === "layer" && <LayerModal me={me} calendar={dialog.calendar} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "holidays" && <HolidaysModal me={me} onClose={close} setCalendars={setCalendars} />}
-      {dialog?.type === "sync" && <SyncModal me={me} onClose={close} setCalendars={setCalendars} />}
+      {dialog?.type === "sync" && <SyncModal me={me} onClose={close} setCalendars={setCalendars} setGoogle={(google) => setMe((m) => m && { ...m, google })} />}
       {dialog?.type === "settings" && <CalendarSettingsModal me={me} onClose={close} save={saveSettings} onRooms={() => setDialog({ type: "rooms" })} />}
       {dialog?.type === "rooms" && <RoomsModal onClose={close} onChange={(resources) => setMe((m) => m && { ...m, resources })} />}
       {dialog?.type === "booking" && <BookingLinksModal me={me} onClose={close} />}

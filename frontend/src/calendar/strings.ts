@@ -207,6 +207,26 @@ export const useT = translator({
 
   "One moment…": ["Un instant…", "لحظة…"],
 
+  // Google account
+  "PSIPROD Google account": ["Compte Google de PSIPROD", "حساب Google الخاص بـ PSIPROD"],
+  "New video call links are created on Google Meet from this account, and its Google Calendar is shown here.": ["Les nouveaux liens d’appel vidéo sont créés sur Google Meet avec ce compte, et son Google Agenda s’affiche ici.", "يتم إنشاء روابط المكالمات الجديدة على Google Meet من هذا الحساب، ويظهر تقويم Google الخاص به هنا."],
+  "Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel first. The steps are in docs/VERCEL-SETUP.md.": ["Ajoutez d’abord GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET dans Vercel. Les étapes sont dans docs/VERCEL-SETUP.md.", "أضف أولا GOOGLE_CLIENT_ID وGOOGLE_CLIENT_SECRET في Vercel. الخطوات في docs/VERCEL-SETUP.md."],
+  "Connect Google": ["Connecter Google", "ربط Google"],
+  "Connect again": ["Reconnecter", "إعادة الربط"],
+  Disconnect: ["Déconnecter", "إلغاء الربط"],
+  "Yes, disconnect": ["Oui, déconnecter", "نعم، إلغاء الربط"],
+  "Google no longer accepts this connection. Connect the account again.": ["Google n’accepte plus cette connexion. Reconnectez le compte.", "لم يعد Google يقبل هذا الربط. أعد ربط الحساب."],
+  "Google calendars shown here": ["Agendas Google affichés ici", "تقاويم Google المعروضة هنا"],
+  "Only you see them until you share them from the calendar's options. They are changed in Google Calendar.": ["Vous seul les voyez tant que vous ne les partagez pas dans les options du calendrier. Ils se modifient dans Google Agenda.", "أنت وحدك تراها إلى أن تشاركها من خيارات التقويم. يتم تعديلها في تقويم Google."],
+  "Google account connected.": ["Compte Google connecté.", "تم ربط حساب Google."],
+  "Google was not connected: the access was refused.": ["Google n’a pas été connecté : l’accès a été refusé.", "لم يتم ربط Google: تم رفض الوصول."],
+  "Google was not connected: tick every permission on Google's page, then try again.": ["Google n’a pas été connecté : cochez toutes les autorisations sur la page de Google, puis réessayez.", "لم يتم ربط Google: حدد كل الأذونات في صفحة Google ثم أعد المحاولة."],
+  "Google was not connected: the request expired. Try again.": ["Google n’a pas été connecté : la demande a expiré. Réessayez.", "لم يتم ربط Google: انتهت صلاحية الطلب. أعد المحاولة."],
+  "Google could not be connected. Try again.": ["Google n’a pas pu être connecté. Réessayez.", "تعذر ربط Google. أعد المحاولة."],
+  "Google did not answer. Please try again.": ["Google n’a pas répondu. Réessayez.", "لم يستجب Google. أعد المحاولة."],
+  "A Google Meet link is created when you save": ["Un lien Google Meet est créé à l’enregistrement", "يتم إنشاء رابط Google Meet عند الحفظ"],
+  "Open in Google Calendar": ["Ouvrir dans Google Agenda", "فتح في تقويم Google"],
+
   // Settings and rooms
   "Calendar settings": ["Paramètres du calendrier", "إعدادات التقويم"],
   "Account and security": ["Compte et sécurité", "الحساب والأمان"],
