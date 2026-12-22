@@ -10,7 +10,9 @@ them go to **Deployments → ⋯ → Redeploy**.
 | --- | --- | --- |
 | `DATABASE_URL` | everything | Added by the Neon integration (Project → Storage) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin account | Set by you; remove `ADMIN_PASSWORD` once you have signed in |
-| `ANTHROPIC_API_KEY` | AI writing help, AI assistant, ID-card scan | console.anthropic.com → API keys |
+| `GROQ_API_KEY` | free AI for website texts: blog correction, SEO, translations | console.groq.com → API Keys (no card) |
+| `GROQ_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai-groq.js` |
+| `ANTHROPIC_API_KEY` | optional, paid: AI for client messages, AI assistant, ID-card scan | console.anthropic.com → API keys |
 | `ANTHROPIC_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai.js` |
 | `BLOB_READ_WRITE_TOKEN` | uploads (option A) | Added when you connect a Vercel Blob store |
 | `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | uploads (option B) | Added by the Neon integration (Neon storage) or set by you for R2 / S3 |
@@ -26,8 +28,22 @@ them go to **Deployments → ⋯ → Redeploy**.
 
 ## 2. AI on Vercel
 
-The AI features call the Claude API from the server (`api/_lib/ai.js`, `api/_lib/assistant.js`). The API key
-never reaches the browser.
+The AI features call their service from the server; the keys never reach the browser.
+
+### Website texts: free, with Groq
+
+1. Create an account at **console.groq.com** and a key under **API Keys**. No card is needed on the free plan.
+   In **Settings → Data Controls** you can turn on Zero Data Retention.
+2. Vercel → Project → **Settings → Environment Variables** → add `GROQ_API_KEY`, tick **Sensitive**, choose the
+   environments, then redeploy.
+
+It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and article editor),
+which corrects an article and its SEO fields in every language. The free plan allows about 8,000 tokens a minute and
+200,000 a day (December 2026): the admin cuts long articles into parts and waits when the minute is used up, so a long
+article in three languages takes a few minutes, and about 7 of them fit in a day. When `GROQ_API_KEY` is set, website
+texts never use the paid key, even when the free quota is used up.
+
+### Client messages, assistant and ID-card scan: Claude (optional, paid)
 
 1. Create a key at **console.anthropic.com → API keys**. Set a monthly spend limit there (Billing → Limits).
 2. Vercel → Project → **Settings → Environment Variables** → add `ANTHROPIC_API_KEY`, tick **Sensitive**, and
@@ -36,7 +52,7 @@ never reaches the browser.
 3. Redeploy.
 
 What uses it:
-- **✨ buttons** next to the admin inputs: write or rewrite texts, SEO titles and descriptions, translations.
+- **✨ buttons** for live-chat replies and e-mails to clients (and for website texts only when there is no `GROQ_API_KEY`).
 - **AI assistant** (round button at the bottom of the admin, or Ctrl/⌘ + J): type or dictate a request
   ("crée un devis pour …", "ajoute le client …", "ajoute un employé …"). It searches clients, the catalogue and
   staff, then shows what it wants to create. **Nothing is saved until you confirm.** Every user can turn it off
