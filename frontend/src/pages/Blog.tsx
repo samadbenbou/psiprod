@@ -12,7 +12,7 @@ import { articleBlocks, stripInline } from "../lib/article";
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import type { Lang, Post } from "../lib/types";
-import { cn, formatDate } from "../lib/utils";
+import { cn, formatDate, IS_TOUCH } from "../lib/utils";
 import NotFound from "./NotFound";
 
 /* ------------------------------------------------------------ helpers */
@@ -55,7 +55,7 @@ export function PostCard({ post, index = 0, className = "" }: { post: Post; inde
           <div className="absolute inset-0 transition-transform duration-[1.2s] ease-[var(--ease-expo)] group-hover:scale-105">
             <Cover src={post.cover} title={tf(post, "title")} />
           </div>
-          {service && <span className="absolute start-4 top-4 rounded-full bg-ink/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">{tf(service, "title")}</span>}
+          {service && <span className="absolute start-4 top-4 rounded-full bg-ink/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur touch:backdrop-blur-none">{tf(service, "title")}</span>}
         </div>
         <div className="mt-5 flex flex-1 flex-col">
           <PostMeta post={post} />
@@ -182,7 +182,9 @@ export default function Blog() {
 
 function ReadingProgress({ target }: { target: RefObject<HTMLElement | null> }) {
   const { scrollYProgress } = useScroll({ target, offset: ["start start", "end end"] });
-  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
+  // Phones: the bar follows the scroll directly, without a spring that keeps running after it.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const scaleX = IS_TOUCH ? scrollYProgress : useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
   return <motion.div aria-hidden="true" style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-brand rtl:origin-right" />;
 }
 

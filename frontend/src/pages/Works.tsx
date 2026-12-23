@@ -21,7 +21,7 @@ export default function Works() {
     <>
       <PageHero label={t("works.hero.label")} title={t("works.hero.title")} text={t("works.hero.text")} />
       <section className="container-x pb-28 sm:pb-36">
-        <div className="sticky top-[84px] z-20 mb-14 flex w-max max-w-full gap-2 overflow-x-auto rounded-full border border-white/10 bg-ink/80 p-1.5 backdrop-blur-xl [scrollbar-width:none] lg:top-[96px]">
+        <div className="sticky top-[84px] z-20 mb-14 flex w-max max-w-full gap-2 overflow-x-auto rounded-full border border-white/10 bg-ink/80 p-1.5 backdrop-blur-xl touch:bg-ink/95 touch:backdrop-blur-none [scrollbar-width:none] lg:top-[96px]">
           {[{ slug: "all", label: t("common.all"), count: projects.length }, ...used.map((s) => ({ slug: s.slug, label: tf(s, "title"), count: projects.filter((p) => p.service_id === s.id).length }))].map(
             (f) => (
               <button
@@ -29,7 +29,7 @@ export default function Works() {
                 type="button"
                 onClick={() => setParams(f.slug === "all" ? {} : { service: f.slug }, { replace: true, preventScrollReset: true })}
                 className={cn(
-                  "relative shrink-0 rounded-full px-5 py-3 text-sm font-medium backdrop-blur-xl transition-colors",
+                  "relative shrink-0 rounded-full px-5 py-3 text-sm font-medium backdrop-blur-xl touch:backdrop-blur-none transition-colors",
                   filter === f.slug || (f.slug === "all" && !current) ? "text-white" : "bg-ink/60 text-white/65 hover:text-white",
                 )}
               >

@@ -8,6 +8,9 @@ export class ApiError extends Error {
   }
 }
 
+/** When something was last changed in the admin on this device (see lib/site.tsx). */
+export const EDITED_KEY = "psi_site_edited";
+
 export async function api<T = unknown>(path: string, options: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, headers, ...rest } = options;
   const init: RequestInit = {
@@ -30,5 +33,12 @@ export async function api<T = unknown>(path: string, options: RequestInit & { js
     data = { error: "invalid_response" };
   }
   if (!res.ok) throw new ApiError(res.status, data);
+  if (init.method && init.method !== "GET" && /^\/?admin\//.test(path)) {
+    try {
+      localStorage.setItem(EDITED_KEY, String(Date.now()));
+    } catch {
+      /* private browsing */
+    }
+  }
   return data as T;
 }

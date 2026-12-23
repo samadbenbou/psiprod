@@ -1,7 +1,7 @@
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { LogoMark } from "./Logo";
-import { prefersReducedMotion } from "../lib/utils";
+import { IS_TOUCH, prefersReducedMotion } from "../lib/utils";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
 
@@ -13,8 +13,10 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
-    const t = setTimeout(() => setMin(true), reduced ? 200 : 1500);
-    const c = animate(0, 86, { duration: reduced ? 0.2 : 1.4, ease: "easeOut", onUpdate: (v) => setCount(Math.round(v)) });
+    // Phones: the loader leaves as soon as the logo has been seen.
+    const seconds = reduced ? 0.2 : IS_TOUCH ? 0.6 : 1.4;
+    const t = setTimeout(() => setMin(true), reduced ? 200 : seconds * 1000 + 100);
+    const c = animate(0, 86, { duration: seconds, ease: "easeOut", onUpdate: (v) => setCount(Math.round(v)) });
     return () => {
       clearTimeout(t);
       c.stop();

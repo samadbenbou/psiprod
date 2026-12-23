@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Link } from "react-router";
 import { useI18n } from "../lib/i18n";
@@ -9,6 +9,7 @@ import { useLenis, scrollToTop } from "./SmoothScroll";
 import { NewsletterBand } from "./marketing/Newsletter";
 import { openCookieSettings } from "./marketing/CookieBanner";
 import { openReferral } from "./marketing/offers";
+import { useSectionProgress } from "./useSectionProgress";
 
 const FOOTER_NAV = [
   { key: "home", to: "" },
@@ -35,7 +36,7 @@ export function Footer() {
   const { settings, services, pages } = useSiteData();
   const lenis = useLenis();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  const scrollYProgress = useSectionProgress(ref, ["start end", "end end"], 1);
   const y = useTransform(scrollYProgress, [0.3, 1], ["60%", "0%"]);
   const socials = settings.socials || {};
   const landing = pages.filter((p) => p.cover);
