@@ -39,7 +39,7 @@ the home page of the app.
      installed app contains it, it is not a secret.
   2. *Project settings → Service accounts → Generate new private key*. This file **is a secret**: put its content in the
      `FIREBASE_SERVICE_ACCOUNT` environment variable of Vercel, never in this repository, then redeploy.
-  3. Publish version **1.1.0** or later. Older versions do not contain the Firebase file, so the app does not offer
+  3. Publish version **1.2.0** or later. Older versions do not contain the Firebase file, so the app does not offer
      notifications there.
 - **iPhone app from the App Store**: not connected yet. It needs an Apple Developer account and a push key.
 

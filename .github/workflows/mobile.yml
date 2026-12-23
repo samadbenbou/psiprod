@@ -63,14 +63,19 @@ jobs:
       - name: Read the signing key
         if: steps.version.outputs.new == 'true'
         env:
-          KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+          KEY: ${{ secrets.ANDROID_SIGNING_KEY || secrets.SAMAD }} # SAMAD: the name it was first saved under
         run: |
           if [ -z "$KEY" ]; then
             echo "::warning::No ANDROID_SIGNING_KEY secret (Settings > Secrets and variables > Actions): the app will wait, unsigned, in a draft release."
             exit 0
           fi
+          KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
           echo "::add-mask::${KEY%%:*}"
-          printf '%s' "${KEY#*:}" | base64 -d > "$RUNNER_TEMP/psiprod.p12"
+          printf '%s' "${KEY#*:}" | base64 -d > "$RUNNER_TEMP/psiprod.p12" || true
+          if ! keytool -list -keystore "$RUNNER_TEMP/psiprod.p12" -storepass "${KEY%%:*}" -alias psiprod > /dev/null 2>&1; then
+            echo "::error::The signing key secret does not hold the content of the key file."
+            exit 1
+          fi
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/psiprod.p12" >> "$GITHUB_ENV"
           echo "ANDROID_KEYSTORE_PASSWORD=${KEY%%:*}" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4

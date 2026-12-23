@@ -10,7 +10,7 @@ type Config = { public_key: string; firebase: boolean };
 
 const SW = "/mail-sw.js";
 /** First version of the Android app that contains the Firebase file: registering without it would close the app. */
-const NATIVE_SINCE = "1.1.0";
+const NATIVE_SINCE = "1.2.0";
 const NATIVE_KEY = "psi_push_token";
 
 export const pushSupported = () => !isNative && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
