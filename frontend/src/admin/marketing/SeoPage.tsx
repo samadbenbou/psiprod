@@ -4,8 +4,12 @@ import { api } from "../../lib/api";
 import type { Lang, MarketingSettings } from "../../lib/types";
 import { cn } from "../../lib/utils";
 import { AiAssist } from "../ai";
+import { AiFix, type Patch } from "../AiFix";
+import { type Job, type PageText, MANUAL_ISSUES, canFix, issueJob, pageJob } from "../ai-complete";
+import { useAdmin } from "../context";
 import { MediaField } from "../media";
 import { Badge, Button, Card, Field, Icon, Input, LangTabs, Loading, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { RESOURCES } from "../resources";
 import { Counter, DESC_MAX, DESC_MIN, SerpPreview, TITLE_MAX } from "./fields";
 import { tr, trNode } from "../i18n";
 
@@ -30,6 +34,9 @@ const ISSUE_TEXT: Record<string, string> = {
   no_socials: "No social media profiles in Settings",
 };
 const TYPE_LABEL: Record<string, string> = { site: "Website", page: "Page", custom_page: "Page", project: "Project", post: "Article", service: "Service", production: "Production", job: "Job opening" };
+
+/** Content type of each kind of line in the health check. */
+const RESOURCE_OF: Record<string, string> = { project: "projects", post: "posts", service: "services", production: "productions", job: "jobs", custom_page: "pages" };
 
 export const SEO_PAGES = [
   { key: "home", label: "Home", path: "" },
@@ -141,6 +148,35 @@ export default function SeoPage() {
       .filter((it) => it.issues.length && (!type || it.type === type || (type === "page" && it.type === "custom_page")));
     return list.sort((a, b) => b.issues.filter((i) => i.level === "error").length - a.issues.filter((i) => i.level === "error").length || b.issues.length - a.issues.length);
   }, [audit.data, level, type]);
+  // One click for every warning the AI can clear; the others need an image, an account or a setting.
+  const { has } = useAdmin();
+  const [jobs, setJobs] = useState<Job[] | null>(null);
+  const fixable = (audit.data?.items ?? []).filter((it) => canFix(it.issues) && (it.type === "page" || RESOURCES[RESOURCE_OF[it.type]]));
+  const fixCount = fixable.reduce((n, it) => n + it.issues.filter((i) => !MANUAL_ISSUES.includes(i.code)).length, 0);
+  const fixAll = () =>
+    setJobs([
+      ...fixable.map((it) => {
+        const id = `${it.type}:${it.id}`;
+        const page = it.type === "page" && SEO_PAGES.find((p) => p.key === it.id);
+        if (page) return pageJob(id, tr(page.label), page, meta as Record<string, PageText>, mk?.keywords ?? {}, it.issues);
+        const def = RESOURCES[RESOURCE_OF[it.type]];
+        return issueJob(id, it.title, def.key, def.fields, it.id, it.issues);
+      }),
+      ...(audit.data?.items ?? [])
+        .map((it): Job => ({ id: `manual:${it.type}:${it.id}`, title: tr(it.title), steps: 0, manual: it.issues.filter((i) => MANUAL_ISSUES.includes(i.code)).map((i) => ISSUE_TEXT[i.code]), run: async () => {} }))
+        .filter((j) => j.manual.length),
+    ]);
+  const applyFix = async (id: string, patch: Patch) => {
+    const [kind, rowId] = id.split(":");
+    if (kind !== "page") return void (await api(`admin/${RESOURCE_OF[kind]}/${rowId}`, { method: "PUT", json: patch }));
+    // Website texts are saved with their three languages: "meta.about.title:fr" → that text, French replaced.
+    const items: Record<string, TextRow> = {};
+    for (const [k, after] of Object.entries(patch)) {
+      const [key, l] = k.split(":");
+      items[key] = { ...(items[key] ?? meta[key] ?? { key, en: "", fr: "", ar: "" }), [l]: after };
+    }
+    await api("admin/texts", { method: "PUT", json: { items: Object.values(items) } });
+  };
   const visible = showAll ? items : items.slice(0, 12);
 
   const site = typeof window !== "undefined" ? window.location.origin : "";
@@ -171,7 +207,16 @@ export default function SeoPage() {
         <Card
           title={tr("SEO health check")}
           description={tr("Automatic review of every published page, in English, French and Arabic.")}
-          actions={<Button variant="ghost" size="sm" icon="refresh" loading={audit.loading} onClick={() => void audit.reload()}>{tr("Re-check")}</Button>}
+          actions={
+            <>
+              <Button variant="ghost" size="sm" icon="refresh" loading={audit.loading} onClick={() => void audit.reload()}>{tr("Re-check")}</Button>
+              {has("ai") && fixCount > 0 && (
+                <Button variant="primary" size="sm" icon="sparkles" disabled={!texts.data || dirty} title={dirty ? tr("Enregistrez d'abord vos modifications.") : undefined} onClick={fixAll}>
+                  {tr("Tout corriger avec l'IA")} ({fixCount})
+                </Button>
+              )}
+            </>
+          }
         >
           {!a ? (
             <Loading />
@@ -201,7 +246,7 @@ export default function SeoPage() {
               <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-fg/[0.06] pt-5">
                 {(["all", "error", "warning"] as const).map((l) => (
                   <button key={l} type="button" onClick={() => setLevel(l)} className={cn("h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors", level === l ? "bg-fg text-surface" : "bg-fg/[0.05] text-fg/65 hover:text-fg")}>
-                    {l === "all" ? tr("All issues") : l === "error" ? `Errors (${a.errors})` : `Warnings (${a.warnings})`}
+                    {l === "all" ? tr("All issues") : l === "error" ? `${tr("Errors")} (${a.errors})` : `${tr("Warnings")} (${a.warnings})`}
                   </button>
                 ))}
                 <Select value={type} onChange={(e) => setType(e.target.value)} className="ms-auto h-8 w-auto min-w-[160px] text-[13px]">
@@ -232,7 +277,7 @@ export default function SeoPage() {
                           {it.issues.map((i, k) => (
                             <li key={k} className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs", i.level === "error" ? "bg-brand/[0.08] text-brand-600" : "bg-amber-500/10 text-amber-700")}>
                               {i.lang && <span className="font-semibold uppercase">{i.lang}</span>}
-                              {ISSUE_TEXT[i.code] || i.code}
+                              {tr(ISSUE_TEXT[i.code] || i.code)}
                               {i.detail && <span className="tabular-nums opacity-75">({i.detail})</span>}
                             </li>
                           ))}
@@ -359,6 +404,19 @@ export default function SeoPage() {
           </Card>
         </div>
       </div>
+
+      {jobs && (
+        <AiFix
+          jobs={jobs}
+          saves
+          onApply={applyFix}
+          onClose={() => {
+            setJobs(null);
+            void audit.reload();
+            void texts.reload();
+          }}
+        />
+      )}
 
       <SaveBar dirty={dirty} saving={saving} onSave={() => void save()} onReset={() => {
         if (savedMeta) setMeta(JSON.parse(savedMeta));

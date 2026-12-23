@@ -15,7 +15,26 @@ export type AiAnswer = { text?: string; translations?: Partial<Record<Lang, stri
 export const PART_CHARS = 4500;
 const MAX_TRIES = 8;
 
-export type Waiter = { signal: AbortSignal; onWait?: (seconds: number) => void };
+export type Waiter = { signal: AbortSignal; onWait?: (seconds: number) => void; slots?: Slots };
+
+/** At most `size` requests at the same time. */
+export class Slots {
+  private busy = 0;
+  private queue: (() => void)[] = [];
+  constructor(private size: number) {}
+  async use<T>(job: () => Promise<T>): Promise<T> {
+    if (this.busy >= this.size) await new Promise<void>((go) => this.queue.push(go));
+    else this.busy++;
+    try {
+      return await job();
+    } finally {
+      // The place goes straight to the next one in the queue.
+      const next = this.queue.shift();
+      if (next) next();
+      else this.busy--;
+    }
+  }
+}
 
 const pause = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -32,7 +51,10 @@ const pause = (ms: number, signal: AbortSignal) =>
   });
 
 /** One AI request about a text (see api/_lib/ai.js). */
-export const askAi = (json: Record<string, unknown>, w: Waiter) => patiently<AiAnswer>("admin/ai", json, w);
+export const askAi = (json: Record<string, unknown>, w: Waiter) => {
+  const ask = () => patiently<AiAnswer>("admin/ai", json, w);
+  return w.slots ? w.slots.use(ask) : ask();
+};
 
 /** Sends an AI request; waits and tries again while the service asks to slow down. */
 export async function patiently<T>(path: string, json: Record<string, unknown>, { signal, onWait }: Waiter): Promise<T> {
