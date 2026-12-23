@@ -7,6 +7,7 @@ import { tr } from "../i18n";
 import { timeAgo, useOnNotification } from "../notifications";
 import { Table, useDebounced } from "../offers/shared";
 import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, formatDate, useFeedback, useLoad } from "../ui";
+import { useRowSelect } from "../select";
 
 type Status = "new" | "in_progress" | "resolved";
 type Ticket = {
@@ -48,8 +49,11 @@ export default function TicketsPage() {
   const id = Number(params.get("id")) || null;
   const show = (n: number | null) => setParams(n ? { id: String(n) } : {}, { replace: true });
 
+  const sel = useRowSelect({ rows: data?.items ?? [], path: (r) => `admin/tickets/${r.id}`, text: "Les tickets choisis et leurs messages seront supprimés définitivement.", onDeleted: () => void reload() });
+
   return (
     <>
+      {sel.bar}
       <PageHeader title="Complaints & support" description="Tickets opened by clients on the website. The client gets every answer by e-mail, with a private link to follow the ticket." />
       {data && (
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -76,7 +80,7 @@ export default function TicketsPage() {
       ) : (
         <Table head={["Ticket", "Client", "Assigned to", "Status", ""]}>
           {data.items.map((x) => (
-            <tr key={x.id}>
+            <tr key={x.id} {...sel.row(x)}>
               <td>
                 <span className={cn("block max-w-[340px] truncate", x.needs_reply ? "font-semibold" : "font-medium")} dir="auto">
                   {x.subject}

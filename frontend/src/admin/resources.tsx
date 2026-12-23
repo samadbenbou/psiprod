@@ -33,6 +33,7 @@ import {
   useUnsavedWarning,
 } from "./ui";
 import { tr, trNode } from "./i18n";
+import { useRowSelect, type RowProps } from "./select";
 
 type Row = Record<string, unknown> & { id: number };
 
@@ -534,12 +535,13 @@ export const RESOURCES: Record<string, ResourceDef> = {
 
 /* ================================================================== list */
 
-function ListRow({ def, row, services, refs = [], canDrag, onDragEnd, onToggle, onDelete }: { def: ResourceDef; row: Row; services: Row[]; refs?: Row[]; canDrag: boolean; onDragEnd: () => void; onToggle: () => void; onDelete: () => void }) {
+function ListRow({ rowProps, def, row, services, refs = [], canDrag, onDragEnd, onToggle, onDelete }: { rowProps: RowProps; def: ResourceDef; row: Row; services: Row[]; refs?: Row[]; canDrag: boolean; onDragEnd: () => void; onToggle: () => void; onDelete: () => void }) {
   const controls = useDragControls();
   const img = def.image?.(row);
   const sub = def.subtitle?.(row, { services, refs });
   return (
     <Reorder.Item
+      {...rowProps}
       value={row}
       dragListener={false}
       dragControls={controls}
@@ -670,8 +672,16 @@ export function ResourceList({ def }: { def: ResourceDef }) {
     }
   };
 
+  const sel = useRowSelect({
+    rows: filtered,
+    path: (r) => `admin/${def.key}/${r.id}`,
+    swipe: true,
+    onDeleted: (ids) => setData({ items: itemsRef.current.filter((x) => !ids.has(x.id)) }),
+  });
+
   return (
     <>
+      {sel.bar}
       <PageHeader
         title={trNode(def.label)}
         description={trNode(def.description)}
@@ -737,7 +747,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
                     <div className="overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface">
                       <Reorder.Group axis="y" values={s.rows} onReorder={() => {}} as="div">
                         {s.rows.map((row) => (
-                          <ListRow key={row.id} def={def} row={row} services={[]} refs={refList} canDrag={false} onDragEnd={() => {}} onToggle={() => void toggle(row)} onDelete={() => void remove(row)} />
+                          <ListRow key={row.id} rowProps={sel.row(row)} def={def} row={row} services={[]} refs={refList} canDrag={false} onDragEnd={() => {}} onToggle={() => void toggle(row)} onDelete={() => void remove(row)} />
                         ))}
                       </Reorder.Group>
                     </div>
@@ -752,13 +762,13 @@ export function ResourceList({ def }: { def: ResourceDef }) {
             {canDrag && dragItems.length ? (
               <Reorder.Group axis="y" values={dragItems} onReorder={reorder} as="div">
                 {dragItems.map((row) => (
-                  <ListRow key={row.id} def={def} row={row} services={services.data?.items ?? []} refs={refList} canDrag onDragEnd={() => void persistOrder()} onToggle={() => void toggle(row)} onDelete={() => void remove(row)} />
+                  <ListRow key={row.id} rowProps={sel.row(row)} def={def} row={row} services={services.data?.items ?? []} refs={refList} canDrag onDragEnd={() => void persistOrder()} onToggle={() => void toggle(row)} onDelete={() => void remove(row)} />
                 ))}
               </Reorder.Group>
             ) : filtered.length ? (
               <Reorder.Group axis="y" values={filtered} onReorder={() => {}} as="div">
                 {filtered.map((row) => (
-                  <ListRow key={row.id} def={def} row={row} services={services.data?.items ?? []} refs={refList} canDrag={false} onDragEnd={() => {}} onToggle={() => void toggle(row)} onDelete={() => void remove(row)} />
+                  <ListRow key={row.id} rowProps={sel.row(row)} def={def} row={row} services={services.data?.items ?? []} refs={refList} canDrag={false} onDragEnd={() => {}} onToggle={() => void toggle(row)} onDelete={() => void remove(row)} />
                 ))}
               </Reorder.Group>
             ) : (

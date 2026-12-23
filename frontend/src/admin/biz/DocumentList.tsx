@@ -31,6 +31,7 @@ import {
 } from "./components";
 import type { BizDoc, DocType } from "./types";
 import { tr, trn, trNode } from "../i18n";
+import { useRowSelect } from "../select";
 
 type TabId = "all" | "grouped" | "report" | "open" | "to_invoice" | "won" | "lost" | "to_pay" | "received";
 
@@ -235,8 +236,11 @@ export function DocumentList({ type }: { type: DocType }) {
     count: t.id === "to_invoice" ? kpi.toInvoice.length : t.id === "grouped" ? (rows || []).filter((d) => d.source_ids?.length).length : undefined,
   }));
 
+  const sel = useRowSelect({ rows: tab === "report" ? [] : sorted, path: (r) => `admin/biz/documents/${r.id}`, onStart: () => setSelected([]), onDeleted: () => void load() });
+
   return (
     <div>
+      {sel.bar}
       <PageHeader
         title={trNode(m.plural)}
         description={DESCRIPTIONS[type]}
@@ -385,7 +389,7 @@ export function DocumentList({ type }: { type: DocType }) {
                 {sorted.map((d) => {
                   const canSelect = selectable && !d.invoice_id && d.status !== "cancelled";
                   return (
-                    <tr key={d.id} className={cn("group transition-colors hover:bg-fg/[0.015]", selected.includes(d.id) && "bg-brand/[0.03]")}>
+                    <tr key={d.id} {...sel.row(d)} className={cn("group transition-colors hover:bg-fg/[0.015]", selected.includes(d.id) && "bg-brand/[0.03]")}>
                       {selectable && (
                         <Td>
                           <input

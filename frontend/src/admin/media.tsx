@@ -4,6 +4,7 @@ import { cn } from "../lib/utils";
 import { youtubeThumb } from "../lib/video";
 import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, errorMessage, formatBytes, useFeedback } from "./ui";
 import { tr } from "./i18n";
+import { useRowSelect } from "./select";
 
 export type MediaItem = {
   id: number | null;
@@ -332,6 +333,14 @@ export function MediaLibrary({
     }
   };
 
+  const sel = useRowSelect({
+    rows: visible,
+    path: (i) => `admin/media/${i.id}`,
+    text: "Les pages qui utilisent encore ces fichiers afficheront une image cassée.",
+    canPick: (i) => !selectMode && !i.bundled,
+    onDeleted: (ids) => setItems((cur) => (cur ?? []).filter((x) => !ids.has(x.id))),
+  });
+
   const copy = async (item: MediaItem) => {
     try {
       await navigator.clipboard.writeText(new URL(item.path, window.location.origin).href);
@@ -353,6 +362,7 @@ export function MediaLibrary({
       onDrop={onDrop}
       className="relative"
     >
+      {sel.bar}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="inline-flex rounded-xl bg-fg/[0.05] p-1">
           {(
@@ -431,6 +441,7 @@ export function MediaLibrary({
             return (
               <div
                 key={item.path}
+                {...sel.row(item)}
                 className={cn(
                   "group relative overflow-hidden rounded-xl border bg-surface transition-shadow",
                   isSel ? "border-brand ring-2 ring-brand/30" : "border-fg/[0.08] hover:shadow-md",
