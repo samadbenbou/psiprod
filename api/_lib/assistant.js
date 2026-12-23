@@ -5,7 +5,8 @@
  * normal admin endpoints, so the user's role still applies).
  *
  *   GET  /api/admin/assistant          → { enabled, scan, admin, can: { biz, staff } }
- *   POST /api/admin/assistant          { messages: [{ role, text }], images?: [{ mime, data }], lang, page, form }
+ *   POST /api/admin/assistant          { messages: [{ role, text }], images?: [{ mime, data }], lang, page, form, heard? }
+ *                                      heard: what the speech recognition also understood
  *                                      → { reply, proposals: [...], tools: [names of the tools used] }
  *   POST /api/admin/assistant/scan-id  { image, side?: 'front' | 'back', image2? } (base64 JPEG / PNG / WebP)
  *                                      → { document, fields, confidence, warnings, expired }
@@ -644,7 +645,10 @@ async function chat(input, me) {
   const images = imagesOf(input.images);
   // The free AI answers as soon as it has a key. It reads no photos: those need the Claude key.
   if (images.length && !aiEnabled()) fail(422, 'ai_no_photos');
-  if (freeEnabled() && !images.length) return freeChat(messages, r, { lang, form });
+  if (freeEnabled() && !images.length) {
+    const heard = (Array.isArray(input.heard) ? input.heard : []).slice(0, 4).map((h) => str(h).replace(/\s+/g, ' ').trim().slice(0, 400)).filter(Boolean);
+    return freeChat(messages, r, { lang, form, heard });
+  }
 
   const missing = [!r.biz && 'clients, quotes, invoices, catalogue and documents (commercial module)', !r.staff && 'staff / personnel files'].filter(Boolean);
   const context = [

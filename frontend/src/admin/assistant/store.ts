@@ -16,7 +16,9 @@ export type ButtonPlace = { x: number; y: number };
 type Places = { phone?: ButtonPlace; desktop?: ButtonPlace };
 const PLACE_KEY = "psi_assistant_place";
 
-type State = { enabled: boolean; open: boolean; form: FormBridge | null; places: Places };
+const WIDE_KEY = "psi_assistant_wide";
+
+type State = { enabled: boolean; open: boolean; form: FormBridge | null; places: Places; /** computers: large window, or panel on the side */ wide: boolean };
 
 function readPlaces(): Places {
   const ok = (p?: ButtonPlace) => (p && [p.x, p.y].every((n) => typeof n === "number" && n >= 0 && n <= 1) ? p : undefined);
@@ -28,6 +30,14 @@ function readPlaces(): Places {
   }
 }
 
+const readWide = () => {
+  try {
+    return localStorage.getItem(WIDE_KEY) !== "0";
+  } catch {
+    return true;
+  }
+};
+
 function readEnabled() {
   try {
     return localStorage.getItem(ENABLED_KEY) !== "0";
@@ -36,7 +46,7 @@ function readEnabled() {
   }
 }
 
-let state: State = { enabled: readEnabled(), open: false, form: null, places: readPlaces() };
+let state: State = { enabled: readEnabled(), open: false, form: null, places: readPlaces(), wide: readWide() };
 const subs = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -67,7 +77,19 @@ export function setAssistantEnabled(on: boolean) {
 }
 
 export function setAssistantOpen(open: boolean) {
-  emit({ open: open && state.enabled });
+  emit({ open: open && state.enabled, ...(open ? { wide: readWide() } : {}) });
+}
+
+/** Large window or side panel. `keep`: remember it on this device. */
+export function setAssistantWide(wide: boolean, keep = true) {
+  if (keep) {
+    try {
+      localStorage.setItem(WIDE_KEY, wide ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
+  }
+  emit({ wide });
 }
 
 /** Remember where the round button was dropped. */

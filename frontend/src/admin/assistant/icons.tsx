@@ -12,6 +12,10 @@ const PATHS: Record<string, string> = {
   scan: "M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10",
   power: "M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10",
   newchat: "M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 20.5l1.4-5.2A8.5 8.5 0 1 1 21 11.5ZM12 8v7M8.5 11.5h7",
+  keyboard: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14h8",
+  pencil: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z",
+  grow: "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7",
+  dock: "M3 4h18v16H3zM14 4v16",
   arrowEnd: "M5 12h14M13 6l6 6-6 6",
 };
 
