@@ -5,7 +5,7 @@ export const LANG_NAMES: Record<Lang, string> = { en: "English", fr: "Français"
 
 type Tr<K extends string> = { [P in `${K}_${Lang}`]: string };
 
-export type Service = { id: number; slug: string; icon: string; image: string; sort: number; active: boolean } & Tr<
+export type Service = { id: number; slug: string; icon: string; image: string; sort: number; active: boolean; /** Fixed price in MAD for online bookings; 0 = on quote. */ online_price?: number } & Tr<
   "title" | "summary" | "body" | "deliverables"
 >;
 
@@ -137,6 +137,7 @@ export type Settings = {
   tools?: Tool[];
   credentials?: { ccm?: Credential; [key: string]: Credential | undefined };
   marketing?: MarketingSettings;
+  promo?: PromoSettings;
   [key: string]: unknown;
 };
 
@@ -153,12 +154,22 @@ export type MarketingSettings = {
   bing_site_verification?: string;
   facebook_domain_verification?: string;
   pinterest_verification?: string;
-  consent_banner?: boolean;
   newsletter?: boolean;
   noindex?: boolean;
   og_image?: string;
   twitter_handle?: string;
   keywords?: Partial<Record<Lang, string>>;
+};
+
+export type CookieCategory = "analytics" | "marketing";
+export type CopyByLang = Partial<Record<Lang, Record<string, string>>>;
+
+/** settings.promo: cookie banner, offer popup, referral programme and online bookings (Node API only). */
+export type PromoSettings = {
+  cookies: { enabled: boolean; position: "bar" | "corner"; color_bg: string; color_text: string; color_button: string; copy: CopyByLang; categories: Record<string, CookieCategory> };
+  popup: { trigger: "delay" | "scroll" | "exit"; delay_seconds: number; scroll_percent: number; discount_type: "percent" | "fixed"; discount_value: number; copy: CopyByLang } | null;
+  referral: { friend_percent: number; reward_percent: number } | null;
+  orders: boolean;
 };
 
 /** FAQ entry, managed in /admin/faqs. */

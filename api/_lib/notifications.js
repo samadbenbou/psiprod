@@ -6,10 +6,11 @@
  *
  * The admin polls this every ~20 s while it is open, plays a sound and shows a toast for every
  * new item. Each item has a stable `key` that changes when something new happens (a new contact
- * message, a new visitor message in a live-chat conversation, a new job application), so the
+ * message, a new visitor message in a live-chat conversation, a new job application, a new online booking), so the
  * browser can tell new from already-seen without any server-side "seen" state.
  *
- * Roles: contact messages and live chat need the inbox section, applications the careers section.
+ * Roles: contact messages and live chat need the inbox section, applications the careers section,
+ * online bookings the orders section.
  */
 import { sendJson } from './http.js';
 import { rows, one } from './db.js';
@@ -40,7 +41,7 @@ export async function notificationsRoute(req, res, me) {
   const careers = can(me.role, 'careers');
   /** @type {{ key: string, kind: string, id: number, title: string, text: string, at: string, unread: boolean, to: string, lang?: string, urgent?: boolean }[]} */
   const items = [];
-  const counts = { messages: 0, chat: 0, applications: 0 };
+  const counts = { messages: 0, chat: 0, applications: 0, orders: 0 };
 
   if (inbox) {
     const msgs = await rows(
@@ -115,6 +116,25 @@ export async function notificationsRoute(req, res, me) {
       });
     }
     counts.applications = Number((await safe(() => one(`SELECT COUNT(*) AS n FROM applications WHERE status = 'new'`), { n: 0 }))?.n || 0);
+  }
+
+  if (can(me.role, 'orders')) {
+    const orders = await rows(
+      `SELECT id, name, service_title, status, created_at FROM service_orders WHERE created_at > LOCALTIMESTAMP(0) - INTERVAL '14 days' ORDER BY id DESC LIMIT 10`,
+    );
+    for (const o of orders) {
+      items.push({
+        key: `order:${o.id}`,
+        kind: 'order',
+        id: Number(o.id),
+        title: clip(o.name, 80),
+        text: clip(o.service_title),
+        at: o.created_at,
+        unread: o.status === 'new',
+        to: `/admin/orders?id=${o.id}`,
+      });
+    }
+    counts.orders = Number((await one(`SELECT COUNT(*) AS n FROM service_orders WHERE status = 'new'`))?.n || 0);
   }
 
   items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));

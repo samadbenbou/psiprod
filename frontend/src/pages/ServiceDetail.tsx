@@ -1,17 +1,18 @@
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import { CTASection, PageHero, ProjectCard, SectionLabel, useTitle } from "../components/Common";
 import { ParallaxImage } from "../components/Parallax";
 import { FadeUp, RevealText } from "../components/Reveal";
-import { ServiceIcon, Star } from "../components/Icons";
+import { ArrowUpRight, ServiceIcon, Star } from "../components/Icons";
+import { moneyMad } from "../components/marketing/offers";
 import { lines, paragraphs } from "../lib/utils";
 import NotFound from "./NotFound";
 
 export default function ServiceDetail() {
   const { slug } = useParams();
-  const { t, tf } = useI18n();
-  const { services, projects } = useSiteData();
+  const { t, tf, path, lang } = useI18n();
+  const { services, projects, settings } = useSiteData();
   const service = services.find((s) => s.slug === slug);
   useTitle(service ? tf(service, "title") : undefined);
   if (!service) return <NotFound />;
@@ -46,6 +47,20 @@ export default function ServiceDetail() {
               </FadeUp>
             ))}
           </ul>
+          {settings.promo?.orders && (
+            <div className="mt-8 border-t border-white/10 pt-8">
+              {!!service.online_price && (
+                <p className="mb-5 flex items-baseline justify-between gap-4">
+                  <span className="text-white/50">{t("order.price")}</span>
+                  <span className="text-2xl font-bold">{moneyMad(service.online_price, lang)}</span>
+                </p>
+              )}
+              <Link to={`${path("/order")}?service=${encodeURIComponent(service.slug)}`} className="btn btn-primary group w-full">
+                {t("order.cta")}
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45 rtl:-scale-x-100" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

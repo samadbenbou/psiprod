@@ -397,6 +397,13 @@ const ERRORS: Record<string, string> = {
   ai_empty: "Écrivez d'abord un texte dans ce champ.",
   invalid_iban: "IBAN invalide : vérifiez le format (MA + 26 chiffres) et la clé de contrôle.",
   invalid_swift: "Code SWIFT / BIC invalide (8 ou 11 caractères).",
+  code_taken: "This code already exists. Choose another one.",
+  coupon_in_use: "This coupon is used by a booking. Turn it off instead of deleting it.",
+  coupon_invalid: "This coupon is not valid any more.",
+  amount_required: "Set the price of the booking first.",
+  order_closed: "This booking is closed: its price and status cannot change any more.",
+  offer_already_used: "This offer has already been used.",
+  too_many_recipients: "Too many recipients at once.",
   server_error: "Server error. Please try again.",
 };
 

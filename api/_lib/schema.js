@@ -7,6 +7,7 @@
  * existing databases on the next deployment. Never edit or remove a statement that already shipped:
  * add a new ALTER statement instead.
  */
+import crypto from 'node:crypto';
 import { FAQ_SEED } from './faq-seed.js';
 
 const TS = 'TIMESTAMP(0) NOT NULL DEFAULT LOCALTIMESTAMP(0)';
@@ -63,6 +64,45 @@ export const MARKETING_DDL = [
   ...addCols('services', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('productions', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('jobs', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
+];
+
+/* ------------------------------------------------------------ cookies, offer popup, leads, coupons, service orders, referrals (promo*.js) */
+export const PROMO_DDL = [
+  // One row each. copy: { en: { title, text, … }, fr: …, ar: … }; an empty string means "use the website text".
+  // categories: tracking tag => analytics | marketing.
+  `CREATE TABLE IF NOT EXISTS cookie_settings (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), enabled BOOLEAN NOT NULL DEFAULT true, position VARCHAR(10) NOT NULL DEFAULT 'corner', color_bg VARCHAR(7) NOT NULL DEFAULT '#141416', color_text VARCHAR(7) NOT NULL DEFAULT '#ffffff', color_button VARCHAR(7) NOT NULL DEFAULT '#ed2123', copy JSONB NOT NULL DEFAULT '{}'::jsonb, categories JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at ${TS})`,
+  `INSERT INTO cookie_settings (id) VALUES (1) ON CONFLICT DO NOTHING`,
+  `CREATE TABLE IF NOT EXISTS popup_settings (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), enabled BOOLEAN NOT NULL DEFAULT false, trigger VARCHAR(10) NOT NULL DEFAULT 'delay', delay_seconds INT NOT NULL DEFAULT 15, scroll_percent INT NOT NULL DEFAULT 50, discount_type VARCHAR(10) NOT NULL DEFAULT 'percent', discount_value NUMERIC(14,2) NOT NULL DEFAULT 10, min_order ${MONEY}, valid_days INT NOT NULL DEFAULT 60, copy JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at ${TS})`,
+  `INSERT INTO popup_settings (id) VALUES (1) ON CONFLICT DO NOTHING`,
+  `CREATE TABLE IF NOT EXISTS referral_settings (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), enabled BOOLEAN NOT NULL DEFAULT false, friend_percent NUMERIC(5,2) NOT NULL DEFAULT 20, reward_percent NUMERIC(5,2) NOT NULL DEFAULT 20, reward_valid_days INT NOT NULL DEFAULT 180, updated_at ${TS})`,
+  `INSERT INTO referral_settings (id) VALUES (1) ON CONFLICT DO NOTHING`,
+  // email_key = the mailbox behind an address (no "+tag", no Gmail dots), so that aliases count as one person.
+  // A coupon with an email_key can only be used by that person. expires_on: last valid day.
+  // used_count grows when an order is completed; coupon_redemptions also holds the uses reserved by open orders.
+  `CREATE TABLE IF NOT EXISTS coupons (id SERIAL PRIMARY KEY, code VARCHAR(40) NOT NULL UNIQUE, description ${V(190)}, discount_type VARCHAR(10) NOT NULL DEFAULT 'percent' CHECK (discount_type IN ('percent', 'fixed')), discount_value NUMERIC(14,2) NOT NULL CHECK (discount_value > 0), min_order ${MONEY}, max_uses INT NULL, used_count INT NOT NULL DEFAULT 0, expires_on DATE NULL, email ${V(190)}, email_key ${V(190)}, source VARCHAR(10) NOT NULL DEFAULT 'admin', active BOOLEAN NOT NULL DEFAULT true, created_at ${TS})`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_coupons_welcome ON coupons (email_key) WHERE source = 'welcome'`,
+  // status: new | contacted | converted | lost. token opens the public unsubscribe page.
+  `CREATE TABLE IF NOT EXISTS leads (id SERIAL PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, email_key ${V(190)}, name ${V(190)}, phone ${V(60)}, lang VARCHAR(5) NOT NULL DEFAULT 'fr', source ${V(60)}, status VARCHAR(12) NOT NULL DEFAULT 'new', marketing_consent BOOLEAN NOT NULL DEFAULT false, consent_at TIMESTAMP(0) NULL, coupon_id INT NULL REFERENCES coupons (id) ON DELETE SET NULL, token VARCHAR(64) NOT NULL UNIQUE, ip ${V(45)}, converted_at TIMESTAMP(0) NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_leads_key ON leads (email_key)`,
+  `CREATE INDEX IF NOT EXISTS idx_leads_created ON leads (created_at)`,
+  // One row per lead and campaign: sending the same campaign twice never writes to somebody twice. status: sending | sent | failed.
+  `CREATE TABLE IF NOT EXISTS lead_emails (id SERIAL PRIMARY KEY, lead_id INT NOT NULL REFERENCES leads (id) ON DELETE CASCADE, campaign VARCHAR(40) NOT NULL, kind VARCHAR(12) NOT NULL DEFAULT 'promo', subject ${V(255)}, status VARCHAR(10) NOT NULL DEFAULT 'sending', sent_by INT NULL, created_at ${TS}, UNIQUE (campaign, lead_id))`,
+  `CREATE INDEX IF NOT EXISTS idx_lead_emails_lead ON lead_emails (lead_id)`,
+  // Price of a service booked online, in MAD. 0 = on quote: the team sets the amount in /admin/orders.
+  ...addCols('services', ['online_price INT NOT NULL DEFAULT 0']),
+  // Services booked on the website. subtotal NULL = price not set yet. The discount is a snapshot of the coupon or referral offer.
+  `CREATE TABLE IF NOT EXISTS service_orders (id SERIAL PRIMARY KEY, service_id INT NULL REFERENCES services (id) ON DELETE SET NULL, service_title ${V(190)}, name VARCHAR(190) NOT NULL, email VARCHAR(190) NOT NULL, email_key VARCHAR(190) NOT NULL, phone ${V(60)}, phone_key ${V(20)}, company ${V(190)}, message TEXT, preferred_date DATE NULL, lang VARCHAR(5) NOT NULL DEFAULT 'fr', subtotal NUMERIC(14,2) NULL, discount ${MONEY}, total NUMERIC(14,2) NULL, currency VARCHAR(3) NOT NULL DEFAULT 'MAD', discount_source VARCHAR(10) NOT NULL DEFAULT '', discount_type ${V(10)}, discount_value ${MONEY}, min_order ${MONEY}, coupon_code ${V(40)}, status VARCHAR(12) NOT NULL DEFAULT 'new', notes TEXT, ip ${V(45)}, created_at ${TS}, completed_at TIMESTAMP(0) NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_service_orders_email ON service_orders (email_key)`,
+  `CREATE INDEX IF NOT EXISTS idx_service_orders_phone ON service_orders (phone_key) WHERE phone_key <> ''`,
+  // status: reserved (open order) | used (completed) | released (cancelled). One use of a coupon per person.
+  `CREATE TABLE IF NOT EXISTS coupon_redemptions (id SERIAL PRIMARY KEY, coupon_id INT NOT NULL REFERENCES coupons (id) ON DELETE CASCADE, order_id INT NOT NULL UNIQUE REFERENCES service_orders (id) ON DELETE CASCADE, email_key VARCHAR(190) NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'reserved', created_at ${TS})`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_coupon_redemptions_person ON coupon_redemptions (coupon_id, email_key) WHERE status <> 'released'`,
+  // People who share a link (/<lang>?invite=<code>), and the friends who booked with it.
+  `CREATE TABLE IF NOT EXISTS referrers (id SERIAL PRIMARY KEY, email VARCHAR(190) NOT NULL, email_key VARCHAR(190) NOT NULL UNIQUE, name ${V(190)}, lang VARCHAR(5) NOT NULL DEFAULT 'fr', code VARCHAR(20) NOT NULL UNIQUE, active BOOLEAN NOT NULL DEFAULT true, ip ${V(45)}, created_at ${TS})`,
+  // status: pending | completed | cancelled. flagged: booked from the address that created the link, to be checked by the team.
+  `CREATE TABLE IF NOT EXISTS referrals (id SERIAL PRIMARY KEY, referrer_id INT NOT NULL REFERENCES referrers (id) ON DELETE CASCADE, order_id INT NOT NULL UNIQUE REFERENCES service_orders (id) ON DELETE CASCADE, friend_email VARCHAR(190) NOT NULL, friend_email_key VARCHAR(190) NOT NULL, friend_name ${V(190)}, status VARCHAR(10) NOT NULL DEFAULT 'pending', discount_applied ${MONEY}, reward_percent NUMERIC(5,2) NOT NULL DEFAULT 20, reward_coupon_id INT NULL REFERENCES coupons (id) ON DELETE SET NULL, flagged BOOLEAN NOT NULL DEFAULT false, created_at ${TS}, completed_at TIMESTAMP(0) NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals (referrer_id)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_referrals_friend ON referrals (friend_email_key) WHERE status <> 'cancelled'`,
 ];
 
 /* ------------------------------------------------------------ team page (disciplines & profiles) */
@@ -274,7 +314,7 @@ export const CALENDAR_DDL = [
   `CREATE TABLE IF NOT EXISTS team_notices_seen (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, notice_id INT NOT NULL DEFAULT 0)`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...CALENDAR_DDL];
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
 
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.
@@ -403,6 +443,23 @@ export const DATA_MIGRATIONS = [
     run: async (c) => {
       await c.query(`UPDATE cal_calendars SET color = '#257de0' WHERE is_default AND kind = 'personal' AND color = '#6d4aff'`);
       await c.query(`ALTER TABLE cal_calendars ALTER COLUMN color SET DEFAULT '#257de0'`);
+    },
+  },
+  {
+    // Cookie banner settings move from settings.marketing to cookie_settings; its two buttons have new texts.
+    // People who already subscribed to the newsletter become leads.
+    id: 'promo_v1',
+    run: async (c) => {
+      await c.query(`UPDATE cookie_settings SET enabled = false WHERE EXISTS (SELECT 1 FROM settings WHERE "key" = 'marketing' AND value::jsonb ->> 'consent_banner' = 'false')`);
+      await c.query(`DELETE FROM texts WHERE "key" IN ('cookies.accept', 'cookies.decline')`);
+      const { emailKey } = await import('./promo.js');
+      const subscribers = (await c.query('SELECT email, name, lang, source, status, ip, created_at FROM subscribers ORDER BY id')).rows;
+      for (const s of subscribers) {
+        await c.query(
+          `INSERT INTO leads (email, email_key, name, lang, source, marketing_consent, consent_at, token, ip, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (email) DO NOTHING`,
+          [s.email, emailKey(s.email), s.name, s.lang, s.source, s.status === 'subscribed', s.status === 'subscribed' ? s.created_at : null, crypto.randomBytes(24).toString('hex'), s.ip, s.created_at],
+        );
+      }
     },
   },
 ];

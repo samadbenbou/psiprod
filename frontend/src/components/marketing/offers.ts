@@ -1,0 +1,58 @@
+/** Shared by the offer popup, the invitations, the referral window and the booking page. */
+import type { CopyByLang, Lang } from "../../lib/types";
+
+const read = <T,>(key: string): T | null => {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "null") as T | null;
+  } catch {
+    return null;
+  }
+};
+const write = (key: string, value: unknown) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* private mode */
+  }
+};
+
+/* ------------------------------------------------------------ popup */
+
+const POPUP_KEY = "psi_popup";
+/** Dismissed, or already signed up: the popup never opens again in this browser. */
+export const closePopupForGood = () => write(POPUP_KEY, 1);
+export const popupClosed = () => read(POPUP_KEY) !== null;
+
+/* ------------------------------------------------------------ invitations */
+
+export type Invite = { code: string; name: string; percent: number; t: number };
+const INVITE_KEY = "psi_invite";
+const INVITE_DAYS = 60;
+
+export const saveInvite = (i: Omit<Invite, "t">) => write(INVITE_KEY, { ...i, t: Date.now() });
+export function readInvite(): Invite | null {
+  const i = read<Invite>(INVITE_KEY);
+  return i?.code && Date.now() - i.t < INVITE_DAYS * 86_400_000 ? i : null;
+}
+export function forgetInvite() {
+  try {
+    localStorage.removeItem(INVITE_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
+/* ------------------------------------------------------------ referral window */
+
+/** Opens the "Refer a friend" window. */
+export const openReferral = () => window.dispatchEvent(new Event("psi:referral-open"));
+
+/* ------------------------------------------------------------ texts */
+
+const LOCALES: Record<Lang, string> = { en: "en-GB", fr: "fr-FR", ar: "ar-MA-u-nu-latn" };
+export const moneyMad = (n: number, lang: Lang) => `${new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 2 }).format(n)} MAD`;
+export const offText = (type: string, value: number, lang: Lang) => (type === "percent" ? `${value}%` : moneyMad(value, lang));
+export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+/** Text typed in the offer's own settings, or the website text when it was left empty. */
+export const copyOf = (copy: CopyByLang | undefined, lang: Lang, key: string, fallback: string) => copy?.[lang]?.[key] || fallback;
+export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());

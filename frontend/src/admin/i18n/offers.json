@@ -1,0 +1,977 @@
+{
+ "0 = no minimum": {
+  "fr": "0 = pas de minimum",
+  "en": "0 = no minimum",
+  "ar": "0 = بدون حد أدنى"
+ },
+ "A friend who books with a personal link gets a discount on their first booking. When it is completed, the person who shared the link receives a reward coupon.": {
+  "fr": "Un ami qui réserve avec un lien personnel obtient une réduction sur sa première réservation. Une fois celle-ci terminée, la personne qui a partagé le lien reçoit un coupon de récompense.",
+  "en": "A friend who books with a personal link gets a discount on their first booking. When it is completed, the person who shared the link receives a reward coupon.",
+  "ar": "الصديق الذي يحجز عبر رابط شخصي يحصل على خصم على حجزه الأول. وعند إتمامه، يتلقى من شارك الرابط رمز مكافأة."
+ },
+ "A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it or signs up does not see it again.": {
+  "fr": "Une fenêtre sur la page d'accueil qui offre une réduction de bienvenue contre une adresse e-mail. Un visiteur qui la ferme ou s'inscrit ne la revoit plus.",
+  "en": "A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it or signs up does not see it again.",
+  "ar": "نافذة في الصفحة الرئيسية تقدم خصم ترحيب مقابل بريد إلكتروني. الزائر الذي يغلقها أو يسجل لا يراها مرة أخرى."
+ },
+ "Accept all": {
+  "fr": "Tout accepter",
+  "en": "Accept all",
+  "ar": "قبول الكل"
+ },
+ "Accept button": {
+  "fr": "Bouton d'acceptation",
+  "en": "Accept button",
+  "ar": "زر القبول"
+ },
+ "Accept promotions": {
+  "fr": "Acceptent les promotions",
+  "en": "Accept promotions",
+  "ar": "يقبلون العروض"
+ },
+ "Accepted": {
+  "fr": "Acceptées",
+  "en": "Accepted",
+  "ar": "مقبولة"
+ },
+ "Add a lead": {
+  "fr": "Ajouter un prospect",
+  "en": "Add a lead",
+  "ar": "إضافة عميل محتمل"
+ },
+ "Added here": {
+  "fr": "Ajouté ici",
+  "en": "Added here",
+  "ar": "أضيف هنا"
+ },
+ "After a delay": {
+  "fr": "Après un délai",
+  "en": "After a delay",
+  "ar": "بعد مدة"
+ },
+ "After scrolling": {
+  "fr": "Après défilement",
+  "en": "After scrolling",
+  "ar": "بعد التمرير"
+ },
+ "Agreed to receive promotions": {
+  "fr": "A accepté de recevoir des promotions",
+  "en": "Agreed to receive promotions",
+  "ar": "وافق على تلقي العروض"
+ },
+ "All coupons": {
+  "fr": "Tous les coupons",
+  "en": "All coupons",
+  "ar": "كل الرموز"
+ },
+ "All sources": {
+  "fr": "Toutes les sources",
+  "en": "All sources",
+  "ar": "كل المصادر"
+ },
+ "Amount (MAD)": {
+  "fr": "Montant (MAD)",
+  "en": "Amount (MAD)",
+  "ar": "مبلغ (درهم)"
+ },
+ "Analytics cookies": {
+  "fr": "Cookies de mesure d'audience",
+  "en": "Analytics cookies",
+  "ar": "ملفات التحليلات"
+ },
+ "Ask visitors before loading analytics and advertising tags. They can change their choice at any time from the footer.": {
+  "fr": "Demande l'accord des visiteurs avant de charger les outils de mesure et de publicité. Ils peuvent changer d'avis à tout moment depuis le pied de page.",
+  "en": "Ask visitors before loading analytics and advertising tags. They can change their choice at any time from the footer.",
+  "ar": "يطلب موافقة الزوار قبل تحميل أدوات التحليل والإعلان. ويمكنهم تغيير اختيارهم في أي وقت من أسفل الصفحة."
+ },
+ "Background": {
+  "fr": "Fond",
+  "en": "Background",
+  "ar": "الخلفية"
+ },
+ "Banner": {
+  "fr": "Bandeau",
+  "en": "Banner",
+  "ar": "الشريط"
+ },
+ "Bar at the bottom": {
+  "fr": "Barre en bas",
+  "en": "Bar at the bottom",
+  "ar": "شريط في الأسفل"
+ },
+ "Blog, SEO, marketing tools, offers, online bookings, analytics, website texts and the inbox.": {
+  "fr": "Blog, SEO, outils marketing, offres, réservations en ligne, analytics, textes du site et messagerie.",
+  "en": "Blog, SEO, marketing tools, offers, online bookings, analytics, website texts and the inbox.",
+  "ar": "المدونة وSEO وأدوات التسويق والعروض والحجوزات والإحصائيات ونصوص الموقع والرسائل."
+ },
+ "Booked": {
+  "fr": "Réservé",
+  "en": "Booked",
+  "ar": "تم الحجز"
+ },
+ "Booking": {
+  "fr": "Réservation",
+  "en": "Booking",
+  "ar": "الحجز"
+ },
+ "Bookings already made keep their discount when you change or stop a coupon.": {
+  "fr": "Les réservations déjà faites gardent leur réduction quand vous modifiez ou arrêtez un coupon.",
+  "en": "Bookings already made keep their discount when you change or stop a coupon.",
+  "ar": "تحتفظ الحجوزات السابقة بخصمها عند تعديل الرمز أو إيقافه."
+ },
+ "Button": {
+  "fr": "Bouton",
+  "en": "Button",
+  "ar": "الزر"
+ },
+ "Buttons": {
+  "fr": "Boutons",
+  "en": "Buttons",
+  "ar": "الأزرار"
+ },
+ "Cancel the booking": {
+  "fr": "Annuler la réservation",
+  "en": "Cancel the booking",
+  "ar": "إلغاء الحجز"
+ },
+ "Cancel this booking?": {
+  "fr": "Annuler cette réservation ?",
+  "en": "Cancel this booking?",
+  "ar": "إلغاء هذا الحجز؟"
+ },
+ "Cancelled": {
+  "fr": "Annulée",
+  "en": "Cancelled",
+  "ar": "ملغى"
+ },
+ "Card in the corner": {
+  "fr": "Carte dans un coin",
+  "en": "Card in the corner",
+  "ar": "بطاقة في الزاوية"
+ },
+ "Company": {
+  "fr": "Société",
+  "en": "Company",
+  "ar": "الشركة"
+ },
+ "Completed": {
+  "fr": "Terminée",
+  "en": "Completed",
+  "ar": "مكتمل"
+ },
+ "Completed bookings": {
+  "fr": "Réservations terminées",
+  "en": "Completed bookings",
+  "ar": "الحجوزات المكتملة"
+ },
+ "Completed. Reward {code} created for {email}.": {
+  "fr": "Terminée. Récompense {code} créée pour {email}.",
+  "en": "Completed. Reward {code} created for {email}.",
+  "ar": "اكتمل الحجز. تم إنشاء المكافأة {code} لـ {email}."
+ },
+ "Confirmed": {
+  "fr": "Confirmée",
+  "en": "Confirmed",
+  "ar": "مؤكد"
+ },
+ "Contacted": {
+  "fr": "Contacté",
+  "en": "Contacted",
+  "ar": "تم التواصل"
+ },
+ "Converted": {
+  "fr": "Converti",
+  "en": "Converted",
+  "ar": "تحول إلى عميل"
+ },
+ "Cookie banner": {
+  "fr": "Bandeau cookies",
+  "en": "Cookie banner",
+  "ar": "شريط ملفات الارتباط"
+ },
+ "Copy": {
+  "fr": "Copier",
+  "en": "Copy",
+  "ar": "نسخ"
+ },
+ "Copy a referral link": {
+  "fr": "Copier un lien de parrainage",
+  "en": "Copy a referral link",
+  "ar": "نسخ رابط إحالة"
+ },
+ "Coupon in the message": {
+  "fr": "Coupon dans le message",
+  "en": "Coupon in the message",
+  "ar": "الرمز المرفق بالرسالة"
+ },
+ "Coupons": {
+  "fr": "Coupons",
+  "en": "Coupons",
+  "ar": "رموز التخفيض"
+ },
+ "Create a link for someone": {
+  "fr": "Créer un lien pour quelqu'un",
+  "en": "Create a link for someone",
+  "ar": "إنشاء رابط لشخص"
+ },
+ "Create a promo code and share it with your clients.": {
+  "fr": "Créez un code promo et partagez-le avec vos clients.",
+  "en": "Create a promo code and share it with your clients.",
+  "ar": "أنشئ رمز تخفيض وشاركه مع عملائك."
+ },
+ "Create and copy the link": {
+  "fr": "Créer et copier le lien",
+  "en": "Create and copy the link",
+  "ar": "إنشاء الرابط ونسخه"
+ },
+ "Created here": {
+  "fr": "Créés ici",
+  "en": "Created here",
+  "ar": "أنشئت هنا"
+ },
+ "Delay (seconds)": {
+  "fr": "Délai (secondes)",
+  "en": "Delay (seconds)",
+  "ar": "المدة (ثوانٍ)"
+ },
+ "Delete this coupon?": {
+  "fr": "Supprimer ce coupon ?",
+  "en": "Delete this coupon?",
+  "ar": "حذف هذا الرمز؟"
+ },
+ "Delete this lead?": {
+  "fr": "Supprimer ce prospect ?",
+  "en": "Delete this lead?",
+  "ar": "حذف هذا العميل المحتمل؟"
+ },
+ "Discount": {
+  "fr": "Réduction",
+  "en": "Discount",
+  "ar": "الخصم"
+ },
+ "Discounts given": {
+  "fr": "Réductions accordées",
+  "en": "Discounts given",
+  "ar": "الخصومات الممنوحة"
+ },
+ "Display": {
+  "fr": "Affichage",
+  "en": "Display",
+  "ar": "العرض"
+ },
+ "E-mail sending is not set up yet: add RESEND_API_KEY in Vercel.": {
+  "fr": "L'envoi d'e-mails n'est pas encore configuré : ajoutez RESEND_API_KEY dans Vercel.",
+  "en": "E-mail sending is not set up yet: add RESEND_API_KEY in Vercel.",
+  "ar": "لم يتم إعداد إرسال البريد بعد: أضف RESEND_API_KEY في Vercel."
+ },
+ "E-mail type": {
+  "fr": "Type d'e-mail",
+  "en": "E-mail type",
+  "ar": "نوع الرسالة"
+ },
+ "E-mails sent": {
+  "fr": "E-mails envoyés",
+  "en": "E-mails sent",
+  "ar": "الرسائل المرسلة"
+ },
+ "Each person gets their own code, for one booking.": {
+  "fr": "Chaque personne reçoit son propre code, pour une réservation.",
+  "en": "Each person gets their own code, for one booking.",
+  "ar": "يحصل كل شخص على رمزه الخاص، لحجز واحد."
+ },
+ "Each person receives their own welcome code again, in their language.": {
+  "fr": "Chaque personne reçoit à nouveau son propre code de bienvenue, dans sa langue.",
+  "en": "Each person receives their own welcome code again, in their language.",
+  "ar": "يتلقى كل شخص رمز الترحيب الخاص به من جديد، بلغته."
+ },
+ "Empty = no end date": {
+  "fr": "Vide = sans date de fin",
+  "en": "Empty = no end date",
+  "ar": "فارغ = بدون تاريخ انتهاء"
+ },
+ "Empty = unlimited": {
+  "fr": "Vide = illimité",
+  "en": "Empty = unlimited",
+  "ar": "فارغ = غير محدود"
+ },
+ "Everybody who left an e-mail address on the website: offer popup, newsletter, bookings and referral links.": {
+  "fr": "Toutes les personnes qui ont laissé leur e-mail sur le site : fenêtre d'offre, newsletter, réservations et liens de parrainage.",
+  "en": "Everybody who left an e-mail address on the website: offer popup, newsletter, bookings and referral links.",
+  "ar": "كل من ترك بريده الإلكتروني على الموقع: نافذة العرض والنشرة والحجوزات وروابط الإحالة."
+ },
+ "Expired": {
+  "fr": "Expiré",
+  "en": "Expired",
+  "ar": "منتهي"
+ },
+ "For a client or a lead. The same person always gets the same link.": {
+  "fr": "Pour un client ou un prospect. La même personne reçoit toujours le même lien.",
+  "en": "For a client or a lead. The same person always gets the same link.",
+  "ar": "لعميل أو عميل محتمل. يحصل الشخص نفسه دائماً على الرابط نفسه."
+ },
+ "Friend": {
+  "fr": "Ami",
+  "en": "Friend",
+  "ar": "الصديق"
+ },
+ "Friend's discount (%)": {
+  "fr": "Réduction de l'ami (%)",
+  "en": "Friend's discount (%)",
+  "ar": "خصم الصديق (%)"
+ },
+ "Friends who booked": {
+  "fr": "Amis ayant réservé",
+  "en": "Friends who booked",
+  "ar": "الأصدقاء الذين حجزوا"
+ },
+ "From": {
+  "fr": "De",
+  "en": "From",
+  "ar": "من"
+ },
+ "Google Analytics, Meta Pixel and the other tags are now with the cookie banner, which asks visitors before loading them.": {
+  "fr": "Google Analytics, le pixel Meta et les autres outils sont maintenant avec le bandeau cookies, qui demande l'accord des visiteurs avant de les charger.",
+  "en": "Google Analytics, Meta Pixel and the other tags are now with the cookie banner, which asks visitors before loading them.",
+  "ar": "أصبحت Google Analytics وMeta Pixel وباقي الأدوات مع شريط ملفات الارتباط الذي يطلب موافقة الزوار قبل تحميلها."
+ },
+ "It goes to {n} people now and cannot be taken back.": {
+  "fr": "Il part maintenant à {n} personnes et ne peut pas être annulé.",
+  "en": "It goes to {n} people now and cannot be taken back.",
+  "ar": "سيُرسل الآن إلى {n} أشخاص ولا يمكن التراجع عنه."
+ },
+ "Last valid day": {
+  "fr": "Dernier jour de validité",
+  "en": "Last valid day",
+  "ar": "آخر يوم صلاحية"
+ },
+ "Leaderboard": {
+  "fr": "Classement",
+  "en": "Leaderboard",
+  "ar": "الترتيب"
+ },
+ "Leads": {
+  "fr": "Prospects",
+  "en": "Leads",
+  "ar": "العملاء المحتملون"
+ },
+ "Leave a field empty to use the text shown in grey.": {
+  "fr": "Laissez un champ vide pour utiliser le texte affiché en gris.",
+  "en": "Leave a field empty to use the text shown in grey.",
+  "ar": "اترك الحقل فارغاً لاستخدام النص الظاهر بالرمادي."
+ },
+ "Letters, digits and dashes. Leave empty for a random code.": {
+  "fr": "Lettres, chiffres et tirets. Laissez vide pour un code aléatoire.",
+  "en": "Letters, digits and dashes. Leave empty for a random code.",
+  "ar": "حروف وأرقام وشرطات. اتركه فارغاً لرمز عشوائي."
+ },
+ "Loads with": {
+  "fr": "Chargé avec",
+  "en": "Loads with",
+  "ar": "يُحمّل مع"
+ },
+ "Lost": {
+  "fr": "Perdu",
+  "en": "Lost",
+  "ar": "مفقود"
+ },
+ "Mark as completed": {
+  "fr": "Marquer comme terminée",
+  "en": "Mark as completed",
+  "ar": "وضع علامة مكتمل"
+ },
+ "Mark as completed?": {
+  "fr": "Marquer comme terminée ?",
+  "en": "Mark as completed?",
+  "ar": "وضع علامة مكتمل؟"
+ },
+ "Marketing cookies": {
+  "fr": "Cookies marketing",
+  "en": "Marketing cookies",
+  "ar": "ملفات التسويق"
+ },
+ "Maximum uses": {
+  "fr": "Utilisations maximum",
+  "en": "Maximum uses",
+  "ar": "الحد الأقصى للاستخدام"
+ },
+ "Minimum": {
+  "fr": "Minimum",
+  "en": "Minimum",
+  "ar": "الحد الأدنى"
+ },
+ "Minimum price (MAD)": {
+  "fr": "Prix minimum (MAD)",
+  "en": "Minimum price (MAD)",
+  "ar": "السعر الأدنى (درهم)"
+ },
+ "New coupon": {
+  "fr": "Nouveau coupon",
+  "en": "New coupon",
+  "ar": "رمز جديد"
+ },
+ "No": {
+  "fr": "Non",
+  "en": "No",
+  "ar": "لا"
+ },
+ "No booking matches": {
+  "fr": "Aucune réservation ne correspond",
+  "en": "No booking matches",
+  "ar": "لا يوجد حجز مطابق"
+ },
+ "No bookings yet": {
+  "fr": "Aucune réservation pour l'instant",
+  "en": "No bookings yet",
+  "ar": "لا توجد حجوزات بعد"
+ },
+ "No coupon here yet": {
+  "fr": "Aucun coupon ici pour l'instant",
+  "en": "No coupon here yet",
+  "ar": "لا توجد رموز هنا بعد"
+ },
+ "No lead matches": {
+  "fr": "Aucun prospect ne correspond",
+  "en": "No lead matches",
+  "ar": "لا يوجد عميل محتمل مطابق"
+ },
+ "No leads yet": {
+  "fr": "Aucun prospect pour l'instant",
+  "en": "No leads yet",
+  "ar": "لا يوجد عملاء محتملون بعد"
+ },
+ "No referred booking yet": {
+  "fr": "Aucune réservation parrainée pour l'instant",
+  "en": "No referred booking yet",
+  "ar": "لا توجد حجوزات عبر الإحالة بعد"
+ },
+ "Nobody has a link yet": {
+  "fr": "Personne n'a encore de lien",
+  "en": "Nobody has a link yet",
+  "ar": "لا أحد لديه رابط بعد"
+ },
+ "None": {
+  "fr": "Aucun",
+  "en": "None",
+  "ar": "بدون"
+ },
+ "Note for the team": {
+  "fr": "Note pour l'équipe",
+  "en": "Note for the team",
+  "ar": "ملاحظة للفريق"
+ },
+ "Notes for the team": {
+  "fr": "Notes pour l'équipe",
+  "en": "Notes for the team",
+  "ar": "ملاحظات للفريق"
+ },
+ "Nouvelle réservation": {
+  "fr": "Nouvelle réservation",
+  "en": "New booking",
+  "ar": "حجز جديد"
+ },
+ "Off": {
+  "fr": "Désactivé",
+  "en": "Off",
+  "ar": "متوقف"
+ },
+ "Offer popup": {
+  "fr": "Fenêtre d'offre",
+  "en": "Offer popup",
+  "ar": "نافذة العرض"
+ },
+ "Offers & leads": {
+  "fr": "Offres & prospects",
+  "en": "Offers & leads",
+  "ar": "العروض والعملاء المحتملون"
+ },
+ "On quote": {
+  "fr": "Sur devis",
+  "en": "On quote",
+  "ar": "حسب عرض السعر"
+ },
+ "On the home page, after the visitor has answered the cookie banner.": {
+  "fr": "Sur la page d'accueil, une fois que le visiteur a répondu au bandeau cookies.",
+  "en": "On the home page, after the visitor has answered the cookie banner.",
+  "ar": "في الصفحة الرئيسية، بعد أن يجيب الزائر على شريط ملفات الارتباط."
+ },
+ "Online booking": {
+  "fr": "Réservation en ligne",
+  "en": "Online booking",
+  "ar": "الحجز عبر الإنترنت"
+ },
+ "Online bookings": {
+  "fr": "Réservations en ligne",
+  "en": "Online bookings",
+  "ar": "الحجوزات عبر الإنترنت"
+ },
+ "Online price (MAD)": {
+  "fr": "Prix en ligne (MAD)",
+  "en": "Online price (MAD)",
+  "ar": "السعر على الموقع (درهم)"
+ },
+ "Only if this person told you so.": {
+  "fr": "Uniquement si cette personne vous l'a dit.",
+  "en": "Only if this person told you so.",
+  "ar": "فقط إذا أخبرك هذا الشخص بذلك."
+ },
+ "Open the cookie banner settings": {
+  "fr": "Ouvrir les réglages du bandeau cookies",
+  "en": "Open the cookie banner settings",
+  "ar": "فتح إعدادات شريط ملفات الارتباط"
+ },
+ "Opens": {
+  "fr": "S'ouvre",
+  "en": "Opens",
+  "ar": "تظهر"
+ },
+ "Origin": {
+  "fr": "Origine",
+  "en": "Origin",
+  "ar": "المصدر"
+ },
+ "Part of the page scrolled (%)": {
+  "fr": "Partie de la page parcourue (%)",
+  "en": "Part of the page scrolled (%)",
+  "ar": "نسبة التمرير في الصفحة (%)"
+ },
+ "Paste the IDs only. A tag loads once the visitor accepts its category.": {
+  "fr": "Collez uniquement les identifiants. Un outil se charge quand le visiteur accepte sa catégorie.",
+  "en": "Paste the IDs only. A tag loads once the visitor accepts its category.",
+  "ar": "ألصق المعرفات فقط. تُحمّل الأداة بعد قبول الزائر لفئتها."
+ },
+ "People who have this code will not be able to use it any more.": {
+  "fr": "Les personnes qui ont ce code ne pourront plus l'utiliser.",
+  "en": "People who have this code will not be able to use it any more.",
+  "ar": "لن يتمكن من لديهم هذا الرمز من استخدامه."
+ },
+ "Percentage": {
+  "fr": "Pourcentage",
+  "en": "Percentage",
+  "ar": "نسبة مئوية"
+ },
+ "Phones have no pointer that leaves the page: the delay below is used there.": {
+  "fr": "Un téléphone n'a pas de curseur qui quitte la page : le délai ci-dessous y est utilisé.",
+  "en": "Phones have no pointer that leaves the page: the delay below is used there.",
+  "ar": "لا يوجد مؤشر يغادر الصفحة على الهاتف: تُستخدم المدة أدناه هناك."
+ },
+ "Please check:": {
+  "fr": "À vérifier :",
+  "en": "Please check:",
+  "ar": "يرجى التحقق من:"
+ },
+ "Preferences button": {
+  "fr": "Bouton des préférences",
+  "en": "Preferences button",
+  "ar": "زر التفضيلات"
+ },
+ "Preferred date": {
+  "fr": "Date souhaitée",
+  "en": "Preferred date",
+  "ar": "التاريخ المفضل"
+ },
+ "Price before discount (MAD)": {
+  "fr": "Prix avant réduction (MAD)",
+  "en": "Price before discount (MAD)",
+  "ar": "السعر قبل الخصم (درهم)"
+ },
+ "Programme open": {
+  "fr": "Programme ouvert",
+  "en": "Programme open",
+  "ar": "البرنامج مفعّل"
+ },
+ "Promo codes for online bookings. Each person can use a code once.": {
+  "fr": "Codes promo pour les réservations en ligne. Chaque personne peut utiliser un code une fois.",
+  "en": "Promo codes for online bookings. Each person can use a code once.",
+  "ar": "رموز تخفيض للحجوزات عبر الإنترنت. يمكن لكل شخص استخدام الرمز مرة واحدة."
+ },
+ "Promotion": {
+  "fr": "Promotion",
+  "en": "Promotion",
+  "ar": "عرض ترويجي"
+ },
+ "Promotions": {
+  "fr": "Promotions",
+  "en": "Promotions",
+  "ar": "العروض"
+ },
+ "Recommended (Moroccan law 09-08, GDPR for European visitors). When it is off, the tags load without asking.": {
+  "fr": "Recommandé (loi marocaine 09-08, RGPD pour les visiteurs européens). S'il est désactivé, les outils se chargent sans demander.",
+  "en": "Recommended (Moroccan law 09-08, GDPR for European visitors). When it is off, the tags load without asking.",
+  "ar": "موصى به (القانون المغربي 09-08 وRGPD للزوار الأوروبيين). عند إيقافه تُحمّل الأدوات دون طلب الموافقة."
+ },
+ "Refer a friend": {
+  "fr": "Parrainage",
+  "en": "Refer a friend",
+  "ar": "ادعُ صديقاً"
+ },
+ "Referral": {
+  "fr": "Parrainage",
+  "en": "Referral",
+  "ar": "إحالة"
+ },
+ "Referral link copied": {
+  "fr": "Lien de parrainage copié",
+  "en": "Referral link copied",
+  "ar": "تم نسخ رابط الإحالة"
+ },
+ "Referral reward": {
+  "fr": "Récompense de parrainage",
+  "en": "Referral reward",
+  "ar": "مكافأة الإحالة"
+ },
+ "Referrals": {
+  "fr": "Parrainages",
+  "en": "Referrals",
+  "ar": "الإحالات"
+ },
+ "Referred by": {
+  "fr": "Parrainé par",
+  "en": "Referred by",
+  "ar": "أُحيل من طرف"
+ },
+ "Referred friends": {
+  "fr": "Amis parrainés",
+  "en": "Referred friends",
+  "ar": "الأصدقاء المُحالون"
+ },
+ "Reject button": {
+  "fr": "Bouton de refus",
+  "en": "Reject button",
+  "ar": "زر الرفض"
+ },
+ "Revenue brought": {
+  "fr": "Chiffre d'affaires apporté",
+  "en": "Revenue brought",
+  "ar": "الإيرادات المحققة"
+ },
+ "Reward": {
+  "fr": "Récompense",
+  "en": "Reward",
+  "ar": "المكافأة"
+ },
+ "Reward (%)": {
+  "fr": "Récompense (%)",
+  "en": "Reward (%)",
+  "ar": "المكافأة (%)"
+ },
+ "Reward valid (days)": {
+  "fr": "Validité de la récompense (jours)",
+  "en": "Reward valid (days)",
+  "ar": "صلاحية المكافأة (أيام)"
+ },
+ "Réservations": {
+  "fr": "Réservations",
+  "en": "Bookings",
+  "ar": "الحجوزات"
+ },
+ "Sales, purchases, stock, payments, online bookings, statistics and staff.": {
+  "fr": "Ventes, achats, stock, paiements, réservations en ligne, statistiques et personnel.",
+  "en": "Sales, purchases, stock, payments, online bookings, statistics and staff.",
+  "ar": "المبيعات والمشتريات والمخزون والمدفوعات والحجوزات والإحصائيات والموظفون."
+ },
+ "Saved": {
+  "fr": "Enregistré",
+  "en": "Saved",
+  "ar": "تم الحفظ"
+ },
+ "Search by client, service or code…": {
+  "fr": "Rechercher par client, service ou code…",
+  "en": "Search by client, service or code…",
+  "ar": "ابحث بالعميل أو الخدمة أو الرمز…"
+ },
+ "Search by code or e-mail…": {
+  "fr": "Rechercher par code ou e-mail…",
+  "en": "Search by code or e-mail…",
+  "ar": "ابحث بالرمز أو البريد…"
+ },
+ "Search by e-mail, name or code…": {
+  "fr": "Rechercher par e-mail, nom ou code…",
+  "en": "Search by e-mail, name or code…",
+  "ar": "ابحث بالبريد أو الاسم أو الرمز…"
+ },
+ "See the people who signed up": {
+  "fr": "Voir les personnes inscrites",
+  "en": "See the people who signed up",
+  "ar": "عرض المسجلين"
+ },
+ "Select all ({n})": {
+  "fr": "Tout sélectionner ({n})",
+  "en": "Select all ({n})",
+  "ar": "تحديد الكل ({n})"
+ },
+ "Send an e-mail": {
+  "fr": "Envoyer un e-mail",
+  "en": "Send an e-mail",
+  "ar": "إرسال بريد"
+ },
+ "Send an e-mail ({n})": {
+  "fr": "Envoyer un e-mail ({n})",
+  "en": "Send an e-mail ({n})",
+  "ar": "إرسال بريد ({n})"
+ },
+ "Send this e-mail?": {
+  "fr": "Envoyer cet e-mail ?",
+  "en": "Send this e-mail?",
+  "ar": "إرسال هذا البريد؟"
+ },
+ "Send to {n}": {
+  "fr": "Envoyer à {n}",
+  "en": "Send to {n}",
+  "ar": "إرسال إلى {n}"
+ },
+ "Services booked on the website. Mark a booking completed when the service is done: this counts the coupon and rewards the friend who referred the client.": {
+  "fr": "Services réservés sur le site. Marquez une réservation comme terminée quand le service est rendu : le coupon est compté et l'ami qui a parrainé le client est récompensé.",
+  "en": "Services booked on the website. Mark a booking completed when the service is done: this counts the coupon and rewards the friend who referred the client.",
+  "ar": "الخدمات المحجوزة على الموقع. ضع علامة مكتمل عند إنجاز الخدمة: يُحتسب الرمز ويُكافأ الصديق الذي أحال العميل."
+ },
+ "Services booked online": {
+  "fr": "Services réservés en ligne",
+  "en": "Services booked online",
+  "ar": "خدمات محجوزة عبر الإنترنت"
+ },
+ "Set the price of the booking first.": {
+  "fr": "Indiquez d'abord le prix de la réservation.",
+  "en": "Set the price of the booking first.",
+  "ar": "حدد سعر الحجز أولاً."
+ },
+ "Show the banner": {
+  "fr": "Afficher le bandeau",
+  "en": "Show the banner",
+  "ar": "إظهار الشريط"
+ },
+ "Show the popup": {
+  "fr": "Afficher la fenêtre",
+  "en": "Show the popup",
+  "ar": "إظهار النافذة"
+ },
+ "Shown on the website and used for online bookings and promo codes. Leave empty for “On quote”: you set the amount in the booking.": {
+  "fr": "Affiché sur le site et utilisé pour les réservations en ligne et les codes promo. Laissez vide pour « Sur devis » : vous fixez le montant dans la réservation.",
+  "en": "Shown on the website and used for online bookings and promo codes. Leave empty for “On quote”: you set the amount in the booking.",
+  "ar": "يظهر على الموقع ويُستخدم للحجوزات ورموز التخفيض. اتركه فارغاً لـ «حسب عرض السعر»: تحدد المبلغ في الحجز."
+ },
+ "Shows “Refer a friend” in the footer and after a booking. When it is off, existing links give no discount; rewards already earned stay valid.": {
+  "fr": "Affiche « Parrainer un ami » dans le pied de page et après une réservation. S'il est fermé, les liens existants ne donnent plus de réduction ; les récompenses déjà gagnées restent valables.",
+  "en": "Shows “Refer a friend” in the footer and after a booking. When it is off, existing links give no discount; rewards already earned stay valid.",
+  "ar": "يعرض «ادعُ صديقاً» أسفل الصفحة وبعد الحجز. عند إيقافه لا تمنح الروابط الحالية أي خصم، وتبقى المكافآت المكتسبة صالحة."
+ },
+ "Site verification, newsletter and campaign links.": {
+  "fr": "Vérification du site, newsletter et liens de campagne.",
+  "en": "Site verification, newsletter and campaign links.",
+  "ar": "التحقق من الموقع والنشرة وروابط الحملات."
+ },
+ "Stop sending promotions": {
+  "fr": "Ne plus envoyer de promotions",
+  "en": "Stop sending promotions",
+  "ar": "إيقاف إرسال العروض"
+ },
+ "Subject": {
+  "fr": "Objet",
+  "en": "Subject",
+  "ar": "الموضوع"
+ },
+ "Texts": {
+  "fr": "Textes",
+  "en": "Texts",
+  "ar": "النصوص"
+ },
+ "The address is also removed from the newsletter list.": {
+  "fr": "L'adresse est aussi retirée de la newsletter.",
+  "en": "The address is also removed from the newsletter list.",
+  "ar": "يُحذف العنوان أيضاً من قائمة النشرة."
+ },
+ "The coupon can be used again, and a referral reward that was not used yet is withdrawn. This cannot be undone.": {
+  "fr": "Le coupon redevient utilisable et une récompense de parrainage pas encore utilisée est retirée. Cette action est définitive.",
+  "en": "The coupon can be used again, and a referral reward that was not used yet is withdrawn. This cannot be undone.",
+  "ar": "يصبح الرمز قابلاً للاستخدام من جديد وتُسحب مكافأة الإحالة غير المستعملة. لا يمكن التراجع."
+ },
+ "The price can no longer change. If a friend referred this client, their reward coupon is created and sent now.": {
+  "fr": "Le prix ne pourra plus changer. Si un ami a parrainé ce client, son coupon de récompense est créé et envoyé maintenant.",
+  "en": "The price can no longer change. If a friend referred this client, their reward coupon is created and sent now.",
+  "ar": "لن يتغير السعر بعد ذلك. إذا أحال صديق هذا العميل، يُنشأ رمز مكافأته ويُرسل الآن."
+ },
+ "This booking is closed: its price and status cannot change any more.": {
+  "fr": "Cette réservation est close : son prix et son statut ne peuvent plus changer.",
+  "en": "This booking is closed: its price and status cannot change any more.",
+  "ar": "هذا الحجز مغلق: لا يمكن تغيير سعره أو حالته."
+ },
+ "This client booked from the same internet connection as the friend who referred them. Check that they are two different people before you complete the booking.": {
+  "fr": "Ce client a réservé depuis la même connexion internet que l'ami qui l'a parrainé. Vérifiez qu'il s'agit de deux personnes différentes avant de terminer la réservation.",
+  "en": "This client booked from the same internet connection as the friend who referred them. Check that they are two different people before you complete the booking.",
+  "ar": "حجز هذا العميل من نفس اتصال الإنترنت للصديق الذي أحاله. تأكد أنهما شخصان مختلفان قبل إتمام الحجز."
+ },
+ "This code already exists. Choose another one.": {
+  "fr": "Ce code existe déjà. Choisissez-en un autre.",
+  "en": "This code already exists. Choose another one.",
+  "ar": "هذا الرمز موجود. اختر رمزاً آخر."
+ },
+ "This coupon is not valid any more.": {
+  "fr": "Ce coupon n'est plus valable.",
+  "en": "This coupon is not valid any more.",
+  "ar": "هذا الرمز لم يعد صالحاً."
+ },
+ "This coupon is used by a booking. Turn it off instead of deleting it.": {
+  "fr": "Ce coupon est utilisé par une réservation. Désactivez-le au lieu de le supprimer.",
+  "en": "This coupon is used by a booking. Turn it off instead of deleting it.",
+  "ar": "هذا الرمز مستخدم في حجز. أوقفه بدل حذفه."
+ },
+ "This offer has already been used.": {
+  "fr": "Cette offre a déjà été utilisée.",
+  "en": "This offer has already been used.",
+  "ar": "سبق استخدام هذا العرض."
+ },
+ "This price is below the minimum of the coupon ({min}).": {
+  "fr": "Ce prix est inférieur au minimum du coupon ({min}).",
+  "en": "This price is below the minimum of the coupon ({min}).",
+  "ar": "هذا السعر أقل من الحد الأدنى للرمز ({min})."
+ },
+ "To check": {
+  "fr": "À vérifier",
+  "en": "To check",
+  "ar": "للتحقق"
+ },
+ "To confirm": {
+  "fr": "À confirmer",
+  "en": "To confirm",
+  "ar": "بانتظار التأكيد"
+ },
+ "Too many recipients at once.": {
+  "fr": "Trop de destinataires à la fois.",
+  "en": "Too many recipients at once.",
+  "ar": "عدد كبير من المستلمين دفعة واحدة."
+ },
+ "Tracking tags": {
+  "fr": "Outils de suivi",
+  "en": "Tracking tags",
+  "ar": "أدوات التتبع"
+ },
+ "Tracking tags & cookies": {
+  "fr": "Outils de suivi & cookies",
+  "en": "Tracking tags & cookies",
+  "ar": "أدوات التتبع وملفات الارتباط"
+ },
+ "Turn on the offer popup to start collecting addresses.": {
+  "fr": "Activez la fenêtre d'offre pour commencer à recueillir des adresses.",
+  "en": "Turn on the offer popup to start collecting addresses.",
+  "ar": "فعّل نافذة العرض لبدء جمع العناوين."
+ },
+ "Turn this link off": {
+  "fr": "Désactiver ce lien",
+  "en": "Turn this link off",
+  "ar": "إيقاف هذا الرابط"
+ },
+ "Turn this link on": {
+  "fr": "Activer ce lien",
+  "en": "Turn this link on",
+  "ar": "تفعيل هذا الرابط"
+ },
+ "Used": {
+  "fr": "Utilisé",
+  "en": "Used",
+  "ar": "مستعمل"
+ },
+ "Used up": {
+  "fr": "Épuisé",
+  "en": "Used up",
+  "ar": "مستنفد"
+ },
+ "Valid for (days)": {
+  "fr": "Valable (jours)",
+  "en": "Valid for (days)",
+  "ar": "الصلاحية (أيام)"
+ },
+ "Valid until": {
+  "fr": "Valable jusqu'au",
+  "en": "Valid until",
+  "ar": "صالح حتى"
+ },
+ "Value": {
+  "fr": "Valeur",
+  "en": "Value",
+  "ar": "القيمة"
+ },
+ "Visitors book from the page of each service. Set a price in Content → Services, or leave “On quote”.": {
+  "fr": "Les visiteurs réservent depuis la page de chaque service. Fixez un prix dans Contenu → Services, ou laissez « Sur devis ».",
+  "en": "Visitors book from the page of each service. Set a price in Content → Services, or leave “On quote”.",
+  "ar": "يحجز الزوار من صفحة كل خدمة. حدد سعراً في المحتوى ← الخدمات، أو اتركه «حسب عرض السعر»."
+ },
+ "Welcome code (send again)": {
+  "fr": "Code de bienvenue (renvoyer)",
+  "en": "Welcome code (send again)",
+  "ar": "رمز الترحيب (إعادة الإرسال)"
+ },
+ "Welcome discount": {
+  "fr": "Réduction de bienvenue",
+  "en": "Welcome discount",
+  "ar": "خصم الترحيب"
+ },
+ "Welcome offer": {
+  "fr": "Offre de bienvenue",
+  "en": "Welcome offer",
+  "ar": "عرض الترحيب"
+ },
+ "When the visitor is about to leave": {
+  "fr": "Quand le visiteur va quitter la page",
+  "en": "When the visitor is about to leave",
+  "ar": "عندما يهم الزائر بالمغادرة"
+ },
+ "Write {off} where the discount should appear.": {
+  "fr": "Écrivez {off} à l'endroit où la réduction doit apparaître.",
+  "en": "Write {off} where the discount should appear.",
+  "ar": "اكتب {off} حيث يجب أن يظهر الخصم."
+ },
+ "{name} is replaced by the person's name. The greeting, your logo, a booking button and the unsubscribe link are added automatically.": {
+  "fr": "{name} est remplacé par le nom de la personne. La salutation, votre logo, un bouton de réservation et le lien de désabonnement sont ajoutés automatiquement.",
+  "en": "{name} is replaced by the person's name. The greeting, your logo, a booking button and the unsubscribe link are added automatically.",
+  "ar": "يُستبدل {name} باسم الشخص. تُضاف التحية والشعار وزر الحجز ورابط إلغاء الاشتراك تلقائياً."
+ },
+ "{n} bookings": {
+  "fr": "{n} réservation(s)",
+  "en": "{n} bookings",
+  "ar": "{n} حجوزات"
+ },
+ "{n} e-mails sent": {
+  "fr": "{n} e-mails envoyés",
+  "en": "{n} e-mails sent",
+  "ar": "تم إرسال {n} رسائل"
+ },
+ "{n} in open bookings": {
+  "fr": "{n} dans des réservations en cours",
+  "en": "{n} in open bookings",
+  "ar": "{n} في حجوزات جارية"
+ },
+ "{n} selected people did not accept promotions and will not receive it.": {
+  "fr": "{n} personnes sélectionnées n'ont pas accepté les promotions et ne le recevront pas.",
+  "en": "{n} selected people did not accept promotions and will not receive it.",
+  "ar": "{n} من المحددين لم يقبلوا العروض ولن تصلهم الرسالة."
+ },
+ "{n} selected people have no unused welcome code.": {
+  "fr": "{n} personnes sélectionnées n'ont pas de code de bienvenue inutilisé.",
+  "en": "{n} selected people have no unused welcome code.",
+  "ar": "{n} من المحددين ليس لديهم رمز ترحيب غير مستعمل."
+ },
+ "{sent} sent, {failed} failed. Press Send again to retry the ones that failed.": {
+  "fr": "{sent} envoyés, {failed} échoués. Appuyez à nouveau sur Envoyer pour réessayer ceux qui ont échoué.",
+  "en": "{sent} sent, {failed} failed. Press Send again to retry the ones that failed.",
+  "ar": "أُرسلت {sent} وفشلت {failed}. اضغط إرسال من جديد لإعادة محاولة ما فشل."
+ },
+ "View booking": {
+  "fr": "Voir",
+  "en": "View",
+  "ar": "عرض"
+ },
+ "Banner position": {
+  "fr": "Position",
+  "en": "Position",
+  "ar": "الموضع"
+ },
+ "Coupon is active": {
+  "fr": "Coupon actif",
+  "en": "Coupon is active",
+  "ar": "الرمز مفعل"
+ },
+ "In use": {
+  "fr": "Actif",
+  "en": "Active",
+  "ar": "مفعل"
+ }
+}

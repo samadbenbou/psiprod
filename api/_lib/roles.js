@@ -7,7 +7,9 @@
  *   finance    commercial module (sales, purchases, stock, payments, statistics), staff
  *   hr         recruitment (job openings, applications), staff, inbox
  *   editor     content writer: website content, blog, pages, texts
- *   marketing  blog, website texts & pages, SEO, marketing tools, analytics, inbox
+ *   marketing  blog, website texts & pages, SEO, marketing tools, offers, analytics, inbox
+ *
+ * Services booked online (orders) are open to finance and marketing.
  */
 import { HttpError } from './http.js';
 
@@ -16,10 +18,10 @@ export const ROLES = /** @type {const} */ (['admin', 'finance', 'hr', 'editor', 
 /** @type {Record<string, string[]>} */
 export const ROLE_SECTIONS = {
   admin: ['*'],
-  finance: ['biz', 'staff', 'media'],
+  finance: ['biz', 'orders', 'staff', 'media'],
   hr: ['careers', 'staff', 'inbox', 'media'],
   editor: ['content', 'blog', 'website', 'media'],
-  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'analytics', 'inbox'],
+  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'orders', 'analytics', 'inbox'],
 };
 
 /** Sections every signed-in user can use. */
@@ -50,6 +52,12 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   analytics: 'analytics',
   marketing: 'marketing',
   subscribers: 'marketing',
+  cookies: 'marketing',
+  popup: 'marketing',
+  leads: 'marketing',
+  coupons: 'marketing',
+  referrals: 'marketing',
+  orders: 'orders',
   chat: 'inbox',
   faqs: 'website',
   qr: 'marketing',
@@ -91,4 +99,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar'];
+export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers'];

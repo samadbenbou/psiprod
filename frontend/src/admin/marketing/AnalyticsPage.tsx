@@ -11,7 +11,7 @@ type Totals = {
   pageviews: number;
   pages_per_visit: number;
   bounce_rate: number;
-  conversions: { contact: number; apply: number; newsletter: number };
+  conversions: { contact: number; apply: number; newsletter: number; order: number };
   conversion_total: number;
   conversion_rate: number;
 };
@@ -45,7 +45,7 @@ const RANGES = [
 ];
 const LANG_NAMES: Record<string, string> = { en: "English", fr: "Français", ar: "العربية" };
 const DEVICE_NAMES: Record<string, string> = { desktop: "Desktop", mobile: "Mobile", tablet: "Tablet" };
-const CONVERSION_NAMES: Record<string, string> = { contact: "Contact form", apply: "Job applications", newsletter: "Newsletter sign-ups" };
+const CONVERSION_NAMES: Record<string, string> = { contact: "Contact form", apply: "Job applications", newsletter: "Newsletter sign-ups", order: "Services booked online" };
 const nf = new Intl.NumberFormat("en-GB");
 
 let regionNames: Intl.DisplayNames | null = null;
@@ -164,7 +164,7 @@ export default function AnalyticsPage() {
               icon="trendUp"
               tone="success"
               delta={pctChange(t.conversion_total, p.conversion_total)}
-              sub={tr("{rate} % of visitors · {contact} contact · {apply} applications · {newsletter} newsletter", { rate: t.conversion_rate.toLocaleString("en-GB"), contact: t.conversions.contact, apply: t.conversions.apply, newsletter: t.conversions.newsletter })}
+              sub={tr("{rate} % of visitors · {contact} contact · {order} bookings · {apply} applications · {newsletter} newsletter", { rate: t.conversion_rate.toLocaleString("en-GB"), contact: t.conversions.contact, apply: t.conversions.apply, newsletter: t.conversions.newsletter, order: t.conversions.order })}
             />
           </div>
 

@@ -2,6 +2,7 @@
 /** Editable content types and their generic CRUD handlers (same behaviour as the PHP API). */
 import { one, query, rows, scalar, settingsAll } from './db.js';
 import { HttpError, LANGS, slugify } from './http.js';
+import { publicPromo } from './promo.js';
 import { youtubeThumb } from './video-url.js';
 
 const tr = (/** @type {string[]} */ ...names) => names.flatMap((n) => LANGS.map((l) => `${n}_${l}`));
@@ -22,8 +23,8 @@ const SEO = [...tr('seo_title', 'seo_description', 'seo_keywords'), 'og_image', 
 /** @type {Record<string, ResourceDef>} */
 export const RESOURCES = {
   services: {
-    fields: ['slug', 'icon', 'image', 'sort', 'active', ...tr('title', 'summary', 'body', 'deliverables'), ...SEO],
-    int: ['sort'], bool: ['active'], json: [],
+    fields: ['slug', 'icon', 'image', 'online_price', 'sort', 'active', ...tr('title', 'summary', 'body', 'deliverables'), ...SEO],
+    int: ['online_price', 'sort'], bool: ['active'], json: [],
     slug_from: 'title_en', required: ['title_en'], order: 'sort ASC, id ASC', timestamps: true,
   },
   projects: {
@@ -69,7 +70,7 @@ export const RESOURCES = {
     int: ['sort'], bool: ['active'], json: [],
     slug_from: 'title_en', required: ['title_en'],
     // URLs already used by the website: a page cannot take them.
-    reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'team', 'careers', 'doc'],
+    reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'team', 'careers', 'doc', 'order'],
     order: 'sort ASC, id ASC', timestamps: true,
   },
   jobs: {
@@ -258,6 +259,7 @@ export async function publicSitePayload() {
   delete settings.careers_email; // HR inbox address: private
   delete settings.careers_autoreply;
   delete settings.chat; // live chat settings: served by /api/chat/config
+  settings.promo = await publicPromo(); // cookie banner, offer popup, referral programme
   /** @type {Record<string, { en: string, fr: string, ar: string }>} */
   const texts = {};
   for (const t of await rows(`SELECT "key", en, fr, ar FROM texts`)) texts[t.key] = { en: t.en ?? '', fr: t.fr ?? '', ar: t.ar ?? '' };

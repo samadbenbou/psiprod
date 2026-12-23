@@ -4,20 +4,20 @@ export type Role = "admin" | "finance" | "hr" | "editor" | "marketing";
 
 export const ROLES: { value: Role; label: string; text: string }[] = [
   { value: "admin", label: "Administrator", text: "Everything, including users and roles." },
-  { value: "finance", label: "Finance / Commercial", text: "Sales, purchases, stock, payments, statistics and staff." },
+  { value: "finance", label: "Finance / Commercial", text: "Sales, purchases, stock, payments, online bookings, statistics and staff." },
   { value: "hr", label: "HR / Recruitment", text: "Job openings, applications, staff and the inbox." },
   { value: "editor", label: "Content writer", text: "Projects, blog, pages, website texts and media." },
-  { value: "marketing", label: "Marketing", text: "Blog, SEO, marketing tools, analytics, website texts and the inbox." },
+  { value: "marketing", label: "Marketing", text: "Blog, SEO, marketing tools, offers, online bookings, analytics, website texts and the inbox." },
 ];
 
-export type Section = "open" | "content" | "blog" | "website" | "media" | "inbox" | "users" | "biz" | "staff" | "careers" | "analytics" | "marketing";
+export type Section = "open" | "content" | "blog" | "website" | "media" | "inbox" | "users" | "biz" | "staff" | "careers" | "analytics" | "marketing" | "orders";
 
 const ROLE_SECTIONS: Record<Role, Section[] | ["*"]> = {
   admin: ["*"],
-  finance: ["biz", "staff", "media"],
+  finance: ["biz", "orders", "staff", "media"],
   hr: ["careers", "staff", "inbox", "media"],
   editor: ["content", "blog", "website", "media"],
-  marketing: ["content", "blog", "website", "media", "marketing", "analytics", "inbox"],
+  marketing: ["content", "blog", "website", "media", "marketing", "orders", "analytics", "inbox"],
 };
 
 export function can(role: string | undefined, section: Section): boolean {

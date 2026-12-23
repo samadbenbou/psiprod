@@ -1,10 +1,10 @@
 /**
  * Third-party marketing tags (GA4, Google Tag Manager, Meta Pixel, LinkedIn Insight, TikTok Pixel,
  * Microsoft Clarity, Hotjar). Each one loads only when its ID is set in Admin → Marketing tools and,
- * when the cookie banner is on, only after the visitor accepted cookies.
+ * when the cookie banner is on, only after the visitor accepted its category (analytics or marketing).
  * IDs are re-validated here (they are also validated by the API) and only ever used in URLs.
  */
-import type { MarketingSettings } from "../../lib/types";
+import type { CookieCategory, MarketingSettings } from "../../lib/types";
 
 type Fn = (...args: unknown[]) => void;
 type W = Window & {
@@ -25,7 +25,7 @@ type TikTokQueue = unknown[] & Record<string, unknown> & { page?: Fn; track?: Fn
 
 declare global {
   interface Window {
-    /** Conversion event for the loaded marketing tags: psiTrack("contact" | "apply" | "newsletter"). */
+    /** Conversion event for the loaded marketing tags: psiTrack("contact" | "apply" | "newsletter" | "order"). */
     psiTrack?: (event: string, data?: Record<string, unknown>) => void;
   }
 }
@@ -55,6 +55,8 @@ export function tagIds(m: MarketingSettings | undefined): Partial<Record<TagKey,
 
 export const hasTags = (m: MarketingSettings | undefined) => Object.keys(tagIds(m)).length > 0;
 
+const hasScript = (part: string) => !!document.querySelector(`script[src*="googletagmanager.com/${part}"]`);
+
 function script(src: string, attrs: Record<string, string> = {}) {
   if (document.querySelector(`script[src="${CSS.escape(src)}"]`)) return;
   const s = document.createElement("script");
@@ -64,30 +66,45 @@ function script(src: string, attrs: Record<string, string> = {}) {
   document.head.appendChild(s);
 }
 
-let loaded = false;
+/** Category of each tag unless the admin chose another one (Admin → Cookie banner). Mirror of api/_lib/promo.js. */
+const DEFAULT_CATEGORY: Record<TagKey, CookieCategory> = {
+  ga4_id: "analytics",
+  clarity_id: "analytics",
+  hotjar_id: "analytics",
+  gtm_id: "marketing",
+  meta_pixel_id: "marketing",
+  linkedin_partner_id: "marketing",
+  tiktok_pixel_id: "marketing",
+};
 
-/** Load every configured tag once (after consent). */
-export function loadTags(m: MarketingSettings | undefined) {
-  if (loaded || typeof window === "undefined") return;
+let loaded = false;
+let googleReady = false;
+
+/** Load the configured tags of the categories the visitor accepted. Called again when they accept more. */
+export function loadTags(m: MarketingSettings | undefined, consent: Consent, categories: Record<string, CookieCategory> = {}) {
+  if (typeof window === "undefined") return;
   const ids = tagIds(m);
+  for (const k of TAG_KEYS) if (!consent[categories[k] ?? DEFAULT_CATEGORY[k]]) delete ids[k];
   if (!Object.keys(ids).length) return;
   loaded = true;
   const w = window as W;
 
-  // Google: Consent Mode v2 — defaults denied, then granted (the visitor accepted).
+  // Google: Consent Mode v2 — defaults denied, then what the visitor accepted (a Tag Manager container obeys it too).
   if (ids.ga4_id || ids.gtm_id) {
     w.dataLayer = w.dataLayer || [];
     // gtag must push the `arguments` object itself.
     // eslint-disable-next-line prefer-rest-params
     w.gtag = w.gtag || function gtag() { (w.dataLayer as unknown[]).push(arguments); };
-    w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied", wait_for_update: 500 });
-    w.gtag("consent", "update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" });
-    if (ids.ga4_id) {
+    if (!googleReady) w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied", wait_for_update: 500 });
+    googleReady = true;
+    const ads = consent.marketing ? "granted" : "denied";
+    w.gtag("consent", "update", { ad_storage: ads, ad_user_data: ads, ad_personalization: ads, analytics_storage: consent.analytics ? "granted" : "denied" });
+    if (ids.ga4_id && !hasScript("gtag/js")) {
       w.gtag("js", new Date());
       w.gtag("config", ids.ga4_id, { anonymize_ip: true });
       script(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ids.ga4_id)}`);
     }
-    if (ids.gtm_id) {
+    if (ids.gtm_id && !hasScript("gtm.js")) {
       w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
       script(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(ids.gtm_id)}`);
     }
@@ -109,14 +126,12 @@ export function loadTags(m: MarketingSettings | undefined) {
     w.fbq("track", "PageView");
   }
 
-  if (ids.linkedin_partner_id) {
+  if (ids.linkedin_partner_id && !w.lintrk) {
     w._linkedin_partner_id = ids.linkedin_partner_id;
     w._linkedin_data_partner_ids = [...(w._linkedin_data_partner_ids || []), ids.linkedin_partner_id];
-    if (!w.lintrk) {
-      const l = function (a: unknown, b: unknown) { l.q!.push([a, b]); } as NonNullable<W["lintrk"]>;
-      l.q = [];
-      w.lintrk = l;
-    }
+    const l = function (a: unknown, b: unknown) { l.q!.push([a, b]); } as NonNullable<W["lintrk"]>;
+    l.q = [];
+    w.lintrk = l;
     script("https://snap.licdn.com/li.lms-analytics/insight.min.js");
   }
 
@@ -161,9 +176,9 @@ export function tagsPageView() {
 }
 
 /** Conversion names for each platform. */
-const META_EVENTS: Record<string, string> = { contact: "Contact", apply: "SubmitApplication", newsletter: "Lead" };
-const TIKTOK_EVENTS: Record<string, string> = { contact: "Contact", apply: "SubmitForm", newsletter: "Subscribe" };
-const GA_EVENTS: Record<string, string> = { contact: "generate_lead", apply: "job_application", newsletter: "sign_up" };
+const META_EVENTS: Record<string, string> = { contact: "Contact", apply: "SubmitApplication", newsletter: "Lead", order: "Schedule" };
+const TIKTOK_EVENTS: Record<string, string> = { contact: "Contact", apply: "SubmitForm", newsletter: "Subscribe", order: "PlaceAnOrder" };
+const GA_EVENTS: Record<string, string> = { contact: "generate_lead", apply: "job_application", newsletter: "sign_up", order: "book_service" };
 
 export function trackConversion(event: string, data: Record<string, unknown> = {}) {
   if (!loaded) return;
@@ -182,22 +197,28 @@ export function trackConversion(event: string, data: Record<string, unknown> = {
 /* ------------------------------------------------------------ consent */
 
 const CONSENT_KEY = "psi_consent";
-export type Consent = "granted" | "denied" | null;
+export type Consent = Record<CookieCategory, boolean>;
+export const ALL_CONSENT: Consent = { analytics: true, marketing: true };
+export const NO_CONSENT: Consent = { analytics: false, marketing: false };
 
-export function readConsent(): Consent {
+/** The visitor's choice, or null when there is none yet. */
+export function readConsent(): Consent | null {
   try {
     const raw = localStorage.getItem(CONSENT_KEY);
     if (!raw) return null;
-    const { v, t } = JSON.parse(raw) as { v: Consent; t: number };
+    const { v, t } = JSON.parse(raw) as { v: "granted" | "denied" | Partial<Consent> | null; t: number };
     // Ask again after 6 months.
     if (!t || Date.now() - t > 182 * 86_400_000) return null;
-    return v === "granted" || v === "denied" ? v : null;
+    // "granted" / "denied": choices saved before there were categories.
+    if (v === "granted") return ALL_CONSENT;
+    if (v === "denied") return NO_CONSENT;
+    return v ? { analytics: v.analytics === true, marketing: v.marketing === true } : null;
   } catch {
     return null;
   }
 }
 
-export function saveConsent(v: "granted" | "denied") {
+export function saveConsent(v: Consent) {
   try {
     localStorage.setItem(CONSENT_KEY, JSON.stringify({ v, t: Date.now() }));
   } catch {

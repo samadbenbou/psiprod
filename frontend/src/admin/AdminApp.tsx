@@ -10,6 +10,7 @@ import { CAREERS_ROUTES } from "./careers/routes";
 import { TextsPage, SettingsPage } from "./content";
 import { AdminCtx, useAdmin, type AdminUser } from "./context";
 import { MARKETING_ROUTES } from "./marketing/routes";
+import { OFFERS_ROUTES } from "./offers/routes";
 import { CHAT_ROUTES } from "./chat/routes";
 import { QR_ROUTES } from "./qr/routes";
 import { NAV, QUICK_CREATE, type NavItem } from "./nav";
@@ -28,7 +29,7 @@ import { Button, FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, us
 import { applyUiLang, setUiLang, setUiLangGuard, tr, trNode, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
 import { LangMenu } from "./LangSwitch";
 
-const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
+const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
 const MailAccountsPage = lazy(() => import("./mail/MailAccountsPage"));
 

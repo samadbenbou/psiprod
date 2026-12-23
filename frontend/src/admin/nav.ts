@@ -82,11 +82,23 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
+    id: "offers",
+    title: "Offers & leads",
+    items: [
+      { to: "/admin/orders", label: "Online bookings", icon: "cart", section: "orders", feature: "offers", keywords: "orders bookings réservations commandes services حجوزات" },
+      { to: "/admin/leads", label: "Leads", icon: "userCheck", section: "marketing", feature: "offers", keywords: "prospects emails campaign promotions عملاء محتملون" },
+      { to: "/admin/coupons", label: "Coupons", icon: "percent", section: "marketing", feature: "offers", keywords: "promo codes discount réductions تخفيض" },
+      { to: "/admin/referrals", label: "Referrals", icon: "share", section: "marketing", feature: "offers", keywords: "refer a friend parrainage إحالة" },
+      { to: "/admin/popup", label: "Offer popup", icon: "tag", section: "marketing", feature: "offers", keywords: "popup email welcome discount bienvenue" },
+    ],
+  },
+  {
     id: "marketing",
     title: "Marketing & SEO",
     items: [
       { to: "/admin/seo", label: "SEO", icon: "seo", section: "marketing", feature: "seo", keywords: "meta titles descriptions google audit" },
       { to: "/admin/marketing", label: "Marketing tools", icon: "megaphone", section: "marketing", feature: "marketing", keywords: "google analytics tag manager pixel utm" },
+      { to: "/admin/cookies", label: "Cookie banner", icon: "shield", section: "marketing", feature: "offers", keywords: "cookies consent gdpr rgpd privacy tracking pixel analytics" },
       { to: "/admin/subscribers", label: "Newsletter", icon: "mail", section: "marketing", feature: "marketing", keywords: "subscribers emails" },
       { to: "/admin/qr", label: "QR codes", icon: "qr", section: "marketing", feature: "qr", keywords: "qr code generator vcard wifi map link event festival badge scan analytics" },
     ],

@@ -1,6 +1,6 @@
 /**
  * Admin notifications: a bell in the top bar, toasts and a sound when a contact message,
- * a live-chat message or a job application arrives while someone is working in the admin.
+ * a live-chat message, a job application or an online booking arrives while someone is working in the admin.
  *
  * Polls GET /api/admin/notifications (every 20 s, 60 s while the tab is hidden). Items carry a
  * stable key that changes whenever something new happens, so "new" is decided in the browser:
@@ -17,7 +17,7 @@ import { useStoredState } from "./theme";
 import { Icon } from "./ui";
 import { tr, trNode } from "./i18n";
 
-export type NotificationKind = "message" | "chat" | "application";
+export type NotificationKind = "message" | "chat" | "application" | "order";
 
 export type AdminNotification = {
   key: string;
@@ -32,7 +32,7 @@ export type AdminNotification = {
   to: string;
 };
 
-type Feed = { now: string; items: AdminNotification[]; counts: { messages: number; chat: number; applications: number } };
+type Feed = { now: string; items: AdminNotification[]; counts: { messages: number; chat: number; applications: number; orders?: number } };
 
 /** Fired on window when new items arrive, so open pages (inbox, applications) can refresh quietly. */
 export const NOTIFY_EVENT = "psi-admin:notifications";
@@ -42,6 +42,7 @@ const KIND: Record<NotificationKind, { icon: string; label: string; tone: string
   message: { icon: "mail", label: "Nouveau message", tone: "bg-sky-500/12 text-sky-600 dark:text-sky-400" },
   chat: { icon: "chat", label: "Live chat", tone: "bg-emerald-500/12 text-emerald-600" },
   application: { icon: "userCheck", label: "Nouvelle candidature", tone: "bg-amber-500/15 text-amber-600" },
+  order: { icon: "cart", label: "Nouvelle réservation", tone: "bg-brand/10 text-brand" },
 };
 
 const FAST = 20_000;
@@ -556,10 +557,11 @@ export function NotificationBell({ compact = false }: { compact?: boolean }) {
             )}
 
             {!showPrefs && feed && (
-              <div className="grid grid-cols-3 gap-px border-t border-fg/[0.06] bg-fg/[0.06] text-center text-[11px]">
+              <div className="grid grid-cols-2 gap-px border-t border-fg/[0.06] bg-fg/[0.06] text-center text-[11px]">
                 <Counter label={tr("Messages non lus")} value={feed.counts.messages} />
                 <Counter label={tr("Chats à répondre")} value={feed.counts.chat} />
                 <Counter label={tr("Candidatures")} value={feed.counts.applications} />
+                <Counter label={tr("Réservations")} value={feed.counts.orders ?? 0} />
               </div>
             )}
           </motion.div>

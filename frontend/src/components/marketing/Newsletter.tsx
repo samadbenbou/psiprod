@@ -5,6 +5,7 @@ import { useI18n } from "../../lib/i18n";
 import { useSiteData } from "../../lib/site";
 import { cn } from "../../lib/utils";
 import { ArrowUpRight } from "../Icons";
+import { closePopupForGood } from "./offers";
 
 type State = "idle" | "sending" | "done" | "already" | "error";
 
@@ -29,6 +30,7 @@ export function NewsletterBand({ className = "" }: { className?: string }) {
     try {
       const r = await api<{ ok: boolean; already?: boolean }>("newsletter", { method: "POST", json: { email: email.trim(), lang, source: "footer", path: location.pathname, website: trap } });
       setState(r.already ? "already" : "done");
+      closePopupForGood();
       if (!r.already) window.psiTrack?.("newsletter");
       setEmail("");
     } catch (err) {
