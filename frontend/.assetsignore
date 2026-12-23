@@ -1,0 +1,2 @@
+# Read by Wrangler when Cloudflare builds this repository: packages are not files of the site, and some are over its 25 MiB limit.
+node_modules
