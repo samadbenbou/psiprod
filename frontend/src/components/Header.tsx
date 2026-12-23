@@ -274,7 +274,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                     to={path(n.to)}
                     end={n.to === ""}
                     onClick={onClose}
-                    className={({ isActive }) => cn("display pointer-events-auto flex items-baseline gap-4 leading-[1.2] rtl:leading-[1.32]", isActive ? "text-brand" : "text-white")}
+                    className={({ isActive }) => cn("display pointer-events-auto flex items-baseline gap-4 leading-[1.2] rtl:leading-[1.45]", isActive ? "text-brand" : "text-white")}
                   >
                     <span className="text-sm font-medium text-white/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                     {t(`nav.${n.key}`)}

@@ -60,7 +60,7 @@ export function PostCard({ post, index = 0, className = "" }: { post: Post; inde
         <div className="mt-5 flex flex-1 flex-col">
           <PostMeta post={post} />
           <h3 className="mt-2 text-xl font-semibold leading-snug transition-colors group-hover:text-brand sm:text-2xl">{tf(post, "title")}</h3>
-          <p className="mt-3 line-clamp-3 pb-[0.12em] text-white/55">{tf(post, "excerpt")}</p>
+          <p className="mt-3 line-clamp-3 rtl:leading-[1.75] text-white/55">{tf(post, "excerpt")}</p>
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
             {t("blog.read")}
             <ArrowUpRight className="h-4 w-4 text-brand transition-transform duration-500 group-hover:rotate-45 rtl:-scale-x-100" />
