@@ -16,7 +16,7 @@
  *   - action tools (create_client, create_quote, create_invoice, create_staff, fill_current_form, navigate) are NOT
  *     executed: their input is checked, completed (catalogue prices, totals) and returned to the browser as a
  *     proposal. The user confirms it on a card and the browser calls the usual admin endpoints.
- * With GROQ_API_KEY the text and voice requests go to the free AI instead (assistant-free.js); photos in the chat stay on Claude.
+ * On Vercel the text and voice requests go to the free AI instead (assistant-free.js); photos in the chat stay on Claude.
  *   POST /api/admin/assistant/transcribe  { audio (base64 WAV), lang } → { text }
  *   POST /api/admin/assistant/send-email  { to, subject, message, document_id? } → { ok }  (the "Envoyer" of an e-mail card)
  * The conversation is kept by the browser (text only); images are sent with one message and never stored.
@@ -25,7 +25,7 @@ import { escapeHtml, fail, isEmail, jsonBody, originOf, sendJson, str } from './
 import { one, query, rateLimit, rows } from './db.js';
 import { can } from './roles.js';
 import { aiEnabled, postMessages } from './ai.js';
-import { groqEnabled, groqTranscribe, postGroqVision } from './ai-groq.js';
+import { freeEnabled, freeTranscribe, postFreeVision } from './ai-free.js';
 import { freeChat } from './assistant-free.js';
 import { calendarMailReady, deliver } from './calendar-mail.js';
 import { logActivity } from './activity.js';
@@ -644,7 +644,7 @@ async function chat(input, me) {
   const images = imagesOf(input.images);
   // The free AI answers as soon as it has a key. It reads no photos: those need the Claude key.
   if (images.length && !aiEnabled()) fail(422, 'ai_no_photos');
-  if (groqEnabled() && !images.length) return freeChat(messages, r, { lang, form });
+  if (freeEnabled() && !images.length) return freeChat(messages, r, { lang, form });
 
   const missing = [!r.biz && 'clients, quotes, invoices, catalogue and documents (commercial module)', !r.staff && 'staff / personnel files'].filter(Boolean);
   const context = [
@@ -799,11 +799,11 @@ async function scanId(input, lang) {
     `- warnings: very short notes in ${LANG_NAME[lang] || 'French'} about what the user should double-check (blur, glare, card expired, the two sides do not match). Empty list when everything is clear.`,
     '- If the image is not a Moroccan ID card, set document to "other" and leave the fields empty.',
   ].join('\n');
-  const free = groqEnabled();
+  const free = freeEnabled();
   /** @type {any} */
   let out;
   if (free) {
-    out = await postGroqVision({
+    out = await postFreeVision({
       text: `${images.map((_, i) => caption(i).slice(0, -1)).join(', ')}.\n${text}`,
       images: images.map((im) => ({ type: im.source.media_type, data: im.source.data })),
       schema: SCAN_SCHEMA,
@@ -875,7 +875,7 @@ async function transcribe(input) {
   const wav = Buffer.from(audio, 'base64');
   if (wav.length < 1000 || wav.toString('latin1', 0, 4) !== 'RIFF') fail(422, 'file_type_not_allowed');
   const lang = /** @type {'darija' | 'fr' | 'ar' | 'en'} */ (['fr', 'ar', 'en'].includes(str(input.lang)) ? str(input.lang) : 'darija');
-  return { text: (await groqTranscribe(wav, lang)).slice(0, 2000) };
+  return { text: (await freeTranscribe(wav, lang)).slice(0, 2000) };
 }
 
 /**
@@ -917,10 +917,10 @@ async function sendEmail(req, input, me, r) {
 export async function assistantRoute(req, res, me, seg, method) {
   const action = seg[2] || '';
   const r = { biz: can(me.role, 'biz'), staff: can(me.role, 'staff') };
-  if (!action && method === 'GET') return sendJson(res, 200, { enabled: groqEnabled() || aiEnabled(), photos: aiEnabled(), scan: aiEnabled() || groqEnabled(), record: groqEnabled(), admin: me.role === 'admin', can: r });
+  if (!action && method === 'GET') return sendJson(res, 200, { enabled: freeEnabled() || aiEnabled(), photos: aiEnabled(), scan: aiEnabled() || freeEnabled(), record: freeEnabled(), admin: me.role === 'admin', can: r });
   if (method !== 'POST' || (action && !['scan-id', 'transcribe', 'send-email'].includes(action)) || seg[3]) fail(404, 'not_found');
   if (action === 'send-email') return sendJson(res, 200, await sendEmail(req, await jsonBody(req), me, r));
-  if (!groqEnabled() && (action === 'transcribe' || !aiEnabled())) fail(503, 'ai_disabled');
+  if (!freeEnabled() && (action === 'transcribe' || !aiEnabled())) fail(503, 'ai_disabled');
   if (action === 'scan-id' && !r.staff && !r.biz) fail(403, 'forbidden');
   if (!(await rateLimit('assistant', `user:${me.id}`, 60, 600))) fail(429, 'too_many_requests');
   const input = await jsonBody(req);

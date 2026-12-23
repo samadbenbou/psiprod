@@ -177,8 +177,8 @@ function CorrectAll({ rows, single, onApply, onClose }: { rows: Row[]; single?: 
       {phase === "pick" && (
         <div className="space-y-4 text-sm">
           <p className="text-fg/65">{tr("L'IA corrige l'orthographe, la grammaire et la typographie du titre, de l'extrait et de l'article, puis propose le titre, la description et les mots-clés Google, dans chaque langue remplie. Vous relisez tout avant d'appliquer.")}</p>
-          {enabled === false && <p className="rounded-xl bg-amber-500/10 p-3 text-amber-700">{tr("Ajoutez la clé gratuite GROQ_API_KEY (console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.")}</p>}
-          <p className="rounded-xl bg-fg/[0.04] p-3 text-[13px] text-fg/60">{tr("Service gratuit : comptez quelques minutes par long article en trois langues, et environ 5 articles de ce type par jour. Gardez cette page ouverte.")}</p>
+          {enabled === false && <p className="rounded-xl bg-amber-500/10 p-3 text-amber-700">{tr("L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.")}</p>}
+          <p className="rounded-xl bg-fg/[0.04] p-3 text-[13px] text-fg/60">{tr("Service gratuit : comptez quelques minutes par long article en trois langues. Gardez cette page ouverte.")}</p>
           {usable.length === 0 && <p>{tr("Aucun article avec un titre et un texte dans la même langue.")}</p>}
           {!single && usable.length > 0 && (
             <div className="divide-y divide-fg/[0.06] rounded-xl border border-fg/[0.08]">

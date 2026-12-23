@@ -10,8 +10,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 | --- | --- | --- |
 | `DATABASE_URL` | everything | Added by the Neon integration (Project → Storage) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin account | Set by you; remove `ADMIN_PASSWORD` once you have signed in |
-| `GROQ_API_KEY` | free AI for website texts (blog correction, SEO, translations), the ID-card scan and the admin assistant with voice | console.groq.com → API Keys (no card) |
-| `GROQ_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai-groq.js` |
+| `AI_TEXT_MODEL`, `AI_PHOTO_MODEL`, `AI_VOICE_MODEL` | optional: other models for the free AI (website texts, ID-card scan, voice) | Leave empty to use the defaults from `api/_lib/ai-free.js` |
 | `ANTHROPIC_API_KEY` | optional, paid: AI for client messages, AI assistant | console.anthropic.com → API keys |
 | `ANTHROPIC_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai.js` |
 | `BLOB_READ_WRITE_TOKEN` | uploads (option A) | Added when you connect a Vercel Blob store |
@@ -30,20 +29,28 @@ them go to **Deployments → ⋯ → Redeploy**.
 
 The AI features call their service from the server; the keys never reach the browser.
 
-### Website texts and ID-card scan: free, with Groq
+### Website texts, ID-card scan and assistant: free, with Vercel AI Gateway
 
-1. Create an account at **console.groq.com** and a key under **API Keys**. No card is needed on the free plan.
-   In **Settings → Data Controls** you can turn on Zero Data Retention.
-2. Vercel → Project → **Settings → Environment Variables** → add `GROQ_API_KEY`, tick **Sensitive**, choose the
-   environments, then redeploy.
+There is no key to create: the site uses its own Vercel identity (OIDC, on by default in **Settings → Security**).
 
-It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and article editor),
-which corrects an article and its SEO fields in every language. The free plan allows about 8,000 tokens a minute,
-and 200,000 tokens or 100 requests a day (December 2026; yours are at console.groq.com/settings/limits): the admin cuts long articles into parts and waits when the minute is used up, so a long
-article in three languages takes a few minutes, and about 5 of them fit in a day. When `GROQ_API_KEY` is set, website
-texts never use the paid key, even when the free quota is used up.
+1. Vercel → **AI Gateway**. Vercel gives each team **$5 of credit a month** and asks for a **payment method** before it
+   opens it.
+2. **Do not buy credits, and leave Auto-reload off** (it is off by default). Buying credits moves the team to the paid
+   plan and ends the monthly free credit. Without credits the AI stops when the $5 are used up, and nothing is charged.
+3. **/admin → Mon compte → IA gratuite (Vercel) → Tester l'IA** (administrators) makes one short request for each use.
 
-### Admin assistant and voice: free, with the same Groq key
+| Use | Model (free tier, December 2026) | Price counted against the $5 |
+|---|---|---|
+| Website texts, assistant | `openai/gpt-oss-120b` | from $0.10 / $0.50 per million tokens in / out |
+| ID-card scan | `google/gemini-2.5-flash` | $0.30 / $2.50 per million tokens in / out |
+| Voice recordings | `openai/gpt-transcribe` | $0.27 per hour of audio |
+
+Vercel limits how often free teams can call each model, without publishing the numbers: the admin cuts long articles into
+parts and waits when it is asked to. Every request asks for providers that do not train on the data; Vercel does not keep
+the content. It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and
+article editor). These never use the paid key, even when the free credit is used up.
+
+### Admin assistant and voice
 
 The round button of the admin (or Ctrl/⌘ + J) takes a request in Moroccan Darija, French, Arabic or English, spoken or typed:
 "صاوب ليا فاكتورة ل Atlas Films، مونطاج ب 5000 درهم", "sift lih la facture", "werri liya les factures li ma khellsouch".
@@ -51,14 +58,12 @@ It prepares quotes, invoices, clients, employees and e-mails, finds documents an
 
 - **Nothing is saved or sent before you press the button on the card.** When a name is not clear, the card asks which client it is.
 - One command is one small request (`api/_lib/assistant-free.js`), so that it fits the free limits, which it shares with the website texts.
-- Groq receives what you say or type, the assistant's previous answers and a short summary of the cards of the conversation
+- The AI service receives what you say or type, the assistant's previous answers and a short summary of the cards of the conversation
   (client name, lines, amounts). The client list, the catalogue, search results and e-mail addresses found by the site are not sent.
 - Speech: Chrome, Edge and Safari use the browser's own recognition (Google's or Apple's service). Elsewhere the recording goes to
-  Groq (Whisper), which is weaker in Darija. Recordings are not stored by the site.
+  the free AI, which has no Darija of its own. Recordings are not stored by the site.
 - E-mails leave from the company address of the commercial settings, with `RESEND_API_KEY` (or `SMTP_*`), and replies come back there.
   An invoice or a quote is sent as its online link.
-
-To check the key: **/admin → Mon compte → IA gratuite (Groq) → Tester l'IA** (administrators). It makes one short request.
 
 ### Client messages and photos in the assistant: Claude (optional, paid)
 
@@ -69,13 +74,13 @@ To check the key: **/admin → Mon compte → IA gratuite (Groq) → Tester l'IA
 3. Redeploy.
 
 What uses it:
-- **✨ buttons** for live-chat replies and e-mails to clients (and for website texts only when there is no `GROQ_API_KEY`).
-- **AI assistant**: requests with a photo, and every request when there is no `GROQ_API_KEY`.
-- **ID-card scan** (staff form; uses `GROQ_API_KEY` when it is set, about one card a minute, and Groq labels its photo model a preview): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
+- **✨ buttons** for live-chat replies and e-mails to clients (never for website texts on Vercel).
+- **AI assistant**: requests with a photo.
+- **ID-card scan** (staff form; free AI, not this key): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
   address for review. The photo sent for the scan is not stored. CIN recto/verso images you choose to keep are stored
   privately in the database, never in the public media library.
 
-Without either key, AI buttons are hidden and the assistant shows how to enable it.
+Without this key, the AI buttons of client messages are hidden.
 
 ## 3. Uploaded files (media library)
 

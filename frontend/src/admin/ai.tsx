@@ -3,7 +3,7 @@
  * corrects or translates the field (POST /api/admin/ai), then shows the result for review before
  * it replaces anything. In SEO mode it proposes meta title + description + keywords.
  *
- * Website texts need GROQ_API_KEY (free) on the server; client messages (`personal`) need ANTHROPIC_API_KEY.
+ * Website texts use the free AI of Vercel (no key); client messages (`personal`) need ANTHROPIC_API_KEY.
  * Without the key the button explains how to turn it on.
  */
 import { AnimatePresence, motion } from "motion/react";
@@ -228,9 +228,13 @@ export function AiAssist({ field, label, lang, value, resource, context, onApply
               <div className="space-y-2 p-4 text-[13px] leading-relaxed text-fg/65">
                 <p className="font-medium text-fg">{tr("L'assistant IA n'est pas encore activé.")}</p>
                 {can("users") ? (
-                  <p>
-                    {tr("Ajoutez la variable")} <code className="rounded bg-fg/[0.06] px-1 py-0.5 text-[12px]">{personal ? "ANTHROPIC_API_KEY" : "GROQ_API_KEY"}</code> {tr(personal ? "(clé de console.anthropic.com) dans Vercel → Settings → Environment Variables, puis redéployez." : "(clé gratuite de console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.")}
-                  </p>
+                  personal ? (
+                    <p>
+                      {tr("Ajoutez la variable")} <code className="rounded bg-fg/[0.06] px-1 py-0.5 text-[12px]">ANTHROPIC_API_KEY</code> {tr("(clé de console.anthropic.com) dans Vercel → Settings → Environment Variables, puis redéployez.")}
+                    </p>
+                  ) : (
+                    <p>{tr("L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.")}</p>
+                  )
                 ) : (
                   <p>{tr("Demandez à un administrateur de l'activer.")}</p>
                 )}

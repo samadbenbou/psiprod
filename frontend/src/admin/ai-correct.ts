@@ -1,7 +1,7 @@
 /**
  * Long texts and "correct everything" for the AI writer (POST /api/admin/ai).
  *
- * The free AI service allows few tokens per minute, so a long text is cut at its headings / paragraphs, the parts
+ * The free AI service limits the requests, so a long text is cut at its headings / paragraphs, the parts
  * are sent one after the other, and a "busy" answer is waited for and sent again. Runs in the browser, so no
  * server function has to stay open for minutes.
  */
@@ -11,7 +11,7 @@ import type { Lang } from "../lib/types";
 export type AiSeo = { title: string; description: string; keywords: string };
 export type AiAnswer = { text?: string; translations?: Partial<Record<Lang, string>>; seo?: AiSeo };
 
-/** Characters per request: the text and its answer both count in the quota of the minute. */
+/** Characters per request: short parts come back faster and are corrected more faithfully. */
 export const PART_CHARS = 4500;
 const MAX_TRIES = 8;
 
