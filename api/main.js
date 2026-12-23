@@ -137,7 +137,7 @@ async function route(req, res) {
       [name, email, row.phone, row.company, row.service, row.budget, message, lang, ip],
     );
     const id = saved.rows[0].id;
-    pushToAdmins('inbox', 'message', { name, text: [row.service, message].filter(Boolean).join(' — '), url: `/admin/messages?id=${id}`, tag: `msg-${id}` });
+    pushToAdmins('inbox', row.service || row.budget ? 'quote' : 'message', { name, text: [[row.service, row.budget].filter(Boolean).join(' · '), message].filter(Boolean).join('\n'), url: `/admin/messages?id=${id}`, tag: `msg-${id}` });
     if (mailConfigured()) {
       const settings = await settingsAll();
       const to = str(settings.notify_email || settings.contact_email);

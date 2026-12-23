@@ -41,7 +41,7 @@ export function NotificationsCard() {
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">{tr(on ? "Notifications activées sur ce téléphone" : "Notifications")}</h2>
           <p className="mt-1 text-[13px] text-fg/55">
-            {tr(state === "install" ? "Sur iPhone, ajoutez d'abord cette page à l'écran d'accueil (Partager > Sur l'écran d'accueil), puis ouvrez PSIPROD depuis son icône." : "Nouveaux e-mails, rendez-vous de l'équipe, messages du site, live chat et candidatures.")}
+            {tr(state === "install" ? "Sur iPhone, ajoutez d'abord cette page à l'écran d'accueil (Partager > Sur l'écran d'accueil), puis ouvrez PSIPROD depuis son icône." : "Demandes de devis, réservations, live chat, messages du site, candidatures, nouveaux e-mails et calendrier.")}
           </p>
           {state !== "install" && (
             <button

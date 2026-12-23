@@ -6,7 +6,7 @@
  *   fcm   Firebase Cloud Messaging: the installed Android app. See mobile/README.md.
  *
  * A device receives what concerns the people signed in on it: a mailbox (new mail, team calendar) and, in the mobile
- * app, an admin user (website messages, live chat, applications, by role). It keeps receiving after an idle session
+ * app, an admin user (quote requests, bookings, website messages, live chat, applications, by role). It keeps receiving after an idle session
  * ends, and stops when the person signs out, changes their password or is deactivated.
  */
 import crypto from 'node:crypto';
@@ -238,6 +238,8 @@ export async function pushToMailbox(accountId, note) {
 
 const LABEL = {
   message: { fr: 'Nouveau message du site', en: 'New website message', ar: 'رسالة جديدة من الموقع' },
+  quote: { fr: 'Nouvelle demande de devis', en: 'New quote request', ar: 'طلب عرض سعر جديد' },
+  order: { fr: 'Nouvelle réservation', en: 'New booking', ar: 'حجز جديد' },
   visitor: { fr: 'Live chat : nouveau message', en: 'Live chat: new message', ar: 'الدردشة المباشرة: رسالة جديدة' },
   chat: { fr: 'Live chat : réponse attendue', en: 'Live chat: reply needed', ar: 'الدردشة المباشرة: بانتظار الرد' },
   application: { fr: 'Nouvelle candidature', en: 'New application', ar: 'طلب توظيف جديد' },
