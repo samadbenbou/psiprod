@@ -921,8 +921,14 @@ export async function accountRoute(req, res, me, seg, method) {
 
 /* ------------------------------------------------------------ user management (administrators) */
 
-const USER_COLS = `u.id, u.name, u.email, u.role, u.avatar, u.last_login_at, u.created_at, u.totp_enabled,
+const USER_COLS = `u.id, u.name, u.email, u.role, u.avatar, u.last_login_at, u.created_at, u.totp_enabled, u.team_id,
   (SELECT COUNT(*) FROM user_passkeys p WHERE p.user_id = u.id)::int AS passkeys`;
+
+/** Id of an existing profile of the Team page, or null. @param {unknown} v */
+async function teamProfile(v) {
+  const id = Number.parseInt(String(v ?? ''), 10) || 0;
+  return id > 0 && (await one('SELECT id FROM team WHERE id = $1', [id])) ? id : null;
+}
 
 /** @param {number} id */
 const userRow = async (id) => one(`SELECT ${USER_COLS} FROM users u WHERE u.id = $1`, [id]);
@@ -941,7 +947,8 @@ export async function usersRoute(req, res, me, seg, method) {
 
   if (!id && method === 'GET') {
     const items = await rows(`SELECT ${USER_COLS} FROM users u ORDER BY u.id`);
-    return sendJson(res, 200, { items: items.map((u) => ({ ...u, id: Number(u.id) })), mail: mailConfigured() });
+    const team = await rows('SELECT id, name, role_en, role_fr, role_ar FROM team ORDER BY sort, id');
+    return sendJson(res, 200, { items: items.map((u) => ({ ...u, id: Number(u.id) })), team, mail: mailConfigured() });
   }
 
   if (!id && method === 'POST') {
@@ -952,12 +959,13 @@ export async function usersRoute(req, res, me, seg, method) {
     if (!name || !isEmail(email)) fail(422, 'validation');
     checkPassword(pw);
     if (Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1', [email])) > 0) fail(409, 'email_taken');
-    const row = await one('INSERT INTO users (name, email, password_hash, role, avatar) VALUES ($1, $2, $3, $4, $5) RETURNING id', [
+    const row = await one('INSERT INTO users (name, email, password_hash, role, avatar, team_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [
       name,
       email,
       await bcrypt.hash(pw, 12),
       role,
       cleanAvatar(input.avatar),
+      await teamProfile(input.team_id),
     ]);
     await logActivity(me, 'created', 'user', Number(row.id), `${name} (${role})`);
     return sendJson(res, 201, { ok: true, item: await userRow(Number(row.id)) });
@@ -977,9 +985,10 @@ export async function usersRoute(req, res, me, seg, method) {
     if (email !== target.email && Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1 AND id <> $2', [email, id])) > 0) fail(409, 'email_taken');
     const avatar = input.avatar === undefined ? str(target.avatar) : cleanAvatar(input.avatar);
     const role = input.role === undefined ? target.role : str(input.role);
+    const teamId = input.team_id === undefined ? target.team_id : await teamProfile(input.team_id);
     const pw = str(input.password);
     if (pw) checkPassword(pw);
-    await query('UPDATE users SET name = $1, email = $2, avatar = $3, role = $4 WHERE id = $5', [name, email, avatar, role, id]);
+    await query('UPDATE users SET name = $1, email = $2, avatar = $3, role = $4, team_id = $5 WHERE id = $6', [name, email, avatar, role, teamId, id]);
     if (role !== target.role) await logActivity(me, 'role', 'user', id, `${name} → ${role}`);
     if (pw) {
       // The user's other sessions end (the cookie fingerprint includes the password hash).

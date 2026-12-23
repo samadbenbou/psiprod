@@ -85,9 +85,9 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info"; 
   );
 }
 
-export function Spinner() {
+export function Spinner({ className }: { className?: string }) {
   const t = useSuiteT();
-  return <span className="h-6 w-6 animate-spin rounded-full border-2 border-fg/15 border-t-brand" role="status" aria-label={t("Loading")} />;
+  return <span className={merge("h-6 w-6 animate-spin rounded-full border-2 border-fg/15 border-t-brand", className)} role="status" aria-label={t("Loading")} />;
 }
 
 const AVATAR_COLORS = ["bg-[#c8161a]", "bg-[#257de0]", "bg-[#0c8574]", "bg-[#b45309]", "bg-[#8a4a9e]", "bg-[#3a57b0]"];

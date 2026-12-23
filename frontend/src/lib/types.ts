@@ -36,7 +36,7 @@ export type TeamMember = {
   id: number;
   name: string;
   photo: string;
-  /** Discipline on the Team page: direction, design, development, film, 3d, content, sound, marketing, events, production. */
+  /** Discipline on the Team page: direction, design, development, film, 3d, content, sound, marketing, sales, events, production. */
   department?: string;
   linkedin?: string;
   portfolio?: string;

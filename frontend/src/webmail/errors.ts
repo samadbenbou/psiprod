@@ -19,8 +19,12 @@ const TEXT: Record<string, string> = {
   invalid_code: "This code is not valid.",
   two_factor_setup_expired: "The setup has expired. Please start again.",
   push_not_supported: "This browser cannot receive notifications.",
-  ai_disabled: "The assistant is not configured yet. An administrator must add ANTHROPIC_API_KEY.",
-  ai_busy: "The assistant is busy. Please try again in a moment.",
+  ai_disabled: "Translation is not available right now.",
+  ai_key_invalid: "Translation is not available right now.",
+  ai_busy: "The AI is busy. Please try again in a moment.",
+  ai_timeout: "The AI is busy. Please try again in a moment.",
+  ai_quota_day: "The free AI has reached its limit for today. It works again tomorrow.",
+  ai_too_long: "This message is too long to translate.",
 };
 
 /** Message for the user. Details given by the mail service are shown as they are. */
