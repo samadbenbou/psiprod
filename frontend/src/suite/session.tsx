@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { readThemePref } from "../admin/theme";
 import { ApiError, api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
+import { syncPush } from "../lib/push";
 import { cn } from "../lib/utils";
 import { LogoMark } from "../components/Logo";
 import { I } from "./icons";
@@ -94,6 +95,11 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
     [setTheme],
   );
   useEffect(() => void load(), [load]);
+
+  const signedIn = account?.user.id;
+  useEffect(() => {
+    if (signedIn) void syncPush().catch(() => {});
+  }, [signedIn]);
 
   // The mail app writes its own title, with the unread count.
   useEffect(() => {

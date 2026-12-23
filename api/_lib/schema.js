@@ -268,6 +268,13 @@ export const MAIL_DDL = [
   `CREATE TABLE IF NOT EXISTS mail_push_subscriptions (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, created_at ${TS})`,
 ];
 
+/* ------------------------------------------------------------ notifications on phones and browsers (push.js) */
+export const PUSH_DDL = [
+  // One row per device. account_id: mailbox, user_id: admin user signed in on it. *_key: fingerprint of their password.
+  `CREATE TABLE IF NOT EXISTS push_devices (id SERIAL PRIMARY KEY, kind VARCHAR(3) NOT NULL, address TEXT NOT NULL UNIQUE, p256dh ${V(120)}, auth ${V(40)}, lang VARCHAR(2) NOT NULL DEFAULT 'fr', in_app BOOLEAN NOT NULL DEFAULT false, account_id INT NULL REFERENCES mail_accounts (id) ON DELETE SET NULL, account_key ${V(32)}, user_id INT NULL REFERENCES users (id) ON DELETE SET NULL, user_key ${V(32)}, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_push_devices_account ON push_devices (account_id)`,
+];
+
 /* ------------------------------------------------------------ calendar (calendar.psiprod.com): layers, events, invitations, rooms, booking links */
 export const CALENDAR_DDL = [
   // Layers. account_id NULL = team calendar "Client meetings", shared by every mailbox and by /admin/calendar.
@@ -314,7 +321,7 @@ export const CALENDAR_DDL = [
   `CREATE TABLE IF NOT EXISTS team_notices_seen (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, notice_id INT NOT NULL DEFAULT 0)`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
 
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.

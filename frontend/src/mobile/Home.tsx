@@ -14,6 +14,7 @@ import { ApiError, api } from "../lib/api";
 import { isNative } from "../lib/app-mode";
 import type { ListState } from "../webmail/types";
 import "./ionic";
+import { NotificationsCard } from "./NotificationsCard";
 import { DOWNLOAD_PAGE, isNewer, latestRelease } from "./release";
 
 type Overview = { unpaid: { count: number; amount: number }; overdue: { count: number; amount: number } };
@@ -113,13 +114,15 @@ export default function Home() {
         <ion-refresher slot="fixed" onionRefresh={(e) => void load().finally(() => e.detail.complete())}>
           <ion-refresher-content />
         </ion-refresher>
-        <main className="mx-auto max-w-2xl space-y-5 px-4 py-6">
+        <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-6">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{name ? tr("{hello}, {name}", { hello, name }) : hello}</h1>
             <p className="mt-1 text-sm text-fg/55 first-letter:uppercase">{new Date().toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
           </div>
 
           <UpdateNotice />
+          {/* At the end of the page once it is on. */}
+          {(admin || suite) && <NotificationsCard />}
 
           {quick.length > 0 && (
             <nav aria-label={tr("Actions rapides")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -172,6 +175,9 @@ export default function Home() {
 
           {business === undefined && <Skeleton />}
           {admin && <AdminTiles b={admin} />}
+          <a href={`/${uiLang()}/privacy-policy`} target="_blank" rel="noreferrer" className="order-2 self-center py-2 text-xs text-fg/50">
+            {tr("Politique de confidentialité")}
+          </a>
         </main>
       </ion-content>
     </div>

@@ -1,5 +1,6 @@
-# Checks that the Android and iPhone apps (mobile/) build. On main, a new "version" in mobile/package.json is signed
-# and published as a GitHub release: app.psiprod.com offers it, and the installed apps announce it.
+# Checks that the Android and iPhone apps (mobile/) build. On main (or when run by hand), a new "version" in
+# mobile/package.json is signed and published as a GitHub release: app.psiprod.com offers it, and the installed apps
+# announce it. Without the ANDROID_SIGNING_KEY secret, the unsigned app waits in a draft release: see mobile/README.md.
 name: Mobile app
 
 on:
@@ -41,7 +42,7 @@ jobs:
         working-directory: mobile/android
 
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     needs: android
     runs-on: ubuntu-latest
     permissions:
@@ -58,15 +59,15 @@ jobs:
         run: |
           tag="mobile-v$(jq -r .version package.json)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if gh release view "$tag" > /dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null)" = "false" ]; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
       - name: Read the signing key
         if: steps.version.outputs.new == 'true'
         env:
           KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
         run: |
           if [ -z "$KEY" ]; then
-            echo "::error::Add the ANDROID_SIGNING_KEY secret (Settings > Secrets and variables > Actions), then re-run this job."
-            exit 1
+            echo "::warning::No ANDROID_SIGNING_KEY secret (Settings > Secrets and variables > Actions): the app will wait, unsigned, in a draft release."
+            exit 0
           fi
           echo "::add-mask::${KEY%%:*}"
           printf '%s' "${KEY#*:}" | base64 -d > "$RUNNER_TEMP/psiprod.p12"
@@ -90,8 +91,15 @@ jobs:
           npm ci
           npx cap sync android
           (cd android && ./gradlew -I ci.init.gradle assembleRelease)
-          cp android/app/build/outputs/apk/release/app-release.apk PSIPROD.apk
-          gh release create "${{ steps.version.outputs.tag }}" PSIPROD.apk --latest --target "$GITHUB_SHA" \
+          tag="${{ steps.version.outputs.tag }}"
+          gh release delete "$tag" --yes 2> /dev/null || true # an older draft
+          if [ -n "$ANDROID_KEYSTORE_FILE" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk PSIPROD.apk
+            set -- PSIPROD.apk --latest
+          else
+            set -- android/app/build/outputs/apk/release/app-release-unsigned.apk --draft
+          fi
+          gh release create "$tag" "$@" --target "$GITHUB_SHA" \
             --title "PSIPROD app $(jq -r .version package.json)" --notes "Install it from https://app.psiprod.com"
 
   ios:

@@ -3,6 +3,8 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "../components/Logo";
 import { api } from "../lib/api";
+import { inApp } from "../lib/app-mode";
+import { leavePush, syncPush } from "../lib/push";
 import { cn } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
@@ -481,6 +483,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   }, []);
 
   const logout = useCallback(async () => {
+    await leavePush("admin").catch(() => {});
     try {
       await api("auth/logout", { method: "POST" });
     } catch (e) {
@@ -639,6 +642,11 @@ export default function AdminApp() {
       .catch(() => setUser(null));
     return () => html.classList.remove("admin-mode", "admin-dark");
   }, []);
+
+  const signedIn = user?.id;
+  useEffect(() => {
+    if (signedIn && inApp) void syncPush().catch(() => {});
+  }, [signedIn]);
 
   if (user === undefined) {
     return (

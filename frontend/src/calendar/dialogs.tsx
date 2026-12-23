@@ -4,7 +4,8 @@ import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, Toggle } from "../suite/ui";
-import { enablePush, pushEnabled, pushSupported } from "../webmail/push";
+import { isNative } from "../lib/app-mode";
+import { enablePush, pushEnabled, pushSupported } from "../lib/push";
 import { Check, Group, ReminderList, Select, Swatches, errorText, PALETTE } from "./form";
 import { GoogleAccount } from "./GoogleAccount";
 import { calendarName } from "./Sidebar";
@@ -462,7 +463,8 @@ export function CalendarSettingsModal({ me, onClose, save, onRooms }: { me: Me; 
           <ReminderList value={v.reminders} onChange={(reminders) => set({ reminders })} />
         </Group>
         <div className="space-y-4">
-          <Group label={t("Notifications on this device")}>
+          {/* In the installed app: on its home page. */}
+          {!isNative && <Group label={t("Notifications on this device")}>
             {perm === "granted" && (push || !pushSupported()) ? (
               <p className="text-sm text-fg/70">
                 {push && t("On. You also hear about new events of the team when the app is closed.")} {t("Reminders appear while the calendar is open in a tab.")}
@@ -472,7 +474,7 @@ export function CalendarSettingsModal({ me, onClose, save, onRooms }: { me: Me; 
             ) : (
               <Button onClick={() => void allow()}>{t("Allow notifications")}</Button>
             )}
-          </Group>
+          </Group>}
           {me.user.role === "admin" && <Button onClick={onRooms}>{t("Rooms and equipment")}</Button>}
         </div>
       </form>

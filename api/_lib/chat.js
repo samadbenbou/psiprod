@@ -20,6 +20,7 @@
  */
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
+import { pushToAdmins } from './push.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { one, query, rateLimit, rows, scalar, settingSet, settingsAll } from './db.js';
 import { mailConfigured, sendMail } from './mail.js';
@@ -507,6 +508,9 @@ async function guardAction(ip, conv) {
   if (Number(await scalar('SELECT COUNT(*) FROM chat_messages WHERE conversation_id = $1', [conv.id])) >= MAX_MESSAGES) fail(429, 'too_many_requests');
 }
 
+/** Phones of the team: a visitor waits for a person. @param {any} conv @param {string} text */
+const pushChat = (conv, text) => pushToAdmins('inbox', 'chat', { name: conv.name || conv.email || '', text, url: `/admin/chat?c=${conv.id}`, tag: `chat-${conv.id}` });
+
 /** Flag a conversation for the team, and notify them (first request, or the chat had been closed). @param {import('node:http').IncomingMessage} req @param {any} conv */
 async function requestHuman(req, conv) {
   const first = !conv.handoff || conv.status === 'closed';
@@ -516,6 +520,7 @@ async function requestHuman(req, conv) {
   );
   if (first) {
     const { chat, site } = await loadSettings();
+    pushChat(c, '');
     if (chat.notify) waitUntil(notifyTeam(req, c, site).catch((e) => console.error('PSIPROD chat mail failed:', e?.message)));
     waitUntil(recordEvent(req, 'chat', c.page || '/').catch(() => {}));
   }
@@ -654,6 +659,7 @@ export async function chatPublicRoute(req, res, seg, method) {
          status = 'open', lang = $2${needsReply ? ', needs_reply = true' : ''} WHERE id = $1 RETURNING *`,
       [conv.id, lang],
     );
+    if (conv.needs_reply && intent !== 'human') pushChat(conv, text);
     return sendJson(res, 200, { token: conv.token, messages: out, state: stateOf(conv) });
   }
 

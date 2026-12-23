@@ -10,6 +10,7 @@
  *          /api/careers/...         job applications (CV upload + form)
  *          GET  /api/doc/<token>    shared commercial document (read-only link)
  *          /api/calendar/...        calendar app, booking pages, .ics feeds (_lib/calendar.js)
+ *          /api/push                notifications of this device, for the sessions open on it (_lib/push.js)
  *          GET  /sitemap.xml
  * Auth:    POST /api/auth/login | /api/auth/logout, GET /api/auth/me, two-step codes, passkeys,
  *          forgot / reset password (_lib/security.js)
@@ -38,10 +39,11 @@ import { qrAdminRoute } from './_lib/qr.js';
 import { assistantRoute } from './_lib/assistant.js';
 import { staffFilesRoute } from './_lib/staff-files.js';
 import { calendarAdminRoute, calendarRoute } from './_lib/calendar.js';
-import { mailAccountsRoute, mailRoute } from './_lib/webmail.js';
 import { cookiesAdminRoute, couponsAdminRoute, popupAdminRoute, referralPublicRoute, referralsAdminRoute } from './_lib/promo-admin.js';
 import { leadsAdminRoute, popupRoute, unsubscribeRoute } from './_lib/promo-leads.js';
 import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
+import { currentAccount, mailAccountsRoute, mailRoute } from './_lib/webmail.js';
+import { pushRoute, pushToAdmins } from './_lib/push.js';
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -108,6 +110,7 @@ async function route(req, res) {
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
+  if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
   if (seg[0] === 'calendar') return calendarRoute(req, res, seg, method);
   // Uploaded files on S3-compatible storage: /api/media/f/<key> -> signed redirect.
   if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));
@@ -129,10 +132,12 @@ async function route(req, res) {
     const clean = (/** @type {string} */ k, /** @type {number} */ len) => [...str(input[k]).trim()].slice(0, len).join('');
     const lang = LANGS.includes(/** @type {any} */ (input.lang)) ? String(input.lang) : 'en';
     const row = { phone: clean('phone', 60), company: clean('company', 190), service: clean('service', 190), budget: clean('budget', 60) };
-    await query(
-      'INSERT INTO messages (name, email, phone, company, service, budget, message, lang, ip) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+    const saved = await query(
+      'INSERT INTO messages (name, email, phone, company, service, budget, message, lang, ip) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id',
       [name, email, row.phone, row.company, row.service, row.budget, message, lang, ip],
     );
+    const id = saved.rows[0].id;
+    pushToAdmins('inbox', 'message', { name, text: [row.service, message].filter(Boolean).join(' — '), url: `/admin/messages?id=${id}`, tag: `msg-${id}` });
     if (mailConfigured()) {
       const settings = await settingsAll();
       const to = str(settings.notify_email || settings.contact_email);

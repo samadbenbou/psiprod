@@ -123,5 +123,45 @@
   "fr": "Touchez pour la télécharger. Vous restez connecté.",
   "en": "Tap to download it. You stay signed in.",
   "ar": "اضغط للتنزيل. يبقى تسجيل دخولك محفوظًا."
+ },
+ "Nouveaux e-mails, rendez-vous de l'équipe, messages du site, live chat et candidatures.": {
+  "fr": "Nouveaux e-mails, rendez-vous de l'équipe, messages du site, live chat et candidatures.",
+  "en": "New emails, team events, website messages, live chat and applications.",
+  "ar": "الرسائل الجديدة ومواعيد الفريق ورسائل الموقع والدردشة المباشرة وطلبات التوظيف."
+ },
+ "Activer les notifications": {
+  "fr": "Activer les notifications",
+  "en": "Turn on notifications",
+  "ar": "تفعيل الإشعارات"
+ },
+ "Notifications activées sur ce téléphone": {
+  "fr": "Notifications activées sur ce téléphone",
+  "en": "Notifications are on for this phone",
+  "ar": "الإشعارات مفعّلة على هذا الهاتف"
+ },
+ "Désactiver": {
+  "fr": "Désactiver",
+  "en": "Turn off",
+  "ar": "إيقاف"
+ },
+ "Les notifications sont bloquées. Autorisez PSIPROD dans les réglages du téléphone, puis réessayez.": {
+  "fr": "Les notifications sont bloquées. Autorisez PSIPROD dans les réglages du téléphone, puis réessayez.",
+  "en": "Notifications are blocked. Allow PSIPROD in the phone settings, then try again.",
+  "ar": "الإشعارات محظورة. اسمح لتطبيق PSIPROD من إعدادات الهاتف ثم أعد المحاولة."
+ },
+ "Les notifications n'ont pas pu être modifiées. Vérifiez votre connexion et réessayez.": {
+  "fr": "Les notifications n'ont pas pu être modifiées. Vérifiez votre connexion et réessayez.",
+  "en": "Notifications could not be changed. Check your connection and try again.",
+  "ar": "تعذّر تغيير الإشعارات. تحقق من الاتصال ثم أعد المحاولة."
+ },
+ "Sur iPhone, ajoutez d'abord cette page à l'écran d'accueil (Partager > Sur l'écran d'accueil), puis ouvrez PSIPROD depuis son icône.": {
+  "fr": "Sur iPhone, ajoutez d'abord cette page à l'écran d'accueil (Partager > Sur l'écran d'accueil), puis ouvrez PSIPROD depuis son icône.",
+  "en": "On iPhone, first add this page to the Home Screen (Share > Add to Home Screen), then open PSIPROD from its icon.",
+  "ar": "على iPhone، أضف هذه الصفحة أولًا إلى الشاشة الرئيسية (مشاركة > إضافة إلى الشاشة الرئيسية) ثم افتح PSIPROD من أيقونته."
+ },
+ "Politique de confidentialité": {
+  "fr": "Politique de confidentialité",
+  "en": "Privacy policy",
+  "ar": "سياسة الخصوصية"
  }
 }
