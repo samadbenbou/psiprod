@@ -94,11 +94,6 @@
   "en": "Open the AI assistant ({key})",
   "ar": "فتح المساعد الذكي ({key})"
  },
- "Assistant IA ({key})": {
-  "fr": "Assistant IA ({key})",
-  "en": "AI assistant ({key})",
-  "ar": "المساعد الذكي ({key})"
- },
  "Deux photos maximum par message (par exemple recto et verso).": {
   "fr": "Deux photos maximum par message (par exemple recto et verso).",
   "en": "Two photos at most per message (for example front and back).",
@@ -1098,5 +1093,20 @@
   "fr": "Votre demande passe par des services externes : Groq (IA), et Google ou Apple pour la voix.",
   "en": "Your request goes through outside services: Groq (AI), and Google or Apple for speech.",
   "ar": "يمر طلبك عبر خدمات خارجية: Groq (الذكاء الاصطناعي)، وGoogle أو Apple للصوت."
+ },
+ "Assistant IA ({key}) · glissez pour le déplacer": {
+  "fr": "Assistant IA ({key}) · glissez pour le déplacer",
+  "en": "AI assistant ({key}) · drag to move it",
+  "ar": "المساعد الذكي ({key}) · اسحبه لنقله"
+ },
+ "Le bouton cache quelque chose ? Glissez-le ailleurs avec le doigt ou la souris.": {
+  "fr": "Le bouton cache quelque chose ? Glissez-le ailleurs avec le doigt ou la souris.",
+  "en": "Is the button hiding something? Drag it elsewhere with your finger or mouse.",
+  "ar": "هل يحجب الزر شيئًا؟ اسحبه إلى مكان آخر بإصبعك أو بالفأرة."
+ },
+ "Remettre le bouton à sa place": {
+  "fr": "Remettre le bouton à sa place",
+  "en": "Put the button back",
+  "ar": "إعادة الزر إلى مكانه"
  }
 }

@@ -1,12 +1,13 @@
 /**
  * Floating AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
- * - Round button at the bottom end of the screen (raised above sticky save bars and dialog footers).
+ * - Round button at the bottom end of the screen (raised above sticky save bars and dialog footers). It can be dragged
+ *   anywhere, or moved with the arrow keys; the place is remembered on this device.
  * - Side panel on desktop, bottom sheet on phones. Ctrl/Cmd + J toggles it.
  * - "Désactiver l’assistant" hides everything (remembered in this browser); turn it back on in Mon compte or with
  *   Ctrl/Cmd + J. Every action stays available manually.
  */
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../../lib/api";
 import { cn } from "../../lib/utils";
@@ -18,7 +19,7 @@ import { CinScanBox, type ScanOutcome } from "./CinScan";
 import { AIcon } from "./icons";
 import { downscale, type Shot } from "./image";
 import { VOICE_LANGS, readVoiceLang, saveVoiceLang, useSpeech, type SpeechError, type VoiceLang } from "./speech";
-import { loadAiStatus, openForm, setAssistantEnabled, setAssistantOpen, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
+import { loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
 
 type Img = { url: string; base64?: string; blob?: Blob };
 type Msg =
@@ -118,6 +119,105 @@ function useLift(active: boolean, mobile: boolean) {
   return lift;
 }
 
+const EDGE = 8;
+const clamp = (v: number, min: number, max: number) => Math.min(Math.max(min, max), Math.max(min, v));
+
+/** The area where the round button can go: below the status bar and above the tab bar of the app. */
+function buttonArea(size: number) {
+  const top = (parseFloat(getComputedStyle(document.body).paddingTop) || 0) + EDGE;
+  const bar = document.querySelector("[data-assistant-avoid]")?.getBoundingClientRect();
+  const bottom = bar?.height ? bar.top : window.innerHeight;
+  return { left: EDGE, top, width: Math.max(1, document.documentElement.clientWidth - size - 2 * EDGE), height: Math.max(1, bottom - size - EDGE - top) };
+}
+
+/** Dragging of the round button. `at` is its position once the user has moved it. */
+function useDrag(mobile: boolean, active: boolean) {
+  const { places } = useAssistant();
+  const key = mobile ? "phone" : "desktop";
+  const place = places[key];
+  const size = mobile ? 48 : 56;
+  const [live, setLive] = useState<{ left: number; top: number } | null>(null);
+  const [, redraw] = useState(0);
+  const from = useRef<{ id: number; x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+
+  useEffect(() => {
+    if (!active || !place) return;
+    const h = () => redraw((n) => n + 1);
+    // Once more after the first paint: the tab bar of the app may be drawn after the button.
+    const t = window.setTimeout(h, 400);
+    window.addEventListener("resize", h);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("resize", h);
+    };
+  }, [active, place]);
+
+  const within = (left: number, top: number) => {
+    const a = buttonArea(size);
+    return { left: clamp(left, a.left, a.left + a.width), top: clamp(top, a.top, a.top + a.height) };
+  };
+  const save = (p: { left: number; top: number }) => {
+    const a = buttonArea(size);
+    placeButton(key, { x: clamp((p.left - a.left) / a.width, 0, 1), y: clamp((p.top - a.top) / a.height, 0, 1) });
+  };
+
+  let at = live;
+  if (!at && place) {
+    const a = buttonArea(size);
+    at = { left: a.left + place.x * a.width, top: a.top + place.y * a.height };
+  }
+
+  const finish = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const f = from.current;
+    if (!f || f.id !== e.pointerId) return;
+    from.current = null;
+    if (f.moved && live) save(live);
+    setLive(null);
+  };
+
+  return {
+    at,
+    dragging: !!live,
+    /** True once after a drag: the click that ends it must not open the panel. */
+    wasDragged: () => {
+      const v = dragged.current;
+      dragged.current = false;
+      return v;
+    },
+    handlers: {
+      onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
+        dragged.current = false;
+        if (e.button !== 0 || from.current) return;
+        const b = e.currentTarget;
+        const r = b.getBoundingClientRect();
+        // From the centre: the button may be scaled at this moment.
+        from.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left + r.width / 2 - size / 2, top: r.top + r.height / 2 - size / 2, moved: false };
+        b.setPointerCapture(e.pointerId);
+      },
+      onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
+        const f = from.current;
+        if (!f || f.id !== e.pointerId) return;
+        const dx = e.clientX - f.x;
+        const dy = e.clientY - f.y;
+        if (!f.moved && Math.hypot(dx, dy) < 8) return;
+        f.moved = true;
+        dragged.current = true;
+        setLive(within(f.left + dx, f.top + dy));
+      },
+      onPointerUp: finish,
+      onPointerCancel: finish,
+      onKeyDown: (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+        const step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
+        if (!step || e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        const r = e.currentTarget.getBoundingClientRect();
+        save(within(r.left + r.width / 2 - size / 2 + step[0], r.top + r.height / 2 - size / 2 + step[1]));
+      },
+    },
+  };
+}
+
 const SPEECH_ERRORS: Record<SpeechError, string> = {
   unsupported: "La dictée vocale n’est pas disponible dans ce navigateur. Utilisez Chrome, Edge ou Safari, ou le micro du clavier de votre téléphone.",
   "not-allowed": "Accès au micro refusé. Autorisez le micro pour ce site dans les réglages du navigateur.",
@@ -166,7 +266,8 @@ export default function AssistantPanel() {
     return () => window.removeEventListener("keydown", h);
   }, [enabled, open]);
 
-  const lift = useLift(enabled && !open, mobile);
+  const drag = useDrag(mobile, enabled && !open);
+  const lift = useLift(enabled && !open && !drag.at, mobile);
 
   const close = useCallback(() => {
     setAssistantOpen(false);
@@ -186,14 +287,22 @@ export default function AssistantPanel() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.7 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            onClick={() => setAssistantOpen(true)}
-            style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${(mobile ? 16 : 24) + lift}px)` }}
+            onClick={() => !drag.wasDragged() && setAssistantOpen(true)}
+            {...drag.handlers}
+            // Phones may skip the click of the first tap after a drag, so a finger opens the panel itself (and no click follows).
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              if (!drag.wasDragged()) setAssistantOpen(true);
+            }}
+            style={drag.at ?? { bottom: `calc(env(safe-area-inset-bottom, 0px) + ${(mobile ? 16 : 24) + lift}px)` }}
             className={cn(
-              "group fixed end-4 z-[105] grid place-items-center rounded-full bg-gradient-to-br from-brand to-brand-600 text-white shadow-[0_10px_30px_-8px_rgba(237,33,35,0.55)] ring-1 ring-white/20 transition-[bottom,transform] duration-300 hover:scale-105 active:scale-95 sm:end-6",
+              "group fixed z-[105] grid touch-none select-none place-items-center rounded-full bg-gradient-to-br from-brand to-brand-600 text-white shadow-[0_10px_30px_-8px_rgba(237,33,35,0.55)] ring-1 ring-white/20 transition-[bottom,transform] duration-300",
+              !drag.at && "end-4 sm:end-6",
+              drag.dragging ? "scale-110 cursor-grabbing" : "hover:scale-105 active:scale-95",
               mobile ? "h-12 w-12" : "h-14 w-14",
             )}
             aria-label={tr("Ouvrir l’assistant IA ({key})", { key: shortcutLabel() })}
-            title={tr("Assistant IA ({key})", { key: shortcutLabel() })}
+            title={tr("Assistant IA ({key}) · glissez pour le déplacer", { key: shortcutLabel() })}
           >
             <Icon name="sparkles" className={mobile ? "h-5 w-5" : "h-6 w-6"} />
           </motion.button>
