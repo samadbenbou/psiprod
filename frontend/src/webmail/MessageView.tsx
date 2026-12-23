@@ -1,5 +1,5 @@
-import { cn } from "../lib/utils";
 import { useMemo, useState } from "react";
+import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { Avatar, Button, IconButton } from "../suite/ui";
@@ -7,8 +7,9 @@ import { detectDates, type FoundDate } from "./dates";
 import { EventModal } from "./EventModal";
 import { formatBytes, formatFull, utcDate } from "./format";
 import { HtmlBody, TextBody } from "./MessageBody";
-import { MoveSelect, actionsFor } from "./MessageList";
+import { ActionButtons, MoveSelect, actionsFor } from "./MessageList";
 import { useT } from "./strings";
+import { TranslateBar, type Translation } from "./TranslateBar";
 import type { EmailFull, Folder, MailAction, Place } from "./types";
 
 export function MessageView({
@@ -38,7 +39,7 @@ export function MessageView({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center border-b border-fg/[0.06] px-2 py-1.5 md:px-4">
         <IconButton icon="back" label={t("Back to messages")} onClick={onBack} className={showBack ? "rtl:rotate-180" : "md:hidden rtl:rotate-180"} />
-        {actionsFor(place).filter(([a]) => a !== "read").map(([a, icon, label]) => <IconButton key={a} icon={icon} label={t(label)} onClick={() => onAction(a)} />)}
+        <ActionButtons actions={actionsFor(place).filter(([a]) => a !== "read")} onAction={onAction} />
         {movable && <MoveSelect folders={folders.filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
       </div>
 
@@ -84,6 +85,7 @@ function Message({ m, onStar, onDate }: { m: EmailFull; onStar: () => void; onDa
   const base = useMemo(() => utcDate(m.created_at), [m.created_at]);
   const incoming = m.direction === "inbound";
   const dates = useMemo(() => (incoming ? detectDates(`${m.subject || ""}\n${m.body_text || ""}`, base, 5) : []), [m, base, incoming]);
+  const [translation, setTranslation] = useState<Translation | null>(null);
   const label = (d: FoundDate) => new Date(`${d.date}T${d.time || "12:00"}`).toLocaleString(locale, { weekday: "short", day: "numeric", month: "short", ...(d.time ? { hour: "2-digit", minute: "2-digit" } : {}) });
 
   return (
@@ -117,8 +119,15 @@ function Message({ m, onStar, onDate }: { m: EmailFull; onStar: () => void; onDa
         </div>
       )}
 
+      {(m.body_text || m.subject) && !["drafts", "scheduled"].includes(m.folder) && <TranslateBar id={m.id} shown={translation} onShow={setTranslation} />}
+
       <div className="mt-4">
-        {m.body_html ? <HtmlBody html={m.body_html} base={base} title={t("Message")} onDate={onDate} /> : <TextBody text={m.body_text || t("(empty message)")} base={base} label={t("Add to calendar")} onDate={onDate} />}
+        {translation ? (
+          <div dir={translation.lang === "ar" ? "rtl" : "ltr"} lang={translation.lang} className="whitespace-pre-wrap break-words text-start text-sm leading-relaxed">
+            {translation.subject && <p className="mb-3 font-semibold">{translation.subject}</p>}
+            {translation.text}
+          </div>
+        ) : m.body_html ? <HtmlBody html={m.body_html} base={base} title={t("Message")} onDate={onDate} /> : <TextBody text={m.body_text || t("(empty message)")} base={base} label={t("Add to calendar")} onDate={onDate} />}
       </div>
 
       {m.attachments.length > 0 && (

@@ -22,6 +22,18 @@ export function actionsFor(place: Place): [MailAction, string, string][] {
   return [...base, f === "archive" || f === "custom" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
 }
 
+/** The actions as icons; reporting spam is also written out, so that it is easy to find. */
+export function ActionButtons({ actions, onAction }: { actions: [MailAction, string, string][]; onAction: (a: MailAction) => void }) {
+  const t = useT();
+  return actions.map(([a, icon, label]) =>
+    a === "spam" || a === "not_spam" ? (
+      <Button key={a} variant="ghost" className="h-9 gap-1.5 px-2.5 text-[13px]" onClick={() => onAction(a)}><I n={icon} />{t(label)}</Button>
+    ) : (
+      <IconButton key={a} icon={icon} label={t(label)} onClick={() => onAction(a)} />
+    ),
+  );
+}
+
 export function MoveSelect({ folders, onMove }: { folders: Folder[]; onMove: (id: number) => void }) {
   const t = useT();
   if (!folders.length) return null;
@@ -90,7 +102,7 @@ export function MessageList({
         {some ? (
           <div className={cn("flex min-w-0 flex-1 items-center", compact ? "order-last basis-full" : "flex-wrap")}>
             <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: checked.size })}</span>
-            {actionsFor(place).map(([a, icon, label]) => <IconButton key={a} icon={icon} label={t(label)} onClick={() => onAction(a)} />)}
+            <ActionButtons actions={actionsFor(place)} onAction={onAction} />
             {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
           </div>
         ) : (
