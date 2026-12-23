@@ -10,7 +10,7 @@ enum App: Int, CaseIterable {
     var title: String { [t("Administration", "Admin", "الإدارة"), t("Mail", "Mail", "البريد"), t("Calendrier", "Calendar", "التقويم")][rawValue] }
 }
 
-let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
 let downloadPage = URL(string: "https://app.psiprod.com")!
 let language = Bundle.main.preferredLocalizations.first?.prefix(2) ?? "fr"
 
@@ -36,7 +36,7 @@ final class Browser: NSWindowController, NSWindowDelegate, NSToolbarDelegate, WK
     init(configuration: WKWebViewConfiguration? = nil) {
         let configuration = configuration ?? {
             let c = WKWebViewConfiguration()
-            c.applicationNameForUserAgent = "Version/18.0 Safari/605.1.15 PSIPROD-Mac/\(version)"
+            c.applicationNameForUserAgent = "Version/18.0 Safari/605.1.15 PSIPROD-Mac/\(appVersion)"
             c.preferences.javaScriptCanOpenWindowsAutomatically = true
             return c
         }()
@@ -307,7 +307,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
             let latest = release?.assets.map(\.name).first { $0.hasPrefix("PSIPROD-Mac-") && $0.hasSuffix(".dmg") }?.dropFirst(12).dropLast(4)
             DispatchQueue.main.async {
                 let alert = NSAlert()
-                if let latest, String(latest).compare(version, options: .numeric) == .orderedDescending {
+                if let latest, String(latest).compare(appVersion, options: .numeric) == .orderedDescending {
                     alert.messageText = t("Nouvelle version \(latest) disponible", "New version \(latest) available", "يتوفر إصدار جديد \(latest)")
                     alert.informativeText = t("Téléchargez-la, puis glissez-la dans Applications à la place de l'ancienne. Vous restez connecté.",
                                               "Download it, then drag it to Applications to replace the old one. You stay signed in.",
@@ -317,7 +317,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
                     if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(downloadPage) }
                 } else if !quiet {
                     alert.messageText = release == nil ? t("Impossible de vérifier. Réessayez plus tard.", "Could not check. Try again later.", "تعذّر التحقق. حاول لاحقًا.")
-                        : t("PSIPROD \(version) est à jour.", "PSIPROD \(version) is up to date.", "PSIPROD \(version) محدّث.")
+                        : t("PSIPROD \(appVersion) est à jour.", "PSIPROD \(appVersion) is up to date.", "PSIPROD \(appVersion) محدّث.")
                     alert.runModal()
                 }
             }
