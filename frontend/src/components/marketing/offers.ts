@@ -18,10 +18,20 @@ const write = (key: string, value: unknown) => {
 
 /* ------------------------------------------------------------ popup */
 
-const POPUP_KEY = "psi_popup";
-/** Dismissed, or already signed up: the popup never opens again in this browser. */
-export const closePopupForGood = () => write(POPUP_KEY, 1);
-export const popupClosed = () => read(POPUP_KEY) !== null;
+const POPUP_KEY = "psi_popup_v2";
+/** Languages in which the visitor closed the popup, or "done" once they signed up or booked. */
+const popupState = () => read<Lang[] | "done">(POPUP_KEY) ?? [];
+/** Signed up or booked: the popup never opens again in this browser. */
+export const closePopupForGood = () => write(POPUP_KEY, "done");
+/** Closed without signing up: it does not open again in this language. */
+export function closePopupIn(lang: Lang) {
+  const state = popupState();
+  if (state !== "done" && !state.includes(lang)) write(POPUP_KEY, [...state, lang]);
+}
+export function popupClosed(lang: Lang) {
+  const state = popupState();
+  return state === "done" || state.includes(lang);
+}
 
 /* ------------------------------------------------------------ invitations */
 

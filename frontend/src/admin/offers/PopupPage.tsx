@@ -23,7 +23,7 @@ export default function PopupPage() {
   );
   return (
     <>
-      <PageHeader title="Offer popup" description="A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it or signs up does not see it again." />
+      <PageHeader title="Offer popup" description="A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it does not see it again in that language, and one who signs up never sees it again." />
       {!form ? (
         <Loading />
       ) : (
@@ -42,7 +42,7 @@ export default function PopupPage() {
           <div className="space-y-6">
             <Card title="Display">
               <div className="space-y-5">
-                <Toggle checked={form.enabled} onChange={(v) => set("enabled", v)} label="Show the popup" hint="On the home page, after the visitor has answered the cookie banner." />
+                <Toggle checked={form.enabled} onChange={(v) => set("enabled", v)} label="Show the popup" hint="On the home page, in every language of the website." />
                 <Field label="Opens" hint={form.trigger === "exit" ? "Phones have no pointer that leaves the page: the delay below is used there." : undefined}>
                   <Select value={form.trigger} onChange={(e) => set("trigger", e.target.value as Settings["trigger"])}>
                     <option value="delay">{tr("After a delay")}</option>

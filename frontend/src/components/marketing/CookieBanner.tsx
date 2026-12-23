@@ -46,7 +46,6 @@ export function CookieBanner({ settings, marketing }: { settings: PromoSettings[
     if ((applied.analytics && !v.analytics) || (applied.marketing && !v.marketing)) return window.location.reload();
     setConsent(v);
     setOpen("");
-    window.dispatchEvent(new Event("psi:consent-done"));
   };
 
   return <AnimatePresence>{open && <BannerCard key="cookies" settings={settings} preferences={open === "preferences"} onPreferences={() => setOpen("preferences")} initial={applied} onChoose={choose} />}</AnimatePresence>;
