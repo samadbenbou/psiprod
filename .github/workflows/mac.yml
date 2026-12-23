@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: macos-15-intel # the Apple silicon machines are often all taken
     timeout-minutes: 20
     permissions:
       contents: write
