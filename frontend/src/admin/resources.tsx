@@ -8,7 +8,7 @@ import { cn } from "../lib/utils";
 import { FaqLanguagesButton, LangChips, faqLangSummary } from "./chat/FaqLanguages";
 import { CaptionsField, SeoField, TrTextField } from "./marketing/fields";
 import { AiAssist } from "./ai";
-import { CorrectAllButton } from "./CorrectAll";
+import { FixItemButton, FixListButton } from "./AiFix";
 import { GalleryField, MediaField, MediaThumb } from "./media";
 import { ProductionVideosPanel, VideoLinkField, VideoThumb, YoutubeImportButton, videoSourceLabel } from "./videos";
 import {
@@ -676,7 +676,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
         description={trNode(def.description)}
         actions={
           <>
-            {def.key === "posts" && <CorrectAllButton rows={items} onApply={applyCorrections} />}
+            <FixListButton rows={items} resource={def.key} fields={def.fields} titleOf={(r) => def.title(r as Row)} onApply={applyCorrections} />
             {def.listActions?.({ refs: refList, group: groupFilter, reload: () => void reload() })}
             <Link to={`/admin/${def.key}/new${group && groupFilter ? `?${group.field}=${groupFilter}` : ""}`} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600">
               <Icon name="plus" /> {tr("New")} {trNode(def.singular)}
@@ -868,7 +868,8 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
     return out;
   }, [form, def.fields]);
 
-  const save = async () => {
+  /** `quiet`: the caller shows the messages and gets the errors. */
+  const save = async (form: Record<string, unknown> | null, quiet = false) => {
     if (!form) return;
     const errs: Record<string, boolean> = {};
     for (const [name, f] of Object.entries(def.fields)) {
@@ -879,7 +880,9 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
     if (Object.keys(errs).length) {
       setErrors(errs);
       if (Object.keys(errs).some((k) => k.endsWith("_en"))) setLang("en");
-      fb.error(new Error("Please fill in the required fields (marked with *)."));
+      const e = new Error("Please fill in the required fields (marked with *).");
+      if (quiet) throw e;
+      fb.error(e);
       return;
     }
     setSaving(true);
@@ -895,13 +898,21 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
         : await api<{ item: Row }>(`admin/${def.key}/${id}`, { method: "PUT", json: payload });
       setForm(r.item);
       setSaved(JSON.stringify(r.item));
-      fb.success(isNew ? `${def.singular[0].toUpperCase()}${def.singular.slice(1)} created` : "Changes saved");
+      if (!quiet) fb.success(isNew ? `${def.singular[0].toUpperCase()}${def.singular.slice(1)} created` : "Changes saved");
       if (isNew) navigate(`/admin/${def.key}/${r.item.id}`, { replace: true });
     } catch (e) {
+      if (quiet) throw e;
       fb.error(e);
     } finally {
       setSaving(false);
     }
+  };
+
+  /** Corrections of the AI: an existing item is saved with them, a new one still has to be created. */
+  const applyFixes = async (_: number, patch: Record<string, string>) => {
+    const next = { ...form, ...patch };
+    setForm(next);
+    if (!isNew) await save(next, true);
   };
 
   const remove = async () => {
@@ -1085,13 +1096,13 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
                 <Icon name="external" className="h-4 w-4" /> {tr("View on site")}
               </a>
             )}
-            {def.key === "posts" && <CorrectAllButton single rows={[form]} onApply={(_, patch) => setForm((f) => ({ ...(f ?? {}), ...patch }))} />}
+            <FixItemButton row={form} saves={!isNew} resource={def.key} fields={def.fields} titleOf={(r) => def.title(r as Row)} onApply={applyFixes} />
             {!isNew && (
               <Button variant="danger" icon="trash" onClick={() => void remove()}>
                 {tr("Delete")}
               </Button>
             )}
-            <Button variant="primary" icon="check" loading={saving} onClick={() => void save()} disabled={!dirty && !isNew}>
+            <Button variant="primary" icon="check" loading={saving} onClick={() => void save(form)} disabled={!dirty && !isNew}>
               {isNew ? tr("Create") : tr("Save")}
             </Button>
           </>
@@ -1100,7 +1111,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void save();
+          void save(form);
         }}
         className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"
       >
@@ -1108,7 +1119,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
         <div className="space-y-6">{def.side.map(renderCard)}</div>
         <button type="submit" className="hidden" />
       </form>
-      <SaveBar dirty={dirty && !isNew} saving={saving} onSave={() => void save()} onReset={() => setForm(JSON.parse(saved))} />
+      <SaveBar dirty={dirty && !isNew} saving={saving} onSave={() => void save(form)} onReset={() => setForm(JSON.parse(saved))} />
     </>
   );
 }

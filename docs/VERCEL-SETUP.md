@@ -53,7 +53,8 @@ project it accepts are written at the top of the file: change them there if the 
 
 Estimate: about 5 long articles in three languages a day. Cloudflare does not train on the content.
 
-It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and article editor). The
+It is used by the ✨ buttons next to the website texts and by **Tout corriger avec l'IA**, which works in the three languages at once: on
+**SEO** it clears every warning a text can clear, on an edit page or a list it corrects, fills the empty fields and writes the SEO. The
 admin cuts long articles into parts and waits when it is asked to. These never use the paid key.
 
 ### Admin assistant and voice
