@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.psiprod.app",
+      "sha256_cert_fingerprints": ["8A:E6:53:AE:61:0D:43:57:F3:09:E1:8F:83:DA:06:3A:D0:0E:CF:82:0A:5D:8F:D8:24:D7:82:11:FB:6D:6F:3D"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": { "namespace": "web", "site": "https://psiprod.com" }
+  }
+]

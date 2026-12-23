@@ -1,3 +1,4 @@
+import { addPasskey, passkeyCancelled, passkeysSupported } from "../admin/webauthn";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { qrSvgPath } from "../admin/qr";
@@ -232,10 +233,61 @@ function Security() {
         text={twoFactor.enabled ? t("On. {n} recovery codes left.", { n: twoFactor.recovery_left }) : t("Even if someone gets your password, they cannot open your inbox without the code from your phone.")}
         action={twoFactor.enabled ? <Button onClick={() => setModal("disable")}>{t("Turn off 2FA")}</Button> : <Button variant="primary" onClick={() => setModal("enable")}>{t("Enable 2FA")}</Button>}
       />
+      <FaceId />
       {modal === "password" && <PasswordModal onClose={close} />}
       {modal === "enable" && <EnableTwoFactor onClose={close} />}
       {modal === "disable" && <DisableTwoFactor onClose={close} />}
     </>
+  );
+}
+
+type Passkey = { id: number; name: string; created_at: string };
+
+/** Face ID, fingerprint and other passkeys of this mailbox. */
+function FaceId() {
+  const t = useT();
+  const { call, toast } = useSuite();
+  const [items, setItems] = useState<Passkey[]>([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => void call<{ items: Passkey[] }>("mail/passkeys").then((r) => setItems(r.items), () => {}), [call]);
+
+  const run = async (what: () => Promise<{ items: Passkey[] } | null>) => {
+    setBusy(true);
+    try {
+      const r = await what();
+      if (r) setItems(r.items);
+    } catch (e) {
+      if (!passkeyCancelled(e)) toast(errorText(e, t), "err");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card
+      icon="faceid"
+      title={t("Face ID or fingerprint")}
+      text={t(passkeysSupported() ? "Sign in without typing your password." : "This browser cannot use Face ID or fingerprint.")}
+      action={
+        passkeysSupported() && (
+          <Button variant={items.length ? "outline" : "primary"} disabled={busy} onClick={() => void run(() => addPasskey<{ items: Passkey[] }>("mail"))}>
+            {t("Add this device")}
+          </Button>
+        )
+      }
+    >
+      {items.length > 0 && (
+        <ul className="divide-y divide-fg/[0.07] text-sm">
+          {items.map((p) => (
+            <li key={p.id} className="flex min-h-12 items-center justify-between gap-3">
+              <bdi className="min-w-0 truncate">{p.name}</bdi>
+              <Button variant="ghost" disabled={busy} onClick={() => void run(() => call<{ items: Passkey[] }>(`mail/passkeys/${p.id}`, { method: "DELETE" }))}>
+                {t("Remove")}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 

@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
+import { passkeyCancelled, passkeySignIn, passkeysSupported } from "../admin/webauthn";
 import { ApiError, api } from "../lib/api";
 import { Logo, LogoMark } from "../components/Logo";
 import type { SuiteApp, SuiteUser } from "./session";
 import { useSuiteT } from "./strings";
 import type { Theme } from "./theme";
+import { I } from "./icons";
 import { Button, Field, IconButton, Input, Notice } from "./ui";
 
 /** Sign-in screen of Mail and Calendar: password, then the 2FA code when the account uses it. */
@@ -17,19 +19,17 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const attempt = async (signIn: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
-      const r = await api<{ user?: SuiteUser; token?: string }>(ticket ? "mail/login/2fa" : "mail/login", {
-        method: "POST",
-        json: ticket ? { token: ticket, code } : { email: email.trim(), password },
-      });
-      if (r.user) await onLogin(r.user);
-      else if (r.token) setTicket(r.token);
+      await signIn();
     } catch (err) {
+      if (passkeyCancelled(err)) {
+        setError(t("Face ID or fingerprint did not go through. If it is not turned on for this device yet, sign in with your password, then turn it on."));
+        return;
+      }
       const reason = err instanceof ApiError ? String(err.data?.error) : "network";
       if (reason === "two_factor_expired") {
         setTicket("");
@@ -42,6 +42,7 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
             too_many_attempts: "Too many attempts. Please wait a few minutes and try again.",
             invalid_code: "This code is not valid.",
             two_factor_expired: "The code has expired. Please sign in again.",
+            passkey_unknown: "No mailbox matches this Face ID or fingerprint. Sign in with your password, then turn it on.",
             network: "Network error. Check your connection and try again.",
           }[reason] || "Sign-in failed. Please try again.",
         ),
@@ -49,6 +50,18 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
     } finally {
       setBusy(false);
     }
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void attempt(async () => {
+      const r = await api<{ user?: SuiteUser; token?: string }>(ticket ? "mail/login/2fa" : "mail/login", {
+        method: "POST",
+        json: ticket ? { token: ticket, code } : { email: email.trim(), password },
+      });
+      if (r.user) await onLogin(r.user);
+      else if (r.token) setTicket(r.token);
+    });
   };
 
   const dark = document.documentElement.classList.contains("admin-dark");
@@ -100,6 +113,11 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
             <Button type="submit" variant="primary" className="h-11 w-full" disabled={busy || (ticket ? !code.trim() : !email.trim() || !password)}>
               {busy ? t("Signing in…") : t(ticket ? "Verify" : "Sign in")}
             </Button>
+            {!ticket && passkeysSupported() && (
+              <Button className="h-11 w-full" disabled={busy} onClick={() => void attempt(async () => onLogin((await passkeySignIn<{ user: SuiteUser }>("mail")).user))}>
+                <I n="faceid" className="h-5 w-5" /> {t("Face ID or fingerprint")}
+              </Button>
+            )}
             {ticket && (
               <Button variant="ghost" className="w-full" onClick={() => (setTicket(""), setCode(""), setError(""))}>
                 {t("Back")}

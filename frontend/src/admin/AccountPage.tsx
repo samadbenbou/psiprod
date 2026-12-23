@@ -7,7 +7,7 @@ import { qrSvgPath } from "./qr";
 import { roleLabel } from "./roles";
 import { Avatar, CodeInput, LOGIN_METHOD, PasswordStrength, readLastAccount, writeLastAccount } from "./security-ui";
 import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, PasswordInput, formatDate, useFeedback, useLoad } from "./ui";
-import { createPasskey, passkeyCancelled, passkeysSupported, platformAuthenticator } from "./webauthn";
+import { addPasskey as registerPasskey, passkeyCancelled, passkeysSupported, platformAuthenticator } from "./webauthn";
 import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 import { AssistantPrefs } from "./assistant/AssistantPrefs";
@@ -348,10 +348,8 @@ export function AccountPage() {
   const addPasskey = async () => {
     setAddingKey(true);
     try {
-      const o = await api<{ token: string; options: Record<string, unknown> }>("admin/account/passkeys/options", { method: "POST" });
-      const credential = await createPasskey(o.options);
-      const r = await api<{ security: Security }>("admin/account/passkeys", { method: "POST", json: { token: o.token, credential } });
-      setSecurity(r.security);
+      const r = await registerPasskey<{ security: Security }>("admin");
+      if (r) setSecurity(r.security);
       const last = readLastAccount();
       writeLastAccount({ ...(last ?? {}), name: user?.name ?? "", email: user?.email ?? "", avatar: user?.avatar ?? "", passkey: true });
       fb.success("Face ID / clé d'accès ajoutée. Vous pouvez l'utiliser à la prochaine connexion.");

@@ -6,15 +6,19 @@ import { Icon } from "../admin/icons";
 import { applyUiLang, setUiLang, tr, trn, UI_LANGS, uiLang, uiLocale } from "../admin/i18n";
 import { can, type Section } from "../admin/roles";
 import { useTheme } from "../admin/theme";
+import { passkeyCancelled, passkeyHere, passkeySignIn, passkeysSupported, type SignInTo } from "../admin/webauthn";
 import { Card } from "../admin/ui";
 import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, toWall } from "../calendar/time";
 import type { CalItem, Me } from "../calendar/types";
 import { Logo } from "../components/Logo";
 import { ApiError, api } from "../lib/api";
 import { isNative } from "../lib/app-mode";
+import { syncPush } from "../lib/push";
 import type { ListState } from "../webmail/types";
 import "./ionic";
+import { FaceIdCard } from "./FaceIdCard";
 import { NotificationsCard } from "./NotificationsCard";
+import { Onboarding, onboardingSeen } from "./Onboarding";
 import { DOWNLOAD_PAGE, isNewer, latestRelease } from "./release";
 
 type Overview = { unpaid: { count: number; amount: number }; overdue: { count: number; amount: number } };
@@ -58,6 +62,7 @@ export default function Home() {
   const theme = useTheme();
   const [business, setBusiness] = useState<Loaded<Business>>();
   const [office, setOffice] = useState<Loaded<Office>>();
+  const [intro, setIntro] = useState(() => !onboardingSeen());
 
   const load = useCallback(
     () =>
@@ -123,6 +128,7 @@ export default function Home() {
           <UpdateNotice />
           {/* At the end of the page once it is on. */}
           {(admin || suite) && <NotificationsCard />}
+          {(admin || suite) && <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />}
 
           {quick.length > 0 && (
             <nav aria-label={tr("Actions rapides")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -143,8 +149,8 @@ export default function Home() {
             </div>
           )}
 
-          {office === null && <SignIn to="/mail" icon="mail" title="Boîte mail et calendrier" text="Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous." />}
-          {business === null && <SignIn to="/admin" icon="dashboard" title="Administration" text="Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures." />}
+          {office === null && <SignIn to="/mail" account="mail" onDone={load} icon="mail" title="Boîte mail et calendrier" text="Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous." />}
+          {business === null && <SignIn to="/admin" account="admin" onDone={load} icon="dashboard" title="Administration" text="Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures." />}
 
           {office === undefined && <Skeleton />}
           {suite && (
@@ -175,11 +181,17 @@ export default function Home() {
 
           {business === undefined && <Skeleton />}
           {admin && <AdminTiles b={admin} />}
-          <a href={`/${uiLang()}/privacy-policy`} target="_blank" rel="noreferrer" className="order-2 self-center py-2 text-xs text-fg/50">
-            {tr("Politique de confidentialité")}
-          </a>
+          <div className="order-2 flex flex-wrap justify-center gap-x-5 text-xs text-fg/50">
+            <button type="button" onClick={() => setIntro(true)} className="py-2">
+              {tr("Revoir la présentation")}
+            </button>
+            <a href={`/${uiLang()}/privacy-policy`} target="_blank" rel="noreferrer" className="py-2">
+              {tr("Politique de confidentialité")}
+            </a>
+          </div>
         </main>
       </ion-content>
+      {intro && <Onboarding onDone={() => setIntro(false)} />}
     </div>
   );
 }
@@ -295,7 +307,22 @@ function Section({ title, to, count, children }: { title: string; to: string; co
 const Nothing = ({ children }: { children: ReactNode }) => <p className="px-4 py-6 text-center text-sm text-fg/50">{children}</p>;
 const Skeleton = () => <div className="h-36 animate-pulse rounded-2xl bg-fg/[0.05]" />;
 
-function SignIn({ to, icon, title, text }: { to: string; icon: string; title: string; text: string }) {
+function SignIn({ to, account, icon, title, text, onDone }: { to: string; account: SignInTo; icon: string; title: string; text: string; onDone: () => Promise<unknown> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const faceId = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await passkeySignIn(account);
+      void syncPush().catch(() => {});
+      await onDone();
+    } catch (e) {
+      if (!passkeyCancelled(e)) setError(tr("La connexion n'a pas abouti. Réessayez ou utilisez votre mot de passe."));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Card>
       <div className="flex items-start gap-4">
@@ -305,9 +332,21 @@ function SignIn({ to, icon, title, text }: { to: string; icon: string; title: st
         <div className="min-w-0">
           <h2 className="font-semibold">{tr(title)}</h2>
           <p className="mt-1 text-sm text-fg/55">{tr(text)}</p>
-          <Link to={to} className="mt-4 inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white">
-            {tr("Se connecter")}
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {passkeysSupported() && passkeyHere(account) && (
+              <button type="button" disabled={busy} onClick={() => void faceId()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-60">
+                <Icon name="faceid" className="h-5 w-5" /> {tr("Face ID ou empreinte")}
+              </button>
+            )}
+            <Link to={to} className={`inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold ${passkeysSupported() && passkeyHere(account) ? "border border-fg/10" : "bg-brand text-white"}`}>
+              {tr("Se connecter")}
+            </Link>
+          </div>
+          {error && (
+            <p role="alert" className="mt-3 text-[13px] text-brand-600">
+              {error}
+            </p>
+          )}
         </div>
       </div>
     </Card>

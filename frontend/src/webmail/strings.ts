@@ -311,4 +311,11 @@ export const useT = translator({
   "Google is connected. Use the camera button when you write a message.": ["Google est connecté. Utilisez le bouton caméra lorsque vous écrivez un message.", "تم ربط Google. استخدم زر الكاميرا عند كتابة رسالة."],
   "Google is not connected yet. An administrator must connect it.": ["Google n'est pas encore connecté. Un administrateur doit le connecter.", "لم يتم ربط Google بعد. يجب أن يربطه مسؤول."],
   "Google is not connected yet. The Google keys must first be added in Vercel.": ["Google n'est pas encore connecté. Les clés Google doivent d'abord être ajoutées dans Vercel.", "لم يتم ربط Google بعد. يجب أولًا إضافة مفاتيح Google في Vercel."],
+  "Face ID or fingerprint": ["Face ID ou empreinte", "Face ID أو البصمة"],
+  "Sign in without typing your password.": ["Connectez-vous sans saisir votre mot de passe.", "سجّل الدخول دون كتابة كلمة المرور."],
+  "This browser cannot use Face ID or fingerprint.": ["Ce navigateur ne permet pas Face ID ou l'empreinte.", "هذا المتصفح لا يدعم Face ID أو البصمة."],
+  "Add this device": ["Ajouter cet appareil", "إضافة هذا الجهاز"],
+  "Remove": ["Supprimer", "إزالة"],
+  "Face ID or fingerprint was not recognised. Please try again.": ["Face ID ou l'empreinte n'a pas été reconnu. Réessayez.", "لم يتم التعرف على Face ID أو البصمة. حاول مرة أخرى."],
+  "This device is already added.": ["Cet appareil est déjà ajouté.", "هذا الجهاز مضاف من قبل."],
 });

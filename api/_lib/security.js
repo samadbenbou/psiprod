@@ -30,6 +30,12 @@ import { parseUa } from './analytics.js';
 import { FEATURES, isRole } from './roles.js';
 import { logActivity } from './activity.js';
 
+const DOMAIN = 'psiprod.com';
+/**
+ * Android names the installed app, not the website, as the origin of its passkeys: the SHA-256 of the certificate
+ * that signs it. The same certificate is in frontend/public/.well-known/assetlinks.json.
+ */
+const ANDROID_ORIGIN = 'android:apk-key-hash:iuZTrmENQ1fzCeGPg9oGOtAOz4IKXY_YJNeCEfttbz0';
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 200;
 const RESET_TTL = 3600; // password-reset link, seconds
@@ -268,7 +274,8 @@ async function useTotpCode(user, code) {
 
 /**
  * Relying party for this request. The browser's Origin must be this site (any port on localhost in
- * development). The RP id drops "www." so a passkey works on psiprod.com and www.psiprod.com.
+ * development). The RP id is psiprod.com on all its subdomains, so one passkey works on the website, on
+ * mail.psiprod.com and in the mobile app.
  * @param {import('node:http').IncomingMessage} req
  */
 function relyingParty(req) {
@@ -289,7 +296,7 @@ function relyingParty(req) {
   }
   const host = new URL(origin).hostname;
   if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) fail(400, 'passkeys_need_domain');
-  return { id: host.replace(/^www\./, ''), origin, name: 'PSIPROD Admin' };
+  return { id: host.endsWith(`.${DOMAIN}`) ? DOMAIN : host.replace(/^www\./, ''), origin, name: 'PSIPROD' };
 }
 
 /**
@@ -418,29 +425,64 @@ function checkClientData(raw, type, expected) {
   } catch {
     return fail(400, 'passkey_invalid');
   }
-  if (cd.type !== type || cd.challenge !== expected.challenge || cd.origin !== expected.origin || cd.crossOrigin === true) fail(400, 'passkey_invalid');
+  if (cd.type !== type || cd.challenge !== expected.challenge || (cd.origin !== expected.origin && cd.origin !== ANDROID_ORIGIN) || cd.crossOrigin === true) fail(400, 'passkey_invalid');
 }
 
 /** "iPhone", "Mac", "Windows"… as a default passkey name. */
 const passkeyName = (/** @type {import('node:http').IncomingMessage} */ req) => deviceLabel(req).split(' · ')[0];
 
-/** @param {import('node:http').IncomingMessage} req @param {Record<string, any>} me */
-async function passkeyRegistrationOptions(req, me) {
+/** The challenge sent to the browser, if it is still valid and used on the same site. @param {import('node:http').IncomingMessage} req @param {string} kind @param {string} raw */
+async function takeChallenge(req, kind, raw) {
+  const t = await takeToken(kind, raw);
+  if (!t) return fail(400, 'challenge_expired');
+  if (relyingParty(req).origin !== t.data.origin) fail(400, 'passkey_invalid');
+  return t;
+}
+
+/** Options of navigator.credentials.get(). @param {import('node:http').IncomingMessage} req @param {string} kind token kind */
+export async function passkeySignInOptions(req, kind) {
   const rp = relyingParty(req);
-  let handle = str(await scalar('SELECT webauthn_handle FROM users WHERE id = $1', [me.id]));
-  if (!handle) {
-    handle = randomToken(16);
-    await query('UPDATE users SET webauthn_handle = $1 WHERE id = $2', [handle, me.id]);
-  }
   const challenge = randomToken(32);
-  const existing = await rows('SELECT credential_id, transports FROM user_passkeys WHERE user_id = $1', [me.id]);
-  const token = await createToken('webauthn_reg', Number(me.id), { challenge, origin: rp.origin, rpId: rp.id }, CHALLENGE_TTL);
+  const token = await createToken(kind, null, { challenge, origin: rp.origin, rpId: rp.id }, CHALLENGE_TTL);
+  return { token, options: { challenge, rpId: rp.id, timeout: 120000, userVerification: 'required', allowCredentials: [] } };
+}
+
+/**
+ * Checks the answer of navigator.credentials.get(). Returns the new signature counter, or -1 when it is refused.
+ * @param {{ data: Record<string, any> }} t @param {Record<string, any>} cred @param {Record<string, any>} pk stored passkey @param {string} owner its user handle
+ */
+function assertionCount(t, cred, pk, owner) {
+  const clientData = b64d(cred.clientDataJSON);
+  checkClientData(clientData, 'webauthn.get', { challenge: t.data.challenge, origin: t.data.origin });
+  const authData = b64d(cred.authenticatorData);
+  const signature = b64d(cred.signature, 4000);
+  try {
+    const ad = parseAuthData(authData);
+    if (!ad.rpIdHash.equals(sha256(t.data.rpId)) || !ad.up || !ad.uv || (cred.userHandle && str(cred.userHandle) !== owner)) return -1;
+    if (!verifySignature(Number(pk.alg), pk.public_key, Buffer.concat([authData, sha256(clientData)]), signature)) return -1;
+    const stored = Number(pk.sign_count) || 0;
+    if ((ad.signCount !== 0 || stored !== 0) && ad.signCount <= stored) return -1; // cloned authenticator
+    return ad.signCount;
+  } catch {
+    return -1;
+  }
+}
+
+/**
+ * Options of navigator.credentials.create().
+ * @param {import('node:http').IncomingMessage} req @param {string} kind token kind
+ * @param {{ id: number, handle: string, email: string, name: string }} owner @param {Record<string, any>[]} existing passkeys of the owner
+ */
+async function creationOptions(req, kind, owner, existing) {
+  const rp = relyingParty(req);
+  const challenge = randomToken(32);
+  const token = await createToken(kind, owner.id, { challenge, origin: rp.origin, rpId: rp.id }, CHALLENGE_TTL);
   return {
     token,
     options: {
       challenge,
       rp: { id: rp.id, name: rp.name },
-      user: { id: handle, name: me.email, displayName: me.name },
+      user: { id: owner.handle, name: owner.email, displayName: owner.name },
       pubKeyCredParams: [
         { type: 'public-key', alg: -7 },
         { type: 'public-key', alg: -8 },
@@ -455,12 +497,10 @@ async function passkeyRegistrationOptions(req, me) {
   };
 }
 
-/** @param {import('node:http').IncomingMessage} req @param {Record<string, any>} me @param {Record<string, any>} input */
-async function passkeyRegister(req, me, input) {
-  const t = await takeToken('webauthn_reg', str(input.token));
-  if (!t || t.user_id !== Number(me.id)) fail(400, 'challenge_expired');
-  const rp = relyingParty(req);
-  if (rp.origin !== t.data.origin) fail(400, 'passkey_invalid');
+/** Checks the answer of navigator.credentials.create(). @param {import('node:http').IncomingMessage} req @param {string} kind @param {number} ownerId @param {Record<string, any>} input */
+async function readCreation(req, kind, ownerId, input) {
+  const t = await takeChallenge(req, kind, str(input.token));
+  if (t.user_id !== ownerId) fail(400, 'challenge_expired');
   const cred = input.credential && typeof input.credential === 'object' ? input.credential : {};
   checkClientData(b64d(cred.clientDataJSON), 'webauthn.create', { challenge: t.data.challenge, origin: t.data.origin });
   /** @type {{ credentialId: Buffer, alg: number, spki: string }} */
@@ -483,14 +523,69 @@ async function passkeyRegister(req, me, input) {
     .slice(0, 6)
     .join(',');
   const name = [...str(input.name).trim()].slice(0, 120).join('') || passkeyName(req);
+  return { credentialId, alg: parsed.alg, spki: parsed.spki, transports, name };
+}
+
+/** The random id that stands for a person in their passkeys. @param {'users' | 'mail_accounts'} table @param {number} id */
+async function handleOf(table, id) {
+  await query(`UPDATE ${table} SET webauthn_handle = $1 WHERE id = $2 AND webauthn_handle = ''`, [randomToken(16), id]);
+  return str(await scalar(`SELECT webauthn_handle FROM ${table} WHERE id = $1`, [id]));
+}
+
+/** @param {import('node:http').IncomingMessage} req @param {Record<string, any>} me */
+async function passkeyRegistrationOptions(req, me) {
+  const id = Number(me.id);
+  const existing = await rows('SELECT credential_id, transports FROM user_passkeys WHERE user_id = $1', [id]);
+  return creationOptions(req, 'webauthn_reg', { id, handle: await handleOf('users', id), email: me.email, name: me.name }, existing);
+}
+
+/** @param {import('node:http').IncomingMessage} req @param {Record<string, any>} me @param {Record<string, any>} input */
+async function passkeyRegister(req, me, input) {
+  const k = await readCreation(req, 'webauthn_reg', Number(me.id), input);
   const row = await one(
     `INSERT INTO user_passkeys (user_id, credential_id, public_key, alg, sign_count, transports, name) VALUES ($1, $2, $3, $4, 0, $5, $6)
      ON CONFLICT (credential_id) DO NOTHING RETURNING id, name, created_at, last_used_at`,
-    [me.id, credentialId, parsed.spki, parsed.alg, transports, name],
+    [me.id, k.credentialId, k.spki, k.alg, k.transports, k.name],
   );
   if (!row) fail(409, 'passkey_exists');
-  await logActivity(me, 'passkey_added', 'user', Number(me.id), name);
+  await logActivity(me, 'passkey_added', 'user', Number(me.id), k.name);
   return { id: Number(row.id), name: row.name, created_at: row.created_at, last_used_at: row.last_used_at };
+}
+
+/* ---- the same for mailboxes (webmail.js) */
+
+/** @param {number} accountId */
+export const mailPasskeys = (accountId) => rows('SELECT id, name, created_at, last_used_at FROM mail_passkeys WHERE account_id = $1 ORDER BY id DESC', [accountId]);
+
+/** @param {import('node:http').IncomingMessage} req @param {{ id: number, email: string, display_name: string }} account */
+export async function mailPasskeyOptions(req, account) {
+  const existing = await rows('SELECT credential_id, transports FROM mail_passkeys WHERE account_id = $1', [account.id]);
+  return creationOptions(req, 'mail_webauthn_reg', { id: account.id, handle: await handleOf('mail_accounts', account.id), email: account.email, name: account.display_name || account.email }, existing);
+}
+
+/** @param {import('node:http').IncomingMessage} req @param {{ id: number }} account @param {Record<string, any>} input */
+export async function mailPasskeyAdd(req, account, input) {
+  const k = await readCreation(req, 'mail_webauthn_reg', account.id, input);
+  const r = await query(
+    `INSERT INTO mail_passkeys (account_id, credential_id, public_key, alg, transports, name) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (credential_id) DO NOTHING`,
+    [account.id, k.credentialId, k.spki, k.alg, k.transports, k.name],
+  );
+  if (r.rowCount !== 1) fail(409, 'passkey_exists');
+}
+
+/** The mailbox a passkey signs in to. @param {import('node:http').IncomingMessage} req @param {Record<string, any>} input @returns {Promise<number>} */
+export async function mailPasskeySignIn(req, input) {
+  const t = await takeChallenge(req, 'mail_webauthn_auth', str(input.token));
+  const cred = input.credential && typeof input.credential === 'object' ? input.credential : {};
+  const pk = await one('SELECT p.*, a.webauthn_handle FROM mail_passkeys p JOIN mail_accounts a ON a.id = p.account_id WHERE p.credential_id = $1', [str(cred.id).slice(0, 1400)]);
+  if (!pk) return fail(401, 'passkey_unknown');
+  const signCount = assertionCount(t, cred, pk, str(pk.webauthn_handle));
+  if (signCount < 0) {
+    await sleep(300);
+    fail(401, 'passkey_invalid');
+  }
+  await query('UPDATE mail_passkeys SET sign_count = $1, last_used_at = LOCALTIMESTAMP(0) WHERE id = $2', [signCount, pk.id]);
+  return Number(pk.account_id);
 }
 
 /* ------------------------------------------------------------ e-mails */
@@ -610,18 +705,13 @@ export async function authRoute(req, res, seg, method) {
 
   if (action === 'passkey' && seg[2] === 'options' && method === 'POST') {
     if (!(await rateLimit('passkey_opt', ip, 30, 900))) fail(429, 'too_many_attempts');
-    const rp = relyingParty(req);
-    const challenge = randomToken(32);
-    const token = await createToken('webauthn_auth', null, { challenge, origin: rp.origin, rpId: rp.id }, CHALLENGE_TTL);
-    return sendJson(res, 200, { token, options: { challenge, rpId: rp.id, timeout: 120000, userVerification: 'required', allowCredentials: [] } });
+    return sendJson(res, 200, await passkeySignInOptions(req, 'webauthn_auth'));
   }
 
   if (action === 'passkey' && seg[2] === 'verify' && method === 'POST') {
     const input = await jsonBody(req);
     if (!(await rateLimit('passkey', ip, 20, 900))) fail(429, 'too_many_attempts');
-    const t = await takeToken('webauthn_auth', str(input.token));
-    if (!t) fail(400, 'challenge_expired');
-    if (relyingParty(req).origin !== t.data.origin) fail(400, 'passkey_invalid');
+    const t = await takeChallenge(req, 'webauthn_auth', str(input.token));
     const cred = input.credential && typeof input.credential === 'object' ? input.credential : {};
     const credentialId = str(cred.id).slice(0, 1400);
     const pk = credentialId ? await one('SELECT * FROM user_passkeys WHERE credential_id = $1', [credentialId]) : null;
@@ -631,33 +721,13 @@ export async function authRoute(req, res, seg, method) {
     }
     const user = await one('SELECT * FROM users WHERE id = $1', [pk.user_id]);
     if (!user) fail(401, 'passkey_unknown');
-    const clientData = b64d(cred.clientDataJSON);
-    checkClientData(clientData, 'webauthn.get', { challenge: t.data.challenge, origin: t.data.origin });
-    const authData = b64d(cred.authenticatorData);
-    const signature = b64d(cred.signature, 4000);
-    let ad;
-    try {
-      ad = parseAuthData(authData);
-    } catch {
-      return fail(400, 'passkey_invalid');
-    }
-    const handle = cred.userHandle ? str(cred.userHandle) : '';
-    let valid = ad.rpIdHash.equals(sha256(t.data.rpId)) && ad.up && ad.uv && (!handle || handle === str(user.webauthn_handle));
-    if (valid) {
-      try {
-        valid = verifySignature(Number(pk.alg), pk.public_key, Buffer.concat([authData, sha256(clientData)]), signature);
-      } catch {
-        valid = false;
-      }
-    }
-    const stored = Number(pk.sign_count) || 0;
-    if (valid && (ad.signCount !== 0 || stored !== 0) && ad.signCount <= stored) valid = false; // cloned authenticator
-    if (!valid) {
+    const signCount = assertionCount(t, cred, pk, str(user.webauthn_handle));
+    if (signCount < 0) {
       await recordLogin(req, Number(user.id), user.email, 'passkey', false);
       await sleep(300);
       fail(401, 'passkey_invalid');
     }
-    await query('UPDATE user_passkeys SET sign_count = $1, last_used_at = LOCALTIMESTAMP(0) WHERE id = $2', [ad.signCount, pk.id]);
+    await query('UPDATE user_passkeys SET sign_count = $1, last_used_at = LOCALTIMESTAMP(0) WHERE id = $2', [signCount, pk.id]);
     return completeLogin(req, res, user, 'passkey', input.remember === true);
   }
 

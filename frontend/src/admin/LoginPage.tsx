@@ -6,7 +6,7 @@ import { api } from "../lib/api";
 import type { AdminUser } from "./context";
 import { Avatar, CodeInput, PasswordStrength, readLastAccount, writeLastAccount, type LastAccount } from "./security-ui";
 import { Button, Field, Icon, Input, PasswordInput, Spinner, errorMessage } from "./ui";
-import { getPasskey, passkeyCancelled, passkeysSupported } from "./webauthn";
+import { passkeyCancelled, passkeySignIn, passkeysSupported } from "./webauthn";
 import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 
@@ -124,11 +124,9 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
     setBusy("passkey");
     setError("");
     try {
-      const o = await api<{ token: string; options: Record<string, unknown> }>("auth/passkey/options", { method: "POST" });
-      const credential = await getPasskey(o.options);
-      finish(await api<LoginResult>("auth/passkey/verify", { method: "POST", json: { token: o.token, credential, remember: true } }), true);
+      finish(await passkeySignIn<LoginResult>("admin"), true);
     } catch (err) {
-      if (!passkeyCancelled(err)) setError(errorMessage(err));
+      setError(passkeyCancelled(err) ? tr("Face ID ou l'empreinte n'a pas abouti. Si vous ne l'avez pas encore activé sur cet appareil, connectez-vous avec votre mot de passe puis activez-le.") : errorMessage(err));
     } finally {
       setBusy("");
     }
@@ -233,7 +231,7 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
               <span className="h-px flex-1 bg-fg/10" /> {tr("ou")} <span className="h-px flex-1 bg-fg/10" />
             </div>
             <Button type="button" onClick={() => void passkey()} loading={busy === "passkey"} disabled={!!busy && busy !== "passkey"} icon="faceid" className="h-11 w-full">
-              {tr("Se connecter avec Face ID / Touch ID")}
+              {tr("Face ID ou empreinte")}
             </Button>
             <p className="mt-2 text-center text-xs text-fg/45">{tr("Activez-le d'abord dans Mon compte → Sécurité.")}</p>
           </>
