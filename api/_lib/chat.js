@@ -13,15 +13,18 @@
  * Public:  GET  /api/chat/config?lang=          widget settings + popular questions
  *          POST /api/chat/message               { text | faq_id, lang, page } (creates the conversation)
  *          GET  /api/chat/messages?after=<id>   new messages            (header X-Chat-Token)
+ *          POST /api/chat/audio                 { mime, data, seconds, lang, page }: voice message, for the team
+ *          GET  /api/chat/audio/<id>            the recording          (header X-Chat-Token)
  *          POST /api/chat/handoff               ask for the team        (header X-Chat-Token)
  *          POST /api/chat/contact               { name, email, phone }  (header X-Chat-Token)
  *          POST /api/chat/assistant             back to the assistant after an agent joined
  *          POST /api/chat/lang                  { lang } the visitor switched language in the widget
- * Admin:   /api/admin/chat/{summary, conversations[/<id>[/accept|/reply|/read]], unanswered[/dismiss], settings, faqs, test}
+ * Admin:   /api/admin/chat/{summary, conversations[/<id>[/accept|/transfer|/reply|/read|/audio/<id>]], agents, unanswered[/dismiss], settings, faqs, test}
  */
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { pushToAdmins } from './push.js';
+import { can } from './roles.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { one, query, rateLimit, rows, scalar, settingSet, settingsAll } from './db.js';
 import { mailConfigured, sendMail } from './mail.js';
@@ -418,12 +421,83 @@ function publicMessage(m) {
   return { id: Number(m.id), sender: m.sender, agent_name: m.agent_name || '', body: m.body, faq_id: m.faq_id ? Number(m.faq_id) : null, meta, created_at: m.created_at };
 }
 
+// ------------------------------------------------------------------ voice messages
+
+/** Formats recorded by browsers, checked on the first bytes. */
+const AUDIO_TYPES = /** @type {Record<string, (b: Buffer) => boolean>} */ ({
+  'audio/webm': (b) => b.readUInt32BE(0) === 0x1a45dfa3,
+  'audio/mp4': (b) => b.toString('latin1', 4, 8) === 'ftyp',
+  'audio/ogg': (b) => b.toString('latin1', 0, 4) === 'OggS',
+});
+/** Vercel refuses request bodies over 4.5 MB (base64 included). */
+const MAX_AUDIO = 2.5 * 1024 * 1024;
+const MAX_SECONDS = 180;
+
+/** @param {any} input */
+function readAudio(input) {
+  const mime = str(input?.mime).toLowerCase().split(';')[0].trim();
+  const b64 = str(input?.data);
+  if (!Object.hasOwn(AUDIO_TYPES, mime)) fail(422, 'audio_not_supported');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) fail(422, 'validation', { field: 'data' });
+  const data = Buffer.from(b64, 'base64');
+  if (data.length > MAX_AUDIO) fail(413, 'file_too_large');
+  if (data.length < 100 || !AUDIO_TYPES[mime](data)) fail(422, 'audio_not_supported');
+  return { mime, data, seconds: Math.min(MAX_SECONDS, Math.max(1, Math.round(Number(input.seconds)) || 1)) };
+}
+
+/** Text of a voice message in lists, notifications and e-mails. @param {number} seconds */
+const audioLabel = (seconds) => `🎤 ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/** @param {number} conversationId @param {'visitor' | 'agent'} sender @param {ReturnType<typeof readAudio>} audio @param {{ agent_name?: string, lang?: string }} [o] */
+async function addAudio(conversationId, sender, audio, o = {}) {
+  const row = await one('INSERT INTO chat_audio (conversation_id, mime, seconds, data) VALUES ($1,$2,$3,$4) RETURNING id', [conversationId, audio.mime, audio.seconds, audio.data]);
+  return addMessage(conversationId, sender, audioLabel(audio.seconds), { agent_name: o.agent_name, meta: { kind: 'audio', audio: Number(row.id), seconds: audio.seconds, lang: o.lang } });
+}
+
+/** @param {import('node:http').ServerResponse} res @param {number} conversationId @param {string} id */
+async function sendAudio(res, conversationId, id) {
+  const a = /^\d{1,9}$/.test(id) ? await one('SELECT mime, data FROM chat_audio WHERE id = $1 AND conversation_id = $2', [Number(id), conversationId]) : null;
+  if (!a) fail(404, 'not_found');
+  res.statusCode = 200;
+  res.setHeader('Content-Type', a.mime);
+  res.setHeader('Content-Length', String(a.data.length));
+  res.setHeader('Cache-Control', 'private, max-age=86400');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.end(a.data);
+}
+
+/** Answer to the first voice message: the assistant cannot listen, the team does. */
+const AUDIO_TEXT = /** @type {Record<string, { ask: string, done: string }>} */ ({
+  en: { ask: 'Thank you for your voice message. The team will listen to it. Leave your name and an email or phone number so that they can reach you.', done: 'Thank you for your voice message. The team will listen to it and reply here.' },
+  fr: { ask: 'Merci pour votre message vocal. L’équipe va l’écouter. Laissez votre nom et un e-mail ou un téléphone pour qu’elle puisse vous joindre.', done: 'Merci pour votre message vocal. L’équipe va l’écouter et vous répondre ici.' },
+  ar: { ask: 'شكراً على رسالتك الصوتية. سيستمع إليها الفريق. اترك اسمك وبريدك الإلكتروني أو رقم هاتفك ليتمكن من التواصل معك.', done: 'شكراً على رسالتك الصوتية. سيستمع إليها الفريق ويرد عليك هنا.' },
+});
+
+/** The visitor's conversation, created on their first message. @param {import('node:http').IncomingMessage} req @param {any} input @param {string} ip @param {string} lang */
+async function openConversation(req, input, ip, lang) {
+  const token = str(input.token || header(req, 'x-chat-token'));
+  let conv = TOKEN_RE.test(token) ? await one('SELECT * FROM chat_conversations WHERE token = $1', [token]) : null;
+  if (!conv) {
+    if (!(await rateLimit('chat_new', ip, 8, 3600))) fail(429, 'too_many_requests');
+    conv = await one(`INSERT INTO chat_conversations (token, lang, page, country, device) VALUES ($1,$2,$3,$4,$5) RETURNING *`, [
+      crypto.randomBytes(24).toString('base64url'),
+      lang,
+      // A site path only: no "//host" (it is a link in the admin inbox).
+      str(input.page).replace(/[^\w\-/.~%]/g, '').replace(/^\/+/, '/').slice(0, 300),
+      header(req, 'x-vercel-ip-country').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2),
+      deviceOf(header(req, 'user-agent')),
+    ]);
+  }
+  if (Number(await scalar('SELECT COUNT(*) FROM chat_messages WHERE conversation_id = $1', [conv.id])) >= MAX_MESSAGES) fail(429, 'too_many_requests');
+  return conv;
+}
+
 /**
  * How an admin user is presented to visitors: their profile of the Team page when one is linked (/admin/users),
  * else their account name and picture.
  * @param {number} userId @param {string} name used when the account no longer exists
  */
-async function agentOf(userId, name) {
+export async function agentOf(userId, name) {
   const a = await one(
     `SELECT COALESCE(NULLIF(t.name, ''), u.name) AS name, COALESCE(NULLIF(t.photo, ''), u.avatar) AS photo, t.role_en, t.role_fr, t.role_ar, t.department
      FROM users u LEFT JOIN team t ON t.id = u.team_id WHERE u.id = $1`,
@@ -435,6 +509,15 @@ async function agentOf(userId, name) {
     title: { en: str(a?.role_en), fr: str(a?.role_fr), ar: str(a?.role_ar) },
     sales: a?.department === 'sales',
   };
+}
+
+/** Colleagues who can answer clients: users whose role opens the inbox. */
+export async function inboxAgents() {
+  const list = await rows(
+    `SELECT u.id, u.role, COALESCE(NULLIF(t.name, ''), u.name) AS name, COALESCE(NULLIF(t.photo, ''), u.avatar) AS photo, t.role_en, t.role_fr, t.role_ar
+     FROM users u LEFT JOIN team t ON t.id = u.team_id ORDER BY 3`,
+  );
+  return list.filter((u) => can(u.role, 'inbox')).map((u) => ({ id: Number(u.id), name: u.name, photo: str(u.photo), title: { en: str(u.role_en), fr: str(u.role_fr), ar: str(u.role_ar) } }));
 }
 
 /** @param {any} c */
@@ -598,23 +681,7 @@ export async function chatPublicRoute(req, res, seg, method) {
     if (picked && !text) text = faqQuestion(picked, lang);
     if (!text) fail(422, 'validation', { field: 'text' });
 
-    const token = str(input.token || header(req, 'x-chat-token'));
-    let conv = TOKEN_RE.test(token) ? await one('SELECT * FROM chat_conversations WHERE token = $1', [token]) : null;
-    if (!conv) {
-      if (!(await rateLimit('chat_new', ip, 8, 3600))) fail(429, 'too_many_requests');
-      conv = await one(
-        `INSERT INTO chat_conversations (token, lang, page, country, device) VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-        [
-          crypto.randomBytes(24).toString('base64url'),
-          lang,
-          // A site path only: no "//host" (it is a link in the admin inbox).
-          str(input.page).replace(/[^\w\-/.~%]/g, '').replace(/^\/+/, '/').slice(0, 300),
-          header(req, 'x-vercel-ip-country').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2),
-          deviceOf(header(req, 'user-agent')),
-        ],
-      );
-    }
-    if (Number(await scalar('SELECT COUNT(*) FROM chat_messages WHERE conversation_id = $1', [conv.id])) >= MAX_MESSAGES) fail(429, 'too_many_requests');
+    let conv = await openConversation(req, input, ip, lang);
 
     const { intent, text: cleanText } = picked ? { intent: 'question', text } : detectIntent(text);
     /** @type {any[]} */
@@ -683,6 +750,29 @@ export async function chatPublicRoute(req, res, seg, method) {
     pushChat(conv, text);
     return sendJson(res, 200, { token: conv.token, messages: out, state: await stateOf(conv) });
   }
+
+  // ---- voice message: always for the team, the assistant cannot listen
+  if (action === 'audio' && method === 'POST') {
+    if (!(await rateLimit('chat_audio', ip, 15, 600))) fail(429, 'too_many_requests');
+    const input = await jsonBody(req);
+    const audio = readAudio(input);
+    const lang = langOf(input.lang);
+    let conv = await setLang(await openConversation(req, input, ip, lang), lang);
+    const out = [await addAudio(conv.id, 'visitor', audio, { lang })];
+    if (!conv.handoff && !conv.bot_paused) {
+      const known = !!(conv.email || conv.phone);
+      out.push(await addMessage(conv.id, 'bot', AUDIO_TEXT[lang][known ? 'done' : 'ask'], { meta: { kind: known ? 'handoff_done' : 'handoff' } }));
+      conv = await requestHuman(req, conv, false);
+    }
+    conv = await one(
+      `UPDATE chat_conversations SET last_message_at = LOCALTIMESTAMP(0), last_visitor_at = LOCALTIMESTAMP(0), unread_admin = unread_admin + 1, status = 'open', needs_reply = true
+       WHERE id = $1 RETURNING *`,
+      [conv.id],
+    );
+    pushChat(conv, audioLabel(audio.seconds));
+    return sendJson(res, 200, { token: conv.token, messages: out, state: await stateOf(conv) });
+  }
+  if (action === 'audio' && method === 'GET') return sendAudio(res, (await conversationOf(req)).id, seg[2] || '');
 
   // ---- poll for new messages
   if (action === 'messages' && method === 'GET') {
@@ -845,6 +935,8 @@ async function unanswered(days) {
   return [...groups.values()].sort((a, b) => b.count - a.count || String(b.last_at).localeCompare(String(a.last_at))).slice(0, 200);
 }
 
+const VOICE = /** @type {Record<string, string>} */ ({ en: 'You have a new voice message', fr: 'Vous avez un nouveau message vocal', ar: 'لديك رسالة صوتية جديدة' });
+
 /** E-mail an agent reply to a visitor who left an address and is not on the site. @param {import('node:http').IncomingMessage} req @param {any} conv @param {string} body @param {string} agent */
 async function emailVisitor(req, conv, body, agent) {
   if (!mailConfigured() || !conv.email || !isEmail(conv.email)) return;
@@ -866,7 +958,7 @@ async function emailVisitor(req, conv, body, agent) {
 async function assign(conv, me, from = null) {
   const agent = await agentOf(me.id, str(me.name).trim());
   const updated = await one(
-    `UPDATE chat_conversations SET agent_id = $2, agent_name = $3, bot_paused = true, last_message_at = LOCALTIMESTAMP(0)
+    `UPDATE chat_conversations SET agent_id = $2, agent_name = $3, bot_paused = true, transferred_at = CASE WHEN agent_id = $2 THEN transferred_at END, last_message_at = LOCALTIMESTAMP(0)
      WHERE id = $1 AND (agent_id IS NULL OR agent_id = $2 OR agent_id = $4) RETURNING *, LOCALTIMESTAMP(0) AS db_now`,
     [conv.id, me.id, agent.name, from],
   );
@@ -921,13 +1013,31 @@ export async function chatAdminRoute(req, res, me, seg, method) {
         const r = await assign(conv, me, Number.parseInt(str(input.from), 10) || null);
         return ok({ messages: r.messages.map((m) => ({ ...m, matched: null })), item: withOnline(r.conv) });
       }
+      // Hand the chat to a colleague: by the agent who has it, by anyone while nobody has it, or by an administrator.
+      if (sub === 'transfer' && method === 'POST') {
+        const to = Number.parseInt(str((await jsonBody(req)).to), 10) || 0;
+        const agent = to === Number(conv.agent_id) ? null : (await inboxAgents()).find((a) => a.id === to);
+        if (!agent) fail(422, 'validation', { field: 'to' });
+        const updated = await one(
+          `UPDATE chat_conversations SET agent_id = $2, agent_name = $3, bot_paused = true, needs_reply = true, status = 'open', transferred_at = LOCALTIMESTAMP(0), last_message_at = LOCALTIMESTAMP(0)
+           WHERE id = $1 AND (agent_id IS NULL OR agent_id = $4 OR $5::boolean) RETURNING *, LOCALTIMESTAMP(0) AS db_now`,
+          [id, to, agent.name, me.id, can(me.role, 'users')],
+        );
+        if (!updated) fail(409, 'chat_taken');
+        const by = (await agentOf(me.id, str(me.name).trim())).name;
+        const msg = await addMessage(id, 'system', agent.name, { agent_name: agent.name, meta: { kind: 'transferred', by } });
+        if (to !== Number(me.id)) pushToAdmins('inbox', 'transfer', { name: updated.name || '', text: by, url: `/admin/chat?c=${id}`, tag: `chat-${id}`, only: to });
+        return ok({ messages: [{ ...msg, matched: null }], item: withOnline(updated) });
+      }
+      if (sub === 'audio' && method === 'GET') return sendAudio(res, id, seg[5] || '');
       if (sub === 'reply' && method === 'POST') {
         const input = await jsonBody(req);
-        const body = str(input.body).trim().slice(0, 4000);
+        const audio = input.audio ? readAudio(input.audio) : null;
+        const body = audio ? audioLabel(audio.seconds) : str(input.body).trim().slice(0, 4000);
         if (!body) fail(422, 'validation', { field: 'body' });
         // The first agent to answer has the conversation.
         const { agent: { name: agent }, messages: out } = await assign(conv, me);
-        out.push(await addMessage(id, 'agent', body, { agent_name: agent }));
+        out.push(audio ? await addAudio(id, 'agent', audio, { agent_name: agent }) : await addMessage(id, 'agent', body, { agent_name: agent }));
         const updated = await one(
           `UPDATE chat_conversations SET bot_paused = true, needs_reply = false, unread_admin = 0, status = 'open', last_message_at = LOCALTIMESTAMP(0)
            WHERE id = $1 RETURNING *, LOCALTIMESTAMP(0) AS db_now`,
@@ -938,7 +1048,7 @@ export async function chatAdminRoute(req, res, me, seg, method) {
         let emailed = false;
         if (chat.email_replies && away && conv.email && mailConfigured()) {
           emailed = true;
-          waitUntil(emailVisitor(req, conv, body, agent).catch((e) => console.error('PSIPROD chat reply mail failed:', e?.message)));
+          waitUntil(emailVisitor(req, conv, audio ? `${VOICE[langOf(conv.lang)]} (${body})` : body, agent).catch((e) => console.error('PSIPROD chat reply mail failed:', e?.message)));
         }
         return ok({ messages: out.map((m) => ({ ...m, matched: null })), item: withOnline(updated), emailed });
       }
@@ -973,6 +1083,8 @@ export async function chatAdminRoute(req, res, me, seg, method) {
       }
     }
   }
+
+  if (action === 'agents' && method === 'GET') return ok({ items: await inboxAgents() });
 
   if (action === 'unanswered') {
     if (!seg[3] && method === 'GET') {

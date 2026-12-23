@@ -7,6 +7,7 @@ import { isLang, useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import { LANGS, LANG_LABELS, LANG_NAMES, type Lang } from "../lib/types";
 import { cn } from "../lib/utils";
+import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../lib/voice";
 import { SocialIcon } from "./Icons";
 import { LogoMark } from "./Logo";
 import { useIntroDone } from "./SiteLayout";
@@ -22,7 +23,7 @@ import { useLenis } from "./SmoothScroll";
  */
 
 type Suggestion = { id: number; question: string };
-type Meta = { kind?: "answer" | "suggest" | "fallback" | "smalltalk" | "handoff" | "handoff_done" | "joined" | "lang"; link?: string; question?: string; suggestions?: Suggestion[] };
+type Meta = { kind?: "answer" | "suggest" | "fallback" | "smalltalk" | "handoff" | "handoff_done" | "joined" | "transferred" | "audio" | "lang"; audio?: number; seconds?: number; link?: string; question?: string; suggestions?: Suggestion[] };
 type Msg = { id: number; sender: "visitor" | "bot" | "agent" | "system"; agent_name: string; body: string; faq_id: number | null; meta: Meta | null; created_at: string; pending?: boolean; failed?: boolean };
 /** The person of the team who accepted the conversation. */
 type Agent = { name: string; photo: string; title: Record<Lang, string>; sales: boolean };
@@ -117,6 +118,8 @@ const ICON = {
   refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6",
   arrow: "M7 17 17 7M8 7h9v9",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
+  mic: "M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm-6.5-3.5a6.5 6.5 0 0 0 13 0M12 18v3",
+  trash: "M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13",
   spark: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18",
 };
 
@@ -226,6 +229,7 @@ export default function LiveChat() {
   const tokenRef = useRef(token);
   tokenRef.current = token;
   const pollNow = useRef<() => void>(() => {});
+  const recorder = useRecorder((denied) => setError(tc(denied ? "chat.voice.denied" : "chat.voice.failed")));
 
   // ---- config (per language). No widget when the API has no chat (PHP host) or it is disabled.
   useEffect(() => {
@@ -390,10 +394,12 @@ export default function LiveChat() {
   }, [messages.length, typing, open, formOpen, reduce]);
 
   // ---- open / close, focus
+  const cancelVoice = recorder.cancel;
   const close = useCallback(() => {
     setOpen(false);
+    cancelVoice();
     requestAnimationFrame(() => launcherRef.current?.focus());
-  }, []);
+  }, [cancelVoice]);
   useEffect(() => {
     if (!open) return;
     hideTeaser();
@@ -469,6 +475,31 @@ export default function LiveChat() {
       setError(tc("chat.error"));
     } finally {
       setTyping(false);
+      setBusy(false);
+    }
+  };
+
+  /** Voice message: the recording is kept until it is sent. */
+  const sendVoice = async () => {
+    if (busy) return;
+    setError("");
+    setBusy(true);
+    try {
+      const voice = await recorder.finish();
+      if (!voice) return;
+      const r = await api<{ token: string; messages: Msg[]; state: ChatState }>("chat/audio", {
+        method: "POST",
+        json: { ...voice, lang: chatLang, page: location.pathname, token: token ?? undefined },
+        headers: token ? { "X-Chat-Token": token } : {},
+      });
+      recorder.cancel();
+      merge(r.messages);
+      setState(r.state);
+      if (r.token !== token) setToken(r.token);
+      setFormOpen(r.messages.some((m) => m.meta?.kind === "handoff") && !r.state.has_contact);
+    } catch {
+      setError(tc("chat.error"));
+    } finally {
       setBusy(false);
     }
   };
@@ -661,7 +692,7 @@ export default function LiveChat() {
                 if (m.sender === "system") {
                   return (
                     <p key={m.id} className="my-4 flex items-center gap-3 text-[11px] text-white/40 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
-                      {tc("chat.joined").replace("{name}", m.agent_name || m.body)}
+                      {tc(m.meta?.kind === "transferred" ? "chat.transferred" : "chat.joined").replace("{name}", m.agent_name || m.body)}
                     </p>
                   );
                 }
@@ -676,7 +707,11 @@ export default function LiveChat() {
                       time={m.pending ? "" : fmtTime.format(toDate(m.created_at))}
                       faded={m.pending}
                     >
-                      {linkify(m.body)}
+                      {m.meta?.audio ? (
+                        <VoicePlayer path={`chat/audio/${m.meta.audio}`} headers={token ? { "X-Chat-Token": token } : undefined} seconds={m.meta.seconds ?? 0} play={tc("chat.voice.play")} pause={tc("chat.voice.pause")} />
+                      ) : (
+                        linkify(m.body)
+                      )}
                     </Bubble>
                     {m.failed && (
                       <p className="-mt-1 mb-3 text-end text-[11px] text-brand-300">
@@ -780,33 +815,64 @@ export default function LiveChat() {
                   {error}
                 </p>
               )}
-              <div className="flex items-end gap-2 rounded-[18px] border border-white/10 bg-white/[0.05] p-1.5 ps-3.5 transition-colors focus-within:border-white/30">
-                <label className="sr-only" htmlFor="psi-chat-input">
-                  {tc("chat.placeholder")}
-                </label>
-                <textarea
-                  id="psi-chat-input"
-                  ref={inputRef}
-                  value={text}
-                  onChange={(e) => setText(e.target.value.slice(0, 1000))}
-                  onKeyDown={onInputKey}
-                  rows={1}
-                  // empty: the chat direction (placeholder on the right in Arabic); typed text: its own direction
-                  dir={text ? "auto" : chatDir}
-                  maxLength={1000}
-                  placeholder={tc("chat.placeholder")}
-                  className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-snug text-white outline-none placeholder:text-white/35 [field-sizing:content] sm:text-sm"
-                />
-                <button
-                  type="submit"
-                  disabled={!text.trim() || busy}
-                  aria-label={tc("chat.send")}
-                  title={tc("chat.send")}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-white transition-[background-color,opacity] hover:bg-brand-600 disabled:opacity-35"
-                >
-                  <SvgIcon d={ICON.send} className={cn("h-[17px] w-[17px]", chatDir === "rtl" && "-scale-x-100")} />
-                </button>
-              </div>
+              {recorder.status !== "idle" ? (
+                <div className="flex items-center gap-2 rounded-[18px] border border-brand/50 bg-white/[0.05] p-1.5">
+                  <button type="button" onClick={recorder.cancel} disabled={busy} aria-label={tc("chat.voice.cancel")} title={tc("chat.voice.cancel")} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-35">
+                    <SvgIcon d={ICON.trash} />
+                  </button>
+                  <span className="flex min-w-0 flex-1 items-center gap-2 text-sm" role="status">
+                    <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full bg-brand", recorder.status === "recording" && !reduce && "animate-pulse")} aria-hidden="true" />
+                    {tc(recorder.status === "recording" ? "chat.voice.recording" : "chat.voice.ready")}
+                  </span>
+                  <span className="text-sm tabular-nums text-white/70">{voiceTime(recorder.seconds)}</span>
+                  <button type="button" onClick={() => void sendVoice()} disabled={busy} aria-label={tc("chat.send")} title={tc("chat.send")} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-white transition-[background-color,opacity] hover:bg-brand-600 disabled:opacity-35">
+                    <SvgIcon d={ICON.send} className={cn("h-[17px] w-[17px]", chatDir === "rtl" && "-scale-x-100")} />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-end gap-2 rounded-[18px] border border-white/10 bg-white/[0.05] p-1.5 ps-3.5 transition-colors focus-within:border-white/30">
+                  <label className="sr-only" htmlFor="psi-chat-input">
+                    {tc("chat.placeholder")}
+                  </label>
+                  <textarea
+                    id="psi-chat-input"
+                    ref={inputRef}
+                    value={text}
+                    onChange={(e) => setText(e.target.value.slice(0, 1000))}
+                    onKeyDown={onInputKey}
+                    rows={1}
+                    // empty: the chat direction (placeholder on the right in Arabic); typed text: its own direction
+                    dir={text ? "auto" : chatDir}
+                    maxLength={1000}
+                    placeholder={tc("chat.placeholder")}
+                    className="max-h-28 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-[15px] leading-snug text-white outline-none placeholder:text-white/35 [field-sizing:content] sm:text-sm"
+                  />
+                  {!text.trim() && canRecord() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError("");
+                        void recorder.start();
+                      }}
+                      disabled={busy}
+                      aria-label={tc("chat.voice.record")}
+                      title={tc("chat.voice.record")}
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-35"
+                    >
+                      <SvgIcon d={ICON.mic} />
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={!text.trim() || busy}
+                    aria-label={tc("chat.send")}
+                    title={tc("chat.send")}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-white transition-[background-color,opacity] hover:bg-brand-600 disabled:opacity-35"
+                  >
+                    <SvgIcon d={ICON.send} className={cn("h-[17px] w-[17px]", chatDir === "rtl" && "-scale-x-100")} />
+                  </button>
+                </div>
+              )}
               <p className="mt-2 px-1 text-center text-[10.5px] text-white/35">
                 <Link to={chatPath("privacy-policy")} onClick={close} className="hover:text-white/70">
                   {tc("chat.privacy")}

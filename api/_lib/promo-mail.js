@@ -119,7 +119,7 @@ const dateText = (/** @type {string} */ d, /** @type {string} */ lang) => new In
  * @param {{ lang: string, name?: string, to: string, subject: string, body: string, code?: string, notes?: string[], facts?: Array<[string, string]>, link?: string, buttons?: Array<{ label: string, href: string, color: string }>, unsubscribe?: string }} m
  * @returns {Mail}
  */
-function layout(m) {
+export function layout(m) {
   const t = texts(m.lang);
   const hello = m.name ? fill(t.hello, { name: m.name }) : t.helloAnon;
   const notes = (m.notes || []).filter(Boolean);

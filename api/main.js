@@ -30,6 +30,7 @@ import { bizRoute, publicDocRoute } from './_lib/business.js';
 import { applicationsAdminRoute, careersPublicRoute } from './_lib/careers.js';
 import { analyticsAdminRoute, recordEvent, trackRoute } from './_lib/analytics.js';
 import { marketingAdminRoute, newsletterRoute } from './_lib/marketing.js';
+import { ticketsAdminRoute, ticketsPublicRoute } from './_lib/tickets.js';
 import { chatAdminRoute, chatPublicRoute } from './_lib/chat.js';
 import { notificationsRoute } from './_lib/notifications.js';
 import { aiCheckRoute, aiRoute } from './_lib/ai.js';
@@ -121,6 +122,7 @@ async function route(req, res) {
   if (seg[0] === 'careers') return careersPublicRoute(req, res, seg, method);
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
+  if (seg[0] === 'tickets') return ticketsPublicRoute(req, res, seg, method);
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
   if (seg[0] === 'calendar') return calendarRoute(req, res, seg, method);
@@ -208,6 +210,7 @@ async function route(req, res) {
     if (res2 === 'referrals') return referralsAdminRoute(req, res, me, seg, method);
     if (res2 === 'orders') return ordersAdminRoute(req, res, me, seg, method);
     if (res2 === 'chat') return chatAdminRoute(req, res, me, seg, method);
+    if (res2 === 'tickets') return ticketsAdminRoute(req, res, me, seg, method);
     if (res2 === 'account') return accountRoute(req, res, me, seg, method);
     if (res2 === 'users') return usersRoute(req, res, me, seg, method);
     if (res2 === 'notifications' && method === 'GET') return notificationsRoute(req, res, me);
@@ -243,7 +246,7 @@ async function route(req, res) {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
           client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
           contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz',
-          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing',
+          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'inbox',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });
@@ -320,7 +323,7 @@ async function route(req, res) {
 /** Dynamic XML sitemap with hreflang alternates. */
 async function sitemap(req, res) {
   const origin = originOf(req);
-  const paths = ['', '/about', '/team', '/services', '/works', '/productions', '/artists', '/blog', '/careers', '/clients', '/contact', '/order'];
+  const paths = ['', '/about', '/team', '/services', '/works', '/productions', '/artists', '/blog', '/careers', '/clients', '/contact', '/order', '/support'];
   try {
     const add = async (/** @type {string} */ sql, /** @type {string} */ prefix) => {
       for (const r of await rows(sql)) paths.push(prefix + encodeURIComponent(r.slug));

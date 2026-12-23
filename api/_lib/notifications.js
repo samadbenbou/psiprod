@@ -41,7 +41,7 @@ export async function notificationsRoute(req, res, me) {
   const careers = can(me.role, 'careers');
   /** @type {{ key: string, kind: string, id: number, title: string, text: string, at: string, unread: boolean, to: string, lang?: string, urgent?: boolean }[]} */
   const items = [];
-  const counts = { messages: 0, chat: 0, applications: 0, orders: 0 };
+  const counts = { messages: 0, chat: 0, applications: 0, orders: 0, tickets: 0 };
 
   if (inbox) {
     const msgs = await rows(
@@ -65,7 +65,7 @@ export async function notificationsRoute(req, res, me) {
     const convs = await safe(
       () =>
         rows(
-          `SELECT c.id, c.name, c.email, c.lang, c.needs_reply, c.unread_admin, c.status, m.id AS mid, m.body, m.created_at
+          `SELECT c.id, c.name, c.email, c.lang, c.needs_reply, c.unread_admin, c.status, c.agent_id, c.transferred_at, m.id AS mid, m.body, m.created_at
              FROM chat_conversations c
              JOIN LATERAL (SELECT id, body, created_at FROM chat_messages
                             WHERE conversation_id = c.id AND sender = 'visitor' ORDER BY id DESC LIMIT 1) m ON true
@@ -77,7 +77,8 @@ export async function notificationsRoute(req, res, me) {
     for (const c of convs) {
       const urgent = !!c.needs_reply && c.status === 'open';
       items.push({
-        key: `chat:${c.id}:${c.mid}`,
+        // A chat handed over to me rings again.
+        key: `chat:${c.id}:${c.mid}${c.transferred_at && Number(c.agent_id) === Number(me.id) ? ':transferred' : ''}`,
         kind: 'chat',
         id: Number(c.id),
         title: clip(c.name || c.email || '', 80),
@@ -92,6 +93,29 @@ export async function notificationsRoute(req, res, me) {
     counts.chat = Number(
       (await safe(() => one(`SELECT COUNT(*) AS n FROM chat_conversations WHERE status = 'open' AND needs_reply`), { n: 0 }))?.n || 0,
     );
+  }
+
+  if (inbox) {
+    const tickets = await rows(
+      `SELECT t.id, t.name, t.subject, t.lang, t.needs_reply, t.status, m.id AS mid, m.created_at FROM tickets t
+         JOIN LATERAL (SELECT id, created_at FROM ticket_messages WHERE ticket_id = t.id AND sender = 'client' ORDER BY id DESC LIMIT 1) m ON true
+        WHERE t.last_message_at > LOCALTIMESTAMP(0) - INTERVAL '14 days' ORDER BY m.id DESC LIMIT 10`,
+    );
+    for (const t of tickets) {
+      items.push({
+        key: `ticket:${t.id}:${t.mid}`,
+        kind: 'ticket',
+        id: Number(t.id),
+        title: clip(t.name, 80),
+        text: clip(t.subject),
+        at: t.created_at,
+        unread: !!t.needs_reply,
+        urgent: !!t.needs_reply,
+        lang: t.lang,
+        to: `/admin/tickets?id=${t.id}`,
+      });
+    }
+    counts.tickets = Number((await one('SELECT COUNT(*) AS n FROM tickets WHERE needs_reply'))?.n || 0);
   }
 
   if (careers) {
