@@ -2,7 +2,7 @@
  * Notifications of this device (api/_lib/push.js): Web Push in browsers and in the app added to the home screen,
  * Firebase in the installed Android app. In the mobile app the device also receives the admin's notifications.
  */
-import { uiLang } from "../admin/i18n";
+import { tr, uiLang } from "../admin/i18n";
 import { api } from "./api";
 import { inApp, isNative } from "./app-mode";
 
@@ -64,12 +64,20 @@ async function register() {
   });
 }
 
+/** Android categories ("channel" in api/_lib/push.js): sound, banner and lock screen, each with its own switch in the phone's settings. */
+async function createChannels() {
+  const { PushNotifications } = await import("@capacitor/push-notifications");
+  const names = { chat: "Live chat", mail: "E-mails", calendar: "Calendrier", site: "Messages du site et candidatures" };
+  // Importance 4: rings and slides over the screen. An existing channel keeps the person's choices, only its name follows the language.
+  await Promise.all(Object.entries(names).map(([id, name]) => PushNotifications.createChannel({ id, name: tr(name), importance: 4, vibration: true, lights: true })));
+}
+
 /** Must run from a click. Throws Error("denied") when the phone or the browser blocks notifications. */
 export async function enablePush() {
   if (isNative) {
     const { PushNotifications } = await import("@capacitor/push-notifications");
     if ((await PushNotifications.requestPermissions()).receive !== "granted") throw new Error("denied");
-    await PushNotifications.createChannel({ id: "psiprod", name: "PSIPROD", importance: 4, visibility: 0 });
+    await createChannels();
     const token = await register();
     await save({ token });
     localStorage.setItem(NATIVE_KEY, token);
@@ -106,6 +114,7 @@ const addressOf = async () => (isNative ? nativeToken() : pushSupported() ? (awa
 export async function syncPush() {
   if (!(await pushEnabled())) return;
   if (isNative) {
+    await createChannels();
     const token = await register(); // Firebase changes it from time to time
     await save({ token });
     localStorage.setItem(NATIVE_KEY, token);

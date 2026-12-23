@@ -15,7 +15,11 @@ import { one, query, rows } from './db.js';
 import { fail, header, jsonBody, sendJson, str } from './http.js';
 import { can } from './roles.js';
 
-/** @typedef {{ title: string, body: string, url: string, tag: string }} Note `tag`: a newer note with the same tag replaces the older one */
+/**
+ * `tag`: a newer note with the same tag replaces the older one. `channel`: the Android category, created by
+ * frontend/src/lib/push.ts, so that each person chooses the sound of each one in the phone's settings.
+ * @typedef {{ title: string, body: string, url: string, tag: string, channel: 'chat' | 'mail' | 'calendar' | 'site' }} Note
+ */
 /** @typedef {{ id: number, kind: 'web' | 'fcm', address: string, p256dh: string, auth: string, lang: 'fr' | 'en' | 'ar', in_app: boolean }} Device */
 
 const DEVICES_EACH = 20;
@@ -132,7 +136,7 @@ async function sendFirebase(token, note) {
         token,
         notification: { title: note.title, body: note.body },
         data: { url: note.url },
-        android: { priority: 'HIGH', ttl: '86400s', notification: { channel_id: 'psiprod', tag: note.tag } },
+        android: { priority: 'HIGH', ttl: '86400s', notification: { channel_id: note.channel, tag: note.tag, notification_priority: 'PRIORITY_HIGH', default_sound: true, default_vibrate_timings: true } },
       },
     }),
     signal: AbortSignal.timeout(TIMEOUT),
@@ -176,6 +180,7 @@ export async function pushToMailbox(accountId, note) {
 
 const LABEL = {
   message: { fr: 'Nouveau message du site', en: 'New website message', ar: 'رسالة جديدة من الموقع' },
+  visitor: { fr: 'Live chat : nouveau message', en: 'Live chat: new message', ar: 'الدردشة المباشرة: رسالة جديدة' },
   chat: { fr: 'Live chat : réponse attendue', en: 'Live chat: reply needed', ar: 'الدردشة المباشرة: بانتظار الرد' },
   application: { fr: 'Nouvelle candidature', en: 'New application', ar: 'طلب توظيف جديد' },
 };
@@ -187,7 +192,7 @@ const LABEL = {
 export function pushToAdmins(section, kind, { name, text, url, tag }) {
   const run = async () => {
     const devices = await rows(`SELECT d.*, u.role FROM push_devices d JOIN users u ON u.id = d.user_id WHERE d.user_key = ${USER_KEY('u')} ORDER BY d.id DESC LIMIT 200`);
-    await deliver(devices.filter((d) => can(d.role, section)), (lang) => ({ title: LABEL[kind][lang], body: [name, text].filter(Boolean).join('\n'), url, tag }));
+    await deliver(devices.filter((d) => can(d.role, section)), (lang) => ({ title: LABEL[kind][lang], body: [name, text].filter(Boolean).join('\n'), url, tag, channel: kind === 'chat' || kind === 'visitor' ? 'chat' : 'site' }));
   };
   waitUntil(run().catch((e) => console.error('PSIPROD push failed:', e?.message)));
 }

@@ -174,7 +174,7 @@ export async function inboundMailRoute(req, res, method) {
     await query('INSERT INTO mail_attachments (message_id, filename, mime_type, size_bytes) VALUES ($1, $2, $3, $4)', [row.id, filename, mime, size]);
   }
 
-  const note = { title: f.fromName || f.from, body: f.subject, url: '/mail', tag: `mail-${row.id}` };
+  const note = { title: f.fromName || f.from, body: f.subject, url: '/mail', tag: `mail-${row.id}`, channel: /** @type {const} */ ('mail') };
   if (!isSpam) waitUntil(pushNewMail(account.id, note).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
   return sendJson(res, 200, { ok: true, id: row.id });
 }

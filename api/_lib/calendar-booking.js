@@ -13,7 +13,7 @@ import { one, query, rateLimit, rows } from './db.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, slugify, str } from './http.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, holidays, isTimeZone, isoWall, utcToWall, wallToUtc } from './calendar-time.js';
 import { useMeet } from './google.js';
-import { announce } from './team-notices.js';
+import { announce, announceRemoval } from './team-notices.js';
 import { busyTimes, defaultCalendar, eventColumns, googleLater, icsOf, insertEvent, newToken, notifyGuests, senderOf, setGuests, teamCalendar, updateEvent, withDetails, withLock } from './calendar-store.js';
 import { deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 import { buildIcs } from './calendar-ics.js';
@@ -232,6 +232,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
     if (input.action === 'cancel') {
       await query(`UPDATE cal_events SET status = 'cancelled', sequence = sequence + 1, updated_at = LOCALTIMESTAMP(0) WHERE id = $1`, [event.id]);
       booking.status = 'cancelled';
+      announceRemoval(event, { name: booking.name });
       await query(`UPDATE cal_bookings SET status = 'cancelled', updated_at = LOCALTIMESTAMP(0) WHERE id = $1`, [booking.id]);
       googleLater();
       later(Promise.all([notifyGuests({ ...event, status: 'cancelled' }, 'cancel', originOf(req)), tellHost(event, booking, 'hostCancel')]));
@@ -246,6 +247,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
         return (await withDetails([await updateEvent(event.id, columns)]))[0];
       });
       await query('DELETE FROM cal_reminders_sent WHERE event_id = $1', [event.id]);
+      announce(event.id, { name: booking.name }, 'changed');
       googleLater();
       later(Promise.all([confirmGuest(event, booking, 'moved', originOf(req)), tellHost(event, booking, 'hostMoved')]));
       return sendJson(res, 200, { booking: await bookingOut(booking, event, page) });

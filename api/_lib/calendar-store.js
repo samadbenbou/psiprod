@@ -507,7 +507,7 @@ export async function createEvent({ accountId, calendarId, input, source }) {
 /**
  * Changes an event. For repeating events, scope says which occurrences: "this", "following" or "all".
  * @param {any} row cal_events row with details @param {Record<string, any>} input @param {number} [calendarId] move to another calendar
- * @returns {Promise<{ event: any, removed: any[] }>}
+ * @returns {Promise<{ event: any, removed: any[], changed: boolean }>} changed: its title, time, place or link, what a colleague needs to know
  */
 export async function changeEvent(row, input, calendarId) {
   const guests = input.attendees !== undefined ? cleanGuests(input.attendees) : row.attendees.map((/** @type {any} */ a) => ({ email: a.email, name: a.name }));
@@ -521,11 +521,13 @@ export async function changeEvent(row, input, calendarId) {
     let saved;
     /** @type {any[]} */
     let removed = [];
+    let changed = false;
     if (row.rrule && original && scope === 'this') {
       // One occurrence becomes its own row; the series skips it.
       const length = wallMs(row.end_wall) - wallMs(row.start_wall);
       const at = { ...row, rrule: null, exdates: '[]', start_wall: original, end_wall: isoWall(wallMs(original) + length) };
       const columns = eventColumns({ ...input, rrule: undefined }, at);
+      changed = differs(at, columns);
       await checkRooms(columns, resources, [row.id]);
       const skip = json(row.exdates, /** @type {string[]} */ ([]));
       if (!skip.includes(original)) await query('UPDATE cal_events SET exdates = $2 WHERE id = $1', [row.id, JSON.stringify([...skip, original])]);
@@ -540,7 +542,9 @@ export async function changeEvent(row, input, calendarId) {
         const before = expand({ ...seriesOf(row), exdates: [] }, wallMs(row.start_wall) - 2 * DAY, wallMs(original) + 2 * DAY, 10_000).filter((o) => o.original < original).length;
         rule = rule.replace(/COUNT=\d+/, `COUNT=${Math.max(1, Number(count[1]) - before)}`);
       }
-      const columns = eventColumns(input, { ...row, rrule: rule, exdates: JSON.stringify(json(row.exdates, /** @type {string[]} */ ([])).filter((x) => x >= original)), start_wall: original, end_wall: isoWall(wallMs(original) + length) });
+      const at = { ...row, rrule: rule, exdates: JSON.stringify(json(row.exdates, /** @type {string[]} */ ([])).filter((x) => x >= original)), start_wall: original, end_wall: isoWall(wallMs(original) + length) };
+      const columns = eventColumns(input, at);
+      changed = differs(at, columns);
       if (columns.start_wall !== original) columns.exdates = '[]';
       await checkRooms(columns, resources, [row.id]);
       await cutSeries(row, original);
@@ -560,6 +564,7 @@ export async function changeEvent(row, input, calendarId) {
         }
       }
       const columns = eventColumns(next, target);
+      changed = differs(target, columns);
       await checkRooms(columns, resources, [target.id]);
       if (target.rrule && (columns.start_wall !== target.start_wall || columns.rrule !== target.rrule)) {
         // The occurrences move: single changes no longer match one, skipped days keep their date.
@@ -572,12 +577,15 @@ export async function changeEvent(row, input, calendarId) {
       await query('DELETE FROM cal_reminders_sent WHERE event_id = $1 AND occurrence > (now() AT TIME ZONE \'utc\')', [target.id]);
     }
     await setResources(saved.id, resources);
-    return { event: (await withDetails([saved]))[0], removed };
+    return { event: (await withDetails([saved]))[0], removed, changed };
   });
   if (input.video_url === 'auto') await useMeet(done.event);
   googleLater();
   return done;
 }
+
+/** @param {any} before @param {any} after */
+const differs = (before, after) => ['title', 'start_wall', 'end_wall', 'all_day', 'timezone', 'rrule', 'location', 'video_url'].some((k) => (before[k] ?? '') !== (after[k] ?? ''));
 
 /** Ends a series before an occurrence. @param {any} row @param {string} original */
 async function cutSeries(row, original) {
