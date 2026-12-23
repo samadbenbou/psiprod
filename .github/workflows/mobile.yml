@@ -104,6 +104,9 @@ jobs:
           else
             set -- android/app/build/outputs/apk/release/app-release-unsigned.apk --draft
           fi
+          # The Mac app has its own version (mac.yml): the new release keeps offering it.
+          gh release download --pattern 'PSIPROD-Mac-*.dmg' --dir . || true
+          for mac in PSIPROD-Mac-*.dmg; do if [ -e "$mac" ]; then set -- "$mac" "$@"; fi; done
           gh release create "$tag" "$@" --target "$GITHUB_SHA" \
             --title "PSIPROD app $(jq -r .version package.json)" --notes "Install it from https://app.psiprod.com"
 

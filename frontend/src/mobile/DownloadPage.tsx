@@ -9,11 +9,16 @@ import { DOWNLOAD_PAGE, latestRelease, type Release } from "./release";
 
 const useT = translator({
   "The PSIPROD app": ["L'application PSIPROD", "تطبيق PSIPROD"],
-  "The admin, Mail and Calendar on your phone.": ["L'admin, les e-mails et le calendrier sur votre téléphone.", "الإدارة والبريد والتقويم على هاتفك."],
-  "Download for Android": ["Télécharger pour Android", "تنزيل لنظام أندرويد"],
+  "The admin, Mail and Calendar on your phone and your Mac.": ["L'admin, les e-mails et le calendrier sur votre téléphone et votre Mac.", "الإدارة والبريد والتقويم على هاتفك وجهاز ماك."],
+  Download: ["Télécharger", "تنزيل"],
   "Version {v} · {size} MB · {date}": ["Version {v} · {size} Mo · {date}", "الإصدار {v} · {size} م.ب · {date}"],
   "The Android version will be here soon.": ["La version Android arrive bientôt ici.", "سيتوفر إصدار أندرويد هنا قريبًا."],
   "The latest version could not be checked. Reload the page.": ["Impossible de vérifier la dernière version. Rechargez la page.", "تعذّر التحقق من أحدث إصدار. أعد تحميل الصفحة."],
+  "Version {v} · {size} MB · macOS 12 or later": ["Version {v} · {size} Mo · macOS 12 ou plus récent", "الإصدار {v} · {size} م.ب · macOS 12 أو أحدث"],
+  "The Mac version will be here soon.": ["La version Mac arrive bientôt ici.", "سيتوفر إصدار ماك هنا قريبًا."],
+  "Open the file and drag PSIPROD to Applications.": ["Ouvrez le fichier et glissez PSIPROD dans Applications.", "افتح الملف واسحب PSIPROD إلى مجلد التطبيقات."],
+  "Open PSIPROD. macOS says it cannot verify it: press Done.": ["Ouvrez PSIPROD. macOS indique qu'il ne peut pas la vérifier : cliquez sur Terminé.", "افتح PSIPROD. يخبرك macOS أنه لا يستطيع التحقق منه: اضغط على «تم»."],
+  "In System Settings → Privacy & Security, press Open Anyway. Only once per version.": ["Dans Réglages Système → Confidentialité et sécurité, cliquez sur Ouvrir quand même. Une seule fois par version.", "في إعدادات النظام ← الخصوصية والأمن، اضغط على «فتح على أي حال». مرة واحدة لكل إصدار."],
   "Open the downloaded file.": ["Ouvrez le fichier téléchargé.", "افتح الملف الذي تم تنزيله."],
   "If Android asks, allow your browser to install apps.": ["Si Android le demande, autorisez votre navigateur à installer des applications.", "إذا طلب أندرويد ذلك، اسمح للمتصفح بتثبيت التطبيقات."],
   "Tap Install. For an update, your sign-in is kept.": ["Appuyez sur Installer. Lors d'une mise à jour, vous restez connecté.", "اضغط على تثبيت. عند التحديث يبقى تسجيل دخولك محفوظًا."],
@@ -40,6 +45,7 @@ export default function DownloadPage() {
 }
 
 const isIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isMac = !isIPhone && /Macintosh/.test(navigator.userAgent);
 
 function Content() {
   const t = useT();
@@ -60,7 +66,7 @@ function Content() {
       ) : (
         <>
           <a href={release.url} className={button}>
-            <I n="download" /> {t("Download for Android")}
+            <I n="download" /> {t("Download")}
           </a>
           <p className="mt-2 text-center text-xs text-fg/55">
             {t("Version {v} · {size} MB · {date}", { v: release.version, size: (release.size / 1e6).toLocaleString(LOCALES[lang], { maximumFractionDigits: 1 }), date: new Date(release.date).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "long", year: "numeric" }) })}
@@ -80,6 +86,29 @@ function Content() {
     </Card>
   );
 
+  const macApp = release && release !== "error" ? release.mac : null;
+  const mac = (
+    <Card key="mac" title="Mac">
+      {release === undefined ? (
+        <div className="h-12 animate-pulse rounded-xl bg-fg/[0.06]" />
+      ) : !macApp ? (
+        <p className="rounded-xl bg-fg/[0.05] px-4 py-3.5 text-center text-sm text-fg/65">{t(release === "error" ? "The latest version could not be checked. Reload the page." : "The Mac version will be here soon.")}</p>
+      ) : (
+        <>
+          <a href={macApp.url} className={button}>
+            <I n="download" /> {t("Download")}
+          </a>
+          <p className="mt-2 text-center text-xs text-fg/55">
+            {t("Version {v} · {size} MB · macOS 12 or later", { v: macApp.version, size: (macApp.size / 1e6).toLocaleString(LOCALES[lang], { maximumFractionDigits: 1 }) })}
+          </p>
+        </>
+      )}
+      <Steps
+        items={["Open the file and drag PSIPROD to Applications.", "Open PSIPROD. macOS says it cannot verify it: press Done.", "In System Settings → Privacy & Security, press Open Anyway. Only once per version."].map((s) => t(s))}
+      />
+    </Card>
+  );
+
   return (
     <div className="py-6 sm:py-10">
       <div className="flex items-center gap-5">
@@ -88,7 +117,7 @@ function Content() {
         </span>
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("The PSIPROD app")}</h1>
-          <p className="mt-1 text-fg/60">{t("The admin, Mail and Calendar on your phone.")}</p>
+          <p className="mt-1 text-fg/60">{t("The admin, Mail and Calendar on your phone and your Mac.")}</p>
         </div>
         <figure className="hidden shrink-0 items-center gap-4 lg:flex">
           <figcaption className="w-36 text-end text-sm text-fg/60">{t("Scan to open this page on your phone")}</figcaption>
@@ -97,7 +126,7 @@ function Content() {
           </svg>
         </figure>
       </div>
-      <div className="mt-8 grid gap-5 md:grid-cols-2">{isIPhone ? [iphone, android] : [android, iphone]}</div>
+      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{isIPhone ? [iphone, android, mac] : isMac ? [mac, iphone, android] : [android, iphone, mac]}</div>
       <section className="mt-5 flex gap-4 rounded-2xl border border-fg/[0.07] bg-surface p-5 sm:p-6">
         <I n="refresh" className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
         <div>
