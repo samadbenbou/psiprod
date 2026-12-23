@@ -675,6 +675,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
   const sel = useRowSelect({
     rows: filtered,
     path: (r) => `admin/${def.key}/${r.id}`,
+    swipe: true,
     onDeleted: (ids) => setData({ items: itemsRef.current.filter((x) => !ids.has(x.id)) }),
   });
 

@@ -255,7 +255,7 @@ export default function ChatPage() {
 const FILTERS: { id: Status; label: string }[] = [
   { id: "needs_reply", label: "Needs reply" },
   { id: "open", label: "Open" },
-  { id: "closed", label: "Closed" },
+  { id: "closed", label: "Archivées" },
   { id: "all", label: "All" },
 ];
 
@@ -331,6 +331,18 @@ function Inbox({ onChange }: { onChange: () => void }) {
     rows: data?.items ?? [],
     path: (c) => `admin/chat/conversations/${c.id}`,
     text: "Les conversations choisies et leurs messages seront supprimés définitivement.",
+    swipe: true,
+    archive: {
+      has: (c) => c.status === "closed",
+      set: async (list, on) => {
+        try {
+          await Promise.all(list.map((c) => api(`admin/chat/conversations/${c.id}`, { method: "PATCH", json: { status: on ? "closed" : "open" } })));
+        } finally {
+          onChange();
+          await load(true);
+        }
+      },
+    },
     onDeleted: (ids) => {
       setData((d) => (d ? { ...d, items: d.items.filter((x) => !ids.has(x.id)) } : d));
       if (activeId && ids.has(activeId)) select(null);
@@ -345,7 +357,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
   const items = data.items;
 
   return (
-    <div className="grid h-[calc(100dvh-250px)] min-h-[560px] overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:grid-cols-[340px_minmax(0,1fr)]">
+    <div className="grid h-[calc(100dvh-250px)] min-h-[560px] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:grid-cols-[340px_minmax(0,1fr)]">
       {sel.bar}
       {/* conversation list */}
       <div className={cn("flex min-h-0 flex-col border-fg/[0.07] lg:border-e", !!activeId && "hidden lg:flex")}>
@@ -393,7 +405,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
                   </span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-1">
                     {c.needs_reply && c.status === "open" && <Badge tone="red">{tr("Needs reply")}</Badge>}
-                    {c.status === "closed" && <Badge>{tr("Closed")}</Badge>}
+                    {c.status === "closed" && <Badge>{tr("Archivée")}</Badge>}
                     {c.agent_id ? (
                       <Badge tone="green">{c.agent_id === user?.id ? tr("With you") : tr("With {name}", { name: c.agent_name })}</Badge>
                     ) : (
@@ -595,12 +607,12 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
               </span>
             )}
             {item.status === "open" ? (
-              <Button size="sm" icon="check" loading={busy === "close"} onClick={() => void patch({ status: "closed" }, "close", "Conversation closed")}>
-                {tr("Close")}
+              <Button size="sm" loading={busy === "close"} onClick={() => void patch({ status: "closed" }, "close", "Conversation archivée")}>
+                {tr("Archiver")}
               </Button>
             ) : (
-              <Button size="sm" icon="refresh" loading={busy === "reopen"} onClick={() => void patch({ status: "open" }, "reopen", "Conversation reopened")}>
-                {tr("Reopen")}
+              <Button size="sm" icon="refresh" loading={busy === "reopen"} onClick={() => void patch({ status: "open" }, "reopen", "Conversation sortie des archives")}>
+                {tr("Désarchiver")}
               </Button>
             )}
             {(!item.agent_id || item.agent_id === user?.id || user?.role === "admin") && <IconButton icon="convert" label={tr("Transfer to a colleague")} onClick={() => setTransferring(true)} />}
@@ -1027,7 +1039,7 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
 
   return (
     <div className="relative border-t border-fg/[0.06] bg-surface p-3 sm:p-4">
-      {conv.status === "closed" && <p className="mb-2 text-xs text-fg/45">{tr("This conversation is closed. Sending a reply reopens it.")}</p>}
+      {conv.status === "closed" && <p className="mb-2 text-xs text-fg/45">{tr("Cette conversation est archivée. Envoyer une réponse la remet dans les conversations ouvertes.")}</p>}
       {picker && <FaqPicker lang={asLang(conv.lang)} onPick={insert} onClose={() => setPicker(false)} />}
       {recorder.status !== "idle" && (
         <div className="flex items-center gap-2 rounded-xl border border-brand/50 bg-surface p-1.5">

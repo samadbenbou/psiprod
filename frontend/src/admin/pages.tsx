@@ -21,6 +21,7 @@ export type Message = {
   lang: string | null;
   ip: string | null;
   is_read: boolean;
+  is_archived: boolean;
   created_at: string;
 };
 
@@ -34,7 +35,7 @@ export function MessagesPage() {
   useOnNotification(["message"], () => {
     api<{ items: Message[] }>("admin/messages").then(setData, () => {});
   });
-  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [filter, setFilter] = useState<"all" | "unread" | "archived">("all");
   const [activeId, setActiveId] = useState<number | null>(() => {
     const p = new URLSearchParams(window.location.search).get("id");
     return p ? Number(p) : null;
@@ -46,7 +47,7 @@ export function MessagesPage() {
     if (p) setActiveId(p);
   }, [location.search]);
   const items = data?.items ?? [];
-  const list = useMemo(() => (filter === "unread" ? items.filter((m) => !m.is_read) : items), [items, filter]);
+  const list = useMemo(() => items.filter((m) => (filter === "archived" ? m.is_archived : !m.is_archived && (filter === "all" || !m.is_read))), [items, filter]);
   const active = items.find((m) => m.id === activeId) || null;
 
   const setRead = async (m: Message, is_read: boolean) => {
@@ -78,10 +79,21 @@ export function MessagesPage() {
     }
   };
 
+  const archive = async (rows: Message[], is_archived: boolean) => {
+    const done = new Set<number>();
+    try {
+      await Promise.all(rows.map((m) => api(`admin/messages/${m.id}`, { method: "PUT", json: { is_archived } }).then(() => done.add(m.id))));
+    } finally {
+      setData({ items: items.map((x) => (done.has(x.id) ? { ...x, is_archived } : x)) });
+      refreshStats();
+    }
+  };
   const sel = useRowSelect({
     rows: list,
     path: (m) => `admin/messages/${m.id}`,
     text: "Les messages choisis seront supprimés définitivement.",
+    swipe: true,
+    archive: { has: (m) => m.is_archived, set: archive },
     onDeleted: (ids) => {
       setData({ items: items.filter((m) => !ids.has(m.id)) });
       if (activeId && ids.has(activeId)) setActiveId(null);
@@ -91,7 +103,8 @@ export function MessagesPage() {
 
   if (loading && !data) return <Loading />;
 
-  const unread = items.filter((m) => !m.is_read).length;
+  const inbox = items.filter((m) => !m.is_archived);
+  const unread = inbox.filter((m) => !m.is_read).length;
 
   return (
     <>
@@ -103,9 +116,9 @@ export function MessagesPage() {
         <div className="grid min-h-[60vh] overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface lg:grid-cols-[380px_minmax(0,1fr)]">
           <div className={cn("border-fg/[0.07] lg:border-e", active && "hidden lg:block")}>
             <div className="flex gap-1 border-b border-fg/[0.06] p-2">
-              {(["all", "unread"] as const).map((f) => (
+              {(["all", "unread", "archived"] as const).map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-lg px-3 py-1.5 text-[13px] font-medium", filter === f ? "bg-ink text-white" : "text-fg/55 hover:bg-fg/5")}>
-                  {f === "all" ? `All (${items.length})` : `Unread (${unread})`}
+                  {f === "all" ? tr("Tous ({n})", { n: inbox.length }) : f === "unread" ? tr("Non lus ({n})", { n: unread }) : tr("Archivés ({n})", { n: items.length - inbox.length })}
                 </button>
               ))}
             </div>
@@ -129,7 +142,7 @@ export function MessagesPage() {
                   </button>
                 </li>
               ))}
-              {list.length === 0 && <li className="px-4 py-10 text-center text-sm text-fg/45">{tr("No unread messages.")}</li>}
+              {list.length === 0 && <li className="px-4 py-10 text-center text-sm text-fg/45">{filter === "unread" ? tr("No unread messages.") : tr("Aucun message ici.")}</li>}
             </ul>
           </div>
           <div className={cn("min-w-0", !active && "hidden lg:block")}>

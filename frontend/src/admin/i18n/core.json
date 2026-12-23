@@ -2523,5 +2523,80 @@
   "fr": "Les abonnés choisis seront retirés de la liste.",
   "en": "The selected subscribers will be removed from the list.",
   "ar": "ستتم إزالة المشتركين المحددين من القائمة."
+ },
+ "Archiver": {
+  "fr": "Archiver",
+  "en": "Archive",
+  "ar": "أرشفة"
+ },
+ "Désarchiver": {
+  "fr": "Désarchiver",
+  "en": "Unarchive",
+  "ar": "إلغاء الأرشفة"
+ },
+ "Archivées": {
+  "fr": "Archivées",
+  "en": "Archived",
+  "ar": "المؤرشفة"
+ },
+ "Archivée": {
+  "fr": "Archivée",
+  "en": "Archived",
+  "ar": "مؤرشفة"
+ },
+ "{n} élément archivé.": {
+  "fr": "{n} élément archivé.",
+  "en": "{n} item archived.",
+  "ar": "تمت أرشفة عنصر واحد."
+ },
+ "{n} éléments archivés.": {
+  "fr": "{n} éléments archivés.",
+  "en": "{n} items archived.",
+  "ar": "تمت أرشفة {n} من العناصر."
+ },
+ "{n} élément sorti des archives.": {
+  "fr": "{n} élément sorti des archives.",
+  "en": "{n} item moved out of the archive.",
+  "ar": "تم إخراج عنصر واحد من الأرشيف."
+ },
+ "{n} éléments sortis des archives.": {
+  "fr": "{n} éléments sortis des archives.",
+  "en": "{n} items moved out of the archive.",
+  "ar": "تم إخراج {n} من العناصر من الأرشيف."
+ },
+ "Conversation archivée": {
+  "fr": "Conversation archivée",
+  "en": "Conversation archived",
+  "ar": "تمت أرشفة المحادثة"
+ },
+ "Conversation sortie des archives": {
+  "fr": "Conversation sortie des archives",
+  "en": "Conversation moved out of the archive",
+  "ar": "تم إخراج المحادثة من الأرشيف"
+ },
+ "Cette conversation est archivée. Envoyer une réponse la remet dans les conversations ouvertes.": {
+  "fr": "Cette conversation est archivée. Envoyer une réponse la remet dans les conversations ouvertes.",
+  "en": "This conversation is archived. Sending a reply moves it back to the open ones.",
+  "ar": "هذه المحادثة مؤرشفة. إرسال رد يعيدها إلى المحادثات المفتوحة."
+ },
+ "Tous ({n})": {
+  "fr": "Tous ({n})",
+  "en": "All ({n})",
+  "ar": "الكل ({n})"
+ },
+ "Non lus ({n})": {
+  "fr": "Non lus ({n})",
+  "en": "Unread ({n})",
+  "ar": "غير مقروءة ({n})"
+ },
+ "Archivés ({n})": {
+  "fr": "Archivés ({n})",
+  "en": "Archived ({n})",
+  "ar": "المؤرشفة ({n})"
+ },
+ "Aucun message ici.": {
+  "fr": "Aucun message ici.",
+  "en": "No messages here.",
+  "ar": "لا توجد رسائل هنا."
  }
 }

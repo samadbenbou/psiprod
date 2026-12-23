@@ -107,6 +107,7 @@ export default function LibraryPage() {
   const sel = useRowSelect({
     rows: items,
     path: (it) => `admin/qr/${it.id}`,
+    swipe: true,
     text: "Les codes dynamiques déjà imprimés ne fonctionneront plus et leurs statistiques seront supprimées.",
     onDeleted: (ids) => setData((d) => (d ? { ...d, items: d.items.filter((x) => !ids.has(x.id)) } : d)),
   });

@@ -79,6 +79,18 @@ export function Dashboard() {
     rows: stats.data?.recent ?? [],
     path: (m) => `admin/messages/${m.id}`,
     text: "Les messages choisis seront supprimés définitivement.",
+    swipe: true,
+    archive: {
+      has: () => false,
+      set: async (list) => {
+        try {
+          await Promise.all(list.map((m) => api(`admin/messages/${m.id}`, { method: "PUT", json: { is_archived: true } })));
+        } finally {
+          stats.reload();
+          refreshStats();
+        }
+      },
+    },
     onDeleted: () => {
       stats.reload();
       refreshStats();

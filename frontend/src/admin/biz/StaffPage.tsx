@@ -67,7 +67,7 @@ export function StaffPage() {
     }
   };
 
-  const sel = useRowSelect({ rows: list, path: (r) => `admin/biz/staff/${r.id}`, text: "Préférez le statut « Parti » pour garder l’historique.", onDeleted: () => void load() });
+  const sel = useRowSelect({ rows: list, path: (r) => `admin/biz/staff/${r.id}`, swipe: true, text: "Préférez le statut « Parti » pour garder l’historique.", onDeleted: () => void load() });
 
   return (
     <div>

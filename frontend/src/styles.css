@@ -288,15 +288,43 @@ html.admin-dark .rich-editor, html.admin-dark .rich-editor img { filter: invert(
 [data-picking] { cursor: pointer; }
 [data-picking] :is(a, button, input, select, label) { pointer-events: none; }
 [data-pick="on"] { background-color: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface)); }
-[data-pick="on"]:not(tr) { position: relative; }
+/* The tick stands in the middle of the row's height. */
+[data-pick="on"]:not(tr), tr[data-pick="on"] > td:first-child { position: relative; }
 [data-pick="on"]:not(tr)::after, tr[data-pick="on"] > td:first-child::before {
   content: "";
-  width: 22px;
-  height: 22px;
+  position: absolute;
+  top: calc(50% - 13px);
+  inset-inline-end: 12px;
+  z-index: 5;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
-  background: var(--color-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat;
+  background: var(--color-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 18px no-repeat;
 }
-[data-pick="on"]:not(tr)::after { position: absolute; bottom: 8px; inset-inline-end: 10px; z-index: 5; }
-tr[data-pick="on"] > td:first-child::before { display: block; margin-bottom: 4px; }
+tr[data-pick="on"] > td:first-child::before { inset-inline: 12px auto; }
+tr[data-pick="on"] > td:first-child { padding-inline-start: 48px; }
+[data-pick="on"]:is(li, div[data-swipe-left]) { padding-inline-end: 50px; }
+
+/* Rows that a finger moves sideways: "delete" waits on the right of the row, "archive" on its left. */
+[data-swipe-left] { touch-action: pan-y; }
+:has(> [data-swiping]) { overflow-x: clip; }
+[data-swiping] { position: relative; }
+[data-swiping]::before, [data-swiping]::after {
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding-inline: 24px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  direction: ltr;
+}
+[data-swiping]::before { content: attr(data-swipe-left); left: 100%; background: var(--color-brand); }
+[data-swiping]::after { content: attr(data-swipe-right); right: 100%; justify-content: flex-end; background: #0f7a4f; }
+[data-swiping][data-swipe-right=""]::after { content: none; }
+[data-swiping]:not([data-armed])::before, [data-swiping]:not([data-armed])::after { filter: saturate(0.55); }
 /* Room under the last rows for the selection bar. */
 ul:has(> [data-picking]), main:has([data-picking]) { padding-bottom: 88px; }
