@@ -774,10 +774,10 @@
   "en": "Texts",
   "ar": "النصوص"
  },
- "The address is also removed from the newsletter list.": {
-  "fr": "L'adresse est aussi retirée de la newsletter.",
-  "en": "The address is also removed from the newsletter list.",
-  "ar": "يُحذف العنوان أيضاً من قائمة النشرة."
+ "The address is also removed from the newsletter list. This person can then sign up for the welcome offer again.": {
+  "fr": "L'adresse est aussi retirée de la newsletter. Cette personne pourra ensuite profiter à nouveau de l'offre de bienvenue.",
+  "en": "The address is also removed from the newsletter list. This person can then sign up for the welcome offer again.",
+  "ar": "يُحذف العنوان أيضاً من قائمة النشرة. يمكن لهذا الشخص بعد ذلك الاستفادة من عرض الترحيب من جديد."
  },
  "The coupon can be used again, and a referral reward that was not used yet is withdrawn. This cannot be undone.": {
   "fr": "Le coupon redevient utilisable et une récompense de parrainage pas encore utilisée est retirée. Cette action est définitive.",

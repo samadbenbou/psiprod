@@ -19,18 +19,30 @@ const write = (key: string, value: unknown) => {
 /* ------------------------------------------------------------ popup */
 
 const POPUP_KEY = "psi_popup_v2";
-/** Languages in which the visitor closed the popup, or "done" once they signed up or booked. */
-const popupState = () => read<Lang[] | "done">(POPUP_KEY) ?? [];
+/** Languages in which the visitor closed the popup, or "done" once they signed up or booked ("done:CODE" when they got a code). */
+const popupState = () => read<Lang[] | string>(POPUP_KEY) ?? [];
 /** Signed up or booked: the popup never opens again in this browser. */
-export const closePopupForGood = () => write(POPUP_KEY, "done");
+export const closePopupForGood = (code = "") => write(POPUP_KEY, code ? `done:${code}` : "done");
+/** Code this browser received from the popup, if any. */
+export function popupCode() {
+  const state = popupState();
+  return typeof state === "string" && state.startsWith("done:") ? state.slice(5) : "";
+}
+export function reopenPopup() {
+  try {
+    localStorage.removeItem(POPUP_KEY);
+  } catch {
+    /* private mode */
+  }
+}
 /** Closed without signing up: it does not open again in this language. */
 export function closePopupIn(lang: Lang) {
   const state = popupState();
-  if (state !== "done" && !state.includes(lang)) write(POPUP_KEY, [...state, lang]);
+  if (typeof state !== "string" && !state.includes(lang)) write(POPUP_KEY, [...state, lang]);
 }
 export function popupClosed(lang: Lang) {
   const state = popupState();
-  return state === "done" || state.includes(lang);
+  return typeof state === "string" || state.includes(lang);
 }
 
 /* ------------------------------------------------------------ invitations */
