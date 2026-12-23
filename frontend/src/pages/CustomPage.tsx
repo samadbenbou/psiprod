@@ -1,8 +1,12 @@
 import { useParams } from "react-router";
-import { ButtonLink, SectionLabel, useTitle } from "../components/Common";
+import { ArticleBlockView } from "../components/ArticleBlockView";
+import { ButtonLink, CTASection, PageHero, ProjectCard, SectionLabel, useTitle } from "../components/Common";
+import { ParallaxImage } from "../components/Parallax";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { useI18n } from "../lib/i18n";
+import { articleBlocks } from "../lib/article";
 import { useSiteData } from "../lib/site";
+import type { Page } from "../lib/types";
 import { splitEmails, textBlocks } from "../lib/utils";
 import NotFound from "./NotFound";
 
@@ -22,14 +26,55 @@ function Rich({ text }: { text: string }) {
   );
 }
 
+/** Page with a cover image: a service page for one city or one need. Same text markup as the blog articles. */
+function LandingPage({ page }: { page: Page }) {
+  const { t, tf, path } = useI18n();
+  const { services, projects } = useSiteData();
+  const service = services.find((s) => s.id === page.service_id);
+  const related = service ? projects.filter((p) => p.service_id === service.id).slice(0, 3) : [];
+  return (
+    <>
+      <PageHero label={service ? tf(service, "title") : "PSIPROD"} title={tf(page, "title")}>
+        <FadeUp delay={0.3} className="mt-10">
+          <ButtonLink to={path("/contact")}>{t("common.start_project")}</ButtonLink>
+        </FadeUp>
+      </PageHero>
+      <section className="container-x">
+        <ParallaxImage src={page.cover || ""} alt={tf(page, "title")} className="aspect-[16/10] rounded-[28px] sm:aspect-[21/9]" priority />
+      </section>
+      <article className="container-x max-w-4xl space-y-6 py-20 sm:py-28">
+        {articleBlocks(tf(page, "body")).map((b, i) => (
+          <FadeUp key={i}>
+            <ArticleBlockView block={b} id={`section-${i}`} lead={i === 0} />
+          </FadeUp>
+        ))}
+      </article>
+      {related.length > 0 && (
+        <section className="container-x pb-28 sm:pb-36">
+          <RevealText as="h2" text={t("common.related_works")} className="display text-[clamp(2.2rem,5vw,4.5rem)]" />
+          <div className="mt-14 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((p, i) => (
+              <FadeUp key={p.id} delay={i * 0.08}>
+                <ProjectCard project={p} />
+              </FadeUp>
+            ))}
+          </div>
+        </section>
+      )}
+      <CTASection />
+    </>
+  );
+}
+
 /** Pages edited in the admin (Join us, Privacy policy, Terms…), rendered from simple text markup. */
 export default function CustomPage() {
   const { page: slug } = useParams();
-  const { t, tf, path } = useI18n();
+  const { t, tf, path, lang } = useI18n();
   const { pages } = useSiteData();
   const page = pages.find((p) => p.slug === slug);
-  useTitle(page ? tf(page, "title") : undefined);
+  useTitle(page ? tf(page, "title") : undefined, page?.[`seo_title_${lang}`]);
   if (!page) return <NotFound />;
+  if (page.cover) return <LandingPage page={page} />;
 
   const blocks = textBlocks(tf(page, "body"));
   const isJoin = page.slug === "join-us";

@@ -91,6 +91,28 @@ service pages by targeting the "how / guide / choose" form of the query.
 
 Full keyword lists per article and language are in each article's `seo_keywords` (seed file and /admin).
 
+### Marrakech landing pages (December 2026)
+
+Three pages, one per search intent, seeded by `api/_lib/seed-landing-pages.js` (migration `seo_landing_marrakech`) and then
+edited in **/admin → Pages**. Do not clone them for every city: near-identical city pages are "doorway pages" for Google.
+
+| Page (same slug in FR, EN, AR) | FR | EN | AR | Pages that rank today |
+| --- | --- | --- | --- | --- |
+| `/production-audiovisuelle-marrakech` | production audiovisuelle / vidéo Marrakech, société de production, vidéaste, film institutionnel, drone | media production Marrakech, video production company, videographer, filming in Marrakech | إنتاج سمعي بصري مراكش، شركة إنتاج فيديو | rawmedia.ma, adkeyprod.ma, h264films.com, directories (Clutch, Sortlist, Telecontact, Kerix) |
+| `/agence-communication-marrakech` | agence de communication Marrakech, création site web Marrakech | creative / marketing agency, web design Marrakech | وكالة تواصل مراكش، إنشاء مواقع مراكش | seocom.ma, carre.agency, imago.ma, akna-digital.com |
+| `/agence-evenementielle-marrakech` | agence événementielle, séminaire, stand salon Marrakech | event agency, exhibition stand Marrakech | تنظيم فعاليات مراكش | not analysed |
+
+The pages mention the Marrakech office (opened in 2026, website history) without an address: add it in the text and in the
+Google Business Profile once it is known. The strongest competitor differences are a Marrakech address, Google reviews and local
+projects, which only the team can add.
+
+### How Google reads the pages
+
+- `robots.txt` must keep `Allow: /api/site`: the pages get their text from that address. While it was blocked, Google saw
+  "Page introuvable" on the nine articles added in December 2026.
+- `api/render.js` also writes the text of each page in the HTML (`api/_lib/page-html.js`), for robots without JavaScript.
+- Addresses of the former WordPress site (`/category/…`, `/author/…`, `/2025/01/07`, articles at the root) lead to the blog (301).
+
 ## 4. The nine articles
 
 | # | Slug (shared by FR/EN/AR) | FR title | Primary keyword FR | Service | Published |
@@ -162,7 +184,10 @@ Still to do (manual, in /admin):
 - [ ] After publishing: open the page, check the preview, ask for indexing in Search Console (URL inspection)
 - [ ] Review the article every 6–12 months (rules, dates, links)
 
-## 7. Suggested default meta texts (not applied)
+## 7. Suggested default meta texts
+
+> December 2026: the services now have Google texts (`SERVICE_SEO` in `api/_lib/seed-landing-pages.js`, empty fields only), so the
+> service table below is kept for reference.
 
 Not changed in the database on purpose: the current texts are acceptable and may already be edited by the team.
 To apply, paste them in **/admin → SEO** (meta texts) and **/admin → Services → service → SEO**. Lengths are

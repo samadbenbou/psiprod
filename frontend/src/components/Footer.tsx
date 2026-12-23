@@ -37,6 +37,7 @@ export function Footer() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   const y = useTransform(scrollYProgress, [0.3, 1], ["60%", "0%"]);
   const socials = settings.socials || {};
+  const landing = pages.filter((p) => p.cover);
   const year = new Date().getFullYear();
 
   return (
@@ -124,6 +125,18 @@ export function Footer() {
           </div>
         </div>
       </div>
+
+      {landing.length > 0 && (
+        <ul className="container-x flex flex-wrap gap-x-6 gap-y-2 border-b border-white/10 py-6 text-sm text-white/60">
+          {landing.map((p) => (
+            <li key={p.id}>
+              <Link to={path(`/${p.slug}`)} className="hover:text-white">
+                {tf(p, "title")}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="container-x flex flex-col items-start justify-between gap-4 py-6 text-sm text-white/45 sm:flex-row sm:items-center">
         <p>

@@ -200,14 +200,18 @@ async function audit() {
     }
   }
 
-  const pages = await rows(`SELECT id, slug, title_en, title_fr, title_ar, body_en, body_fr, body_ar FROM pages WHERE active = true ORDER BY id`);
+  const pages = await rows('SELECT * FROM pages WHERE active = true ORDER BY id');
   for (const r of pages) {
     /** @type {AuditItem} */
     const item = { type: 'custom_page', id: r.id, title: String(r.title_en || r.slug), edit: `/admin/pages/${r.id}`, view: `/en/${r.slug}`, issues: [], checks: 0 };
+    if (r.cover) {
+      // Landing page: Google title and description are checked like those of a service.
+      metaChecks(item, (l) => ({ title: r[`title_${l}`], desc: r[`seo_description_${l}`], seoTitle: r[`seo_title_${l}`], seoDesc: r[`seo_description_${l}`] }));
+    }
     for (const l of LANGS) {
       item.checks += 2;
-      if (!str(r[`title_${l}`]).trim()) item.issues.push({ level: 'error', code: 'missing_title', lang: l });
-      if (!str(r[`body_${l}`]).trim()) item.issues.push({ level: 'error', code: 'missing_description', lang: l });
+      if (!r.cover && !str(r[`title_${l}`]).trim()) item.issues.push({ level: 'error', code: 'missing_title', lang: l });
+      if (!str(r[`body_${l}`]).trim()) item.issues.push({ level: 'error', code: r.cover ? 'thin_content' : 'missing_description', lang: l });
     }
     items.push(item);
   }

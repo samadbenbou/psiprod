@@ -1569,11 +1569,6 @@
   "en": "Formatting: “## ” at the start of a line makes a heading (2 headings or more add a table of contents), “### ” a sub-heading, “- ” a bullet point, “1. ” a numbered step, an empty line a new paragraph, **text** bold. Links: [text](/fr/contact) for a page of the website, [text](https://…) for another website (opens in a new tab). A “## FAQ” section of “### Question” lines, each followed by its answer, becomes questions & answers (also given to Google).",
   "ar": "التنسيق: “## ” في بداية السطر ينشئ عنوانا (عنوانان أو أكثر يضيفان فهرسا للمحتوى)، و“### ” عنوانا فرعيا، و“- ” نقطة تعداد، و“1. ” خطوة مرقمة، والسطر الفارغ فقرة جديدة، و**نص** خطا عريضا. الروابط: [نص](/ar/contact) لصفحة من الموقع، و[نص](https://…) لموقع آخر (يفتح في علامة تبويب جديدة). قسم “## FAQ” يتكون من أسطر “### سؤال” يلي كلا منها جوابه يتحول إلى أسئلة وأجوبة (تُرسل أيضا إلى Google)."
  },
- "Formatting: “## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph. E-mail addresses become links.": {
-  "fr": "Mise en forme : “## ” en début de ligne crée un intertitre, “- ” crée une puce, une ligne vide commence un nouveau paragraphe. Les adresses e-mail deviennent des liens.",
-  "en": "Formatting: “## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph. E-mail addresses become links.",
-  "ar": "التنسيق: “## ” في بداية السطر ينشئ عنوانا، و“- ” ينشئ نقطة تعداد، والسطر الفارغ يبدأ فقرة جديدة. تتحول عناوين البريد الإلكتروني إلى روابط."
- },
  "Freelance": {
   "fr": "Freelance",
   "en": "Freelance",
@@ -1994,11 +1989,6 @@
   "en": "Shown on the video card (min:sec or h:mm:ss).",
   "ar": "تظهر على بطاقة الفيديو (min:sec أو h:mm:ss)."
  },
- "Simple text pages such as Join us, Privacy policy and Terms of use. Each page is available at /en/<slug>.": {
-  "fr": "Pages de texte simples, comme Nous rejoindre, Politique de confidentialité et Conditions d'utilisation. Chaque page est accessible à l'adresse /en/<slug>.",
-  "en": "Simple text pages such as Join us, Privacy policy and Terms of use. Each page is available at /en/<slug>.",
-  "ar": "صفحات نصية بسيطة مثل انضم إلينا وسياسة الخصوصية وشروط الاستخدام. كل صفحة متاحة على /en/<slug>."
- },
  "Skills & tools": {
   "fr": "Compétences et outils",
   "en": "Skills & tools",
@@ -2258,5 +2248,25 @@
   "fr": "YouTube a mis trop de temps à répondre. Réessayez dans un instant.",
   "en": "YouTube took too long to answer. Try again in a moment.",
   "ar": "استغرق YouTube وقتا طويلا للرد. حاول مرة أخرى بعد قليل."
+ },
+ "Text pages such as Join us, Privacy policy and Terms of use, and landing pages for Google (pages with a cover image). Each page is available at /en/<slug>.": {
+  "fr": "Pages de texte (Nous rejoindre, Politique de confidentialité, Conditions d'utilisation) et pages d'atterrissage pour Google (pages avec une image de couverture). Chaque page est disponible à l'adresse /fr/<slug>.",
+  "en": "Text pages such as Join us, Privacy policy and Terms of use, and landing pages for Google (pages with a cover image). Each page is available at /en/<slug>.",
+  "ar": "صفحات نصية مثل الانضمام إلينا وسياسة الخصوصية وشروط الاستخدام، وصفحات هبوط لـ Google (صفحات لها صورة غلاف). كل صفحة متاحة على /ar/<slug>."
+ },
+ "Formatting: “## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph. E-mail addresses become links. With a cover image, the page also accepts the formatting of blog articles: **bold**, [text](/fr/contact) links and a “## FAQ” section.": {
+  "fr": "Mise en forme : « ## » en début de ligne crée un titre, « - » une puce, une ligne vide un nouveau paragraphe. Les adresses e-mail deviennent des liens. Avec une image de couverture, la page accepte aussi la mise en forme des articles : **gras**, liens [texte](/fr/contact) et section « ## FAQ ».",
+  "en": "Formatting: “## ” at the start of a line makes a heading, “- ” makes a bullet point, an empty line starts a new paragraph. E-mail addresses become links. With a cover image, the page also accepts the formatting of blog articles: **bold**, [text](/fr/contact) links and a “## FAQ” section.",
+  "ar": "التنسيق: «## » في بداية السطر تنشئ عنواناً، و«- » نقطة في قائمة، والسطر الفارغ فقرة جديدة. تتحول عناوين البريد إلى روابط. ومع صورة غلاف، تقبل الصفحة أيضاً تنسيق المقالات: **خط عريض** وروابط [نص](/ar/contact) وقسم «## FAQ»."
+ },
+ "With a cover image, the page is shown as a landing page, listed at the bottom of the website.": {
+  "fr": "Avec une image de couverture, la page s'affiche comme une page d'atterrissage, listée en bas du site.",
+  "en": "With a cover image, the page is shown as a landing page, listed at the bottom of the website.",
+  "ar": "مع صورة غلاف، تظهر الصفحة كصفحة هبوط مدرجة في أسفل الموقع."
+ },
+ "Landing page": {
+  "fr": "Page d'atterrissage",
+  "en": "Landing page",
+  "ar": "صفحة هبوط"
  }
 }

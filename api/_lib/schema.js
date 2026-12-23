@@ -186,6 +186,11 @@ export const CONTRACTS_HR_DDL = [
 export const SEO_META_DDL = ['projects', 'posts', 'services', 'productions', 'jobs'].flatMap((t) =>
   addCols(t, [...trCols('seo_keywords', V(255)), `og_image ${V(500)}`, `canonical_url ${V(500)}`, 'noindex BOOLEAN NOT NULL DEFAULT false']),
 );
+/** Pages: the same SEO fields; with a cover, the page is a landing page (service_id: its projects and its link on the service page). */
+export const LANDING_DDL = addCols('pages', [
+  `cover ${V(500)}`, 'service_id INT NULL', ...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT'), ...trCols('seo_keywords', V(255)),
+  `og_image ${V(500)}`, `canonical_url ${V(500)}`, 'noindex BOOLEAN NOT NULL DEFAULT false',
+]);
 
 /* ------------------------------------------------------------ QR codes: generator, dynamic links, scan analytics, team badges */
 export const QR_DDL = [
@@ -328,7 +333,7 @@ export const CALENDAR_DDL = [
   `CREATE TABLE IF NOT EXISTS team_notices_seen (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, notice_id INT NOT NULL DEFAULT 0)`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {
@@ -512,5 +517,36 @@ export const DATA_MIGRATIONS = [
     // 15 seconds was too long for visitors to see the popup. A delay chosen by the team is kept.
     id: 'popup_delay_5s',
     run: (c) => c.query('UPDATE popup_settings SET delay_seconds = 5 WHERE id = 1 AND delay_seconds = 15'),
+  },
+  {
+    // Landing pages for Marrakech, Google texts of the services (empty fields only) and home title with both cities (unless edited).
+    id: 'seo_landing_marrakech',
+    run: async (c) => {
+      const { LANDING_PAGES, SERVICE_SEO } = await import('./seed-landing-pages.js');
+      const langs = /** @type {const} */ (['fr', 'en', 'ar']);
+      const services = new Map((await c.query('SELECT id, slug FROM services')).rows.map((r) => [r.slug, r.id]));
+      const fields = /** @type {const} */ (['title', 'body', 'seo_title', 'seo_description', 'seo_keywords']);
+      const cols = ['slug', 'service_id', 'cover', 'sort', 'active', ...fields.flatMap((f) => langs.map((l) => `${f}_${l}`))];
+      const sort = Number((await c.query('SELECT COALESCE(MAX(sort), 0) AS n FROM pages')).rows[0].n);
+      for (const [i, p] of LANDING_PAGES.entries()) {
+        await c.query(
+          `INSERT INTO pages (${cols.join(', ')}) VALUES (${cols.map((_, j) => `$${j + 1}`).join(', ')}) ON CONFLICT (slug) DO NOTHING`,
+          [p.slug, services.get(p.service) ?? null, p.cover, sort + i + 1, true, ...fields.flatMap((f) => langs.map((l) => p[l][f]))],
+        );
+      }
+      for (const [slug, seo] of Object.entries(SERVICE_SEO)) {
+        for (const [i, l] of langs.entries()) {
+          for (const f of /** @type {const} */ (['title', 'description', 'keywords'])) {
+            await c.query(`UPDATE services SET seo_${f}_${l} = $1 WHERE slug = $2 AND COALESCE(seo_${f}_${l}, '') = ''`, [seo[f][i], slug]);
+          }
+        }
+      }
+      const home = /** @type {const} */ ([
+        ['fr', 'PSIPROD — Agence de production média & création à Casablanca', 'Agence de production média à Casablanca et Marrakech | PSIPROD'],
+        ['en', 'PSIPROD — Media Production & Creative Agency in Casablanca', 'Media Production Agency in Casablanca & Marrakech | PSIPROD'],
+        ['ar', 'PSIPROD — وكالة إنتاج إعلامي وإبداعي في الدار البيضاء', 'وكالة إنتاج إعلامي في الدار البيضاء ومراكش | PSIPROD'],
+      ]);
+      for (const [l, before, after] of home) await c.query(`UPDATE texts SET ${l} = $1 WHERE "key" = 'meta.home.title' AND ${l} = $2`, [after, before]);
+    },
   },
 ];

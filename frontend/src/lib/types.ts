@@ -7,7 +7,8 @@ type Tr<K extends string> = { [P in `${K}_${Lang}`]: string };
 
 export type Service = { id: number; slug: string; icon: string; image: string; sort: number; active: boolean; /** Fixed price in MAD for online bookings; 0 = on quote. */ online_price?: number } & Tr<
   "title" | "summary" | "body" | "deliverables"
->;
+> &
+  Partial<Tr<"seo_title">>;
 
 export type Project = {
   id: number;
@@ -120,7 +121,16 @@ export type Post = {
   updated_at?: string;
 } & Tr<"title" | "excerpt" | "body"> &
   Partial<Tr<"seo_title" | "seo_description">>;
-export type Page = { id: number; slug: string; sort: number; active: boolean } & Tr<"title" | "body">;
+export type Page = {
+  id: number;
+  slug: string;
+  sort: number;
+  active: boolean;
+  /** With a cover, the page is shown as a landing page. */
+  cover?: string;
+  service_id?: number | null;
+} & Tr<"title" | "body"> &
+  Partial<Tr<"seo_title">>;
 
 export type Settings = {
   site_name?: string;

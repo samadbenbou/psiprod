@@ -59,7 +59,7 @@ export default function WorkDetail() {
   const { projects, services } = useSiteData();
   const index = projects.findIndex((p) => p.slug === slug);
   const project = projects[index];
-  useTitle(project ? tf(project, "title") : undefined);
+  useTitle(project ? tf(project, "title") : undefined, project?.[`seo_title_${lang}`]);
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.25]);

@@ -12,11 +12,15 @@ import NotFound from "./NotFound";
 export default function ServiceDetail() {
   const { slug } = useParams();
   const { t, tf, path, lang } = useI18n();
-  const { services, projects, settings } = useSiteData();
+  const { services, projects, posts, pages, settings } = useSiteData();
   const service = services.find((s) => s.slug === slug);
-  useTitle(service ? tf(service, "title") : undefined);
+  useTitle(service ? tf(service, "title") : undefined, service?.[`seo_title_${lang}`]);
   if (!service) return <NotFound />;
   const related = projects.filter((p) => p.service_id === service.id);
+  const guides = [
+    ...pages.filter((p) => p.cover && p.service_id === service.id).map((p) => ({ to: `/${p.slug}`, title: tf(p, "title") })),
+    ...posts.filter((p) => p.service_id === service.id).map((p) => ({ to: `/blog/${p.slug}`, title: tf(p, "title") })),
+  ].slice(0, 6);
 
   return (
     <>
@@ -76,6 +80,21 @@ export default function ServiceDetail() {
               ))}
             </div>
           </div>
+        </section>
+      )}
+      {guides.length > 0 && (
+        <section className="container-x pb-28 sm:pb-36">
+          <SectionLabel>{t("common.guides")}</SectionLabel>
+          <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
+            {guides.map((g) => (
+              <li key={g.to}>
+                <Link to={path(g.to)} className="group flex items-center justify-between gap-6 py-6 text-xl font-semibold leading-snug transition-colors hover:text-brand sm:text-2xl">
+                  {g.title}
+                  <ArrowUpRight className="h-5 w-5 shrink-0 text-brand transition-transform duration-500 group-hover:rotate-45 rtl:-scale-x-100" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       <CTASection />
