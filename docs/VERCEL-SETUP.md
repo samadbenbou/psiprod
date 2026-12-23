@@ -58,6 +58,8 @@ It prepares quotes, invoices, clients, employees and e-mails, finds documents an
 - E-mails leave from the company address of the commercial settings, with `RESEND_API_KEY` (or `SMTP_*`), and replies come back there.
   An invoice or a quote is sent as its online link.
 
+To check the key: **/admin → Mon compte → IA gratuite (Groq) → Tester l'IA** (administrators). It makes one short request.
+
 ### Client messages and photos in the assistant: Claude (optional, paid)
 
 1. Create a key at **console.anthropic.com → API keys**. Set a monthly spend limit there (Billing → Limits).

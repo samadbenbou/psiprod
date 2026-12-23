@@ -3,6 +3,7 @@
  * AI writing assistant for the admin (content, blog, SEO, team, testimonials, careers, FAQ...).
  *
  *   GET  /api/admin/ai          → { enabled, model, free, messages }   messages: AI for client messages is available
+ *   POST /api/admin/ai/check    administrators: tests the free key (ai-groq.js groqCheck)
  *   POST /api/admin/ai          { action, field, label, lang, value, context, resource, instructions, tone, langs }
  *                               → { text } | { translations: { en, fr, ar } } | { seo: { title, description, keywords } }
  *
@@ -18,7 +19,7 @@
  */
 import { HttpError, LANGS, fail, jsonBody, sendJson, str } from './http.js';
 import { rateLimit } from './db.js';
-import { estimateTokens, groqEnabled, groqModel, postGroq } from './ai-groq.js';
+import { estimateTokens, groqCheck, groqEnabled, groqModel, postGroq } from './ai-groq.js';
 
 /** ANTHROPIC_BASE_URL (same variable as Anthropic's SDKs) can point to a gateway or a test server. */
 export const apiUrl = () => `${(str(process.env.ANTHROPIC_BASE_URL).trim() || 'https://api.anthropic.com').replace(/\/+$/, '')}/v1/messages`;
@@ -235,6 +236,19 @@ const tidy = (/** @type {unknown} */ s) =>
     .replace(/^\s*["«“]+|["»”]+\s*$/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+
+/**
+ * @param {import('http').IncomingMessage} req
+ * @param {import('http').ServerResponse} res
+ * @param {{ id: number, role: string }} me
+ * @param {string} method
+ */
+export async function aiCheckRoute(req, res, me, method) {
+  if (method !== 'POST') fail(405, 'method_not_allowed');
+  if (me.role !== 'admin') fail(403, 'forbidden');
+  if (!(await rateLimit('ai_check', `user:${me.id}`, 10, 600))) fail(429, 'too_many_requests');
+  return sendJson(res, 200, await groqCheck());
+}
 
 /**
  * @param {import('http').IncomingMessage} req

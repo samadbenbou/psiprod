@@ -928,6 +928,9 @@ function NotConfigured({ admin, shortcuts, onNavigate }: { admin: boolean; short
               <li>{tr("Dans Vercel : projet → Settings → Environment Variables, ajoutez GROQ_API_KEY.")}</li>
               <li>{tr("Redéployez le site.")}</li>
             </ol>
+            <Link to="/admin/account" onClick={onNavigate} className="inline-block font-semibold text-brand hover:underline">
+              {tr("Vérifier l’IA et voir les étapes")}
+            </Link>
           </div>
         ) : (
           <p className="mt-2 text-[13px] text-fg/70">{tr("Demandez à un administrateur de l’activer. En attendant, tout reste faisable à la main :")}</p>

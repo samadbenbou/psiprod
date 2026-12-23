@@ -17,13 +17,17 @@ import { HttpError, str } from './http.js';
 export const GROQ_DEFAULT_MODEL = 'openai/gpt-oss-120b';
 /** The only model with image input open to every Groq account (December 2026); Groq calls it a preview, so it can change. */
 export const GROQ_VISION_MODEL = 'qwen/qwen3.8-27b';
+const GROQ_VOICE_MODEL = 'whisper-large-v3';
 const TOKENS_PER_MINUTE = 8000;
 /** Smallest answer worth asking for. */
 const MIN_ANSWER = 600;
 /** A wait longer than this (seconds) means that the daily quota is used up, not the minute one. */
 const LONG_WAIT = 180;
 
-export const groqEnabled = () => !!str(process.env.GROQ_API_KEY).trim();
+/** The key as Groq expects it: spaces and quotes that came along with the paste are dropped. */
+const groqKey = () => str(process.env.GROQ_API_KEY).trim().replace(/^["']+|["']+$/g, '').trim();
+export const groqEnabled = () => !!groqKey();
+export const groqVisionModel = () => str(process.env.GROQ_VISION_MODEL).trim() || GROQ_VISION_MODEL;
 export const groqModel = () => str(process.env.GROQ_MODEL).trim() || GROQ_DEFAULT_MODEL;
 const groqUrl = (path = '/chat/completions') => `${(str(process.env.GROQ_BASE_URL).trim() || 'https://api.groq.com/openai/v1').replace(/\/+$/, '')}${path}`;
 
@@ -46,7 +50,7 @@ async function request(path, body, timeout = 55_000) {
   try {
     res = await fetch(groqUrl(path), {
       method: 'POST',
-      headers: { authorization: `Bearer ${str(process.env.GROQ_API_KEY).trim()}`, ...(form ? {} : { 'content-type': 'application/json' }) },
+      headers: { authorization: `Bearer ${groqKey()}`, ...(form ? {} : { 'content-type': 'application/json' }) },
       body: form ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(timeout),
     });
@@ -61,6 +65,7 @@ async function request(path, body, timeout = 55_000) {
     if (res.status === 401 || res.status === 403) throw new HttpError(503, 'ai_key_invalid');
     // The model wrote a tool call that does not parse: worth one more try (see postGroqTools).
     if (res.status === 400 && data?.error?.failed_generation !== undefined) throw new HttpError(502, 'ai_failed', { retry: true });
+    if (res.status === 404) throw new HttpError(502, 'ai_model');
     if (res.status === 413) throw new HttpError(422, 'ai_too_long');
     if (res.status === 429) {
       const wait = Math.ceil(Number(res.headers.get('retry-after')) || 20);
@@ -139,7 +144,7 @@ const VOICE_HINT = /** @type {Record<string, string>} */ ({
 export async function groqTranscribe(wav, lang) {
   const form = new FormData();
   form.append('file', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'voice.wav');
-  form.append('model', 'whisper-large-v3');
+  form.append('model', GROQ_VOICE_MODEL);
   form.append('language', lang === 'darija' ? 'ar' : lang);
   form.append('temperature', '0');
   form.append('response_format', 'json');
@@ -156,7 +161,7 @@ export async function groqTranscribe(wav, lang) {
  */
 export async function postGroqVision({ text, images, schema, maxTokens }) {
   const data = await request('/chat/completions', {
-    model: str(process.env.GROQ_VISION_MODEL).trim() || GROQ_VISION_MODEL,
+    model: groqVisionModel(),
     messages: [
       {
         role: 'user',
@@ -178,4 +183,33 @@ export async function postGroqVision({ text, images, schema, maxTokens }) {
     /* not JSON: reported below */
   }
   throw new HttpError(502, 'ai_failed');
+}
+
+/**
+ * Checks the key for the "Test the AI" card of the admin: which models it opens, then one very short real request.
+ * Never throws and never returns the key.
+ * @returns {Promise<{ key: boolean, looks_right: boolean, ok: boolean, error: string, models: { text: boolean, photo: boolean, voice: boolean } }>}
+ */
+export async function groqCheck() {
+  const out = { key: groqEnabled(), looks_right: groqKey().startsWith('gsk_'), ok: false, error: '', models: { text: false, photo: false, voice: false } };
+  if (!out.key) return out;
+  try {
+    const res = await fetch(groqUrl('/models'), { headers: { authorization: `Bearer ${groqKey()}` }, signal: AbortSignal.timeout(10_000) });
+    const data = /** @type {any} */ (await res.json().catch(() => null));
+    if (res.status === 401 || res.status === 403) return { ...out, error: 'ai_key_invalid' };
+    if (!res.ok) return { ...out, error: res.status === 429 ? 'ai_busy' : 'ai_failed' };
+    const ids = new Set((Array.isArray(data?.data) ? data.data : []).map((/** @type {any} */ m) => str(m?.id)));
+    out.models = { text: ids.has(groqModel()), photo: ids.has(groqVisionModel()), voice: ids.has(GROQ_VOICE_MODEL) };
+  } catch {
+    return { ...out, error: 'ai_unreachable' };
+  }
+  try {
+    const schema = { type: 'object', properties: { text: { type: 'string' } }, required: ['text'], additionalProperties: false };
+    const a = await postGroq({ max_tokens: 600, messages: [{ role: 'user', content: 'Correct the spelling of this French word and answer in JSON: "bonjoure"' }], output_config: { format: { schema } } }, { timeout: 20_000 });
+    JSON.parse(a.content[0].text);
+    out.ok = true;
+  } catch (e) {
+    out.error = e instanceof HttpError ? e.code : 'ai_failed';
+  }
+  return out;
 }

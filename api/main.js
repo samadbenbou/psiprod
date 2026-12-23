@@ -32,7 +32,7 @@ import { analyticsAdminRoute, recordEvent, trackRoute } from './_lib/analytics.j
 import { marketingAdminRoute, newsletterRoute } from './_lib/marketing.js';
 import { chatAdminRoute, chatPublicRoute } from './_lib/chat.js';
 import { notificationsRoute } from './_lib/notifications.js';
-import { aiRoute } from './_lib/ai.js';
+import { aiCheckRoute, aiRoute } from './_lib/ai.js';
 import { accountRoute, authRoute, usersRoute } from './_lib/security.js';
 import { videosAdminRoute } from './_lib/videos.js';
 import { qrAdminRoute } from './_lib/qr.js';
@@ -187,6 +187,7 @@ async function route(req, res) {
     if (res2 === 'account') return accountRoute(req, res, me, seg, method);
     if (res2 === 'users') return usersRoute(req, res, me, seg, method);
     if (res2 === 'notifications' && method === 'GET') return notificationsRoute(req, res, me);
+    if (res2 === 'ai' && seg[2] === 'check' && !seg[3]) return aiCheckRoute(req, res, me, method);
     if (res2 === 'ai' && !seg[2]) return aiRoute(req, res, me, method);
     if (res2 === 'production_videos' && (seg[2] === 'import' || seg[2] === 'oembed')) return videosAdminRoute(req, res, me, seg, method);
     if (res2 === 'qr') return qrAdminRoute(req, res, me, seg, method);

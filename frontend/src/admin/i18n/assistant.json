@@ -1108,5 +1108,90 @@
   "fr": "Remettre le bouton à sa place",
   "en": "Put the button back",
   "ar": "إعادة الزر إلى مكانه"
+ },
+ "IA gratuite (Groq)": {
+  "fr": "IA gratuite (Groq)",
+  "en": "Free AI (Groq)",
+  "ar": "الذكاء الاصطناعي المجاني (Groq)"
+ },
+ "Vérifie que la clé GROQ_API_KEY est en place et que l’IA répond.": {
+  "fr": "Vérifie que la clé GROQ_API_KEY est en place et que l’IA répond.",
+  "en": "Checks that the GROQ_API_KEY key is in place and that the AI answers.",
+  "ar": "يتحقق من وجود المفتاح GROQ_API_KEY ومن أن الذكاء الاصطناعي يجيب."
+ },
+ "Tester l’IA": {
+  "fr": "Tester l’IA",
+  "en": "Test the AI",
+  "ar": "اختبار الذكاء الاصطناعي"
+ },
+ "L’IA fonctionne.": {
+  "fr": "L’IA fonctionne.",
+  "en": "The AI works.",
+  "ar": "الذكاء الاصطناعي يعمل."
+ },
+ "Le site ne trouve pas la clé GROQ_API_KEY.": {
+  "fr": "Le site ne trouve pas la clé GROQ_API_KEY.",
+  "en": "The website cannot find the GROQ_API_KEY key.",
+  "ar": "لا يجد الموقع المفتاح GROQ_API_KEY."
+ },
+ "Cette clé ne vient pas de Groq : elle doit commencer par « gsk_ ».": {
+  "fr": "Cette clé ne vient pas de Groq : elle doit commencer par « gsk_ ».",
+  "en": "This key is not from Groq: it must start with “gsk_”.",
+  "ar": "هذا المفتاح ليس من Groq: يجب أن يبدأ بـ gsk_."
+ },
+ "Correction des articles, SEO et assistant": {
+  "fr": "Correction des articles, SEO et assistant",
+  "en": "Article correction, SEO and assistant",
+  "ar": "تصحيح المقالات وSEO والمساعد"
+ },
+ "Lecture des CIN": {
+  "fr": "Lecture des CIN",
+  "en": "ID card reading",
+  "ar": "قراءة بطاقات التعريف"
+ },
+ "Commandes à la voix": {
+  "fr": "Commandes à la voix",
+  "en": "Voice commands",
+  "ar": "الأوامر الصوتية"
+ },
+ "Créez une clé gratuite, sans carte bancaire :": {
+  "fr": "Créez une clé gratuite, sans carte bancaire :",
+  "en": "Create a free key, no card needed:",
+  "ar": "أنشئ مفتاحًا مجانيًا دون بطاقة بنكية:"
+ },
+ "Ajoutez-la dans Vercel sous le nom GROQ_API_KEY, pour Production :": {
+  "fr": "Ajoutez-la dans Vercel sous le nom GROQ_API_KEY, pour Production :",
+  "en": "Add it in Vercel under the name GROQ_API_KEY, for Production:",
+  "ar": "أضفه في Vercel باسم GROQ_API_KEY لبيئة Production:"
+ },
+ "Variables Vercel": {
+  "fr": "Variables Vercel",
+  "en": "Vercel variables",
+  "ar": "متغيرات Vercel"
+ },
+ "Redéployez la dernière version (⋯ → Redeploy), sinon la clé n’est pas prise en compte :": {
+  "fr": "Redéployez la dernière version (⋯ → Redeploy), sinon la clé n’est pas prise en compte :",
+  "en": "Redeploy the latest version (⋯ → Redeploy), otherwise the key is not used:",
+  "ar": "أعد نشر آخر نسخة (⋯ ← Redeploy)، وإلا فلن يُستعمل المفتاح:"
+ },
+ "Déploiements Vercel": {
+  "fr": "Déploiements Vercel",
+  "en": "Vercel deployments",
+  "ar": "عمليات النشر في Vercel"
+ },
+ "Revenez ici et testez.": {
+  "fr": "Revenez ici et testez.",
+  "en": "Come back here and test.",
+  "ar": "ارجع إلى هنا واختبر."
+ },
+ "Vérifier l’IA et voir les étapes": {
+  "fr": "Vérifier l’IA et voir les étapes",
+  "en": "Check the AI and see the steps",
+  "ar": "التحقق من الذكاء الاصطناعي وعرض الخطوات"
+ },
+ "Le modèle d'IA demandé n'existe plus chez Groq. Prévenez votre développeur.": {
+  "fr": "Le modèle d'IA demandé n'existe plus chez Groq. Prévenez votre développeur.",
+  "en": "The AI model is no longer available at Groq. Tell your developer.",
+  "ar": "نموذج الذكاء الاصطناعي لم يعد متاحًا لدى Groq. أبلغ المطوّر."
  }
 }
