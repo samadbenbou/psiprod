@@ -6,10 +6,10 @@ import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { Button, Field, Icon, IconButton, Input, Modal, Select, Textarea, Toggle, useFeedback } from "../ui";
 import { CURRENCY_LABEL, DOC_META, METHODS, PAY_STATUS, STATUS_META, dateFr, money, round2, statusLabel, today, type Tone } from "./calc";
-import { checkIce } from "./client-fields";
+import { CountryOptions, checkId, countryCode, idFields, idHint, idLabel, isMoroccan, storedCountry } from "./company-ids";
 import { useBiz } from "./store";
 import type { BizDoc, DocType, Party } from "./types";
-import { tr, trNode } from "../i18n";
+import { tr, trNode, uiLang } from "../i18n";
 
 /* ------------------------------------------------------------------ pills & small bits */
 
@@ -460,13 +460,6 @@ const RcScanBox = lazy(() => import("./RcScan").then((m) => ({ default: m.RcScan
 /** Data opened in the form. `_review`: fields to check, highlighted (sent by the client). `form_id`: the client form they come from. */
 export type PartyDraft = Partial<Party> & { _review?: string[]; form_id?: number };
 
-const RC_WARNING: Record<string, string> = {
-  ice_invalid: "L’ICE lu semble faux : comparez-le chiffre par chiffre avec le document.",
-  ice_missing: "ICE non trouvé dans le document.",
-  rc_missing: "Numéro de RC non trouvé dans le document.",
-  if_number_missing: "Identifiant fiscal non trouvé dans le document.",
-};
-
 const emptyParty = (kind: "clients" | "suppliers"): Partial<Party> => ({
   type: "company",
   name: "",
@@ -505,7 +498,7 @@ export function PartyModal({
   const fb = useFeedback();
   const [f, setF] = useState<PartyDraft>(emptyParty(kind));
   const [scan, setScan] = useState(false);
-  const [read, setRead] = useState<{ warnings: string[]; existing: { id: number; name: string } | null } | null>(null);
+  const [read, setRead] = useState<{ existing: { id: number; name: string } | null } | null>(null);
   const [review, setReview] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [tried, setTried] = useState(false);
@@ -522,7 +515,11 @@ export function PartyModal({
   const set = <K extends keyof Party>(k: K, v: Party[K]) => setF((x) => ({ ...x, [k]: v }));
   const isClient = kind === "clients";
   const company = f.type === "company";
-  const ice = checkIce(f.ice || "");
+  const lang = uiLang();
+  // Suppliers only have an ICE column.
+  const ids = isClient ? idFields(f).filter((k) => company || f[k] || !["rc_court", "tp_number", "cnss_number"].includes(k)) : isMoroccan(f.country) || f.ice ? (["ice"] as const) : [];
+  /** Main numbers of the country that the document does not show. */
+  const missing = read ? idFields(f).filter((k) => !f[k] && !["rc_court", "tp_number", "cnss_number"].includes(k)) : [];
   /** Amber border on a field to check. */
   const mark = (k: keyof Party) => (review.includes(k) ? "border-amber-500/80! bg-amber-400/[0.08]!" : "");
   const save = async () => {
@@ -566,8 +563,9 @@ export function PartyModal({
               <RcScanBox
                 onCancel={() => setScan(false)}
                 onDone={(r) => {
-                  setF((x) => ({ ...x, ...r.fields, type: "company" }));
-                  setReview(Object.keys(r.fields));
+                  const country = storedCountry(countryCode(r.country));
+                  setF((x) => ({ ...x, ...r.fields, ...(country && { country }), type: "company" }));
+                  setReview([...Object.keys(r.fields), ...(country ? ["country"] : [])]);
                   setRead(r);
                   setScan(false);
                 }}
@@ -577,21 +575,15 @@ export function PartyModal({
             <button type="button" onClick={() => setScan(true)} className="flex items-center gap-3 rounded-xl border border-dashed border-brand/40 bg-brand/[0.03] px-4 py-3 text-start hover:bg-brand/[0.06] sm:col-span-2">
               <Icon name="upload" className="h-5 w-5 shrink-0 text-brand-600" />
               <span>
-                <span className="block text-sm font-semibold">{tr("Remplir avec le RC (PDF ou photo)")}</span>
-                <span className="block text-xs text-fg/55">{tr("L’IA lit la raison sociale, l’ICE, l’IF, le RC, l’adresse… et vous vérifiez.")}</span>
+                <span className="block text-sm font-semibold">{tr("Remplir avec le RC, Kbis, RCS… (PDF ou photo)")}</span>
+                <span className="block text-xs text-fg/55">{tr("L’IA reconnaît le pays, lit les numéros et l’adresse, et vous vérifiez.")}</span>
               </span>
             </button>
           ))}
         {review.length > 0 && (
           <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-4 py-3 text-sm sm:col-span-2" role="status">
             <p className="font-semibold">{read ? tr("Champs remplis depuis le document : vérifiez ceux en orange, puis enregistrez.") : tr("Champs changés par le client : vérifiez ceux en orange, puis enregistrez.")}</p>
-            {read && read.warnings.length > 0 && (
-              <ul className="mt-1 list-disc ps-5 text-fg/70">
-                {read.warnings.map((w) => (
-                  <li key={w}>{tr(RC_WARNING[w] || w)}</li>
-                ))}
-              </ul>
-            )}
+            {missing.length > 0 && <p className="mt-1 text-fg/70">{tr("Pas trouvé dans le document : {list}.", { list: missing.map((k) => idLabel(f.country, k, lang)).join(", ") })}</p>}
           </div>
         )}
         {read?.existing && read.existing.id !== f.id && (
@@ -619,6 +611,11 @@ export function PartyModal({
         <Field label={tr("Code")} hint={tr("Laisser vide pour une numérotation automatique.")}>
           <Input value={f.code || ""} onChange={(e) => set("code", e.target.value)} placeholder={isClient ? tr("CLT-001") : tr("FRS-001")} />
         </Field>
+        <Field label={tr("Pays")} hint={tr("Les identifiants demandés changent selon le pays.")} className="sm:col-span-2">
+          <Select value={countryCode(f.country)} className={mark("country")} onChange={(e) => set("country", storedCountry(e.target.value))}>
+            <CountryOptions value={f.country} lang={lang} />
+          </Select>
+        </Field>
         <Field label={f.type === "company" ? tr("Raison sociale") : tr("Nom complet")} required className="sm:col-span-2">
           <Input value={f.name || ""} onChange={(e) => set("name", e.target.value)} aria-invalid={tried && !f.name?.trim()} className={tried && !f.name?.trim() ? "border-brand" : mark("name")} autoFocus />
         </Field>
@@ -644,28 +641,22 @@ export function PartyModal({
         <Field label={tr("Ville")}>
           <Input value={f.city || ""} className={mark("city")} onChange={(e) => set("city", e.target.value)} />
         </Field>
-        <Field label={tr("Pays")}>
-          <Input value={f.country || ""} className={mark("country")} onChange={(e) => set("country", e.target.value)} />
-        </Field>
-        <Field label="I.C.E" hint={ice === "key" ? <span className="text-brand-600">{tr("Cet ICE semble faux : vérifiez les chiffres.")}</span> : tr("Identifiant Commun de l’Entreprise (15 chiffres).")}>
-          <Input value={f.ice || ""} className={mark("ice")} onChange={(e) => set("ice", e.target.value)} inputMode="numeric" />
-        </Field>
+        {ids.map((k) => {
+          const doubt = ["format", "key"].includes(checkId(f.country, k, f[k]));
+          const hint = idHint(f.country, k, lang);
+          return (
+            <Field key={k} label={idLabel(f.country, k, lang)} hint={doubt ? <span className="text-brand-600">{tr("Ce numéro semble faux : vérifiez-le.")} {hint}</span> : hint}>
+              <Input value={f[k] || ""} dir="ltr" className={mark(k)} onChange={(e) => set(k, e.target.value)} />
+            </Field>
+          );
+        })}
         {isClient && (
           <>
-            <Field label="R.C">
-              <Input value={f.rc || ""} className={mark("rc")} onChange={(e) => set("rc", e.target.value)} />
-            </Field>
-            <Field label="I.F">
-              <Input value={f.if_number || ""} className={mark("if_number")} onChange={(e) => set("if_number", e.target.value)} />
-            </Field>
             {company &&
               (
                 [
-                  ["rc_court", "Tribunal du RC"],
                   ["legal_form", "Forme juridique"],
                   ["capital", "Capital social"],
-                  ["tp_number", "Taxe professionnelle"],
-                  ["cnss_number", "CNSS"],
                   ["activity", "Activité"],
                 ] as const
               ).map(([k, label]) => (

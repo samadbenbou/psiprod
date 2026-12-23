@@ -4,8 +4,9 @@
  * Used by the admin editor (live preview), the contract page, the PDF export, printing and the public share link.
  * Multi-page: paragraphs are .doc-flow (the PDF breaks between their lines), headings .doc-keep-next, signatures .doc-keep.
  */
-import { forwardRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, forwardRef, type CSSProperties, type ReactNode } from "react";
 import { computeTotals, lineNet } from "./calc";
+import { countryName, idLines, isMoroccan } from "./company-ids";
 import { CONTRACT_TITLE, clauseLibrary } from "./contract-clauses";
 import { amountL, arAt, dateL, dateShort, iso, isRtl, moneyL, pctL, wordsL, type DocLang } from "./doc-i18n";
 import { PaperAuthQr, showsAuthQr } from "./AuthQr";
@@ -441,8 +442,11 @@ export const ContractView = forwardRef<HTMLDivElement, { data: ContractRenderDat
   const l = biz.legal;
   const addr = [company.address, [company.zip, company.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const isPerson = party?.type === "individual";
-  const pAddr = [party?.address, party?.city, party?.country && party.country !== "Maroc" && party.country !== "Morocco" ? party.country : ""].filter(Boolean).join(", ");
+  const pAddr = [party?.address, party?.city, isMoroccan(party?.country) ? "" : countryName(party?.country, lang)].filter(Boolean).join(", ");
   const signatory = k.client_signatory || party?.contact_name || "";
+  const moroccan = isMoroccan(party?.country);
+  /** Numbers of a foreign company, each with the name it has in its country. */
+  const foreignIds = !isPerson && !moroccan && idLines(party, lang).map((x) => <Fragment key={x.key}>{lang === "ar" ? "، " : ", "}{x.label} {bd(x.value)}</Fragment>);
   let agency: ReactNode;
   let client: ReactNode;
   if (lang === "ar") {
@@ -463,9 +467,10 @@ export const ContractView = forwardRef<HTMLDivElement, { data: ContractRenderDat
       <>
         {b(bd(party?.name || blank))}
         {isPerson ? <>، القاطن بالعنوان التالي: {bd(pAddr || blank)}</> : <>، الكائن مقرها بالعنوان التالي: {bd(pAddr || blank)}</>}
-        {!isPerson && party?.ice && <>، التعريف الموحد للمقاولة {bd(party.ice)}</>}
-        {!isPerson && party?.rc && <>، السجل التجاري رقم {bd(party.rc)}</>}
-        {!isPerson && party?.if_number && <>، التعريف الضريبي {bd(party.if_number)}</>}
+        {foreignIds}
+        {!isPerson && moroccan && party?.ice && <>، التعريف الموحد للمقاولة {bd(party.ice)}</>}
+        {!isPerson && moroccan && party?.rc && <>، السجل التجاري رقم {bd(party.rc)}</>}
+        {!isPerson && moroccan && party?.if_number && <>، التعريف الضريبي {bd(party.if_number)}</>}
         {!isPerson && (
           <>
             ، في شخص {bd(signatory || blank)}
@@ -500,9 +505,10 @@ export const ContractView = forwardRef<HTMLDivElement, { data: ContractRenderDat
       <>
         {b(party?.name || blank)}
         {isPerson ? <>, residing at {pAddr || blank}</> : <>, having its registered office at {pAddr || blank}</>}
-        {!isPerson && party?.ice && <>, ICE {party.ice}</>}
-        {!isPerson && party?.rc && <>, Trade Register No. {party.rc}</>}
-        {!isPerson && party?.if_number && <>, Tax ID (IF) {party.if_number}</>}
+        {foreignIds}
+        {!isPerson && moroccan && party?.ice && <>, ICE {party.ice}</>}
+        {!isPerson && moroccan && party?.rc && <>, Trade Register No. {party.rc}</>}
+        {!isPerson && moroccan && party?.if_number && <>, Tax ID (IF) {party.if_number}</>}
         {!isPerson && (
           <>
             , represented by {signatory || blank}
@@ -537,9 +543,10 @@ export const ContractView = forwardRef<HTMLDivElement, { data: ContractRenderDat
       <>
         {b(party?.name || blank)}
         {isPerson ? <>, demeurant {pAddr || blank}</> : <>, dont le siège social est sis {pAddr || blank}</>}
-        {!isPerson && party?.ice && <>, ICE {party.ice}</>}
-        {!isPerson && party?.rc && <>, RC {party.rc}</>}
-        {!isPerson && party?.if_number && <>, IF {party.if_number}</>}
+        {foreignIds}
+        {!isPerson && moroccan && party?.ice && <>, ICE {party.ice}</>}
+        {!isPerson && moroccan && party?.rc && <>, RC {party.rc}</>}
+        {!isPerson && moroccan && party?.if_number && <>, IF {party.if_number}</>}
         {!isPerson && (
           <>
             , représentée par {signatory || blank}

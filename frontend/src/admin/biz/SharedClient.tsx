@@ -3,7 +3,8 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, api } from "../../lib/api";
 import { preferredLang } from "../../lib/i18n";
 import { ClientCardView } from "./ClientCardView";
-import { CONTACT_FIELDS, FIELD_LABEL, FULL_NAME, LEGAL_FIELDS, checkIce, formatIce, type ClientField, type ClientInfo } from "./client-fields";
+import { COMPANY_FIELDS, CONTACT_FIELDS, FULL_NAME, fieldLabel, isId, legalFields, type ClientField, type ClientInfo } from "./client-fields";
+import { CountryOptions, checkId, countryCode, countryName, formatId, idFields, idHint, idLines, storedCountry } from "./company-ids";
 import type { DocLang } from "./doc-i18n";
 import { PaperStage, paperFont, type PaperBiz } from "./paper";
 import { downloadBlob, pdfName, renderPdf } from "./pdf";
@@ -19,7 +20,7 @@ const UI = {
     title: "Vos informations", intro: "Remplissez les informations qui figureront sur vos devis et factures. PSIPROD les vérifie avant de les enregistrer.", company: "Entreprise", individual: "Particulier", more: "Autres informations (facultatif)",
     send: "Envoyer mes informations", sending: "Envoi…", doneTitle: "Merci, c’est envoyé", done: "L’équipe PSIPROD a bien reçu vos informations. Vous pouvez fermer cette page.",
     closedTitle: "Ce lien n’est plus valable", closed: "Il a déjà été utilisé ou il a expiré. Demandez un nouveau lien à votre interlocuteur chez PSIPROD.",
-    required: "Champ obligatoire", email: "Adresse e-mail invalide", ice: "L’ICE contient 15 chiffres", iceKey: "Cet ICE semble contenir une erreur. Vérifiez les chiffres.", iceHint: "15 chiffres", failed: "L’envoi n’a pas marché. Vérifiez votre connexion et réessayez.", busyServer: "Trop d’essais. Réessayez dans une heure.",
+    required: "Champ obligatoire", email: "Adresse e-mail invalide", ice: "L’ICE contient 15 chiffres", check: "Ce numéro semble contenir une erreur. Vérifiez-le.", expected: "Format habituel :", failed: "L’envoi n’a pas marché. Vérifiez votre connexion et réessayez.", busyServer: "Trop d’essais. Réessayez dans une heure.",
     privacy: "Vos informations servent uniquement à la gestion de votre dossier client et à la facturation.",
   },
   en: {
@@ -27,7 +28,7 @@ const UI = {
     title: "Your details", intro: "Fill in the details that will appear on your quotes and invoices. PSIPROD checks them before saving.", company: "Company", individual: "Individual", more: "Other details (optional)",
     send: "Send my details", sending: "Sending…", doneTitle: "Thank you, it is sent", done: "The PSIPROD team has received your details. You can close this page.",
     closedTitle: "This link is no longer valid", closed: "It has already been used or has expired. Ask your contact at PSIPROD for a new link.",
-    required: "Required field", email: "Invalid e-mail address", ice: "The ICE has 15 digits", iceKey: "This ICE seems to contain a mistake. Check the digits.", iceHint: "15 digits", failed: "Sending did not work. Check your connection and try again.", busyServer: "Too many attempts. Try again in an hour.",
+    required: "Required field", email: "Invalid e-mail address", ice: "The ICE has 15 digits", check: "This number seems to contain a mistake. Please check it.", expected: "Usual format:", failed: "Sending did not work. Check your connection and try again.", busyServer: "Too many attempts. Try again in an hour.",
     privacy: "Your details are only used to manage your client file and for invoicing.",
   },
   ar: {
@@ -35,13 +36,13 @@ const UI = {
     title: "معلوماتكم", intro: "املؤوا المعلومات التي ستظهر في عروض الأسعار والفواتير. يتحقق فريق PSIPROD منها قبل حفظها.", company: "شركة", individual: "شخص ذاتي", more: "معلومات أخرى (اختيارية)",
     send: "إرسال معلوماتي", sending: "جارٍ الإرسال…", doneTitle: "شكرا، تم الإرسال", done: "توصل فريق PSIPROD بمعلوماتكم. يمكنكم إغلاق هذه الصفحة.",
     closedTitle: "هذا الرابط لم يعد صالحا", closed: "تم استعماله من قبل أو انتهت مدته. اطلبوا رابطا جديدا من مخاطبكم في PSIPROD.",
-    required: "حقل إجباري", email: "البريد الإلكتروني غير صحيح", ice: "يتكون ICE من 15 رقما", iceKey: "يبدو أن هناك خطأ في رقم ICE. تحققوا من الأرقام.", iceHint: "15 رقما", failed: "لم يتم الإرسال. تحققوا من الاتصال وأعيدوا المحاولة.", busyServer: "محاولات كثيرة. أعيدوا المحاولة بعد ساعة.",
+    required: "حقل إجباري", email: "البريد الإلكتروني غير صحيح", ice: "يتكون ICE من 15 رقما", check: "يبدو أن هناك خطأ في هذا الرقم. تحققوا منه.", expected: "الصيغة المعتادة:", failed: "لم يتم الإرسال. تحققوا من الاتصال وأعيدوا المحاولة.", busyServer: "محاولات كثيرة. أعيدوا المحاولة بعد ساعة.",
     privacy: "تستعمل معلوماتكم فقط لتدبير ملفكم كعميل وللفوترة.",
   },
 };
 const LANGS: [DocLang, string][] = [["fr", "FR"], ["ar", "العربية"], ["en", "EN"]];
 /** Numbers and addresses read left to right, in Arabic too. */
-const LTR = new Set<ClientField>(["email", "phone", "ice", "rc", "if_number", "tp_number", "cnss_number"]);
+const LTR = new Set<ClientField>(["email", "phone", "ice", "rc", "if_number", "tp_number", "cnss_number", "vat_number", "site_number"]);
 
 function Shell({ lang, setLang, biz, children }: { lang: DocLang; setLang: (l: DocLang) => void; biz: PaperBiz; children: ReactNode }) {
   return (
@@ -86,14 +87,15 @@ export default function SharedClient({ data, token }: { data: ClientPayload; tok
 /* ------------------------------------------------------------------ card */
 
 /** vCard 3.0, read by the contacts app of every phone. */
-function vcard(c: ClientInfo) {
+function vcard(c: ClientInfo, lang: DocLang) {
   const e = (s?: string | null) => (s || "").replace(/([\\;,])/g, "\\$1").replace(/\r?\n/g, "\\n");
   const org = c.type === "company";
+  const ids = idLines(c, lang);
   return [
     "BEGIN:VCARD", "VERSION:3.0", `N:${e(c.contact_name || c.name)};;;;`, `FN:${e(c.contact_name || c.name)}`,
     org && `ORG:${e(c.name)}`, c.phone && `TEL;TYPE=WORK,VOICE:${e(c.phone)}`, c.email && `EMAIL;TYPE=WORK:${e(c.email)}`,
-    (c.address || c.city) && `ADR;TYPE=WORK:;;${e(c.address)};${e(c.city)};;;${e(c.country)}`,
-    (c.ice || c.if_number || c.rc) && `NOTE:${e([c.ice && `ICE ${c.ice}`, c.if_number && `IF ${c.if_number}`, c.rc && `RC ${c.rc}`].filter(Boolean).join(" - "))}`, "END:VCARD",
+    (c.address || c.city || c.country) && `ADR;TYPE=WORK:;;${e(c.address)};${e(c.city)};;;${e(c.country)}`,
+    ids.length > 0 && `NOTE:${e(ids.map((x) => `${x.label}: ${x.value}`).join(" - "))}`, "END:VCARD",
   ].filter(Boolean).join("\r\n");
 }
 
@@ -122,9 +124,9 @@ function Card({ data, lang }: { data: Extract<ClientPayload, { kind: "client" }>
           {shown.map((k) => (
             <div key={k} className="flex items-center gap-3 py-3">
               <div className="min-w-0 flex-1">
-                <dt className="text-sm text-[#71717a]">{FIELD_LABEL[lang][k]}</dt>
+                <dt className="text-sm text-[#71717a]">{fieldLabel(c, k, lang)}</dt>
                 <dd className="mt-0.5 break-words font-semibold">
-                  <bdi>{k === "email" ? <a href={`mailto:${c.email}`}>{c.email}</a> : k === "phone" ? <a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a> : k === "ice" ? formatIce(c.ice) : c[k]}</bdi>
+                  <bdi>{k === "email" ? <a href={`mailto:${c.email}`}>{c.email}</a> : k === "phone" ? <a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a> : k === "country" ? countryName(c.country, lang) : isId(k) ? formatId(k, c[k]!) : c[k]}</bdi>
                 </dd>
               </div>
               {LTR.has(k) && (
@@ -149,9 +151,9 @@ function Card({ data, lang }: { data: Extract<ClientPayload, { kind: "client" }>
         <h1 className="mt-3 break-words text-2xl font-bold leading-snug sm:text-3xl">
           <bdi>{c.name}</bdi>
         </h1>
-        {c.city && <p className="mt-1 text-[#c9c9cf]">{[c.city, c.country].filter(Boolean).join(", ")}</p>}
+        {(c.city || c.country) && <p className="mt-1 text-[#c9c9cf]">{[c.city, countryName(c.country, lang)].filter(Boolean).join(", ")}</p>}
         <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={() => downloadBlob(new Blob([vcard(c)], { type: "text/vcard" }), pdfName("contact", c.name).replace(/\.pdf$/, ".vcf"))} className="h-11 rounded-lg bg-white px-4 text-sm font-semibold text-[#18181b]">
+          <button type="button" onClick={() => downloadBlob(new Blob([vcard(c, lang)], { type: "text/vcard" }), pdfName("contact", c.name).replace(/\.pdf$/, ".vcf"))} className="h-11 rounded-lg bg-white px-4 text-sm font-semibold text-[#18181b]">
             {t.save}
           </button>
           <button type="button" onClick={() => void pdf()} disabled={busy} className="h-11 rounded-lg border border-[#52525b] px-4 text-sm font-semibold text-white disabled:opacity-60">
@@ -159,7 +161,7 @@ function Card({ data, lang }: { data: Extract<ClientPayload, { kind: "client" }>
           </button>
         </div>
       </div>
-      {list(t.legal, LEGAL_FIELDS)}
+      {list(t.legal, legalFields(c))}
       {list(t.contact, CONTACT_FIELDS)}
       <PaperStage>
         <ClientCardView ref={stage} client={c} biz={data.biz} lang={lang} url={window.location.href.split(/[?#]/)[0]} />
@@ -170,8 +172,12 @@ function Card({ data, lang }: { data: Extract<ClientPayload, { kind: "client" }>
 
 /* ------------------------------------------------------------------ form */
 
-const MORE: ClientField[] = ["rc_court", "tp_number", "cnss_number", "legal_form", "capital", "activity"];
-const EMPTY = Object.fromEntries((["name", ...LEGAL_FIELDS, ...CONTACT_FIELDS] as const).map((k) => [k, ""])) as Record<ClientField, string>;
+/** Identifiers asked at the end, among the optional details. */
+const SECONDARY: ClientField[] = ["rc_court", "tp_number", "cnss_number"];
+const EMPTY: Record<ClientField, string> = {
+  name: "", contact_name: "", email: "", phone: "", address: "", city: "", country: "", legal_form: "", capital: "", activity: "",
+  ice: "", if_number: "", rc: "", rc_court: "", tp_number: "", cnss_number: "", vat_number: "", site_number: "",
+};
 
 function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; lang: DocLang; token: string; onSent: () => void }) {
   const t = UI[lang];
@@ -181,20 +187,22 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
   const [fail, setFail] = useState<"" | "failed" | "closed" | "busyServer">("");
   const [busy, setBusy] = useState(false);
   const company = type === "company";
+  const ids: ClientField[] = idFields(f);
+  const more = [...ids.filter((k) => SECONDARY.includes(k)), ...COMPANY_FIELDS];
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const bad: typeof errors = {};
     for (const k of ["name", "phone", "email"] as const) if (!f[k].trim()) bad[k] = "required";
     if (!bad.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) bad.email = "email";
-    if (company && checkIce(f.ice) === "format") bad.ice = "ice";
+    if (company && f.ice && !/^\d{15}$/.test(f.ice.replace(/\s/g, ""))) bad.ice = "ice";
     setErrors(bad);
     const first = Object.keys(bad)[0];
     if (first) return document.getElementById(`cf-${first}`)?.focus();
     setBusy(true);
     setFail("");
     try {
-      const legal = company ? {} : Object.fromEntries(LEGAL_FIELDS.map((k) => [k, ""]));
+      const legal = company ? {} : Object.fromEntries(legalFields(f).map((k) => [k, ""]));
       await api(`doc/${encodeURIComponent(token)}`, { method: "POST", json: { ...f, ...legal, type } });
       onSent();
     } catch (err) {
@@ -207,20 +215,22 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
     }
   };
 
-  const field = (k: ClientField, o: { type?: string; required?: boolean; wide?: boolean; hint?: string } = {}) => {
+  const field = (k: ClientField, o: { type?: string; required?: boolean; wide?: boolean } = {}) => {
     const err = errors[k];
-    const note = err ? t[err] : k === "ice" && checkIce(f.ice) === "key" ? t.iceKey : o.hint;
+    const hint = isId(k) ? idHint(f.country, k, lang) : "";
+    const doubt = isId(k) && ["format", "key"].includes(checkId(f.country, k, f[k]));
+    const note = err ? t[err] : doubt ? `${t.check} ${hint && `${t.expected} ${hint}`}` : hint;
     return (
       <div key={k} className={o.wide ? "sm:col-span-2" : ""}>
         <label htmlFor={`cf-${k}`} className="mb-1.5 block text-sm font-medium">
-          {k === "name" && !company ? FULL_NAME[lang] : FIELD_LABEL[lang][k]}
+          {k === "name" && !company ? FULL_NAME[lang] : fieldLabel(f, k, lang)}
           {o.required && <span className="text-[#ed2123]"> *</span>}
         </label>
         <input
           id={`cf-${k}`}
           type={o.type || "text"}
           dir={LTR.has(k) ? "ltr" : undefined}
-          inputMode={["ice", "if_number", "tp_number", "cnss_number"].includes(k) ? "numeric" : undefined}
+          inputMode={["ice", "tp_number", "cnss_number"].includes(k) ? "numeric" : undefined}
           value={f[k]}
           onChange={(e) => {
             setF((x) => ({ ...x, [k]: e.target.value }));
@@ -231,7 +241,7 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
           className={`h-12 w-full rounded-lg border bg-white px-3 text-base outline-none focus:border-[#ed2123] ${lang === "ar" ? "text-right" : ""} ${err ? "border-[#ed2123]" : "border-[#d4d4d8]"}`}
         />
         {note && (
-          <p id={`cf-${k}-note`} className={`mt-1 text-sm ${err || note === t.iceKey ? "text-[#c5161a]" : "text-[#71717a]"}`}>
+          <p id={`cf-${k}-note`} className={`mt-1 text-sm ${err || doubt ? "text-[#c5161a]" : "text-[#71717a]"}`}>
             {note}
           </p>
         )}
@@ -251,25 +261,31 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
         ))}
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <label htmlFor="cf-country" className="mb-1.5 block text-sm font-medium">
+            {fieldLabel(f, "country", lang)}
+          </label>
+          <select
+            id="cf-country"
+            value={countryCode(f.country)}
+            onChange={(e) => setF((x) => ({ ...x, country: storedCountry(e.target.value) }))}
+            className="h-12 w-full rounded-lg border border-[#d4d4d8] bg-white px-3 text-base outline-none focus:border-[#ed2123]"
+          >
+            <CountryOptions value={f.country} lang={lang} />
+          </select>
+        </div>
         {field("name", { required: true, wide: true })}
-        {company && (
-          <>
-            {field("ice", { hint: t.iceHint })}
-            {field("if_number")}
-            {field("rc")}
-            {field("contact_name")}
-          </>
-        )}
+        {company && ids.filter((k) => !SECONDARY.includes(k)).map((k) => field(k))}
+        {company && field("contact_name")}
         {field("phone", { type: "tel", required: true })}
         {field("email", { type: "email", required: true })}
         {field("address", { wide: true })}
         {field("city")}
-        {field("country")}
       </div>
       {company && (
         <details className="mt-6 rounded-xl border border-[#e4e4e7] px-4 py-3">
           <summary className="cursor-pointer text-sm font-semibold">{t.more}</summary>
-          <div className="mt-4 grid gap-4 pb-2 sm:grid-cols-2">{MORE.map((k) => field(k, { wide: k === "activity" }))}</div>
+          <div className="mt-4 grid gap-4 pb-2 sm:grid-cols-2">{more.map((k) => field(k, { wide: k === "activity" }))}</div>
         </details>
       )}
       {fail && (
