@@ -3,6 +3,7 @@
  * PSIPROD webmail (mailboxes @psiprod.com) — Vercel + Neon Postgres + Resend only.
  *
  *   POST /api/mail/inbound            inbound webhook (header x-webhook-secret = MAIL_WEBHOOK_SECRET)
+ *   POST /api/mail/inbound/resend/<token>   messages received by Resend, webmail-receiving.js
  *   POST /api/mail/login|logout       standalone webmail session (cookie webmail_session, WEBMAIL_JWT_SECRET)
  *   POST /api/mail/login/2fa          second step of the sign-in { token, code }
  *   POST /api/mail/login/passkey/options|verify        Face ID, fingerprint (WebAuthn, see security.js)
@@ -25,6 +26,7 @@ import { mailAiRoute } from './webmail-ai.js';
 import { contactsRoute } from './webmail-contacts.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
+import { attachmentRoute, receivedMessage, receivingRoute } from './webmail-receiving.js';
 import { spamScore } from './webmail-spam.js';
 import { mailPasskeyAdd, mailPasskeyOptions, mailPasskeySignIn, mailPasskeys, passkeySignInOptions } from './security.js';
 import { twoFactorDisable, twoFactorEnable, twoFactorSetup, twoFactorStatus, twoFactorVerify } from './webmail-2fa.js';
@@ -109,16 +111,21 @@ function inboundFields(input) {
 }
 
 /**
- * POST /api/mail/inbound — called by the MX / forwarding service (or Resend inbound webhook).
+ * POST /api/mail/inbound — called by a forwarding service. Resend calls /api/mail/inbound/resend/<token> instead.
  * Verified with `x-webhook-secret: MAIL_WEBHOOK_SECRET` (or `Authorization: Bearer <secret>`).
  * Unknown recipients fall back to the default admin mailbox; when no mailbox exists the message
  * is acknowledged with { ignored: true } (HTTP 200) so the sender does not retry.
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req
  * @param {import('node:http').ServerResponse} res
+ * @param {string[]} seg
  * @param {string} method
  */
-export async function inboundMailRoute(req, res, method) {
+export async function inboundMailRoute(req, res, seg, method) {
   if (method !== 'POST') fail(405, 'method_not_allowed');
+  if (seg[2] === 'resend') {
+    const got = await receivedMessage(seg[3] || '', await jsonBody(req));
+    return sendJson(res, 200, got ? await storeInbound(inboundFields(got.message), addressList(got.recipients), got.id) : { ok: true, ignored: true });
+  }
   const expected = (process.env.MAIL_WEBHOOK_SECRET || '').trim();
   if (!expected) fail(503, 'webhook_not_configured');
   const auth = header(req, 'authorization');
@@ -126,23 +133,30 @@ export async function inboundMailRoute(req, res, method) {
   const given = header(req, 'x-webhook-secret') || header(req, 'x-mail-webhook-secret') || bearer;
   if (!given || !safeEqual(given, expected)) fail(401, 'unauthorized');
 
-  const f = inboundFields(await jsonBody(req));
+  return sendJson(res, 200, await storeInbound(inboundFields(await jsonBody(req))));
+}
 
-  // Match the first recipient that has an active mailbox; otherwise deliver to the default admin.
-  /** @type {{ id: number } | null} */
-  let account = null;
-  for (const addr of f.to) {
-    account = await one('SELECT id FROM mail_accounts WHERE email = $1 AND is_active = true', [addr]);
-    if (account) break;
-  }
-  if (!account) account = await defaultMailbox();
-  if (!account) return sendJson(res, 200, { ok: true, ignored: true });
+/**
+ * Stores a message in the mailbox of each recipient that has one, otherwise in the default admin mailbox.
+ * @param {ReturnType<typeof inboundFields>} f @param {string[]} [recipients] when known apart from "To" @param {string} [receivedId] id of the message at Resend
+ */
+async function storeInbound(f, recipients = [], receivedId) {
+  /** @type {{ id: number }[]} */
+  let accounts = await rows('SELECT id FROM mail_accounts WHERE email = ANY($1) AND is_active = true ORDER BY id', [recipients.length ? recipients : [...f.to, ...f.cc]]);
+  if (!accounts.length) accounts = [await defaultMailbox()].filter((a) => !!a);
+  if (!accounts.length) return { ok: true, ignored: true };
+  const stored = [];
+  for (const account of accounts) stored.push(await storeInMailbox(account, f, receivedId));
+  return stored[0];
+}
 
+/** @param {{ id: number }} account @param {ReturnType<typeof inboundFields>} f @param {string} [receivedId] */
+async function storeInMailbox(account, f, receivedId) {
   if (f.messageId) {
     // Some services drop the angle brackets of the Message-ID.
     const bare = f.messageId.replace(/^<|>$/g, '');
     const dup = await one('SELECT id FROM mail_messages WHERE account_id = $1 AND message_id IN ($2, $3) LIMIT 1', [account.id, bare, `<${bare}>`]);
-    if (dup) return sendJson(res, 200, { ok: true, id: dup.id, duplicate: true });
+    if (dup) return { ok: true, id: dup.id, duplicate: true };
   }
 
   const html = clip(f.html, MAX_BODY);
@@ -153,8 +167,8 @@ export async function inboundMailRoute(req, res, method) {
   const isSpam = rule ? rule.is_spam : spamScore({ from: f.from, subject: f.subject, text, html, authResults: f.authResults }).spam;
 
   const row = await one(
-    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam, from_name)
-     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam, from_name, resend_id)
+     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
     [
       account.id,
       clip(f.from, 320),
@@ -168,6 +182,7 @@ export async function inboundMailRoute(req, res, method) {
       isSpam ? 'spam' : 'inbox',
       isSpam,
       f.fromName,
+      receivedId || null,
     ],
   );
 
@@ -176,12 +191,12 @@ export async function inboundMailRoute(req, res, method) {
     const filename = clip(str(a.filename || a.name || 'attachment').trim() || 'attachment', 255);
     const mime = clip(str(a.content_type || a.contentType || a.mime_type || a.mimeType || 'application/octet-stream'), 190);
     const size = Math.max(0, Math.min(2 ** 31 - 1, Number(a.size || a.size_bytes || 0) || 0));
-    await query('INSERT INTO mail_attachments (message_id, filename, mime_type, size_bytes) VALUES ($1, $2, $3, $4)', [row.id, filename, mime, size]);
+    await query('INSERT INTO mail_attachments (message_id, filename, mime_type, size_bytes, provider_id) VALUES ($1, $2, $3, $4, $5)', [row.id, filename, mime, size, receivedId ? clip(str(a.id), 80) : '']);
   }
 
   const note = { title: f.fromName || f.from, body: f.subject, url: '/mail', tag: `mail-${row.id}`, channel: /** @type {const} */ ('mail') };
   if (!isSpam) waitUntil(pushNewMail(account.id, note).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
-  return sendJson(res, 200, { ok: true, id: row.id });
+  return { ok: true, id: row.id };
 }
 
 /** Mailbox of the messages that have no mailbox of their own. @returns {Promise<{ id: number } | null>} */
@@ -316,7 +331,7 @@ export async function requireAccount(req, res) {
 export async function mailRoute(req, res, seg, method) {
   const action = seg[1] || '';
 
-  if (action === 'inbound') return inboundMailRoute(req, res, method);
+  if (action === 'inbound') return inboundMailRoute(req, res, seg, method);
 
   if (method !== 'GET' && header(req, 'x-requested-with') !== 'psiprod') fail(403, 'csrf_check_failed');
 
@@ -380,6 +395,7 @@ export async function mailRoute(req, res, seg, method) {
   const account = await requireAccount(req, res);
 
   if (action === 'messages') return messagesRoute(req, res, account, seg, method);
+  if (action === 'attachments' && method === 'GET') return attachmentRoute(res, account, seg[2] || '');
   if (action === 'folders') return foldersRoute(req, res, account, seg, method);
   if (action === 'drafts') return draftsRoute(req, res, account, method);
   if (action === 'scheduled') return scheduledRoute(req, res, account, seg, method);
@@ -603,6 +619,7 @@ async function otherActiveAdmins(/** @type {number} */ exceptId) {
  * @param {string} method
  */
 export async function mailAccountsRoute(req, res, seg, method) {
+  if (seg[2] === 'receiving') return receivingRoute(res, method);
   const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
 
   if (method === 'GET' && id === null) {

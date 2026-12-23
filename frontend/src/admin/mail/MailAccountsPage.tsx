@@ -3,6 +3,7 @@ import { ApiError, api } from "../../lib/api";
 import { tr } from "../i18n";
 import { PasswordStrength, generatePassword } from "../security-ui";
 import { Badge, Button, Field, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { ReceivingCard } from "./ReceivingCard";
 
 type MailRole = "admin" | "user";
 
@@ -197,6 +198,7 @@ export default function MailAccountsPage() {
           </table>
         </div>
       )}
+      {data && <ReceivingCard mailboxes={items.filter((m) => m.is_active).length} />}
 
       <Modal
         open={!!editing}

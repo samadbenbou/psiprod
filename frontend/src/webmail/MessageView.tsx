@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { useMemo, useState } from "react";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -123,10 +124,17 @@ function Message({ m, onStar, onDate }: { m: EmailFull; onStar: () => void; onDa
       {m.attachments.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2" aria-label={t("Attachments")}>
           {m.attachments.map((a) => (
-            <li key={a.id} className="inline-flex max-w-full items-center gap-2 rounded-lg border border-fg/[0.12] px-3 py-1.5 text-xs">
-              <I n="paperclip" className="h-3.5 w-3.5 shrink-0 text-fg/55" />
-              <span className="truncate">{a.filename}</span>
-              <span className="shrink-0 text-fg/55">{formatBytes(a.size_bytes)}</span>
+            <li key={a.id} className="max-w-full">
+              <a
+                href={a.available ? `/api/mail/attachments/${a.id}` : undefined}
+                target="_blank"
+                rel="noreferrer"
+                className={cn("inline-flex max-w-full items-center gap-2 rounded-lg border border-fg/[0.12] px-3 py-1.5 text-xs", a.available && "hover:bg-fg/[0.05]")}
+              >
+                <I n="paperclip" className="h-3.5 w-3.5 shrink-0 text-fg/55" />
+                <span className="truncate">{a.filename}</span>
+                <span className="shrink-0 text-fg/55">{formatBytes(a.size_bytes)}</span>
+              </a>
             </li>
           ))}
         </ul>
