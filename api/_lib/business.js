@@ -662,7 +662,7 @@ const TABLES = {
     fields: {
       code: ['str', 30], type: ['str', 20, ['company', 'individual']], name: ['str', 190], contact_name: ['str', 190], email: ['str', 190],
       phone: ['str', 60], address: ['text'], city: ['str', 120], country: ['str', 120], ice: ['str', 30], rc: ['str', 40], if_number: ['str', 40],
-      legal_form: ['str', 60], capital: ['str', 60], rc_court: ['str', 120], tp_number: ['str', 40], cnss_number: ['str', 40], activity: ['str', 255],
+      legal_form: ['str', 60], capital: ['str', 60], rc_court: ['str', 120], tp_number: ['str', 40], cnss_number: ['str', 40], vat_number: ['str', 40], site_number: ['str', 40], activity: ['str', 255],
       currency: ['str', 3, CURRENCIES], payment_terms: ['int'], notes: ['text'], active: ['bool'],
     },
   },
@@ -1859,7 +1859,7 @@ export async function publicDocRoute(req, res, seg, method) {
   const d = decorate(row);
   const party = d.type === 'purchase'
     ? await one('SELECT name, contact_name, email, phone, address, city, country, ice FROM biz_suppliers WHERE id = $1', [d.supplier_id])
-    : await one('SELECT name, contact_name, email, phone, address, city, country, ice, rc, if_number FROM biz_clients WHERE id = $1', [d.client_id]);
+    : await one('SELECT name, contact_name, email, phone, address, city, country, ice, rc, rc_court, if_number, vat_number, site_number FROM biz_clients WHERE id = $1', [d.client_id]);
   const biz = await bizSettings();
   const doc = {
     id: d.id, type: d.type, number: d.number, date: d.date, due_date: d.due_date, subject: d.subject, po_number: d.po_number,

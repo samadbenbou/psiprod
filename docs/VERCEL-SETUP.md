@@ -84,7 +84,7 @@ It prepares quotes, invoices, clients, employees and e-mails, finds documents an
 What uses it:
 - **✨ buttons** for live-chat replies and e-mails to clients (never for website texts on Vercel).
 - **AI assistant**: requests with a photo.
-- **RC scan** (client form; free AI): up to 3 pages (PDF or photos) of a company's registre de commerce fill the client file for review. The
+- **RC scan** (client form; free AI): up to 3 pages (PDF or photos) of a company document of any country (RC, Kbis, RCS extract…) fill the client file for review. The
   document is sent to Cloudflare and is not stored by the site.
 - **ID-card scan** (staff form; free AI, not this key): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
   address for review. The photo sent for the scan is not stored. CIN recto/verso images you choose to keep are stored
