@@ -31,24 +31,27 @@ The AI features call their service from the server; the keys never reach the bro
 
 ### Website texts, ID-card scan and assistant: free
 
-**Cloudflare Workers AI (no bank card).** 10,000 "neurons" a day are free. On the free plan the AI stops when they are used
-up and comes back at 00:00 UTC; on a *Workers Paid* plan the excess is billed.
+**Cloudflare Workers AI: no key and no bank card.** 10,000 "neurons" a day are free. On the free plan the AI stops when they
+are used up and comes back at 00:00 UTC; on a *Workers Paid* plan the excess is billed.
 
-1. Cloudflare → **Workers AI** → **Use REST API** → **Create a Workers AI API Token**.
-2. Vercel → Project → **Settings → Environment Variables** → add `CLOUDFLARE_AI_TOKEN`, tick **Sensitive**, for **Production**,
-   then redeploy. If the token belongs to another Cloudflare account, also add its `CLOUDFLARE_ACCOUNT_ID`.
-3. **/admin → Mon compte → IA gratuite → Tester l'IA** (administrators) makes one short request for each use.
+The site calls a small Worker, `psiprod-ai`, on PSIPROD's Cloudflare account (`cloudflare/ai-worker.js`). There is nothing to
+set in Vercel: the Worker checks the identity token that Vercel signs for the site (Project → Settings → Security → **Secure
+backend access with OIDC**, on by default) and refuses everything but the production site, previews included. The team and
+project it accepts are written at the top of the file: change them there if the project moves or the team is renamed.
+
+- **Test it:** /admin → Mon compte → IA gratuite → **Tester l'IA** (administrators) makes one short request for each use.
+- **Update the Worker:** it is not deployed with the site. After a change:
+  `npx wrangler deploy --config cloudflare/wrangler.jsonc`,
+  or paste the file in Cloudflare → Workers & Pages → `psiprod-ai` → **Edit code** (its `AI` binding stays).
+- **Outside Vercel**, or without the Worker: put a Workers AI token in `CLOUDFLARE_AI_TOKEN`.
 
 | Use | Model (December 2026) | Neurons |
 |---|---|---|
 | Website texts, assistant | `@cf/openai/gpt-oss-120b` | 31,818 / 68,182 per million tokens in / out |
-| ID-card scan | `@cf/meta/llama-4-scout-17b-16e-instruct` | 24,545 / 77,273 per million tokens in / out |
+| ID-card scan | `@cf/qwen/qwen3.8-27b` | about 115 for one image with both sides |
 | Voice recordings | `@cf/openai/whisper-large-v3-turbo` | 47 per minute of audio |
 
 Estimate: about 5 long articles in three languages a day. Cloudflare does not train on the content.
-
-**Vercel AI Gateway (without `CLOUDFLARE_AI_TOKEN`).** No key, but Vercel wants a payment method on the team before it opens its
-$5 of free credit a month. Do not buy credits (that ends the free credit) and leave Auto-reload off.
 
 It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and article editor). The
 admin cuts long articles into parts and waits when it is asked to. These never use the paid key.

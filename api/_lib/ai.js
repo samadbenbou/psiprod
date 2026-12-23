@@ -8,8 +8,8 @@
  *                               → { text } | { translations: { en, fr, ar } } | { seo: { title, description, keywords } }
  *
  * Two services, both called over HTTPS (plain fetch: the project adds no npm dependency):
- *   - The free AI (Cloudflare Workers AI or Vercel AI Gateway, ai-free.js), used for the texts of the website on every
- *     Vercel deployment. It never falls back to the paid service when its free credit is used up.
+ *   - The free AI (Cloudflare Workers AI, ai-free.js), used for the texts of the website on every
+ *     Vercel deployment. It never falls back to the paid service when its free limit is reached.
  *   - The Claude Messages API (paid), with ANTHROPIC_API_KEY; ANTHROPIC_MODEL optionally overrides the model and
  *     ANTHROPIC_BASE_URL the API address. Used for the texts outside Vercel, and for everything that
  *     holds personal data: client messages (live chat, e-mails) and the assistant. The ID-card scan uses the free AI.

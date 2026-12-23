@@ -1114,11 +1114,6 @@
   "en": "Voice commands",
   "ar": "الأوامر الصوتية"
  },
- "Revenez ici et testez.": {
-  "fr": "Revenez ici et testez.",
-  "en": "Come back here and test.",
-  "ar": "ارجع إلى هنا واختبر."
- },
  "Vérifier l’IA et voir les étapes": {
   "fr": "Vérifier l’IA et voir les étapes",
   "en": "Check the AI and see the steps",
@@ -1129,30 +1124,10 @@
   "en": "The AI model is no longer free or no longer exists. Tell your developer.",
   "ar": "لم يعد نموذج الذكاء الاصطناعي مجانيًا أو لم يعد موجودًا. أبلغ المطوّر."
  },
- "Le crédit gratuit du mois est épuisé. Il revient le mois prochain.": {
-  "fr": "Le crédit gratuit du mois est épuisé. Il revient le mois prochain.",
-  "en": "This month's free credit is used up. It comes back next month.",
-  "ar": "نفد الرصيد المجاني لهذا الشهر. سيتجدد في الشهر المقبل."
- },
  "Service gratuit : comptez quelques minutes par long article en trois langues. Gardez cette page ouverte.": {
   "fr": "Service gratuit : comptez quelques minutes par long article en trois langues. Gardez cette page ouverte.",
   "en": "Free service: allow a few minutes for a long article in three languages. Keep this page open.",
   "ar": "خدمة مجانية: يستغرق المقال الطويل بثلاث لغات بضع دقائق. أبقِ هذه الصفحة مفتوحة."
- },
- "Ajoutez la clé gratuite CLOUDFLARE_AI_TOKEN dans Vercel. Les étapes sont dans Mon compte → IA gratuite.": {
-  "fr": "Ajoutez la clé gratuite CLOUDFLARE_AI_TOKEN dans Vercel. Les étapes sont dans Mon compte → IA gratuite.",
-  "en": "Add the free CLOUDFLARE_AI_TOKEN key in Vercel. The steps are in My account → Free AI.",
-  "ar": "أضف المفتاح المجاني CLOUDFLARE_AI_TOKEN في Vercel. الخطوات في حسابي ← الذكاء الاصطناعي المجاني."
- },
- "L'IA gratuite attend votre clé Cloudflare, sans carte bancaire. Les étapes sont dans Mon compte → IA gratuite.": {
-  "fr": "L'IA gratuite attend votre clé Cloudflare, sans carte bancaire. Les étapes sont dans Mon compte → IA gratuite.",
-  "en": "The free AI is waiting for your Cloudflare key, no bank card needed. The steps are in My account → Free AI.",
-  "ar": "ينتظر الذكاء الاصطناعي المجاني مفتاح Cloudflare الخاص بك، دون بطاقة بنكية. الخطوات في حسابي ← الذكاء الاصطناعي المجاني."
- },
- "L'accès à l'IA est refusé. Vérifiez la clé CLOUDFLARE_AI_TOKEN dans Vercel.": {
-  "fr": "L'accès à l'IA est refusé. Vérifiez la clé CLOUDFLARE_AI_TOKEN dans Vercel.",
-  "en": "Access to the AI was refused. Check the CLOUDFLARE_AI_TOKEN key in Vercel.",
-  "ar": "رُفض الوصول إلى الذكاء الاصطناعي. تحقق من المفتاح CLOUDFLARE_AI_TOKEN في Vercel."
  },
  "La limite gratuite du jour est atteinte. L'IA revient demain.": {
   "fr": "La limite gratuite du jour est atteinte. L'IA revient demain.",
@@ -1174,29 +1149,14 @@
   "en": "Checks that the AI answers, with one very short request for each use.",
   "ar": "يتحقق من أن الذكاء الاصطناعي يجيب، بطلب قصير جدًا لكل استخدام."
  },
- "Dans Cloudflare, ouvrez Workers AI, puis « Use REST API » et « Create a Workers AI API Token ». C’est gratuit, sans carte bancaire :": {
-  "fr": "Dans Cloudflare, ouvrez Workers AI, puis « Use REST API » et « Create a Workers AI API Token ». C’est gratuit, sans carte bancaire :",
-  "en": "In Cloudflare, open Workers AI, then “Use REST API” and “Create a Workers AI API Token”. It is free, with no bank card:",
-  "ar": "في Cloudflare، افتح Workers AI ثم «Use REST API» و«Create a Workers AI API Token». الأمر مجاني ودون بطاقة بنكية:"
+ "L'IA gratuite n'est disponible que sur le site en ligne.": {
+  "fr": "L'IA gratuite n'est disponible que sur le site en ligne.",
+  "en": "The free AI only works on the live site.",
+  "ar": "الذكاء الاصطناعي المجاني متاح على الموقع المنشور فقط."
  },
- "Copiez la clé dans Vercel sous le nom CLOUDFLARE_AI_TOKEN, pour Production :": {
-  "fr": "Copiez la clé dans Vercel sous le nom CLOUDFLARE_AI_TOKEN, pour Production :",
-  "en": "Copy the key into Vercel under the name CLOUDFLARE_AI_TOKEN, for Production:",
-  "ar": "انسخ المفتاح إلى Vercel باسم CLOUDFLARE_AI_TOKEN لبيئة Production:"
- },
- "Variables Vercel": {
-  "fr": "Variables Vercel",
-  "en": "Vercel variables",
-  "ar": "متغيرات Vercel"
- },
- "Redéployez la dernière version (⋯ → Redeploy), sinon la clé n’est pas prise en compte :": {
-  "fr": "Redéployez la dernière version (⋯ → Redeploy), sinon la clé n’est pas prise en compte :",
-  "en": "Redeploy the latest version (⋯ → Redeploy), otherwise the key is not used:",
-  "ar": "أعد نشر آخر إصدار (⋯ ← Redeploy)، وإلا فلن يُستخدم المفتاح:"
- },
- "Déploiements Vercel": {
-  "fr": "Déploiements Vercel",
-  "en": "Vercel deployments",
-  "ar": "عمليات نشر Vercel"
+ "L'accès à l'IA est refusé. Prévenez votre développeur.": {
+  "fr": "L'accès à l'IA est refusé. Prévenez votre développeur.",
+  "en": "Access to the AI was refused. Tell your developer.",
+  "ar": "رُفض الوصول إلى الذكاء الاصطناعي. أخبر مطوّرك."
  }
 }

@@ -922,7 +922,7 @@ function NotConfigured({ admin, shortcuts, onNavigate }: { admin: boolean; short
         </p>
         {admin ? (
           <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-fg/70">
-            <p>{tr("Ajoutez la clé gratuite CLOUDFLARE_AI_TOKEN dans Vercel. Les étapes sont dans Mon compte → IA gratuite.")}</p>
+            <p>{tr("L'IA gratuite n'est disponible que sur le site en ligne.")}</p>
             <Link to="/admin/account" onClick={onNavigate} className="inline-block font-semibold text-brand hover:underline">
               {tr("Vérifier l’IA et voir les étapes")}
             </Link>

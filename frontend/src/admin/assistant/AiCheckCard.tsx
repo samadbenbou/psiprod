@@ -14,15 +14,6 @@ const USES: [keyof Check, string][] = [
   ["voice", "Commandes à la voix"],
 ];
 
-const CLOUDFLARE_URL = "https://dash.cloudflare.com/?to=/:account/ai/workers-ai";
-const VERCEL_URL = "https://vercel.com/samadbenbou/psiprod";
-
-const A = ({ href, children }: { href: string; children: string }) => (
-  <a href={href} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">
-    {children}
-  </a>
-);
-
 export function AiCheckCard() {
   const fb = useFeedback();
   const [busy, setBusy] = useState(false);
@@ -60,20 +51,6 @@ export function AiCheckCard() {
               </li>
             ))}
           </ul>
-        )}
-        {(!r || errors.length > 0) && (
-          <ol className="list-decimal space-y-1.5 ps-5 text-fg/70">
-            <li>
-              {tr("Dans Cloudflare, ouvrez Workers AI, puis « Use REST API » et « Create a Workers AI API Token ». C’est gratuit, sans carte bancaire :")} <A href={CLOUDFLARE_URL}>Workers AI</A>
-            </li>
-            <li>
-              {tr("Copiez la clé dans Vercel sous le nom CLOUDFLARE_AI_TOKEN, pour Production :")} <A href={`${VERCEL_URL}/settings/environment-variables`}>{tr("Variables Vercel")}</A>
-            </li>
-            <li>
-              {tr("Redéployez la dernière version (⋯ → Redeploy), sinon la clé n’est pas prise en compte :")} <A href={`${VERCEL_URL}/deployments`}>{tr("Déploiements Vercel")}</A>
-            </li>
-            <li>{tr("Revenez ici et testez.")}</li>
-          </ol>
         )}
       </div>
     </Card>
