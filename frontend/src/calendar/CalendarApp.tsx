@@ -20,7 +20,7 @@ import { SidebarContent, SyncCard } from "./Sidebar";
 import { useT } from "./strings";
 import { TimeGrid, eventTitle, type Move } from "./TimeGrid";
 import { DAY, MINUTE, addMonths, dateText, fmt, fromWall, hm, parseWall, startOfDay, startOfMonth, startOfWeek, toWall, wallText } from "./time";
-import type { CalItem, CalSettings, Calendar, MailResult, Me, Prefill, View } from "./types";
+import type { CalItem, CalSettings, Calendar, EventKind, MailResult, Me, Prefill, View } from "./types";
 import { useReminders } from "./useReminders";
 
 const VIEWS: [View, string, string][] = [
@@ -70,7 +70,7 @@ function Loader() {
   return (
     <SuiteShell
       sidebar={() => <SuiteSidebar view="calendar" />}
-      header={(openMenu) => <SuiteHeader onMenu={openMenu} cta={{ label: t("Add event"), icon: "plus", onClick: () => {} }} title={t("Calendar")} settings={{ onAllSettings: () => {}, onConnect: () => {} }} />}
+      header={(openMenu) => <SuiteHeader onMenu={openMenu} cta={{ label: t("Create"), icon: "plus", menu: [] }} title={t("Calendar")} settings={{ onAllSettings: () => {}, onConnect: () => {} }} />}
     >
       <main className={MAIN}>
       <section className={cn(cardCls, CARD, "grid place-items-center")}>
@@ -226,7 +226,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     setView("day");
   };
 
-  const newEvent = (a?: number, b?: number, allDay = false) => {
+  const newEvent = (a?: number, b?: number, allDay = false, kind: EventKind = "event") => {
     let start = a;
     if (start === undefined) {
       // Next half hour today, or the start of the working day of the period shown.
@@ -235,8 +235,10 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       start = inPeriod ? next : parseWall(`${dateText(view === "month" ? startOfMonth(anchor) : from)}T${s.work_start}`);
     }
     const end = b === undefined || b === start ? start + s.default_duration * MINUTE : b;
+    // A task lasts a day unless a time was picked on the grid.
+    if (kind === "task" && a === undefined) allDay = true;
     // For whole days the form shows the last day included.
-    setDialog({ type: "new", prefill: { start: wallText(start), end: wallText(allDay ? end - DAY : end), all_day: allDay } });
+    setDialog({ type: "new", prefill: { kind, video_url: kind === "meeting" ? s.video_link || "auto" : "", start: wallText(start), end: wallText(!allDay ? end : a === undefined ? start : end - DAY), all_day: allDay } });
   };
 
   const saved = (r?: { mail?: MailResult; text?: string }) => {
@@ -246,6 +248,16 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     if (m?.failed) toast(t("Saved, but {n} email(s) could not be sent.", { n: m.failed }), "err");
     else if (m?.sent) toast(t("Saved. {n} email(s) sent.", { n: m.sent }));
     else if (r?.text) toast(r.text);
+  };
+
+  /** The open task after a tick; a colleague's task keeps the calendar it is shown in. */
+  const updated = (item: CalItem) => {
+    setDialog((d) => {
+      if (d?.type !== "open" || d.e.id !== item.id) return d;
+      const [e] = place([{ ...item, calendar_id: d.e.calendar_id }], me.calendars.map((c) => ({ ...c, visible: true })), tz);
+      return e ? { type: "open", e } : d;
+    });
+    refresh();
   };
 
   const applyMove = async (m: Move, scope: Scope, notify: boolean) => {
@@ -327,7 +339,15 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            cta={{ label: t("Add event"), icon: "plus", onClick: () => newEvent() }}
+            cta={{
+              label: t("Create"),
+              icon: "plus",
+              menu: [
+                { label: t("Event"), hint: t("On your calendar"), icon: "calendar", onClick: () => newEvent() },
+                { label: t("Meeting"), hint: t(me.google.connected ? "With guests and a Google Meet link" : "With guests and a video link"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "meeting") },
+                { label: t("Task"), hint: t("Action plan with a checklist for the team"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
+              ],
+            }}
             title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={today} />}
             actions={
               <>
@@ -403,7 +423,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       </SuiteShell>
 
       {dialog?.type === "new" && <EventModal me={me} prefill={dialog.prefill} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
-      {dialog?.type === "open" && <EventDetails e={dialog.e} calendar={me.calendars.find((c) => c.id === dialog.e.calendar_id)} mail={me.mail} onClose={close} onEdit={() => edit(dialog.e)} onChanged={saved} />}
+      {dialog?.type === "open" && <EventDetails e={dialog.e} calendar={me.calendars.find((c) => c.id === dialog.e.calendar_id)} mail={me.mail} onClose={close} onEdit={() => edit(dialog.e)} onChanged={saved} onUpdate={updated} />}
       {dialog?.type === "scope" && <ScopeDialog title={t("Which events do you want to edit?")} onClose={close} onPick={(scope) => setDialog({ type: "edit", e: dialog.e, scope })} />}
       {dialog?.type === "edit" && <EventModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
       {dialog?.type === "move" && <MoveDialog m={dialog.m} mail={me.mail} onClose={close} onMove={(scope, notify) => void applyMove(dialog.m, scope, notify)} />}

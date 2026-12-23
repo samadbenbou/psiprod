@@ -124,24 +124,31 @@ export async function withDetails(list) {
   const ids = list.map((e) => e.id);
   const clients = [...new Set(list.map((e) => e.client_id).filter(Boolean))];
   const owners = [...new Set(list.map((e) => e.account_id).filter(Boolean))];
-  const [guests, rooms, names, people] = await Promise.all([
+  const tasks = list.filter((e) => e.kind === 'task').map((e) => e.id);
+  const [guests, rooms, names, people, steps] = await Promise.all([
     rows('SELECT id, event_id, email, name, status, comment, token, invited_at FROM cal_attendees WHERE event_id = ANY($1) ORDER BY id', [ids]),
     rows('SELECT er.event_id, r.id, r.name, r.kind FROM cal_event_resources er JOIN cal_resources r ON r.id = er.resource_id WHERE er.event_id = ANY($1) ORDER BY r.sort, r.id', [ids]),
     clients.length ? rows('SELECT id, name FROM biz_clients WHERE id = ANY($1)', [clients]) : [],
     owners.length ? rows('SELECT id, email, display_name FROM mail_accounts WHERE id = ANY($1)', [owners]) : [],
+    tasks.length ? rows(`SELECT c.id, c.event_id, c.text, c.assignee_id, c.done, c.done_by, COALESCE(NULLIF(a.display_name, ''), a.email) AS assignee FROM cal_checklist c LEFT JOIN mail_accounts a ON a.id = c.assignee_id WHERE c.event_id = ANY($1) ORDER BY c.sort, c.id`, [tasks]) : [],
   ]);
   const by = (/** @type {any[]} */ l) => l.reduce((m, x) => m.set(x.event_id, [...(m.get(x.event_id) || []), x]), new Map());
   const g = by(guests);
   const r = by(rooms);
+  const c = by(steps);
   for (const e of list) {
     e.attendees = g.get(e.id) || [];
     e.resources = r.get(e.id) || [];
+    e.checklist = c.get(e.id) || [];
     e.client_name = names.find((c) => c.id === e.client_id)?.name || null;
     const o = people.find((p) => p.id === e.account_id);
     e.organizer = o ? { id: o.id, email: o.email, name: o.display_name || o.email } : null;
   }
   return list;
 }
+
+/** Everyone ticks the steps of a team task; other tasks belong to the people who can change them. @param {any} r @param {Access} access */
+export const canCheck = (r, access) => r.kind === 'task' && (r.team || access === 'owner' || access === 'write');
 
 /** One occurrence as the apps receive it. @param {any} r @param {{ original: string, start: number, end: number }} o @param {Access} access @param {string} [myEmail] */
 export function toItem(r, o, access, myEmail) {
@@ -158,7 +165,8 @@ export function toItem(r, o, access, myEmail) {
     color: r.color, reminders: json(r.reminders, []), client_id: r.client_id, client_name: r.client_name, source: r.source, source_message_id: r.source_message_id, organizer: r.organizer,
     attendees: r.attendees.map((/** @type {any} */ a) => ({ email: a.email, name: a.name, status: a.status, comment: a.comment })),
     resources: r.resources.map((/** @type {any} */ x) => ({ id: x.id, name: x.name, kind: x.kind })),
-    my_status: myEmail ? r.attendees.find((/** @type {any} */ a) => a.email === myEmail)?.status ?? null : null, can_edit: access === 'owner' || access === 'write',
+    checklist: r.checklist.map((/** @type {any} */ x) => ({ id: x.id, text: x.text, done: x.done, done_by: x.done_by, assignee_id: x.assignee_id, assignee: x.assignee })),
+    team: r.team, can_check: canCheck(r, access), my_status: myEmail ? r.attendees.find((/** @type {any} */ a) => a.email === myEmail)?.status ?? null : null, can_edit: access === 'owner' || access === 'write',
   };
 }
 
@@ -211,14 +219,14 @@ export async function listEvents(me, from, to, lang) {
   const calendars = await calendarsOf(me);
   const access = new Map(calendars.map((k) => [k.id, /** @type {Access} */ (k.access)]));
   const home = calendars.find((k) => k.is_default)?.id;
-  const list = await eventRows(`e.calendar_id = ANY($3) OR EXISTS (SELECT 1 FROM cal_attendees t WHERE t.event_id = e.id AND t.email = $4)`, [[...access.keys()], me.email], from, to);
+  const list = await eventRows(`e.calendar_id = ANY($3) OR e.team OR EXISTS (SELECT 1 FROM cal_attendees t WHERE t.event_id = e.id AND t.email = $4)`, [[...access.keys()], me.email], from, to);
   /** @type {any[]} */
   const out = [];
   for (const r of list) {
     const invited = r.attendees.some((/** @type {any} */ a) => a.email === me.email);
     let a = access.get(r.calendar_id);
     const calendar = a ? r.calendar_id : home;
-    if (invited && (!a || a === 'freebusy')) a = 'read';
+    if ((invited || r.team) && (!a || a === 'freebusy')) a = 'read';
     if (!a) continue;
     for (const o of expand(seriesOf(r), from, to)) out.push({ ...toItem(r, o, a, me.email), calendar_id: calendar });
   }
@@ -412,6 +420,7 @@ export function eventColumns(input, base) {
   let rrule = has('rrule') ? (input.rrule ? cleanRule(input.rrule) : null) : base?.rrule ?? null;
   if (has('rrule') && input.rrule && !rrule) bad.rrule = 'invalid';
   const kind = has('kind') && KINDS.includes(str(input.kind)) ? str(input.kind) : base?.kind || 'event';
+  const is_private = has('is_private') ? !!input.is_private : !!base?.is_private;
   const color = has('color') ? (COLOR.test(str(input.color)) ? str(input.color) : '') : base?.color || '';
   if (Object.keys(bad).length) fail(422, 'validation', { fields: bad });
   const s = /** @type {string} */ (start);
@@ -426,7 +435,8 @@ export function eventColumns(input, base) {
     video_url: has('video_url') ? videoUrl(input.video_url) : base?.video_url || '',
     done: has('done') ? !!input.done : !!base?.done,
     busy: has('busy') ? !!input.busy : base ? base.busy : kind !== 'task' && !all_day,
-    is_private: has('is_private') ? !!input.is_private : !!base?.is_private,
+    is_private,
+    team: kind === 'task' && !is_private && (has('team') ? !!input.team : !!base?.team),
     reminders: has('reminders') ? JSON.stringify(cleanReminders(input.reminders)) : base?.reminders ?? '[]',
     client_id: has('client_id') ? Number(input.client_id) || null : base?.client_id ?? null,
   };
@@ -462,6 +472,70 @@ export async function setResources(id, resources) {
 
 const ids = (/** @type {unknown} */ v) => (Array.isArray(v) ? [...new Set(v.map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 20) : []);
 
+/** Steps of a task, from the form. @param {unknown} v @returns {Array<{ id: number, text: string, assignee_id: number | null }>} */
+function cleanChecklist(v) {
+  return (Array.isArray(v) ? v : [])
+    .map((x) => ({ id: Number(x?.id) || 0, text: clip(x?.text, 300), assignee_id: Number(x?.assignee_id) || null }))
+    .filter((x) => x.text)
+    .slice(0, 50);
+}
+
+/** A repeating task has no checklist: its ticks would count for every occurrence. @param {any} columns @param {any[]} steps */
+function checkSteps(columns, steps) {
+  if (steps.length && columns.rrule) fail(422, 'checklist_repeat');
+}
+
+/**
+ * Replaces the steps of a task; the ticks of the steps that stay are kept.
+ * @param {any} event cal_events row @param {ReturnType<typeof cleanChecklist>} steps @returns {Promise<boolean>} whether a step or its person changed
+ */
+async function setChecklist(event, steps) {
+  const wanted = event.kind === 'task' ? steps : [];
+  const now = await rows('SELECT id, text, assignee_id FROM cal_checklist WHERE event_id = $1', [event.id]);
+  const team = new Set(event.team && wanted.length ? (await rows('SELECT id FROM mail_accounts WHERE is_active')).map((a) => a.id) : []);
+  const gone = now.filter((x) => !wanted.some((s) => s.id === x.id)).map((x) => x.id);
+  let changed = gone.length > 0;
+  if (gone.length) await query('DELETE FROM cal_checklist WHERE id = ANY($1)', [gone]);
+  for (const [i, s] of wanted.entries()) {
+    const person = s.assignee_id && team.has(s.assignee_id) ? s.assignee_id : null;
+    const old = now.find((x) => x.id === s.id);
+    if (!old || old.text !== s.text || old.assignee_id !== person) changed = true;
+    if (old) await query('UPDATE cal_checklist SET text = $2, assignee_id = $3, sort = $4 WHERE id = $1', [old.id, s.text, person, i]);
+    else await query('INSERT INTO cal_checklist (event_id, text, assignee_id, sort) VALUES ($1, $2, $3, $4)', [event.id, s.text, person, i]);
+  }
+  if (changed) await settleTask(event.id);
+  return changed;
+}
+
+/** A task with steps is done when all of them are. @param {number} id @returns {Promise<boolean>} true when it has just been finished */
+async function settleTask(id) {
+  const r = await one(
+    `UPDATE cal_events e SET done = s.done, updated_at = LOCALTIMESTAMP(0) FROM (SELECT event_id, bool_and(done) AS done FROM cal_checklist WHERE event_id = $1 GROUP BY event_id) s
+      WHERE e.id = s.event_id AND e.done <> s.done RETURNING e.done`,
+    [id],
+  );
+  return !!r?.done;
+}
+
+/**
+ * Ticks a step of a task, or the whole task when no step is given.
+ * @param {any} row task with details @param {number | null} step @param {boolean} done @param {string} by @returns {Promise<{ finished: boolean, event: any }>}
+ */
+export async function checkTask(row, step, done, by) {
+  let finished = false;
+  if (step) {
+    const n = await query('UPDATE cal_checklist SET done = $3, done_by = $4 WHERE id = $2 AND event_id = $1', [row.id, step, done, done ? clip(by, 190) : '']);
+    if (!n.rowCount) fail(404, 'not_found');
+    finished = await settleTask(row.id);
+  } else {
+    if (!done && row.checklist.length) fail(422, 'untick_a_step');
+    if (done) await query('UPDATE cal_checklist SET done = true, done_by = $2 WHERE event_id = $1 AND NOT done', [row.id, clip(by, 190)]);
+    const n = await query('UPDATE cal_events SET done = $2, updated_at = LOCALTIMESTAMP(0) WHERE id = $1 AND done <> $2', [row.id, done]);
+    finished = done && !!n.rowCount;
+  }
+  return { finished, event: (await withDetails(await rows('SELECT * FROM cal_events WHERE id = $1', [row.id])))[0] };
+}
+
 /** A room can never be reserved twice. @param {any} columns @param {number[]} resources @param {number[]} except */
 async function checkRooms(columns, resources, except) {
   if (!resources.length) return;
@@ -489,11 +563,14 @@ export async function createEvent({ accountId, calendarId, input, source }) {
   const columns = eventColumns(input);
   const guests = cleanGuests(input.attendees);
   const resources = ids(input.resources);
+  const steps = cleanChecklist(input.checklist);
+  checkSteps(columns, steps);
   const row = await guarded(resources, async () => {
     await checkRooms(columns, resources, []);
     const e = await insertEvent({ ...columns, calendar_id: calendarId, account_id: accountId, source: source || 'manual', source_message_id: Number(input.source_message_id) || null });
     await setGuests(e.id, guests);
     await setResources(e.id, resources);
+    if (steps.length) await setChecklist(e, steps);
     return e;
   });
   if (input.video_url === 'auto') await useMeet(row);
@@ -565,6 +642,8 @@ export async function changeEvent(row, input, calendarId) {
       }
       const columns = eventColumns(next, target);
       changed = differs(target, columns);
+      const steps = input.checklist !== undefined ? cleanChecklist(input.checklist) : target.checklist;
+      checkSteps(columns, columns.kind === 'task' ? steps : []);
       await checkRooms(columns, resources, [target.id]);
       if (target.rrule && (columns.start_wall !== target.start_wall || columns.rrule !== target.rrule)) {
         // The occurrences move: single changes no longer match one, skipped days keep their date.
@@ -573,11 +652,12 @@ export async function changeEvent(row, input, calendarId) {
       }
       saved = await updateEvent(target.id, { ...columns, ...move });
       if (calendarId) await query('UPDATE cal_events SET calendar_id = $2 WHERE recurring_id = $1', [target.id, calendarId]);
+      if ((await setChecklist(saved, steps)) && saved.kind === 'task') changed = true;
       removed = await setGuests(target.id, guests);
       await query('DELETE FROM cal_reminders_sent WHERE event_id = $1 AND occurrence > (now() AT TIME ZONE \'utc\')', [target.id]);
     }
     await setResources(saved.id, resources);
-    return { event: (await withDetails([saved]))[0], removed, changed };
+    return { event: (await withDetails(await rows('SELECT * FROM cal_events WHERE id = $1', [saved.id])))[0], removed, changed };
   });
   if (input.video_url === 'auto') await useMeet(done.event);
   googleLater();

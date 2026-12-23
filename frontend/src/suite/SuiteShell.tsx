@@ -212,6 +212,9 @@ export function SidebarItem({ icon, label, active, count, highlight, onClick, ch
 
 const barBtn = "h-10 shrink-0 items-center rounded-xl border border-fg/10 bg-surface text-fg/65 transition-colors hover:text-fg";
 
+/** Main button of the top bar: one action, or a menu of what can be created. */
+export type Cta = { label: string; icon: string } & ({ onClick: () => void; menu?: undefined } | { menu: { label: string; hint?: string; icon: string; onClick: () => void }[]; onClick?: undefined });
+
 /**
  * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
  * Under it, the page title with its own buttons (`actions`).
@@ -228,7 +231,7 @@ export function SuiteHeader({
   title: ReactNode;
   description?: ReactNode;
   onMenu: () => void;
-  cta?: { label: string; icon: string; onClick: () => void };
+  cta?: Cta;
   children?: ReactNode;
   actions?: ReactNode;
   settings: QuickSettingsProps;
@@ -247,11 +250,8 @@ export function SuiteHeader({
         {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
         <div className="ms-auto flex items-center gap-1 lg:gap-2">
           {wide && cta && (
-            /* One width for "New message" and "Add event", so nothing moves between Mail and Calendar. */
-            <Button variant="primary" onClick={cta.onClick} className="min-w-[200px]">
-              <I n={cta.icon} />
-              {cta.label}
-            </Button>
+            /* One width for "New message" and "Create", so nothing moves between Mail and Calendar. */
+            <CtaButton cta={cta} className="min-w-[200px]" />
           )}
           <NoticeBell />
           <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
@@ -285,14 +285,41 @@ export function SuiteHeader({
         <div className="flex shrink-0 items-center gap-2">
           {actions}
           {!wide && cta && (
-            <Button variant="primary" onClick={cta.onClick} aria-label={cta.label} title={cta.label} className="w-10 px-0">
-              <I n={cta.icon} />
-            </Button>
+            <CtaButton cta={cta} className="w-10 px-0" small />
           )}
         </div>
         {!wide && children && <div className="flex w-full min-w-0">{children}</div>}
       </div>
     </header>
+  );
+}
+
+function CtaButton({ cta, className, small }: { cta: Cta; className: string; small?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <Button variant="primary" onClick={cta.onClick ?? (() => setOpen(!open))} aria-expanded={cta.menu && open} aria-haspopup={cta.menu && "menu"} aria-label={small ? cta.label : undefined} title={small ? cta.label : undefined} className={className}>
+        <I n={cta.icon} />
+        {!small && cta.label}
+        {!small && cta.menu && <I n="chevronDown" className="h-4 w-4" />}
+      </Button>
+      {open && !!cta.menu?.length && (
+        <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)]")}>
+          {cta.menu.map((m) => (
+            <button key={m.label} type="button" role="menuitem" onClick={() => (setOpen(false), m.onClick())} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start hover:bg-fg/[0.05]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-600">
+                <I n={m.icon} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-medium">{m.label}</span>
+                {m.hint && <span className="block text-xs text-fg/60">{m.hint}</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

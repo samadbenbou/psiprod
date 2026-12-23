@@ -7,6 +7,9 @@ export type Guest = { email: string; name: string; status: GuestStatus; comment?
 export type Resource = { id: number; name: string; kind: "room" | "equipment"; capacity: number; location: string };
 export type Person = { id: number; email: string; display_name: string };
 
+/** Step of a task. */
+export type Step = { id: number; text: string; done: boolean; done_by: string; assignee_id: number | null; assignee: string | null };
+
 /** One occurrence. `start` / `end` are UTC instants, or dates for all-day events (end excluded). */
 export type CalItem = {
   key: string;
@@ -29,6 +32,10 @@ export type CalItem = {
   is_private?: boolean;
   kind: EventKind;
   done: boolean;
+  checklist?: Step[];
+  /** Task of the whole team: everyone sees it and ticks its steps. */
+  team?: boolean;
+  can_check?: boolean;
   description?: string;
   location?: string;
   video_url?: string;
@@ -99,6 +106,7 @@ export type Prefill = {
   attendees?: string[];
   rrule?: string;
   kind?: EventKind;
+  video_url?: string;
   calendar_id?: number;
 };
 export type MailResult = { sent: number; failed: number; reason?: string } | null;
