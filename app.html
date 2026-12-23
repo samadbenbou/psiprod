@@ -18,20 +18,30 @@
           if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("admin-dark");
         }
       } catch (e) {}
+      // Website pages: ask for the content now, without waiting for the scripts (read in src/lib/site.tsx).
+      try {
+        if (/^\/(en|fr|ar)(\/|$)/.test(location.pathname) && !/^(mail|calendar|app)\./.test(location.hostname)) {
+          var edited = Date.now() - Number(localStorage.getItem("psi_site_edited")) < 9e5;
+          window.__psiSite = fetch("/api/site" + (edited ? "?fresh=" + Date.now() : ""), { headers: { Accept: "application/json" } }).then(function (r) {
+            return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status));
+          });
+          window.__psiSite.catch(function () {});
+        }
+      } catch (e) {}
     </script>
     <title>PSIPROD — Media Production & Creative Agency</title>
     <!--psi-head-->
-    <script type="module" crossorigin src="/assets/index-BobXM54P.js"></script>
+    <script type="module" crossorigin src="/assets/index-zVZW0a5M.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-Dd404Og2.js">
     <link rel="modulepreload" crossorigin href="/assets/motion-CGh-9ngL.js">
     <link rel="modulepreload" crossorigin href="/assets/react-Kj0zOsL2.js">
-    <link rel="modulepreload" crossorigin href="/assets/utils-YY27sNAP.js">
+    <link rel="modulepreload" crossorigin href="/assets/utils-CUhmB1eM.js">
     <link rel="modulepreload" crossorigin href="/assets/texts-b6Nt9H4h.js">
-    <link rel="modulepreload" crossorigin href="/assets/api-BuCAq5G-.js">
-    <link rel="modulepreload" crossorigin href="/assets/i18n-Bf_RqWHf.js">
+    <link rel="modulepreload" crossorigin href="/assets/api-CWQ7Q65i.js">
+    <link rel="modulepreload" crossorigin href="/assets/i18n-CJDDU3ne.js">
     <link rel="modulepreload" crossorigin href="/assets/Logo-CF8q5K2B.js">
     <link rel="modulepreload" crossorigin href="/assets/Icons-Def58PRR.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-C_KLatKp.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-Cb9Os0Qj.css">
   </head>
   <body>
     <div id="root"></div>
