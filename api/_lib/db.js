@@ -156,16 +156,23 @@ async function seedTable(c, table, list, map) {
  * @param {any[]} texts
  */
 async function addMissingTextsAndSettings(c, content, texts) {
-  for (const [i, t] of texts.entries()) {
-    await c.query(
-      `INSERT INTO texts ("key", grp, label, kind, en, fr, ar, sort) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT ("key") DO NOTHING`,
-      [t.key, t.group || 'General', t.label || t.key, t.kind || 'text', t.en || '', t.fr || '', t.ar || '', i + 1],
-    );
-  }
+  // One round trip each: this runs on the first request after a deployment, while the other requests wait.
+  await c.query(
+    `INSERT INTO texts ("key", grp, label, kind, en, fr, ar, sort)
+     SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::int[]) ON CONFLICT ("key") DO NOTHING`,
+    [
+      texts.map((t) => t.key),
+      texts.map((t) => t.group || 'General'),
+      texts.map((t) => t.label || t.key),
+      texts.map((t) => t.kind || 'text'),
+      texts.map((t) => t.en || ''),
+      texts.map((t) => t.fr || ''),
+      texts.map((t) => t.ar || ''),
+      texts.map((_, i) => i + 1),
+    ],
+  );
   const settings = { ...(content.settings || {}), default_lang: process.env.DEFAULT_LANG || 'en' };
-  for (const [k, v] of Object.entries(settings)) {
-    await c.query(`INSERT INTO settings ("key", value) VALUES ($1, $2) ON CONFLICT ("key") DO NOTHING`, [k, JSON.stringify(v)]);
-  }
+  await c.query(`INSERT INTO settings ("key", value) SELECT * FROM unnest($1::text[], $2::text[]) ON CONFLICT ("key") DO NOTHING`, [Object.keys(settings), Object.values(settings).map((v) => JSON.stringify(v))]);
 }
 
 /** Fingerprint of the bundled default texts and settings. @param {any} content @param {any[]} texts */
@@ -205,7 +212,7 @@ const extraDdlHash = () =>
  * @param {pg.PoolClient} c
  */
 async function migrateExtra(c) {
-  for (const sql of EXTRA_DDL) await c.query(sql);
+  await c.query(EXTRA_DDL.join(';\n')); // one round trip, as above
   const flag = (await c.query(`SELECT value FROM meta WHERE "key" = 'seeded_biz_items'`)).rows[0];
   if (!flag) {
     const n = (await c.query('SELECT COUNT(*) AS n FROM biz_items')).rows[0].n;
