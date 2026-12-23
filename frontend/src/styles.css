@@ -49,13 +49,13 @@
     from { transform: translate3d(0, 0, 0); }
     to { transform: translate3d(-50%, 0, 0); }
   }
-  @keyframes scroll-hint {
-    from { transform: translate3d(0, -100%, 0); }
-    to { transform: translate3d(0, 200%, 0); }
-  }
   @keyframes float {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
     50% { transform: translate3d(0, -14px, 0) rotate(2deg); }
+  }
+  @keyframes scroll-hint {
+    from { transform: translate3d(0, -100%, 0); }
+    to { transform: translate3d(0, 200%, 0); }
   }
 }
 
