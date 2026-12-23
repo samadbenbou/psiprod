@@ -11,7 +11,22 @@ const ENABLED_KEY = "psi_assistant_enabled";
 const PREFILL_KEY = "psi_assistant_prefill";
 const PREFILL_EVENT = "psi:assistant-prefill";
 
-type State = { enabled: boolean; open: boolean; form: FormBridge | null };
+/** Where the user dragged the round button: share of the free width and height (0 to 1). Phones and computers apart. */
+export type ButtonPlace = { x: number; y: number };
+type Places = { phone?: ButtonPlace; desktop?: ButtonPlace };
+const PLACE_KEY = "psi_assistant_place";
+
+type State = { enabled: boolean; open: boolean; form: FormBridge | null; places: Places };
+
+function readPlaces(): Places {
+  const ok = (p?: ButtonPlace) => (p && [p.x, p.y].every((n) => typeof n === "number" && n >= 0 && n <= 1) ? p : undefined);
+  try {
+    const v = JSON.parse(localStorage.getItem(PLACE_KEY) || "{}") as Places;
+    return { phone: ok(v?.phone), desktop: ok(v?.desktop) };
+  } catch {
+    return {};
+  }
+}
 
 function readEnabled() {
   try {
@@ -21,7 +36,7 @@ function readEnabled() {
   }
 }
 
-let state: State = { enabled: readEnabled(), open: false, form: null };
+let state: State = { enabled: readEnabled(), open: false, form: null, places: readPlaces() };
 const subs = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -53,6 +68,21 @@ export function setAssistantEnabled(on: boolean) {
 
 export function setAssistantOpen(open: boolean) {
   emit({ open: open && state.enabled });
+}
+
+/** Remember where the round button was dropped. */
+export function placeButton(on: keyof Places, place: ButtonPlace) {
+  setPlaces({ ...state.places, [on]: place });
+}
+/** Put the round button back in its corner. */
+export const resetButton = () => setPlaces({});
+function setPlaces(places: Places) {
+  try {
+    localStorage.setItem(PLACE_KEY, JSON.stringify(places));
+  } catch {
+    /* private mode */
+  }
+  emit({ places });
 }
 
 /* ------------------------------------------------------------------ server status */
