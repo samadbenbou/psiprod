@@ -1176,6 +1176,93 @@ const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? var
 /** @param {number} v @param {string} cur */
 const fmtMoney = (v, cur) => `${new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v).replace(/\u202f|\u00a0/g, ' ')} ${cur === 'MAD' ? 'DH' : cur}`;
 
+// ------------------------------------------------------------------ quotes of online bookings (promo-orders.js)
+
+/** The client of the commercial module with this address, created when there is none. @param {any} o service_orders row @param {any} me */
+async function clientOfOrder(o, me) {
+  const found = await one('SELECT id FROM biz_clients WHERE lower(email) = $1 ORDER BY active DESC, id LIMIT 1', [o.email]);
+  if (found) return found.id;
+  const row = await createRow('clients', { type: o.company ? 'company' : 'individual', name: o.company || o.name, contact_name: o.company ? o.name : '', email: o.email, phone: o.phone, currency: 'MAD', payment_terms: 30, active: true }, me);
+  return row.id;
+}
+
+/** Quote fields of a booking. The price on the website is what the client pays, so it includes VAT. @param {any} o @param {any} biz */
+async function orderLines(o, biz) {
+  const service = o.service_id ? await one('SELECT title_fr, title_en FROM services WHERE id = $1', [o.service_id]) : null;
+  const name = str(service?.title_fr || service?.title_en || o.service_title);
+  const percent = o.discount_type === 'percent';
+  return {
+    subject: name,
+    tax_mode: 'ttc',
+    lines: [{ kind: 'item', name, description: `Réservation en ligne n° ${o.id}`, qty: 1, unit: 'forfait', price: o.subtotal, tax_rate: biz.tax_rate }],
+    // Below the coupon's minimum there is no discount at all.
+    discount_type: o.discount > 0 && percent ? 'percent' : 'amount',
+    discount_value: o.discount > 0 ? (percent ? o.discount_value : o.discount) : 0,
+  };
+}
+
+/**
+ * Quote (devis) of a booking that has a price. Called again, it returns the same quote.
+ * @param {any} o service_orders row @param {{ id: number, name: string } | null} me null when the client booked it @returns {Promise<number>} document id
+ */
+export async function quoteOfOrder(o, me) {
+  const existing = o.quote_id ? await scalar('SELECT id FROM biz_documents WHERE id = $1', [o.quote_id]) : null;
+  if (existing) return Number(existing);
+  if (o.subtotal === null) fail(422, 'amount_required');
+  const biz = await bizSettings();
+  const user = me || { name: 'Site web' };
+  const offer = !(o.discount > 0) ? '' : o.discount_source === 'referral' ? 'Remise : parrainage.' : `Remise : code promo ${o.coupon_code}.`;
+  const f = await docFields(
+    { ...(await orderLines(o, biz)), client_id: await clientOfOrder(o, user), currency: 'MAD', status: 'draft', notes: [offer, biz.footer.notes].filter(Boolean).join('\n'), terms: biz.footer.quote_terms },
+    'quote',
+    biz,
+  );
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { id, created } = await tx(async (c) => {
+        // Two requests for the same booking wait here for each other: only the first one creates the quote.
+        const now = (await c.query('SELECT quote_id FROM service_orders WHERE id = $1 FOR UPDATE', [o.id])).rows[0];
+        // A separate query, to see a quote saved while waiting for the lock.
+        if (now?.quote_id && (await c.query('SELECT 1 FROM biz_documents WHERE id = $1', [now.quote_id])).rowCount) return { id: now.quote_id, created: false };
+        const d = await insertDoc(c, 'quote', { ...f }, me, biz);
+        await c.query('UPDATE service_orders SET quote_id = $2 WHERE id = $1', [o.id, d.id]);
+        return { id: d.id, created: true };
+      });
+      if (created) await logActivity(user, 'created', 'quote', id, `${docLabel(await getDoc(id))} (réservation n° ${o.id})`);
+      return id;
+    } catch (e) {
+      // Another quote took the number at the same moment: take the next one.
+      if (/** @type {any} */ (e)?.code !== 'duplicate_number' || attempt >= 3) throw e;
+    }
+  }
+}
+
+/**
+ * The team changed the price of a booking: change its quote too, unless the client answered it or someone edited it by hand.
+ * @param {any} o service_orders row, with the new price @param {number | null} before previous total @param {any} me
+ */
+export async function repriceOrderQuote(o, before, me) {
+  const doc = o.quote_id ? await getDoc(o.quote_id) : null;
+  if (!doc || o.subtotal === null || !['draft', 'sent'].includes(doc.status) || Math.abs(doc.total - Number(before)) > 0.02) return;
+  const f = await docFields(await orderLines(o, await bizSettings()), 'quote', await bizSettings(), doc);
+  const cols = ['tax_mode', 'lines', 'discount_type', 'discount_value', 'subtotal', 'discount_total', 'total_ht', 'total_tax', 'total'];
+  await query(`UPDATE biz_documents SET ${cols.map((k, i) => `${k} = $${i + 2}`).join(', ')}, updated_at = LOCALTIMESTAMP(0) WHERE id = $1`, [doc.id, ...cols.map((k) => f[k])]);
+  await logActivity(me, 'updated', 'quote', doc.id, docLabel(await getDoc(doc.id)));
+}
+
+/** Everything needed to print and send a quote, with its public link. @param {number} id */
+export async function quoteToSend(id) {
+  const doc = await getDoc(id);
+  const party = await one('SELECT * FROM biz_clients WHERE id = $1', [doc.client_id]);
+  return { doc, party, biz: await bizSettings(), token: await shareToken(doc) };
+}
+
+/** @param {any} doc @param {string} to @param {any} me */
+export async function quoteSent(doc, to, me) {
+  await query(`UPDATE biz_documents SET sent_at = LOCALTIMESTAMP(0), status = CASE WHEN status = 'draft' THEN 'sent' ELSE status END WHERE id = $1`, [doc.id]);
+  await logActivity(me || { name: 'Site web' }, 'sent', 'quote', doc.id, `${docLabel(doc)} → ${to}`);
+}
+
 // ------------------------------------------------------------------ router
 
 /**

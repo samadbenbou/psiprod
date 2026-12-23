@@ -973,5 +973,60 @@
   "fr": "Actif",
   "en": "Active",
   "ar": "مفعل"
+ },
+ "VAT included. Shown on the website. With a price here, a client who books with a promo code gets the quote by e-mail at once. Leave empty for “On quote”: you set the amount in the booking.": {
+  "fr": "TVA comprise. Affiché sur le site. Avec un prix ici, un client qui réserve avec un code promo reçoit aussitôt le devis par e-mail. Laissez vide pour « Sur devis » : vous fixez le montant dans la réservation.",
+  "en": "VAT included. Shown on the website. With a price here, a client who books with a promo code gets the quote by e-mail at once. Leave empty for “On quote”: you set the amount in the booking.",
+  "ar": "شامل للضريبة. يظهر في الموقع. عند تحديد السعر هنا، يتوصل العميل الذي يحجز برمز تخفيض بعرض السعر فوراً عبر البريد الإلكتروني. اتركه فارغاً لعبارة «حسب عرض السعر» وحدد المبلغ في الحجز."
+ },
+ "Quote {number} sent to {email}.": {
+  "fr": "Devis {number} envoyé à {email}.",
+  "en": "Quote {number} sent to {email}.",
+  "ar": "أُرسل عرض السعر {number} إلى {email}."
+ },
+ "Quote for the client": {
+  "fr": "Devis du client",
+  "en": "Quote for the client",
+  "ar": "عرض السعر للعميل"
+ },
+ "sent on {date}": {
+  "fr": "envoyé le {date}",
+  "en": "sent on {date}",
+  "ar": "أُرسل في {date}"
+ },
+ "not sent yet": {
+  "fr": "pas encore envoyé",
+  "en": "not sent yet",
+  "ar": "لم يُرسل بعد"
+ },
+ "Creates the quote with the discount and e-mails it to the client.": {
+  "fr": "Crée le devis avec la réduction et l'envoie au client par e-mail.",
+  "en": "Creates the quote with the discount and e-mails it to the client.",
+  "ar": "ينشئ عرض السعر مع الخصم ويرسله إلى العميل عبر البريد الإلكتروني."
+ },
+ "Set the price above, then send the quote in one click.": {
+  "fr": "Indiquez le prix ci-dessus, puis envoyez le devis en un clic.",
+  "en": "Set the price above, then send the quote in one click.",
+  "ar": "حدد السعر أعلاه ثم أرسل عرض السعر بنقرة واحدة."
+ },
+ "Send the quote again": {
+  "fr": "Renvoyer le devis",
+  "en": "Send the quote again",
+  "ar": "إعادة إرسال عرض السعر"
+ },
+ "Send the quote": {
+  "fr": "Envoyer le devis",
+  "en": "Send the quote",
+  "ar": "إرسال عرض السعر"
+ },
+ "The quote is saved, but the e-mail could not be sent. Try again in a moment.": {
+  "fr": "Le devis est enregistré, mais l'e-mail n'a pas pu être envoyé. Réessayez dans un instant.",
+  "en": "The quote is saved, but the e-mail could not be sent. Try again in a moment.",
+  "ar": "حُفظ عرض السعر، لكن تعذر إرسال البريد الإلكتروني. حاول بعد قليل."
+ },
+ "Price before discount, VAT included (MAD)": {
+  "fr": "Prix avant réduction, TVA comprise (MAD)",
+  "en": "Price before discount, VAT included (MAD)",
+  "ar": "السعر قبل الخصم، شامل للضريبة (MAD)"
  }
 }

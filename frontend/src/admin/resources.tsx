@@ -175,7 +175,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       icon: { label: "Icon", type: "icon" },
       image: { label: "Image", type: "image" },
       active: { label: "Published", type: "toggle" },
-      online_price: { label: "Online price (MAD)", type: "price", placeholder: "On quote", hint: "Shown on the website and used for online bookings and promo codes. Leave empty for “On quote”: you set the amount in the booking." },
+      online_price: { label: "Online price (MAD)", type: "price", placeholder: "On quote", hint: "VAT included. Shown on the website. With a price here, a client who books with a promo code gets the quote by e-mail at once. Leave empty for “On quote”: you set the amount in the booking." },
       ...SEO_FIELDS,
     },
     main: [{ title: "Content", fields: ["title", "summary", "body", "deliverables"], translated: true }, SEO_CARD],
