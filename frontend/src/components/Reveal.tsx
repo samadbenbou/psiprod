@@ -4,7 +4,11 @@ import { cn } from "../lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Splits text into words that slide up from a mask when visible. */
+/**
+ * Splits text into words that slide up from a mask when visible.
+ * The padding (cancelled by the negative margins) gives the mask room for what sticks out of the
+ * line: Arabic descenders, dots and tanween, French accents on capitals, the tail of a Q.
+ */
 export function RevealText({
   text,
   as: Tag = "span",
@@ -33,9 +37,9 @@ export function RevealText({
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((w, i) => (
-          <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-top -mb-[0.08em]">
+          <span key={i} className="inline-block overflow-hidden align-top -mx-[0.1em] -my-[0.35em]">
             <motion.span
-              className={cn("inline-block will-change-transform", wordClassName)}
+              className={cn("inline-block px-[0.1em] py-[0.35em] will-change-transform", wordClassName)}
               initial={{ y: "110%", rotate: 4 }}
               animate={show ? { y: "0%", rotate: 0 } : { y: "110%", rotate: 4 }}
               transition={{ duration: 1, ease: EASE, delay: delay + i * stagger }}
