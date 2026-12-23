@@ -17,7 +17,7 @@ import { useStoredState } from "./theme";
 import { Icon } from "./ui";
 import { tr, trNode } from "./i18n";
 
-export type NotificationKind = "message" | "chat" | "application" | "order";
+export type NotificationKind = "message" | "chat" | "application" | "order" | "ticket";
 
 export type AdminNotification = {
   key: string;
@@ -32,7 +32,7 @@ export type AdminNotification = {
   to: string;
 };
 
-type Feed = { now: string; items: AdminNotification[]; counts: { messages: number; chat: number; applications: number; orders?: number } };
+type Feed = { now: string; items: AdminNotification[]; counts: { messages: number; chat: number; applications: number; orders?: number; tickets?: number } };
 
 /** Fired on window when new items arrive, so open pages (inbox, applications) can refresh quietly. */
 export const NOTIFY_EVENT = "psi-admin:notifications";
@@ -43,6 +43,7 @@ const KIND: Record<NotificationKind, { icon: string; label: string; tone: string
   chat: { icon: "chat", label: "Live chat", tone: "bg-emerald-500/12 text-emerald-600" },
   application: { icon: "userCheck", label: "Nouvelle candidature", tone: "bg-amber-500/15 text-amber-600" },
   order: { icon: "cart", label: "Nouvelle réservation", tone: "bg-brand/10 text-brand" },
+  ticket: { icon: "alert", label: "Support request", tone: "bg-orange-500/15 text-orange-600" },
 };
 
 const FAST = 20_000;

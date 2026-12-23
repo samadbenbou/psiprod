@@ -119,10 +119,24 @@ export const CHAT_DDL = [
   `CREATE TABLE IF NOT EXISTS chat_messages (id SERIAL PRIMARY KEY, conversation_id INT NOT NULL, sender VARCHAR(10) NOT NULL, agent_name ${V(120)}, body TEXT NOT NULL, faq_id INT NULL, matched BOOLEAN NULL, meta TEXT, created_at ${TS})`,
   // The salesperson who accepted the chat. agent_name stays readable when the account is deleted.
   ...addCols('chat_conversations', ['agent_id INT NULL', `agent_name ${V(190)}`]),
+  // Set when a colleague handed the chat over, until the new agent accepts another one: rings their bell (notifications.js).
+  ...addCols('chat_conversations', ['transferred_at TIMESTAMP(0) NULL']),
+  // Voice messages of the live chat: private, read only with the visitor's token or by the team.
+  `CREATE TABLE IF NOT EXISTS chat_audio (id SERIAL PRIMARY KEY, conversation_id INT NOT NULL REFERENCES chat_conversations (id) ON DELETE CASCADE, mime VARCHAR(20) NOT NULL, seconds INT NOT NULL DEFAULT 0, data BYTEA NOT NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_chat_audio_conv ON chat_audio (conversation_id)`,
   // Profile of the Team page shown to visitors when this user accepts a chat (name, role, photo).
   ...addCols('users', ['team_id INT NULL']),
   `CREATE INDEX IF NOT EXISTS idx_chat_msg_conv ON chat_messages (conversation_id, id)`,
   `CREATE INDEX IF NOT EXISTS idx_chat_msg_unanswered ON chat_messages (sender, matched, created_at)`,
+];
+
+/* ------------------------------------------------------------ complaints and support requests (tickets.js) */
+export const TICKETS_DDL = [
+  // status: new | in_progress | resolved. token opens the client's follow-up page (/<lang>/support#t=<token>).
+  `CREATE TABLE IF NOT EXISTS tickets (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, type VARCHAR(12) NOT NULL DEFAULT 'complaint', status VARCHAR(12) NOT NULL DEFAULT 'new', name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL, phone ${V(60)}, reference ${V(120)}, subject VARCHAR(190) NOT NULL, lang VARCHAR(2) NOT NULL DEFAULT 'fr', needs_reply BOOLEAN NOT NULL DEFAULT true, assigned_to INT NULL, assigned_name ${V(190)}, last_message_at ${TS}, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_tickets_last ON tickets (last_message_at)`,
+  `CREATE TABLE IF NOT EXISTS ticket_messages (id SERIAL PRIMARY KEY, ticket_id INT NOT NULL REFERENCES tickets (id) ON DELETE CASCADE, sender VARCHAR(10) NOT NULL, agent_name ${V(190)}, body TEXT NOT NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_ticket_messages_ticket ON ticket_messages (ticket_id, id)`,
 ];
 
 /* ------------------------------------------------------------ admin sign-in security (avatars, 2FA, passkeys, resets) */
@@ -337,7 +351,7 @@ export const CALENDAR_DDL = [
   `CREATE TABLE IF NOT EXISTS team_notices_seen (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, notice_id INT NOT NULL DEFAULT 0)`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {

@@ -59,6 +59,7 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   referrals: 'marketing',
   orders: 'orders',
   chat: 'inbox',
+  tickets: 'inbox',
   faqs: 'website',
   qr: 'marketing',
   'staff-files': 'staff',
@@ -99,4 +100,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers'];
+export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers', 'tickets'];

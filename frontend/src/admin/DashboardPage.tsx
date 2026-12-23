@@ -420,6 +420,7 @@ const ENTITY_LABEL: Record<string, string> = {
   hr_settings: "le barème de paie",
   job: "une offre d’emploi",
   application: "une candidature",
+  ticket: "une réclamation",
   biz_settings: "les paramètres",
   user: "un utilisateur",
   video: "des vidéos YouTube",
@@ -451,6 +452,8 @@ function activityLink(a: Activity): string | null {
       return "/admin/hr-documents#settings";
     case "application":
       return a.entity_id ? `/admin/applications?id=${a.entity_id}` : "/admin/applications";
+    case "ticket":
+      return a.entity_id ? `/admin/tickets?id=${a.entity_id}` : null;
     case "biz_settings":
       return "/admin/business-settings";
     case "user":

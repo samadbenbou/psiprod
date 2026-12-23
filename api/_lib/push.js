@@ -309,17 +309,19 @@ const LABEL = {
   order: { fr: 'Nouvelle réservation', en: 'New booking', ar: 'حجز جديد' },
   visitor: { fr: 'Live chat : nouveau message', en: 'Live chat: new message', ar: 'الدردشة المباشرة: رسالة جديدة' },
   chat: { fr: 'Live chat : réponse attendue', en: 'Live chat: reply needed', ar: 'الدردشة المباشرة: بانتظار الرد' },
+  transfer: { fr: 'Live chat : on vous a transféré un chat', en: 'Live chat: a chat was transferred to you', ar: 'الدردشة المباشرة: تم تحويل محادثة إليك' },
+  ticket: { fr: 'Réclamation', en: 'Support request', ar: 'شكاية' },
   application: { fr: 'Nouvelle candidature', en: 'New application', ar: 'طلب توظيف جديد' },
 };
 
 /**
  * Tells the admin users whose role opens the section, after the response is sent.
- * @param {string} section @param {keyof typeof LABEL} kind @param {{ name: string, text: string, url: string, tag: string }} what
+ * @param {string} section @param {keyof typeof LABEL} kind @param {{ name: string, text: string, url: string, tag: string, only?: number }} what `only`: this user and nobody else
  */
-export function pushToAdmins(section, kind, { name, text, url, tag }) {
+export function pushToAdmins(section, kind, { name, text, url, tag, only }) {
   const run = async () => {
     const devices = await rows(`SELECT d.*, u.role FROM push_devices d JOIN users u ON u.id = d.user_id WHERE d.user_key = ${USER_KEY('u')} ORDER BY d.id DESC LIMIT 200`);
-    await deliver(devices.filter((d) => can(d.role, section)), (lang) => ({ title: LABEL[kind][lang], body: [name, text].filter(Boolean).join('\n'), url, tag, channel: kind === 'chat' || kind === 'visitor' ? 'chat' : 'site' }));
+    await deliver(devices.filter((d) => can(d.role, section) && (!only || Number(d.user_id) === Number(only))), (lang) => ({ title: LABEL[kind][lang], body: [name, text].filter(Boolean).join('\n'), url, tag, channel: kind === 'chat' || kind === 'visitor' || kind === 'transfer' ? 'chat' : 'site' }));
   };
   waitUntil(run().catch((e) => console.error('PSIPROD push failed:', e?.message)));
 }

@@ -23,6 +23,7 @@ const FOOTER_COMPANY: { key: string; to: string; page?: string }[] = [
   { key: "partners", to: "/clients" },
   { key: "careers", to: "/careers" },
   { key: "contact", to: "/contact" },
+  { key: "support", to: "/support" },
 ];
 const LEGAL = [
   { key: "privacy", to: "/privacy-policy", page: "privacy-policy" },

@@ -120,6 +120,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox" },
       { to: "/admin/chat", label: "Live chat", icon: "chat", section: "inbox", feature: "chat", keywords: "live chat conversations visitors" },
+      { to: "/admin/tickets", label: "Complaints & support", icon: "alert", section: "inbox", feature: "tickets", keywords: "tickets complaints support réclamations شكايات" },
       { to: "/admin/mail-accounts", label: "Comptes mail", icon: "mail", section: "users", feature: "mail", keywords: "webmail mailboxes email accounts boîtes mail psiprod mail.psiprod.com" },
     ],
   },

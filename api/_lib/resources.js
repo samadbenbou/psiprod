@@ -71,7 +71,7 @@ export const RESOURCES = {
     int: ['service_id', 'sort'], bool: ['active'], json: [], nullable: ['service_id'],
     slug_from: 'title_en', required: ['title_en'],
     // URLs already used by the website: a page cannot take them.
-    reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'team', 'careers', 'doc', 'order'],
+    reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'team', 'careers', 'doc', 'order', 'support'],
     order: 'sort ASC, id ASC', timestamps: true,
   },
   jobs: {
