@@ -9,10 +9,10 @@
   "en": "A friend who books with a personal link gets a discount on their first booking. When it is completed, the person who shared the link receives a reward coupon.",
   "ar": "الصديق الذي يحجز عبر رابط شخصي يحصل على خصم على حجزه الأول. وعند إتمامه، يتلقى من شارك الرابط رمز مكافأة."
  },
- "A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it or signs up does not see it again.": {
-  "fr": "Une fenêtre sur la page d'accueil qui offre une réduction de bienvenue contre une adresse e-mail. Un visiteur qui la ferme ou s'inscrit ne la revoit plus.",
-  "en": "A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it or signs up does not see it again.",
-  "ar": "نافذة في الصفحة الرئيسية تقدم خصم ترحيب مقابل بريد إلكتروني. الزائر الذي يغلقها أو يسجل لا يراها مرة أخرى."
+ "A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it does not see it again in that language, and one who signs up never sees it again.": {
+  "fr": "Une fenêtre sur la page d'accueil qui offre une réduction de bienvenue contre une adresse e-mail. Un visiteur qui la ferme ne la revoit plus dans cette langue, et celui qui s'inscrit ne la revoit plus du tout.",
+  "en": "A window on the home page that offers a welcome discount for an e-mail address. A visitor who closes it does not see it again in that language, and one who signs up never sees it again.",
+  "ar": "نافذة في الصفحة الرئيسية تقدم خصم ترحيب مقابل بريد إلكتروني. الزائر الذي يغلقها لا يراها مرة أخرى بنفس اللغة، ومن يسجل لا يراها أبداً."
  },
  "Accept all": {
   "fr": "Tout accepter",
@@ -489,10 +489,10 @@
   "en": "On quote",
   "ar": "حسب عرض السعر"
  },
- "On the home page, after the visitor has answered the cookie banner.": {
-  "fr": "Sur la page d'accueil, une fois que le visiteur a répondu au bandeau cookies.",
-  "en": "On the home page, after the visitor has answered the cookie banner.",
-  "ar": "في الصفحة الرئيسية، بعد أن يجيب الزائر على شريط ملفات الارتباط."
+ "On the home page, in every language of the website.": {
+  "fr": "Sur la page d'accueil, dans toutes les langues du site.",
+  "en": "On the home page, in every language of the website.",
+  "ar": "في الصفحة الرئيسية، بجميع لغات الموقع."
  },
  "Online booking": {
   "fr": "Réservation en ligne",

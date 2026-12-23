@@ -2,23 +2,18 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
 import { ApiError, api } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
-import { useSiteData } from "../../lib/site";
 import type { PromoSettings } from "../../lib/types";
 import { CopyField } from "./CopyField";
 import { Dialog, inputClass } from "./Dialog";
-import { closePopupForGood, copyOf, fill, isEmail, offText, popupClosed, readInvite } from "./offers";
-import { readConsent } from "./tags";
+import { closePopupForGood, closePopupIn, copyOf, fill, isEmail, offText, popupClosed, readInvite } from "./offers";
 
 type Popup = NonNullable<PromoSettings["popup"]>;
 
-/** Offers a welcome discount for an e-mail address. Home page only, once per visitor, after the cookie choice. */
+/** Offers a welcome discount for an e-mail address. Home page only, once per language. */
 export function OfferPopup({ popup }: { popup: Popup }) {
   const { t, lang, path } = useI18n();
-  const { settings } = useSiteData();
   const { pathname } = useLocation();
   const home = pathname.replace(/\/$/, "") === path();
-  const cookies = !!settings.promo?.cookies.enabled;
-  const [asked, setAsked] = useState(() => cookies && readConsent() === null);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -26,19 +21,13 @@ export function OfferPopup({ popup }: { popup: Popup }) {
   const [state, setState] = useState<"idle" | "sending" | "invalid" | "failed" | "already">("idle");
   const [result, setResult] = useState<{ code: string; emailed: boolean } | null>(null);
 
-  // Never on top of the cookie question.
-  useEffect(() => {
-    const done = () => setAsked(false);
-    window.addEventListener("psi:consent-done", done);
-    return () => window.removeEventListener("psi:consent-done", done);
-  }, []);
-
   // A friend's invitation is a better offer, and only one discount applies to a booking.
-  const waiting = home && !asked && !open;
+  // It does not wait for the cookie answer: many visitors never give one. The banner stays underneath until they do.
+  const waiting = home && !open;
   useEffect(() => {
-    if (!waiting || popupClosed()) return;
+    if (!waiting || popupClosed(lang)) return;
     const show = () => {
-      if (!popupClosed() && !readInvite()) setOpen(true);
+      if (!popupClosed(lang) && !readInvite()) setOpen(true);
     };
     // There is no pointer that leaves the page on a phone: the delay is used instead.
     const trigger = popup.trigger === "exit" && !window.matchMedia("(hover: hover)").matches ? "delay" : popup.trigger;
@@ -57,10 +46,10 @@ export function OfferPopup({ popup }: { popup: Popup }) {
     };
     window.addEventListener("scroll", scroll, { passive: true });
     return () => window.removeEventListener("scroll", scroll);
-  }, [waiting, popup]);
+  }, [waiting, popup, lang]);
 
   const close = () => {
-    closePopupForGood();
+    closePopupIn(lang);
     setOpen(false);
   };
 
