@@ -2354,26 +2354,6 @@
   "en": "You",
   "ar": "أنت"
  },
- "L'IA n'est pas configurée (clé gratuite GROQ_API_KEY manquante).": {
-  "fr": "L'IA n'est pas configurée (clé gratuite GROQ_API_KEY manquante).",
-  "en": "The AI is not configured (missing free GROQ_API_KEY key).",
-  "ar": "الذكاء الاصطناعي غير مهيأ (المفتاح المجاني GROQ_API_KEY مفقود)."
- },
- "La limite gratuite du jour est atteinte. Réessayez demain.": {
-  "fr": "La limite gratuite du jour est atteinte. Réessayez demain.",
-  "en": "Today's free limit is reached. Try again tomorrow.",
-  "ar": "تم بلوغ الحد المجاني لهذا اليوم. أعد المحاولة غدًا."
- },
- "La clé de l'IA est refusée. Vérifiez GROQ_API_KEY ou ANTHROPIC_API_KEY dans Vercel.": {
-  "fr": "La clé de l'IA est refusée. Vérifiez GROQ_API_KEY ou ANTHROPIC_API_KEY dans Vercel.",
-  "en": "The AI key was rejected. Check GROQ_API_KEY or ANTHROPIC_API_KEY in Vercel.",
-  "ar": "تم رفض مفتاح الذكاء الاصطناعي. تحقق من GROQ_API_KEY أو ANTHROPIC_API_KEY في Vercel."
- },
- "(clé gratuite de console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.": {
-  "fr": "(clé gratuite de console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.",
-  "en": "(free key from console.groq.com) in Vercel → Settings → Environment Variables, then redeploy.",
-  "ar": "(مفتاح مجاني من console.groq.com) في Vercel → Settings → Environment Variables، ثم أعد النشر."
- },
  "Limite gratuite par minute atteinte, reprise dans {n} s…": {
   "fr": "Limite gratuite par minute atteinte, reprise dans {n} s…",
   "en": "Free limit per minute reached, resuming in {n} s…",
@@ -2448,16 +2428,6 @@
   "fr": "L'IA corrige l'orthographe, la grammaire et la typographie du titre, de l'extrait et de l'article, puis propose le titre, la description et les mots-clés Google, dans chaque langue remplie. Vous relisez tout avant d'appliquer.",
   "en": "The AI corrects spelling, grammar and typography in the title, excerpt and article, then suggests the Google title, description and keywords, in every language that has text. You review everything before applying.",
   "ar": "يصحح الذكاء الاصطناعي الإملاء والقواعد وعلامات الترقيم في العنوان والمقتطف والمقال، ثم يقترح عنوان Google ووصفه وكلماته المفتاحية بكل لغة مكتوبة. تراجع كل شيء قبل التطبيق."
- },
- "Ajoutez la clé gratuite GROQ_API_KEY (console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.": {
-  "fr": "Ajoutez la clé gratuite GROQ_API_KEY (console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.",
-  "en": "Add the free GROQ_API_KEY key (console.groq.com) in Vercel → Settings → Environment Variables, then redeploy.",
-  "ar": "أضف المفتاح المجاني GROQ_API_KEY (console.groq.com) في Vercel → Settings → Environment Variables، ثم أعد النشر."
- },
- "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 5 articles de ce type par jour. Gardez cette page ouverte.": {
-  "fr": "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 5 articles de ce type par jour. Gardez cette page ouverte.",
-  "en": "Free service: allow a few minutes per long article in three languages, and about 5 such articles a day. Keep this page open.",
-  "ar": "خدمة مجانية: يحتاج كل مقال طويل بثلاث لغات إلى بضع دقائق، ونحو 5 مقالات من هذا النوع في اليوم. أبقِ هذه الصفحة مفتوحة."
  },
  "Aucun article avec un titre et un texte dans la même langue.": {
   "fr": "Aucun article avec un titre et un texte dans la même langue.",

@@ -386,12 +386,14 @@ const ERRORS: Record<string, string> = {
   password_too_long: "Le mot de passe est trop long (200 caractères maximum).",
   cannot_change_own_role: "Vous ne pouvez pas modifier votre propre rôle.",
   "2fa_not_enabled": "La double authentification n'est pas activée.",
-  ai_disabled: "L'IA n'est pas configurée (clé gratuite GROQ_API_KEY manquante).",
+  ai_disabled: "L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.",
   ai_disabled_messages: "L'assistant IA n'est pas configuré (clé ANTHROPIC_API_KEY manquante).",
   ai_no_photos: "Les photos ne sont pas lues par l’IA gratuite. Décrivez votre demande.",
   send_failed: "L’e-mail n’a pas pu être envoyé. Réessayez.",
-  ai_quota: "La limite gratuite du jour est atteinte. Réessayez demain.",
-  ai_key_invalid: "La clé de l'IA est refusée. Vérifiez GROQ_API_KEY ou ANTHROPIC_API_KEY dans Vercel.",
+  ai_model: "Le modèle d'IA n'est plus gratuit ou n'existe plus. Prévenez votre développeur.",
+  ai_quota: "Le crédit gratuit du mois est épuisé. Il revient le mois prochain.",
+  ai_card: "Vercel demande une carte bancaire dans votre compte avant d'ouvrir le crédit gratuit. Voir Mon compte → IA gratuite.",
+  ai_key_invalid: "L'accès à l'IA est refusé. Lancez le test dans Mon compte → IA gratuite.",
   ai_busy: "L'assistant IA est très sollicité. Réessayez dans un instant.",
   ai_failed: "L'assistant IA n'a pas pu répondre. Réessayez.",
   ai_refused: "L'assistant IA a refusé cette demande. Reformulez-la.",
@@ -411,6 +413,9 @@ const ERRORS: Record<string, string> = {
   too_many_recipients: "Too many recipients at once.",
   server_error: "Server error. Please try again.",
 };
+
+/** Message of an API error code. */
+export const errorText = (code: string) => (ERRORS[code] ? tr(ERRORS[code]) : code.replace(/_/g, " "));
 
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) {

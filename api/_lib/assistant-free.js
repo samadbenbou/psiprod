@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * The admin assistant on the free AI (Groq), made for short voice commands, often in Moroccan Darija.
+ * The admin assistant on the free AI (ai-free.js), made for short voice commands, often in Moroccan Darija.
  *
- * The free plan allows about 8,000 tokens a minute, so one command is one small request: the AI only turns the sentence
+ * The free plan has a small limit, so one command is one small request: the AI only turns the sentence
  * into an action (names, quantities, prices as they were said). Clients, prices and documents are looked up HERE, so the
  * client list, the catalogue and the search results are never sent to the AI service. It does receive what the user says
  * or types, its own previous answers and a short summary of the cards of the conversation.
@@ -14,7 +14,7 @@ import { ToolInputError, clientData, docProposal, navigateProposal, pagesFor, st
 import { bizSettings, listDocs } from './business.js';
 import { calendarMailReady } from './calendar-mail.js';
 import { rows } from './db.js';
-import { postGroqTools } from './ai-groq.js';
+import { postFreeTools } from './ai-free.js';
 import { isEmail, str } from './http.js';
 
 /** @typedef {{ biz: boolean, staff: boolean, role: string }} Rights */
@@ -328,7 +328,7 @@ export async function freeChat(turns, r, { lang, form }) {
   while (recent.length && recent[0].role !== 'user') recent.shift();
   const biz = r.biz ? await bizSettings() : null;
   const system = `${SYSTEM}\n\nToday: ${todayMa()}. Reply language: ${LANG[lang] || 'French'}.${biz ? ` Default VAT: ${biz.tax_rate}%.` : ''}`;
-  const out = await postGroqTools({ system, messages: recent, tools: toolsFor(r), maxTokens: 1500 });
+  const out = await postFreeTools({ system, messages: recent, tools: toolsFor(r), maxTokens: 1500 });
   /** @type {any[]} */
   const proposals = [];
   /** @type {string[]} */

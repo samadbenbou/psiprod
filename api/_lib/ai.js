@@ -3,22 +3,23 @@
  * AI writing assistant for the admin (content, blog, SEO, team, testimonials, careers, FAQ...).
  *
  *   GET  /api/admin/ai          → { enabled, model, free, messages }   messages: AI for client messages is available
+ *   POST /api/admin/ai/check    administrators: tests the free AI (ai-free.js freeCheck)
  *   POST /api/admin/ai          { action, field, label, lang, value, context, resource, instructions, tone, langs }
  *                               → { text } | { translations: { en, fr, ar } } | { seo: { title, description, keywords } }
  *
  * Two services, both called over HTTPS (plain fetch: the project adds no npm dependency):
- *   - Groq (free, ai-groq.js), used for the texts of the website as soon as GROQ_API_KEY is set. It never falls
- *     back to the paid service when its free quota is used up.
+ *   - The free AI (Vercel AI Gateway, ai-free.js), used for the texts of the website on every Vercel deployment, without
+ *     a key. It never falls back to the paid service when its free credit is used up.
  *   - The Claude Messages API (paid), with ANTHROPIC_API_KEY; ANTHROPIC_MODEL optionally overrides the model and
- *     ANTHROPIC_BASE_URL the API address. Used for the texts when there is no Groq key, and for everything that
- *     holds personal data: client messages (live chat, e-mails) and the assistant. The ID-card scan uses Groq when its key is set.
+ *     ANTHROPIC_BASE_URL the API address. Used for the texts outside Vercel, and for everything that
+ *     holds personal data: client messages (live chat, e-mails) and the assistant. The ID-card scan uses the free AI.
  * Answers are constrained to a JSON schema (structured outputs), so they always parse.
  *
  * What the editor typed is sent to the AI service only when someone clicks an AI action.
  */
 import { HttpError, LANGS, fail, jsonBody, sendJson, str } from './http.js';
 import { rateLimit } from './db.js';
-import { estimateTokens, groqEnabled, groqModel, postGroq } from './ai-groq.js';
+import { estimateTokens, freeCheck, freeEnabled, freeModel, postFree } from './ai-free.js';
 
 /** ANTHROPIC_BASE_URL (same variable as Anthropic's SDKs) can point to a gateway or a test server. */
 export const apiUrl = () => `${(str(process.env.ANTHROPIC_BASE_URL).trim() || 'https://api.anthropic.com').replace(/\/+$/, '')}/v1/messages`;
@@ -167,7 +168,7 @@ export const model = () => str(process.env.ANTHROPIC_MODEL).trim() || DEFAULT_MO
  * @returns {Promise<any>}
  */
 async function ask({ prompt, schema, maxTokens, free, system = SYSTEM }) {
-  const data = await (free ? postGroq : postMessages)({
+  const data = await (free ? postFree : postMessages)({
     max_tokens: maxTokens,
     system,
     // Copywriting is routine work: low effort keeps answers fast in the editor.
@@ -239,19 +240,32 @@ const tidy = (/** @type {unknown} */ s) =>
 /**
  * @param {import('http').IncomingMessage} req
  * @param {import('http').ServerResponse} res
+ * @param {{ id: number, role: string }} me
+ * @param {string} method
+ */
+export async function aiCheckRoute(req, res, me, method) {
+  if (method !== 'POST') fail(405, 'method_not_allowed');
+  if (me.role !== 'admin') fail(403, 'forbidden');
+  if (!(await rateLimit('ai_check', `user:${me.id}`, 10, 600))) fail(429, 'too_many_requests');
+  return sendJson(res, 200, await freeCheck());
+}
+
+/**
+ * @param {import('http').IncomingMessage} req
+ * @param {import('http').ServerResponse} res
  * @param {{ id: number }} me
  * @param {string} method
  */
 export async function aiRoute(req, res, me, method) {
   if (method === 'GET') {
-    const free = groqEnabled();
-    return sendJson(res, 200, { enabled: free || aiEnabled(), model: free ? groqModel() : aiEnabled() ? model() : null, free, messages: aiEnabled() });
+    const free = freeEnabled();
+    return sendJson(res, 200, { enabled: free || aiEnabled(), model: free ? freeModel() : aiEnabled() ? model() : null, free, messages: aiEnabled() });
   }
   if (method !== 'POST') fail(405, 'method_not_allowed');
   const input = await jsonBody(req);
   // Client messages hold personal data: they never go to the free service.
   const personal = PERSONAL_FIELDS.includes(str(input.field)) || PERSONAL_RESOURCES.includes(str(input.resource));
-  const free = groqEnabled() && !personal;
+  const free = freeEnabled() && !personal;
   if (!free && !aiEnabled()) fail(503, personal ? 'ai_disabled_messages' : 'ai_disabled');
   if (!(await rateLimit('ai', `user:${me.id}`, 90, 600))) fail(429, 'too_many_requests');
 
@@ -264,7 +278,7 @@ export async function aiRoute(req, res, me, method) {
   const value = clip(str(input.value), 12000);
   const instructions = clip(str(input.instructions), 600);
   const tone = TONES[str(input.tone)] || TONES.professional;
-  // The free plan has a small limit per minute: send less context, and never the edited text twice.
+  // The free plan has a small limit per model: send less context, and never the edited text twice.
   const ctx = contextBlock(input.context, free ? { skip: field.replace(/_(en|fr|ar)$/, ''), each: action === 'seo' ? 2500 : 1200, max: 5000 } : {});
   // The browser cuts long texts and sends the parts one by one.
   const part = input.part === true && 'This is one part of a longer text that is handled part by part: do not add an introduction, a conclusion, an FAQ or any new section.';

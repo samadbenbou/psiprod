@@ -10,6 +10,7 @@ import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, Pa
 import { addPasskey as registerPasskey, passkeyCancelled, passkeysSupported, platformAuthenticator } from "./webauthn";
 import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
+import { AiCheckCard } from "./assistant/AiCheckCard";
 import { AssistantPrefs } from "./assistant/AssistantPrefs";
 
 type Passkey = { id: number; name: string; created_at: string; last_used_at: string | null };
@@ -438,6 +439,7 @@ export function AccountPage() {
             <LangSwitch />
           </Card>
           {has("assistant") && <AssistantPrefs />}
+          {has("ai") && user?.role === "admin" && <AiCheckCard />}
 
           <Card title={tr("Mot de passe")} description={sec?.password_changed_at ? tr("Dernière modification : {date}", { date: formatDate(sec.password_changed_at) }) : tr("Au moins 8 caractères. Une phrase de plusieurs mots est plus sûre et plus facile à retenir.")}>
             <form
