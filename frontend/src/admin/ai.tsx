@@ -1,13 +1,15 @@
 /**
  * "IA" button shown next to text fields across the admin: writes, rewrites, shortens, expands,
- * corrects or translates the field with Claude (POST /api/admin/ai), then shows the result for
- * review before it replaces anything. In SEO mode it proposes meta title + description + keywords.
+ * corrects or translates the field (POST /api/admin/ai), then shows the result for review before
+ * it replaces anything. In SEO mode it proposes meta title + description + keywords.
  *
- * Needs ANTHROPIC_API_KEY on the server; without it the button explains how to turn it on.
+ * Website texts need GROQ_API_KEY (free) on the server; client messages (`personal`) need ANTHROPIC_API_KEY.
+ * Without the key the button explains how to turn it on.
  */
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../lib/api";
+import { PART_CHARS, askAi, correctText, runInParts, type AiAnswer, type AiSeo } from "./ai-correct";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
 import { useAdmin } from "./context";
@@ -15,24 +17,25 @@ import { useStoredState } from "./theme";
 import { ADMIN_LANGS, Icon, Spinner, errorMessage } from "./ui";
 import { tr, trNode } from "./i18n";
 
-export type AiSeo = { title: string; description: string; keywords: string };
 type Action = "generate" | "improve" | "shorten" | "expand" | "fix" | "translate" | "seo" | "custom";
 
-let status: Promise<{ enabled: boolean }> | null = null;
+type Status = { enabled: boolean; messages: boolean };
+let status: Promise<Status> | null = null;
 function aiStatus() {
-  status ??= api<{ enabled: boolean }>("admin/ai").catch(() => ({ enabled: false }));
+  status ??= api<Status>("admin/ai").catch(() => ({ enabled: false, messages: false }));
   return status;
 }
 
-function useAiEnabled() {
+/** Is the AI available for website texts, or for client messages (`personal`)? null while loading. */
+export function useAiEnabled(personal = false) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
-    void aiStatus().then((s) => alive && setEnabled(!!s.enabled));
+    void aiStatus().then((s) => alive && setEnabled(!!(personal ? s.messages : s.enabled)));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [personal]);
   return enabled;
 }
 
@@ -68,6 +71,8 @@ type Props = {
   up?: boolean;
   /** Panel aligned on the button's start edge instead of its end edge. */
   alignStart?: boolean;
+  /** The text is a client message (live chat, e-mail): never sent to the free AI service. */
+  personal?: boolean;
   /** Button text instead of "IA". */
   buttonLabel?: string;
   className?: string;
@@ -75,13 +80,16 @@ type Props = {
 
 type Result = { kind: "text"; text: string } | { kind: "translations"; t: Partial<Record<Lang, string>> } | { kind: "seo"; seo: AiSeo };
 
-export function AiAssist({ field, label, lang, value, resource, context, onApply, onTranslate, onSeo, multiline, mode = "text", compact, up, alignStart, buttonLabel, className }: Props) {
+export function AiAssist({ field, label, lang, value, resource, context, onApply, onTranslate, onSeo, multiline, mode = "text", compact, up, alignStart, personal, buttonLabel, className }: Props) {
   const { has, can } = useAdmin();
-  const enabled = useAiEnabled();
+  const enabled = useAiEnabled(personal);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<Action | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
+  const [waiting, setWaiting] = useState(0);
+  const [kept, setKept] = useState(0);
+  const work = useRef<AbortController | null>(null);
   const [note, setNote] = useState("");
   const [tone, setTone] = useStoredState("psi_admin_ai_tone", "professional");
   const last = useRef<{ action: Action; instructions?: string } | null>(null);
@@ -105,17 +113,32 @@ export function AiAssist({ field, label, lang, value, resource, context, onApply
   const hasText = value.trim().length > 0;
   const others = ADMIN_LANGS.map((l) => l.code).filter((l) => l !== lang);
 
+  const stop = () => {
+    seq.current++;
+    work.current?.abort();
+    setBusy(null);
+  };
+
   const run = async (action: Action, instructions?: string) => {
     const id = ++seq.current;
+    work.current?.abort();
+    const ctl = (work.current = new AbortController());
     last.current = { action, instructions };
     setBusy(action);
     setError("");
     setResult(null);
+    setWaiting(0);
+    setKept(0);
+    const w = { signal: ctl.signal, onWait: (s: number) => id === seq.current && setWaiting(s) };
     try {
-      const r = await api<{ text?: string; translations?: Partial<Record<Lang, string>>; seo?: AiSeo }>("admin/ai", {
-        method: "POST",
-        json: { action, field, label, lang, value, resource, tone, instructions, langs: action === "translate" ? others : undefined, context: context?.() ?? {} },
-      });
+      const json = { action, field, label, lang, value, resource, tone, instructions, langs: action === "translate" ? others : undefined, context: context?.() ?? {} };
+      let r: AiAnswer;
+      if (action === "fix") {
+        const c = await correctText(value, { field, label, lang, resource }, w);
+        r = { text: c.text };
+        if (id === seq.current) setKept(c.kept);
+      } else if (value.length > PART_CHARS && (action === "improve" || action === "translate")) r = await runInParts(json, w);
+      else r = await askAi(json, w);
       if (id !== seq.current) return;
       if (r.translations) setResult({ kind: "translations", t: r.translations });
       else if (r.seo) setResult({ kind: "seo", seo: r.seo });
@@ -132,9 +155,8 @@ export function AiAssist({ field, label, lang, value, resource, context, onApply
   };
 
   const close = () => {
-    seq.current++;
+    stop();
     setOpen(false);
-    setBusy(null);
     setResult(null);
     setError("");
   };
@@ -207,7 +229,7 @@ export function AiAssist({ field, label, lang, value, resource, context, onApply
                 <p className="font-medium text-fg">{tr("L'assistant IA n'est pas encore activé.")}</p>
                 {can("users") ? (
                   <p>
-                    {tr("Ajoutez la variable")} <code className="rounded bg-fg/[0.06] px-1 py-0.5 text-[12px]">ANTHROPIC_API_KEY</code> {tr("(clé de console.anthropic.com) dans Vercel → Settings → Environment Variables, puis redéployez.")}
+                    {tr("Ajoutez la variable")} <code className="rounded bg-fg/[0.06] px-1 py-0.5 text-[12px]">{personal ? "ANTHROPIC_API_KEY" : "GROQ_API_KEY"}</code> {tr(personal ? "(clé de console.anthropic.com) dans Vercel → Settings → Environment Variables, puis redéployez." : "(clé gratuite de console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.")}
                   </p>
                 ) : (
                   <p>{tr("Demandez à un administrateur de l'activer.")}</p>
@@ -216,12 +238,14 @@ export function AiAssist({ field, label, lang, value, resource, context, onApply
             ) : busy ? (
               <div className="flex items-center gap-3 px-4 py-6 text-[13px] text-fg/60">
                 <Spinner className="h-4 w-4 text-brand" />
-                <span className="flex-1">{busy === "translate" ? tr("Traduction en cours…") : tr("Rédaction en cours…")}</span>
-                <button type="button" onClick={() => (seq.current++, setBusy(null))} className="text-xs font-semibold text-fg/50 hover:text-fg">
+                <span className="flex-1">{waiting > 0 ? tr("Limite gratuite par minute atteinte, reprise dans {n} s…", { n: waiting }) : busy === "translate" ? tr("Traduction en cours…") : tr("Rédaction en cours…")}</span>
+                <button type="button" onClick={stop} className="text-xs font-semibold text-fg/50 hover:text-fg">
                   {tr("Annuler")}
                 </button>
               </div>
             ) : result ? (
+              <>
+              {kept > 0 && <p className="mx-4 mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-700">{tr("{n} partie(s) laissée(s) telle(s) quelle(s) : l'IA avait modifié un lien, un titre ou trop de texte.", { n: kept })}</p>}
               <ResultView
                 result={result}
                 lang={lang}
@@ -231,6 +255,7 @@ export function AiAssist({ field, label, lang, value, resource, context, onApply
                 onRetry={() => last.current && void run(last.current.action, last.current.instructions)}
                 onBack={() => setResult(null)}
               />
+              </>
             ) : (
               <div className="p-1.5">
                 {error && <p className="mx-2 mb-1.5 mt-1 rounded-lg bg-brand/[0.07] px-3 py-2 text-xs text-brand">{error}</p>}

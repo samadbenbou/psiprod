@@ -4,7 +4,7 @@
  * Route: /api/admin/assistant (open to every signed-in user; each proposed action is executed later through the
  * normal admin endpoints, so the user's role still applies).
  *
- *   GET  /api/admin/assistant          → { enabled, admin, can: { biz, staff } }
+ *   GET  /api/admin/assistant          → { enabled, scan, admin, can: { biz, staff } }
  *   POST /api/admin/assistant          { messages: [{ role, text }], images?: [{ mime, data }], lang, page, form }
  *                                      → { reply, proposals: [...], tools: [names of the tools used] }
  *   POST /api/admin/assistant/scan-id  { image, side?: 'front' | 'back', image2? } (base64 JPEG / PNG / WebP)
@@ -22,6 +22,7 @@ import { fail, jsonBody, sendJson, str } from './http.js';
 import { one, rateLimit, rows } from './db.js';
 import { can } from './roles.js';
 import { aiEnabled, postMessages } from './ai.js';
+import { groqEnabled, postGroqVision } from './ai-groq.js';
 import { CURRENCIES, TAX_RATES, bizSettings, computeTotals } from './business.js';
 import { compactIban, validIban, validRib } from './bank-ids.js';
 
@@ -769,45 +770,53 @@ async function scanId(input, lang) {
   }
   if (!parts.length) fail(422, 'validation', { field: 'image' });
   const images = imagesOf(parts.map((p) => ({ mime: str(input.mime) || 'image/jpeg', data: p.data })));
-  /** @type {any[]} */
-  const content = [];
-  images.forEach((im, i) => {
-    content.push({ type: 'text', text: `Image ${i + 1} (${parts[i].side === 'unknown' ? 'side not specified' : `${parts[i].side} side`}):` }, im);
-  });
-  content.push({
-    type: 'text',
-    text: [
-      'Read this Moroccan national identity card (CNIE) and fill the JSON fields.',
-      '- Copy exactly what is printed, do not guess or correct names. A field that is not visible or not readable is "" with confidence "none".',
-      '- first_name = prénom, last_name = nom (Latin script as printed, keep the case); the Arabic names as printed in Arabic script.',
-      '- cin_number: the card number (N°), upper case, no spaces.',
-      '- Dates as YYYY-MM-DD (the card prints DD.MM.YYYY or DD/MM/YYYY).',
-      '- gender: "M" or "F" (Sexe / الجنس; ذكر = M, أنثى = F).',
-      '- address: from the back of the card (Adresse / العنوان).',
-      '- Never extract the parents\' names (fils / fille de, والده / والدته) or the civil-status number (N° d\'état civil): they are not part of the answer.',
-      `- warnings: very short notes in ${LANG_NAME[lang] || 'French'} about what the user should double-check (blur, glare, card expired, the two sides do not match). Empty list when everything is clear.`,
-      '- If the image is not a Moroccan ID card, set document to "other" and leave the fields empty.',
-    ].join('\n'),
-  });
-  const data = await postMessages(
-    {
-      max_tokens: 4000,
-      messages: [{ role: 'user', content }],
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCAN_SCHEMA } },
-    },
-    { timeout: 50_000 },
-  );
-  if (data?.stop_reason === 'max_tokens') fail(422, 'ai_too_long');
+  const caption = (/** @type {number} */ i) => `Image ${i + 1} (${parts[i].side === 'unknown' ? 'side not specified' : `${parts[i].side} side`}):`;
+  const text = [
+    'Read this Moroccan national identity card (CNIE) and fill the JSON fields.',
+    '- Copy exactly what is printed, do not guess or correct names. A field that is not visible or not readable is "" with confidence "none".',
+    '- first_name = prénom, last_name = nom (Latin script as printed, keep the case); the Arabic names as printed in Arabic script.',
+    '- cin_number: the card number (N°), upper case, no spaces.',
+    '- Dates as YYYY-MM-DD (the card prints DD.MM.YYYY or DD/MM/YYYY).',
+    '- gender: "M" or "F" (Sexe / الجنس; ذكر = M, أنثى = F).',
+    '- address: from the back of the card (Adresse / العنوان).',
+    '- Never extract the parents\' names (fils / fille de, والده / والدته) or the civil-status number (N° d\'état civil): they are not part of the answer.',
+    `- warnings: very short notes in ${LANG_NAME[lang] || 'French'} about what the user should double-check (blur, glare, card expired, the two sides do not match). Empty list when everything is clear.`,
+    '- If the image is not a Moroccan ID card, set document to "other" and leave the fields empty.',
+  ].join('\n');
+  const free = groqEnabled();
+  /** @type {any} */
   let out;
-  try {
-    out = JSON.parse(
-      (Array.isArray(data?.content) ? data.content : [])
-        .filter((/** @type {any} */ b) => b?.type === 'text')
-        .map((/** @type {any} */ b) => str(b.text))
-        .join(''),
+  if (free) {
+    out = await postGroqVision({
+      text: `${images.map((_, i) => caption(i).slice(0, -1)).join(', ')}.\n${text}`,
+      images: images.map((im) => ({ type: im.source.media_type, data: im.source.data })),
+      schema: SCAN_SCHEMA,
+      maxTokens: 1500,
+    });
+  } else {
+    /** @type {any[]} */
+    const content = [];
+    images.forEach((im, i) => content.push({ type: 'text', text: caption(i) }, im));
+    content.push({ type: 'text', text });
+    const data = await postMessages(
+      {
+        max_tokens: 4000,
+        messages: [{ role: 'user', content }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: SCAN_SCHEMA } },
+      },
+      { timeout: 50_000 },
     );
-  } catch {
-    fail(502, 'ai_failed');
+    if (data?.stop_reason === 'max_tokens') fail(422, 'ai_too_long');
+    try {
+      out = JSON.parse(
+        (Array.isArray(data?.content) ? data.content : [])
+          .filter((/** @type {any} */ b) => b?.type === 'text')
+          .map((/** @type {any} */ b) => str(b.text))
+          .join(''),
+      );
+    } catch {
+      fail(502, 'ai_failed');
+    }
   }
   /** @type {Record<string, string>} */
   const fields = {};
@@ -816,6 +825,8 @@ async function scanId(input, lang) {
   for (const k of SCAN_FIELDS) {
     let v = clip(out?.[k], k.startsWith('address') ? 300 : 120).replace(/\s+/g, ' ');
     let c = ['high', 'medium', 'low', 'none'].includes(str(out?.confidence?.[k])) ? str(out.confidence[k]) : v ? 'medium' : 'none';
+    // The free model is not a reliable judge of its own reading: its values are always marked "to check".
+    if (free && c === 'high') c = 'medium';
     if (/date$/.test(k) && v && !isoDate(v)) {
       v = '';
       c = 'none';
@@ -851,9 +862,10 @@ async function scanId(input, lang) {
 export async function assistantRoute(req, res, me, seg, method) {
   const action = seg[2] || '';
   const r = { biz: can(me.role, 'biz'), staff: can(me.role, 'staff') };
-  if (!action && method === 'GET') return sendJson(res, 200, { enabled: aiEnabled(), admin: me.role === 'admin', can: r });
+  if (!action && method === 'GET') return sendJson(res, 200, { enabled: aiEnabled(), scan: aiEnabled() || groqEnabled(), admin: me.role === 'admin', can: r });
   if (method !== 'POST' || (action && action !== 'scan-id') || seg[3]) fail(404, 'not_found');
-  if (!aiEnabled()) fail(503, 'ai_disabled');
+  // The ID-card scan has a free service (Groq); the chat needs the Claude key.
+  if (!aiEnabled() && !(action === 'scan-id' && groqEnabled())) fail(503, action === 'scan-id' ? 'ai_disabled' : 'ai_disabled_messages');
   if (action === 'scan-id' && !r.staff && !r.biz) fail(403, 'forbidden');
   if (!(await rateLimit('assistant', `user:${me.id}`, 30, 600))) fail(429, 'too_many_requests');
   const input = await jsonBody(req);
