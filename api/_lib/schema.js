@@ -92,6 +92,7 @@ export const PROMO_DDL = [
   ...addCols('services', ['online_price INT NOT NULL DEFAULT 0']),
   // Services booked on the website. subtotal NULL = price not set yet. The discount is a snapshot of the coupon or referral offer.
   `CREATE TABLE IF NOT EXISTS service_orders (id SERIAL PRIMARY KEY, service_id INT NULL REFERENCES services (id) ON DELETE SET NULL, service_title ${V(190)}, name VARCHAR(190) NOT NULL, email VARCHAR(190) NOT NULL, email_key VARCHAR(190) NOT NULL, phone ${V(60)}, phone_key ${V(20)}, company ${V(190)}, message TEXT, preferred_date DATE NULL, lang VARCHAR(5) NOT NULL DEFAULT 'fr', subtotal NUMERIC(14,2) NULL, discount ${MONEY}, total NUMERIC(14,2) NULL, currency VARCHAR(3) NOT NULL DEFAULT 'MAD', discount_source VARCHAR(10) NOT NULL DEFAULT '', discount_type ${V(10)}, discount_value ${MONEY}, min_order ${MONEY}, coupon_code ${V(40)}, status VARCHAR(12) NOT NULL DEFAULT 'new', notes TEXT, ip ${V(45)}, created_at ${TS}, completed_at TIMESTAMP(0) NULL)`,
+  ...addCols('service_orders', ['quote_id INT NULL']), // quote (biz_documents) made from the booking
   `CREATE INDEX IF NOT EXISTS idx_service_orders_email ON service_orders (email_key)`,
   `CREATE INDEX IF NOT EXISTS idx_service_orders_phone ON service_orders (phone_key) WHERE phone_key <> ''`,
   // status: reserved (open order) | used (completed) | released (cancelled). One use of a coupon per person.
@@ -323,6 +324,25 @@ export const CALENDAR_DDL = [
 
 export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
 
+/** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
+const POPUP_COPY = {
+  en: {
+    title: '{off} off for new clients',
+    text: 'Is this your first project with PSIPROD? Leave your e-mail address and get your {off} code right away. Enter it when you book a service: you receive your quote by e-mail with the discount already applied.',
+    button: 'Get my code',
+  },
+  fr: {
+    title: '{off} de réduction pour les nouveaux clients',
+    text: 'C’est votre premier projet avec PSIPROD ? Laissez votre adresse e-mail et recevez tout de suite votre code de {off}. Saisissez-le en réservant un service : vous recevez votre devis par e-mail, réduction déjà déduite.',
+    button: 'Recevoir mon code',
+  },
+  ar: {
+    title: 'خصم {off} للعملاء الجدد',
+    text: 'هل هذا أول مشروع لك مع PSIPROD؟ اترك بريدك الإلكتروني واحصل فوراً على رمز خصم {off}. أدخله عند حجز خدمة، وستتوصل بعرض السعر عبر البريد الإلكتروني مع احتساب الخصم.',
+    button: 'احصل على الرمز',
+  },
+};
+
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.
  * They must only touch rows that still hold the shipped defaults, never content edited in /admin.
@@ -467,6 +487,19 @@ export const DATA_MIGRATIONS = [
           [s.email, emailKey(s.email), s.name, s.lang, s.source, s.status === 'subscribed', s.status === 'subscribed' ? s.created_at : null, crypto.randomBytes(24).toString('hex'), s.ip, s.created_at],
         );
       }
+    },
+  },
+  {
+    // Offer popup for new clients in EN / FR / AR: fills the empty fields and the trial words typed while testing it.
+    id: 'popup_copy_new_clients',
+    run: async (c) => {
+      const copy = (await c.query('SELECT copy FROM popup_settings WHERE id = 1')).rows[0]?.copy || {};
+      const trial = new Set(['', 'hey', 'tet', 'test']);
+      for (const [lang, texts] of Object.entries(POPUP_COPY)) {
+        copy[lang] = { ...copy[lang] };
+        for (const [k, v] of Object.entries(texts)) if (trial.has(String(copy[lang][k] ?? '').trim().toLowerCase())) copy[lang][k] = v;
+      }
+      await c.query('UPDATE popup_settings SET copy = $1 WHERE id = 1', [JSON.stringify(copy)]);
     },
   },
 ];

@@ -5,19 +5,24 @@
  *   public  POST /api/orders/check   price of a service with a coupon or an invitation, without booking
  *           POST /api/orders         book
  *   admin   GET  /api/admin/orders?q=&status=
- *           PUT  /api/admin/orders/:id   { subtotal?, status?, notes? }
+ *           PUT  /api/admin/orders/:id   { subtotal?, status?, notes?, send_quote? }
  *
  * status: new -> confirmed -> completed, or cancelled at any time.
  * An open order reserves one use of its coupon. Completing it counts the use and rewards the referrer; cancelling
- * gives the use back. The offer is a snapshot taken at booking: a coupon edited later does not change the order.
+ * gives the use back.
+ *
+ * A booking with a promo code and a known price gets its quote (devis) at once: it is created in the commercial module and
+ * sent to the client. For the others the team sets the price, and send_quote does the same in one click. The offer is a snapshot taken at booking: a coupon edited later does not change the order.
  */
 import { waitUntil } from '@vercel/functions';
 import { logActivity } from './activity.js';
+import { quoteOfOrder, quoteSent, quoteToSend, repriceOrderQuote } from './business.js';
 import { recordEvent } from './analytics.js';
 import { one, query, rateLimit, rows, settingsAll } from './db.js';
 import { charLength, clientIp, fail, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { NO_OFFER, clip, discountOf, emailKey, findCoupon, issueCoupon, langOf, normalizeCode, phoneKey, referralSettings, round2, saveLead, tx } from './promo.js';
-import { deliverAll, orderMail, orderNotice, promoMailReady, rewardMail } from './promo-mail.js';
+import { deliverAll, orderMail, orderNotice, promoMailReady, quoteMail, rewardMail } from './promo-mail.js';
+import { quotePdf } from './quote-pdf.js';
 
 /** @typedef {import('./promo.js').Db} Db */
 /** @typedef {import('./promo.js').Offer} Offer */
@@ -125,27 +130,55 @@ export async function ordersPublicRoute(req, res, seg, method) {
     return o;
   }, 'offer_already_used');
 
-  waitUntil(notifyOrder(order, originOf(req)));
+  let quoted = false;
+  if (order.discount_source === 'coupon' && order.subtotal !== null && promoMailReady()) {
+    try {
+      order.quote_id = await quoteOfOrder(order, null);
+      quoted = true;
+    } catch (e) {
+      // The booking stands: the client gets the usual confirmation and the team can send the quote from the admin.
+      console.error('PSIPROD automatic quote failed:', /** @type {Error} */ (e)?.message);
+    }
+  }
+  waitUntil(notifyOrder(order, originOf(req), quoted));
   waitUntil(recordEvent(req, 'order', '/order').catch(() => {}));
-  return sendJson(res, 201, { ok: true, order: { id: order.id, service: order.service_title, subtotal: order.subtotal, discount: order.discount, total: order.total } });
+  return sendJson(res, 201, { ok: true, order: { id: order.id, service: order.service_title, subtotal: order.subtotal, discount: order.discount, total: order.total, quoted } });
 }
 
-async function notifyOrder(/** @type {any} */ order, /** @type {string} */ origin) {
+/** @param {any} order @param {string} origin @param {boolean} quoted */
+async function notifyOrder(order, origin, quoted) {
   try {
     if (!promoMailReady()) return;
     const settings = await settingsAll();
     const team = str(settings.notify_email || settings.contact_email);
-    await deliverAll([orderMail(order), ...(isEmail(team) ? [orderNotice(order, team, origin)] : [])]);
+    const number = quoted ? await sendQuote(order, origin, null) : '';
+    // When the quote could not be sent, the client still gets the confirmation.
+    const quote = number ? `${number}, envoyé au client` : quoted ? 'Créé mais pas envoyé : envoyez-le depuis la réservation' : order.subtotal === null ? 'Indiquez le prix dans la réservation pour envoyer le devis' : '';
+    await deliverAll([...(number ? [] : [await orderMail(order, origin)]), ...(isEmail(team) ? [orderNotice(order, team, origin, quote)] : [])]);
   } catch (e) {
     console.error('PSIPROD order mail failed:', /** @type {Error} */ (e)?.message);
   }
 }
 
+/** Sends the quote of a booking to its client. @param {any} order @param {string} origin @param {any} me @returns {Promise<string>} its number, or '' when it was not sent */
+async function sendQuote(order, origin, me) {
+  const { doc, party, biz, token } = await quoteToSend(order.quote_id);
+  const pdf = await quotePdf({ doc, party, biz, origin }).catch((e) => {
+    console.error('PSIPROD quote PDF failed:', e?.message); // the message then only links to the quote
+    return null;
+  });
+  const [sent] = await deliverAll([await quoteMail({ order, doc, token, origin, pdf })]);
+  if (!sent) return '';
+  await quoteSent(doc, order.email, me);
+  return doc.number;
+}
+
 /* ------------------------------------------------------------ admin */
 
 const STATUSES = ['new', 'confirmed', 'completed', 'cancelled'];
-const LIST = `SELECT o.*, r.name AS referrer_name, r.email AS referrer_email, f.flagged
-                FROM service_orders o LEFT JOIN referrals f ON f.order_id = o.id LEFT JOIN referrers r ON r.id = f.referrer_id`;
+const LIST = `SELECT o.*, r.name AS referrer_name, r.email AS referrer_email, f.flagged,
+                     d.number AS quote_number, d.status AS quote_status, d.total AS quote_total, d.sent_at AS quote_sent_at
+                FROM service_orders o LEFT JOIN referrals f ON f.order_id = o.id LEFT JOIN referrers r ON r.id = f.referrer_id LEFT JOIN biz_documents d ON d.id = o.quote_id`;
 const orderOut = (/** @type {any} */ o) => {
   const { ip: _ip, email_key: _key, phone_key: _phone, ...rest } = o;
   return rest;
@@ -189,7 +222,7 @@ export async function ordersAdminRoute(req, res, me, seg, method) {
     const q = queryOf(req);
     const status = STATUSES.includes(str(q.status)) ? str(q.status) : '';
     const list = await rows(
-      `${LIST} WHERE ($1 = '' OR o.status = $1) AND ($2 = '' OR strpos(lower(concat_ws(' ', '#' || o.id, o.name, o.email, o.company, o.service_title, o.coupon_code)), $2) > 0) ORDER BY o.id DESC LIMIT 500`,
+      `${LIST} WHERE ($1 = '' OR o.status = $1) AND ($2 = '' OR strpos(lower(concat_ws(' ', '#' || o.id, o.name, o.email, o.company, o.service_title, o.coupon_code, d.number)), $2) > 0) ORDER BY o.id DESC LIMIT 500`,
       [status, str(q.q).trim().toLowerCase()],
     );
     const counts = Object.fromEntries((await rows('SELECT status, COUNT(*) AS n FROM service_orders GROUP BY 1')).map((r) => [r.status, r.n]));
@@ -200,9 +233,11 @@ export async function ordersAdminRoute(req, res, me, seg, method) {
   if (method !== 'PUT') fail(405, 'method_not_allowed');
 
   const input = await jsonBody(req);
-  const { order, reward, changed } = await tx(async (c) => {
+  if (input.send_quote === true && !promoMailReady()) fail(503, 'mail_not_configured');
+  const { order, reward, changed, before } = await tx(async (c) => {
     const o = (await c.query('SELECT * FROM service_orders WHERE id = $1 FOR UPDATE', [id])).rows[0];
     if (!o) fail(404, 'not_found');
+    const total = o.total;
     const next = input.status === undefined ? o.status : str(input.status);
     if (!STATUSES.includes(next)) fail(422, 'validation', { field: 'status' });
     const closed = o.status === 'completed' || o.status === 'cancelled';
@@ -219,7 +254,8 @@ export async function ordersAdminRoute(req, res, me, seg, method) {
         o.total = v === null ? null : round2(v - o.discount);
       }
     }
-    if (next === 'completed' && o.subtotal === null) fail(422, 'amount_required');
+    if ((next === 'completed' || input.send_quote === true) && o.subtotal === null) fail(422, 'amount_required');
+    if (input.send_quote === true && next === 'cancelled') fail(409, 'order_closed');
     let thanks = null;
     if (next !== o.status && next === 'completed') thanks = await complete(c, o);
     if (next !== o.status && next === 'cancelled') await cancel(c, o);
@@ -228,9 +264,16 @@ export async function ordersAdminRoute(req, res, me, seg, method) {
               completed_at = CASE WHEN $2::varchar = 'completed' THEN COALESCE(completed_at, LOCALTIMESTAMP(0)) END WHERE id = $1`,
       [id, next, o.subtotal, o.discount, o.total, o.notes],
     );
-    return { order: (await c.query(`${LIST} WHERE o.id = $1`, [id])).rows[0], reward: thanks, changed: next !== o.status };
+    return { order: (await c.query(`${LIST} WHERE o.id = $1`, [id])).rows[0], reward: thanks, changed: next !== o.status, before: total };
   });
   if (changed) await logActivity(me, order.status, 'order', order.id, `#${order.id} — ${order.service_title} (${order.name})`);
   if (reward && promoMailReady()) waitUntil(deliverAll([rewardMail({ origin: originOf(req), ...reward })]));
-  return sendJson(res, 200, { item: orderOut(order), reward: reward ? { code: reward.coupon.code, email: reward.referrer.email } : null });
+  if (order.total !== before) await repriceOrderQuote(order, before, me);
+  let quote = '';
+  if (input.send_quote === true) {
+    order.quote_id = await quoteOfOrder(order, me);
+    quote = await sendQuote(order, originOf(req), me);
+    if (!quote) fail(502, 'quote_not_sent');
+  }
+  return sendJson(res, 200, { item: orderOut(order), quote, reward: reward ? { code: reward.coupon.code, email: reward.referrer.email } : null });
 }

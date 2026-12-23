@@ -14,7 +14,7 @@ type Quote = {
   total: number | null;
   offer: { source: "coupon" | "referral"; type: string; value: number; code: string } | null;
 };
-type Booked = { id: number; service: string; total: number | null };
+type Booked = { id: number; service: string; total: number | null; /** The quote is being e-mailed. */ quoted?: boolean };
 
 const COUPON_ERROR = /^(coupon_|offer_already_used)/;
 
@@ -139,7 +139,7 @@ export default function Order() {
         <section className="container-x pb-28 sm:pb-36" role="status">
           <div className="max-w-2xl rounded-[28px] border border-white/10 bg-ink-2 p-8 sm:p-12">
             <h2 className="display text-[clamp(2rem,5vw,3.6rem)]">{t("order.success")}</h2>
-            <p className="mt-6 text-lg leading-relaxed text-white/70">{t("order.success_text")}</p>
+            <p className="mt-6 text-lg leading-relaxed text-white/70">{booked.quoted ? fill(t("order.success_quote"), { email }) : t("order.success_text")}</p>
             <p className="mt-6 font-semibold">
               <span dir="ltr">#{booked.id}</span> · {booked.service} · {booked.total === null ? t("order.on_quote") : moneyMad(booked.total, lang)}
             </p>
@@ -213,6 +213,7 @@ export default function Order() {
               )}
             </dl>
             {offer && quote?.subtotal === null && <p className="mt-4 text-sm text-white/55">{t("order.on_quote_note")}</p>}
+            {offer?.source === "coupon" && !!quote?.subtotal && <p className="mt-4 text-sm text-white/55">{t("order.quote_note")}</p>}
             <div className="mt-7 border-t border-white/10 pt-6">
               <CouponBox
                 initial={coupon}
