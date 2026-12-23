@@ -258,6 +258,39 @@ export async function listEvents(me, from, to, lang) {
   return out;
 }
 
+/**
+ * Tasks of the Tasks page, whatever their date: those still to do, and those finished in the last 30 days.
+ * A repeating task is shown once, at its next date.
+ * @param {Account} me
+ */
+export async function listTasks(me) {
+  const calendars = await calendarsOf(me);
+  const access = new Map(calendars.map((k) => [k.id, /** @type {Access} */ (k.access)]));
+  const home = calendars.find((k) => k.is_default)?.id;
+  const list = await withDetails(
+    await rows(
+      `SELECT e.* FROM cal_events e WHERE e.kind = 'task' AND e.status <> 'cancelled' AND (e.calendar_id = ANY($1) OR e.team)
+          AND (CASE WHEN e.rrule IS NOT NULL THEN e.series_end IS NULL OR e.series_end >= $2::timestamp
+                    WHEN e.recurring_id IS NOT NULL THEN e.end_at >= $2::timestamp
+                    WHEN e.done THEN e.updated_at >= LOCALTIMESTAMP(0) - INTERVAL '30 days' ELSE true END)
+        ORDER BY e.done, e.end_at LIMIT 500`,
+      [[...access.keys()], dbTime(Date.now() - DAY)],
+    ),
+  );
+  /** @type {any[]} */
+  const out = [];
+  for (const r of list) {
+    let a = access.get(r.calendar_id);
+    const calendar = a ? r.calendar_id : home;
+    if (r.team && (!a || a === 'freebusy')) a = 'read';
+    if (!a) continue;
+    const o = r.rrule ? expand(seriesOf(r), Date.now(), Date.now() + 366 * DAY, 1)[0] : { original: r.start_wall, start: wallMs(r.start_at), end: wallMs(r.end_at) };
+    const item = o && toItem(r, o, a, me.email);
+    if (item && !item.private) out.push({ ...item, calendar_id: calendar });
+  }
+  return out;
+}
+
 const readOnly = (/** @type {number} */ calendar_id, /** @type {string} */ key, /** @type {Record<string, unknown>} */ v) => ({
   key, id: null, calendar_id, can_edit: false, private: false, done: false, recurring: false, description: '', location: '', video_url: '', reminders: [], attendees: [], resources: [], my_status: null, ...v,
 });

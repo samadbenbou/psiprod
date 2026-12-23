@@ -52,7 +52,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
   const canFinish = !!e.can_check && !e.recurring && !(e.done && steps.length > 0);
   const host = e.organizer && e.organizer.email !== user.email ? e.organizer : null;
 
-  if (deleting) return <DeleteDialog e={e} mail={mail} onClose={() => setDeleting(false)} onDone={(r) => onChanged({ mail: r, text: t("Event deleted") })} />;
+  if (deleting) return <DeleteDialog e={e} mail={mail} onClose={() => setDeleting(false)} onDone={(r) => onChanged({ mail: r, text: t(e.kind === "task" ? "Task deleted" : "Event deleted") })} />;
 
   return (
     <Modal
@@ -215,7 +215,7 @@ function DeleteDialog({ e, mail, onClose, onDone }: { e: Placed; mail: boolean; 
     }
   };
   return (
-    <Modal title={t("Delete this event?")} onClose={onClose}>
+    <Modal title={t(e.kind === "task" ? "Delete this task?" : "Delete this event?")} onClose={onClose}>
       <p className="mb-4 text-sm text-fg/75">{eventTitle(e, t)}</p>
       {e.attendees.length > 0 && mail && (
         <div className="mb-4">
