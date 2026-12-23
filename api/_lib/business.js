@@ -477,7 +477,7 @@ function decorate(d, now = today()) {
 /**
  * @param {{ where?: string[], params?: unknown[], lines?: boolean, limit?: number, order?: string }} o
  */
-async function listDocs(o = {}) {
+export async function listDocs(o = {}) {
   const where = o.where && o.where.length ? `WHERE ${o.where.join(' AND ')}` : '';
   const list = await rows(`${DOC_SELECT} ${where} ORDER BY ${o.order || 'd.date DESC, d.id DESC'} LIMIT ${Math.min(o.limit || 5000, 20000)}`, o.params || []);
   const now = today();
@@ -1160,6 +1160,14 @@ async function statistics(q) {
   };
 }
 
+/** Token of the public link of a document, created the first time. @param {{ id: number, share_token?: string | null }} doc */
+export async function shareToken(doc) {
+  if (doc.share_token) return doc.share_token;
+  const token = crypto.randomBytes(18).toString('base64url');
+  await query('UPDATE biz_documents SET share_token = $1 WHERE id = $2', [token, doc.id]);
+  return token;
+}
+
 // ------------------------------------------------------------------ e-mail
 
 /** @param {string} tpl @param {Record<string, string>} vars */
@@ -1668,8 +1676,7 @@ async function documentsRoute(req, res, me, id, action, method, q, input) {
 
   if (action === 'share') {
     if (method === 'POST') {
-      const token = doc.share_token || crypto.randomBytes(18).toString('base64url');
-      if (!doc.share_token) await query('UPDATE biz_documents SET share_token = $1 WHERE id = $2', [token, id]);
+      const token = await shareToken(doc);
       await logActivity(me, 'shared', doc.type, id, docLabel(doc));
       return ok({ token, url: `${originOf(req)}/doc/${token}` });
     }

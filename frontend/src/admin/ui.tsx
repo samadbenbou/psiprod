@@ -388,6 +388,8 @@ const ERRORS: Record<string, string> = {
   "2fa_not_enabled": "La double authentification n'est pas activée.",
   ai_disabled: "L'IA n'est pas configurée (clé gratuite GROQ_API_KEY manquante).",
   ai_disabled_messages: "L'assistant IA n'est pas configuré (clé ANTHROPIC_API_KEY manquante).",
+  ai_no_photos: "Les photos ne sont pas lues par l’IA gratuite. Décrivez votre demande.",
+  send_failed: "L’e-mail n’a pas pu être envoyé. Réessayez.",
   ai_quota: "La limite gratuite du jour est atteinte. Réessayez demain.",
   ai_key_invalid: "La clé de l'IA est refusée. Vérifiez GROQ_API_KEY ou ANTHROPIC_API_KEY dans Vercel.",
   ai_busy: "L'assistant IA est très sollicité. Réessayez dans un instant.",

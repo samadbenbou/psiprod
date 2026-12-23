@@ -2,7 +2,9 @@
 /**
  * Groq (console.groq.com): the free AI service used for the texts of the website (articles, SEO, pages...).
  * Takes the same request as the Claude Messages API (system, messages, JSON-schema answer) and returns the same
- * shape, so ai.js can use either (text only). postGroqVision reads photos, for the ID-card scan.
+ * shape, so ai.js can use either. postGroqTools is the admin assistant's request (assistant-free.js) and
+ * groqTranscribe turns a voice recording into text. postGroqVision reads
+ * photos, for the ID-card scan.
  *
  * Needs GROQ_API_KEY; GROQ_MODEL optionally overrides the model, GROQ_VISION_MODEL the one
  * that reads photos, and GROQ_BASE_URL the API address.
@@ -23,7 +25,7 @@ const LONG_WAIT = 180;
 
 export const groqEnabled = () => !!str(process.env.GROQ_API_KEY).trim();
 export const groqModel = () => str(process.env.GROQ_MODEL).trim() || GROQ_DEFAULT_MODEL;
-const groqUrl = () => `${(str(process.env.GROQ_BASE_URL).trim() || 'https://api.groq.com/openai/v1').replace(/\/+$/, '')}/chat/completions`;
+const groqUrl = (path = '/chat/completions') => `${(str(process.env.GROQ_BASE_URL).trim() || 'https://api.groq.com/openai/v1').replace(/\/+$/, '')}${path}`;
 
 /** Rough token count, on the high side (Arabic takes more tokens per character). */
 export function estimateTokens(/** @type {string} */ s) {
@@ -34,28 +36,31 @@ export function estimateTokens(/** @type {string} */ s) {
 const plain = (/** @type {any} */ content) => (typeof content === 'string' ? content : (content || []).map((/** @type {any} */ b) => str(b?.text)).join('\n'));
 
 /**
- * One chat completion; turns Groq's errors into the ai_* codes of the admin.
- * @param {Record<string, any>} body @param {number} [timeout]
+ * One call to Groq. Throws HttpError ai_* codes.
+ * @param {string} path @param {Record<string, any> | FormData} body @param {number} [timeout]
  * @returns {Promise<any>}
  */
-export async function groqRequest(body, timeout) {
+async function request(path, body, timeout = 55_000) {
+  const form = body instanceof FormData;
   let res;
   try {
-    res = await fetch(groqUrl(), {
+    res = await fetch(groqUrl(path), {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${str(process.env.GROQ_API_KEY).trim()}` },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeout || 55_000),
+      headers: { authorization: `Bearer ${str(process.env.GROQ_API_KEY).trim()}`, ...(form ? {} : { 'content-type': 'application/json' }) },
+      body: form ? body : JSON.stringify(body),
+      signal: AbortSignal.timeout(timeout),
     });
   } catch (e) {
-    const late = /** @type {any} */ (e)?.name === 'TimeoutError';
-    throw new HttpError(late ? 504 : 502, late ? 'ai_timeout' : 'ai_unreachable');
+    const timeout = /** @type {any} */ (e)?.name === 'TimeoutError';
+    throw new HttpError(timeout ? 504 : 502, timeout ? 'ai_timeout' : 'ai_unreachable');
   }
   const data = /** @type {any} */ (await res.json().catch(() => null));
   if (!res.ok) {
     const message = str(data?.error?.message);
     console.error('[ai] Groq error', res.status, str(data?.error?.code), message.slice(0, 300));
     if (res.status === 401 || res.status === 403) throw new HttpError(503, 'ai_key_invalid');
+    // The model wrote a tool call that does not parse: worth one more try (see postGroqTools).
+    if (res.status === 400 && data?.error?.failed_generation !== undefined) throw new HttpError(502, 'ai_failed', { retry: true });
     if (res.status === 413) throw new HttpError(422, 'ai_too_long');
     if (res.status === 429) {
       const wait = Math.ceil(Number(res.headers.get('retry-after')) || 20);
@@ -83,18 +88,64 @@ export async function postGroq(payload, o = {}) {
   const room = TOKENS_PER_MINUTE - 200 - used;
   if (room < MIN_ANSWER) throw new HttpError(422, 'ai_too_long');
 
-  const data = await groqRequest(
-    {
-      model: groqModel(),
-      messages,
-      max_completion_tokens: Math.min(payload.max_tokens, room),
-      reasoning_effort: 'low',
-      ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } } } : {}),
-    },
-    o.timeout,
-  );
+  const data = await request('/chat/completions', {
+    model: groqModel(),
+    messages,
+    max_completion_tokens: Math.min(payload.max_tokens, room),
+    reasoning_effort: 'low',
+    ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } } } : {}),
+  }, o.timeout);
   const choice = data?.choices?.[0];
   return { content: [{ type: 'text', text: str(choice?.message?.content) }], stop_reason: choice?.finish_reason === 'length' ? 'max_tokens' : 'end_turn' };
+}
+
+/**
+ * A chat request with function tools, for the admin assistant.
+ * @param {{ system: string, messages: { role: string, content: string }[], tools: any[], maxTokens: number }} o
+ * @returns {Promise<{ text: string, calls: { name: string, input: any }[] }>}
+ */
+export async function postGroqTools({ system, messages, tools, maxTokens }) {
+  const body = { model: groqModel(), messages: [{ role: 'system', content: system }, ...messages], tools, tool_choice: 'auto', max_completion_tokens: maxTokens, reasoning_effort: 'low', temperature: 0.2 };
+  let data;
+  try {
+    data = await request('/chat/completions', body, 25_000);
+  } catch (e) {
+    if (!(e instanceof HttpError) || !e.extra?.retry) throw e;
+    data = await request('/chat/completions', { ...body, temperature: 0.6 }, 25_000);
+  }
+  const choice = data?.choices?.[0];
+  if (choice?.finish_reason === 'length') throw new HttpError(422, 'ai_too_long');
+  const calls = [];
+  for (const c of Array.isArray(choice?.message?.tool_calls) ? choice.message.tool_calls : []) {
+    try {
+      calls.push({ name: str(c?.function?.name), input: JSON.parse(str(c?.function?.arguments) || '{}') });
+    } catch {
+      throw new HttpError(502, 'ai_failed');
+    }
+  }
+  return { text: str(choice?.message?.content).trim(), calls };
+}
+
+/** Words the recordings are likely to hold, written the way they should come out (Groq keeps 224 tokens at most). */
+const VOICE_HINT = /** @type {Record<string, string>} */ ({
+  darija: 'صاوب ليا facture، دير ليا devis، صيفط email لل client، زيد client جديد، وري ليا les factures اللي ما خلصوش، montage، tournage، logo، خمسة آلاف درهم.',
+  fr: 'Facture, devis, client, e-mail, montage, tournage, logo, TTC, HT, dirhams.',
+});
+
+/**
+ * Speech to text with Whisper on the same free key. Whisper has no Darija of its own: Arabic is the closest.
+ * @param {Buffer} wav @param {'darija' | 'fr' | 'ar' | 'en'} lang
+ */
+export async function groqTranscribe(wav, lang) {
+  const form = new FormData();
+  form.append('file', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'voice.wav');
+  form.append('model', 'whisper-large-v3');
+  form.append('language', lang === 'darija' ? 'ar' : lang);
+  form.append('temperature', '0');
+  form.append('response_format', 'json');
+  if (VOICE_HINT[lang]) form.append('prompt', VOICE_HINT[lang]);
+  const data = await request('/audio/transcriptions', form, 30_000);
+  return str(data?.text).replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -104,7 +155,7 @@ export async function postGroq(payload, o = {}) {
  * @returns {Promise<any>} the parsed object
  */
 export async function postGroqVision({ text, images, schema, maxTokens }) {
-  const data = await groqRequest({
+  const data = await request('/chat/completions', {
     model: str(process.env.GROQ_VISION_MODEL).trim() || GROQ_VISION_MODEL,
     messages: [
       {

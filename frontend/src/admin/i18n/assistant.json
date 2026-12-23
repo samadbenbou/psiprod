@@ -204,11 +204,6 @@
   "en": "Remove the photo",
   "ar": "إزالة الصورة"
  },
- "J’écoute… parlez, puis touchez le micro pour arrêter.": {
-  "fr": "J’écoute… parlez, puis touchez le micro pour arrêter.",
-  "en": "Listening… speak, then tap the microphone to stop.",
-  "ar": "أستمع… تحدّث، ثم المس الميكروفون للإيقاف."
- },
  "Joindre une photo": {
   "fr": "Joindre une photo",
   "en": "Attach a photo",
@@ -273,21 +268,6 @@
   "fr": "L’assistant IA n’est pas encore configuré",
   "en": "The AI assistant is not set up yet",
   "ar": "المساعد الذكي غير مُعدّ بعد"
- },
- "La clé ANTHROPIC_API_KEY est manquante sur le serveur. Pour activer l’assistant :": {
-  "fr": "La clé ANTHROPIC_API_KEY est manquante sur le serveur. Pour activer l’assistant :",
-  "en": "The ANTHROPIC_API_KEY key is missing on the server. To turn on the assistant:",
-  "ar": "المفتاح ANTHROPIC_API_KEY غير موجود على الخادم. لتفعيل المساعد:"
- },
- "Créez une clé API sur console.anthropic.com.": {
-  "fr": "Créez une clé API sur console.anthropic.com.",
-  "en": "Create an API key on console.anthropic.com.",
-  "ar": "أنشئ مفتاح API على console.anthropic.com."
- },
- "Dans Vercel : projet → Settings → Environment Variables, ajoutez ANTHROPIC_API_KEY.": {
-  "fr": "Dans Vercel : projet → Settings → Environment Variables, ajoutez ANTHROPIC_API_KEY.",
-  "en": "In Vercel: project → Settings → Environment Variables, add ANTHROPIC_API_KEY.",
-  "ar": "في Vercel: المشروع ← Settings ← Environment Variables، أضف ANTHROPIC_API_KEY."
  },
  "Redéployez le site.": {
   "fr": "Redéployez le site.",
@@ -929,11 +909,6 @@
   "en": "A quote, an invoice, a client…",
   "ar": "عرض سعر، فاتورة، عميل…"
  },
- "Entrée : envoyer · Maj+Entrée : nouvelle ligne": {
-  "fr": "Entrée : envoyer · Maj+Entrée : nouvelle ligne",
-  "en": "Enter: send · Shift+Enter: new line",
-  "ar": "Enter: إرسال · Shift+Enter: سطر جديد"
- },
  "Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.": {
   "fr": "Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.",
   "en": "Nothing is saved without your confirmation. AI can make mistakes: always check.",
@@ -953,5 +928,175 @@
   "fr": "Pour remplir la fiche depuis la CIN :",
   "en": "To fill this form from the ID card:",
   "ar": "لملء الاستمارة من بطاقة التعريف:"
+ },
+ "Écrire un e-mail…": {
+  "fr": "Écrire un e-mail…",
+  "en": "Write an email…",
+  "ar": "كتابة رسالة بريد…"
+ },
+ "Écris un e-mail à ": {
+  "fr": "Écris un e-mail à ",
+  "en": "Write an email to ",
+  "ar": "اكتب رسالة بريد إلى "
+ },
+ "Les photos ne sont pas lues par l’IA gratuite. Décrivez votre demande.": {
+  "fr": "Les photos ne sont pas lues par l’IA gratuite. Décrivez votre demande.",
+  "en": "The free AI does not read photos. Describe your request instead.",
+  "ar": "الذكاء الاصطناعي المجاني لا يقرأ الصور. صِف طلبك."
+ },
+ "Prêt · texte ou voix": {
+  "fr": "Prêt · texte ou voix",
+  "en": "Ready · text or voice",
+  "ar": "جاهز · نص أو صوت"
+ },
+ "J’écoute… la demande part toute seule quand vous vous taisez.": {
+  "fr": "J’écoute… la demande part toute seule quand vous vous taisez.",
+  "en": "Listening… your request is sent when you stop talking.",
+  "ar": "أستمع… يُرسل طلبك عندما تتوقف عن الكلام."
+ },
+ "J’écris ce que vous avez dit…": {
+  "fr": "J’écris ce que vous avez dit…",
+  "en": "Writing down what you said…",
+  "ar": "أكتب ما قلته…"
+ },
+ "Je parle en": {
+  "fr": "Je parle en",
+  "en": "I speak",
+  "ar": "أتحدث بـ"
+ },
+ "Entrée : envoyer": {
+  "fr": "Entrée : envoyer",
+  "en": "Enter: send",
+  "ar": "Enter: إرسال"
+ },
+ "L’assistant utilise une IA gratuite (Groq). Pour l’activer :": {
+  "fr": "L’assistant utilise une IA gratuite (Groq). Pour l’activer :",
+  "en": "The assistant uses a free AI (Groq). To turn it on:",
+  "ar": "يستخدم المساعد ذكاءً اصطناعيًا مجانيًا (Groq). لتفعيله:"
+ },
+ "Créez une clé gratuite sur console.groq.com (sans carte bancaire).": {
+  "fr": "Créez une clé gratuite sur console.groq.com (sans carte bancaire).",
+  "en": "Create a free key at console.groq.com (no card needed).",
+  "ar": "أنشئ مفتاحًا مجانيًا على console.groq.com (دون بطاقة بنكية)."
+ },
+ "Dans Vercel : projet → Settings → Environment Variables, ajoutez GROQ_API_KEY.": {
+  "fr": "Dans Vercel : projet → Settings → Environment Variables, ajoutez GROQ_API_KEY.",
+  "en": "In Vercel: project → Settings → Environment Variables, add GROQ_API_KEY.",
+  "ar": "في Vercel: المشروع ← Settings ← Environment Variables، أضف GROQ_API_KEY."
+ },
+ "Choisissez le client.": {
+  "fr": "Choisissez le client.",
+  "en": "Choose the client.",
+  "ar": "اختر العميل."
+ },
+ "Indiquez le prix manquant.": {
+  "fr": "Indiquez le prix manquant.",
+  "en": "Enter the missing price.",
+  "ar": "أدخل السعر الناقص."
+ },
+ "J’ai entendu « {name} ». C’est quel client ?": {
+  "fr": "J’ai entendu « {name} ». C’est quel client ?",
+  "en": "I heard “{name}”. Which client is it?",
+  "ar": "سمعت «{name}». أي عميل تقصد؟"
+ },
+ "Choisir…": {
+  "fr": "Choisir…",
+  "en": "Choose…",
+  "ar": "اختر…"
+ },
+ "Nouveau client : {name}": {
+  "fr": "Nouveau client : {name}",
+  "en": "New client: {name}",
+  "ar": "عميل جديد: {name}"
+ },
+ "Prix à indiquer": {
+  "fr": "Prix à indiquer",
+  "en": "Price needed",
+  "ar": "السعر مطلوب"
+ },
+ "Un client proche existe déjà :": {
+  "fr": "Un client proche existe déjà :",
+  "en": "A similar client already exists:",
+  "ar": "يوجد عميل مشابه بالفعل:"
+ },
+ "Choisissez le document à envoyer.": {
+  "fr": "Choisissez le document à envoyer.",
+  "en": "Choose the document to send.",
+  "ar": "اختر المستند المراد إرساله."
+ },
+ "Indiquez l’adresse e-mail du destinataire.": {
+  "fr": "Indiquez l’adresse e-mail du destinataire.",
+  "en": "Enter the recipient’s email address.",
+  "ar": "أدخل البريد الإلكتروني للمستلم."
+ },
+ "L’objet et le message sont obligatoires.": {
+  "fr": "L’objet et le message sont obligatoires.",
+  "en": "Subject and message are required.",
+  "ar": "الموضوع والرسالة مطلوبان."
+ },
+ "E-mail à {name}": {
+  "fr": "E-mail à {name}",
+  "en": "Email to {name}",
+  "ar": "رسالة إلى {name}"
+ },
+ "Relisez, puis envoyez.": {
+  "fr": "Relisez, puis envoyez.",
+  "en": "Check it, then send.",
+  "ar": "راجعها ثم أرسلها."
+ },
+ "sans e-mail": {
+  "fr": "sans e-mail",
+  "en": "no email address",
+  "ar": "بلا بريد إلكتروني"
+ },
+ "Destinataire": {
+  "fr": "Destinataire",
+  "en": "Recipient",
+  "ar": "المستلم"
+ },
+ "Document (lien en ligne ajouté au message)": {
+  "fr": "Document (lien en ligne ajouté au message)",
+  "en": "Document (its online link is added to the message)",
+  "ar": "المستند (يُضاف رابطه إلى الرسالة)"
+ },
+ "L’envoi d’e-mails n’est pas encore configuré sur le site.": {
+  "fr": "L’envoi d’e-mails n’est pas encore configuré sur le site.",
+  "en": "Sending email is not set up on the site yet.",
+  "ar": "لم يُفعَّل إرسال البريد على الموقع بعد."
+ },
+ "Envoyer l’e-mail": {
+  "fr": "Envoyer l’e-mail",
+  "en": "Send the email",
+  "ar": "إرسال الرسالة"
+ },
+ "L’e-mail n’a pas pu être envoyé. Réessayez.": {
+  "fr": "L’e-mail n’a pas pu être envoyé. Réessayez.",
+  "en": "The email could not be sent. Try again.",
+  "ar": "تعذر إرسال الرسالة. أعد المحاولة."
+ },
+ "{n} résultat": {
+  "fr": "{n} résultat",
+  "en": "{n} result",
+  "ar": "نتيجة واحدة"
+ },
+ "{n} résultats": {
+  "fr": "{n} résultats",
+  "en": "{n} results",
+  "ar": "{n} نتائج"
+ },
+ "Aucun résultat": {
+  "fr": "Aucun résultat",
+  "en": "No results",
+  "ar": "لا توجد نتائج"
+ },
+ "Tout voir": {
+  "fr": "Tout voir",
+  "en": "See all",
+  "ar": "عرض الكل"
+ },
+ "Votre demande passe par des services externes : Groq (IA), et Google ou Apple pour la voix.": {
+  "fr": "Votre demande passe par des services externes : Groq (IA), et Google ou Apple pour la voix.",
+  "en": "Your request goes through outside services: Groq (AI), and Google or Apple for speech.",
+  "ar": "يمر طلبك عبر خدمات خارجية: Groq (الذكاء الاصطناعي)، وGoogle أو Apple للصوت."
  }
 }

@@ -10,7 +10,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 | --- | --- | --- |
 | `DATABASE_URL` | everything | Added by the Neon integration (Project → Storage) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | first admin account | Set by you; remove `ADMIN_PASSWORD` once you have signed in |
-| `GROQ_API_KEY` | free AI for website texts (blog correction, SEO, translations) and the ID-card scan | console.groq.com → API Keys (no card) |
+| `GROQ_API_KEY` | free AI for website texts (blog correction, SEO, translations), the ID-card scan and the admin assistant with voice | console.groq.com → API Keys (no card) |
 | `GROQ_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai-groq.js` |
 | `ANTHROPIC_API_KEY` | optional, paid: AI for client messages, AI assistant | console.anthropic.com → API keys |
 | `ANTHROPIC_MODEL` | optional model override | Leave empty to use the default from `api/_lib/ai.js` |
@@ -43,7 +43,22 @@ and 200,000 tokens or 100 requests a day (December 2026; yours are at console.gr
 article in three languages takes a few minutes, and about 5 of them fit in a day. When `GROQ_API_KEY` is set, website
 texts never use the paid key, even when the free quota is used up.
 
-### Client messages and assistant: Claude (optional, paid)
+### Admin assistant and voice: free, with the same Groq key
+
+The round button of the admin (or Ctrl/⌘ + J) takes a request in Moroccan Darija, French, Arabic or English, spoken or typed:
+"صاوب ليا فاكتورة ل Atlas Films، مونطاج ب 5000 درهم", "sift lih la facture", "werri liya les factures li ma khellsouch".
+It prepares quotes, invoices, clients, employees and e-mails, finds documents and opens pages.
+
+- **Nothing is saved or sent before you press the button on the card.** When a name is not clear, the card asks which client it is.
+- One command is one small request (`api/_lib/assistant-free.js`), so that it fits the free limits, which it shares with the website texts.
+- Groq receives what you say or type, the assistant's previous answers and a short summary of the cards of the conversation
+  (client name, lines, amounts). The client list, the catalogue, search results and e-mail addresses found by the site are not sent.
+- Speech: Chrome, Edge and Safari use the browser's own recognition (Google's or Apple's service). Elsewhere the recording goes to
+  Groq (Whisper), which is weaker in Darija. Recordings are not stored by the site.
+- E-mails leave from the company address of the commercial settings, with `RESEND_API_KEY` (or `SMTP_*`), and replies come back there.
+  An invoice or a quote is sent as its online link.
+
+### Client messages and photos in the assistant: Claude (optional, paid)
 
 1. Create a key at **console.anthropic.com → API keys**. Set a monthly spend limit there (Billing → Limits).
 2. Vercel → Project → **Settings → Environment Variables** → add `ANTHROPIC_API_KEY`, tick **Sensitive**, and
@@ -53,15 +68,12 @@ texts never use the paid key, even when the free quota is used up.
 
 What uses it:
 - **✨ buttons** for live-chat replies and e-mails to clients (and for website texts only when there is no `GROQ_API_KEY`).
-- **AI assistant** (round button at the bottom of the admin, or Ctrl/⌘ + J): type or dictate a request
-  ("crée un devis pour …", "ajoute le client …", "ajoute un employé …"). It searches clients, the catalogue and
-  staff, then shows what it wants to create. **Nothing is saved until you confirm.** Every user can turn it off
-  (and back on from **My account**); the admin keeps working manually.
+- **AI assistant**: requests with a photo, and every request when there is no `GROQ_API_KEY`.
 - **ID-card scan** (staff form; uses `GROQ_API_KEY` when it is set, about one card a minute, and Groq labels its photo model a preview): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
   address for review. The photo sent for the scan is not stored. CIN recto/verso images you choose to keep are stored
   privately in the database, never in the public media library.
 
-Without the key, AI buttons are hidden and the assistant shows how to enable it.
+Without either key, AI buttons are hidden and the assistant shows how to enable it.
 
 ## 3. Uploaded files (media library)
 
