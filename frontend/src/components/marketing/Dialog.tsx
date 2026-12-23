@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { useI18n } from "../../lib/i18n";
 
 /** Window of the public website (offer popup, referral link): keeps the keyboard inside, closes with Escape or outside. */
-export function Dialog({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
+export function Dialog({ open, onClose, label, wide = false, children }: { open: boolean; onClose: () => void; label: string; wide?: boolean; children: ReactNode }) {
   const { t, dir } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -49,9 +49,9 @@ export function Dialog({ open, onClose, label, children }: { open: boolean; onCl
             initial={{ y: 40 }}
             animate={{ y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ y: 40 }}
-            className="relative max-h-[92svh] w-full max-w-[480px] overflow-y-auto rounded-t-[28px] border border-white/12 bg-ink-2 p-7 outline-none sm:rounded-[28px] sm:p-10"
+            className={`relative max-h-[92svh] w-full overflow-y-auto rounded-t-[28px] border border-white/12 bg-ink-2 outline-none sm:rounded-[28px] ${wide ? "max-w-[480px] md:max-w-[1000px] lg:aspect-video" : "max-w-[480px] p-7 sm:p-10"}`}
           >
-            <button type="button" onClick={onClose} aria-label={t("nav.close")} className="absolute end-4 top-4 grid h-11 w-11 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white">
+            <button type="button" onClick={onClose} aria-label={t("nav.close")} className="absolute end-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
