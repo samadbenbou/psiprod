@@ -1,8 +1,10 @@
-# PSIPROD — https://www.psiprod.com
+# PSIPROD — https://psiprod.com
 User-agent: *
 Allow: /
+# The text of the pages: without it, Google sees "Page not found" on the blog articles.
+Allow: /api/site
 Disallow: /admin
 Disallow: /api/
 Disallow: /doc/
 
-Sitemap: https://www.psiprod.com/sitemap.xml
+Sitemap: https://psiprod.com/sitemap.xml
