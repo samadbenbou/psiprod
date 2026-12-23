@@ -3,6 +3,7 @@
  * Leads: people who left their e-mail address (offer popup, newsletter, bookings, referral links).
  *
  *   public  POST /api/popup                 sign up for the welcome discount
+ *           GET  /api/popup?code=           may this browser see the popup again? (its lead was deleted)
  *           GET/POST /api/unsubscribe/:token  confirmation page / unsubscribe (also one-click from mail apps)
  *   admin   GET  /api/admin/leads?q=&status=&source=&consent=1
  *           GET  /api/admin/leads/export    CSV
@@ -19,7 +20,7 @@ import { recordEvent } from './analytics.js';
 import { one, query, rateLimit, rows } from './db.js';
 import { clientIp, escapeHtml, fail, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { csvCell } from './marketing.js';
-import { TODAY, clip, emailKey, issueCoupon, langOf, popupSettings, saveLead, tx } from './promo.js';
+import { TODAY, clip, emailKey, isCode, issueCoupon, langOf, popupSettings, saveLead, tx } from './promo.js';
 import { deliverAll, promoMail, promoMailReady, promoSender, welcomeMail } from './promo-mail.js';
 
 /** @typedef {import('node:http').IncomingMessage & { body?: unknown }} Req */
@@ -35,8 +36,23 @@ const subscribe = (db, lead) =>
 
 /* ------------------------------------------------------------ popup */
 
+/**
+ * The welcome offer of a person whose lead was deleted starts again: an unused code is removed, a used one stays with its booking
+ * but no longer counts. @param {import('./promo.js').Db} db @param {string} key
+ */
+async function forgetWelcome(db, key) {
+  await db.query(`DELETE FROM coupons k WHERE k.email_key = $1 AND k.source = 'welcome' AND NOT EXISTS (SELECT 1 FROM coupon_redemptions WHERE coupon_id = k.id AND status <> 'released')`, [key]);
+  await db.query(`UPDATE coupons SET source = 'retired', active = false WHERE email_key = $1 AND source = 'welcome'`, [key]);
+}
+
 /** POST /api/popup { email, consent, lang, website (honeypot) } @param {Req} req @param {Res} res @param {string} method */
 export async function popupRoute(req, res, method) {
+  if (method === 'GET') {
+    if (!(await rateLimit('popup_check', clientIp(req), 60, 600))) fail(429, 'too_many_requests');
+    const code = str(queryOf(req).code);
+    const known = isCode(code) && (await one(`SELECT 1 FROM coupons k JOIN leads l ON l.email_key = k.email_key WHERE k.code = $1 AND k.source = 'welcome'`, [code]));
+    return sendJson(res, 200, { again: !known });
+  }
   if (method !== 'POST') fail(405, 'method_not_allowed');
   const input = await jsonBody(req);
   if (input.website) return sendJson(res, 201, { ok: true, code: '' });
@@ -45,13 +61,20 @@ export async function popupRoute(req, res, method) {
   const email = str(input.email).trim().toLowerCase();
   if (!isEmail(email)) fail(422, 'validation', { fields: { email: 'invalid' } });
   const ip = clientIp(req);
-  if (!(await rateLimit('popup', ip, 5, 3600))) fail(429, 'too_many_requests');
+  // Offices and mobile networks share one address: leave room for several people.
+  if (!(await rateLimit('popup', ip, 20, 3600))) fail(429, 'too_many_requests');
 
+  const key = emailKey(email);
   const { lead, coupon } = await tx(async (c) => {
+    // One sign-up at a time for the same person.
+    await c.query(`SELECT pg_advisory_xact_lock(hashtext('popup:' || $1))`, [key]);
+    const known = (await c.query('SELECT 1 FROM leads WHERE email_key = $1 LIMIT 1', [key])).rows.length > 0;
     const l = await saveLead(c, { email, lang: langOf(input.lang), source: 'popup', consent: input.consent === true, ip });
     if (input.consent === true) await subscribe(c, l);
-    // One welcome discount per person, and only before their first booking.
-    const had = (await c.query(`SELECT 1 FROM coupons WHERE email_key = $1 AND source = 'welcome' UNION ALL SELECT 1 FROM service_orders WHERE email_key = $1 AND status <> 'cancelled' LIMIT 1`, [emailKey(email)])).rows.length;
+    // One welcome discount per person, and only before their first booking. Everybody who signed up or booked is a lead:
+    // without one, the team deleted this person and the address may be used again.
+    if (!known) await forgetWelcome(c, key);
+    const had = known && (await c.query(`SELECT 1 FROM coupons WHERE email_key = $1 AND source = 'welcome' UNION ALL SELECT 1 FROM service_orders WHERE email_key = $1 AND status <> 'cancelled' LIMIT 1`, [key])).rows.length;
     if (had) return { lead: l, coupon: null };
     const issued = await issueCoupon(c, { prefix: 'WELCOME-', type: p.discount_type, value: p.discount_value, min: p.min_order, days: p.valid_days, email, source: 'welcome', description: 'Offre de bienvenue' });
     await c.query('UPDATE leads SET coupon_id = $2 WHERE id = $1', [l.id, issued.id]);

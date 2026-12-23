@@ -58,7 +58,7 @@ export default function LeadsPage() {
     }
   };
   const remove = async (l: Lead) => {
-    if (!(await fb.confirm({ title: "Delete this lead?", text: "The address is also removed from the newsletter list.", confirmLabel: "Delete", danger: true }))) return;
+    if (!(await fb.confirm({ title: "Delete this lead?", text: "The address is also removed from the newsletter list. This person can then sign up for the welcome offer again.", confirmLabel: "Delete", danger: true }))) return;
     try {
       await api(`admin/leads/${l.id}`, { method: "DELETE" });
       fb.success("Deleted");

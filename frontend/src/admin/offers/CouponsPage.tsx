@@ -18,7 +18,7 @@ export type Coupon = {
   expires_on: string | null;
   expired: boolean | null;
   email: string;
-  source: "admin" | "welcome" | "referral";
+  source: "admin" | "welcome" | "referral" | "retired";
   active: boolean;
 };
 type Draft = { id?: number; code: string; description: string; discount_type: string; discount_value: string; min_order: string; max_uses: string; expires_on: string; active: boolean };
