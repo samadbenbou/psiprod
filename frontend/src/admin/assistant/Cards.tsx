@@ -17,18 +17,44 @@ import { pendingFromBlob, uploadPending } from "./StaffFiles";
 import { sendPrefill, stashImages, type CinImages, type StaffFill } from "./store";
 
 export type ClientData = Partial<Party> & { name: string };
-type Base = { id: string; status?: "open" | "done" | "edited" | "cancelled"; link?: string; linkLabel?: string };
+type Base = { id: string; status?: "open" | "done" | "edited" | "cancelled"; link?: string; linkLabel?: string; /** corrects the card that was waiting */ replaces?: boolean };
+type Candidate = { id: number; name: string; ice?: string; city?: string };
 export type DocProposal = Base & {
   type: "create_quote" | "create_invoice";
   client: { id: number; name: string; ice?: string } | null;
   new_client: ClientData | null;
   doc: { type: "quote" | "invoice"; client_id: number | null; date: string; due_date: string; subject: string; currency: Currency; tax_mode: TaxMode; lines: Line[]; discount_type: "percent" | "amount"; discount_value: number; notes: string };
+  /** Clients that sound like the one that was said: the user has to choose. */
+  candidates?: Candidate[];
+  /** Lines whose price was neither said nor found in the catalogue. */
+  missing_prices?: number[];
 };
-export type ClientProposal = Base & { type: "create_client"; data: ClientData };
+export type ClientProposal = Base & { type: "create_client"; data: ClientData; similar?: { id: number; name: string }[] };
+type DocRef = { id: number; type: "quote" | "invoice"; number: string; client: string; date: string; total: number; currency: Currency };
+export type EmailProposal = Base & {
+  type: "send_email";
+  heard: string;
+  to: string;
+  client: { id: number; name: string } | null;
+  people: { id: number; name: string; email: string }[];
+  subject: string;
+  message: string;
+  document: DocRef | null;
+  documents: DocRef[];
+  ready: boolean;
+};
+export type ResultsProposal = Base & {
+  type: "results";
+  what: "invoices" | "quotes" | "clients" | "catalog" | "staff";
+  query: string;
+  count: number;
+  items: { title: string; sub?: string; date?: string; amount?: number; currency?: Currency; path: string }[];
+  remaining?: { currency: Currency; amount: number }[];
+};
 export type StaffProposal = Base & { type: "create_staff"; data: StaffFill; warnings?: string[]; images?: CinImages };
 export type FillProposal = Base & { type: "fill_form"; form: "staff"; data: StaffFill; warnings?: string[]; images?: CinImages };
 export type NavProposal = Base & { type: "navigate"; path: string; label: string };
-export type Proposal = DocProposal | ClientProposal | StaffProposal | FillProposal | NavProposal;
+export type Proposal = DocProposal | ClientProposal | StaffProposal | FillProposal | NavProposal | EmailProposal | ResultsProposal;
 
 const isDoc = (p: Proposal): p is DocProposal => p.type === "create_quote" || p.type === "create_invoice";
 
@@ -40,17 +66,21 @@ export function proposalSummary(p: Proposal) {
   const ref = p.linkLabel ? ` (${p.linkLabel})` : "";
   if (isDoc(p)) {
     const t = computeTotals(p.doc.lines, p.doc.tax_mode, p.doc.discount_type, p.doc.discount_value);
-    return `[Card ${p.id} ${p.type}: client ${p.client?.name || p.new_client?.name || "?"}, ${p.doc.lines.length} line(s), total ${t.total} ${p.doc.currency} - ${st}${ref}]`;
+    const lines = p.doc.lines.slice(0, 6).map((l) => `${l.qty} x ${l.name} @ ${l.price}`).join("; ");
+    return `[Card ${p.id} ${p.type}: client ${p.client?.name || p.new_client?.name || "?"}, ${lines}, total ${t.total} ${p.doc.currency} - ${st}${ref}]`;
   }
   if (p.type === "create_client") return `[Card ${p.id} create_client: ${p.data.name} - ${st}${ref}]`;
   if (p.type === "create_staff") return `[Card ${p.id} create_staff: ${String(p.data.name || "")} - ${st}${ref}]`;
   if (p.type === "fill_form") return `[Staff form filled with ${Object.keys(p.data).length} field(s)]`;
+  if (p.type === "send_email") return `[Card ${p.id} write_email: to ${p.client?.name || p.heard || "the address given"}, subject "${p.subject}"${p.document ? `, with ${p.document.number}` : ""} - ${st}]`;
+  // What was found stays in the browser: it is not sent to the AI.
+  if (p.type === "results") return `[Showed ${p.count} result(s): ${p.what} "${p.query}"]`;
   return `[Opened page ${p.path}]`;
 }
 
 /* ------------------------------------------------------------------ shared bits */
 
-function Shell({ icon, title, sub, children, status, link, linkLabel }: { icon: ReactNode; title: ReactNode; sub?: ReactNode; children?: ReactNode; status?: Base["status"]; link?: string; linkLabel?: string }) {
+function Shell({ icon, title, sub, children, status, link, linkLabel, doneLabel = "Enregistré" }: { icon: ReactNode; title: ReactNode; sub?: ReactNode; children?: ReactNode; status?: Base["status"]; link?: string; linkLabel?: string; doneLabel?: string }) {
   return (
     <div className={cn("mt-2 overflow-hidden rounded-xl border bg-surface", status === "cancelled" ? "border-fg/[0.06] opacity-60" : "border-fg/10 shadow-sm")}>
       <div className="flex items-start gap-2.5 border-b border-fg/[0.06] px-3 py-2.5">
@@ -62,7 +92,7 @@ function Shell({ icon, title, sub, children, status, link, linkLabel }: { icon: 
         {status === "done" && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
             <Icon name="check" className="h-3 w-3" />
-            {tr("Enregistré")}
+            {tr(doneLabel)}
           </span>
         )}
         {status === "edited" && <span className="shrink-0 rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300">{tr("Ouvert dans le formulaire")}</span>}
@@ -122,13 +152,25 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
   const [lines, setLines] = useState<Line[]>(p.doc.lines);
   const [busy, setBusy] = useState<"" | "confirm" | "edit">("");
   const [err, setErr] = useState("");
+  const [toPrice, setToPrice] = useState<Line[]>(() => (p.missing_prices || []).map((i) => p.doc.lines[i]).filter(Boolean));
+  const mustChoose = !!p.candidates?.length && !p.client;
+  const [choice, setChoice] = useState("");
   const meta = DOC_META[p.doc.type];
   const open = !p.status || p.status === "open";
   const totals = useMemo(() => computeTotals(lines, p.doc.tax_mode, p.doc.discount_type, p.doc.discount_value), [lines, p.doc]);
   const cur = p.doc.currency;
   const clientName = p.client?.name || p.new_client?.name || "";
 
-  const setLine = (i: number, patch: Partial<Line>) => setLines((l) => l.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const setLine = (i: number, patch: Partial<Line>) => {
+    const next = { ...lines[i], ...patch };
+    setToPrice((l) => (l.includes(lines[i]) ? [...l.filter((x) => x !== lines[i]), ...(next.price ? [] : [next])] : l));
+    setLines((l) => l.map((x, j) => (j === i ? next : x)));
+  };
+  const blocked = () => {
+    if (mustChoose && !choice) return tr("Choisissez le client.");
+    if (lines.some((l) => toPrice.includes(l))) return tr("Indiquez le prix manquant.");
+    return "";
+  };
 
   const docBody = (clientId: number) => {
     const isQuote = p.doc.type === "quote";
@@ -160,6 +202,11 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
 
   const clientId = async () => {
     if (p.client) return p.client.id;
+    const picked = p.candidates?.find((c) => String(c.id) === choice);
+    if (picked) {
+      onChange({ client: { id: picked.id, name: picked.name, ice: picked.ice }, new_client: null } as Partial<Proposal>);
+      return picked.id;
+    }
     if (!p.new_client) throw new Error(tr("Client manquant."));
     const c = await createClient(p.new_client);
     // The client now exists: a second click must not create it again.
@@ -170,6 +217,7 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
   const confirm = async () => {
     setErr("");
     if (!lines.length) return setErr(tr("Ajoutez au moins une ligne."));
+    if (blocked()) return setErr(blocked());
     setBusy("confirm");
     try {
       const cid = await clientId();
@@ -184,6 +232,7 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
 
   const edit = async () => {
     setErr("");
+    if (mustChoose && !choice) return setErr(tr("Choisissez le client."));
     setBusy("edit");
     try {
       const cid = await clientId();
@@ -212,7 +261,21 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
       link={p.link}
       linkLabel={p.linkLabel}
     >
-      {p.new_client && open && (
+      {mustChoose && open && (
+        <label className="block bg-amber-400/[0.08] px-3 py-2.5 text-xs text-amber-800 dark:text-amber-300">
+          <span className="mb-1 block font-medium">{tr("J’ai entendu « {name} ». C’est quel client ?", { name: p.new_client?.name || "" })}</span>
+          <select value={choice} onChange={(e) => (setChoice(e.target.value), setErr(""))} className={cn(cellInput, "text-fg")}>
+            <option value="">{tr("Choisir…")}</option>
+            {p.candidates!.map((c) => (
+              <option key={c.id} value={c.id}>
+                {[c.name, c.city].filter(Boolean).join(" · ")}
+              </option>
+            ))}
+            <option value="new">{tr("Nouveau client : {name}", { name: p.new_client?.name || "" })}</option>
+          </select>
+        </label>
+      )}
+      {p.new_client && open && (!mustChoose || choice === "new") && (
         <p className="flex items-start gap-2 bg-sky-500/[0.06] px-3 py-2 text-xs text-sky-700 dark:text-sky-300">
           <Icon name="plus" className="mt-px h-3.5 w-3.5 shrink-0" />
           {tr("Nouveau client : {name} sera créé à la confirmation.", { name: p.new_client.name })}
@@ -235,7 +298,7 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
                 <>
                   <input type="number" min={0} step="any" value={l.qty ?? 1} onChange={(e) => setLine(i, { qty: Math.max(0, Number(e.target.value) || 0) })} className={cn(cellInput, "w-16")} aria-label={tr("Quantité")} dir="ltr" />
                   <span className="shrink-0">{l.unit || ""} ×</span>
-                  <input type="number" min={0} step="0.01" value={l.price ?? 0} onChange={(e) => setLine(i, { price: Math.max(0, Number(e.target.value) || 0) })} className={cn(cellInput, "w-24")} aria-label={p.doc.tax_mode === "ttc" ? tr("Prix unitaire TTC") : tr("Prix unitaire HT")} dir="ltr" />
+                  <input type="number" min={0} step="0.01" value={l.price ?? 0} onChange={(e) => setLine(i, { price: Math.max(0, Number(e.target.value) || 0) })} className={cn(cellInput, "w-24", toPrice.includes(l) && "border-brand bg-brand/[0.05]")} aria-label={p.doc.tax_mode === "ttc" ? tr("Prix unitaire TTC") : tr("Prix unitaire HT")} dir="ltr" />
                 </>
               ) : (
                 <span dir="ltr">
@@ -244,6 +307,7 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
               )}
               <span className="ms-auto shrink-0 font-semibold tabular-nums text-fg/80">{money((l.qty || 0) * (l.price || 0) * (1 - (l.discount || 0) / 100), cur)}</span>
             </div>
+            {open && toPrice.includes(l) && <p className="mt-1 text-[11.5px] font-medium text-brand-600 dark:text-red-400">{tr("Prix à indiquer")}</p>}
             {!!l.discount && <p className="mt-0.5 text-[11px] text-fg/45">{tr("Remise {n} %", { n: l.discount })}</p>}
           </li>
         ))}
@@ -265,7 +329,7 @@ export function DocCard({ p, onChange, onNavigate }: CardProps<DocProposal>) {
           {err}
         </p>
       )}
-      {open && <Actions busy={busy} onConfirm={confirm} onEdit={edit} onCancel={() => onChange({ status: "cancelled" })} confirmLabel={p.doc.type === "quote" ? "Créer le devis" : "Créer la facture"} editLabel={p.new_client ? "Créer le client et modifier" : "Modifier"} />}
+      {open && <Actions busy={busy} onConfirm={confirm} onEdit={edit} onCancel={() => onChange({ status: "cancelled" })} confirmLabel={p.doc.type === "quote" ? "Créer le devis" : "Créer la facture"} editLabel={p.new_client && (!mustChoose || choice === "new") ? "Créer le client et modifier" : "Modifier"} />}
     </Shell>
   );
 }
@@ -309,6 +373,19 @@ export function ClientCard({ p, onChange, onNavigate }: CardProps<ClientProposal
   };
   return (
     <Shell icon={<Icon name="clients" className="h-4 w-4" />} title={tr("Nouveau client")} sub={d.type === "individual" ? tr("Particulier") : tr("Entreprise")} status={p.status} link={p.link} linkLabel={p.linkLabel}>
+      {open && !!p.similar?.length && (
+        <div className="bg-amber-400/[0.08] px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+          {tr("Un client proche existe déjà :")}{" "}
+          {p.similar.map((c, i) => (
+            <span key={c.id}>
+              {i > 0 && ", "}
+              <Link to={`/admin/sales/clients/${c.id}`} onClick={onNavigate} className="font-semibold underline">
+                {c.name}
+              </Link>
+            </span>
+          ))}
+        </div>
+      )}
       {open ? (
         <div className="grid grid-cols-2 gap-2 px-3 py-2.5">
           <div className="col-span-2 flex gap-1 rounded-lg bg-fg/[0.04] p-0.5 text-xs font-medium">
@@ -481,6 +558,152 @@ export function StaffCard({ p, onChange, onNavigate }: CardProps<StaffProposal>)
   );
 }
 
+/* ------------------------------------------------------------------ e-mail */
+
+export function EmailCard({ p, onChange }: CardProps<EmailProposal>) {
+  const [to, setTo] = useState(p.to);
+  const [person, setPerson] = useState("");
+  const [subject, setSubject] = useState(p.subject);
+  const [message, setMessage] = useState(p.message);
+  const [docId, setDocId] = useState(p.document ? String(p.document.id) : "");
+  const [busy, setBusy] = useState<"" | "confirm" | "edit">("");
+  const [err, setErr] = useState("");
+  const open = !p.status || p.status === "open";
+  const doc = p.documents.find((d) => String(d.id) === docId) || null;
+  const docLabel = (d: DocRef) => `${d.number} · ${d.client} · ${money(d.total, d.currency)}`;
+  const area = cn(cellInput, "h-auto resize-y py-1.5 leading-relaxed");
+
+  const check = () => {
+    if (p.documents.length && !doc) return tr("Choisissez le document à envoyer.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to.trim())) return tr("Indiquez l’adresse e-mail du destinataire.");
+    if (!subject.trim() || !message.trim()) return tr("L’objet et le message sont obligatoires.");
+    return "";
+  };
+  const send = async () => {
+    const problem = check();
+    setErr(problem);
+    if (problem) return;
+    setBusy("confirm");
+    try {
+      await api("admin/assistant/send-email", { method: "POST", json: { to: to.trim(), subject, message, document_id: doc?.id ?? null } });
+      onChange({ status: "done", to: to.trim(), subject, message, document: doc } as Partial<Proposal>);
+    } catch (e) {
+      setErr(errorMessage(e));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <Shell icon={<Icon name="mail" className="h-4 w-4" />} title={p.client ? tr("E-mail à {name}", { name: p.client.name }) : tr("E-mail")} sub={open ? tr("Relisez, puis envoyez.") : <span dir="ltr">{to}</span>} status={p.status} doneLabel="Envoyé">
+      {open ? (
+        <div className="space-y-2 px-3 py-2.5">
+          {p.people.length > 0 && (
+            <label className="block rounded-lg bg-amber-400/[0.08] px-2.5 py-2 text-xs text-amber-800 dark:text-amber-300">
+              <span className="mb-1 block font-medium">{tr("J’ai entendu « {name} ». C’est quel client ?", { name: p.heard })}</span>
+              <select
+                value={person}
+                onChange={(e) => {
+                  setPerson(e.target.value);
+                  setTo(p.people.find((c) => String(c.id) === e.target.value)?.email || "");
+                }}
+                className={cn(cellInput, "text-fg")}
+              >
+                <option value="">{tr("Choisir…")}</option>
+                {p.people.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {[c.name, c.email || tr("sans e-mail")].join(" · ")}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="block">
+            <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr("Destinataire")}</span>
+            <input type="email" dir="ltr" value={to} onChange={(e) => setTo(e.target.value)} className={cellInput} />
+          </label>
+          {p.documents.length > 0 && (
+            <label className="block">
+              <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr("Document (lien en ligne ajouté au message)")}</span>
+              <select value={docId} onChange={(e) => setDocId(e.target.value)} className={cellInput}>
+                {!p.document && <option value="">{tr("Choisir…")}</option>}
+                {p.documents.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {docLabel(d)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="block">
+            <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr("Objet")}</span>
+            <input dir="auto" value={subject} onChange={(e) => setSubject(e.target.value)} className={cellInput} />
+          </label>
+          <label className="block">
+            <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr("Message")}</span>
+            <textarea dir="auto" rows={7} value={message} onChange={(e) => setMessage(e.target.value)} className={area} />
+          </label>
+          {!p.ready && <p className="text-xs text-amber-800 dark:text-amber-300">{tr("L’envoi d’e-mails n’est pas encore configuré sur le site.")}</p>}
+        </div>
+      ) : (
+        <dl className="px-3 py-2">
+          <Row label="Objet" value={subject} />
+          {doc && <Row label="Document" value={doc.number} />}
+        </dl>
+      )}
+      {err && (
+        <p role="alert" className="border-t border-fg/[0.06] px-3 py-2 text-xs text-brand-600 dark:text-red-400">
+          {err}
+        </p>
+      )}
+      {open && <Actions busy={busy} disabled={!p.ready} onConfirm={send} onCancel={() => onChange({ status: "cancelled" })} confirmLabel="Envoyer l’e-mail" />}
+    </Shell>
+  );
+}
+
+/* ------------------------------------------------------------------ search results */
+
+const RESULTS: Record<ResultsProposal["what"], [string, string, string]> = {
+  invoices: ["Factures", "invoice", "/admin/sales/invoices"],
+  quotes: ["Devis", "quote", "/admin/sales/quotes"],
+  clients: ["Clients", "clients", "/admin/sales/clients"],
+  catalog: ["Produits & Services", "box", "/admin/catalog"],
+  staff: ["Personnel", "team", "/admin/staff"],
+};
+
+export function ResultsCard({ p, onNavigate }: CardProps<ResultsProposal>) {
+  const [label, icon, all] = RESULTS[p.what];
+  return (
+    <Shell icon={<Icon name={icon} className="h-4 w-4" />} title={p.query ? `${tr(label)} · ${p.query}` : tr(label)} sub={p.count ? trn(p.count, "{n} résultat", "{n} résultats", { n: p.count }) : tr("Aucun résultat")}>
+      {!!p.remaining?.length && (
+        <dl className="border-b border-fg/[0.06] px-3 py-1.5">
+          {p.remaining.map((r) => (
+            <Row key={r.currency} label="Reste à payer" value={money(r.amount, r.currency)} />
+          ))}
+        </dl>
+      )}
+      <ul className="divide-y divide-fg/[0.05]">
+        {p.items.map((x, i) => (
+          <li key={i}>
+            <Link to={x.path} onClick={onNavigate} className="flex items-center gap-3 px-3 py-2 text-[13px] hover:bg-fg/[0.03]">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-medium">{x.title}</span>
+                <span className="block truncate text-xs text-fg/50">{[x.date && dateFr(x.date), x.sub].filter(Boolean).join(" · ")}</span>
+              </span>
+              {x.amount !== undefined && <span className="shrink-0 font-semibold tabular-nums">{money(x.amount, x.currency || "MAD")}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {p.count > p.items.length && (
+        <Link to={all} onClick={onNavigate} className="block border-t border-fg/[0.06] px-3 py-2 text-[13px] font-medium text-brand-600 dark:text-red-400">
+          {tr("Tout voir")}
+        </Link>
+      )}
+    </Shell>
+  );
+}
+
 /* ------------------------------------------------------------------ form filled / page opened */
 
 export function FillCard({ p }: { p: FillProposal }) {
@@ -513,5 +736,7 @@ export function ProposalView({ p, onChange, onNavigate }: CardProps<Proposal>) {
   if (p.type === "create_client") return <ClientCard p={p} onChange={onChange} onNavigate={onNavigate} />;
   if (p.type === "create_staff") return <StaffCard p={p} onChange={onChange} onNavigate={onNavigate} />;
   if (p.type === "fill_form") return <FillCard p={p} />;
+  if (p.type === "send_email") return <EmailCard p={p} onChange={onChange} onNavigate={onNavigate} />;
+  if (p.type === "results") return <ResultsCard p={p} onChange={onChange} onNavigate={onNavigate} />;
   return <NavChip p={p} />;
 }

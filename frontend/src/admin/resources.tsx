@@ -8,6 +8,7 @@ import { cn } from "../lib/utils";
 import { FaqLanguagesButton, LangChips, faqLangSummary } from "./chat/FaqLanguages";
 import { CaptionsField, SeoField, TrTextField } from "./marketing/fields";
 import { AiAssist } from "./ai";
+import { CorrectAllButton } from "./CorrectAll";
 import { GalleryField, MediaField, MediaThumb } from "./media";
 import { ProductionVideosPanel, VideoLinkField, VideoThumb, YoutubeImportButton, videoSourceLabel } from "./videos";
 import {
@@ -645,6 +646,11 @@ export function ResourceList({ def }: { def: ResourceDef }) {
     }
   };
 
+  const applyCorrections = async (id: number, patch: Record<string, string>) => {
+    const r = await api<{ item: Row }>(`admin/${def.key}/${id}`, { method: "PUT", json: patch });
+    setData({ items: (itemsRef.current = itemsRef.current.map((x) => (x.id === id ? r.item : x))) });
+  };
+
   const remove = async (row: Row) => {
     const ok = await fb.confirm({ title: `Delete this ${trNode(def.singular)}?`, text: `“${def.title(row)}” will be permanently deleted. This cannot be undone.`, confirmLabel: "Delete", danger: true });
     if (!ok) return;
@@ -664,6 +670,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
         description={trNode(def.description)}
         actions={
           <>
+            {def.key === "posts" && <CorrectAllButton rows={items} onApply={applyCorrections} />}
             {def.listActions?.({ refs: refList, group: groupFilter, reload: () => void reload() })}
             <Link to={`/admin/${def.key}/new${group && groupFilter ? `?${group.field}=${groupFilter}` : ""}`} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600">
               <Icon name="plus" /> {tr("New")} {trNode(def.singular)}
@@ -1072,6 +1079,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
                 <Icon name="external" className="h-4 w-4" /> {tr("View on site")}
               </a>
             )}
+            {def.key === "posts" && <CorrectAllButton single rows={[form]} onApply={(_, patch) => setForm((f) => ({ ...(f ?? {}), ...patch }))} />}
             {!isNew && (
               <Button variant="danger" icon="trash" onClick={() => void remove()}>
                 {tr("Delete")}

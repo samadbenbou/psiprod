@@ -2039,11 +2039,6 @@
   "en": "E-mail sending is not configured (SMTP_* variables on Vercel).",
   "ar": "إرسال البريد الإلكتروني غير مهيأ (متغيرات SMTP_* على Vercel)."
  },
- "La clé de l'assistant IA est refusée. Vérifiez ANTHROPIC_API_KEY.": {
-  "fr": "La clé de l'assistant IA est refusée. Vérifiez ANTHROPIC_API_KEY.",
-  "en": "The AI assistant key was rejected. Check ANTHROPIC_API_KEY.",
-  "ar": "تم رفض مفتاح مساعد الذكاء الاصطناعي. تحقق من ANTHROPIC_API_KEY."
- },
  "La configuration a expiré. Recommencez.": {
   "fr": "La configuration a expiré. Recommencez.",
   "en": "The setup has expired. Start again.",
@@ -2358,5 +2353,135 @@
   "fr": "Vous",
   "en": "You",
   "ar": "أنت"
+ },
+ "L'IA n'est pas configurée (clé gratuite GROQ_API_KEY manquante).": {
+  "fr": "L'IA n'est pas configurée (clé gratuite GROQ_API_KEY manquante).",
+  "en": "The AI is not configured (missing free GROQ_API_KEY key).",
+  "ar": "الذكاء الاصطناعي غير مهيأ (المفتاح المجاني GROQ_API_KEY مفقود)."
+ },
+ "La limite gratuite du jour est atteinte. Réessayez demain.": {
+  "fr": "La limite gratuite du jour est atteinte. Réessayez demain.",
+  "en": "Today's free limit is reached. Try again tomorrow.",
+  "ar": "تم بلوغ الحد المجاني لهذا اليوم. أعد المحاولة غدًا."
+ },
+ "La clé de l'IA est refusée. Vérifiez GROQ_API_KEY ou ANTHROPIC_API_KEY dans Vercel.": {
+  "fr": "La clé de l'IA est refusée. Vérifiez GROQ_API_KEY ou ANTHROPIC_API_KEY dans Vercel.",
+  "en": "The AI key was rejected. Check GROQ_API_KEY or ANTHROPIC_API_KEY in Vercel.",
+  "ar": "تم رفض مفتاح الذكاء الاصطناعي. تحقق من GROQ_API_KEY أو ANTHROPIC_API_KEY في Vercel."
+ },
+ "(clé gratuite de console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.": {
+  "fr": "(clé gratuite de console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.",
+  "en": "(free key from console.groq.com) in Vercel → Settings → Environment Variables, then redeploy.",
+  "ar": "(مفتاح مجاني من console.groq.com) في Vercel → Settings → Environment Variables، ثم أعد النشر."
+ },
+ "Limite gratuite par minute atteinte, reprise dans {n} s…": {
+  "fr": "Limite gratuite par minute atteinte, reprise dans {n} s…",
+  "en": "Free limit per minute reached, resuming in {n} s…",
+  "ar": "تم بلوغ الحد المجاني في الدقيقة، الاستئناف خلال {n} ث…"
+ },
+ "{n} partie(s) laissée(s) telle(s) quelle(s) : l'IA avait modifié un lien, un titre ou trop de texte.": {
+  "fr": "{n} partie(s) laissée(s) telle(s) quelle(s) : l'IA avait modifié un lien, un titre ou trop de texte.",
+  "en": "{n} part(s) left as they were: the AI had changed a link, a heading or too much text.",
+  "ar": "تُركت {n} من الأجزاء كما هي: غيّر الذكاء الاصطناعي رابطًا أو عنوانًا أو جزءًا كبيرًا من النص."
+ },
+ "Corriger tout avec l'IA": {
+  "fr": "Corriger tout avec l'IA",
+  "en": "Correct everything with AI",
+  "ar": "تصحيح الكل بالذكاء الاصطناعي"
+ },
+ "Extrait": {
+  "fr": "Extrait",
+  "en": "Excerpt",
+  "ar": "المقتطف"
+ },
+ "Corrections ajoutées. Relisez puis enregistrez.": {
+  "fr": "Corrections ajoutées. Relisez puis enregistrez.",
+  "en": "Corrections added. Review, then save.",
+  "ar": "أضيفت التصحيحات. راجعها ثم احفظ."
+ },
+ "Corrections enregistrées": {
+  "fr": "Corrections enregistrées",
+  "en": "Corrections saved",
+  "ar": "تم حفظ التصحيحات"
+ },
+ "Abandonner les corrections ?": {
+  "fr": "Abandonner les corrections ?",
+  "en": "Discard the corrections?",
+  "ar": "هل تريد التخلي عن التصحيحات؟"
+ },
+ "Les propositions de l'IA qui ne sont pas appliquées seront perdues.": {
+  "fr": "Les propositions de l'IA qui ne sont pas appliquées seront perdues.",
+  "en": "AI suggestions that are not applied will be lost.",
+  "ar": "ستُفقد اقتراحات الذكاء الاصطناعي غير المطبقة."
+ },
+ "Abandonner": {
+  "fr": "Abandonner",
+  "en": "Discard",
+  "ar": "تخلٍّ"
+ },
+ "Lancer la correction": {
+  "fr": "Lancer la correction",
+  "en": "Start correcting",
+  "ar": "بدء التصحيح"
+ },
+ "Arrêter et voir les corrections": {
+  "fr": "Arrêter et voir les corrections",
+  "en": "Stop and see the corrections",
+  "ar": "إيقاف وعرض التصحيحات"
+ },
+ "Ne rien changer": {
+  "fr": "Ne rien changer",
+  "en": "Change nothing",
+  "ar": "عدم تغيير شيء"
+ },
+ "Appliquer ({n})": {
+  "fr": "Appliquer ({n})",
+  "en": "Apply ({n})",
+  "ar": "تطبيق ({n})"
+ },
+ "Enregistrer sur le site ({n})": {
+  "fr": "Enregistrer sur le site ({n})",
+  "en": "Save to the website ({n})",
+  "ar": "حفظ على الموقع ({n})"
+ },
+ "L'IA corrige l'orthographe, la grammaire et la typographie du titre, de l'extrait et de l'article, puis propose le titre, la description et les mots-clés Google, dans chaque langue remplie. Vous relisez tout avant d'appliquer.": {
+  "fr": "L'IA corrige l'orthographe, la grammaire et la typographie du titre, de l'extrait et de l'article, puis propose le titre, la description et les mots-clés Google, dans chaque langue remplie. Vous relisez tout avant d'appliquer.",
+  "en": "The AI corrects spelling, grammar and typography in the title, excerpt and article, then suggests the Google title, description and keywords, in every language that has text. You review everything before applying.",
+  "ar": "يصحح الذكاء الاصطناعي الإملاء والقواعد وعلامات الترقيم في العنوان والمقتطف والمقال، ثم يقترح عنوان Google ووصفه وكلماته المفتاحية بكل لغة مكتوبة. تراجع كل شيء قبل التطبيق."
+ },
+ "Ajoutez la clé gratuite GROQ_API_KEY (console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.": {
+  "fr": "Ajoutez la clé gratuite GROQ_API_KEY (console.groq.com) dans Vercel → Settings → Environment Variables, puis redéployez.",
+  "en": "Add the free GROQ_API_KEY key (console.groq.com) in Vercel → Settings → Environment Variables, then redeploy.",
+  "ar": "أضف المفتاح المجاني GROQ_API_KEY (console.groq.com) في Vercel → Settings → Environment Variables، ثم أعد النشر."
+ },
+ "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 5 articles de ce type par jour. Gardez cette page ouverte.": {
+  "fr": "Service gratuit : comptez quelques minutes par long article en trois langues, et environ 5 articles de ce type par jour. Gardez cette page ouverte.",
+  "en": "Free service: allow a few minutes per long article in three languages, and about 5 such articles a day. Keep this page open.",
+  "ar": "خدمة مجانية: يحتاج كل مقال طويل بثلاث لغات إلى بضع دقائق، ونحو 5 مقالات من هذا النوع في اليوم. أبقِ هذه الصفحة مفتوحة."
+ },
+ "Aucun article avec un titre et un texte dans la même langue.": {
+  "fr": "Aucun article avec un titre et un texte dans la même langue.",
+  "en": "No article has a title and a text in the same language.",
+  "ar": "لا يوجد مقال له عنوان ونص باللغة نفسها."
+ },
+ "Correction en cours…": {
+  "fr": "Correction en cours…",
+  "en": "Correcting…",
+  "ar": "جارٍ التصحيح…"
+ },
+ "Les corrections déjà faites sont ci-dessous.": {
+  "fr": "Les corrections déjà faites sont ci-dessous.",
+  "en": "The corrections already made are below.",
+  "ar": "التصحيحات المنجزة موجودة أدناه."
+ },
+ "Aucune correction à proposer.": {
+  "fr": "Aucune correction à proposer.",
+  "en": "No corrections to suggest.",
+  "ar": "لا توجد تصحيحات مقترحة."
+ },
+ "Non appliqué": {
+  "fr": "Non appliqué",
+  "en": "Not applied",
+  "ar": "غير مطبق"
  }
 }

@@ -863,6 +863,7 @@ function Composer({ conv, msgs, onSent }: { conv: Conv; msgs: Msg[]; onSent: (r:
           lang={asLang(conv.lang)}
           value={text}
           resource="live_chat"
+          personal
           up
           alignStart
           multiline

@@ -17,7 +17,7 @@ import { ProposalView, proposalSummary, type Proposal } from "./Cards";
 import { CinScanBox, type ScanOutcome } from "./CinScan";
 import { AIcon } from "./icons";
 import { downscale, type Shot } from "./image";
-import { useSpeech, type SpeechError } from "./speech";
+import { VOICE_LANGS, readVoiceLang, saveVoiceLang, useSpeech, type SpeechError, type VoiceLang } from "./speech";
 import { loadAiStatus, openForm, setAssistantEnabled, setAssistantOpen, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
 
 type Img = { url: string; base64?: string; blob?: Blob };
@@ -133,6 +133,7 @@ const QUICK: Quick[] = [
   { id: "client", icon: "clients", label: "Ajouter un client…", text: "Ajoute le client ", need: "biz" },
   { id: "scan", icon: "idcard", label: "Scanner une CIN…", scan: true, need: "staff" },
   { id: "staff", icon: "team", label: "Ajouter un employé…", text: "Ajoute l’employé ", need: "staff" },
+  { id: "email", icon: "mail", label: "Écrire un e-mail…", text: "Écris un e-mail à ", need: "biz" },
   { id: "find", icon: "search", label: "Retrouver un document…", text: "Cherche les factures de ", need: "biz" },
   { id: "open", icon: "external", label: "Ouvrir une page…", text: "Ouvre ", need: "any" },
 ];
@@ -232,7 +233,16 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   const canStaff = ai ? ai.can.staff : can("staff");
   const configured = ai?.enabled !== false;
 
-  const speech = useSpeech(uiLang(), (t) => setInput(base.current ? `${base.current} ${t}` : t));
+  const photos = !!ai?.photos;
+
+  const [voice, setVoice] = useState<VoiceLang>(readVoiceLang);
+  const withBase = (t: string) => (base.current ? `${base.current} ${t}` : t);
+  // A spoken command is sent as soon as it is finished: the card that comes back is what the user checks.
+  const speech = useSpeech(voice, !!ai?.record, {
+    onText: (t) => setInput(withBase(t)),
+    onDone: (t) => void send({ text: withBase(t), images: imgs, voice: true }),
+    onFail: (e) => setNote(errorMessage(e)),
+  });
 
   useEffect(() => saveChat(msgs), [msgs]);
   useEffect(() => {
@@ -277,6 +287,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
     setAttachMenu(false);
     const list = Array.from(files || []).filter((f) => f.type.startsWith("image/"));
     if (!list.length) return;
+    if (!photos) return setNote("Les photos ne sont pas lues par l’IA gratuite. Décrivez votre demande.");
     const room = 2 - imgs.length;
     if (room <= 0) return setNote("Deux photos maximum par message (par exemple recto et verso).");
     const out: Img[] = [];
@@ -309,11 +320,12 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
 
   /* ---------------------------------------------------------------- send */
 
-  const send = async (retry?: { text: string; images: Img[] }) => {
+  const send = async (given?: { text: string; images: Img[]; voice?: boolean }) => {
     if (busy) return;
-    if (speech.listening) speech.stop();
-    const images = retry ? retry.images : imgs;
-    const text = (retry ? retry.text : input).trim() || (images.length ? tr("Voici la photo.") : "");
+    if (speech.listening || speech.writing) speech.cancel();
+    const retry = given?.voice ? undefined : given;
+    const images = given ? given.images : imgs;
+    const text = (given ? given.text : input).trim() || (images.length ? tr("Voici la photo.") : "");
     if (!text) return;
     setNote("");
     const userMsg: Msg = { id: uid(), role: "user", text, images };
@@ -363,7 +375,9 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
         }
         return { ...p, status: "open" as const };
       });
-      setMsgs((l) => [...l, { id: uid(), role: "assistant", text: r.reply || (proposals.length ? "" : tr("Je n’ai pas compris. Pouvez-vous reformuler ?")), proposals }]);
+      const replaced = new Set(proposals.filter((p) => p.replaces).map((p) => p.type));
+      const drop = (l: Msg[]) => (replaced.size ? l.map((m) => (m.role === "assistant" ? { ...m, proposals: m.proposals?.map((p) => (replaced.has(p.type) && (!p.status || p.status === "open") ? { ...p, status: "cancelled" as const } : p)) } : m)) : l);
+      setMsgs((l) => [...drop(l), { id: uid(), role: "assistant", text: r.reply || (proposals.length ? "" : tr("Je n’ai pas compris. Pouvez-vous reformuler ?")), proposals }]);
       if (navigated) afterNavigate();
     } catch (e) {
       if (ctrl.signal.aborted) {
@@ -388,7 +402,6 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   const toggleMic = () => {
     setNote("");
     speech.clearError();
-    if (!speech.supported) return setNote(SPEECH_ERRORS.unsupported);
     if (speech.listening) return speech.stop();
     base.current = input.trim();
     speech.start();
@@ -464,7 +477,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   };
 
   const firstName = (user?.name || "").split(/\s+/)[0];
-  const quicks = QUICK.filter((q) => (q.need === "biz" ? canBiz : q.need === "staff" ? canStaff : !canBiz && !canStaff));
+  const quicks = QUICK.filter((q) => (!q.scan || !!ai?.scan) && (q.need === "biz" ? canBiz : q.need === "staff" ? canStaff : !canBiz && !canStaff));
   const shortcuts = SHORTCUTS.filter((s) => (s.need === "biz" ? can("biz") : can("staff")));
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
@@ -506,7 +519,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
             </h2>
             <p className="flex items-center gap-1.5 truncate text-xs text-fg/50">
               <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", !configured ? "bg-fg/30" : busy ? "animate-pulse bg-amber-500" : "bg-emerald-500")} />
-              {!configured ? tr("Non configuré") : busy ? tr("Réfléchit…") : tr("Prêt · texte, voix ou photo")}
+              {!configured ? tr("Non configuré") : busy ? tr("Réfléchit…") : photos ? tr("Prêt · texte, voix ou photo") : tr("Prêt · texte ou voix")}
             </p>
           </div>
           {msgs.length > 0 && <IconButton icon="refresh" label="Nouvelle conversation" onClick={() => (abort.current?.abort(), setMsgs([]), setNote(""), taRef.current?.focus())} />}
@@ -530,6 +543,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                     <Icon name="shield" className="h-3.5 w-3.5 shrink-0" />
                     {tr("Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.")}
                   </p>
+                  {ai?.record && <p className="mt-1 ps-5 text-[11.5px] text-fg/40">{tr("Votre demande passe par des services externes : Groq (IA), et Google ou Apple pour la voix.")}</p>}
                   <div className="mt-4 grid gap-1.5">
                     {quicks.map((q) => (
                       <button key={q.id} type="button" onClick={() => quick(q)} className="group flex items-center gap-3 rounded-xl border border-fg/[0.08] bg-surface px-3 py-2.5 text-start text-sm font-medium transition-colors hover:border-brand/30 hover:bg-brand/[0.03]">
@@ -589,11 +603,16 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                     <span key={i} className="w-[3px] animate-pulse rounded-full bg-brand" style={{ animationDelay: `${i * 0.15}s`, height: `${h}%` }} />
                   ))}
                 </span>
-                {tr("J’écoute… parlez, puis touchez le micro pour arrêter.")}
+                {tr("J’écoute… la demande part toute seule quand vous vous taisez.")}
+              </p>
+            )}
+            {speech.writing && (
+              <p className="mb-1.5 text-xs font-medium text-fg/55" role="status">
+                {tr("J’écris ce que vous avez dit…")}
               </p>
             )}
             <div className={cn("flex items-end gap-1.5 rounded-2xl border bg-canvas p-1.5 transition-colors", speech.listening ? "border-brand/50" : "border-fg/[0.12] focus-within:border-brand/60 focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.08)]")}>
-              <div className="relative">
+              {photos && <div className="relative">
                 <button
                   type="button"
                   onClick={() => (touch ? setAttachMenu((v) => !v) : fileRef.current?.click())}
@@ -617,7 +636,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                     </button>
                   </div>
                 )}
-              </div>
+              </div>}
               <textarea
                 ref={taRef}
                 value={input}
@@ -633,7 +652,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
               <button
                 type="button"
                 onClick={toggleMic}
-                disabled={busy}
+                disabled={busy || speech.writing}
                 className={cn("relative grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors disabled:opacity-40", speech.listening ? "bg-brand text-white" : "text-fg/55 hover:bg-fg/5 hover:text-fg")}
                 aria-label={speech.listening ? tr("Arrêter la dictée") : tr("Dicter")}
                 aria-pressed={speech.listening}
@@ -652,7 +671,29 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                 </button>
               )}
             </div>
-            {!mobile && <p className="mt-1.5 truncate px-1 text-[11px] text-fg/40">{tr("Entrée : envoyer · Maj+Entrée : nouvelle ligne")}</p>}
+            <div className="mt-1.5 flex items-center justify-between gap-3 px-1 text-[11px] text-fg/50">
+              <label className="flex min-w-0 items-center gap-1.5">
+                <AIcon name="mic" className="h-3.5 w-3.5 shrink-0" />
+                <span className="shrink-0">{tr("Je parle en")}</span>
+                <select
+                  value={voice}
+                  disabled={speech.listening || speech.writing}
+                  onChange={(e) => {
+                    const v = e.target.value as VoiceLang;
+                    setVoice(v);
+                    saveVoiceLang(v);
+                  }}
+                  className="min-w-0 cursor-pointer rounded-md bg-transparent py-1 font-semibold text-fg/75 outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  {VOICE_LANGS.map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!mobile && <span className="truncate text-fg/40">{tr("Entrée : envoyer")}</span>}
+            </div>
             <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => (void addFiles(e.target.files), (e.target.value = ""))} />
             <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => (void addFiles(e.target.files), (e.target.value = ""))} />
           </div>
@@ -772,10 +813,10 @@ function NotConfigured({ admin, shortcuts, onNavigate }: { admin: boolean; short
         </p>
         {admin ? (
           <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-fg/70">
-            <p>{tr("La clé ANTHROPIC_API_KEY est manquante sur le serveur. Pour activer l’assistant :")}</p>
+            <p>{tr("L’assistant utilise une IA gratuite (Groq). Pour l’activer :")}</p>
             <ol className="list-decimal space-y-1 ps-5">
-              <li>{tr("Créez une clé API sur console.anthropic.com.")}</li>
-              <li>{tr("Dans Vercel : projet → Settings → Environment Variables, ajoutez ANTHROPIC_API_KEY.")}</li>
+              <li>{tr("Créez une clé gratuite sur console.groq.com (sans carte bancaire).")}</li>
+              <li>{tr("Dans Vercel : projet → Settings → Environment Variables, ajoutez GROQ_API_KEY.")}</li>
               <li>{tr("Redéployez le site.")}</li>
             </ol>
           </div>
