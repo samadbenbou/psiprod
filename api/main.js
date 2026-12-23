@@ -42,8 +42,14 @@ import { calendarAdminRoute, calendarRoute } from './_lib/calendar.js';
 import { cookiesAdminRoute, couponsAdminRoute, popupAdminRoute, referralPublicRoute, referralsAdminRoute } from './_lib/promo-admin.js';
 import { leadsAdminRoute, popupRoute, unsubscribeRoute } from './_lib/promo-leads.js';
 import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
-import { currentAccount, mailAccountsRoute, mailRoute } from './_lib/webmail.js';
+import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
+
+const CONTACT_WORDS = {
+  en: { subject: 'Website enquiry', name: 'Name', email: 'Email', phone: 'Phone', company: 'Company', service: 'Service', budget: 'Budget' },
+  fr: { subject: 'Demande depuis le site', name: 'Nom', email: 'E-mail', phone: 'Téléphone', company: 'Société', service: 'Service', budget: 'Budget' },
+  ar: { subject: 'طلب من الموقع', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'الهاتف', company: 'الشركة', service: 'الخدمة', budget: 'الميزانية' },
+};
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -138,12 +144,24 @@ async function route(req, res) {
     );
     const id = saved.rows[0].id;
     pushToAdmins('inbox', row.service || row.budget ? 'quote' : 'message', { name, text: [[row.service, row.budget].filter(Boolean).join(' · '), message].filter(Boolean).join('\n'), url: `/admin/messages?id=${id}`, tag: `msg-${id}` });
+    // In the inbox of contact@psiprod.com too. The words are in the client's language: they are quoted in the answer.
+    const messageId = `<website-${id}-${crypto.randomUUID()}@psiprod.com>`;
+    const words = CONTACT_WORDS[/** @type {keyof typeof CONTACT_WORDS} */ (lang)];
+    const details = [[words.name, name], [words.email, email], [words.phone, row.phone], [words.company, row.company], [words.service, row.service], [words.budget, row.budget]];
+    try {
+      await receiveWebsiteMessage({
+        from: email, fromName: name, messageId, subject: [words.subject, row.service].filter(Boolean).join(' - '),
+        text: `${message}\n\n--\n${details.filter(([, v]) => v).map((d) => d.join(': ')).join('\n')}\n`,
+      });
+    } catch (e) {
+      console.error('PSIPROD contact message not put in the mailbox:', /** @type {Error} */ (e)?.message); // it is in the admin
+    }
     if (mailConfigured()) {
       const settings = await settingsAll();
       const to = str(settings.notify_email || settings.contact_email);
       if (isEmail(to)) {
         const text = `Name: ${name}\nEmail: ${email}\nPhone: ${row.phone}\nCompany: ${row.company}\nService: ${row.service}\nBudget: ${row.budget}\nLanguage: ${lang}\n\n${message}\n`;
-        waitUntil(sendMail({ to, subject: `New website enquiry - ${name}`, text, replyTo: email }).catch((e) => console.error('PSIPROD mail failed:', e?.message)));
+        waitUntil(sendMail({ to, subject: `New website enquiry - ${name}`, text, replyTo: email, messageId }).catch((e) => console.error('PSIPROD mail failed:', e?.message)));
       }
     }
     waitUntil(recordEvent(req, 'contact', '/contact').catch(() => {}));

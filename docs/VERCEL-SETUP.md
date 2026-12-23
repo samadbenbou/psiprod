@@ -124,6 +124,8 @@ mailbox). Messages, chats and applications always appear in the admin even witho
 
 - Outgoing messages go through Resend. Scheduled messages wait at Resend (30 days at most), so cancelling or moving one
   needs a key with **Full access**: with a *Sending access* key, sending and scheduling work but cancelling is refused.
+- Messages of the website's contact form go straight to the inbox of `contact@psiprod.com` (create it in
+  **/admin → Comptes mail**; until then, to the first admin mailbox). This needs no variable.
 - Incoming messages arrive on `POST /api/mail/inbound` with the header `x-webhook-secret: MAIL_WEBHOOK_SECRET`.
   Spam is sorted there; "Spam" and "Not spam" in the webmail teach the mailbox its own list of senders.
 - Browser notifications need no variable: the keys are created on first use and kept in the database.

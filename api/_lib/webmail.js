@@ -135,11 +135,13 @@ export async function inboundMailRoute(req, res, method) {
     account = await one('SELECT id FROM mail_accounts WHERE email = $1 AND is_active = true', [addr]);
     if (account) break;
   }
-  if (!account) account = await one(`SELECT id FROM mail_accounts WHERE role = 'admin' AND is_active = true ORDER BY id ASC LIMIT 1`);
+  if (!account) account = await defaultMailbox();
   if (!account) return sendJson(res, 200, { ok: true, ignored: true });
 
   if (f.messageId) {
-    const dup = await one('SELECT id FROM mail_messages WHERE account_id = $1 AND message_id = $2 LIMIT 1', [account.id, f.messageId]);
+    // Some services drop the angle brackets of the Message-ID.
+    const bare = f.messageId.replace(/^<|>$/g, '');
+    const dup = await one('SELECT id FROM mail_messages WHERE account_id = $1 AND message_id IN ($2, $3) LIMIT 1', [account.id, bare, `<${bare}>`]);
     if (dup) return sendJson(res, 200, { ok: true, id: dup.id, duplicate: true });
   }
 
@@ -180,6 +182,32 @@ export async function inboundMailRoute(req, res, method) {
   const note = { title: f.fromName || f.from, body: f.subject, url: '/mail', tag: `mail-${row.id}`, channel: /** @type {const} */ ('mail') };
   if (!isSpam) waitUntil(pushNewMail(account.id, note).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
   return sendJson(res, 200, { ok: true, id: row.id });
+}
+
+/** Mailbox of the messages that have no mailbox of their own. @returns {Promise<{ id: number } | null>} */
+const defaultMailbox = () => one(`SELECT id FROM mail_accounts WHERE role = 'admin' AND is_active = true ORDER BY id ASC LIMIT 1`);
+
+const WEBSITE_MAILBOX = `contact@${DOMAIN}`;
+
+/**
+ * Puts a message of the website's contact form in the inbox of contact@psiprod.com (or of the default mailbox while that
+ * one does not exist), as if the client had written it: "Reply" answers the client from the business address.
+ * @param {{ from: string, fromName: string, subject: string, text: string, messageId: string }} m
+ *   messageId is also the one of the e-mail sent by the website, so a copy forwarded here is not stored twice.
+ */
+export async function receiveWebsiteMessage(m) {
+  const account = (await one('SELECT id FROM mail_accounts WHERE email = $1 AND is_active = true', [WEBSITE_MAILBOX])) || (await defaultMailbox());
+  if (!account) return;
+  const from = m.from.toLowerCase();
+  const rule = await one('SELECT is_spam FROM mail_spam_rules WHERE account_id = $1 AND address = $2', [account.id, from]);
+  const isSpam = !!rule?.is_spam;
+  const row = await one(
+    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, subject, body_text, message_id, folder, is_spam, from_name)
+     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    [account.id, from, WEBSITE_MAILBOX, m.subject, m.text, m.messageId, isSpam ? 'spam' : 'inbox', isSpam, m.fromName],
+  );
+  // The admin users are told by pushToAdmins('inbox'): their devices do not ring twice.
+  if (!isSpam) waitUntil(pushNewMail(account.id, { title: m.fromName, body: m.subject, url: '/mail', tag: `mail-${row.id}`, channel: 'mail' }, 'inbox').catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
 }
 
 /* ============================================================ webmail session */
