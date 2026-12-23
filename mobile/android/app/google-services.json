@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "431343022388",
+    "project_id": "psiprod-58f0f",
+    "storage_bucket": "psiprod-58f0f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:431343022388:android:e1502b7537bee163b57561",
+        "android_client_info": {
+          "package_name": "com.psiprod.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcymZRAlBVqj6en7gC3NW7i67lRaq6da0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
