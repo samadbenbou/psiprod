@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import { api, ApiError } from "../lib/api";
@@ -12,7 +13,7 @@ import { cn } from "../lib/utils";
 type Status = "idle" | "sending" | "sent" | "error";
 
 export default function Contact() {
-  const { t, tf, lang } = useI18n();
+  const { t, tf, lang, path } = useI18n();
   const { settings, services } = useSiteData();
   useTitle(t("meta.contact.title"));
   const [status, setStatus] = useState<Status>("idle");
@@ -155,6 +156,12 @@ export default function Contact() {
             <a href={`mailto:${settings.contact_email}`} className="link-underline text-xl font-semibold">
               {settings.contact_email}
             </a>
+          </InfoBlock>
+          <InfoBlock label={t("nav.support")}>
+            <p className="text-white/60">{t("contact.info.support")}</p>
+            <Link to={path("/support")} className="link-underline mt-2 inline-block text-xl font-semibold">
+              {t("support.submit")}
+            </Link>
           </InfoBlock>
           <InfoBlock label={t("footer.follow")}>
             <div className="flex flex-wrap gap-2">

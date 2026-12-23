@@ -75,7 +75,7 @@ function preferredLang(req, defaultLang) {
 // Last path segment that looks like a file name (slugs never contain a dot).
 const FILE_EXT = /\.(js|mjs|css|map|json|txt|xml|png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|mov|mp3|pdf|woff2?|ttf|otf)$/i;
 
-const PAGES = ['about', 'team', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'careers', 'order'];
+const PAGES = ['about', 'team', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'careers', 'order', 'support'];
 
 /**
  * Detail pages: URL section => table, image column, description column, extra SQL condition.
@@ -122,6 +122,7 @@ const HERO_TEXTS = /** @type {Record<string, [string[], string[]]>} */ ({
   works: [['works.hero.title'], ['works.hero.text']],
   contact: [['contact.hero.title'], ['contact.hero.text']],
   blog: [['blog.hero.title'], ['blog.hero.text']],
+  support: [['support.title'], ['support.text']],
 });
 
 /** Contract type (admin) => schema.org employmentType. */

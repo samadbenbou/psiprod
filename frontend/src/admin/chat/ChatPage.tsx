@@ -3,9 +3,10 @@ import { Link, useSearchParams } from "react-router";
 import { ApiError, api } from "../../lib/api";
 import type { Lang } from "../../lib/types";
 import { cn } from "../../lib/utils";
+import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../../lib/voice";
 import { useAdmin } from "../context";
 import { AiAssist } from "../ai";
-import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, LangTabs, Loading, PageHeader, SaveBar, Select, Spinner, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, LangTabs, Loading, Modal, PageHeader, SaveBar, Select, Spinner, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
 import { FaqLanguages } from "./FaqLanguages";
 import { tr, trNode, uiLocale } from "../i18n";
 import { timeAgo } from "../notifications";
@@ -41,7 +42,7 @@ type Conv = {
   message_count?: number;
 };
 
-type Meta = { kind?: string; suggestions?: { id: number; question: string }[]; link?: string; question?: string; need_contact?: boolean } | null;
+type Meta = { kind?: string; audio?: number; seconds?: number; /** Who transferred the chat. */ by?: string; suggestions?: { id: number; question: string }[]; link?: string; question?: string; need_contact?: boolean } | null;
 
 type Msg = {
   id: number;
@@ -444,6 +445,7 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [showInfo, setShowInfo] = useState(false);
+  const [transferring, setTransferring] = useState(false);
   const lastId = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
@@ -572,7 +574,7 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
           </div>
           <div className="flex items-center gap-1">
             {item.needs_reply && item.status === "open" && (
-              <span className="hidden sm:block">
+              <span className="hidden sm:block xl:hidden 2xl:block">
                 <Button size="sm" variant="ghost" icon="check" loading={busy === "handled"} onClick={() => void patch({ needs_reply: false }, "handled", "Marked as handled")}>
                   {tr("Mark handled")}
                 </Button>
@@ -587,6 +589,7 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
                 {tr("Reopen")}
               </Button>
             )}
+            {(!item.agent_id || item.agent_id === user?.id || user?.role === "admin") && <IconButton icon="convert" label={tr("Transfer to a colleague")} onClick={() => setTransferring(true)} />}
             <IconButton icon="idcard" label={tr("Visitor details")} onClick={() => setShowInfo((v) => !v)} className={cn("xl:hidden", showInfo && "bg-fg/5 text-fg")} />
             <IconButton icon="trash" label={tr("Delete conversation")} onClick={() => void remove()} className="hover:text-brand" />
           </div>
@@ -619,7 +622,7 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
                     <span className="rounded-full bg-fg/[0.05] px-2.5 py-1 text-[11px] font-medium text-fg/45">{dayLabel(m.created_at)}</span>
                   </div>
                 )}
-                <Bubble m={m} lang={lang} />
+                <Bubble m={m} lang={lang} conv={id} />
               </div>
             );
           })}
@@ -642,7 +645,87 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
       <aside className="hidden w-[280px] shrink-0 overflow-y-auto border-s border-fg/[0.07] xl:block">
         <VisitorInfo item={item} busy={busy} patch={patch} />
       </aside>
+      {transferring && (
+        <TransferModal
+          conv={item}
+          onClose={() => setTransferring(false)}
+          onDone={(r) => {
+            setTransferring(false);
+            stick.current = true;
+            merge(r.messages);
+            setItem(r.item);
+            onPatch(r.item, r.messages[r.messages.length - 1]);
+            onChange();
+            fb.success(tr("Chat transferred to {name}", { name: r.item.agent_name }));
+          }}
+          onRefused={() => void load()}
+        />
+      )}
     </div>
+  );
+}
+
+type Colleague = { id: number; name: string; photo: string; title: Record<Lang, string> };
+
+/** Hand the chat to the colleague whose speciality it is: they are notified and the visitor sees their name. */
+function TransferModal({ conv, onClose, onDone, onRefused }: { conv: Conv; onClose: () => void; onDone: (r: { messages: Msg[]; item: Conv }) => void; onRefused: () => void }) {
+  const fb = useFeedback();
+  const { user } = useAdmin();
+  const { data } = useLoad<{ items: Colleague[] }>("admin/chat/agents");
+  const [busy, setBusy] = useState(0);
+  const list = data?.items.filter((a) => a.id !== conv.agent_id && a.id !== user?.id) ?? [];
+  const lang = asLang(uiLocale().slice(0, 2));
+
+  const transfer = async (to: number) => {
+    setBusy(to);
+    try {
+      onDone(await api(`admin/chat/conversations/${conv.id}/transfer`, { method: "POST", json: { to } }));
+    } catch (e) {
+      fb.error(e);
+      setBusy(0);
+      if (e instanceof ApiError && e.data?.error === "chat_taken") {
+        onRefused();
+        onClose();
+      }
+    }
+  };
+
+  return (
+    <Modal open onClose={onClose} title={tr("Transfer this chat")} size="sm">
+      {!data ? (
+        <Loading />
+      ) : (
+        <>
+          <p className="mb-3 text-sm text-fg/55">{tr("Your colleague gets a notification, and the visitor sees who continues with them.")}</p>
+          <ul className="-mx-2">
+            {list.map((a) => (
+              <li key={a.id}>
+                <button type="button" disabled={!!busy} onClick={() => void transfer(a.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start hover:bg-fg/[0.04] disabled:opacity-50">
+                  {a.photo ? (
+                    <img src={a.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fg/[0.07] text-sm font-semibold text-fg/70">{initials(a)}</span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{a.name}</span>
+                    <span className="block truncate text-xs text-fg/50">{a.title[lang] || a.title.fr || a.title.en}</span>
+                  </span>
+                  {busy === a.id ? <Spinner className="h-4 w-4" /> : <Icon name="chevronRight" className="h-4 w-4 text-fg/35 rtl:-scale-x-100" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className={cn("text-[13px] text-fg/50", list.length > 0 && "mt-3 border-t border-fg/[0.06] pt-3")}>
+            {tr("Only colleagues with an account that opens the live chat are listed.")}{" "}
+            {user?.role === "admin" && (
+              <Link to="/admin/users" className="font-medium text-brand hover:underline">
+                {tr("Add an account")}
+              </Link>
+            )}
+          </p>
+        </>
+      )}
+    </Modal>
   );
 }
 
@@ -656,13 +739,21 @@ const KIND_NOTE: Record<string, string> = {
   lang: "Visitor switched language",
 };
 
-function Bubble({ m, lang }: { m: Msg; lang: Lang }) {
+function Bubble({ m, lang, conv }: { m: Msg; lang: Lang; conv: number }) {
   if (m.sender === "system") {
     return (
       <div className="flex items-center gap-3 py-1 text-[11.5px] text-fg/40">
         <span className="h-px flex-1 bg-fg/[0.08]" />
         <span>
-          <span className="font-semibold text-fg/60">{m.agent_name || m.body}</span> {tr("joined ·")} {clock(m.created_at)}
+          {m.meta?.kind === "transferred" ? (
+            <>
+              {tr("{from} transferred the chat to {name}", { from: m.meta.by ?? "", name: m.agent_name })} · {clock(m.created_at)}
+            </>
+          ) : (
+            <>
+              <span className="font-semibold text-fg/60">{m.agent_name || m.body}</span> {tr("joined ·")} {clock(m.created_at)}
+            </>
+          )}
         </span>
         <span className="h-px flex-1 bg-fg/[0.08]" />
       </div>
@@ -683,7 +774,11 @@ function Bubble({ m, lang }: { m: Msg; lang: Lang }) {
         )}
         dir="auto"
       >
-        {linkify(m.body, m.sender === "agent" ? "underline underline-offset-2" : "text-brand underline-offset-2 hover:underline")}
+        {m.meta?.audio ? (
+          <VoicePlayer path={`admin/chat/conversations/${conv}/audio/${m.meta.audio}`} seconds={m.meta.seconds ?? 0} play={tr("Play")} pause={tr("Pause")} />
+        ) : (
+          linkify(m.body, m.sender === "agent" ? "underline underline-offset-2" : "text-brand underline-offset-2 hover:underline")
+        )}
         {m.sender === "bot" && !!m.meta?.suggestions?.length && (
           <span className="mt-2 flex flex-wrap gap-1.5">
             {m.meta.suggestions.map((s) => (
@@ -845,6 +940,7 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
   const [picker, setPicker] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
   const draftKey = `psi_chat_draft_${conv.id}`;
+  const recorder = useRecorder((denied) => fb.error(tr(denied ? "The microphone is blocked. Allow it in your browser, then try again." : "The microphone could not be used.")));
 
   useEffect(() => {
     setText(sessionStorage.getItem(draftKey) || "");
@@ -878,6 +974,24 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
     }
   };
 
+  /** Voice reply: the recording is kept until it is sent. */
+  const sendVoice = async () => {
+    if (sending) return;
+    setSending(true);
+    try {
+      const audio = await recorder.finish();
+      if (!audio) return;
+      const r = await api<{ messages: Msg[]; item: Conv; emailed: boolean }>(`admin/chat/conversations/${conv.id}/reply`, { method: "POST", json: { audio } });
+      recorder.cancel();
+      onSent(r);
+    } catch (e) {
+      fb.error(e);
+      if (e instanceof ApiError && e.data?.error === "chat_taken") onRefused();
+    } finally {
+      setSending(false);
+    }
+  };
+
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
@@ -901,7 +1015,20 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
     <div className="relative border-t border-fg/[0.06] bg-surface p-3 sm:p-4">
       {conv.status === "closed" && <p className="mb-2 text-xs text-fg/45">{tr("This conversation is closed. Sending a reply reopens it.")}</p>}
       {picker && <FaqPicker lang={asLang(conv.lang)} onPick={insert} onClose={() => setPicker(false)} />}
-      <div className="flex items-end gap-2 rounded-xl border border-fg/[0.12] bg-surface p-1.5 transition-[border-color,box-shadow] focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]">
+      {recorder.status !== "idle" && (
+        <div className="flex items-center gap-2 rounded-xl border border-brand/50 bg-surface p-1.5">
+          <IconButton icon="trash" label={tr("Delete the recording")} onClick={recorder.cancel} disabled={sending} className="h-9 w-9 shrink-0" />
+          <span className="flex min-w-0 flex-1 items-center gap-2 text-sm" role="status">
+            <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full bg-brand", recorder.status === "recording" && "animate-pulse")} aria-hidden="true" />
+            {tr(recorder.status === "recording" ? "Recording…" : "Ready to send")}
+          </span>
+          <span className="text-sm tabular-nums text-fg/60">{voiceTime(recorder.seconds)}</span>
+          <Button variant="primary" size="sm" icon="reply" loading={sending} onClick={() => void sendVoice()} className="h-9 shrink-0">
+            {tr("Send")}
+          </Button>
+        </div>
+      )}
+      <div className={cn(recorder.status !== "idle" && "hidden", "flex items-end gap-2 rounded-xl border border-fg/[0.12] bg-surface p-1.5 transition-[border-color,box-shadow] focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]")}>
         <IconButton icon="texts" label={tr("Insert an FAQ answer")} onClick={() => setPicker((v) => !v)} className={cn("h-9 w-9 shrink-0", picker && "bg-fg/5 text-fg")} aria-expanded={picker} />
         <AiAssist
           field="chat_reply"
@@ -932,6 +1059,7 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
           aria-label={tr("Reply")}
           className="max-h-[200px] min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-sm leading-relaxed text-fg outline-none placeholder:text-fg/35"
         />
+        {!text.trim() && canRecord() && <IconButton icon="mic" label={tr("Record a voice message")} onClick={() => void recorder.start()} disabled={sending} className="h-9 w-9 shrink-0" />}
         <Button variant="primary" size="sm" icon="reply" loading={sending} disabled={!text.trim()} onClick={() => void send()} className="h-9 shrink-0">
           {tr("Send")}
         </Button>

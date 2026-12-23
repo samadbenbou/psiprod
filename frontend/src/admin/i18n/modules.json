@@ -1993,5 +1993,225 @@
   "fr": "Commercial",
   "en": "Sales",
   "ar": "المبيعات"
+ },
+ "Transfer to a colleague": {
+  "fr": "Transférer à un collègue",
+  "en": "Transfer to a colleague",
+  "ar": "تحويل إلى زميل"
+ },
+ "Transfer this chat": {
+  "fr": "Transférer ce chat",
+  "en": "Transfer this chat",
+  "ar": "تحويل هذه المحادثة"
+ },
+ "Your colleague gets a notification, and the visitor sees who continues with them.": {
+  "fr": "Votre collègue reçoit une notification et le visiteur voit qui continue avec lui.",
+  "en": "Your colleague gets a notification, and the visitor sees who continues with them.",
+  "ar": "يتلقى زميلك إشعاراً ويرى الزائر من سيكمل معه."
+ },
+ "Only colleagues with an account that opens the live chat are listed.": {
+  "fr": "Seuls les collègues dont le compte ouvre le live chat sont listés.",
+  "en": "Only colleagues with an account that opens the live chat are listed.",
+  "ar": "تظهر فقط أسماء الزملاء الذين يفتح حسابهم الدردشة المباشرة."
+ },
+ "Add an account": {
+  "fr": "Ajouter un compte",
+  "en": "Add an account",
+  "ar": "إضافة حساب"
+ },
+ "Chat transferred to {name}": {
+  "fr": "Chat transféré à {name}",
+  "en": "Chat transferred to {name}",
+  "ar": "تم تحويل المحادثة إلى {name}"
+ },
+ "{from} transferred the chat to {name}": {
+  "fr": "{from} a transféré le chat à {name}",
+  "en": "{from} transferred the chat to {name}",
+  "ar": "{from} حوّل المحادثة إلى {name}"
+ },
+ "Record a voice message": {
+  "fr": "Enregistrer un message vocal",
+  "en": "Record a voice message",
+  "ar": "تسجيل رسالة صوتية"
+ },
+ "Delete the recording": {
+  "fr": "Supprimer l’enregistrement",
+  "en": "Delete the recording",
+  "ar": "حذف التسجيل"
+ },
+ "Recording…": {
+  "fr": "Enregistrement…",
+  "en": "Recording…",
+  "ar": "جارٍ التسجيل…"
+ },
+ "Ready to send": {
+  "fr": "Prêt à envoyer",
+  "en": "Ready to send",
+  "ar": "جاهز للإرسال"
+ },
+ "Play": {
+  "fr": "Écouter",
+  "en": "Play",
+  "ar": "تشغيل"
+ },
+ "Pause": {
+  "fr": "Pause",
+  "en": "Pause",
+  "ar": "إيقاف مؤقت"
+ },
+ "The microphone is blocked. Allow it in your browser, then try again.": {
+  "fr": "Le micro est bloqué. Autorisez-le dans votre navigateur, puis réessayez.",
+  "en": "The microphone is blocked. Allow it in your browser, then try again.",
+  "ar": "الميكروفون محظور. اسمح به في متصفحك ثم حاول مرة أخرى."
+ },
+ "The microphone could not be used.": {
+  "fr": "Le micro n’a pas pu être utilisé.",
+  "en": "The microphone could not be used.",
+  "ar": "تعذر استخدام الميكروفون."
+ },
+ "This recording cannot be read. Try again, or use another browser.": {
+  "fr": "Cet enregistrement est illisible. Réessayez ou utilisez un autre navigateur.",
+  "en": "This recording cannot be read. Try again, or use another browser.",
+  "ar": "تعذرت قراءة هذا التسجيل. حاول مرة أخرى أو استعمل متصفحاً آخر."
+ },
+ "Complaints & support": {
+  "fr": "Réclamations et support",
+  "en": "Complaints & support",
+  "ar": "الشكايات والدعم"
+ },
+ "Support request": {
+  "fr": "Réclamation",
+  "en": "Support request",
+  "ar": "شكاية"
+ },
+ "une réclamation": {
+  "fr": "une réclamation",
+  "en": "a support request",
+  "ar": "شكاية"
+ },
+ "Tickets opened by clients on the website. The client gets every answer by e-mail, with a private link to follow the ticket.": {
+  "fr": "Tickets ouverts par les clients sur le site. Le client reçoit chaque réponse par e-mail, avec un lien privé pour suivre son ticket.",
+  "en": "Tickets opened by clients on the website. The client gets every answer by e-mail, with a private link to follow the ticket.",
+  "ar": "تذاكر فتحها العملاء على الموقع. يتلقى العميل كل رد عبر البريد الإلكتروني مع رابط خاص لمتابعة تذكرته."
+ },
+ "Waiting for an answer": {
+  "fr": "En attente de réponse",
+  "en": "Waiting for an answer",
+  "ar": "في انتظار الرد"
+ },
+ "Tickets": {
+  "fr": "Tickets",
+  "en": "Tickets",
+  "ar": "التذاكر"
+ },
+ "Ticket": {
+  "fr": "Ticket",
+  "en": "Ticket",
+  "ar": "التذكرة"
+ },
+ "Resolved": {
+  "fr": "Résolu",
+  "en": "Resolved",
+  "ar": "تم الحل"
+ },
+ "Received": {
+  "fr": "Reçu",
+  "en": "Received",
+  "ar": "تم التوصل به"
+ },
+ "Complaint": {
+  "fr": "Réclamation",
+  "en": "Complaint",
+  "ar": "شكاية"
+ },
+ "Technical problem": {
+  "fr": "Problème technique",
+  "en": "Technical problem",
+  "ar": "مشكل تقني"
+ },
+ "Invoice or payment": {
+  "fr": "Facture ou paiement",
+  "en": "Invoice or payment",
+  "ar": "فاتورة أو أداء"
+ },
+ "Search by number, client or subject…": {
+  "fr": "Rechercher par numéro, client ou objet…",
+  "en": "Search by number, client or subject…",
+  "ar": "البحث بالرقم أو العميل أو الموضوع…"
+ },
+ "No ticket matches": {
+  "fr": "Aucun ticket trouvé",
+  "en": "No ticket matches",
+  "ar": "لا توجد تذكرة مطابقة"
+ },
+ "No tickets yet": {
+  "fr": "Aucun ticket pour le moment",
+  "en": "No tickets yet",
+  "ar": "لا توجد تذاكر بعد"
+ },
+ "Clients open them from “Complaints & support”, at the bottom of the website.": {
+  "fr": "Les clients les ouvrent depuis « Réclamations et support », en bas du site.",
+  "en": "Clients open them from “Complaints & support”, at the bottom of the website.",
+  "ar": "يفتحها العملاء من «الشكايات والدعم» أسفل الموقع."
+ },
+ "Assigned to": {
+  "fr": "Attribué à",
+  "en": "Assigned to",
+  "ar": "مسند إلى"
+ },
+ "Nobody": {
+  "fr": "Personne",
+  "en": "Nobody",
+  "ar": "لا أحد"
+ },
+ "Reference": {
+  "fr": "Référence",
+  "en": "Reference",
+  "ar": "المرجع"
+ },
+ "Answer to the client…": {
+  "fr": "Réponse au client…",
+  "en": "Answer to the client…",
+  "ar": "الرد على العميل…"
+ },
+ "Answer sent by e-mail to {email}": {
+  "fr": "Réponse envoyée par e-mail à {email}",
+  "en": "Answer sent by e-mail to {email}",
+  "ar": "تم إرسال الرد عبر البريد الإلكتروني إلى {email}"
+ },
+ "The answer is saved, but the e-mail could not be sent.": {
+  "fr": "La réponse est enregistrée, mais l’e-mail n’a pas pu être envoyé.",
+  "en": "The answer is saved, but the e-mail could not be sent.",
+  "ar": "تم حفظ الرد لكن تعذر إرسال البريد الإلكتروني."
+ },
+ "Mark as resolved": {
+  "fr": "Marquer comme résolu",
+  "en": "Mark as resolved",
+  "ar": "وضع علامة تم الحل"
+ },
+ "Delete this ticket?": {
+  "fr": "Supprimer ce ticket ?",
+  "en": "Delete this ticket?",
+  "ar": "حذف هذه التذكرة؟"
+ },
+ "The ticket and its messages will be permanently deleted.": {
+  "fr": "Le ticket et ses messages seront définitivement supprimés.",
+  "en": "The ticket and its messages will be permanently deleted.",
+  "ar": "سيتم حذف التذكرة ورسائلها نهائياً."
+ },
+ "Ticket deleted": {
+  "fr": "Ticket supprimé",
+  "en": "Ticket deleted",
+  "ar": "تم حذف التذكرة"
+ },
+ "Discard this answer?": {
+  "fr": "Abandonner cette réponse ?",
+  "en": "Discard this answer?",
+  "ar": "تجاهل هذا الرد؟"
+ },
+ "It has not been sent.": {
+  "fr": "Elle n’a pas été envoyée.",
+  "en": "It has not been sent.",
+  "ar": "لم يتم إرساله."
  }
 }
