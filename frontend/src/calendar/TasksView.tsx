@@ -3,7 +3,7 @@ import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
-import { Button, IconButton, Modal, Notice, Spinner } from "../suite/ui";
+import { Button, Modal, Notice, Spinner } from "../suite/ui";
 import { ChecklistView } from "./Checklist";
 import { errorText } from "./form";
 import { CalIcon } from "./icons";
@@ -26,7 +26,9 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
   const [busy, setBusy] = useState<{ task: number; step: number } | null>(null);
   /** Ids ticked for deletion; null when nothing is being selected. */
   const [picked, setPicked] = useState<Set<number> | null>(null);
-  const [deleting, setDeleting] = useState<"ask" | "busy" | null>(null);
+  /** Tasks of the open confirmation. */
+  const [asked, setAsked] = useState<Placed[] | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(() => {
     setFailed(false);
@@ -72,7 +74,8 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
   }, [items, calendars, tz, mine, user.id, now]);
 
   const pick = (e: Placed) => {
-    if (!e.can_edit) return toast(t("You cannot delete a colleague’s task."), "err");
+    // Dimmed while selecting; said in words when it is the first one pressed.
+    if (!e.can_edit) return picked ? undefined : toast(t("You cannot delete a colleague’s task."), "err");
     setPicked((p) => {
       const n = new Set(p);
       if (!n.delete(e.id!)) n.add(e.id!);
@@ -80,14 +83,14 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
     });
   };
   useEffect(() => {
-    if (!picked || deleting) return;
+    if (!picked || asked) return;
     const key = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector('[role="dialog"]') && setPicked(null);
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [picked, deleting]);
+  }, [picked, asked]);
 
   const removePicked = async (list: Placed[]) => {
-    setDeleting("busy");
+    setDeleting(true);
     const gone = await Promise.all(
       list.map((e) => {
         // A series goes as a whole; an occurrence changed on its own goes alone.
@@ -97,7 +100,8 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
     );
     const failures = gone.filter((id) => !id).length;
     setItems((l) => l && l.filter((x) => !gone.includes(x.id!)));
-    setDeleting(null);
+    setDeleting(false);
+    setAsked(null);
     setPicked(null);
     if (failures) toast(t("{n} task(s) could not be deleted.", { n: failures }), "err");
     else toast(t(list.length === 1 ? "Task deleted" : "{n} tasks deleted", { n: list.length }));
@@ -120,7 +124,7 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
   }
 
   const none = !groups.late.length && !groups.today.length && !groups.later.length;
-  const card = (e: Placed, late = false) => <TaskCard key={e.key} e={e} now={now} late={late} me={user.id} busy={busy?.task === e.id ? busy.step : null} onOpen={() => onOpen(e)} onCheck={(s, done) => void check(e, s, done)} picked={picked ? picked.has(e.id!) : null} onPick={() => pick(e)} />;
+  const card = (e: Placed, late = false) => <TaskCard key={e.key} e={e} now={now} late={late} me={user.id} busy={busy?.task === e.id ? busy.step : null} onOpen={() => onOpen(e)} onCheck={(s, done) => void check(e, s, done)} picked={picked ? picked.has(e.id!) : null} onPick={() => pick(e)} onDelete={() => setAsked([e])} />;
   const shown = [...groups.late, ...groups.today, ...groups.later, ...(showDone ? groups.done : [])];
   const mayDelete = shown.filter((e) => e.can_edit);
   // A task finished or removed meanwhile by a colleague is no longer part of the choice.
@@ -137,17 +141,6 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {picked ? (
-        <div className="flex shrink-0 items-center gap-2 border-b border-fg/[0.07] bg-brand/[0.06] p-3 md:px-6">
-          <IconButton icon="x" label={t("Cancel")} onClick={() => setPicked(null)} className="h-10 w-10" />
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold" role="status"><span className="tabular-nums sm:hidden" aria-hidden="true">{chosen.length}</span><span className="max-sm:sr-only">{t("{n} selected", { n: chosen.length })}</span></p>
-          <Button variant="ghost" onClick={() => setPicked(new Set(chosen.length === mayDelete.length ? [] : mayDelete.map((e) => e.id!)))}>{t(chosen.length === mayDelete.length ? "Select none" : "Select all")}</Button>
-          <Button variant="danger" disabled={!chosen.length} onClick={() => setDeleting("ask")}>
-            <I n="trash" />
-            <span className="max-sm:sr-only">{t("Delete")}</span>
-          </Button>
-        </div>
-      ) : (
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-fg/[0.07] p-3 md:px-6">
         <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center rounded-lg border border-fg/10 p-1">
           {[false, true].map((m) => (
@@ -156,35 +149,52 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
             </button>
           ))}
         </div>
-        {mayDelete.length > 0 && (
+        {mayDelete.length > 0 && !picked && (
           <Button variant="ghost" onClick={() => setPicked(new Set())} className="ms-auto max-sm:hidden">
             {t("Select")}
           </Button>
         )}
-        <Button onClick={onCreate} className={cn(mayDelete.length > 0 ? "max-sm:ms-auto" : "ms-auto")}>
+        <Button onClick={onCreate} className={cn(mayDelete.length > 0 && !picked ? "max-sm:ms-auto" : "ms-auto")}>
           <I n="plus" />
           {t("New task")}
         </Button>
       </div>
+      {picked && (
+        <div role="toolbar" aria-label={t("Select")} className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] z-[60] mx-auto flex max-w-xl items-center gap-1 rounded-2xl bg-ink p-2 text-white shadow-2xl ring-1 ring-white/10">
+          <button type="button" onClick={() => setPicked(null)} aria-label={t("Cancel")} title={t("Cancel")} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white">
+            <I n="x" className="h-5 w-5" />
+          </button>
+          <p className="min-w-0 flex-1 truncate text-sm" role="status">
+            <b className="tabular-nums sm:hidden" aria-hidden="true">{chosen.length}</b>
+            <span className="max-sm:sr-only">{t("{n} selected", { n: chosen.length })}</span>
+          </p>
+          <button type="button" onClick={() => setPicked(new Set(chosen.length === mayDelete.length ? [] : mayDelete.map((e) => e.id!)))} className="h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white">
+            {t(chosen.length === mayDelete.length ? "Select none" : "Select all")}
+          </button>
+          <button type="button" disabled={!chosen.length} onClick={() => setAsked(chosen)} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50">
+            <I n="trash" className="h-4 w-4" />
+            {t("Delete")}
+          </button>
+        </div>
       )}
-      {deleting && (
-        <Modal title={t(chosen.length === 1 ? "Delete this task?" : "Delete {n} tasks?", { n: chosen.length })} onClose={() => deleting !== "busy" && setDeleting(null)}>
+      {asked && (
+        <Modal title={t(asked.length === 1 ? "Delete this task?" : "Delete {n} tasks?", { n: asked.length })} onClose={() => !deleting && setAsked(null)}>
           <ul className="mb-3 max-h-48 space-y-1 overflow-y-auto text-sm">
-            {chosen.map((e) => (
+            {asked.map((e) => (
               <li key={e.key} className="flex gap-2">
                 <span className="min-w-0 truncate font-medium">{e.title || t("(no title)")}</span>
                 {e.rrule && <span className="shrink-0 text-fg/60">{t("all its dates")}</span>}
               </li>
             ))}
           </ul>
-          <p className="mb-5 text-sm text-fg/70">{t(chosen.some((e) => e.team) ? "They are deleted for the whole team, with their checklists. This cannot be undone." : "This cannot be undone.")}</p>
+          <p className="mb-5 text-sm text-fg/70">{t(asked.some((e) => e.team) ? "They are deleted for the whole team, with their checklists. This cannot be undone." : "This cannot be undone.")}</p>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" disabled={deleting === "busy"} onClick={() => setDeleting(null)}>{t("Cancel")}</Button>
-            <Button variant="danger" disabled={deleting === "busy" || !chosen.length} onClick={() => void removePicked(chosen)}>{t("Delete")}</Button>
+            <Button variant="ghost" disabled={deleting} onClick={() => setAsked(null)}>{t("Cancel")}</Button>
+            <Button variant="danger" disabled={deleting} onClick={() => void removePicked(asked)}>{t("Delete")}</Button>
           </div>
         </Modal>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-8 md:p-6">
+      <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-24 md:p-6 md:pb-24">
         {failed && (
           <div className="mb-4">
             <Notice>{t("The tasks could not be loaded.")}</Notice>
@@ -216,39 +226,85 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
   );
 }
 
-/** Holding a finger half a second on a row, without scrolling. The click that follows is dropped. */
-function useHold(onHold: () => void) {
+/** Distance after which letting go does the action. */
+const SWIPE = 84;
+
+/**
+ * Finger gestures of a card: held half a second without moving it is selected; swiped left it is deleted (after a
+ * confirmation), swiped right it is finished. Same directions as the lists of the admin. The mouse does neither.
+ */
+function useTouch({ off, onHold, onLeft, onRight }: { off: boolean; onHold: () => void; onLeft?: () => void; onRight?: () => void }) {
+  const card = useRef<HTMLElement>(null);
   const timer = useRef(0);
-  const at = useRef({ x: 0, y: 0 });
-  const held = useRef(false);
+  const from = useRef<{ x: number; y: number } | null>(null);
+  /** The click that ends a gesture is dropped. */
+  const used = useRef(false);
+  const dx = useRef(0);
+  const [side, setSide] = useState<"left" | "right" | null>(null);
   const stop = () => window.clearTimeout(timer.current);
   useEffect(() => stop, []);
+  const back = () => {
+    stop();
+    from.current = null;
+    dx.current = 0;
+    if (card.current) {
+      card.current.style.transition = "transform 200ms";
+      card.current.style.transform = "";
+    }
+    setSide(null);
+  };
   return {
-    onPointerDown: (e: React.PointerEvent) => {
-      held.current = false;
-      if (e.pointerType === "mouse") return;
-      at.current = { x: e.clientX, y: e.clientY };
-      stop();
-      timer.current = window.setTimeout(() => {
-        held.current = true;
-        navigator.vibrate?.(15);
-        onHold();
-      }, 500);
-    },
-    onPointerMove: (e: React.PointerEvent) => Math.hypot(e.clientX - at.current.x, e.clientY - at.current.y) > 10 && stop(),
-    onPointerUp: stop,
-    onPointerCancel: stop,
-    onContextMenu: (e: React.MouseEvent) => (e.nativeEvent as PointerEvent).pointerType === "touch" && e.preventDefault(),
-    onClickCapture: (e: React.MouseEvent) => {
-      if (!held.current) return;
-      held.current = false;
-      e.preventDefault();
-      e.stopPropagation();
+    card,
+    side,
+    on: {
+      onPointerDown: (e: React.PointerEvent) => {
+        used.current = false;
+        stop();
+        if (off || e.pointerType === "mouse" || !e.isPrimary) return;
+        from.current = { x: e.clientX, y: e.clientY };
+        timer.current = window.setTimeout(() => {
+          used.current = true;
+          from.current = null;
+          navigator.vibrate?.(15);
+          onHold();
+        }, 500);
+      },
+      onPointerMove: (e: React.PointerEvent) => {
+        if (!from.current || !card.current) return;
+        const x = e.clientX - from.current.x;
+        if (!dx.current) {
+          if (Math.hypot(x, e.clientY - from.current.y) <= 10) return;
+          stop();
+          if (Math.abs(x) < Math.abs(e.clientY - from.current.y) * 1.3) return void (from.current = null);
+          used.current = true;
+          card.current.setPointerCapture(e.pointerId);
+          card.current.style.transition = "none";
+        }
+        // A side with nothing to do barely moves.
+        const free = x < 0 ? onLeft : onRight;
+        dx.current = (free ? x : x / 6) || 1;
+        card.current.style.transform = `translateX(${dx.current}px)`;
+        setSide(!free ? null : x < 0 ? "left" : "right");
+      },
+      onPointerUp: () => {
+        const x = dx.current;
+        back();
+        if (x <= -SWIPE) onLeft?.();
+        else if (x >= SWIPE) onRight?.();
+      },
+      onPointerCancel: back,
+      onContextMenu: (e: React.MouseEvent) => (e.nativeEvent as PointerEvent).pointerType === "touch" && e.preventDefault(),
+      onClickCapture: (e: React.MouseEvent) => {
+        if (!used.current) return;
+        used.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
     },
   };
 }
 
-function TaskCard({ e, now, late, me, busy, picked, onPick, onOpen, onCheck }: { e: Placed; now: number; late: boolean; me: number; busy: number | null; /** null outside of the selection. */ picked: boolean | null; onPick: () => void; onOpen: () => void; onCheck: (s: Step | null, done: boolean) => void }) {
+function TaskCard({ e, now, late, me, busy, picked, onPick, onDelete, onOpen, onCheck }: { e: Placed; now: number; late: boolean; me: number; busy: number | null; /** null outside of the selection. */ picked: boolean | null; onPick: () => void; onDelete: () => void; onOpen: () => void; onCheck: (s: Step | null, done: boolean) => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const steps = e.checklist ?? [];
@@ -258,52 +314,60 @@ function TaskCard({ e, now, late, me, busy, picked, onPick, onOpen, onCheck }: {
   const when = day === today ? t("Today") : day === today + DAY ? t("Tomorrow") : fmt(day, locale, { weekday: "short", day: "numeric", month: "short", ...(new Date(day).getUTCFullYear() !== new Date(now).getUTCFullYear() ? { year: "numeric" } : {}) });
   // Steps finish their task; a task without steps, or one of a series, has its own rules.
   const canFinish = !!e.can_check && !e.recurring && !steps.length;
-  const hold = useHold(() => picked === null && onPick());
+  const touch = useTouch({ off: picked !== null || busy !== null, onHold: onPick, onLeft: e.can_edit ? onDelete : undefined, onRight: canFinish && !e.done ? () => onCheck(null, true) : undefined });
   const name = eventTitle({ ...e, checklist: [] }, t);
   return (
-    <article {...hold} className={cn("relative rounded-xl border border-fg/10 bg-surface p-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")} style={{ borderInlineStart: `3px solid ${e.tint}` }}>
-      {/* While selecting, the whole card is one tick box. */}
-      {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-xl" />}
-      <div className="flex items-start gap-2.5">
-        {picked !== null ? (
-          <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-md border-2", picked ? "border-brand bg-brand text-white" : "border-fg/35")} aria-hidden="true">
-            {picked && <I n="check" className="h-3 w-3" />}
-          </span>
-        ) : canFinish ? (
-          <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy !== null} onClick={() => onCheck(null, !e.done)} className="group -m-2 grid h-9 w-9 shrink-0 place-items-center">
-            <span className={cn("grid h-5 w-5 place-items-center rounded-full border-2", e.done ? "border-brand bg-brand text-white" : "border-fg/35 text-transparent group-hover:border-brand group-hover:text-brand")}>
-              <I n="check" className="h-3 w-3" />
-            </span>
-          </button>
-        ) : (
-          <CalIcon n="tasks" className="mt-0.5 h-4 w-4 shrink-0 text-fg/50" />
-        )}
-        <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-start">
-          <span className={cn("block break-words text-sm font-semibold hover:underline", e.done && "text-fg/55 line-through")}>{name}</span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-fg/60">
-            <span className={cn("flex items-center gap-1 first-letter:uppercase", late && "font-semibold text-brand-600")}>
-              <I n="calendar" className="h-3 w-3" />
-              {when}
-              {!e.all_day && `, ${hm(e.from)}`}
-            </span>
-            {e.recurring && <span>{t("repeats")}</span>}
-            <span className="flex min-w-0 items-center gap-1">
-              <I n={e.team ? "users" : "user"} className="h-3 w-3" />
-              <span className="truncate">{e.team ? (e.organizer && e.organizer.id !== me ? e.organizer.name : t("Team")) : t("Personal")}</span>
-            </span>
-          </span>
-        </button>
-        {steps.length > 0 && (
-          <button type="button" aria-expanded={open} aria-label={t("Checklist")} onClick={() => setOpen(!open)} className="-m-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-fg/50 hover:bg-fg/5 hover:text-fg">
-            <I n="chevronDown" className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
-          </button>
-        )}
-      </div>
-      {steps.length > 0 && open && (
-        <div className="mt-3 text-sm">
-          <ChecklistView steps={steps} canCheck={!!e.can_check} busy={busy} me={me} onCheck={(s) => onCheck(s, !s.done)} />
-        </div>
+    <div className={cn("relative rounded-xl", touch.side === "left" && "bg-brand", touch.side === "right" && "bg-emerald-600")}>
+      {touch.side && (
+        <span className={cn("absolute inset-y-0 flex items-center gap-2 px-5 text-sm font-semibold text-white", touch.side === "left" ? "right-0" : "left-0")} aria-hidden="true">
+          <I n={touch.side === "left" ? "trash" : "check"} />
+          {t(touch.side === "left" ? "Delete" : "Finish")}
+        </span>
       )}
-    </article>
+      <article ref={touch.card} {...touch.on} className={cn("relative touch-pan-y rounded-xl border border-fg/10 bg-surface p-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")} style={{ borderInlineStart: `3px solid ${e.tint}` }}>
+        {/* While selecting, the whole card is one tick box. */}
+        {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-xl" />}
+        <div className="flex items-start gap-2.5">
+          {picked !== null ? (
+            <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-md border-2", picked ? "border-brand bg-brand text-white" : "border-fg/35")} aria-hidden="true">
+              {picked && <I n="check" className="h-3 w-3" />}
+            </span>
+          ) : canFinish ? (
+            <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy !== null} onClick={() => onCheck(null, !e.done)} className="group -m-2 grid h-9 w-9 shrink-0 place-items-center">
+              <span className={cn("grid h-5 w-5 place-items-center rounded-full border-2", e.done ? "border-brand bg-brand text-white" : "border-fg/35 text-transparent group-hover:border-brand group-hover:text-brand")}>
+                <I n="check" className="h-3 w-3" />
+              </span>
+            </button>
+          ) : (
+            <CalIcon n="tasks" className="mt-0.5 h-4 w-4 shrink-0 text-fg/50" />
+          )}
+          <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-start">
+            <span className={cn("block break-words text-sm font-semibold hover:underline", e.done && "text-fg/55 line-through")}>{name}</span>
+            <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-fg/60">
+              <span className={cn("flex items-center gap-1 first-letter:uppercase", late && "font-semibold text-brand-600")}>
+                <I n="calendar" className="h-3 w-3" />
+                {when}
+                {!e.all_day && `, ${hm(e.from)}`}
+              </span>
+              {e.recurring && <span>{t("repeats")}</span>}
+              <span className="flex min-w-0 items-center gap-1">
+                <I n={e.team ? "users" : "user"} className="h-3 w-3" />
+                <span className="truncate">{e.team ? (e.organizer && e.organizer.id !== me ? e.organizer.name : t("Team")) : t("Personal")}</span>
+              </span>
+            </span>
+          </button>
+          {steps.length > 0 && (
+            <button type="button" aria-expanded={open} aria-label={t("Checklist")} onClick={() => setOpen(!open)} className="-m-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-fg/50 hover:bg-fg/5 hover:text-fg">
+              <I n="chevronDown" className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+            </button>
+          )}
+        </div>
+        {steps.length > 0 && open && (
+          <div className="mt-3 text-sm">
+            <ChecklistView steps={steps} canCheck={!!e.can_check} busy={busy} me={me} onCheck={(s) => onCheck(s, !s.done)} />
+          </div>
+        )}
+      </article>
+    </div>
   );
 }

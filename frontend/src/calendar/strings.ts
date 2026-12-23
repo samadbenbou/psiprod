@@ -124,6 +124,7 @@ export const useT = translator({
   "{n} tasks deleted": ["{n} tâches supprimées", "تم حذف {n} مهام"],
   "{n} task(s) could not be deleted.": ["{n} tâche(s) n’ont pas pu être supprimées.", "تعذر حذف {n} مهام."],
   "You cannot delete a colleague’s task.": ["Vous ne pouvez pas supprimer la tâche d’un collègue.", "لا يمكنك حذف مهمة زميل."],
+  Finish: ["Terminer", "إنهاء"],
   "Nothing left to do": ["Rien à faire", "لا شيء متبق"],
   "Add a task with its checklist: the team is notified and ticks the steps.": ["Ajoutez une tâche avec sa checklist : l’équipe est prévenue et coche les étapes.", "أضف مهمة مع قائمتها: يصل إشعار إلى الفريق ويعلم الخطوات."],
   "The tasks could not be loaded.": ["Impossible de charger les tâches.", "تعذر تحميل المهام."],
