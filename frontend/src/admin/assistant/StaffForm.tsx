@@ -484,7 +484,7 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
           <div className="grid gap-4 sm:grid-cols-2">
             {ai && !ai.scan && ai.admin && (
               <p className="rounded-xl bg-amber-500/10 p-3 text-[13px] text-amber-700 sm:col-span-2">
-                {tr("Pour remplir la fiche depuis la CIN :")} {tr("L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.")}
+                {tr("Pour remplir la fiche depuis la CIN :")} {tr("Ajoutez la clé gratuite CLOUDFLARE_AI_TOKEN dans Vercel. Les étapes sont dans Mon compte → IA gratuite.")}
               </p>
             )}
             {ai?.scan &&

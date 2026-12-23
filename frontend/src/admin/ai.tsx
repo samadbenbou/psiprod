@@ -233,7 +233,7 @@ export function AiAssist({ field, label, lang, value, resource, context, onApply
                       {tr("Ajoutez la variable")} <code className="rounded bg-fg/[0.06] px-1 py-0.5 text-[12px]">ANTHROPIC_API_KEY</code> {tr("(clé de console.anthropic.com) dans Vercel → Settings → Environment Variables, puis redéployez.")}
                     </p>
                   ) : (
-                    <p>{tr("L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.")}</p>
+                    <p>{tr("Ajoutez la clé gratuite CLOUDFLARE_AI_TOKEN dans Vercel. Les étapes sont dans Mon compte → IA gratuite.")}</p>
                   )
                 ) : (
                   <p>{tr("Demandez à un administrateur de l'activer.")}</p>

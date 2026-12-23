@@ -29,26 +29,29 @@ them go to **Deployments → ⋯ → Redeploy**.
 
 The AI features call their service from the server; the keys never reach the browser.
 
-### Website texts, ID-card scan and assistant: free, with Vercel AI Gateway
+### Website texts, ID-card scan and assistant: free
 
-There is no key to create: the site uses its own Vercel identity (OIDC, on by default in **Settings → Security**).
+**Cloudflare Workers AI (no bank card).** 10,000 "neurons" a day are free. On the free plan the AI stops when they are used
+up and comes back at 00:00 UTC; on a *Workers Paid* plan the excess is billed.
 
-1. Vercel → **AI Gateway**. Vercel gives each team **$5 of credit a month** and asks for a **payment method** before it
-   opens it.
-2. **Do not buy credits, and leave Auto-reload off** (it is off by default). Buying credits moves the team to the paid
-   plan and ends the monthly free credit. Without credits the AI stops when the $5 are used up, and nothing is charged.
-3. **/admin → Mon compte → IA gratuite (Vercel) → Tester l'IA** (administrators) makes one short request for each use.
+1. Cloudflare → **Workers AI** → **Use REST API** → **Create a Workers AI API Token**.
+2. Vercel → Project → **Settings → Environment Variables** → add `CLOUDFLARE_AI_TOKEN`, tick **Sensitive**, for **Production**,
+   then redeploy. If the token belongs to another Cloudflare account, also add its `CLOUDFLARE_ACCOUNT_ID`.
+3. **/admin → Mon compte → IA gratuite → Tester l'IA** (administrators) makes one short request for each use.
 
-| Use | Model (free tier, December 2026) | Price counted against the $5 |
+| Use | Model (December 2026) | Neurons |
 |---|---|---|
-| Website texts, assistant | `openai/gpt-oss-120b` | from $0.10 / $0.50 per million tokens in / out |
-| ID-card scan | `google/gemini-2.5-flash` | $0.30 / $2.50 per million tokens in / out |
-| Voice recordings | `openai/gpt-transcribe` | $0.27 per hour of audio |
+| Website texts, assistant | `@cf/openai/gpt-oss-120b` | 31,818 / 68,182 per million tokens in / out |
+| ID-card scan | `@cf/meta/llama-4-scout-17b-16e-instruct` | 24,545 / 77,273 per million tokens in / out |
+| Voice recordings | `@cf/openai/whisper-large-v3-turbo` | 47 per minute of audio |
 
-Vercel limits how often free teams can call each model, without publishing the numbers: the admin cuts long articles into
-parts and waits when it is asked to. Every request asks for providers that do not train on the data; Vercel does not keep
-the content. It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and
-article editor). These never use the paid key, even when the free credit is used up.
+Estimate: about 5 long articles in three languages a day. Cloudflare does not train on the content.
+
+**Vercel AI Gateway (without `CLOUDFLARE_AI_TOKEN`).** No key, but Vercel wants a payment method on the team before it opens its
+$5 of free credit a month. Do not buy credits (that ends the free credit) and leave Auto-reload off.
+
+It is used by the ✨ buttons next to the website texts and by **Corriger tout avec l'IA** (Blog list and article editor). The
+admin cuts long articles into parts and waits when it is asked to. These never use the paid key.
 
 ### Admin assistant and voice
 
