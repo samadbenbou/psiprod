@@ -8,12 +8,13 @@
  *   hr         recruitment (job openings, applications), staff, inbox
  *   editor     content writer: website content, blog, pages, texts
  *   marketing  blog, website texts & pages, SEO, marketing tools, offers, analytics, inbox
+ *   sales      inbox only: live chat, tickets, website messages; cannot delete them or change the chat assistant
  *
  * Services booked online (orders) are open to finance and marketing.
  */
 import { HttpError } from './http.js';
 
-export const ROLES = /** @type {const} */ (['admin', 'finance', 'hr', 'editor', 'marketing']);
+export const ROLES = /** @type {const} */ (['admin', 'finance', 'hr', 'editor', 'marketing', 'sales']);
 
 /** @type {Record<string, string[]>} */
 export const ROLE_SECTIONS = {
@@ -22,6 +23,7 @@ export const ROLE_SECTIONS = {
   hr: ['careers', 'staff', 'inbox', 'media'],
   editor: ['content', 'blog', 'website', 'media'],
   marketing: ['content', 'blog', 'website', 'media', 'marketing', 'orders', 'analytics', 'inbox'],
+  sales: ['inbox'],
 };
 
 /** Sections every signed-in user can use. */
@@ -97,6 +99,8 @@ export function requireSection(user, seg, method) {
   if (section === 'open') return;
   if (section === 'media' && method === 'GET') return;
   if (!can(user.role, section)) throw new HttpError(403, 'forbidden', { section });
+  const assistant = seg[1] === 'chat' && (seg[2] === 'settings' || seg[2] === 'unanswered');
+  if (user.role === 'sales' && (method === 'DELETE' || assistant)) throw new HttpError(403, 'forbidden', { section });
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */

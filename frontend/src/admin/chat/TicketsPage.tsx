@@ -3,9 +3,11 @@ import { useSearchParams } from "react-router";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
+import { useAdmin } from "../context";
 import { tr } from "../i18n";
 import { timeAgo, useOnNotification } from "../notifications";
 import { Table, useDebounced } from "../offers/shared";
+import { canManageInbox } from "../roles";
 import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, formatDate, useFeedback, useLoad } from "../ui";
 
 type Status = "new" | "in_progress" | "resolved";
@@ -116,6 +118,7 @@ function TicketModal({ id, onClose, onChange }: { id: number; onClose: () => voi
   const [saved, setSaved] = useState<Detail | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState("");
+  const { user } = useAdmin();
   useOnNotification(["ticket"], () => {
     setSaved(null);
     void reload();
@@ -171,7 +174,7 @@ function TicketModal({ id, onClose, onChange }: { id: number; onClose: () => voi
       footer={
         x && (
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <IconButton icon="trash" label="Delete" onClick={() => void remove()} className="hover:text-brand" />
+            {canManageInbox(user?.role) ? <IconButton icon="trash" label="Delete" onClick={() => void remove()} className="hover:text-brand" /> : <span />}
             <div className="flex flex-wrap gap-2">
               {x.status !== "resolved" && (
                 <Button icon="check" loading={busy === "resolve"} disabled={!!busy} onClick={() => void patch("resolve", { status: "resolved" })}>

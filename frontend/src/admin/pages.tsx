@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { MediaLibrary, StorageCheck } from "./media";
 import { useAdmin } from "./context";
+import { canManageInbox } from "./roles";
 import { useOnNotification } from "./notifications";
 import { Card, Empty, Icon, IconButton, Loading, PageHeader, formatDate, useFeedback, useLoad } from "./ui";
 import { tr } from "./i18n";
@@ -27,7 +28,7 @@ export type Message = {
 
 export function MessagesPage() {
   const fb = useFeedback();
-  const { refreshStats } = useAdmin();
+  const { refreshStats, user } = useAdmin();
   const { data, setData, loading } = useLoad<{ items: Message[] }>("admin/messages");
   // A new message arrived while this page is open: refresh the list quietly.
   useOnNotification(["message"], () => {
@@ -130,7 +131,7 @@ export function MessagesPage() {
                   </button>
                   <div className="ms-auto flex gap-1">
                     <IconButton icon="eyeOff" label={tr("Mark as unread")} onClick={() => void setRead(active, false)} />
-                    <IconButton icon="trash" label={tr("Delete")} onClick={() => void remove(active)} className="hover:text-brand" />
+                    {canManageInbox(user?.role) && <IconButton icon="trash" label={tr("Delete")} onClick={() => void remove(active)} className="hover:text-brand" />}
                   </div>
                 </div>
                 <h2 className="text-xl font-bold">{active.name}</h2>

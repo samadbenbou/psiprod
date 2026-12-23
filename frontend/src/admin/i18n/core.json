@@ -1829,6 +1829,16 @@
   "en": "Finance / Commercial",
   "ar": "المالية / التجارة"
  },
+ "Sales team": {
+  "fr": "Équipe commerciale",
+  "en": "Sales team",
+  "ar": "الفريق التجاري"
+ },
+ "Live chat, complaint tickets and website messages only.": {
+  "fr": "Chat en direct, tickets de réclamation et messages du site uniquement.",
+  "en": "Live chat, complaint tickets and website messages only.",
+  "ar": "الدردشة المباشرة وتذاكر الشكاوى ورسائل الموقع فقط."
+ },
  "HR / Recruitment": {
   "fr": "RH / Recrutement",
   "en": "HR / Recruitment",

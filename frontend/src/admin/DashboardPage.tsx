@@ -12,7 +12,7 @@ import type { DocType } from "./biz/types";
 import { docLabel } from "./biz/components";
 import { ChartCard, ColumnChart, Legend, LineChart, SERIES, StatTile, pctChange } from "./charts";
 import { useAdmin } from "./context";
-import type { Section } from "./roles";
+import { canManageInbox, type Section } from "./roles";
 import { Badge, Card, Empty, Icon, PageHeader, formatDate } from "./ui";
 import { tr, trn, trNode, uiLocale } from "./i18n";
 
@@ -223,7 +223,7 @@ export function Dashboard() {
                       <Kv label={tr("À répondre")} value={String(chat.data.needs_reply)} accent={chat.data.needs_reply > 0} />
                       <Kv label={tr("Ouvertes")} value={String(chat.data.open)} />
                       <Kv label={tr("Aujourd’hui")} value={String(chat.data.today)} />
-                      <Kv label={tr("Sans réponse FAQ (7 j)")} value={String(chat.data.unanswered_7d)} sub={chat.data.unanswered_7d ? tr("→ enrichir la FAQ") : undefined} />
+                      <Kv label={tr("Sans réponse FAQ (7 j)")} value={String(chat.data.unanswered_7d)} sub={chat.data.unanswered_7d && canManageInbox(user?.role) ? tr("→ enrichir la FAQ") : undefined} />
                     </dl>
                   ) : (
                     <p className="text-sm text-fg/45">{chat.failed ? tr("Indisponible.") : tr("Chargement…")}</p>
