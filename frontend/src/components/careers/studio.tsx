@@ -12,7 +12,7 @@ import { ArrowUpRight } from "../Icons";
 /* ------------------------------------------------------------------ team departments */
 
 /** Values stored in team.department / jobs.department (labels: texts team.dept.<id>). */
-export const DEPARTMENTS = ["direction", "design", "development", "film", "3d", "content", "sound", "marketing", "events", "production"] as const;
+export const DEPARTMENTS = ["direction", "design", "development", "film", "3d", "content", "sound", "marketing", "sales", "events", "production"] as const;
 
 /** Disciplines shown on the Team page, and the departments each one groups. */
 export const DISCIPLINES: { id: string; departments: string[]; icon: string }[] = [

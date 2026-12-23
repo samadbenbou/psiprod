@@ -117,6 +117,10 @@ export const CHAT_DDL = [
   `CREATE TABLE IF NOT EXISTS chat_conversations (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, status VARCHAR(12) NOT NULL DEFAULT 'open', name ${V(120)}, email ${V(190)}, phone ${V(60)}, lang VARCHAR(5) NOT NULL DEFAULT 'en', page ${V(300)}, country ${V(2)}, device ${V(10)}, needs_reply BOOLEAN NOT NULL DEFAULT false, handoff BOOLEAN NOT NULL DEFAULT false, bot_paused BOOLEAN NOT NULL DEFAULT false, unread_admin INT NOT NULL DEFAULT 0, last_message_at ${TS}, last_visitor_at ${TS}, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_chat_conv_last ON chat_conversations (last_message_at)`,
   `CREATE TABLE IF NOT EXISTS chat_messages (id SERIAL PRIMARY KEY, conversation_id INT NOT NULL, sender VARCHAR(10) NOT NULL, agent_name ${V(120)}, body TEXT NOT NULL, faq_id INT NULL, matched BOOLEAN NULL, meta TEXT, created_at ${TS})`,
+  // The salesperson who accepted the chat. agent_name stays readable when the account is deleted.
+  ...addCols('chat_conversations', ['agent_id INT NULL', `agent_name ${V(190)}`]),
+  // Profile of the Team page shown to visitors when this user accepts a chat (name, role, photo).
+  ...addCols('users', ['team_id INT NULL']),
   `CREATE INDEX IF NOT EXISTS idx_chat_msg_conv ON chat_messages (conversation_id, id)`,
   `CREATE INDEX IF NOT EXISTS idx_chat_msg_unanswered ON chat_messages (sender, matched, created_at)`,
 ];
@@ -547,6 +551,20 @@ export const DATA_MIGRATIONS = [
         ['ar', 'PSIPROD — وكالة إنتاج إعلامي وإبداعي في الدار البيضاء', 'وكالة إنتاج إعلامي في الدار البيضاء ومراكش | PSIPROD'],
       ]);
       for (const [l, before, after] of home) await c.query(`UPDATE texts SET ${l} = $1 WHERE "key" = 'meta.home.title' AND ${l} = $2`, [after, before]);
+    },
+  },
+  {
+    // The two sales directors, on the Team page and in the live chat. Photos are added in /admin/team.
+    id: 'team_sales_directors',
+    run: async (c) => {
+      for (const name of ['Hamza Touareb', 'Youssef Jarroud']) {
+        await c.query(
+          `INSERT INTO team (name, role_en, role_fr, role_ar, department, sort)
+           SELECT $1::text, 'Sales Director', 'Directeur commercial', 'المدير التجاري', 'sales', (SELECT COALESCE(MAX(sort), 0) + 1 FROM team)
+           WHERE NOT EXISTS (SELECT 1 FROM team WHERE LOWER(name) = LOWER($1::text))`,
+          [name],
+        );
+      }
     },
   },
 ];

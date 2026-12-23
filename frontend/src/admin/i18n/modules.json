@@ -1928,5 +1928,70 @@
   "fr": "Aucune donnée pour cette période",
   "en": "No data for this period",
   "ar": "لا توجد بيانات لهذه الفترة"
+ },
+ "With you": {
+  "fr": "Avec vous",
+  "en": "With you",
+  "ar": "معك"
+ },
+ "With {name}": {
+  "fr": "Avec {name}",
+  "en": "With {name}",
+  "ar": "مع {name}"
+ },
+ "Accept chat": {
+  "fr": "Accepter le chat",
+  "en": "Accept chat",
+  "ar": "قبول المحادثة"
+ },
+ "Take over": {
+  "fr": "Reprendre",
+  "en": "Take over",
+  "ar": "تولي المحادثة"
+ },
+ "Take over this chat?": {
+  "fr": "Reprendre ce chat ?",
+  "en": "Take over this chat?",
+  "ar": "تولي هذه المحادثة؟"
+ },
+ "{name} has this chat.": {
+  "fr": "{name} s'occupe de ce chat.",
+  "en": "{name} has this chat.",
+  "ar": "{name} يتولى هذه المحادثة."
+ },
+ "{name} has this chat. The visitor will see that you are with them now.": {
+  "fr": "{name} s'occupe de ce chat. Le visiteur verra que vous êtes maintenant avec lui.",
+  "en": "{name} has this chat. The visitor will see that you are with them now.",
+  "ar": "{name} يتولى هذه المحادثة. سيرى الزائر أنك معه الآن."
+ },
+ "Nobody has this chat yet. Accept it and the visitor sees your name.": {
+  "fr": "Personne ne s'occupe encore de ce chat. Acceptez-le et le visiteur voit votre nom.",
+  "en": "Nobody has this chat yet. Accept it and the visitor sees your name.",
+  "ar": "لا أحد يتولى هذه المحادثة بعد. اقبلها وسيرى الزائر اسمك."
+ },
+ "A colleague already has this chat. Take it over to answer.": {
+  "fr": "Un collègue s'occupe déjà de ce chat. Reprenez-le pour répondre.",
+  "en": "A colleague already has this chat. Take it over to answer.",
+  "ar": "يتولى زميل هذه المحادثة بالفعل. تولَّها للرد."
+ },
+ "Also shown to visitors in the live chat when this person answers.": {
+  "fr": "Affichée aussi aux visiteurs dans le live chat quand cette personne répond.",
+  "en": "Also shown to visitors in the live chat when this person answers.",
+  "ar": "تظهر أيضاً للزوار في الدردشة المباشرة عندما يرد هذا الشخص."
+ },
+ "Profil de la page Équipe": {
+  "fr": "Profil de la page Équipe",
+  "en": "Team page profile",
+  "ar": "الملف في صفحة الفريق"
+ },
+ "Dans le live chat, le client voit le nom, le poste et la photo de ce profil.": {
+  "fr": "Dans le live chat, le client voit le nom, le poste et la photo de ce profil.",
+  "en": "In the live chat, the client sees the name, role and photo of this profile.",
+  "ar": "في الدردشة المباشرة، يرى العميل اسم هذا الملف ومنصبه وصورته."
+ },
+ "Sales": {
+  "fr": "Commercial",
+  "en": "Sales",
+  "ar": "المبيعات"
  }
 }

@@ -24,7 +24,9 @@ import { useLenis } from "./SmoothScroll";
 type Suggestion = { id: number; question: string };
 type Meta = { kind?: "answer" | "suggest" | "fallback" | "smalltalk" | "handoff" | "handoff_done" | "joined" | "lang"; link?: string; question?: string; suggestions?: Suggestion[] };
 type Msg = { id: number; sender: "visitor" | "bot" | "agent" | "system"; agent_name: string; body: string; faq_id: number | null; meta: Meta | null; created_at: string; pending?: boolean; failed?: boolean };
-type ChatState = { status: string; bot_paused: boolean; handoff: boolean; needs_reply: boolean; has_contact: boolean; name: string; lang?: string };
+/** The person of the team who accepted the conversation. */
+type Agent = { name: string; photo: string; title: Record<Lang, string>; sales: boolean };
+type ChatState = { agent?: Agent | null; status: string; bot_paused: boolean; handoff: boolean; needs_reply: boolean; has_contact: boolean; name: string; lang?: string };
 type Config = { enabled: boolean; agent_name?: string; greeting?: string; reply_time?: string; hours?: string; whatsapp?: string; suggestions?: Suggestion[] };
 
 const K_TOKEN = "psi_chat_token";
@@ -545,7 +547,9 @@ export default function LiveChat() {
 
   // ---- derived
   const unread = useMemo(() => messages.filter((m) => m.id > seen && (m.sender === "agent" || m.sender === "system")).length, [messages, seen]);
-  const agentName = useMemo(() => [...messages].reverse().find((m) => m.sender === "agent")?.agent_name || "", [messages]);
+  const agent = state.agent ?? null;
+  const agentTitle = agent ? agent.title[chatLang] || agent.title.fr || agent.title.en : "";
+  const lastAgent = useMemo(() => [...messages].reverse().find((m) => m.sender === "agent")?.agent_name || "", [messages]);
   const lastHandoffIndex = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) if (messages[i].meta?.kind === "handoff") return i;
     return -1;
@@ -591,14 +595,14 @@ export default function LiveChat() {
             <header className="relative border-b border-white/[0.08] px-4 pb-3 pt-[calc(env(safe-area-inset-top)+14px)] sm:px-5 sm:pt-4">
               <div className="flex items-center gap-3">
                 <div className="relative shrink-0">
-                  <LogoMark className="h-10 w-10" />
+                  {agent ? <AgentPhoto key={agent.photo} agent={agent} /> : <LogoMark className="h-10 w-10" />}
                   <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-[#121214] bg-emerald-400" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p id={titleId} className="truncate text-[15px] font-semibold leading-tight">
-                    {config.agent_name || "PSIPROD"}
+                    {agent?.name || config.agent_name || "PSIPROD"}
                   </p>
-                  <p className="mt-0.5 truncate text-xs leading-snug text-emerald-400">{tc("chat.online")}</p>
+                  <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-emerald-400">{agentTitle || tc("chat.online")}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <div role="group" aria-label={LANG_GROUP[chatLang]} dir="ltr" className="me-1 flex items-center gap-0.5 rounded-full border border-white/15 p-0.5">
@@ -760,7 +764,7 @@ export default function LiveChat() {
             {/* status banners */}
             {state.bot_paused ? (
               <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] bg-white/[0.03] px-4 py-2 text-[12px] text-white/65 sm:px-5">
-                <span className="truncate">{tc("chat.agent_mode").replace("{name}", agentName || config.agent_name || "PSIPROD")}</span>
+                <span>{tc(agent?.sales ? "chat.agent_mode_sales" : "chat.agent_mode").replace("{name}", agent?.name || lastAgent || config.agent_name || "PSIPROD")}</span>
                 <button type="button" onClick={backToAssistant} className="inline-flex shrink-0 items-center gap-1 font-medium text-white hover:text-brand-300">
                   <SvgIcon d={ICON.spark} className="h-3.5 w-3.5" /> {tc("chat.ask_assistant")}
                 </button>
@@ -866,6 +870,18 @@ export default function LiveChat() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/** Photo of the agent (Team page or account picture), else their initials. */
+function AgentPhoto({ agent }: { agent: Agent }) {
+  const [broken, setBroken] = useState(false);
+  if (agent.photo && !broken) return <img src={agent.photo} alt="" onError={() => setBroken(true)} className="h-10 w-10 rounded-full object-cover" />;
+  const initials = agent.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  return (
+    <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-brand text-sm font-semibold text-white">
+      {initials}
+    </span>
   );
 }
 

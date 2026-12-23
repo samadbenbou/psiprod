@@ -7,7 +7,8 @@
  * on the server, so FAQ edits apply at once and questions it could not answer are logged for the team
  * (/admin/chat → Unanswered). A visitor can ask for a human at any time: they leave a name and an email or
  * phone, the conversation is flagged "needs reply", the team is e-mailed, and agents answer from
- * /admin/chat. Visitors poll for replies; when they are away, agent replies are also sent by e-mail.
+ * /admin/chat. The agent who accepts a conversation (or answers first) keeps it: the visitor sees their name, role
+ * and photo, the team sees who has it, and a colleague must take it over to answer. Visitors poll for replies; when they are away, agent replies are also sent by e-mail.
  *
  * Public:  GET  /api/chat/config?lang=          widget settings + popular questions
  *          POST /api/chat/message               { text | faq_id, lang, page } (creates the conversation)
@@ -16,7 +17,7 @@
  *          POST /api/chat/contact               { name, email, phone }  (header X-Chat-Token)
  *          POST /api/chat/assistant             back to the assistant after an agent joined
  *          POST /api/chat/lang                  { lang } the visitor switched language in the widget
- * Admin:   /api/admin/chat/{summary, conversations[/<id>[/reply|/read]], unanswered[/dismiss], settings, faqs, test}
+ * Admin:   /api/admin/chat/{summary, conversations[/<id>[/accept|/reply|/read]], unanswered[/dismiss], settings, faqs, test}
  */
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
@@ -417,8 +418,28 @@ function publicMessage(m) {
   return { id: Number(m.id), sender: m.sender, agent_name: m.agent_name || '', body: m.body, faq_id: m.faq_id ? Number(m.faq_id) : null, meta, created_at: m.created_at };
 }
 
+/**
+ * How an admin user is presented to visitors: their profile of the Team page when one is linked (/admin/users),
+ * else their account name and picture.
+ * @param {number} userId @param {string} name used when the account no longer exists
+ */
+async function agentOf(userId, name) {
+  const a = await one(
+    `SELECT COALESCE(NULLIF(t.name, ''), u.name) AS name, COALESCE(NULLIF(t.photo, ''), u.avatar) AS photo, t.role_en, t.role_fr, t.role_ar, t.department
+     FROM users u LEFT JOIN team t ON t.id = u.team_id WHERE u.id = $1`,
+    [userId],
+  );
+  return {
+    name: str(a?.name).trim().slice(0, 120) || name || 'PSIPROD',
+    photo: str(a?.photo),
+    title: { en: str(a?.role_en), fr: str(a?.role_fr), ar: str(a?.role_ar) },
+    sales: a?.department === 'sales',
+  };
+}
+
 /** @param {any} c */
-const stateOf = (c) => ({
+const stateOf = async (c) => ({
+  agent: c.agent_id ? await agentOf(Number(c.agent_id), c.agent_name) : null,
   status: c.status,
   bot_paused: !!c.bot_paused,
   handoff: !!c.handoff,
@@ -660,7 +681,7 @@ export async function chatPublicRoute(req, res, seg, method) {
       [conv.id, lang],
     );
     pushChat(conv, text);
-    return sendJson(res, 200, { token: conv.token, messages: out, state: stateOf(conv) });
+    return sendJson(res, 200, { token: conv.token, messages: out, state: await stateOf(conv) });
   }
 
   // ---- poll for new messages
@@ -670,7 +691,7 @@ export async function chatPublicRoute(req, res, seg, method) {
     const list = await rows('SELECT * FROM chat_messages WHERE conversation_id = $1 AND id > $2 ORDER BY id ASC LIMIT 200', [conv.id, after]);
     // "seen" for agents (online dot) — written at most every 30 s
     await query(`UPDATE chat_conversations SET last_visitor_at = LOCALTIMESTAMP(0) WHERE id = $1 AND last_visitor_at < LOCALTIMESTAMP(0) - INTERVAL '30 seconds'`, [conv.id]);
-    return sendJson(res, 200, { messages: list.map(publicMessage), state: stateOf(conv) });
+    return sendJson(res, 200, { messages: list.map(publicMessage), state: await stateOf(conv) });
   }
 
   // ---- "Talk to the team"
@@ -688,7 +709,7 @@ export async function chatPublicRoute(req, res, seg, method) {
       out.push(await addMessage(conv.id, 'bot', txt(chat, 'handoff', lang), { meta: { kind: 'handoff' } }));
     }
     await query('UPDATE chat_conversations SET last_message_at = LOCALTIMESTAMP(0) WHERE id = $1', [conv.id]);
-    return sendJson(res, 200, { messages: out, state: stateOf(conv), need_contact: !(conv.email || conv.phone) });
+    return sendJson(res, 200, { messages: out, state: await stateOf(conv), need_contact: !(conv.email || conv.phone) });
   }
 
   // ---- contact details for the team
@@ -709,7 +730,7 @@ export async function chatPublicRoute(req, res, seg, method) {
     conv = await requestHuman(req, conv);
     const lang = langOf(conv.lang);
     const msg = await addMessage(conv.id, 'bot', txt(chat, 'handoff_done', lang).replace('{name}', name.split(' ')[0]), { meta: { kind: 'handoff_done' } });
-    return sendJson(res, 200, { messages: [msg], state: stateOf(conv) });
+    return sendJson(res, 200, { messages: [msg], state: await stateOf(conv) });
   }
 
   // ---- back to the assistant
@@ -717,10 +738,10 @@ export async function chatPublicRoute(req, res, seg, method) {
     let conv = await conversationOf(req);
     await guardAction(ip, conv);
     conv = await setLang(conv, (await jsonBody(req)).lang);
-    conv = await one('UPDATE chat_conversations SET bot_paused = false WHERE id = $1 RETURNING *', [conv.id]);
+    conv = await one('UPDATE chat_conversations SET bot_paused = false, agent_id = NULL, agent_name = \'\' WHERE id = $1 RETURNING *', [conv.id]);
     const lang = langOf(conv.lang);
     const msg = await addMessage(conv.id, 'bot', txt(chat, 'hello', lang), { meta: { kind: 'smalltalk', suggestions: await popular(lang, 4) } });
-    return sendJson(res, 200, { messages: [msg], state: stateOf(conv) });
+    return sendJson(res, 200, { messages: [msg], state: await stateOf(conv) });
   }
 
   // ---- the visitor chose another language in the widget: the assistant greets them in it
@@ -728,7 +749,7 @@ export async function chatPublicRoute(req, res, seg, method) {
     let conv = await conversationOf(req);
     const input = await jsonBody(req);
     if (!LANGS.includes(str(input.lang))) fail(422, 'validation', { field: 'lang' });
-    if (str(input.lang) === conv.lang) return sendJson(res, 200, { messages: [], state: stateOf(conv) });
+    if (str(input.lang) === conv.lang) return sendJson(res, 200, { messages: [], state: await stateOf(conv) });
     await guardAction(ip, conv);
     conv = await setLang(conv, input.lang);
     const lang = langOf(conv.lang);
@@ -736,7 +757,7 @@ export async function chatPublicRoute(req, res, seg, method) {
     const out = [];
     // An agent in the conversation answers themselves: no assistant message then.
     if (!conv.bot_paused) out.push(await addMessage(conv.id, 'bot', txt(chat, 'hello', lang), { meta: { kind: 'lang', lang, suggestions: await popular(lang, 4) } }));
-    return sendJson(res, 200, { messages: out, state: stateOf(conv) });
+    return sendJson(res, 200, { messages: out, state: await stateOf(conv) });
   }
 
   fail(404, 'not_found');
@@ -765,11 +786,11 @@ async function conversationsList(q) {
     where.push(`(c.name ILIKE $1 OR c.email ILIKE $1 OR c.phone ILIKE $1 OR EXISTS (SELECT 1 FROM chat_messages m2 WHERE m2.conversation_id = c.id AND m2.body ILIKE $1))`);
   }
   const list = await rows(
-    `SELECT c.*, lm.body AS last_body, lm.sender AS last_sender,
+    `SELECT c.*, lm.body AS last_body, lm.sender AS last_sender, lm.agent_name AS last_agent,
         (SELECT COUNT(*) FROM chat_messages m3 WHERE m3.conversation_id = c.id) AS message_count,
         LOCALTIMESTAMP(0) AS db_now
      FROM chat_conversations c
-     LEFT JOIN LATERAL (SELECT body, sender FROM chat_messages m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) lm ON true
+     LEFT JOIN LATERAL (SELECT body, sender, agent_name FROM chat_messages m WHERE m.conversation_id = c.id ORDER BY m.id DESC LIMIT 1) lm ON true
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      ORDER BY c.last_message_at DESC, c.id DESC LIMIT 300`,
     params,
@@ -788,7 +809,7 @@ async function conversationsList(q) {
 function withOnline(c) {
   const seen = c.last_visitor_at ? Date.parse(`${String(c.last_visitor_at).replace(' ', 'T')}Z`) : 0;
   const now = c.db_now ? Date.parse(`${String(c.db_now).replace(' ', 'T')}Z`) : Date.now();
-  const out = { ...c, id: Number(c.id), unread_admin: Number(c.unread_admin || 0), online: !!seen && now - seen < 75_000 };
+  const out = { ...c, id: Number(c.id), unread_admin: Number(c.unread_admin || 0), agent_id: c.agent_id ? Number(c.agent_id) : null, online: !!seen && now - seen < 75_000 };
   if (c.message_count !== undefined) out.message_count = Number(c.message_count);
   delete out.db_now;
   delete out.token;
@@ -838,6 +859,23 @@ async function emailVisitor(req, conv, body, agent) {
 }
 
 /**
+ * Give the conversation to an agent and tell the visitor. A colleague's conversation is refused (409 chat_taken)
+ * unless the agent takes it over from that colleague.
+ * @param {any} conv @param {{ id: number, name: string }} me @param {number | null} [from] the colleague it is taken from
+ */
+async function assign(conv, me, from = null) {
+  const agent = await agentOf(me.id, str(me.name).trim());
+  const updated = await one(
+    `UPDATE chat_conversations SET agent_id = $2, agent_name = $3, bot_paused = true, last_message_at = LOCALTIMESTAMP(0)
+     WHERE id = $1 AND (agent_id IS NULL OR agent_id = $2 OR agent_id = $4) RETURNING *, LOCALTIMESTAMP(0) AS db_now`,
+    [conv.id, me.id, agent.name, from],
+  );
+  if (!updated) fail(409, 'chat_taken');
+  const mine = Number(conv.agent_id) === Number(me.id);
+  return { conv: updated, agent, messages: mine ? [] : [await addMessage(conv.id, 'system', agent.name, { agent_name: agent.name, meta: { kind: 'joined' } })] };
+}
+
+/**
  * Admin: /api/admin/chat/...
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req
  * @param {import('node:http').ServerResponse} res
@@ -878,15 +916,17 @@ export async function chatAdminRoute(req, res, me, seg, method) {
         await query('UPDATE chat_conversations SET unread_admin = 0 WHERE id = $1', [id]);
         return ok({ ok: true });
       }
+      if (sub === 'accept' && method === 'POST') {
+        const input = await jsonBody(req);
+        const r = await assign(conv, me, Number.parseInt(str(input.from), 10) || null);
+        return ok({ messages: r.messages.map((m) => ({ ...m, matched: null })), item: withOnline(r.conv) });
+      }
       if (sub === 'reply' && method === 'POST') {
         const input = await jsonBody(req);
         const body = str(input.body).trim().slice(0, 4000);
         if (!body) fail(422, 'validation', { field: 'body' });
-        const agent = str(me.name).trim().slice(0, 120) || 'PSIPROD';
-        const joined = Number(await scalar(`SELECT COUNT(*) FROM chat_messages WHERE conversation_id = $1 AND sender = 'agent'`, [id])) > 0;
-        /** @type {any[]} */
-        const out = [];
-        if (!joined || !conv.bot_paused) out.push(await addMessage(id, 'system', agent, { agent_name: agent, meta: { kind: 'joined' } }));
+        // The first agent to answer has the conversation.
+        const { agent: { name: agent }, messages: out } = await assign(conv, me);
         out.push(await addMessage(id, 'agent', body, { agent_name: agent }));
         const updated = await one(
           `UPDATE chat_conversations SET bot_paused = true, needs_reply = false, unread_admin = 0, status = 'open', last_message_at = LOCALTIMESTAMP(0)
@@ -918,6 +958,8 @@ export async function chatAdminRoute(req, res, me, seg, method) {
         if (typeof input.bot_paused === 'boolean') {
           params.push(input.bot_paused);
           sets.push(`bot_paused = $${params.length}`);
+          // Back to the assistant: nobody has the conversation any more.
+          if (!input.bot_paused) sets.push("agent_id = NULL, agent_name = ''");
         }
         if (!sets.length) fail(422, 'validation');
         params.push(id);
