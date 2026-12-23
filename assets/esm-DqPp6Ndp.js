@@ -1,0 +1,1 @@
+import{registerPlugin as e}from"./dist-CTCp6ge8.js";var t=e(`PushNotifications`,{});export{t as PushNotifications};
