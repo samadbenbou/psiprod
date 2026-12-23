@@ -10,11 +10,10 @@ import { DOWNLOAD_PAGE, latestRelease, type Release } from "./release";
 const useT = translator({
   "The PSIPROD app": ["L'application PSIPROD", "تطبيق PSIPROD"],
   "The admin, Mail and Calendar on your phone and your Mac.": ["L'admin, les e-mails et le calendrier sur votre téléphone et votre Mac.", "الإدارة والبريد والتقويم على هاتفك وجهاز ماك."],
-  "Download for Android": ["Télécharger pour Android", "تنزيل لنظام أندرويد"],
+  Download: ["Télécharger", "تنزيل"],
   "Version {v} · {size} MB · {date}": ["Version {v} · {size} Mo · {date}", "الإصدار {v} · {size} م.ب · {date}"],
   "The Android version will be here soon.": ["La version Android arrive bientôt ici.", "سيتوفر إصدار أندرويد هنا قريبًا."],
   "The latest version could not be checked. Reload the page.": ["Impossible de vérifier la dernière version. Rechargez la page.", "تعذّر التحقق من أحدث إصدار. أعد تحميل الصفحة."],
-  "Download for Mac": ["Télécharger pour Mac", "تنزيل لنظام ماك"],
   "Version {v} · {size} MB · macOS 12 or later": ["Version {v} · {size} Mo · macOS 12 ou plus récent", "الإصدار {v} · {size} م.ب · macOS 12 أو أحدث"],
   "The Mac version will be here soon.": ["La version Mac arrive bientôt ici.", "سيتوفر إصدار ماك هنا قريبًا."],
   "Open the file and drag PSIPROD to Applications.": ["Ouvrez le fichier et glissez PSIPROD dans Applications.", "افتح الملف واسحب PSIPROD إلى مجلد التطبيقات."],
@@ -67,7 +66,7 @@ function Content() {
       ) : (
         <>
           <a href={release.url} className={button}>
-            <I n="download" /> {t("Download for Android")}
+            <I n="download" /> {t("Download")}
           </a>
           <p className="mt-2 text-center text-xs text-fg/55">
             {t("Version {v} · {size} MB · {date}", { v: release.version, size: (release.size / 1e6).toLocaleString(LOCALES[lang], { maximumFractionDigits: 1 }), date: new Date(release.date).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "long", year: "numeric" }) })}
@@ -97,7 +96,7 @@ function Content() {
       ) : (
         <>
           <a href={macApp.url} className={button}>
-            <I n="download" /> {t("Download for Mac")}
+            <I n="download" /> {t("Download")}
           </a>
           <p className="mt-2 text-center text-xs text-fg/55">
             {t("Version {v} · {size} MB · macOS 12 or later", { v: macApp.version, size: (macApp.size / 1e6).toLocaleString(LOCALES[lang], { maximumFractionDigits: 1 }) })}
