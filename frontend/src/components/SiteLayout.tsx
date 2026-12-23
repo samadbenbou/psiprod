@@ -1,4 +1,5 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { cn } from "../lib/utils";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, useLocation, useOutlet, useParams } from "react-router";
 import { I18nProvider, isLang, preferredLang } from "../lib/i18n";
@@ -36,6 +37,30 @@ export function SiteLayout() {
   );
 }
 
+/**
+ * Panel that closes over the page that leaves and opens on the next one. Safari on iPhone colors its
+ * status bar after any fixed panel at the top of the screen, even one scaled to nothing, so it is
+ * taken out of the page once open, and painted as an image rather than a background color.
+ */
+function Curtain({ color, className, openDelay, closeDelay }: { color: string; className: string; openDelay: number; closeDelay: number }) {
+  const present = useIsPresent();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOpen(true), (openDelay + 0.75) * 1000);
+    return () => window.clearTimeout(timer);
+  }, [openDelay]);
+  return (
+    <motion.div
+      aria-hidden="true"
+      className={cn("pointer-events-none fixed inset-0", className)}
+      style={{ backgroundImage: `linear-gradient(${color}, ${color})`, display: open && present ? "none" : "block" }}
+      initial={{ scaleY: 1, originY: 0 }}
+      animate={{ scaleY: 0, originY: 0, transition: { duration: 0.7, ease: EASE, delay: openDelay } }}
+      exit={{ scaleY: 1, originY: 1, transition: { duration: 0.55, ease: EASE, delay: closeDelay } }}
+    />
+  );
+}
+
 function Shell({ lang }: { lang: string }) {
   const location = useLocation();
   const outlet = useOutlet();
@@ -70,20 +95,8 @@ function Shell({ lang }: { lang: string }) {
       {ready && <SiteTracking />}
       <AnimatePresence mode="wait" initial={false} onExitComplete={() => scrollToTop(lenis.current)}>
         <motion.div key={location.pathname} className="relative">
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[90] bg-ink"
-            initial={{ scaleY: 1, originY: 0 }}
-            animate={{ scaleY: 0, originY: 0, transition: { duration: 0.7, ease: EASE, delay: 0.15 } }}
-            exit={{ scaleY: 1, originY: 1, transition: { duration: 0.55, ease: EASE, delay: 0.08 } }}
-          />
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[89] bg-brand"
-            initial={{ scaleY: 1, originY: 0 }}
-            animate={{ scaleY: 0, originY: 0, transition: { duration: 0.7, ease: EASE, delay: 0.3 } }}
-            exit={{ scaleY: 1, originY: 1, transition: { duration: 0.55, ease: EASE } }}
-          />
+          <Curtain color="var(--color-ink)" className="z-[90]" openDelay={0.15} closeDelay={0.08} />
+          <Curtain color="var(--color-brand)" className="z-[89]" openDelay={0.3} closeDelay={0} />
           <main id="main">{ready ? outlet : <div className="min-h-screen" />}</main>
           {ready && <Footer />}
         </motion.div>

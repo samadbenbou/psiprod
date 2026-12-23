@@ -41,10 +41,15 @@
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   --animate-spin-slow: spin 18s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
+  --animate-breathe: breathe 9s ease-in-out infinite;
 
   @keyframes marquee {
     from { transform: translate3d(0, 0, 0); }
     to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
   }
   @keyframes float {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }

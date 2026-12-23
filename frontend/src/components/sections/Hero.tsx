@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 import { useI18n } from "../../lib/i18n";
+import { Glow, ORANGE_GLOW, TopGlow } from "../Glow";
 import { useSiteData } from "../../lib/site";
 import { useIntroDone } from "../SiteLayout";
 import { RevealText } from "../Reveal";
@@ -60,12 +61,11 @@ export function Hero() {
       {heroVideo ? (
         <video className="absolute inset-0 h-full w-full object-cover opacity-40" src={heroVideo} autoPlay muted loop playsInline />
       ) : null}
-      <motion.div
-        className="pointer-events-none absolute -bottom-[30%] end-[-15%] h-[80vw] max-h-[900px] w-[80vw] max-w-[900px] rounded-full bg-brand/35 blur-[160px]"
-        animate={{ scale: [1, 1.15, 1], opacity: [0.8, 1, 0.8] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+      <TopGlow className="[--glow:0.27] lg:animate-breathe lg:[--glow:0.33]" />
+      <Glow
+        image={ORANGE_GLOW}
+        className="start-[calc(-10%-420px)] top-[calc(-20%-420px)] h-[calc(min(50vw,600px)+840px)] w-[calc(min(50vw,600px)+840px)] [--glow:0.03] lg:[--glow:0.09]"
       />
-      <div className="pointer-events-none absolute -top-[20%] start-[-10%] h-[50vw] max-h-[600px] w-[50vw] max-w-[600px] rounded-full bg-[#f58220]/10 blur-[140px]" />
 
       {/* 3D brand mark */}
       <motion.div
