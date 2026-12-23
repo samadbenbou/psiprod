@@ -94,7 +94,9 @@ async function route(req, res) {
     const json = JSON.stringify(await publicSitePayload());
     const etag = `"${crypto.createHash('md5').update(json).digest('hex')}"`;
     res.setHeader('ETag', etag);
-    res.setHeader('Cache-Control', 'no-cache');
+    // Kept at Vercel's edge like the pages (api/render.js), so visitors do not wait for the database.
+    // A device that has just changed something in the admin asks for ?fresh=..., which is another address.
+    res.setHeader('Cache-Control', queryOf(req).fresh ? 'no-store' : 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
     if (header(req, 'if-none-match').trim() === etag) {
       res.statusCode = 304;
       res.end();

@@ -25,6 +25,18 @@ export const isTouch = () => typeof window !== "undefined" && !window.matchMedia
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * Words of a text whose words are animated one by one. Tanween is written before its alif: after it, WebKit takes
+ * the word from another font and draws it higher than its neighbours. For display only, not for screen readers.
+ */
+export const wordsOf = (text: string) => text.replace(/\u0627\u064B/g, "\u064B\u0627").split(/\s+/).filter(Boolean);
+
+/**
+ * Phones and tablets. Effects tied to the scroll position run in JavaScript on every frame, which iPhone Safari
+ * cannot keep up with, so they are left out there. Never changes while the page is open.
+ */
+export const IS_TOUCH = typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
 export type TextBlock = { type: "h"; text: string } | { type: "p"; text: string } | { type: "ul"; items: string[] };

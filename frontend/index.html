@@ -18,6 +18,16 @@
           if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("admin-dark");
         }
       } catch (e) {}
+      // Website pages: ask for the content now, without waiting for the scripts (read in src/lib/site.tsx).
+      try {
+        if (/^\/(en|fr|ar)(\/|$)/.test(location.pathname) && !/^(mail|calendar|app)\./.test(location.hostname)) {
+          var edited = Date.now() - Number(localStorage.getItem("psi_site_edited")) < 9e5;
+          window.__psiSite = fetch("/api/site" + (edited ? "?fresh=" + Date.now() : ""), { headers: { Accept: "application/json" } }).then(function (r) {
+            return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status));
+          });
+          window.__psiSite.catch(function () {});
+        }
+      } catch (e) {}
     </script>
     <title>PSIPROD — Media Production & Creative Agency</title>
     <!--psi-head-->

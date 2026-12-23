@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 import { useI18n } from "../../lib/i18n";
 import { Glow, ORANGE_GLOW, TopGlow } from "../Glow";
@@ -7,7 +7,8 @@ import { useIntroDone } from "../SiteLayout";
 import { RevealText } from "../Reveal";
 import { ButtonLink, SectionLabel } from "../Common";
 import { PlayIcon } from "../Icons";
-import { videoEmbed } from "../../lib/utils";
+import { cn, videoEmbed } from "../../lib/utils";
+import { useSectionProgress } from "../useSectionProgress";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -24,8 +25,9 @@ export function Hero() {
   const { settings } = useSiteData();
   const intro = useIntroDone();
   const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref);
   const [reel, setReel] = useState(false);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const scrollYProgress = useSectionProgress(ref, ["start start", "end start"], 0);
   const markY = useTransform(scrollYProgress, [0, 1], [0, 260]);
   const markRotate = useTransform(scrollYProgress, [0, 1], [0, 35]);
   const markScale = useTransform(scrollYProgress, [0, 1], [1, 0.8]);
@@ -45,6 +47,7 @@ export function Hero() {
       ref={ref}
       className="relative flex min-h-[100svh] flex-col overflow-hidden"
       onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
         mx.set(e.clientX / window.innerWidth - 0.5);
         my.set(e.clientY / window.innerHeight - 0.5);
       }}
@@ -75,8 +78,8 @@ export function Hero() {
         animate={intro ? { opacity: 1, scale: 1, rotate: 0 } : {}}
         transition={{ duration: 1.8, ease: EASE, delay: 0.1 }}
       >
-        <motion.div style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }} className="animate-float">
-          <img src="/media/brand/mark-3d.webp" alt="" className="w-full opacity-60 drop-shadow-[0_40px_80px_rgba(0,0,0,0.6)] lg:opacity-80" fetchPriority="high" />
+        <motion.div style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }} className={cn("animate-float touch:animate-none", !inView && "[animation-play-state:paused]")}>
+          <img src="/media/brand/mark-3d.webp" alt="" className="w-full opacity-60 drop-shadow-[0_40px_80px_rgba(0,0,0,0.6)] touch:drop-shadow-none lg:opacity-80" fetchPriority="high" />
         </motion.div>
       </motion.div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />
@@ -130,7 +133,7 @@ export function Hero() {
         <span className="flex items-center gap-3">
           <span className="hidden sm:inline">{t("common.scroll")}</span>
           <span className="relative block h-8 w-px overflow-hidden bg-white/20">
-            <motion.span className="absolute inset-x-0 top-0 h-1/2 bg-brand" animate={{ y: ["-100%", "200%"] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} />
+            <span className="absolute inset-x-0 top-0 h-1/2 animate-scroll-hint bg-brand touch:animate-none" />
           </span>
         </span>
       </motion.div>

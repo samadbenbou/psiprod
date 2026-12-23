@@ -170,15 +170,11 @@ export function Header() {
 
   return (
     <>
-      <motion.header
-        className="fixed inset-x-0 top-0 z-[80]"
-        animate={{ y: hidden ? "-110%" : "0%" }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      >
+      <header className={cn("fixed inset-x-0 top-0 z-[80] transition-transform duration-500 ease-[var(--ease-expo)]", hidden && "-translate-y-[110%]")}>
         <div
           className={cn(
             "transition-[background-color,backdrop-filter,border-color] duration-500",
-            scrolled && !open ? "border-b border-white/10 bg-ink/75 backdrop-blur-xl" : "border-b border-transparent",
+            scrolled && !open ? "border-b border-white/10 bg-ink/75 backdrop-blur-xl touch:bg-ink/95 touch:backdrop-blur-none" : "border-b border-transparent",
           )}
         >
           <div className="container-x flex h-[76px] items-center justify-between gap-6 lg:h-[88px]">
@@ -230,7 +226,7 @@ export function Header() {
               <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
-                className="relative z-10 flex h-12 items-center gap-3 rounded-full bg-white/10 ps-5 pe-4 text-sm font-medium backdrop-blur lg:hidden"
+                className="relative z-10 flex h-12 items-center gap-3 rounded-full bg-white/10 ps-5 pe-4 text-sm font-medium backdrop-blur touch:backdrop-blur-none lg:hidden"
                 aria-expanded={open}
                 aria-controls="mobile-menu"
               >
@@ -243,7 +239,7 @@ export function Header() {
             </div>
           </div>
         </div>
-      </motion.header>
+      </header>
       <MobileMenu open={open} onClose={() => setOpen(false)} />
     </>
   );
