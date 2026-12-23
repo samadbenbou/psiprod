@@ -129,6 +129,11 @@
   "en": "New emails, team events, website messages, live chat and applications.",
   "ar": "الرسائل الجديدة ومواعيد الفريق ورسائل الموقع والدردشة المباشرة وطلبات التوظيف."
  },
+ "Messages du site et candidatures": {
+  "fr": "Messages du site et candidatures",
+  "en": "Website messages and applications",
+  "ar": "رسائل الموقع وطلبات التوظيف"
+ },
  "Activer les notifications": {
   "fr": "Activer les notifications",
   "en": "Turn on notifications",

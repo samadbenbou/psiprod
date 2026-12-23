@@ -508,11 +508,11 @@ async function guardAction(ip, conv) {
   if (Number(await scalar('SELECT COUNT(*) FROM chat_messages WHERE conversation_id = $1', [conv.id])) >= MAX_MESSAGES) fail(429, 'too_many_requests');
 }
 
-/** Phones of the team: a visitor waits for a person. @param {any} conv @param {string} text */
-const pushChat = (conv, text) => pushToAdmins('inbox', 'chat', { name: conv.name || conv.email || '', text, url: `/admin/chat?c=${conv.id}`, tag: `chat-${conv.id}` });
+/** Phones of the team: a visitor wrote, or waits for a person. @param {any} conv @param {string} text */
+const pushChat = (conv, text) => pushToAdmins('inbox', conv.needs_reply ? 'chat' : 'visitor', { name: conv.name || conv.email || '', text, url: `/admin/chat?c=${conv.id}`, tag: `chat-${conv.id}` });
 
-/** Flag a conversation for the team, and notify them (first request, or the chat had been closed). @param {import('node:http').IncomingMessage} req @param {any} conv */
-async function requestHuman(req, conv) {
+/** Flag a conversation for the team, and notify them (first request, or the chat had been closed). @param {import('node:http').IncomingMessage} req @param {any} conv @param {boolean} [push] false: the caller tells the phones */
+async function requestHuman(req, conv, push = true) {
   const first = !conv.handoff || conv.status === 'closed';
   const c = await one(
     `UPDATE chat_conversations SET handoff = true, needs_reply = true, status = 'open', last_message_at = LOCALTIMESTAMP(0) WHERE id = $1 RETURNING *`,
@@ -520,7 +520,7 @@ async function requestHuman(req, conv) {
   );
   if (first) {
     const { chat, site } = await loadSettings();
-    pushChat(c, '');
+    if (push) pushChat(c, '');
     if (chat.notify) waitUntil(notifyTeam(req, c, site).catch((e) => console.error('PSIPROD chat mail failed:', e?.message)));
     waitUntil(recordEvent(req, 'chat', c.page || '/').catch(() => {}));
   }
@@ -647,7 +647,7 @@ export async function chatPublicRoute(req, res, seg, method) {
       if (intent === 'thanks' || intent === 'bye') reply = { body: txt(chat, 'thanks', lang), meta: { kind: 'smalltalk' } };
       if (intent === 'human') {
         if (conv.email || conv.phone) {
-          conv = await requestHuman(req, conv);
+          conv = await requestHuman(req, conv, false);
           reply = { body: txt(chat, 'handoff_done', lang).replace('{name}', conv.name || ''), meta: { kind: 'handoff_done' } };
         } else reply = { body: txt(chat, 'handoff', lang), meta: { kind: 'handoff' } };
       }
@@ -659,7 +659,7 @@ export async function chatPublicRoute(req, res, seg, method) {
          status = 'open', lang = $2${needsReply ? ', needs_reply = true' : ''} WHERE id = $1 RETURNING *`,
       [conv.id, lang],
     );
-    if (conv.needs_reply && intent !== 'human') pushChat(conv, text);
+    pushChat(conv, text);
     return sendJson(res, 200, { token: conv.token, messages: out, state: stateOf(conv) });
   }
 

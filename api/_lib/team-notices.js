@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * Team notifications: when an event, a client meeting or a booking is added to the calendar, every PSIPROD mailbox
- * is told, except the person who added it. Shown by the bell of Mail and Calendar, and by the browser when it is subscribed.
+ * Team notifications: when an event, a client meeting or a booking is added to the calendar, changed or cancelled,
+ * every PSIPROD mailbox is told, except the person who did it. Shown by the bell of Mail and Calendar, and by the browser when it is subscribed.
  *
  * A notice only points to its event. Title and date are read when it is shown, so a change is followed, a deleted
- * event takes its notice away, and an event made private later is no longer shown. Focus time, tasks, private events,
+ * event takes its notice away (its cancellation is only sent to the devices), and an event made private later is no longer shown. Focus time, tasks, private events,
  * imports and synced calendars are never announced.
  */
 import { waitUntil } from '@vercel/functions';
@@ -12,6 +12,7 @@ import { one, query, rows } from './db.js';
 import { DEFAULT_TZ, isoWall, utcToWall, wallMs } from './calendar-time.js';
 import { calendarsOf } from './calendar-store.js';
 import { mailLang, whenText } from './calendar-mail.js';
+import { pushToMailbox } from './push.js';
 import { pushNewMail } from './webmail-push.js';
 
 /** @typedef {import('./calendar-store.js').Account} Account */
@@ -20,22 +21,78 @@ const KEEP_DAYS = 30;
 const SHOWN = `e.kind IN ('event', 'meeting') AND NOT e.is_private AND e.status <> 'cancelled'`;
 
 const TEXT = {
-  en: { event: 'New event', meeting: 'New client meeting', booking: 'New booking' },
-  fr: { event: 'Nouvel événement', meeting: 'Nouveau rendez-vous client', booking: 'Nouvelle réservation' },
-  ar: { event: 'حدث جديد', meeting: 'اجتماع جديد مع عميل', booking: 'حجز جديد' },
+  en: {
+    added: { event: 'New event', meeting: 'New client meeting', booking: 'New booking' },
+    changed: { event: 'Event changed', meeting: 'Client meeting changed', booking: 'Booking changed' },
+    cancelled: { event: 'Event cancelled', meeting: 'Client meeting cancelled', booking: 'Booking cancelled' },
+  },
+  fr: {
+    added: { event: 'Nouvel événement', meeting: 'Nouveau rendez-vous client', booking: 'Nouvelle réservation' },
+    changed: { event: 'Événement modifié', meeting: 'Rendez-vous client modifié', booking: 'Réservation modifiée' },
+    cancelled: { event: 'Événement annulé', meeting: 'Rendez-vous client annulé', booking: 'Réservation annulée' },
+  },
+  ar: {
+    added: { event: 'حدث جديد', meeting: 'اجتماع جديد مع عميل', booking: 'حجز جديد' },
+    changed: { event: 'تم تعديل حدث', meeting: 'تم تعديل اجتماع مع عميل', booking: 'تم تعديل حجز' },
+    cancelled: { event: 'تم إلغاء حدث', meeting: 'تم إلغاء اجتماع مع عميل', booking: 'تم إلغاء حجز' },
+  },
 };
 
-/**
- * Tells the team about a new event, after the response is sent.
- * @param {number} eventId @param {{ accountId?: number | null, name: string }} actor who added it; accountId is left out of the notification
- */
-export function announce(eventId, actor) {
-  waitUntil(notifyTeam(eventId, actor).catch((e) => console.error('PSIPROD team notification failed:', e?.message)));
+/** Label, date and first minute of an event, in the language and time zone of the reader. @param {any} e @param {'added' | 'changed' | 'cancelled'} change @param {string} tz @param {keyof typeof TEXT} lang */
+function describe(e, change, tz, lang) {
+  const local = (/** @type {string} */ at) => utcToWall(Date.parse(`${at.replace(' ', 'T')}Z`), tz);
+  const start = e.all_day ? e.start_wall : local(e.start_at);
+  const end = e.all_day ? e.end_wall : local(e.end_at);
+  return {
+    label: TEXT[lang][change][e.source === 'booking' ? 'booking' : e.kind === 'meeting' ? 'meeting' : 'event'],
+    when: whenText({ start: 0, end: 0, all_day: e.all_day }, start, end, tz, lang),
+    day: `/calendar?day=${isoWall(wallMs(start)).slice(0, 10)}`,
+  };
 }
 
-/** @param {number} eventId @param {{ accountId?: number | null, name: string }} actor */
-async function notifyTeam(eventId, { accountId = null, name }) {
-  const added = await query(`INSERT INTO team_notices (event_id, actor_id, actor_name) SELECT e.id, $2, $3 FROM cal_events e WHERE e.id = $1 AND ${SHOWN} ON CONFLICT (event_id) DO NOTHING`, [eventId, accountId, [...name].slice(0, 190).join('')]);
+/**
+ * Tells the team about a new or changed event, after the response is sent.
+ * @param {number} eventId @param {{ accountId?: number | null, name: string }} actor who did it; accountId is left out of the notification
+ * @param {'added' | 'changed'} [change]
+ */
+export function announce(eventId, actor, change = 'added') {
+  waitUntil(notifyTeam(eventId, actor, change).catch((e) => console.error('PSIPROD team notification failed:', e?.message)));
+}
+
+/**
+ * Tells the devices of the team that an event is cancelled. The event may already be deleted.
+ * @param {any} event cal_events row as it was @param {{ accountId?: number | null, name: string }} actor
+ */
+export function announceRemoval(event, { accountId = null, name }) {
+  const shown = ['event', 'meeting'].includes(event.kind) && !event.is_private && event.status !== 'cancelled' && event.source !== 'import';
+  if (!shown || (!event.rrule && Date.parse(`${event.end_at.replace(' ', 'T')}Z`) < Date.now())) return;
+  const run = async () => {
+    const team = await rows(
+      `SELECT a.id, c.timezone, m.language FROM mail_accounts a LEFT JOIN cal_settings c ON c.account_id = a.id LEFT JOIN mail_settings m ON m.account_id = a.id
+        WHERE a.is_active AND a.id IS DISTINCT FROM $1 AND EXISTS (SELECT 1 FROM push_devices d WHERE d.account_id = a.id)`,
+      [accountId],
+    );
+    await Promise.all(
+      team.map((a) => {
+        const { label, when, day } = describe(event, 'cancelled', a.timezone || DEFAULT_TZ, mailLang(a.language || 'en'));
+        return pushToMailbox(a.id, { title: label, body: [event.title, when, name].filter(Boolean).join('\n'), url: day, tag: `event-${event.id}`, channel: 'calendar' });
+      }),
+    );
+  };
+  waitUntil(run().catch((e) => console.error('PSIPROD team notification failed:', e?.message)));
+}
+
+/** @param {number} eventId @param {{ accountId?: number | null, name: string }} actor @param {'added' | 'changed'} change */
+async function notifyTeam(eventId, { accountId = null, name }, change) {
+  // A change is a new notice (new id, so unseen again) in place of the one before. Past and imported events stay quiet.
+  const added = await query(
+    change === 'added'
+      ? `INSERT INTO team_notices (event_id, actor_id, actor_name) SELECT e.id, $2, $3 FROM cal_events e WHERE e.id = $1 AND ${SHOWN} ON CONFLICT (event_id) DO NOTHING`
+      : `INSERT INTO team_notices (event_id, actor_id, actor_name, kind) SELECT e.id, $2, $3, 'changed' FROM cal_events e
+          WHERE e.id = $1 AND ${SHOWN} AND e.source <> 'import' AND (e.rrule IS NOT NULL OR e.end_at > (now() AT TIME ZONE 'utc'))
+         ON CONFLICT (event_id) DO UPDATE SET id = EXCLUDED.id, actor_id = EXCLUDED.actor_id, actor_name = EXCLUDED.actor_name, kind = EXCLUDED.kind, created_at = EXCLUDED.created_at`,
+    [eventId, accountId, [...name].slice(0, 190).join('')],
+  );
   if (!added.rowCount) return;
   await query(`DELETE FROM team_notices WHERE created_at < LOCALTIMESTAMP - INTERVAL '${KEEP_DAYS} days'`);
   const team = await rows(
@@ -46,7 +103,7 @@ async function notifyTeam(eventId, { accountId = null, name }) {
   await Promise.all(
     team.map(async (/** @type {Account} */ a) => {
       const n = await latestNotice(a, undefined);
-      if (n) await pushNewMail(a.id, { title: n.label, body: [n.title, n.when, n.by].filter(Boolean).join('\n'), url: n.url, tag: `notice-${n.id}` });
+      if (n) await pushNewMail(a.id, { title: n.label, body: [n.title, n.when, n.by].filter(Boolean).join('\n'), url: n.url, tag: `event-${eventId}`, channel: 'calendar' });
     }),
   );
 }
@@ -58,7 +115,7 @@ async function notifyTeam(eventId, { accountId = null, name }) {
 export async function noticesOf(me, limit = 30) {
   const [list, seen, prefs, calendars] = await Promise.all([
     rows(
-      `SELECT n.id, n.actor_name, n.created_at, GREATEST(0, EXTRACT(EPOCH FROM LOCALTIMESTAMP - n.created_at))::int AS age, e.id AS event_id, e.title, e.kind, e.source, e.calendar_id, e.all_day, e.start_wall, e.end_wall, e.start_at, e.end_at,
+      `SELECT n.id, n.kind AS change, n.actor_name, n.created_at, GREATEST(0, EXTRACT(EPOCH FROM LOCALTIMESTAMP - n.created_at))::int AS age, e.id AS event_id, e.title, e.kind, e.source, e.calendar_id, e.all_day, e.start_wall, e.end_wall, e.start_at, e.end_at,
               EXISTS (SELECT 1 FROM cal_attendees t WHERE t.event_id = e.id AND t.email = $2) AS invited
          FROM team_notices n JOIN cal_events e ON e.id = n.event_id JOIN mail_accounts a ON a.id = $1
         WHERE n.actor_id IS DISTINCT FROM $1 AND n.created_at >= a.created_at AND ${SHOWN}
@@ -73,21 +130,20 @@ export async function noticesOf(me, limit = 30) {
   const tz = prefs?.timezone || DEFAULT_TZ;
   const lang = mailLang(prefs?.language || 'en');
   const readable = new Set(calendars.filter((k) => k.access !== 'freebusy').map((k) => k.id));
-  const local = (/** @type {string} */ at) => utcToWall(Date.parse(`${at.replace(' ', 'T')}Z`), tz);
   const items = list.map((/** @type {any} */ n) => {
-    const start = n.all_day ? n.start_wall : local(n.start_at);
-    const end = n.all_day ? n.end_wall : local(n.end_at);
+    const { label, when, day } = describe(n, n.change, tz, lang);
     return {
       id: n.id,
-      label: TEXT[lang][n.source === 'booking' ? 'booking' : n.kind === 'meeting' ? 'meeting' : 'event'],
+      change: n.change,
+      label,
       title: n.title,
       by: n.actor_name,
-      when: whenText({ start: 0, end: 0, all_day: n.all_day }, start, end, tz, lang),
+      when,
       age: n.age, // seconds
       created_at: n.created_at,
       unseen: n.id > last,
       // Colleagues who cannot open an event of a personal calendar go to its day instead.
-      url: readable.has(n.calendar_id) || n.invited ? `/calendar?event=${n.event_id}` : `/calendar?day=${isoWall(wallMs(start)).slice(0, 10)}`,
+      url: readable.has(n.calendar_id) || n.invited ? `/calendar?event=${n.event_id}` : day,
     };
   });
   return { items, unseen: items.filter((/** @type {{ unseen: boolean }} */ n) => n.unseen).length };

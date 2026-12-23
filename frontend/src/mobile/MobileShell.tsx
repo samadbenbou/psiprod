@@ -29,6 +29,15 @@ export default function MobileShell() {
   useEffect(() => {
     document.documentElement.classList.add("in-app");
   }, []);
+  useEffect(() => {
+    // The number on the icon (public/mail-sw.js) goes away when the app is opened.
+    const clear = () => {
+      if (document.visibilityState === "visible") void navigator.clearAppBadge?.().catch(() => {});
+    };
+    clear();
+    document.addEventListener("visibilitychange", clear);
+    return () => document.removeEventListener("visibilitychange", clear);
+  }, []);
   const go = useRef(navigate);
   go.current = navigate;
   useEffect(() => {

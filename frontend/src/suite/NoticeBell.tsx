@@ -8,7 +8,7 @@ import { useSuite } from "./session";
 import { useSuiteT } from "./strings";
 import { Button, IconButton, useDismiss } from "./ui";
 
-type Notice = { id: number; label: string; title: string; by: string; when: string; age: number; unseen: boolean; url: string };
+type Notice = { id: number; change: "added" | "changed"; label: string; title: string; by: string; when: string; age: number; unseen: boolean; url: string };
 type Feed = { items: Notice[]; unseen: number };
 
 const EVERY = 60_000;
@@ -37,7 +37,7 @@ function ago(seconds: number, locale: string, now: string) {
   return f.format(-Math.floor(seconds / 86400), "day");
 }
 
-/** Bell of the top bar: what colleagues and clients added to the calendar, in Mail and in Calendar. */
+/** Bell of the top bar: what colleagues and clients added to the calendar or changed, in Mail and in Calendar. */
 export function NoticeBell() {
   const t = useSuiteT();
   const lang = useLang();
@@ -115,7 +115,7 @@ export function NoticeBell() {
       <span className="block truncate text-sm font-medium text-fg">{n.title}</span>
       <span className="block text-xs text-fg/65">{n.when}</span>
       <span className="block text-xs text-fg/55">
-        {n.by && `${t("Added by {name}", { name: n.by })} · `}
+        {n.by && `${t(n.change === "changed" ? "Changed by {name}" : "Added by {name}", { name: n.by })} · `}
         {ago(n.age, LOCALES[lang], t("just now"))}
       </span>
     </>
@@ -136,7 +136,7 @@ export function NoticeBell() {
                 {n.unseen && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />}
               </button>
             ))}
-            {!feed.items.length && <p className="px-3 py-6 text-center text-sm text-fg/60">{t("What your colleagues add to the calendar appears here.")}</p>}
+            {!feed.items.length && <p className="px-3 py-6 text-center text-sm text-fg/60">{t("What your colleagues add to the calendar or change appears here.")}</p>}
           </div>
           {offer && (
             <div className="border-t border-fg/[0.06] p-2">

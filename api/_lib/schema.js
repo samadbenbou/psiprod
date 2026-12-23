@@ -317,8 +317,9 @@ export const CALENDAR_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_cal_google_events_event ON cal_google_events (event_id)`,
   // One row per e-mail reminder already sent (occurrence = UTC start).
   `CREATE TABLE IF NOT EXISTS cal_reminders_sent (event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, occurrence TIMESTAMP(0) NOT NULL, minutes INT NOT NULL, recipient VARCHAR(190) NOT NULL, sent_at ${TS}, PRIMARY KEY (event_id, occurrence, minutes, recipient))`,
-  // "Something was added to the calendar", for every mailbox (team-notices.js), and the last one each mailbox has seen.
+  // "Something was added to the calendar" (kind: added | changed), for every mailbox (team-notices.js), and the last one each mailbox has seen.
   `CREATE TABLE IF NOT EXISTS team_notices (id SERIAL PRIMARY KEY, event_id INT NOT NULL UNIQUE REFERENCES cal_events (id) ON DELETE CASCADE, actor_id INT NULL REFERENCES mail_accounts (id) ON DELETE SET NULL, actor_name ${V(190)}, created_at ${TS})`,
+  ...addCols('team_notices', [`kind VARCHAR(10) NOT NULL DEFAULT 'added'`]),
   `CREATE TABLE IF NOT EXISTS team_notices_seen (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, notice_id INT NOT NULL DEFAULT 0)`,
 ];
 

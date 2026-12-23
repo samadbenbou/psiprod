@@ -27,9 +27,18 @@ self.addEventListener("push", (event) => {
       const { title, body, tag, url, app } = note;
       // renotify: a second chat message rings again even though it replaces the first one.
       await self.registration.showNotification(title, { body: body || "(no subject)", icon: ICON, tag, renotify: true, data: { url, app } });
+      await badge();
     })(),
   );
 });
+
+/** Number on the app icon of the home screen: the notifications not opened yet. */
+async function badge() {
+  try {
+    const count = (await self.registration.getNotifications()).length;
+    await (count ? self.navigator.setAppBadge?.(count) : self.navigator.clearAppBadge?.());
+  } catch {}
+}
 
 /** The open mobile app goes to the page itself, without reloading. False when no window is the app. */
 async function openInApp(url) {
@@ -52,6 +61,7 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
     (async () => {
+      await badge();
       const { url = "/mail", app } = event.notification.data || {};
       if (app) return (await openInApp(url)) || self.clients.openWindow(url);
       // An event opens in its own tab, so that a message being written is not lost.

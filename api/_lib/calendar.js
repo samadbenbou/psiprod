@@ -29,7 +29,7 @@ import { logActivity } from './activity.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, expand, isTimeZone, isoWall, parseWall, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, calendarUrl, parseIcs } from './calendar-ics.js';
 import { chooseCalendars, consentUrl, disconnectGoogle, finishConsent, googleAccount, googleCalendars, googleConfigured, meetReady, syncGoogle } from './google.js';
-import { announce, markSeen, noticesOf } from './team-notices.js';
+import { announce, announceRemoval, markSeen, noticesOf } from './team-notices.js';
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
@@ -254,7 +254,8 @@ async function eventsRoute(req, res, me, seg, method) {
     const input = await jsonBody(req);
     delete input.client_id;
     const target = input.calendar_id !== undefined && Number(input.calendar_id) !== row.calendar_id ? writable(calendars, input.calendar_id).id : undefined;
-    const { event, removed } = await changeEvent(row, input, target);
+    const { event, removed, changed } = await changeEvent(row, input, target);
+    if (changed) announce(event.id, { accountId: me.id, name: me.display_name || me.email }, 'changed');
     /** @type {any} */
     let mail = null;
     if (input.notify) {
@@ -269,18 +270,25 @@ async function eventsRoute(req, res, me, seg, method) {
     const scope = str(q.scope) || 'all';
     const original = parseWall(q.original_start);
     const what = await removeEvent(row, scope, original);
+    announceRemoval(removedPart(row, original), { accountId: me.id, name: me.display_name || me.email });
     /** @type {any} */
     let mail = null;
     if (str(q.notify) === '1') {
       const invited = row.attendees.filter((/** @type {any} */ a) => a.invited_at);
-      const only = what === 'part' && scope === 'this' && original ? { ...row, rrule: null, start_wall: original, end_wall: isoWall(wallMs(original) + wallMs(row.end_wall) - wallMs(row.start_wall)), recurring_id: row.id, original_start: original } : row;
-      if (only !== row) Object.assign(only, { start_at: dbTime(wallToUtc(only.start_wall, row.timezone)), end_at: dbTime(wallToUtc(only.end_wall, row.timezone)) });
+      const only = what === 'part' && scope === 'this' ? removedPart(row, original) : row;
       if (what === 'all' || only !== row) mail = await notifyGuests(only, 'cancel', originOf(req), invited);
       else mail = await notifyGuests((await withDetails(await rows('SELECT * FROM cal_events WHERE id = $1', [id])))[0], 'update', originOf(req), invited);
     }
     return sendJson(res, 200, { ok: true, mail });
   }
   fail(405, 'method_not_allowed');
+}
+
+/** What a deletion takes away: the event, or one occurrence of a series. @param {any} row @param {string | null} original */
+function removedPart(row, original) {
+  if (!row.rrule || !original) return row;
+  const end = isoWall(wallMs(original) + wallMs(row.end_wall) - wallMs(row.start_wall));
+  return { ...row, rrule: null, start_wall: original, end_wall: end, start_at: dbTime(wallToUtc(original, row.timezone)), end_at: dbTime(wallToUtc(end, row.timezone)), recurring_id: row.id, original_start: original };
 }
 
 /** @param {any} event @param {'invite' | 'update'} kind @param {Req} req @param {{ id: number }} me */
@@ -600,14 +608,17 @@ export async function calendarAdminRoute(req, res, user, seg, method) {
 
   if (method === 'PATCH') {
     const input = await jsonBody(req);
-    const { event } = await changeEvent(row, input);
+    const { event, changed } = await changeEvent(row, input);
+    if (changed) announce(event.id, { name: user.name }, 'changed');
     const mail = input.notify && event.attendees.length ? await invite(event, 'update', req, host) : null;
     await logActivity(user, 'updated', 'meeting', event.id, event.title);
     return sendJson(res, 200, { item: itemOf(event, host, 'write'), mail });
   }
   if (method === 'DELETE') {
     const q = queryOf(req);
-    await removeEvent(row, str(q.scope) || 'all', parseWall(q.original_start));
+    const original = parseWall(q.original_start);
+    await removeEvent(row, str(q.scope) || 'all', original);
+    announceRemoval(removedPart(row, original), { name: user.name });
     const mail = str(q.notify) === '1' && !(row.rrule && str(q.scope) === 'this') ? await notifyGuests(row, 'cancel', originOf(req), row.attendees.filter((/** @type {any} */ a) => a.invited_at)) : null;
     await logActivity(user, 'deleted', 'meeting', row.id, row.title);
     return sendJson(res, 200, { ok: true, mail });
