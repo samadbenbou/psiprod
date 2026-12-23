@@ -32,7 +32,7 @@ jobs:
           app="$PWD/mac/build/PSIPROD/PSIPROD.app/Contents/MacOS/PSIPROD"
           # A file made by the page, as for invoices.
           export PSIPROD_JS='const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["ok\n"]));a.download="facture.txt";a.click();"passkeys: "+typeof window.PublicKeyCredential+", print: "+window.print'
-          TMPDIR="$PWD/files/" PSIPROD_URL=https://psiprod.com/calendar "$app" & pid=$!
+          PSIPROD_FILES="$PWD/files" PSIPROD_URL=https://psiprod.com/calendar "$app" & pid=$!
           for _ in $(seq 25); do sleep 1; [ -s files/facture.txt ] && break; done
           screencapture -x shots/calendar.png || true
           unset PSIPROD_JS

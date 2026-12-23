@@ -236,7 +236,10 @@ final class Browser: NSWindowController, NSWindowDelegate, NSToolbarDelegate, WK
 
     func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
         #if TEST
-        completionHandler(URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(suggestedFilename))
+        // NSTemporaryDirectory() does not follow TMPDIR, so the test names its folder.
+        print("download starts:", suggestedFilename)
+        fflush(stdout)
+        completionHandler(URL(fileURLWithPath: ProcessInfo.processInfo.environment["PSIPROD_FILES"]!).appendingPathComponent(suggestedFilename))
         #else
         let panel = NSSavePanel()
         panel.nameFieldStringValue = suggestedFilename
