@@ -7,6 +7,7 @@ import { useOnNotification } from "../notifications";
 import { useStoredState } from "../theme";
 import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, formatBytes, formatDate, useFeedback, useLoad } from "../ui";
 import { tr, trNode } from "../i18n";
+import { useRowSelect, type RowProps } from "../select";
 
 /* ------------------------------------------------------------------ types */
 
@@ -255,6 +256,13 @@ export default function ApplicationsPage() {
     }
   };
 
+  const sel = useRowSelect({
+    rows: filtered,
+    path: (a) => `admin/applications/${a.id}`,
+    text: "Les candidatures choisies et leurs fichiers seront supprimés définitivement.",
+    onDeleted: (ids) => setData((d) => (d ? { ...d, items: d.items.filter((x) => !ids.has(x.id)) } : d)),
+  });
+
   const open = items.find((a) => a.id === openId) ?? null;
   const index = open ? filtered.findIndex((a) => a.id === open.id) : -1;
 
@@ -271,6 +279,7 @@ export default function ApplicationsPage() {
 
   return (
     <>
+      {sel.bar}
       <PageHeader
         title={tr("Applications")}
         description={tr("CVs and cover letters sent from the Careers page. Drag candidates between stages, rate them and keep private notes.")}
@@ -372,9 +381,9 @@ export default function ApplicationsPage() {
           </div>
 
           {view === "board" ? (
-            <Board items={filtered} onOpen={(a) => setOpen(a.id)} onMove={(a, s) => void update(a, { status: s }, `${a.name} → ${stage(s).label}`)} />
+            <Board items={filtered} row={sel.row} onOpen={(a) => setOpen(a.id)} onMove={(a, s) => void update(a, { status: s }, `${a.name} → ${stage(s).label}`)} />
           ) : (
-            <ListView items={filtered} counts={counts} status={status} setStatus={setStatus} onOpen={(a) => setOpen(a.id)} onStatus={(a, s) => void update(a, { status: s })} />
+            <ListView items={filtered} row={sel.row} counts={counts} status={status} setStatus={setStatus} onOpen={(a) => setOpen(a.id)} onStatus={(a, s) => void update(a, { status: s })} />
           )}
         </>
       )}
@@ -395,10 +404,11 @@ export default function ApplicationsPage() {
 
 /* ------------------------------------------------------------------ board */
 
-function CandidateCard({ a, onOpen, draggable }: { a: Application; onOpen: () => void; draggable?: boolean }) {
+function CandidateCard({ a, onOpen, draggable, rowProps }: { a: Application; onOpen: () => void; draggable?: boolean; rowProps?: RowProps }) {
   return (
     <button
       type="button"
+      {...rowProps}
       draggable={draggable}
       onDragStart={(e) => {
         e.dataTransfer.setData("text/plain", String(a.id));
@@ -430,8 +440,10 @@ function CandidateCard({ a, onOpen, draggable }: { a: Application; onOpen: () =>
   );
 }
 
-function Board({ items, onOpen, onMove }: { items: Application[]; onOpen: (a: Application) => void; onMove: (a: Application, s: AppStatus) => void }) {
+function Board({ items, row, onOpen, onMove }: { items: Application[]; row: (a: Application) => RowProps; onOpen: (a: Application) => void; onMove: (a: Application, s: AppStatus) => void }) {
   const [over, setOver] = useState<AppStatus | null>(null);
+  // On touch screens a long press selects the card; Android would start dragging it.
+  const touch = window.matchMedia("(pointer: coarse)").matches;
   const drop = (e: DragEvent, s: AppStatus) => {
     e.preventDefault();
     setOver(null);
@@ -465,7 +477,7 @@ function Board({ items, onOpen, onMove }: { items: Application[]; onOpen: (a: Ap
               </header>
               <div className="flex flex-1 flex-col gap-2">
                 {list.map((a) => (
-                  <CandidateCard key={a.id} a={a} onOpen={() => onOpen(a)} draggable />
+                  <CandidateCard key={a.id} a={a} onOpen={() => onOpen(a)} draggable={!touch} rowProps={row(a)} />
                 ))}
                 {list.length === 0 && <p className="px-2 py-6 text-center text-[11px] text-fg/30">{trNode(s.hint)}</p>}
               </div>
@@ -481,6 +493,7 @@ function Board({ items, onOpen, onMove }: { items: Application[]; onOpen: (a: Ap
 
 function ListView({
   items,
+  row,
   counts,
   status,
   setStatus,
@@ -488,6 +501,7 @@ function ListView({
   onStatus,
 }: {
   items: Application[];
+  row: (a: Application) => RowProps;
   counts: Record<AppStatus, number>;
   status: "" | AppStatus;
   setStatus: (s: "" | AppStatus) => void;
@@ -528,7 +542,7 @@ function ListView({
             </thead>
             <tbody>
               {items.map((a) => (
-                <tr key={a.id} className="cursor-pointer border-t border-fg/[0.06] hover:bg-fg/[0.02]" onClick={() => onOpen(a)}>
+                <tr key={a.id} {...row(a)} className="cursor-pointer border-t border-fg/[0.06] hover:bg-fg/[0.02]" onClick={() => onOpen(a)}>
                   <td className="px-4 py-3">
                     <span className="block font-medium">{a.name}</span>
                     <span className="block text-xs text-fg/45">{a.email}</span>

@@ -235,9 +235,9 @@ async function route(req, res) {
           clients: await count('SELECT COUNT(*) FROM clients'),
           messages: await count('SELECT COUNT(*) FROM messages'),
           // Contact messages are personal data: only roles with the inbox see them.
-          unread: can(me.role, 'inbox') ? await count('SELECT COUNT(*) FROM messages WHERE is_read = false') : 0,
+          unread: can(me.role, 'inbox') ? await count('SELECT COUNT(*) FROM messages WHERE is_read = false AND is_archived = false') : 0,
           media: await count('SELECT COUNT(*) FROM media'),
-          recent: can(me.role, 'inbox') ? (await rows('SELECT * FROM messages ORDER BY created_at DESC, id DESC LIMIT 5')).map((r) => normalizeRow('messages', r)) : [],
+          recent: can(me.role, 'inbox') ? (await rows('SELECT * FROM messages WHERE is_archived = false ORDER BY created_at DESC, id DESC LIMIT 5')).map((r) => normalizeRow('messages', r)) : [],
         });
       }
 
