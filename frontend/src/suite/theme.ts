@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { inApp } from "../lib/app-mode";
 
 export type Theme = "system" | "dark" | "light";
@@ -31,3 +31,12 @@ export function useSuiteTheme() {
   }, [theme]);
   return { theme, setTheme };
 }
+
+const isDark = () => document.documentElement.classList.contains("admin-dark");
+/** True while the page is dark; follows the theme button and the system. */
+export const useDark = () =>
+  useSyncExternalStore((changed) => {
+    const watch = new MutationObserver(changed);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => watch.disconnect();
+  }, isDark);

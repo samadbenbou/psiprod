@@ -120,7 +120,7 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
   );
 
   return (
-    <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-xl border border-fg/[0.14] bg-white text-[#17171a] focus-within:border-brand", className)} style={{ colorScheme: "light" }}>
+    <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-xl border border-fg/[0.14] bg-surface text-fg focus-within:border-brand", className)}>
       {off ? (
         <textarea
           aria-label={t("HTML code")}
@@ -132,11 +132,11 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
             latest.current = sanitizeHtml(e.target.value);
             onChange(latest.current);
           }}
-          className="min-h-40 flex-1 resize-none bg-white p-4 font-mono text-xs leading-relaxed outline-none"
+          className="min-h-40 flex-1 resize-none bg-surface p-4 font-mono text-xs leading-relaxed outline-none"
         />
       ) : (
         <div className="relative min-h-40 flex-1 overflow-y-auto">
-          {empty && <p className="pointer-events-none absolute inset-x-4 top-4 text-sm text-[#6b6b73]">{placeholder}</p>}
+          {empty && <p className="pointer-events-none absolute inset-x-4 top-4 text-sm text-fg/60">{placeholder}</p>}
           <div
             ref={box}
             contentEditable
@@ -162,13 +162,13 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
                 void upload(file);
               }
             }}
-            className="rich-editor min-h-full p-4 text-sm leading-relaxed outline-none"
+            className="rich-editor min-h-full p-4 text-sm leading-relaxed text-[#17171a] outline-none"
             style={{ fontFamily: FONTS[0][1] }}
           />
         </div>
       )}
       {ask && (
-        <div className="flex items-center gap-2 border-t border-black/10 p-2">
+        <div className="flex items-center gap-2 border-t border-fg/10 p-2">
           <input
             autoFocus
             value={url}
@@ -180,19 +180,19 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
             }}
             aria-label={t(ask === "link" ? "Link address" : "Image address")}
             placeholder={ask === "link" ? "https://www.psiprod.com" : "https://…/logo.png"}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-black/15 bg-white px-3 text-sm outline-none focus:border-brand"
+            className="h-9 min-w-0 flex-1 rounded-lg border border-fg/15 bg-surface px-3 text-sm outline-none focus:border-brand"
           />
           <button type="button" onClick={insertUrl} className="h-9 rounded-lg bg-brand px-3 text-sm font-semibold text-white">
             {t("Insert")}
           </button>
           {ask === "image" && (
-            <button type="button" disabled={busy} onClick={() => pick("image")} className="h-9 rounded-lg border border-black/15 px-3 text-sm font-semibold disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={() => pick("image")} className="h-9 rounded-lg border border-fg/15 px-3 text-sm font-semibold disabled:opacity-50">
               {t(busy ? "Uploading…" : "Upload")}
             </button>
           )}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-0.5 border-t border-black/10 px-2 py-1.5" role="toolbar" aria-label={t("Formatting")}>
+      <div className="flex flex-wrap items-center gap-0.5 border-t border-fg/10 px-2 py-1.5" role="toolbar" aria-label={t("Formatting")}>
         <select aria-label={t("Font")} disabled={off} defaultValue={FONTS[0][1]} onChange={(e) => run("fontName", e.target.value)} className={selectCls}>
           {FONTS.map(([n, v]) => <option key={n} value={v}>{n}</option>)}
         </select>
@@ -222,12 +222,12 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
   );
 }
 
-const toolCls = "grid h-8 w-8 place-items-center rounded-md text-[#2b2b31] hover:bg-black/[0.07] disabled:opacity-35";
-const selectCls = "h-8 rounded-md bg-white px-1 text-sm text-[#2b2b31] outline-none hover:bg-black/[0.05] disabled:opacity-35";
+const toolCls = "grid h-8 w-8 place-items-center rounded-md text-fg/80 hover:bg-fg/[0.07] disabled:opacity-35";
+const selectCls = "h-8 rounded-md bg-surface px-1 text-sm text-fg/80 outline-none hover:bg-fg/[0.05] disabled:opacity-35";
 
 function Tool({ icon, label, onClick, disabled, pressed }: { icon: string; label: ReactNode & string; onClick: () => void; disabled?: boolean; pressed?: boolean }) {
   return (
-    <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick} className={cn(toolCls, pressed && "bg-brand/15 text-[#c8161a]")}>
+    <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={onClick} className={cn(toolCls, pressed && "bg-brand/15 text-brand-600")}>
       <I n={icon} className="h-4 w-4" />
     </button>
   );
