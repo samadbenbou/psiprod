@@ -8,12 +8,14 @@
  * Open Graph + Twitter cards, verification metas (Search Console, Bing, Meta, Pinterest),
  * optional site-wide noindex, and schema.org JSON-LD (Organization/ProfessionalService, WebSite,
  * WebPage, BreadcrumbList, BlogPosting, CreativeWork, Service, JobPosting).
+ * The text of the page is also written in the HTML (_lib/page-html.js), for robots that do not run JavaScript.
  * Texts, settings and the detail row are read in a single database round trip.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { one, ready } from './_lib/db.js';
 import { LANGS, cookies, escapeHtml, header, originOf, queryOf, str } from './_lib/http.js';
+import { LISTS, PAGE_TEXT_STYLE, linkItems, listSql, pageHtml } from './_lib/page-html.js';
 import { isVideoFile, isoDuration, vimeoId, youtubeId, youtubeThumb } from './_lib/video-url.js';
 import { qrPublicPage } from './_lib/qr.js';
 import { verifyPublicPage } from './_lib/verify.js';
@@ -101,6 +103,25 @@ const PAGE_TYPES = /** @type {Record<string, string>} */ ({
   blog: 'CollectionPage',
   careers: 'CollectionPage',
   clients: 'CollectionPage',
+});
+
+/** Cities a page can target, found in its title: schema.org areaServed. */
+const CITIES = /** @type {Array<[RegExp, string]>} */ ([
+  [/marrakech|marrakesh|مراكش/i, 'Marrakech'],
+  [/casablanca|الدار البيضاء/i, 'Casablanca'],
+]);
+const cityArea = (/** @type {string} */ name) => ({ '@type': 'City', name, containedInPlace: { '@type': 'Country', name: 'Morocco' } });
+const MOROCCO_AREAS = [cityArea('Casablanca'), cityArea('Marrakech'), { '@type': 'Country', name: 'Morocco' }, 'Worldwide'];
+
+/** Texts shown at the top of each page (frontend/src/pages): heading and introduction. */
+const HERO_TEXTS = /** @type {Record<string, [string[], string[]]>} */ ({
+  '': [['home.hero.line1', 'home.hero.line2', 'home.hero.line3'], ['home.hero.text', 'home.overview.text']],
+  about: [['about.hero.title'], ['about.hero.text', 'about.story.text', 'about.vision.text', 'about.mission.text']],
+  team: [['team.hero.title'], ['team.hero.text']],
+  services: [['services.hero.title'], ['services.hero.text']],
+  works: [['works.hero.title'], ['works.hero.text']],
+  contact: [['contact.hero.title'], ['contact.hero.text']],
+  blog: [['blog.hero.title'], ['blog.hero.text']],
 });
 
 /** Contract type (admin) => schema.org employmentType. */
@@ -340,8 +361,18 @@ export default async function handler(req, res) {
     return;
   }
 
-  // ---- Language prefix redirect: /works -> /fr/works
+  // ---- Addresses of the former WordPress site still listed by Google (/category/…, /author/…, /2025/01/07): the blog.
   const first = segments[0] || '';
+  if ((['category', 'author', 'tag'].includes(first) && segments.length > 1) || (/^20\d\d$/.test(first) && segments.slice(1).every((s) => /^\d{1,2}$/.test(s)))) {
+    res.statusCode = 301;
+    res.setHeader('Location', `/${preferredLang(req, 'en')}/blog`);
+    res.setHeader('Vary', 'Accept-Language, Cookie');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.end();
+    return;
+  }
+
+  // ---- Language prefix redirect: /works -> /fr/works
   if (!LANGS.includes(/** @type {any} */ (first))) {
     const setting = await safe(() => one(`SELECT value FROM settings WHERE "key" = 'default_lang'`), null);
     let defaultLang = 'en';
@@ -373,8 +404,15 @@ export default async function handler(req, res) {
   const textKeys = ['meta.home.title', 'meta.home.description'];
   if (PAGES.includes(page)) textKeys.push(`meta.${page}.title`, `meta.${page}.description`);
   if (page === 'productions' && slug !== '') textKeys.push('productions.videos');
+  if (slug === '' && HERO_TEXTS[page]) textKeys.push(...HERO_TEXTS[page].flat());
+  textKeys.push('nav.services', 'nav.blog', 'nav.contact', 'nav.works', 'common.related_works', 'common.guides');
   let sql = `SELECT (SELECT json_object_agg("key", json_build_object('en', en, 'fr', fr, 'ar', ar)) FROM texts WHERE "key" = ANY($1::text[])) AS texts,
                     (SELECT json_object_agg("key", value) FROM settings WHERE "key" = ANY($2::text[])) AS settings`;
+  // Links of every page: the services, the landing pages (pages with a cover) and the latest articles; then the list of a list page.
+  sql += `, ${listSql('services', lang, 20)} AS nav_services, ${listSql('blog', lang, 6)} AS nav_posts,
+    (SELECT json_agg(x) FROM (SELECT slug, COALESCE(NULLIF(title_${lang}, ''), title_en) AS title FROM pages WHERE active = true AND noindex = false AND cover <> '' ORDER BY sort, id LIMIT 12) x) AS nav_pages`;
+  if (slug === '' && LISTS[page]) sql += `, ${listSql(page, lang, 100)} AS list`;
+  if (page === '') sql += `, ${listSql('works', lang, 12, ' AND featured = true')} AS list`;
   /** @type {unknown[]} */
   const args = [textKeys, SETTING_KEYS];
   if (detail) {
@@ -388,11 +426,21 @@ export default async function handler(req, res) {
     }
     args.push(slug);
   } else if (custom) {
-    sql += `, (SELECT row_to_json(x) FROM (SELECT slug, title_en, title_fr, title_ar, body_en, body_fr, body_ar, updated_at FROM pages WHERE slug = $3 AND active = true LIMIT 1) x) AS item`;
+    sql += `, (SELECT row_to_json(x) FROM (SELECT * FROM pages WHERE slug = $3 AND active = true LIMIT 1) x) AS item,
+              (SELECT slug FROM posts WHERE slug = $3 AND active = true LIMIT 1) AS post_slug`;
     args.push(page);
   }
   /** @type {any} */
   const data = await safe(() => one(sql, args), false);
+
+  // Articles were at the root of the former WordPress site: /my-article -> /fr/blog/my-article.
+  if (custom && data && !data.item && data.post_slug) {
+    res.statusCode = 301;
+    res.setHeader('Location', `/${lang}/blog/${encodeURIComponent(data.post_slug)}`);
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600');
+    res.end();
+    return;
+  }
 
   /** @type {Record<string, Record<string, string>>} */
   const texts = (data && data.texts) || {};
@@ -438,25 +486,67 @@ export default async function handler(req, res) {
   let canonical = '';
   let itemNoindex = false;
 
+  const rest = segments.slice(1).map(encodeURIComponent).join('/');
+  const url = (/** @type {string} */ l) => `${origin}/${l}${rest ? `/${rest}` : ''}`;
+  const pageUrl = url(lang);
+  const orgId = `${origin}/#organization`;
+  const websiteId = `${origin}/#website`;
+
+  /** Admin SEO card: share image, page keywords (before the site-wide ones), canonical, noindex. @param {Record<string, any>} row */
+  const applySeoCard = (row) => {
+    if (str(row.og_image).trim()) image = abs(str(row.og_image).trim());
+    const pageKeywords = str(row[`seo_keywords_${lang}`]).split(',').map((k) => k.trim()).filter(Boolean);
+    if (pageKeywords.length) keywords = [...pageKeywords, ...keywords];
+    if (/^https?:\/\/[^\s"'<>]+$/.test(str(row.canonical_url).trim())) canonical = str(row.canonical_url).trim();
+    if (row.noindex === true) itemNoindex = true;
+  };
+  /** schema.org FAQPage of the "## FAQ" section of a text, or null. @param {string} body */
+  const faqPage = (body) => {
+    const faq = faqOf(body);
+    if (!faq.length) return null;
+    return {
+      '@type': 'FAQPage',
+      '@id': `${pageUrl}#faq`,
+      url: pageUrl,
+      inLanguage: lang,
+      isPartOf: { '@id': `${pageUrl}#webpage` },
+      mainEntity: faq.slice(0, 20).map((f) => ({ '@type': 'Question', name: cut(f.q, 300), acceptedAnswer: { '@type': 'Answer', text: cut(f.a, 1500) } })),
+    };
+  };
+
   if (page !== '' && !PAGES.includes(page)) {
     // Editable pages from the admin (privacy policy, terms, join us…)
     if (slug !== '' || item === null) status = 404;
     else if (item) {
-      title = `${tf(item, 'title')} — ${siteName}`;
-      desc = plain(tf(item, 'body')) || desc;
+      title = str(item[`seo_title_${lang}`]).trim() || `${tf(item, 'title')} — ${siteName}`;
+      desc = str(item[`seo_description_${lang}`]).trim() || plain(tf(item, 'body')) || desc;
       sectionName = tf(item, 'title');
+      applySeoCard(item);
+      if (str(item.cover)) {
+        // Landing page: a service, offered in the city named in its title.
+        image = str(item.og_image).trim() ? image : abs(str(item.cover));
+        imageAlt = sectionName;
+        const names = `${item.title_en} ${item.title_fr} ${item.title_ar}`;
+        const cities = CITIES.filter(([re]) => re.test(names)).map(([, name]) => cityArea(name));
+        entity = {
+          '@type': 'Service',
+          '@id': `${pageUrl}#service`,
+          name: sectionName,
+          serviceType: sectionName,
+          description: desc,
+          url: pageUrl,
+          image,
+          provider: { '@id': orgId },
+          areaServed: cities.length ? cities : MOROCCO_AREAS,
+        };
+        faqEntity = faqPage(tf(item, 'body'));
+      }
     }
   } else if (page !== '') {
     sectionName = text(`meta.${page}.title`) || page[0].toUpperCase() + page.slice(1);
     title = `${sectionName} — ${siteName}`;
     desc = text(`meta.${page}.description`) || desc;
   }
-
-  const rest = segments.slice(1).map(encodeURIComponent).join('/');
-  const url = (/** @type {string} */ l) => `${origin}/${l}${rest ? `/${rest}` : ''}`;
-  const pageUrl = url(lang);
-  const orgId = `${origin}/#organization`;
-  const websiteId = `${origin}/#website`;
 
   if (slug !== '' && status === 200) {
     if (!DETAILS[page]) status = 404;
@@ -468,12 +558,7 @@ export default async function handler(req, res) {
       desc = str(item[`seo_description_${lang}`]).trim() || plain(tf(item, d.desc)) || plain(tf(item, 'body')) || desc;
       imageAlt = itemTitle;
       if (d.img && item[d.img]) image = abs(str(item[d.img]));
-      // Admin SEO card: share image, page keywords (before the site-wide ones), canonical, noindex.
-      if (str(item.og_image).trim()) image = abs(str(item.og_image).trim());
-      const pageKeywords = str(item[`seo_keywords_${lang}`]).split(',').map((k) => k.trim()).filter(Boolean);
-      if (pageKeywords.length) keywords = [...pageKeywords, ...keywords];
-      if (/^https?:\/\/[^\s"'<>]+$/.test(str(item.canonical_url).trim())) canonical = str(item.canonical_url).trim();
-      if (item.noindex === true) itemNoindex = true;
+      applySeoCard(item);
 
       if (page === 'blog') {
         ogType = 'article';
@@ -493,17 +578,7 @@ export default async function handler(req, res) {
           inLanguage: lang,
           keywords: str(item.tags).trim() || undefined,
         };
-        const faq = faqOf(tf(item, 'body'));
-        if (faq.length) {
-          faqEntity = {
-            '@type': 'FAQPage',
-            '@id': `${pageUrl}#faq`,
-            url: pageUrl,
-            inLanguage: lang,
-            isPartOf: { '@id': `${pageUrl}#webpage` },
-            mainEntity: faq.slice(0, 20).map((f) => ({ '@type': 'Question', name: cut(f.q, 300), acceptedAnswer: { '@type': 'Answer', text: cut(f.a, 1500) } })),
-          };
-        }
+        faqEntity = faqPage(tf(item, 'body'));
       } else if (page === 'works' || page === 'productions') {
         let gallery = [];
         try {
@@ -580,7 +655,7 @@ export default async function handler(req, res) {
           url: pageUrl,
           image,
           provider: { '@id': orgId },
-          areaServed: [{ '@type': 'Country', name: 'Morocco' }, 'Worldwide'],
+          areaServed: MOROCCO_AREAS,
         };
       } else if (page === 'careers') {
         const remote = str(item.location_type) === 'remote';
@@ -634,7 +709,7 @@ export default async function handler(req, res) {
       telephone: phones[0] || undefined,
       address: postalAddress(address),
       foundingDate: '2018',
-      areaServed: [{ '@type': 'Country', name: 'Morocco' }, 'Worldwide'],
+      areaServed: MOROCCO_AREAS,
       knowsLanguage: LANG_NAMES,
       sameAs: socials.length ? socials : undefined,
       contactPoint: email || phones[0] ? { '@type': 'ContactPoint', contactType: 'customer service', email: email || undefined, telephone: phones[0] || undefined, availableLanguage: LANG_NAMES } : undefined,
@@ -707,10 +782,40 @@ export default async function handler(req, res) {
   else head += '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">';
   head += `<script type="application/ld+json">${ldJson({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
 
+  // ---- Text of the page inside #root (replaced by React when it starts).
+  let content = '';
+  if (status === 200 && data) {
+    /** @type {{ title: string, items: import('./_lib/page-html.js').LinkItem[] }[]} */
+    const sections = [];
+    const heroTexts = HERO_TEXTS[page];
+    if (page === '') sections.push({ title: text('nav.services'), items: linkItems('services', data.nav_services) }, { title: text('nav.works'), items: linkItems('works', data.list) });
+    else if (slug === '' && LISTS[page]) sections.push({ title: '', items: linkItems(page, data.list) });
+    if (page !== '' && page !== 'services') sections.push({ title: text('nav.services'), items: linkItems('services', data.nav_services, false) });
+    sections.push({ title: '', items: (data.nav_pages || []).filter((/** @type {any} */ p) => p.slug !== page).map((/** @type {any} */ p) => ({ path: `/${encodeURIComponent(p.slug)}`, title: str(p.title) })) });
+    if (page !== 'blog' || slug !== '') sections.push({ title: text('nav.blog'), items: linkItems('blog', data.nav_posts, false) });
+    sections.push({ title: '', items: [{ path: '/contact', title: text('nav.contact') }] });
+    const addressText = settings.address && typeof settings.address === 'object' ? str(settings.address[lang] || settings.address.en) : '';
+    const intro = item ? tf(item, 'summary') || tf(item, 'excerpt') : slug === '' && heroTexts ? '' : desc;
+    content =
+      PAGE_TEXT_STYLE +
+      pageHtml({
+        lang,
+        siteName,
+        title: item ? tf(item, 'title') : (heroTexts?.[0] || []).map(text).filter(Boolean).join(' ') || sectionName || title,
+        intro: plain(intro),
+        image: item ? abs(str(item.cover || item.image)) : '',
+        body: item ? [tf(item, 'body'), tf(item, 'requirements'), tf(item, 'benefits')].filter(Boolean).join('\n\n') : (heroTexts?.[1] || []).map(text).filter(Boolean).join('\n\n'),
+        points: item ? tf(item, 'deliverables') || tf(item, 'scope') : '',
+        sections,
+        contact: [siteName, addressText, ...phones, email].filter(Boolean),
+      });
+  }
+
   const out = html
     .replace(/<title>[\s\S]*?<\/title>/, '')
     .replace(/<html[^>]*>/, `<html lang="${lang}" dir="${dir}">`)
-    .replace('<!--psi-head-->', head);
+    .replace('<!--psi-head-->', () => head)
+    .replace('<div id="root"></div>', (root) => (content ? `<div id="root">${content}</div>` : root));
 
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

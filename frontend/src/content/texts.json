@@ -31,6 +31,7 @@
   {"key":"common.scroll","group":"Common","label":"Scroll hint","en":"Scroll to explore","fr":"Défilez pour explorer","ar":"مرّر للاستكشاف"},
   {"key":"common.play_reel","group":"Common","label":"Showreel button","en":"Play showreel","fr":"Voir le showreel","ar":"شاهد الفيديو التعريفي"},
   {"key":"common.related_works","group":"Common","label":"Related works title","en":"Related works","fr":"Réalisations associées","ar":"أعمال ذات صلة"},
+  {"key":"common.guides","group":"Common","label":"Guides (service page)","en":"Guides & local pages","fr":"Guides et pages locales","ar":"أدلة وصفحات محلية"},
   {"key":"common.deliverables","group":"Common","label":"Deliverables title","en":"What we deliver","fr":"Ce que nous livrons","ar":"ما نقدّمه"},
   {"key":"common.start_project","group":"Common","label":"Start a project button","en":"Start a project","fr":"Démarrer un projet","ar":"ابدأ مشروعك"},
   {"key":"common.projects","group":"Common","label":"Projects (count suffix)","en":"projects","fr":"projets","ar":"مشاريع"},

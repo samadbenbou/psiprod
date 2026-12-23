@@ -10,11 +10,13 @@ import { RevealText, FadeUp } from "./Reveal";
 import { Magnetic } from "./Magnetic";
 import { RollText } from "./Header";
 
-export function useTitle(title?: string) {
+/** Browser tab title. seoTitle (the page's own Google title, set in /admin) is used as it is: Google reads the title after the app has started. */
+export function useTitle(title?: string, seoTitle?: string | null) {
   const { t } = useI18n();
+  const own = title && seoTitle ? seoTitle.trim() : "";
   useEffect(() => {
-    document.title = title ? `${title} — PSIPROD` : t("meta.home.title") || "PSIPROD";
-  }, [title, t]);
+    document.title = own || (title ? `${title} — PSIPROD` : t("meta.home.title") || "PSIPROD");
+  }, [own, title, t]);
 }
 
 export function SectionLabel({ children, className = "", dark = false }: { children: ReactNode; className?: string; dark?: boolean }) {

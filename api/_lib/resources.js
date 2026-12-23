@@ -66,8 +66,9 @@ export const RESOURCES = {
     slug_from: 'title_en', required: ['title_en'], order: 'published_at IS NULL, published_at DESC, sort ASC, id DESC', timestamps: true,
   },
   pages: {
-    fields: ['slug', 'sort', 'active', ...tr('title', 'body')],
-    int: ['sort'], bool: ['active'], json: [],
+    // With a cover, the page is shown as a landing page (CustomPage.tsx); service_id links it to its service.
+    fields: ['slug', 'service_id', 'cover', 'sort', 'active', ...tr('title', 'body'), ...SEO],
+    int: ['service_id', 'sort'], bool: ['active'], json: [], nullable: ['service_id'],
     slug_from: 'title_en', required: ['title_en'],
     // URLs already used by the website: a page cannot take them.
     reserved_slugs: ['admin', 'api', 'install', 'uploads', 'media', 'assets', 'about', 'services', 'works', 'clients', 'contact', 'productions', 'artists', 'blog', 'team', 'careers', 'doc', 'order'],
@@ -241,6 +242,7 @@ export async function deleteRow(/** @type {string} */ resource, /** @type {numbe
   if (resource === 'services') {
     await query('UPDATE projects SET service_id = NULL WHERE service_id = $1', [id]);
     await query('UPDATE posts SET service_id = NULL WHERE service_id = $1', [id]);
+    await query('UPDATE pages SET service_id = NULL WHERE service_id = $1', [id]);
   }
   await query(`DELETE FROM ${resource} WHERE id = $1`, [id]);
 }

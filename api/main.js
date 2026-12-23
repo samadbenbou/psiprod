@@ -330,7 +330,7 @@ async function sitemap(req, res) {
     await add('SELECT slug FROM productions WHERE active = true AND noindex = false ORDER BY sort', '/productions/');
     await add('SELECT slug FROM posts WHERE active = true AND noindex = false ORDER BY published_at DESC NULLS LAST', '/blog/');
     await add('SELECT slug FROM jobs WHERE active = true AND noindex = false AND (deadline IS NULL OR deadline >= CURRENT_DATE) ORDER BY sort', '/careers/');
-    await add('SELECT slug FROM pages WHERE active = true ORDER BY sort', '/');
+    await add('SELECT slug FROM pages WHERE active = true AND noindex = false ORDER BY sort', '/');
   } catch {
     /* no database yet: static pages only */
   }

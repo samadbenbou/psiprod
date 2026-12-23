@@ -1,4 +1,5 @@
 User-agent: *
+Allow: /api/site
 Disallow: /admin
 Disallow: /api/
 Disallow: /install/
