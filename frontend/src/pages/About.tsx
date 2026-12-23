@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router";
 import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import { ButtonLink, CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
@@ -5,7 +7,8 @@ import { CcmCard, ToolTile, useStudio } from "../components/careers/studio";
 import { ParallaxImage, RevealImage } from "../components/Parallax";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { Stats } from "../components/sections/Overview";
-import { VisionMission, Timeline } from "../components/sections/VisionTimeline";
+import { VisionMission } from "../components/sections/VisionMission";
+import { HistoryChapters } from "../components/sections/History";
 import { ClientsSection } from "../components/sections/ClientsSection";
 import { paragraphs } from "../lib/utils";
 
@@ -14,6 +17,13 @@ export default function About() {
   const { team } = useSiteData();
   const { tools } = useStudio();
   useTitle(t("meta.about.title"));
+  const { hash } = useLocation();
+  // "Our full history" on the home page opens this page at the history, once the page change has reset the scroll.
+  useEffect(() => {
+    if (hash !== "#history") return;
+    const timer = window.setTimeout(() => document.getElementById("history")?.scrollIntoView({ behavior: "instant" }), 80);
+    return () => window.clearTimeout(timer);
+  }, [hash]);
   return (
     <>
       <PageHero label={t("about.hero.label")} title={t("about.hero.title")} text={t("about.hero.text")} />
@@ -41,7 +51,7 @@ export default function About() {
       </section>
 
       <VisionMission />
-      <Timeline />
+      <HistoryChapters />
 
       {team.length > 0 && (
         <section className="py-28 sm:py-36">

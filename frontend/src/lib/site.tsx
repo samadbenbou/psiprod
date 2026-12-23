@@ -34,13 +34,14 @@ async function loadFallback(): Promise<SiteData> {
   const services = raw.services.map((s: any, i: number) => ({ ...s, id: i + 1, sort: i + 1, active: true }));
   const bySlug = Object.fromEntries(services.map((s: any) => [s.slug, s.id]));
   const withIds = (rows: any[]) => rows.map((r, i) => ({ ...r, id: id++, sort: i + 1, active: true }));
+  const projects = raw.projects.map((p: any, i: number) => ({ ...p, id: 1000 + i, sort: i + 1, active: true, video_url: p.video_url || "", service_id: bySlug[p.service] ?? null }));
   const data: SiteData = {
     settings: raw.settings,
     texts: {},
     services,
-    projects: raw.projects.map((p: any, i: number) => ({ ...p, id: 1000 + i, sort: i + 1, active: true, video_url: p.video_url || "", service_id: bySlug[p.service] ?? null })),
+    projects,
     clients: withIds(raw.clients),
-    milestones: withIds(raw.milestones),
+    milestones: withIds(raw.milestones).map((m) => ({ ...m, project_id: projects.find((p: any) => p.slug === m.project)?.id ?? null })),
     team: withIds(raw.team),
     testimonials: withIds(raw.testimonials),
     productions: withIds(raw.productions ?? []),

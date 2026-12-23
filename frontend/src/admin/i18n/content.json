@@ -2024,6 +2024,21 @@
   "en": "The agency's services, shown on the home page and the Services pages.",
   "ar": "خدمات الوكالة، المعروضة في الصفحة الرئيسية وصفحات الخدمات."
  },
+ "Linked project": {
+  "fr": "Projet lié",
+  "en": "Linked project",
+  "ar": "المشروع المرتبط"
+ },
+ "Its cover is shown with the year, with a link to the project.": {
+  "fr": "Sa couverture s'affiche avec l'année, avec un lien vers le projet.",
+  "en": "Its cover is shown with the year, with a link to the project.",
+  "ar": "تظهر صورة غلافه مع السنة، مع رابط إلى المشروع."
+ },
+ "Optional. Replaces the cover of the linked project.": {
+  "fr": "Facultatif. Remplace la couverture du projet lié.",
+  "en": "Optional. Replaces the cover of the linked project.",
+  "ar": "اختياري. تحل محل غلاف المشروع المرتبط."
+ },
  "The history timeline on the home and About pages.": {
   "fr": "La chronologie de l'agence sur les pages Accueil et À propos.",
   "en": "The history timeline on the home and About pages.",

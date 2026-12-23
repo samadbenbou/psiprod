@@ -64,6 +64,8 @@ export const MARKETING_DDL = [
   ...addCols('services', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('productions', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('jobs', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
+  // History: a photo per year, or the project whose cover is shown.
+  ...addCols('milestones', [`image ${V(255)}`, 'project_id INT NULL']),
 ];
 
 /* ------------------------------------------------------------ cookies, offer popup, leads, coupons, service orders, referrals (promo*.js) */
@@ -403,6 +405,23 @@ export const DATA_MIGRATIONS = [
     id: 'team_founder_department',
     run: async (c) => {
       await c.query(`UPDATE team SET department = 'direction', featured = true WHERE name = 'Samad Benbou' AND department = ''`);
+    },
+  },
+  {
+    // History: each year shows a project made that year (only years without a photo or project yet).
+    id: 'milestones_projects',
+    run: async (c) => {
+      for (const [year, slug] of Object.entries({
+        2018: 'music-video-productions',
+        2019: 'cagor-generation-green',
+        2021: 'rooh-website-experience',
+        2022: 'ecohabitat-lux-brand-identity',
+        2023: 'green-eyes-awards-2023',
+        2024: 'petrostar-3d-stand',
+        2025: 'proway-branding-guidelines',
+      })) {
+        await c.query(`UPDATE milestones SET project_id = (SELECT id FROM projects WHERE slug = $2) WHERE year = $1 AND project_id IS NULL AND image = ''`, [year, slug]);
+      }
     },
   },
   {

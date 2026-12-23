@@ -919,6 +919,7 @@
   "milestones": [
     {
       "year": "2018",
+      "project": "music-video-productions",
       "place_en": "Casablanca — Morocco",
       "place_fr": "Casablanca — Maroc",
       "place_ar": "الدار البيضاء — المغرب",
@@ -928,6 +929,7 @@
     },
     {
       "year": "2019",
+      "project": "cagor-generation-green",
       "place_en": "Oujda — Morocco",
       "place_fr": "Oujda — Maroc",
       "place_ar": "وجدة — المغرب",
@@ -946,6 +948,7 @@
     },
     {
       "year": "2021",
+      "project": "rooh-website-experience",
       "place_en": "Riyadh, KSA — Dubai, UAE",
       "place_fr": "Riyad, KSA — Dubaï, EAU",
       "place_ar": "الرياض، السعودية — دبي، الإمارات",
@@ -955,6 +958,7 @@
     },
     {
       "year": "2022",
+      "project": "ecohabitat-lux-brand-identity",
       "place_en": "Leudelange — Luxembourg",
       "place_fr": "Leudelange — Luxembourg",
       "place_ar": "ليوديلانج — لوكسمبورغ",
@@ -964,6 +968,7 @@
     },
     {
       "year": "2023",
+      "project": "green-eyes-awards-2023",
       "place_en": "Khouribga, Casablanca — Morocco",
       "place_fr": "Khouribga, Casablanca — Maroc",
       "place_ar": "خريبكة، الدار البيضاء — المغرب",
@@ -973,6 +978,7 @@
     },
     {
       "year": "2024",
+      "project": "petrostar-3d-stand",
       "place_en": "Riyadh, KSA — Dubai, UAE",
       "place_fr": "Riyad, KSA — Dubaï, EAU",
       "place_ar": "الرياض، السعودية — دبي، الإمارات",
@@ -982,6 +988,7 @@
     },
     {
       "year": "2025",
+      "project": "proway-branding-guidelines",
       "place_en": "Casablanca — Morocco",
       "place_fr": "Casablanca — Maroc",
       "place_ar": "الدار البيضاء — المغرب",

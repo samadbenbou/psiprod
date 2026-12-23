@@ -3,7 +3,8 @@ import { Hero } from "../components/sections/Hero";
 import { Overview, ServicesMarquee } from "../components/sections/Overview";
 import { ServicesList } from "../components/sections/ServicesList";
 import { WorksHorizontal } from "../components/sections/WorksHorizontal";
-import { VisionMission, Timeline } from "../components/sections/VisionTimeline";
+import { VisionMission } from "../components/sections/VisionMission";
+import { HistoryStrip } from "../components/sections/History";
 import { ClientsSection, Testimonials } from "../components/sections/ClientsSection";
 import { NewsSection } from "./Blog";
 
@@ -17,7 +18,7 @@ export default function Home() {
       <ServicesList />
       <WorksHorizontal />
       <VisionMission />
-      <Timeline />
+      <HistoryStrip />
       <ClientsSection />
       <Testimonials />
       <NewsSection />
