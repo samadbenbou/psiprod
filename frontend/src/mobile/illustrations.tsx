@@ -1,6 +1,6 @@
 /**
- * Drawings of the onboarding (Onboarding.tsx). Flat shapes in the colours of the PSIPROD mark: its red, orange and
- * blue, over its ring. The black parts are
+ * Drawings of the onboarding (Onboarding.tsx). Flat shapes in the colours of the PSIPROD mark: its red and
+ * orange with black, over its ring. The black parts are
  * lighter on the dark theme. `.float-*` move gently (mobile.css).
  */
 import type { ReactNode } from "react";
@@ -8,7 +8,6 @@ import type { ReactNode } from "react";
 const RED = "#ED2123";
 const DEEP = "#B81418";
 const ORANGE = "#F58220";
-const BLUE = "#233C84";
 const INK = "var(--art-ink)";
 const PAPER = "#fff";
 const SKIN = "#C98A62";
@@ -65,7 +64,7 @@ export function WelcomeArt() {
         <Bar x={42} y={108} w={40} />
         <rect x="18" y="128" width="41" height="41" rx="11" fill={ORANGE} />
         <path d="M29 156v-7m9.5 7v-15M48 156v-11" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-        <rect x="65" y="128" width="41" height="41" rx="11" fill={BLUE} />
+        <rect x="65" y="128" width="41" height="41" rx="11" fill={INK} />
         <circle cx="85.5" cy="143" r="5.5" fill="#fff" />
         <path d="M75 159c1-6 5.5-8 10.5-8s9.5 2 10.5 8Z" fill="#fff" />
         <rect x="18" y="175" width="88" height="40" rx="11" fill="currentColor" fillOpacity="0.07" />
@@ -82,8 +81,8 @@ export function WelcomeArt() {
       </g>
       <g className="float-b">
         <Sheet x={210} y={42} w={78} h={74} />
-        <path d="M210 56a14 14 0 0 1 14-14h50a14 14 0 0 1 14 14v7h-78Z" fill={BLUE} />
-        <path d="M230 36v12m38-12v12" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        <path d="M210 56a14 14 0 0 1 14-14h50a14 14 0 0 1 14 14v7h-78Z" fill={INK} />
+        <path d="M230 36v12m38-12v12" stroke={ORANGE} strokeWidth="5" strokeLinecap="round" />
         {[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={221 + c * 15} y={71 + r * 13} width="10" height="8" rx="2.5" fill={r === 1 && c === 2 ? RED : "currentColor"} fillOpacity={r === 1 && c === 2 ? 1 : 0.13} />))}
       </g>
       <g className="float-c">
@@ -103,8 +102,8 @@ export function OfficeArt() {
       <path d="M36 196C20 120 74 40 176 38" stroke="#fff" strokeOpacity="0.7" strokeWidth="2.5" strokeDasharray="2 9" strokeLinecap="round" />
       <g className="float-b">
         <Sheet x={150} y={52} w={136} h={126} r={18} />
-        <path d="M150 70a18 18 0 0 1 18-18h100a18 18 0 0 1 18 18v14H150Z" fill={BLUE} />
-        <path d="M180 43v18m76-18v18" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+        <path d="M150 70a18 18 0 0 1 18-18h100a18 18 0 0 1 18 18v14H150Z" fill={INK} />
+        <path d="M180 43v18m76-18v18" stroke={ORANGE} strokeWidth="7" strokeLinecap="round" />
         {[0, 1, 2, 3].flatMap((r) => [0, 1, 2, 3, 4].map((c) => <rect key={`${r}${c}`} x={163 + c * 23} y={96 + r * 20} width="17" height="13" rx="4" fill={r === 1 && c === 3 ? RED : r === 0 && c === 1 ? ORANGE : "currentColor"} fillOpacity={(r === 1 && c === 3) || (r === 0 && c === 1) ? 1 : 0.1} />))}
       </g>
       <g className="float-a">
@@ -149,8 +148,8 @@ export function ClientsArt() {
       <path d="M137 132c4-3 8-3 12 0m22 0c4-3 8-3 12 0" stroke={INK} strokeWidth="3" strokeLinecap="round" />
       <path d="M147 164c7 8 19 8 26 0" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" />
       <g className="float-b">
-        <rect x="190" y="26" width="112" height="56" rx="18" fill={BLUE} />
-        <path d="M214 76h26l-22 20Z" fill={BLUE} />
+        <rect x="190" y="26" width="112" height="56" rx="18" fill={INK} />
+        <path d="M214 76h26l-22 20Z" fill={INK} />
         <circle cx="226" cy="54" r="6" fill="#fff" />
         <circle cx="246" cy="54" r="6" fill="#fff" fillOpacity="0.7" />
         <circle cx="266" cy="54" r="6" fill="#fff" fillOpacity="0.4" />
@@ -187,7 +186,7 @@ export function AlertsArt() {
   return (
     <Scene>
       <Phone x={98} y={31}>
-        <rect x="7" y="7" width="110" height="224" rx="18" fill={BLUE} />
+        <rect x="7" y="7" width="110" height="224" rx="18" fill="#2b2c33" />
         <path d="M7 150c30-30 70-10 110-44v107a18 18 0 0 1-18 18H25a18 18 0 0 1-18-18Z" fill="#fff" fillOpacity="0.08" />
         <text x="62" y="66" textAnchor="middle" fill="#fff" fontSize="30" fontWeight="600" style={{ direction: "ltr" }}>
           9:41
