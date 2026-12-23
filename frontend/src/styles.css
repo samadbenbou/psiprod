@@ -110,6 +110,9 @@
   html.admin-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
   html.admin-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
   html.admin-mode ::-webkit-scrollbar-track { background: transparent; }
+  /* Solid colors behind text-white/N, text-ink/N and text-fg/N in Arabic (see solidArabicText in vite.config.ts). */
+  [dir="rtl"] { --text-over-white: var(--color-ink); --text-over-ink: #fff; --text-over-fg: var(--color-surface); }
+  [dir="rtl"] .bg-brand { --text-over-white: var(--color-brand); --text-over-ink: var(--color-brand); }
   /* Arabic letters must stay connected: never add tracking in RTL */
   [dir="rtl"] * { letter-spacing: 0 !important; }
 
@@ -132,7 +135,9 @@
     letter-spacing: -0.035em;
     text-transform: uppercase;
   }
-  [dir="rtl"] .display { line-height: 1.22; text-transform: none; }
+  /* Room between lines for accents on capitals (È, Ç) and for Arabic dots and tanween. */
+  :lang(fr) .display { line-height: 1.04; }
+  [dir="rtl"] .display { line-height: 1.32; text-transform: none; }
 
   .eyebrow {
     @apply inline-flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.22em] text-mute;
@@ -143,6 +148,8 @@
     color: transparent;
     -webkit-text-stroke: 1.5px currentColor;
   }
+  /* The stroke would draw a line through every join between Arabic letters. */
+  [dir="rtl"] .text-outline { -webkit-text-stroke: 0; }
 
   .btn {
     @apply relative inline-flex items-center justify-center gap-3 overflow-hidden whitespace-nowrap rounded-full px-7 py-4 text-[15px] font-semibold transition-colors duration-300;

@@ -13,8 +13,8 @@ export function ServicesMarquee() {
   const { services } = useSiteData();
   if (!services.length) return null;
   return (
-    <section className="relative border-y border-white/10 bg-ink py-6 sm:py-8" aria-hidden="true">
-      <VelocityMarquee baseVelocity={-2.2}>
+    <section className="relative border-y border-white/10 bg-ink" aria-hidden="true">
+      <VelocityMarquee baseVelocity={-2.2} className="py-6 sm:py-8">
         {services.map((s, i) => (
           <span key={s.id} className="flex items-center">
             <span className={`display px-6 text-[clamp(2.2rem,6vw,6rem)] sm:px-10 ${i % 2 ? "text-outline text-white/80" : "text-white"}`}>{tf(s, "title")}</span>

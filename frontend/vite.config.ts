@@ -1,9 +1,31 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+/**
+ * Arabic letters overlap where they join, so see-through text (text-white/60) shows a brighter mark
+ * at every join and the words look cut up. This lets text-white/N, text-ink/N and text-fg/N mix with
+ * a solid background color instead: styles.css sets --text-over-* in right-to-left pages only, and
+ * everywhere else the text stays see-through as Tailwind wrote it.
+ */
+function solidArabicText(): Plugin {
+  return {
+    name: "psi-solid-arabic-text",
+    transform(code, id) {
+      if (!/\.css($|\?)/.test(id)) return;
+      return {
+        code: code.replace(
+          /(?<![-\w])color:\s*color-mix\(in oklab,\s*var\(--color-(white|ink|fg)\) ([\d.]+%),\s*transparent\)/g,
+          "color: color-mix(in srgb, var(--color-$1) $2, var(--text-over-$1, transparent))",
+        ),
+        map: null,
+      };
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), solidArabicText()],
   server: {
     port: 5173,
     proxy: {

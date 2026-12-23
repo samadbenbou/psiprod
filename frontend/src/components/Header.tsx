@@ -109,9 +109,9 @@ function NavDropdown({ label, to, items, allLabel }: { label: string; to: string
 /** Text that rolls up to a duplicate on hover. */
 export function RollText({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <span className={cn("relative inline-flex overflow-hidden", className)}>
-      <span className="transition-transform duration-500 ease-[var(--ease-expo)] group-hover:-translate-y-full">{children}</span>
-      <span className="absolute inset-0 translate-y-full transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0" aria-hidden="true">
+    <span className={cn("relative -my-[0.3em] inline-flex overflow-hidden", className)}>
+      <span className="py-[0.3em] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:-translate-y-full">{children}</span>
+      <span className="absolute inset-0 translate-y-full py-[0.3em] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-y-0" aria-hidden="true">
         {children}
       </span>
     </span>
@@ -264,15 +264,17 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
         >
           <div className="pointer-events-none absolute -bottom-40 -end-40 h-[420px] w-[420px] rounded-full bg-brand/30 blur-[120px]" />
-          <nav className="container-x flex flex-1 flex-col justify-center gap-0.5 overflow-y-auto py-4" aria-label="Mobile">
+          <nav className="container-x flex flex-1 flex-col justify-center-safe overflow-y-auto py-4" aria-label="Mobile">
             {MOBILE_NAV.map((n, i) => (
-              <div key={n.key} className="overflow-hidden">
-                <motion.div initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 + i * 0.06 }}>
+              // The padding, cancelled by the negative margin, keeps Arabic descenders and French accents inside the mask.
+              // The size follows the screen height so that the ten links fit without squeezing the lines.
+              <div key={n.key} className="pointer-events-none -my-[0.35em] shrink-0 overflow-hidden text-[clamp(1.5rem,(100svh-21.5rem)/13,9.5vw)] sm:text-[clamp(1.5rem,(100svh-21.5rem)/13,3.75rem)]">
+                <motion.div className="py-[0.35em]" initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 + i * 0.06 }}>
                   <NavLink
                     to={path(n.to)}
                     end={n.to === ""}
                     onClick={onClose}
-                    className={({ isActive }) => cn("display flex items-baseline gap-4 py-1 text-[9.5vw] sm:text-6xl", isActive ? "text-brand" : "text-white")}
+                    className={({ isActive }) => cn("display pointer-events-auto flex items-baseline gap-4 leading-[1.2] rtl:leading-[1.45]", isActive ? "text-brand" : "text-white")}
                   >
                     <span className="text-sm font-medium text-white/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                     {t(`nav.${n.key}`)}
