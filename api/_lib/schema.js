@@ -122,6 +122,8 @@ export const CHAT_DDL = [
   ...addCols('chat_conversations', ['agent_id INT NULL', `agent_name ${V(190)}`]),
   // Set when a colleague handed the chat over, until the new agent accepts another one: rings their bell (notifications.js).
   ...addCols('chat_conversations', ['transferred_at TIMESTAMP(0) NULL']),
+  // Contact messages put away by the team: out of the inbox, the counts and the notifications.
+  ...addCols('messages', ['is_archived BOOLEAN NOT NULL DEFAULT false']),
   // Voice messages of the live chat: private, read only with the visitor's token or by the team.
   `CREATE TABLE IF NOT EXISTS chat_audio (id SERIAL PRIMARY KEY, conversation_id INT NOT NULL REFERENCES chat_conversations (id) ON DELETE CASCADE, mime VARCHAR(20) NOT NULL, seconds INT NOT NULL DEFAULT 0, data BYTEA NOT NULL, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_chat_audio_conv ON chat_audio (conversation_id)`,

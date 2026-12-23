@@ -15,6 +15,7 @@ import { useAdmin } from "../context";
 import { tr, trn, uiLang } from "../i18n";
 import { usePrefill } from "../assistant/store";
 import { useOnNotification } from "../notifications";
+import { useRowSelect } from "../select";
 
 type Kind = "clients" | "suppliers";
 const BASE: Record<Kind, string> = { clients: "/admin/sales/clients", suppliers: "/admin/purchases/suppliers" };
@@ -108,8 +109,11 @@ export function PartiesPage({ kind }: { kind: Kind }) {
     }
   };
 
+  const sel = useRowSelect({ rows: sorted, path: (r) => `admin/biz/${kind}/${r.id}`, text: "Une fiche avec des documents est archivée au lieu d’être supprimée.", onDeleted: () => void load() });
+
   return (
     <div>
+      {sel.bar}
       <PageHeader
         title={isClient ? tr("Clients") : tr("Fournisseurs")}
         description={isClient ? tr("Annuaire clients avec historique de facturation et soldes.") : tr("Annuaire fournisseurs, dettes et échéances de règlement.")}
@@ -217,7 +221,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
           ) : (
             <tbody>
               {sorted.map((p) => (
-                <tr key={p.id} className="hover:bg-fg/[0.015]">
+                <tr key={p.id} {...sel.row(p)} className="hover:bg-fg/[0.015]">
                   <Td className="font-mono text-xs text-fg/55">{p.code || "—"}</Td>
                   <Td className="max-w-[280px]">
                     <Link to={`${BASE[kind]}/${p.id}`} className="block truncate font-semibold hover:text-brand-600">
