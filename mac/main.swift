@@ -157,6 +157,13 @@ final class Browser: NSWindowController, NSWindowDelegate, NSToolbarDelegate, WK
         }
     }
 
+    #if TEST
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard let script = ProcessInfo.processInfo.environment["PSIPROD_JS"] else { return }
+        webView.evaluateJavaScript(script) { result, error in print(result ?? error ?? "nothing"); fflush(stdout) }
+    }
+    #endif
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 
     // MARK: What pages ask for
@@ -247,6 +254,10 @@ final class Browser: NSWindowController, NSWindowDelegate, NSToolbarDelegate, WK
     }
 
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        #if TEST
+        print("download failed:", error)
+        fflush(stdout)
+        #endif
         let chosen = Browser.downloads.removeValue(forKey: ObjectIdentifier(download))?.file
         if chosen == nil || (error as NSError).code == NSURLErrorCancelled { return }
         let alert = NSAlert()
