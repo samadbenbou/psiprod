@@ -5,6 +5,7 @@ import { useI18n } from "../lib/i18n";
 import { useSiteData } from "../lib/site";
 import type { Project } from "../lib/types";
 import { cn } from "../lib/utils";
+import { TopGlow } from "./Glow";
 import { ArrowUpRight, Star } from "./Icons";
 import { RevealText, FadeUp } from "./Reveal";
 import { Magnetic } from "./Magnetic";
@@ -36,7 +37,7 @@ export function PageHero({ label, title, text, children }: { label: string; titl
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   return (
     <section ref={ref} className="relative overflow-hidden pt-40 pb-16 sm:pt-48 lg:pt-56 lg:pb-24">
-      <div className="pointer-events-none absolute -top-40 end-[-10%] h-[520px] w-[520px] rounded-full bg-brand/25 blur-[140px]" />
+      <TopGlow />
       <motion.div style={{ y, opacity }} className="container-x relative">
         <FadeUp>
           <SectionLabel>{label}</SectionLabel>
