@@ -1,19 +1,18 @@
 import { useRef } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
-import { IconButton, Input } from "../suite/ui";
-import { Select } from "./form";
+import { IconButton } from "../suite/ui";
 import { useT } from "./strings";
 import type { Person, Step } from "./types";
 
 /** A step in the form: `id` is 0 until it is saved, `key` keeps its row while it is typed. */
-export type StepDraft = { key: number; id: number; text: string; assignee_id: number | null };
+export type StepDraft = { key: number; id: number; text: string; done: boolean; assignee_id: number | null };
 
 const MAX = 50;
 let last = 0;
-export const newStep = (s?: Step): StepDraft => ({ key: ++last, id: s?.id ?? 0, text: s?.text ?? "", assignee_id: s?.assignee_id ?? null });
+export const newStep = (s?: Partial<Step>): StepDraft => ({ key: ++last, id: s?.id ?? 0, text: s?.text ?? "", done: !!s?.done, assignee_id: s?.assignee_id ?? null });
 
-/** Steps of a task, one per line, each with the colleague who does it. Enter adds the next one. */
+/** Steps of a task, one per line, each with the colleague who does it. Enter adds the next one; a pasted list gives one step per line. */
 export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]; onChange: (v: StepDraft[]) => void; people: Person[] | null }) {
   const t = useT();
   const box = useRef<HTMLOListElement>(null);
@@ -29,18 +28,28 @@ export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]
     focus(Math.max(0, i - 1));
   };
   return (
-    <div>
-      <ol ref={box} className="space-y-2">
+    <div className="overflow-hidden rounded-xl border border-fg/10">
+      <ol ref={box} className="divide-y divide-fg/[0.07]">
         {value.map((s, i) => (
-          <li key={s.key} className="flex items-start gap-2">
-            <span className="grid h-10 w-5 shrink-0 place-items-center text-sm tabular-nums text-fg/50">{i + 1}</span>
-            <div className={cn("grid min-w-0 flex-1 gap-2", people && "sm:grid-cols-[1fr_11rem]")}>
-              <Input
+          <li key={s.key} className="flex items-start gap-1 ps-3.5 transition-colors focus-within:bg-fg/[0.03]">
+            <span className="grid h-11 w-5 shrink-0 place-items-center" aria-hidden="true">
+              <span className={cn("grid h-[18px] w-[18px] place-items-center rounded-full border-2", s.done ? "border-brand bg-brand text-white" : "border-fg/30")}>{s.done && <I n="check" className="h-3 w-3" />}</span>
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center">
+              <input
                 value={s.text}
                 maxLength={300}
                 placeholder={t("What needs to be done")}
                 aria-label={t("Step {n}", { n: i + 1 })}
                 onChange={(e) => set(s.key, { text: e.target.value })}
+                onPaste={(e) => {
+                  const lines = e.clipboardData.getData("text").split(/\r?\n/).map((x) => x.replace(/^\s*([-*•▪◦]|\d+[.)]|\[[ x]?\])\s+/i, "").trim()).filter(Boolean);
+                  if (lines.length < 2) return;
+                  e.preventDefault();
+                  const next = [...value.slice(0, i), { ...s, text: (s.text + lines[0]).slice(0, 300) }, ...lines.slice(1).map((text) => newStep({ text: text.slice(0, 300) })), ...value.slice(i + 1)].slice(0, MAX);
+                  onChange(next);
+                  focus(Math.min(i + lines.length, next.length) - 1);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                     e.preventDefault();
@@ -51,25 +60,29 @@ export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]
                     remove(i);
                   }
                 }}
+                className={cn("h-11 w-full min-w-0 shrink-0 bg-transparent sm:w-auto sm:flex-1 px-2 text-sm outline-none placeholder:text-fg/45", s.done && "text-fg/55 line-through")}
               />
               {people && (
-                <Select value={s.assignee_id ?? ""} onChange={(e) => set(s.key, { assignee_id: Number(e.target.value) || null })} aria-label={t("Person for step {n}", { n: i + 1 })}>
-                  <option value="">{t("Everyone")}</option>
-                  {people.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.display_name || p.email}
-                    </option>
-                  ))}
-                </Select>
+                <span className="relative flex shrink-0 items-center max-sm:mb-2.5 max-sm:ms-2 max-sm:self-start">
+                  <I n="user" className={cn("pointer-events-none absolute start-2 h-3.5 w-3.5", s.assignee_id ? "text-brand-600" : "text-fg/50")} />
+                  <select value={s.assignee_id ?? ""} onChange={(e) => set(s.key, { assignee_id: Number(e.target.value) || null })} aria-label={t("Person for step {n}", { n: i + 1 })} className={cn("h-8 w-40 cursor-pointer truncate rounded-lg bg-surface pe-1 ps-7 text-[13px] outline-none ring-1 ring-fg/10 focus:ring-2 focus:ring-brand/40", s.assignee_id ? "font-medium" : "text-fg/65")}>
+                    <option value="">{t("Everyone")}</option>
+                    {people.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.display_name || p.email}
+                      </option>
+                    ))}
+                  </select>
+                </span>
               )}
             </div>
-            <IconButton icon="x" label={t("Remove step {n}", { n: i + 1 })} onClick={() => remove(i)} className="h-10" />
+            <IconButton icon="x" label={t("Remove step {n}", { n: i + 1 })} onClick={() => remove(i)} className="h-11 w-10" />
           </li>
         ))}
       </ol>
       {value.length < MAX && (
-        <button type="button" onClick={() => add(value.length)} className="mt-1 flex h-9 items-center gap-1.5 text-sm font-semibold text-brand-600">
-          <I n="plus" className="h-4 w-4" />
+        <button type="button" onClick={() => add(value.length)} className={cn("flex h-11 w-full items-center gap-2 px-3.5 text-sm font-semibold text-brand-600 hover:bg-fg/[0.03]", value.length > 0 && "border-t border-fg/[0.07]")}>
+          <I n="plus" className="h-5 w-5 p-px" />
           {t("Add a step")}
         </button>
       )}

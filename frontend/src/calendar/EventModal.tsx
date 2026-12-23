@@ -4,10 +4,10 @@ import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { Button, Field, Input, Modal, Notice } from "../suite/ui";
 import { cn } from "../lib/utils";
-import { ChecklistInput, newStep } from "./Checklist";
 import { Check, GuestInput, Group, ReminderList, Select, Swatches, Textarea, errorText } from "./form";
-import { WEEKDAYS, defaultRule, shiftRule, nthText, readRule, weekdayName, writeRule, type Freq, type Rule } from "./recurrence";
+import { RepeatFields, RepeatSelect, useRepeat } from "./Repeat";
 import { useT } from "./strings";
+import { CalIcon } from "./icons";
 import { DAY, HOUR, MINUTE, fmt, hm, parseWall, toWall, wallText, zoneList, zoneName } from "./time";
 import type { CalItem, Conflict, EventKind, MailResult, Me, Prefill } from "./types";
 
@@ -16,13 +16,12 @@ const KINDS: [EventKind, string][] = [
   ["event", "Event"],
   ["meeting", "Meeting"],
   ["focus", "Focus time"],
-  ["task", "Task"],
 ];
 
-const NEW: Record<EventKind, string> = { event: "New event", meeting: "New meeting", task: "New task", focus: "Focus time", holiday: "New event" };
+const NEW: Partial<Record<EventKind, string>> = { meeting: "New meeting", focus: "Focus time" };
 
-/** New event (from `prefill`) or changes to an existing one (`event`, with the occurrences to change in `scope`). */
-export default function EventModal({ me, prefill, event, scope = "all", onClose, onSaved }: { me: Me; prefill?: Prefill; event?: CalItem; scope?: Scope; onClose: () => void; onSaved: (r: { mail: MailResult }) => void }) {
+/** New event (from `prefill`) or changes to an existing one (`event`, with the occurrences to change in `scope`). Tasks have their own window, TaskModal. */
+export default function EventModal({ me, prefill, event, scope = "all", onClose, onSaved, onTask }: { me: Me; prefill?: Prefill; event?: CalItem; scope?: Scope; onClose: () => void; onSaved: (r: { mail: MailResult }) => void; /** Opens the task window with what is already filled in. */ onTask?: (p: Prefill) => void }) {
   const t = useT();
   const lang = useLang();
   const { call } = useSuite();
@@ -52,13 +51,9 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
   const [reminders, setReminders] = useState(event?.reminders ?? s.reminders);
   const [busy, setBusy] = useState<boolean | null>(event ? event.busy : null);
   const [secret, setSecret] = useState(!!event?.is_private);
-  const [steps, setSteps] = useState(() => (event?.checklist?.length ? event.checklist.map(newStep) : [newStep()]));
-  const [team, setTeam] = useState(event ? !!event.team : true);
   const [notify, setNotify] = useState(true);
   const startMs = parseWall(start);
-  const given = event?.rrule ?? prefill?.rrule ?? "";
-  const [rule, setRule] = useState<Rule | null>(() => (given ? readRule(given, startMs) : null));
-  const [keepRule, setKeepRule] = useState(() => !!given && !readRule(given, startMs));
+  const repeat = useRepeat(event?.rrule ?? prefill?.rrule ?? "", startMs);
   const [more, setMore] = useState(!!event && !!(event.color || event.is_private || event.description));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -66,14 +61,11 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
   const [slots, setSlots] = useState<string[] | null>(null);
 
   const writable = me.calendars.filter((c) => c.editable || c.id === event?.calendar_id);
-  // Tasks and focus time have no guests, also after a change of type.
-  const invited = kind === "task" || kind === "focus" ? [] : guests;
-  const effectiveBusy = busy ?? (kind !== "task" && !allDay);
-  const task = kind === "task";
-  const listed = task ? steps.filter((x) => x.text.trim()) : [];
-  // A checklist is ticked once: such a task does not repeat.
-  const repeats = scope !== "this" && !listed.length;
-  const rrule = !repeats ? "" : keepRule ? given : rule ? writeRule(rule, startMs) : "";
+  // Focus time has no guests, also after a change of type.
+  const invited = kind === "focus" ? [] : guests;
+  const effectiveBusy = busy ?? !allDay;
+  const repeats = scope !== "this";
+  const rrule = repeats ? repeat.text : "";
   const times = { start_time: allDay ? start.slice(0, 10) : start, end_time: allDay ? end.slice(0, 10) : end, timezone: tz, all_day: allDay };
   const validTimes = Number.isFinite(startMs) && Number.isFinite(parseWall(end)) && (allDay ? end.slice(0, 10) >= start.slice(0, 10) : end >= start);
 
@@ -81,7 +73,7 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
     if (!v) return;
     const next = v.length === 10 ? `${v}T${start.slice(11) || "09:00"}` : v;
     setEnd(wallText(parseWall(next) + Math.max(0, parseWall(end) - startMs)));
-    if (rule) setRule(shiftRule(rule, startMs, parseWall(next)));
+    repeat.shift(parseWall(next));
     setStart(next);
   };
 
@@ -119,9 +111,8 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
     setSaving(true);
     setError("");
     const json = {
-      title, ...times, kind, location: task ? "" : location, video_url: task ? "" : video, description, color, reminders, is_private: secret, busy: effectiveBusy, attendees: invited, resources: task ? [] : rooms, calendar_id: calendar,
-      ...(task ? { team: team && !secret, checklist: listed.map(({ id, text, assignee_id }) => ({ id, text, assignee_id: team && !secret ? assignee_id : null })) } : {}),
-      ...(scope !== "this" ? { rrule } : {}), notify: notify && (invited.length > 0 || !!event?.attendees.length),
+      title, ...times, kind, location, video_url: video, description, color, reminders, is_private: secret, busy: effectiveBusy, attendees: invited, resources: rooms, calendar_id: calendar,
+      ...(repeats ? { rrule } : {}), notify: notify && (invited.length > 0 || !!event?.attendees.length),
       ...(event ? { scope: event.recurring ? scope : "all", original_start: event.original_start } : {}),
     };
     try {
@@ -138,17 +129,12 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
     if (!event && k === "meeting" && !video) setVideo(s.video_link || "auto");
   };
 
-  const pickRepeat = (v: string) => {
-    setKeepRule(false);
-    if (!v) return setRule(null);
-    setRule({ ...defaultRule(startMs, v as Freq), ...(rule ? { end: rule.end, until: rule.until, count: rule.count } : {}) });
-  };
   const day = (wall: string) => fmt(parseWall(wall), LOCALES[lang], { weekday: "short", day: "numeric", month: "short" });
 
   return (
     <Modal
       wide
-      title={event ? t("Edit event") : t(NEW[kind])}
+      title={event ? t("Edit event") : t(NEW[kind] ?? "New event")}
       onClose={() => !saving && onClose()}
       footer={
         <>
@@ -177,13 +163,19 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
               {t(label)}
             </button>
           ))}
+          {!event && onTask && (
+            <button type="button" onClick={() => onTask({ kind: "task", title, description, start: allDay ? start.slice(0, 10) : start, end: allDay ? end.slice(0, 10) : end, all_day: allDay })} className="flex h-8 items-center gap-1.5 rounded-lg border border-fg/10 px-3 text-[13px] font-medium text-fg/60 hover:bg-fg/[0.03] hover:text-fg">
+              <CalIcon n="tasks" className="h-3.5 w-3.5" />
+              {t("Task")}
+            </button>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Start")}>
             <Input type={allDay ? "date" : "datetime-local"} value={allDay ? start.slice(0, 10) : start} onChange={(e) => changeStart(e.target.value)} required />
           </Field>
-          <Field label={allDay ? t(task ? "Due date" : "Last day") : t("End")} error={validTimes ? undefined : t("The end must be after the start.")}>
+          <Field label={allDay ? t("Last day") : t("End")} error={validTimes ? undefined : t("The end must be after the start.")}>
             <Input type={allDay ? "date" : "datetime-local"} value={allDay ? end.slice(0, 10) : end} min={allDay ? start.slice(0, 10) : start} onChange={(e) => e.target.value && setEnd(allDay ? `${e.target.value}T${end.slice(11)}` : e.target.value)} required />
           </Field>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 sm:col-span-2">
@@ -238,29 +230,11 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
           )}
           {repeats && (
             <Field label={t("Repeat")}>
-              <Select value={keepRule ? "keep" : rule?.freq ?? ""} onChange={(e) => pickRepeat(e.target.value)}>
-                <option value="">{t("Does not repeat")}</option>
-                {keepRule && <option value="keep">{t("Custom repetition")}</option>}
-                <option value="DAILY">{t("Every day")}</option>
-                <option value="WEEKLY">{t("Every week")}</option>
-                <option value="MONTHLY">{t("Every month")}</option>
-                <option value="YEARLY">{t("Every year")}</option>
-              </Select>
+              <RepeatSelect repeat={repeat} />
             </Field>
           )}
         </div>
-        {repeats && rule && <RepeatFields rule={rule} start={startMs} onChange={setRule} />}
-
-        {task && (
-          <>
-            <Group label={t("Checklist")} hint={listed.length > 0 && scope !== "this" ? t("A task with a checklist does not repeat.") : undefined}>
-              <ChecklistInput value={steps} onChange={setSteps} people={team && !secret ? me.people : null} />
-            </Group>
-            <Check checked={team && !secret} disabled={secret} onChange={setTeam}>
-              {t("Team task: everyone sees it, is notified and can tick the steps")}
-            </Check>
-          </>
-        )}
+        {repeats && repeat.rule && <RepeatFields rule={repeat.rule} start={startMs} onChange={repeat.setRule} />}
 
         {conflicts.length > 0 && (
           <div className="rounded-xl bg-amber-500/10 px-3 py-2.5 text-sm" role="status">
@@ -279,12 +253,12 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
           </div>
         )}
 
-        {kind !== "task" && kind !== "focus" && (
+        {kind !== "focus" && (
           <Group label={t("Guests")}>
             <GuestInput value={guests} onChange={setGuests} people={me.people.filter((p) => p.id !== me.user.id)} />
           </Group>
         )}
-        {!task && <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("Location")}>
             <Input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={500} />
           </Field>
@@ -294,8 +268,8 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
               <Button onClick={() => setVideo(video ? "" : s.video_link || "auto")}>{video ? t("Remove") : t("Add link")}</Button>
             </div>
           </Group>
-        </div>}
-        {!task && me.resources.length > 0 && (
+        </div>
+        {me.resources.length > 0 && (
           <Group label={t("Rooms and equipment")}>
             <div className="flex flex-wrap gap-x-6">
               {me.resources.map((r) => (
@@ -349,47 +323,5 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
         {!allDay && tz !== s.timezone && validTimes && <p className="text-xs text-fg/60">{t("Times are in {zone}.", { zone: zoneName(tz) })}</p>}
       </form>
     </Modal>
-  );
-}
-
-function RepeatFields({ rule, start, onChange }: { rule: Rule; start: number; onChange: (r: Rule) => void }) {
-  const t = useT();
-  const lang = useLang();
-  const unit = { DAILY: "day(s)", WEEKLY: "week(s)", MONTHLY: "month(s)", YEARLY: "year(s)" }[rule.freq];
-  return (
-    <div className="space-y-4 rounded-xl border border-fg/[0.07] p-4">
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span>{t("Every")}</span>
-        <Input type="number" min={1} max={99} aria-label={t("Interval")} value={rule.interval} onChange={(e) => onChange({ ...rule, interval: Math.min(99, Math.max(1, Number(e.target.value) || 1)) })} className="!h-9 !w-20" />
-        <span>{t(unit)}</span>
-      </div>
-      {rule.freq === "WEEKLY" && (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("Days")}>
-          {WEEKDAYS.map((d) => {
-            const on = rule.days.includes(d);
-            return (
-              <button key={d} type="button" aria-pressed={on} onClick={() => onChange({ ...rule, days: on ? (rule.days.length > 1 ? rule.days.filter((x) => x !== d) : rule.days) : [...rule.days, d] })} className={cn("h-9 min-w-11 rounded-lg px-2 text-sm", on ? "bg-brand font-semibold text-white" : "bg-fg/[0.07] text-fg/75")}>
-                {weekdayName(d, lang)}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {rule.freq === "MONTHLY" && (
-        <Select aria-label={t("Day of the month")} value={rule.monthly} onChange={(e) => onChange({ ...rule, monthly: e.target.value as Rule["monthly"] })} className="!h-10 sm:!w-72">
-          <option value="date">{t("On day {n}", { n: new Date(start).getUTCDate() })}</option>
-          <option value="weekday">{nthText(start, lang, t)}</option>
-        </Select>
-      )}
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Select aria-label={t("Ends")} value={rule.end} onChange={(e) => onChange({ ...rule, end: e.target.value as Rule["end"] })} className="!h-10 !w-auto">
-          <option value="never">{t("Never ends")}</option>
-          <option value="until">{t("Ends on a date")}</option>
-          <option value="count">{t("Ends after a number of times")}</option>
-        </Select>
-        {rule.end === "until" && <Input type="date" aria-label={t("End date")} value={rule.until} min={wallText(start).slice(0, 10)} onChange={(e) => e.target.value && onChange({ ...rule, until: e.target.value })} className="!h-10 !w-44" />}
-        {rule.end === "count" && <Input type="number" min={1} max={999} aria-label={t("Number of times")} value={rule.count} onChange={(e) => onChange({ ...rule, count: Math.min(999, Math.max(1, Number(e.target.value) || 1)) })} className="!h-10 !w-24" />}
-      </div>
-    </div>
   );
 }

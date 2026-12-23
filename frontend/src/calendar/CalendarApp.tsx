@@ -18,6 +18,8 @@ import { MonthView } from "./MonthView";
 import { readRule, shiftRule, writeRule } from "./recurrence";
 import { SidebarContent, SyncCard } from "./Sidebar";
 import { useT } from "./strings";
+import TaskModal from "./TaskModal";
+import { TasksView } from "./TasksView";
 import { TimeGrid, eventTitle, type Move } from "./TimeGrid";
 import { DAY, MINUTE, addMonths, dateText, fmt, fromWall, hm, parseWall, startOfDay, startOfMonth, startOfWeek, toWall, wallText } from "./time";
 import type { CalItem, CalSettings, Calendar, EventKind, MailResult, Me, Prefill, View } from "./types";
@@ -28,6 +30,7 @@ const VIEWS: [View, string, string][] = [
   ["week", "Week", "w"],
   ["month", "Month", "m"],
   ["agenda", "Agenda", "a"],
+  ["tasks", "Tasks", ""],
 ];
 
 /** Same margins as the messages of Mail, so that nothing moves between the two apps. */
@@ -136,6 +139,8 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const [from, days] = periodOf(view, anchor, s.week_start);
   const loaded = useRef("");
   useEffect(() => {
+    // The tasks page has its own list.
+    if (view === "tasks") return setState("ready");
     let alive = true;
     const key = `${from}/${days}/${tz}`;
     if (loaded.current !== key) setState("loading");
@@ -151,7 +156,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     return () => {
       alive = false;
     };
-  }, [from, days, tz, version, lang, call]);
+  }, [view, from, days, tz, version, lang, call]);
 
   // Changes made on another device or by a colleague appear without reloading the page.
   useEffect(() => {
@@ -226,12 +231,12 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     setView("day");
   };
 
-  const newEvent = (a?: number, b?: number, allDay = false, kind: EventKind = "event") => {
+  const newEvent = (a?: number, b?: number, allDay = false, kind: EventKind = view === "tasks" ? "task" : "event") => {
     let start = a;
     if (start === undefined) {
       // Next half hour today, or the start of the working day of the period shown.
       const next = Math.ceil(now / (30 * MINUTE)) * 30 * MINUTE;
-      const inPeriod = now >= from && now < from + days * DAY;
+      const inPeriod = view === "tasks" || (now >= from && now < from + days * DAY);
       start = inPeriod ? next : parseWall(`${dateText(view === "month" ? startOfMonth(anchor) : from)}T${s.work_start}`);
     }
     const end = b === undefined || b === start ? start + s.default_duration * MINUTE : b;
@@ -343,15 +348,15 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               label: t("Create"),
               icon: "plus",
               menu: [
-                { label: t("Event"), hint: t("On your calendar"), icon: "calendar", onClick: () => newEvent() },
+                { label: t("Event"), hint: t("On your calendar"), icon: "calendar", onClick: () => newEvent(undefined, undefined, false, "event") },
                 { label: t("Meeting"), hint: t(me.google.connected ? "With guests and a Google Meet link" : "With guests and a video link"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "meeting") },
                 { label: t("Task"), hint: t("Action plan with a checklist for the team"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
               ],
             }}
-            title={<Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={today} />}
+            title={view === "tasks" ? <h1 className="truncate">{t("Tasks")}</h1> : <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={today} />}
             actions={
               <>
-                <Steps onStep={step} onToday={today} />
+                {view !== "tasks" && <Steps onStep={step} onToday={today} />}
                 <ViewTabs view={view} onChange={setView} className="max-sm:hidden" />
               </>
             }
@@ -399,7 +404,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             </div>
           )}
           {state === "loading" && <span className="absolute inset-x-0 top-0 z-20 h-0.5 animate-pulse bg-brand" />}
-          {view === "month" ? (
+          {view === "tasks" ? (
+            <TasksView calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} onChanged={refresh} />
+          ) : view === "month" ? (
             <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
           ) : view === "agenda" ? (
             state === "loading" && !placed.length ? null : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
@@ -422,10 +429,12 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         </main>
       </SuiteShell>
 
-      {dialog?.type === "new" && <EventModal me={me} prefill={dialog.prefill} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
+      {dialog?.type === "new" && dialog.prefill.kind === "task" && <TaskModal me={me} prefill={dialog.prefill} onClose={close} onSaved={(r) => saved({ ...r, text: t("Task saved") })} />}
+      {dialog?.type === "new" && dialog.prefill.kind !== "task" && <EventModal me={me} prefill={dialog.prefill} onClose={close} onTask={(prefill) => setDialog({ type: "new", prefill })} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
       {dialog?.type === "open" && <EventDetails e={dialog.e} calendar={me.calendars.find((c) => c.id === dialog.e.calendar_id)} mail={me.mail} onClose={close} onEdit={() => edit(dialog.e)} onChanged={saved} onUpdate={updated} />}
       {dialog?.type === "scope" && <ScopeDialog title={t("Which events do you want to edit?")} onClose={close} onPick={(scope) => setDialog({ type: "edit", e: dialog.e, scope })} />}
-      {dialog?.type === "edit" && <EventModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
+      {dialog?.type === "edit" && dialog.e.kind === "task" && <TaskModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Task saved") })} />}
+      {dialog?.type === "edit" && dialog.e.kind !== "task" && <EventModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
       {dialog?.type === "move" && <MoveDialog m={dialog.m} mail={me.mail} onClose={close} onMove={(scope, notify) => void applyMove(dialog.m, scope, notify)} />}
       {dialog?.type === "layer" && <LayerModal me={me} calendar={dialog.calendar} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "holidays" && <HolidaysModal me={me} onClose={close} setCalendars={setCalendars} />}
@@ -444,7 +453,7 @@ function ViewTabs({ view, onChange, className }: { view: View; onChange: (v: Vie
   return (
     <div role="group" aria-label={t("View")} className={cn("flex h-10 items-center rounded-lg border border-fg/10 bg-surface p-1", className)}>
       {VIEWS.map(([v, label]) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full rounded-md px-3 text-[13px] font-medium transition-colors max-sm:flex-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors max-xl:px-2.5 max-sm:flex-1 max-sm:px-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
           {t(label)}
         </button>
       ))}
@@ -489,8 +498,8 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
           aria-expanded={open}
           className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
         >
-          <span className="truncate first-letter:uppercase max-sm:hidden">{label}</span>
-          <span className="truncate first-letter:uppercase sm:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
+          <span className="truncate first-letter:uppercase max-xl:hidden">{label}</span>
+          <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
           <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
         </button>
       </h1>
