@@ -312,6 +312,7 @@ const LABEL = {
   transfer: { fr: 'Live chat : on vous a transféré un chat', en: 'Live chat: a chat was transferred to you', ar: 'الدردشة المباشرة: تم تحويل محادثة إليك' },
   ticket: { fr: 'Réclamation', en: 'Support request', ar: 'شكاية' },
   application: { fr: 'Nouvelle candidature', en: 'New application', ar: 'طلب توظيف جديد' },
+  client_form: { fr: 'Fiche client reçue', en: 'Client details received', ar: 'توصلنا بمعلومات العميل' },
 };
 
 /**

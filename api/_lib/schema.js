@@ -351,7 +351,15 @@ export const CALENDAR_DDL = [
   `CREATE TABLE IF NOT EXISTS team_notices_seen (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, notice_id INT NOT NULL DEFAULT 0)`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
+/* ------------------------------------------------------------ client files: RC details, shared card, form filled by the client */
+export const CLIENT_FILES_DDL = [
+  ...addCols('biz_clients', [`legal_form ${V(60)}`, `capital ${V(60)}`, `rc_court ${V(120)}`, `tp_number ${V(40)}`, `cnss_number ${V(40)}`, `activity ${V(255)}`, 'card_token VARCHAR(64) NULL']),
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_biz_clients_card ON biz_clients (card_token)`,
+  // status: open | submitted (to be checked by the team) | done. data: what the client sent (JSON), erased once saved.
+  `CREATE TABLE IF NOT EXISTS biz_client_forms (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, client_id INT NULL REFERENCES biz_clients (id) ON DELETE CASCADE, label ${V(190)}, lang VARCHAR(5) NOT NULL DEFAULT 'fr', status VARCHAR(12) NOT NULL DEFAULT 'open', data TEXT, created_by INT NULL, created_at ${TS}, expires_at TIMESTAMP(0) NOT NULL, submitted_at TIMESTAMP(0) NULL)`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {
