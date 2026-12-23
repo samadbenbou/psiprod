@@ -1,7 +1,8 @@
 /** Client card on A4 paper: company identity, legal identifiers, contact details, and the QR code when the card is shared. */
 import { forwardRef, type CSSProperties } from "react";
 import { QrSvg } from "./AuthQr";
-import { CONTACT_FIELDS, FIELD_LABEL, LEGAL_FIELDS, formatIce, type ClientField, type ClientInfo } from "./client-fields";
+import { CONTACT_FIELDS, fieldLabel, legalFields, type ClientField, type ClientInfo } from "./client-fields";
+import { countryName, formatId, idFields } from "./company-ids";
 import { dateL, isRtl, type DocLang } from "./doc-i18n";
 import { Caption, INK, LINE, Letterhead, MUTED, PaperFooter, paperFont, paperStyle, type PaperBiz } from "./paper";
 import { today } from "./calc";
@@ -15,15 +16,13 @@ const T = {
 /** PSIPROD red: the document color of the settings can be black, unreadable on the dark band. */
 const red = "#ed2123";
 
-/** Main numbers, shown large at the top. */
-const KEY_FIELDS: ClientField[] = ["ice", "if_number", "rc"];
-
 export const ClientCardView = forwardRef<HTMLDivElement, { client: ClientInfo; biz: PaperBiz; lang: DocLang; url?: string; className?: string; style?: CSSProperties }>(function ClientCardView({ client, biz, lang, url, className, style }, ref) {
   const rtl = isRtl(lang);
   const t = T[lang];
-  const label = FIELD_LABEL[lang];
-  const keys = KEY_FIELDS.filter((k) => client[k]);
-  const legal = LEGAL_FIELDS.filter((k) => client[k] && !KEY_FIELDS.includes(k));
+  const country = countryName(client.country, lang);
+  /** Main numbers, shown large at the top. */
+  const keys = idFields(client).filter((k) => client[k] && k !== "rc_court" && client[k]!.length <= 22).slice(0, 3);
+  const legal = legalFields(client).filter((k) => client[k] && !(keys as ClientField[]).includes(k));
   const contact = CONTACT_FIELDS.filter((k) => client[k]);
 
   const section = (title: string, fields: ClientField[]) =>
@@ -37,9 +36,9 @@ export const ClientCardView = forwardRef<HTMLDivElement, { client: ClientInfo; b
           <tbody>
             {fields.map((k) => (
               <tr key={k}>
-                <td style={{ width: "36%", padding: "8px 0", borderBottom: `1px solid ${LINE}`, color: MUTED, verticalAlign: "top" }}>{label[k]}</td>
+                <td style={{ width: "36%", padding: "8px 0", borderBottom: `1px solid ${LINE}`, color: MUTED, verticalAlign: "top" }}>{fieldLabel(client, k, lang)}</td>
                 <td style={{ padding: "8px 0", borderBottom: `1px solid ${LINE}`, fontWeight: 600 }}>
-                  <bdi>{client[k]}</bdi>
+                  <bdi>{k === "country" ? country : client[k]}</bdi>
                 </td>
               </tr>
             ))}
@@ -67,9 +66,9 @@ export const ClientCardView = forwardRef<HTMLDivElement, { client: ClientInfo; b
           <div style={{ marginTop: "3mm", fontSize: (client.name || "").length > 34 ? "17pt" : "23pt", fontWeight: 800, lineHeight: 1.3 }}>
             <bdi>{client.name}</bdi>
           </div>
-          {client.city && (
+          {(client.city || country) && (
             <div style={{ marginTop: "1mm", color: "#c9c9cf" }}>
-              <bdi>{[client.city, client.country].filter(Boolean).join(", ")}</bdi>
+              <bdi>{[client.city, country].filter(Boolean).join(", ")}</bdi>
             </div>
           )}
         </div>
@@ -86,12 +85,12 @@ export const ClientCardView = forwardRef<HTMLDivElement, { client: ClientInfo; b
       {keys.length > 0 && (
         <div style={{ marginTop: "5mm", display: "flex", gap: "4mm" }}>
           {keys.map((k) => (
-            <div key={k} style={{ flex: k === "ice" ? 1.5 : 1, border: `1px solid ${LINE}`, borderRadius: 10, padding: "4mm 5mm" }}>
+            <div key={k} style={{ flex: k === "ice" || k === "site_number" ? 1.5 : 1, border: `1px solid ${LINE}`, borderRadius: 10, padding: "4mm 5mm" }}>
               <Caption rtl={rtl} style={{ textTransform: "none", letterSpacing: 0 }}>
-                {label[k]}
+                {fieldLabel(client, k, lang)}
               </Caption>
               <div dir="ltr" style={{ marginTop: 4, fontSize: "13pt", fontWeight: 700, textAlign: rtl ? "right" : "left", fontFamily: paperFont("fr"), whiteSpace: "nowrap" }}>
-                {k === "ice" ? formatIce(client.ice) : client[k]}
+                {formatId(k, client[k]!)}
               </div>
             </div>
           ))}

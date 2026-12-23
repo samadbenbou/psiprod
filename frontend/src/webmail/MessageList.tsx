@@ -22,12 +22,12 @@ export function actionsFor(place: Place): [MailAction, string, string][] {
   return [...base, f === "archive" || f === "custom" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
 }
 
-/** The actions as icons; reporting spam is also written out, so that it is easy to find. */
-export function ActionButtons({ actions, onAction }: { actions: [MailAction, string, string][]; onAction: (a: MailAction) => void }) {
+/** The actions as icons. Those in `named` are also written out, so that they are easy to find. */
+export function ActionButtons({ actions, onAction, named = ["spam", "not_spam"] }: { actions: [MailAction, string, string][]; onAction: (a: MailAction) => void; named?: MailAction[] }) {
   const t = useT();
   return actions.map(([a, icon, label]) =>
-    a === "spam" || a === "not_spam" ? (
-      <Button key={a} variant="ghost" className="h-9 gap-1.5 px-2.5 text-[13px]" onClick={() => onAction(a)}><I n={icon} />{t(label)}</Button>
+    named.includes(a) ? (
+      <Button key={a} variant="ghost" className="h-9 gap-1.5 px-2.5 text-[13px]" onClick={() => onAction(a)}><I n={icon} />{t(a === "trash" && label === "Move to trash" ? "Delete" : label)}</Button>
     ) : (
       <IconButton key={a} icon={icon} label={t(label)} onClick={() => onAction(a)} />
     ),
@@ -50,7 +50,7 @@ export function MoveSelect({ folders, onMove }: { folders: Folder[]; onMove: (id
 
 export function MessageList({
   data, place, error, compact, selectedId, checked, filter, sort, searching,
-  onFilter, onSort, onPage, onCheck, onOpen, onStar, onAction, onRetry, onEmptyTrash,
+  everything, onEverything, onFilter, onSort, onPage, onCheck, onOpen, onStar, onAction, onRetry, onEmptyTrash,
 }: {
   data: ListState | null;
   place: Place;
@@ -62,6 +62,9 @@ export function MessageList({
   filter: Filter;
   sort: "desc" | "asc";
   searching: boolean;
+  /** Number of conversations when all pages are selected. */
+  everything: number | null;
+  onEverything: () => void;
   onFilter: (f: Filter) => void;
   onSort: () => void;
   onPage: (p: number) => void;
@@ -91,6 +94,7 @@ export function MessageList({
       <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-fg/[0.06] px-3 py-2 md:px-5">
         <span className="flex items-center">
           <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
+          {!some && !compact && <button type="button" disabled={!messages.length} onClick={() => pick("all")} className="h-8 ps-2 text-[13px] font-medium text-fg/70 hover:text-fg disabled:opacity-40">{t("Select all")}</button>}
           <span className="relative grid h-8 w-6 place-items-center text-fg/65">
             <I n="chevronDown" className="h-4 w-4" />
             <select aria-label={t("Select")} value="" onChange={(e) => pick(e.target.value)} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
@@ -100,9 +104,9 @@ export function MessageList({
           </span>
         </span>
         {some ? (
-          <div className={cn("flex min-w-0 flex-1 items-center", compact ? "order-last basis-full" : "flex-wrap")}>
-            <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: checked.size })}</span>
-            <ActionButtons actions={actionsFor(place)} onAction={onAction} />
+          <div className={cn("order-last flex min-w-0 flex-1 basis-full flex-wrap items-center", !compact && "md:order-none md:basis-0")}>
+            <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: everything ?? checked.size })}</span>
+            <ActionButtons actions={actionsFor(place)} onAction={onAction} named={["spam", "not_spam", "trash", "delete"]} />
             {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
           </div>
         ) : (
@@ -122,6 +126,16 @@ export function MessageList({
           <IconButton icon="chevronRight" label={t("Next page")} disabled={!data || data.page >= data.pages} onClick={() => data && onPage(data.page + 1)} className="rtl:rotate-180" />
         </div>
       </div>
+
+      {all && data && data.pages > 1 && (
+        <div className="shrink-0 border-b border-fg/[0.06] bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
+          {everything !== null ? (
+            <>{t("All {n} messages are selected.", { n: everything })} <button type="button" className="font-semibold text-brand-600 hover:underline" onClick={() => pick("none")}>{t("Clear selection")}</button></>
+          ) : (
+            <>{t("All messages on this page are selected.")} <button type="button" className="font-semibold text-brand-600 hover:underline" onClick={onEverything}>{t("Select all {n} messages", { n: data.total })}</button></>
+          )}
+        </div>
+      )}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {error ? (

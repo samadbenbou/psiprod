@@ -8,10 +8,11 @@ import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, useFeedback
 import { METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
 import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort, type PartyDraft } from "./components";
 import { ClientFormModal, ClientFormsPanel, type ClientFormLink } from "./ClientForms";
+import { countryName, idLines } from "./company-ids";
 import { ClientShareModal } from "./ClientShare";
 import type { BizDoc, Expense, Party, Payment } from "./types";
 import { useAdmin } from "../context";
-import { tr, trn } from "../i18n";
+import { tr, trn, uiLang } from "../i18n";
 import { usePrefill } from "../assistant/store";
 import { useOnNotification } from "../notifications";
 
@@ -84,7 +85,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
     else list = list.filter((p) => p.active);
     if (tab === "credit") list = list.filter((p) => balance(p) > 0.005);
     const s = q.trim().toLowerCase();
-    if (s) list = list.filter((p) => `${p.name} ${p.code} ${p.email} ${p.phone} ${p.city} ${p.ice} ${p.contact_name} ${p.category || ""}`.toLowerCase().includes(s));
+    if (s) list = list.filter((p) => `${p.name} ${p.code} ${p.email} ${p.phone} ${p.city} ${p.country} ${p.ice} ${p.rc || ""} ${p.if_number || ""} ${p.vat_number || ""} ${p.site_number || ""} ${p.contact_name} ${p.category || ""}`.toLowerCase().includes(s));
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, tab, q]);
@@ -121,9 +122,9 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                 downloadCsv(
                   `${kind}.csv`,
                   isClient
-                    ? ["Code", "Type", "Nom", "Contact", "E-mail", "Téléphone", "Ville", "ICE", "Facturé (MAD)", "Encaissé (MAD)", "Solde (MAD)", "En retard (MAD)"]
+                    ? ["Code", "Type", "Nom", "Contact", "E-mail", "Téléphone", "Ville", "Pays", "ICE", "N° TVA", "Facturé (MAD)", "Encaissé (MAD)", "Solde (MAD)", "En retard (MAD)"]
                     : ["Code", "Type", "Nom", "Catégorie", "E-mail", "Téléphone", "Ville", "ICE", "Achats (MAD)", "Réglé (MAD)", "Dette (MAD)", "Échu (MAD)"],
-                  sorted.map((p) => [p.code, p.type === "company" ? "Entreprise" : "Particulier", p.name, isClient ? p.contact_name : p.category, p.email, p.phone, p.city, p.ice, isClient ? p.invoiced : p.purchased, p.paid, balance(p), p.overdue]),
+                  sorted.map((p) => [p.code, p.type === "company" ? "Entreprise" : "Particulier", p.name, isClient ? p.contact_name : p.category, p.email, p.phone, p.city, ...(isClient ? [p.country, p.ice, p.vat_number] : [p.ice]), isClient ? p.invoiced : p.purchased, p.paid, balance(p), p.overdue]),
                 )
               }
             >
@@ -326,6 +327,7 @@ export function PartyDetail({ kind }: { kind: Kind }) {
 
   if (!data) return <Loading />;
   const p = data.item;
+  const ids = idLines(p, uiLang());
   const invoices = data.documents.filter((d) => d.type === "invoice" && !["draft", "cancelled"].includes(d.status));
   const open = data.documents.filter((d) => d.remaining > 0.005);
 
@@ -334,7 +336,7 @@ export function PartyDetail({ kind }: { kind: Kind }) {
       <PageHeader
         title={p.name}
         back={BASE[kind]}
-        description={[p.code, p.type === "company" ? "Entreprise" : "Particulier", p.city, p.ice && `ICE ${p.ice}`].filter(Boolean).join(" · ")}
+        description={[p.code, p.type === "company" ? "Entreprise" : "Particulier", p.city, ids[0] && `${ids[0].label} ${ids[0].value}`].filter(Boolean).join(" · ")}
         actions={
           <>
             <Button icon="edit" onClick={() => setEdit(true)}>
@@ -520,45 +522,20 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                   }
                 />
               )}
-              {(p.address || p.city) && <Info icon="pin" v={[p.address, p.city, p.country].filter(Boolean).join(", ")} />}
+              {(p.address || p.city) && <Info icon="pin" v={[p.address, p.city, countryName(p.country, uiLang())].filter(Boolean).join(", ")} />}
               <Info icon="clock" v={tr("Paiement à {n} jours", { n: p.payment_terms })} />
             </dl>
           </Card>
-          {(p.ice || p.rc || p.if_number || p.rc_court || p.tp_number || p.cnss_number || p.legal_form || p.capital || p.activity) && (
+          {(ids.length > 0 || p.legal_form || p.capital || p.activity) && (
             <Card title={tr("Identifiants légaux")}>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                {p.ice && (
-                  <>
-                    <dt className="text-fg/45">{tr("ICE")}</dt>
-                    <dd className="font-mono">{p.ice}</dd>
-                  </>
-                )}
-                {p.rc && (
-                  <>
-                    <dt className="text-fg/45">{tr("RC")}</dt>
-                    <dd className="font-mono">{p.rc}</dd>
-                  </>
-                )}
-                {p.if_number && (
-                  <>
-                    <dt className="text-fg/45">{tr("IF")}</dt>
-                    <dd className="font-mono">{p.if_number}</dd>
-                  </>
-                )}
-                {(
-                  [
-                    ["Tribunal du RC", p.rc_court],
-                    ["Taxe professionnelle", p.tp_number],
-                    ["CNSS", p.cnss_number],
-                    ["Forme juridique", p.legal_form],
-                    ["Capital social", p.capital],
-                    ["Activité", p.activity],
-                  ] as const
-                ).map(([label, v]) =>
+                {[...ids.map((x) => [x.label, x.value, true] as const), [tr("Forme juridique"), p.legal_form] as const, [tr("Capital social"), p.capital] as const, [tr("Activité"), p.activity] as const].map(([label, v, id]) =>
                   v ? (
                     <Fragment key={label}>
-                      <dt className="text-fg/45">{tr(label)}</dt>
-                      <dd>{v}</dd>
+                      <dt className="text-fg/45">{label}</dt>
+                      <dd className={id ? "font-mono" : undefined}>
+                        <bdi>{v}</bdi>
+                      </dd>
                     </Fragment>
                   ) : null,
                 )}

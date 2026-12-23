@@ -270,3 +270,11 @@
 
 /* Outside the layers, so that it wins over the text-brand-600 utility: readable red text on dark. */
 html.webmail-mode.admin-dark .text-brand-600 { color: #ff6b6d; }
+
+/* iPhones zoom into the page when a field with text under 16px is tapped. Outside the layers, to win over text-sm. */
+@media (pointer: coarse) {
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea, [contenteditable="true"]):not(.field, .text-lg, .text-xl, .text-2xl) { font-size: 16px; }
+}
+
+/* Writing in dark mode: only the display is inverted, so the message is sent with its own colours. Pictures keep theirs. */
+html.admin-dark .rich-editor, html.admin-dark .rich-editor img { filter: invert(1) hue-rotate(180deg); }

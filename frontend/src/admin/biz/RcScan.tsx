@@ -12,7 +12,8 @@ import { Button, Icon, errorMessage } from "../ui";
 import { MAX_PAGES, pagesOf } from "./rc-pages";
 import type { Party } from "./types";
 
-export type RcResult = { document: "company" | "other"; fields: Partial<Party>; warnings: string[]; existing: { id: number; name: string } | null };
+/** country: code or name of the country of the company, as the AI read it; "" when unknown. */
+export type RcResult = { document: "company" | "other"; country: string; fields: Partial<Party>; existing: { id: number; name: string } | null };
 
 export function RcScanBox({ onDone, onCancel }: { onDone: (r: RcResult) => void; onCancel: () => void }) {
   const [shots, setShots] = useState<Shot[]>([]);
@@ -60,7 +61,7 @@ export function RcScanBox({ onDone, onCancel }: { onDone: (r: RcResult) => void;
     try {
       const r = await patiently<RcResult>("admin/biz/clients/scan-rc", { pages: shots.map((s) => s.base64), lang: uiLang() }, { signal: ctrl.signal, onWait: (s) => !ctrl.signal.aborted && setWaiting(s) });
       if (ctrl.signal.aborted) return;
-      if (r.document === "other" || !Object.keys(r.fields).length) setErr(tr("Ce document ne ressemble pas à un RC lisible. Reprenez la photo, bien à plat et nette."));
+      if (r.document === "other" || !Object.keys(r.fields).length) setErr(tr("Ce document ne ressemble pas à un document d’entreprise lisible. Reprenez la photo, bien à plat et nette."));
       else onDone(r);
     } catch (e) {
       if (!ctrl.signal.aborted) setErr(errorMessage(e));
@@ -107,7 +108,7 @@ export function RcScanBox({ onDone, onCancel }: { onDone: (r: RcResult) => void;
                 {shots.length ? tr("Ajouter une page") : tr("PDF ou image")}
               </Button>
             </div>
-            {!shots.length && <p className="max-w-xs text-xs text-fg/50">{tr("RC, et si besoin l’attestation ICE ou IF : {n} pages au plus.", { n: MAX_PAGES })}</p>}
+            {!shots.length && <p className="max-w-xs text-xs text-fg/50">{tr("RC, Kbis, extrait RCS, certificate… de n’importe quel pays : {n} pages au plus.", { n: MAX_PAGES })}</p>}
           </div>
         )}
       </div>
@@ -128,7 +129,7 @@ export function RcScanBox({ onDone, onCancel }: { onDone: (r: RcResult) => void;
           {tr("Annuler")}
         </Button>
         <Button size="sm" variant="primary" icon="sparkles" disabled={!shots.length || !!busy} loading={busy === "read"} onClick={read}>
-          {busy === "read" ? tr("Lecture du RC…") : tr("Remplir la fiche")}
+          {busy === "read" ? tr("Lecture du document…") : tr("Remplir la fiche")}
         </Button>
       </div>
     </div>

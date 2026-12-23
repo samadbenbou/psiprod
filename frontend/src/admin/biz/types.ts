@@ -96,6 +96,8 @@ export type Party = {
   rc_court?: string;
   tp_number?: string;
   cnss_number?: string;
+  vat_number?: string;
+  site_number?: string;
   activity?: string;
   /** Public card behind the QR code; null when it is not shared. */
   card_token?: string | null;

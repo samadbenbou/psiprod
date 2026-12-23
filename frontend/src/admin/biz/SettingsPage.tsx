@@ -237,7 +237,7 @@ function LegalSection({ f, patch }: { f: BizSettings; patch: Patch }) {
         {l.ice && !/^\d{15}$/.test(l.ice.replace(/\s/g, "")) && <p className="mt-3 text-xs text-amber-700 dark:text-amber-400">{tr("L’ICE comporte normalement 15 chiffres.")}</p>}
         <div className="mt-5 grid gap-3 border-t border-fg/[0.06] pt-5">
           <Toggle checked={f.print.show_legal} onChange={(v) => patch("print", { show_legal: v })} label={tr("Afficher les mentions légales en pied de page")} />
-          <Toggle checked={f.print.show_client_ice} onChange={(v) => patch("print", { show_client_ice: v })} label={tr("Afficher l’ICE du client dans le bloc client")} />
+          <Toggle checked={f.print.show_client_ice} onChange={(v) => patch("print", { show_client_ice: v })} label={tr("Afficher les identifiants du client (ICE, TVA, SIRET…) dans le bloc client")} />
         </div>
       </Card>
       <Card title={tr("Coordonnées bancaires")} description={tr("Affichées sous les totaux des factures et devis pour faciliter le virement.")}>

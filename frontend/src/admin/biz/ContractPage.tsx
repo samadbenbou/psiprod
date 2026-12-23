@@ -9,12 +9,13 @@ import { Alert, Menu, type MenuItem } from "./components";
 import { CONTRACT_STATUS, ContractStatusPill, LEGAL_DISCLAIMER, contractRenderData } from "./ContractParts";
 import { CONTRACT_PAGE_FOOTER, ContractView, contractPrintCss } from "./ContractView";
 import { CONTRACT_LANGS } from "./contract-clauses";
+import { idLines } from "./company-ids";
 import { ScaledPaper } from "./DocumentView";
 import { PaperStage } from "./paper";
 import { downloadBlob, pdfName, printStage, renderPdf } from "./pdf";
 import { useBiz } from "./store";
 import type { Contract, ContractRenderData, ContractStatus, Party } from "./types";
-import { tr, trNode } from "../i18n";
+import { tr, trNode, uiLang } from "../i18n";
 
 /** PDF of a rendered contract (multi-page with margins, initials and page numbers). */
 export function contractPdf(el: HTMLElement, k: Pick<Contract, "lang" | "options">, initialsDefault = true) {
@@ -196,7 +197,7 @@ export function ContractPage() {
               <div className="mt-1 space-y-0.5 text-[13px] text-fg/55">
                 {party.email && <p>{party.email}</p>}
                 {party.phone && <p>{party.phone}</p>}
-                {party.ice && <p>{tr("ICE")} {party.ice}</p>}
+                {idLines(party, uiLang()).slice(0, 1).map((x) => <p key={x.key}>{x.label} {x.value}</p>)}
               </div>
               {k.quote_id && (
                 <Link to={`/admin/sales/quotes/${k.quote_id}`} className="mt-3 inline-block text-[13px] font-medium text-fg/70 hover:text-brand-600">

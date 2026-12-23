@@ -96,6 +96,18 @@ async function picture(src, origin) {
   }
 }
 
+/** Legal numbers of the client. Neutral names abroad: the exact ones by country are in frontend/src/admin/biz/company-ids.tsx. @param {any} party */
+function clientNumbers(party) {
+  const moroccan = !party?.country || party.country === 'Maroc';
+  return [
+    party?.ice && `I.C.E : ${party.ice}`,
+    party?.rc && `${moroccan ? 'R.C' : 'N° d’immatriculation'} : ${party.rc}`,
+    party?.vat_number && `N° de TVA : ${party.vat_number}`,
+    party?.site_number && `${party.country === 'France' ? 'SIRET' : 'N° d’établissement'} : ${party.site_number}`,
+    !moroccan && party?.if_number && `N° fiscal : ${party.if_number}`,
+  ];
+}
+
 /**
  * @param {{ doc: any, party: any, biz: any, origin: string }} data
  * @returns {Promise<Buffer>}
@@ -232,7 +244,7 @@ export async function quotePdf({ doc, party, biz, origin }) {
   const client = [
     { s: 'CLIENT', size: 7.6, bold: true, color: MUTED, spacing: 0.6 },
     { s: party?.name || '—', size: 10.6, bold: true, color: INK },
-    ...[party?.contact_name && `À l’attention de ${party.contact_name}`, party?.address, [party?.city, party?.country].filter(Boolean).join(', '), print.show_client_ice && party?.ice && `I.C.E : ${party.ice}`, print.show_client_ice && party?.rc && `R.C : ${party.rc}`, [party?.phone, party?.email].filter(Boolean).join('  ·  ')]
+    ...[party?.contact_name && `À l’attention de ${party.contact_name}`, party?.address, [party?.city, party?.country].filter(Boolean).join(', '), ...(print.show_client_ice ? clientNumbers(party) : []), [party?.phone, party?.email].filter(Boolean).join('  ·  ')]
       .filter(Boolean)
       .map((s) => ({ s, size: 8.6, bold: false, color: '#3a3a40' })),
   ];

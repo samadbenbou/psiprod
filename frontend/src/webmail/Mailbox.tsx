@@ -38,6 +38,12 @@ const DONE: Partial<Record<MailAction, string>> = {
   not_spam: "Moved to inbox. This sender is no longer treated as spam.",
   move: "Moved",
 };
+/** Asked before an action on every message of a list: button, question. */
+const CONFIRM: Partial<Record<MailAction, [string, string]>> = {
+  trash: ["Move to trash", "All these messages, on every page, will be moved to the trash."],
+  delete: ["Delete forever", "All these messages, on every page, will be deleted. This cannot be undone."],
+  spam: ["Report spam", "All these messages will go to spam, and so will the next ones from their senders."],
+};
 const unauthorized = (e: unknown) => e instanceof ApiError && e.status === 401;
 
 export function Mailbox() {
@@ -60,6 +66,9 @@ export function Mailbox() {
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [checked, setChecked] = useState<Set<number>>(new Set());
+  /** Every message of the list, on all its pages. */
+  const [everything, setEverything] = useState<{ ids: number[]; total: number } | null>(null);
+  const [confirming, setConfirming] = useState<MailAction | null>(null);
   const [open, setOpen] = useState<{ row: EmailRow; email: EmailFull | null; thread: EmailFull[] } | null>(null);
   const [compose, setCompose] = useState<{ key: number; draft: ComposeDraft } | null>(null);
   const [contacts, setContacts] = useState<ContactList | null>(null);
@@ -78,13 +87,17 @@ export function Mailbox() {
 
   /* ------------------------------------------------------------ list */
 
+  const listQuery = useCallback(() => {
+    const qs = new URLSearchParams({ folder: place.folder, filter, sort, page: String(pageNo) });
+    if (place.id) qs.set("folder_id", String(place.id));
+    if (threads) qs.set("threads", "1");
+    for (const [k, v] of Object.entries(search)) if (v) qs.set(k, v);
+    return qs;
+  }, [place, filter, sort, pageNo, search, threads]);
   const load = useCallback(
     async (quiet = false) => {
       const n = ++seq.current;
-      const qs = new URLSearchParams({ folder: place.folder, filter, sort, page: String(pageNo) });
-      if (place.id) qs.set("folder_id", String(place.id));
-      if (threads) qs.set("threads", "1");
-      for (const [k, v] of Object.entries(search)) if (v) qs.set(k, v);
+      const qs = listQuery();
       if (!quiet) setData(null);
       try {
         const r = await call<ListState>(`mail/messages?${qs}`);
@@ -97,11 +110,12 @@ export function Mailbox() {
         if (n === seq.current && !quiet && !unauthorized(e)) setError(errorText(e, t));
       }
     },
-    [call, place, filter, sort, pageNo, search, threads, t],
+    [call, listQuery, t],
   );
   const loadRef = useRef(load);
   loadRef.current = load;
   useEffect(() => {
+    setEverything(null);
     void loadRef.current();
   }, [place, filter, sort, pageNo, search, threads]);
   useEffect(() => {
@@ -183,19 +197,41 @@ export function Mailbox() {
   };
 
   const act = async (rows: EmailRow[], action: MailAction, folderId?: number) => {
-    const ids = rows.flatMap((r) => r.thread_ids ?? [r.id]);
+    await actIds(rows.flatMap((r) => r.thread_ids ?? [r.id]), action, folderId, !!open && rows.some((r) => r.id === open.row.id));
+  };
+  const actIds = async (ids: number[], action: MailAction, folderId: number | undefined, isOpen: boolean) => {
     if (!ids.length) return;
     try {
-      setFolders(await call<FolderState>("mail/messages/actions", { method: "POST", json: { ids, action, folder_id: folderId } }));
+      // The server takes 500 messages at a time.
+      for (let i = 0; i < ids.length; i += 500) setFolders(await call<FolderState>("mail/messages/actions", { method: "POST", json: { ids: ids.slice(i, i + 500), action, folder_id: folderId } }));
       if (DONE[action]) toast(t(DONE[action]));
-      setChecked(new Set());
-      if (open && action !== "star" && action !== "unstar" && rows.some((r) => r.id === open.row.id)) closeMessage();
+      check(new Set());
+      if (isOpen && action !== "star" && action !== "unstar") closeMessage();
     } catch (e) {
       if (!unauthorized(e)) toast(errorText(e, t), "err");
     }
     await loadRef.current(true);
   };
-  const actChecked = (action: MailAction, folderId?: number) => void act((data?.messages ?? []).filter((m) => checked.has(m.id)), action, folderId);
+  const check = (ids: Set<number>) => {
+    setChecked(ids);
+    setEverything(null);
+  };
+  const selectEverything = async () => {
+    try {
+      const { ids } = await call<{ ids: number[] }>(`mail/messages/ids?${listQuery()}`);
+      setEverything({ ids, total: data?.total ?? ids.length });
+    } catch (e) {
+      if (!unauthorized(e)) toast(errorText(e, t), "err");
+    }
+  };
+  const actEverything = (action: MailAction, folderId?: number) => {
+    setConfirming(null);
+    if (everything) void actIds(everything.ids, action, folderId, !!open);
+  };
+  const actChecked = (action: MailAction, folderId?: number) => {
+    if (everything) return CONFIRM[action] ? setConfirming(action) : actEverything(action, folderId);
+    void act((data?.messages ?? []).filter((m) => checked.has(m.id)), action, folderId);
+  };
 
   const star = async (m: { id: number; is_starred: boolean }) => {
     const paint = (v: boolean) => {
@@ -370,7 +406,9 @@ export function Mailbox() {
                   onFilter={(f) => (setFilter(f), setPageNo(1))}
                   onSort={() => (setSort(sort === "desc" ? "asc" : "desc"), setPageNo(1))}
                   onPage={setPageNo}
-                  onCheck={setChecked}
+                  onCheck={check}
+                  everything={everything?.total ?? null}
+                  onEverything={() => void selectEverything()}
                   onOpen={(m) => void openRow(m)}
                   onStar={(m) => void star(m)}
                   onAction={actChecked}
@@ -408,6 +446,11 @@ export function Mailbox() {
       {emptying && (
         <Modal title={t("Empty trash")} onClose={() => setEmptying(false)} footer={<><Button variant="ghost" onClick={() => setEmptying(false)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => void emptyTrash()}>{t("Delete forever")}</Button></>}>
           <p className="text-sm">{t("Every message in the trash will be deleted. This cannot be undone.")}</p>
+        </Modal>
+      )}
+      {confirming && everything && (
+        <Modal title={t("{n} selected", { n: everything.total })} onClose={() => setConfirming(null)} footer={<><Button variant="ghost" onClick={() => setConfirming(null)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => actEverything(confirming)}>{t(CONFIRM[confirming]![0])}</Button></>}>
+          <p className="text-sm">{t(CONFIRM[confirming]![1])}</p>
         </Modal>
       )}
       {rescheduling && open?.email && <ScheduleModal initial={open.email.scheduled_send_at ? utcDate(open.email.scheduled_send_at) : undefined} onPick={(d) => open.email && void reschedule(open.email, d)} onClose={() => setRescheduling(false)} />}
