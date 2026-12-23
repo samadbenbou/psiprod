@@ -79,11 +79,42 @@ export function saveVoiceLang(v: VoiceLang) {
 
 export type SpeechError = "not-allowed" | "no-speech" | "network" | "unsupported" | "failed";
 
-const SILENCE = 2000; // ms without speech that end a command
+const SILENCE = 2600; // ms without speech that end a command: long enough to think of a name or a price
 const PATIENCE = 8000; // ms to start speaking
 const MAX = 60_000;
 const QUIET = 0.02; // peak level (0 to 1) under which nothing was said
 const RATE = 16_000;
+
+const VERSIONS = 4; // what the recognition hesitated between: the AI chooses with the meaning
+const tidy = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * The sentence of a list of results, and its other possible versions. Chrome on Android and some versions of Safari repeat
+ * the sentence from its beginning in each new result ("make", "make an", "make an invoice"): a result that continues the
+ * one before replaces it.
+ */
+export function readResults(results: ArrayLike<ArrayLike<{ transcript: string }>>): { text: string; others: string[] } {
+  const parts: string[][] = [];
+  for (let i = 0; i < results.length; i++) {
+    const versions = Array.from(results[i], (a) => tidy(a.transcript)).filter(Boolean);
+    if (!versions.length) continue;
+    const before = parts[parts.length - 1];
+    if (before && continues(before[0], versions[0])) parts[parts.length - 1] = versions;
+    else if (!before || !before[0].startsWith(`${versions[0]} `)) parts.push(versions);
+  }
+  const join = (n: number) => tidy(parts.map((v) => v[n] ?? v[0]).join(" "));
+  const text = join(0);
+  const others = Array.from({ length: VERSIONS - 1 }, (_, n) => join(n + 1));
+  return { text, others: [...new Set(others)].filter((o) => o && o !== text) };
+}
+
+/** True when `next` is the sentence `prev` said again and continued, maybe with a word corrected. */
+function continues(prev: string, next: string) {
+  if (next.startsWith(prev)) return true;
+  const a = prev.split(" ");
+  const b = next.split(" ");
+  return a.length > 2 && b.length >= a.length && a[0] === b[0] && a.filter((w) => b.includes(w)).length / a.length >= 0.7;
+}
 
 /** Mono 16 kHz WAV, base64: small, and read by every speech service. Null when the recording is silent. */
 async function toWav(blob: Blob): Promise<string | null> {
@@ -130,8 +161,10 @@ async function toWav(blob: Blob): Promise<string | null> {
 type Handlers = {
   /** Text recognised so far, while listening. */
   onText: (text: string) => void;
-  /** The whole command, once the user has finished speaking. */
-  onDone: (text: string) => void;
+  /** The whole command, once the user has finished speaking, and the other versions that were heard. */
+  onDone: (text: string, others: string[]) => void;
+  /** How loud the voice is, 0 to 1, for the animation. With the recognition of the browser or phone: a pulse at each word. */
+  onLevel: (level: number) => void;
   /** The recording could not be written down (API error). */
   onFail: (e: unknown) => void;
 };
@@ -177,7 +210,10 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
     const timer = window.setInterval(() => {
       meter.getFloatTimeDomainData(wave);
       const now = Date.now();
-      if (wave.some((v) => Math.abs(v) > QUIET * 2)) spoke = now;
+      let peak = 0;
+      for (const v of wave) peak = Math.max(peak, Math.abs(v));
+      if (peak > QUIET * 2) spoke = now;
+      cb.current.onLevel(Math.min(1, peak * 2.5));
       if (now - began > MAX || (spoke ? now - spoke > SILENCE : now - began > PATIENCE)) end.current?.(true);
     }, 100);
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -194,7 +230,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
         const audio = await toWav(new Blob(chunks, { type: rec.mimeType }));
         const text = audio ? (await api<{ text: string }>("admin/assistant/transcribe", { method: "POST", json: { audio, lang } })).text : "";
         if (cancelled) return;
-        if (text) cb.current.onDone(text);
+        if (text) cb.current.onDone(text, []);
         else setError("no-speech");
       } catch (e) {
         if (!cancelled) cb.current.onFail(e);
@@ -221,9 +257,9 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       r.lang = LOCALES[lang][localeIndex];
       r.interimResults = true;
       r.continuous = true;
-      r.maxAlternatives = 1;
-      let finalText = "";
+      r.maxAlternatives = VERSIONS;
       let text = "";
+      let others: string[] = [];
       let dropped = false;
       let failed = false;
       let timer = 0;
@@ -235,7 +271,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
         closed = true;
         end.current = null;
         setState("idle");
-        if (text) cb.current.onDone(text);
+        if (text) cb.current.onDone(text, others);
         else if (!failed) {
           // Seconds of listening without even a "no-speech": this browser has no working service, record from now on.
           if (unheard) forceRecord.current = true;
@@ -257,16 +293,11 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
         stop();
       }, PATIENCE);
       r.onresult = (e) => {
-        let interim = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const res = e.results[i];
-          if (res.isFinal) finalText += `${res[0].transcript} `;
-          else interim += res[0].transcript;
-        }
-        text = (finalText + interim).replace(/\s+/g, " ").trim();
         if (dropped || closed) return;
+        ({ text, others } = readResults(e.results));
         window.clearTimeout(timer);
         timer = window.setTimeout(stop, SILENCE);
+        cb.current.onLevel(0.9);
         cb.current.onText(text);
       };
       r.onerror = (e) => {
@@ -313,6 +344,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
     let dropped = false;
     let closed = false;
     let text = "";
+    let others: string[] = [];
     let timer = 0;
     const listeners: { remove: () => Promise<void> }[] = [];
     end.current = () => (dropped = true);
@@ -338,7 +370,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       clean();
       end.current = null;
       setState("idle");
-      if (text) cb.current.onDone(text);
+      if (text) cb.current.onDone(text, others);
       else setError("no-speech");
     };
     end.current = (keep) => {
@@ -358,7 +390,9 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       listeners.push(
         await plugin.addListener("partialResults", ({ matches }) => {
           if (closed || !matches?.[0]) return;
-          text = matches[0].trim();
+          text = tidy(matches[0]);
+          others = [...new Set(matches.slice(1).map(tidy))].filter((m) => m && m !== text);
+          cb.current.onLevel(0.9);
           cb.current.onText(text);
           window.clearTimeout(timer);
           timer = window.setTimeout(finish, SILENCE);
@@ -372,7 +406,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       );
       if (closed) return listeners.forEach((l) => void l.remove());
       timer = window.setTimeout(finish, PATIENCE);
-      await plugin.start({ language: LOCALES[lang][0], maxResults: 1, partialResults: true, popup: false });
+      await plugin.start({ language: LOCALES[lang][0], maxResults: VERSIONS, partialResults: true, popup: false });
     } catch {
       if (closed) return;
       if (text) return finish();
