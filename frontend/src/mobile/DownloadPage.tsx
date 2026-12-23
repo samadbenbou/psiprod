@@ -23,9 +23,9 @@ const useT = translator({
   "Open the app from its icon and sign in.": ["Ouvrez l'application avec son icône et connectez-vous.", "افتح التطبيق من أيقونته وسجّل الدخول."],
   "On iPhone the app is always up to date.": ["Sur iPhone, l'application est toujours à jour.", "على آيفون يكون التطبيق محدّثًا دائمًا."],
   Updates: ["Mises à jour", "التحديثات"],
-  "Changes to the admin, Mail and Calendar arrive in the app by themselves. When the Android app itself has a new version, it tells you and opens this page.": [
-    "Les nouveautés de l'admin, des e-mails et du calendrier arrivent toutes seules dans l'application. Quand l'application Android elle-même a une nouvelle version, elle vous prévient et ouvre cette page.",
-    "تصل تحديثات الإدارة والبريد والتقويم إلى التطبيق تلقائيًا. وعند صدور إصدار جديد من تطبيق أندرويد نفسه، ينبّهك التطبيق ويفتح هذه الصفحة.",
+  "Changes to the admin, Mail and Calendar arrive in the app by themselves. When the Android app itself has a new version, it tells you and installs it.": [
+    "Les nouveautés de l'admin, des e-mails et du calendrier arrivent toutes seules dans l'application. Quand l'application Android elle-même a une nouvelle version, elle vous prévient et l'installe.",
+    "تصل تحديثات الإدارة والبريد والتقويم إلى التطبيق تلقائيًا. وعند صدور إصدار جديد من تطبيق أندرويد نفسه، ينبّهك التطبيق ويثبّته.",
   ],
   "Scan to open this page on your phone": ["Scannez pour ouvrir cette page sur votre téléphone", "امسح الرمز لفتح هذه الصفحة على هاتفك"],
 } satisfies Dict);
@@ -102,7 +102,7 @@ function Content() {
         <I n="refresh" className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
         <div>
           <h2 className="font-semibold">{t("Updates")}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-fg/65">{t("Changes to the admin, Mail and Calendar arrive in the app by themselves. When the Android app itself has a new version, it tells you and opens this page.")}</p>
+          <p className="mt-1 text-sm leading-relaxed text-fg/65">{t("Changes to the admin, Mail and Calendar arrive in the app by themselves. When the Android app itself has a new version, it tells you and installs it.")}</p>
         </div>
       </section>
     </div>

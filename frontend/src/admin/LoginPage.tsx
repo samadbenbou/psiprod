@@ -6,7 +6,8 @@ import { api } from "../lib/api";
 import type { AdminUser } from "./context";
 import { Avatar, CodeInput, PasswordStrength, readLastAccount, writeLastAccount, type LastAccount } from "./security-ui";
 import { Button, Field, Icon, Input, PasswordInput, Spinner, errorMessage } from "./ui";
-import { passkeyCancelled, passkeySignIn, passkeysSupported } from "./webauthn";
+import { openUpdate } from "../mobile/update";
+import { passkeyCancelled, passkeySignIn, passkeysNeedUpdate, passkeysSupported } from "./webauthn";
 import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 
@@ -121,6 +122,11 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
   };
 
   const passkey = async () => {
+    if (passkeysNeedUpdate()) {
+      setError(tr("Mettez à jour l'application PSIPROD pour utiliser Face ID ou l'empreinte."));
+      openUpdate();
+      return;
+    }
     setBusy("passkey");
     setError("");
     try {
@@ -168,7 +174,7 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
     go("signin");
   };
 
-  const showPasskey = !!opts?.passkeys && passkeysSupported();
+  const showPasskey = !!opts?.passkeys && (passkeysSupported() || passkeysNeedUpdate());
   const lastActive = !!last && email === last.email && mode === "signin";
 
   let body: ReactNode;

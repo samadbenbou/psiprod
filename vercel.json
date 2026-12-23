@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/main?__route=sitemap" },
+    { "source": "/.well-known/apple-app-site-association", "destination": "/api/main?__route=apple-app" },
     { "source": "/api/(.*)", "destination": "/api/main?__route=$1" },
     { "source": "/(.*)", "destination": "/api/render?__path=$1" }
   ]

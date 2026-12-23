@@ -313,6 +313,7 @@ export const useT = translator({
   "Google is not connected yet. The Google keys must first be added in Vercel.": ["Google n'est pas encore connecté. Les clés Google doivent d'abord être ajoutées dans Vercel.", "لم يتم ربط Google بعد. يجب أولًا إضافة مفاتيح Google في Vercel."],
   "Face ID or fingerprint": ["Face ID ou empreinte", "Face ID أو البصمة"],
   "Sign in without typing your password.": ["Connectez-vous sans saisir votre mot de passe.", "سجّل الدخول دون كتابة كلمة المرور."],
+  "Update the PSIPROD app to use Face ID or fingerprint.": ["Mettez à jour l'application PSIPROD pour utiliser Face ID ou l'empreinte.", "حدّث تطبيق PSIPROD لاستخدام Face ID أو البصمة."],
   "This browser cannot use Face ID or fingerprint.": ["Ce navigateur ne permet pas Face ID ou l'empreinte.", "هذا المتصفح لا يدعم Face ID أو البصمة."],
   "Add this device": ["Ajouter cet appareil", "إضافة هذا الجهاز"],
   "Remove": ["Supprimer", "إزالة"],

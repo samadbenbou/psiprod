@@ -1,4 +1,4 @@
-import { addPasskey, passkeyCancelled, passkeysSupported } from "../admin/webauthn";
+import { addPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { qrSvgPath } from "../admin/qr";
@@ -266,7 +266,7 @@ function FaceId() {
     <Card
       icon="faceid"
       title={t("Face ID or fingerprint")}
-      text={t(passkeysSupported() ? "Sign in without typing your password." : "This browser cannot use Face ID or fingerprint.")}
+      text={t(passkeysSupported() ? "Sign in without typing your password." : passkeysNeedUpdate() ? "Update the PSIPROD app to use Face ID or fingerprint." : "This browser cannot use Face ID or fingerprint.")}
       action={
         passkeysSupported() && (
           <Button variant={items.length ? "outline" : "primary"} disabled={busy} onClick={() => void run(() => addPasskey<{ items: Passkey[] }>("mail"))}>

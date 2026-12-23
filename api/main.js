@@ -105,6 +105,12 @@ async function route(req, res) {
     return;
   }
 
+  // Lets the installed iPhone app use the passkeys of psiprod.com (Apple reads /.well-known/apple-app-site-association).
+  if (path === 'apple-app' && method === 'GET') {
+    const team = (process.env.APPLE_TEAM_ID || '').trim();
+    if (!team) fail(404, 'not_found');
+    return sendJson(res, 200, { webcredentials: { apps: [`${team}.com.psiprod.app`] } });
+  }
   if (path === 'sitemap' && method === 'GET') return sitemap(req, res);
   if (path === 'track') return trackRoute(req, res, method);
   if (path === 'newsletter') return newsletterRoute(req, res, method);
