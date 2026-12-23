@@ -179,11 +179,6 @@
   "en": "Hello, what would you like to do?",
   "ar": "مرحبًا، ماذا تريد أن تفعل؟"
  },
- "Décrivez votre demande à l’écrit ou à la voix, en français, en arabe, en darija ou en anglais. Je prépare tout, vous vérifiez puis confirmez.": {
-  "fr": "Décrivez votre demande à l’écrit ou à la voix, en français, en arabe, en darija ou en anglais. Je prépare tout, vous vérifiez puis confirmez.",
-  "en": "Describe what you need in writing or by voice, in French, Arabic, Darija or English. I prepare everything; you check and confirm.",
-  "ar": "صف طلبك كتابةً أو صوتًا، بالفرنسية أو العربية أو الدارجة أو الإنجليزية. أحضّر كل شيء، وأنت تراجع ثم تؤكد."
- },
  "Déposez la photo ici": {
   "fr": "Déposez la photo ici",
   "en": "Drop the photo here",
@@ -228,11 +223,6 @@
   "fr": "Votre demande",
   "en": "Your request",
   "ar": "طلبك"
- },
- "Arrêter la dictée": {
-  "fr": "Arrêter la dictée",
-  "en": "Stop dictation",
-  "ar": "إيقاف الإملاء"
  },
  "Dicter": {
   "fr": "Dicter",
@@ -944,11 +934,6 @@
   "en": "Ready · text or voice",
   "ar": "جاهز · نص أو صوت"
  },
- "J’écoute… la demande part toute seule quand vous vous taisez.": {
-  "fr": "J’écoute… la demande part toute seule quand vous vous taisez.",
-  "en": "Listening… your request is sent when you stop talking.",
-  "ar": "أستمع… يُرسل طلبك عندما تتوقف عن الكلام."
- },
  "J’écris ce que vous avez dit…": {
   "fr": "J’écris ce que vous avez dit…",
   "en": "Writing down what you said…",
@@ -1208,5 +1193,95 @@
   "fr": "Enregistrez d'abord vos modifications.",
   "en": "Save your changes first.",
   "ar": "احفظ تعديلاتك أولًا."
+ },
+ "J’écoute…": {
+  "fr": "J’écoute…",
+  "en": "Listening…",
+  "ar": "أستمع…"
+ },
+ "Je prépare la réponse…": {
+  "fr": "Je prépare la réponse…",
+  "en": "Preparing the answer…",
+  "ar": "أحضّر الجواب…"
+ },
+ "La demande part toute seule quand vous vous taisez.": {
+  "fr": "La demande part toute seule quand vous vous taisez.",
+  "en": "Your request is sent when you stop speaking.",
+  "ar": "يُرسل طلبك تلقائيًا عندما تتوقف عن الكلام."
+ },
+ "Écrire": {
+  "fr": "Écrire",
+  "en": "Type",
+  "ar": "كتابة"
+ },
+ "Appuyez et parlez": {
+  "fr": "Appuyez et parlez",
+  "en": "Tap and speak",
+  "ar": "اضغط وتكلّم"
+ },
+ "Parlez en darija, français, arabe ou anglais. Je prépare tout, vous vérifiez puis confirmez.": {
+  "fr": "Parlez en darija, français, arabe ou anglais. Je prépare tout, vous vérifiez puis confirmez.",
+  "en": "Speak in Darija, French, Arabic or English. I prepare everything, you check and confirm.",
+  "ar": "تكلّم بالدارجة أو الفرنسية أو العربية أو الإنجليزية. أحضّر كل شيء، وأنت تراجع ثم تؤكد."
+ },
+ "Mettre sur le côté": {
+  "fr": "Mettre sur le côté",
+  "en": "Move to the side",
+  "ar": "نقل إلى الجانب"
+ },
+ "Agrandir": {
+  "fr": "Agrandir",
+  "en": "Enlarge",
+  "ar": "تكبير"
+ },
+ "Redire": {
+  "fr": "Redire",
+  "en": "Say again",
+  "ar": "أعد القول"
+ },
+ "Corriger": {
+  "fr": "Corriger",
+  "en": "Correct",
+  "ar": "تصحيح"
+ },
+ "Cette semaine": {
+  "fr": "Cette semaine",
+  "en": "This week",
+  "ar": "هذا الأسبوع"
+ },
+ "Le mois dernier": {
+  "fr": "Le mois dernier",
+  "en": "Last month",
+  "ar": "الشهر الماضي"
+ },
+ "Cette année": {
+  "fr": "Cette année",
+  "en": "This year",
+  "ar": "هذه السنة"
+ },
+ "Résumé": {
+  "fr": "Résumé",
+  "en": "Summary",
+  "ar": "ملخص"
+ },
+ "Dont en retard": {
+  "fr": "Dont en retard",
+  "en": "Of which overdue",
+  "ar": "منها متأخرة"
+ },
+ "Devis en attente": {
+  "fr": "Devis en attente",
+  "en": "Pending quotes",
+  "ar": "عروض أسعار معلّقة"
+ },
+ "Facturé (TTC)": {
+  "fr": "Facturé (TTC)",
+  "en": "Billed (incl. VAT)",
+  "ar": "المفوتر (شامل الضريبة)"
+ },
+ "Bénéfice (HT)": {
+  "fr": "Bénéfice (HT)",
+  "en": "Profit (excl. VAT)",
+  "ar": "الربح (دون ضريبة)"
  }
 }
