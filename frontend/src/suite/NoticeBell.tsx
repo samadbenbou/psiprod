@@ -8,11 +8,13 @@ import { useSuite } from "./session";
 import { useSuiteT } from "./strings";
 import { Button, IconButton, useDismiss } from "./ui";
 
-type Notice = { id: number; change: "added" | "changed"; label: string; title: string; by: string; when: string; age: number; unseen: boolean; url: string };
+type Notice = { id: number; change: "added" | "changed" | "done"; label: string; title: string; note?: string; by: string; when: string; age: number; unseen: boolean; url: string };
 type Feed = { items: Notice[]; unseen: number };
 
 const EVERY = 60_000;
 const POPUPS = 3;
+/** Pop-ups close by themselves: on a phone they cover the main button. The bell keeps the count. */
+const POPUP_TIME = 12_000;
 
 /** Kept while the bar is drawn again (Mail to Calendar, loading to ready), so that the count and the pop-ups stay. */
 let kept: { user: number; feed: Feed; popups: Notice[] } | null = null;
@@ -65,7 +67,11 @@ export function NoticeBell() {
           if (!alive || opened.current) return;
           setFeed(r);
           const fresh = claim(user.id, r.items);
-          if (fresh.length) setPopups((x) => [...fresh, ...x.filter((n) => !fresh.some((f) => f.id === n.id))].slice(0, POPUPS));
+          if (!fresh.length) return;
+          const show = (x: Notice[]) => [...fresh, ...x.filter((n) => !fresh.some((f) => f.id === n.id))].slice(0, POPUPS);
+          // Kept at once: this bar may be replaced before it is drawn again, and a claimed notice is not offered twice.
+          kept = { user: user.id, feed: r, popups: show(kept?.user === user.id ? kept.popups : []) };
+          setPopups(show);
         })
         .catch(() => {});
     };
@@ -78,6 +84,12 @@ export function NoticeBell() {
       document.removeEventListener("visibilitychange", load);
     };
   }, [call, user.id, lang]);
+
+  useEffect(() => {
+    if (!popups.length) return;
+    const id = window.setTimeout(() => setPopups([]), POPUP_TIME);
+    return () => window.clearTimeout(id);
+  }, [popups]);
 
   const seen = (id: number) => void call("calendar/notices/seen", { method: "POST", json: { id } }).catch(() => {});
 
@@ -113,9 +125,10 @@ export function NoticeBell() {
     <>
       <span className="block text-xs font-semibold text-brand-600">{n.label}</span>
       <span className="block truncate text-sm font-medium text-fg">{n.title}</span>
+      {n.note && <span className="block text-xs font-medium text-fg/80">{n.note}</span>}
       <span className="block text-xs text-fg/65">{n.when}</span>
       <span className="block text-xs text-fg/55">
-        {n.by && `${t(n.change === "changed" ? "Changed by {name}" : "Added by {name}", { name: n.by })} · `}
+        {n.by && `${t(n.change === "done" ? "Done by {name}" : n.change === "changed" ? "Changed by {name}" : "Added by {name}", { name: n.by })} · `}
         {ago(n.age, LOCALES[lang], t("just now"))}
       </span>
     </>

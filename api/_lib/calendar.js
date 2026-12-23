@@ -8,6 +8,7 @@
  *   POST           /api/calendar/events                    also used by "Add to Calendar" in the webmail
  *   GET|PATCH|DELETE /api/calendar/events/<id>             scope: this | following | all
  *   POST           /api/calendar/events/<id>/rsvp          answer an invitation in the app
+ *   POST           /api/calendar/events/<id>/check         { item?, done } tick a step of a task, or the whole task
  *   GET            /api/calendar/search?q=
  *   POST           /api/calendar/conflicts | suggest
  *   GET            /api/calendar/notices                   what colleagues added (bell of Mail and Calendar)
@@ -33,7 +34,7 @@ import { announce, announceRemoval, markSeen, noticesOf } from './team-notices.j
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
-  COLOR, busyTimes, calendarsOf, changeEvent, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
+  COLOR, busyTimes, calendarsOf, canCheck, changeEvent, checkTask, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
   teamCalendar, toItem, videoUrl, withDetails,
 } from './calendar-store.js';
 
@@ -192,7 +193,7 @@ async function openEvent(me, id) {
   const calendars = await calendarsOf(me);
   const k = calendars.find((x) => x.id === row.calendar_id);
   const invited = row.attendees.some((/** @type {any} */ a) => a.email === me.email);
-  const access = /** @type {import('./calendar-store.js').Access} */ (k && k.access !== 'freebusy' ? k.access : invited ? 'read' : k?.access);
+  const access = /** @type {import('./calendar-store.js').Access} */ (k && k.access !== 'freebusy' ? k.access : invited || row.team ? 'read' : k?.access);
   if (!access) fail(404, 'not_found');
   return { row, access, calendars };
 }
@@ -245,6 +246,15 @@ async function eventsRoute(req, res, me, seg, method) {
     const done = await query('UPDATE cal_attendees SET status = $3, responded_at = LOCALTIMESTAMP(0) WHERE event_id = $1 AND email = $2', [id, me.email, status]);
     if (!done.rowCount) fail(404, 'not_found');
     return sendJson(res, 200, { ok: true });
+  }
+
+  if (method === 'POST' && seg[3] === 'check') {
+    if (!canCheck(row, access) || (row.is_private && row.account_id !== me.id)) fail(403, 'forbidden');
+    const input = await jsonBody(req);
+    const name = me.display_name || me.email;
+    const { finished, event } = await checkTask(row, Number(input.item) || null, !!input.done, name);
+    if (finished) announce(event.id, { accountId: me.id, name }, 'done');
+    return sendJson(res, 200, { item: itemOf(event, me, access) });
   }
 
   if (access !== 'owner' && access !== 'write') fail(403, 'forbidden');
@@ -306,7 +316,7 @@ async function searchRoute(req, res, me) {
   const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
   const list = await withDetails(
     await rows(
-      `SELECT e.* FROM cal_events e WHERE e.status <> 'cancelled' AND (e.calendar_id = ANY($1) OR EXISTS (SELECT 1 FROM cal_attendees t WHERE t.event_id = e.id AND t.email = $3))
+      `SELECT e.* FROM cal_events e WHERE e.status <> 'cancelled' AND (e.calendar_id = ANY($1) OR e.team OR EXISTS (SELECT 1 FROM cal_attendees t WHERE t.event_id = e.id AND t.email = $3))
           AND (e.title ILIKE $2 OR e.location ILIKE $2 OR COALESCE(e.description, '') ILIKE $2 OR EXISTS (SELECT 1 FROM cal_attendees t WHERE t.event_id = e.id AND (t.email ILIKE $2 OR t.name ILIKE $2)))
         ORDER BY abs(extract(epoch FROM e.start_at - (now() AT TIME ZONE 'utc'))) LIMIT 40`,
       [calendars.map((k) => k.id), like, me.email],

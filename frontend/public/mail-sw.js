@@ -10,7 +10,7 @@ async function latest() {
   try {
     const r = await fetch("/api/mail/push/latest", { credentials: "same-origin" });
     const { item, notice } = r.ok ? await r.json() : {};
-    if (notice) return { title: notice.label, body: [notice.title, notice.when, notice.by].filter(Boolean).join("\n"), tag: `notice-${notice.id}`, url: notice.url };
+    if (notice) return { title: notice.label, body: [notice.title, notice.note, notice.when, notice.by].filter(Boolean).join("\n"), tag: `notice-${notice.id}`, url: notice.url };
     if (item) return { title: item.from_name || item.from_address, body: item.subject, tag: `mail-${item.id}`, url: "/mail" };
   } catch {}
   return { title: "PSIPROD Mail", body: "New message", tag: "mail", url: "/mail" };

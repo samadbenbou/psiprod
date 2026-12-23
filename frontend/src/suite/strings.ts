@@ -24,6 +24,7 @@ export const useSuiteT = translator({
   Notifications: ["Notifications", "الإشعارات"],
   "What your colleagues add to the calendar or change appears here.": ["Ce que vos collègues ajoutent au calendrier ou modifient apparaît ici.", "يظهر هنا ما يضيفه زملاؤك إلى التقويم أو يعدّلونه."],
   "Added by {name}": ["Ajouté par {name}", "أضافه {name}"],
+  "Done by {name}": ["Fait par {name}", "أنجزه {name}"],
   "Changed by {name}": ["Modifié par {name}", "عدّله {name}"],
   "Also notify me when the app is closed": ["Me prévenir aussi quand l’application est fermée", "أشعرني أيضا عندما يكون التطبيق مغلقا"],
   "Notifications are on for this browser.": ["Les notifications sont activées sur ce navigateur.", "الإشعارات مفعّلة على هذا المتصفح."],

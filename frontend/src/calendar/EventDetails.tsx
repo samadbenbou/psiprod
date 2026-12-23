@@ -5,6 +5,7 @@ import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { Button, Modal } from "../suite/ui";
 import type { Scope } from "./EventModal";
+import { ChecklistView } from "./Checklist";
 import { Check, errorText, leadText } from "./form";
 import { CalIcon } from "./icons";
 import { isLong, type Placed } from "./layout";
@@ -12,12 +13,12 @@ import { ruleText } from "./recurrence";
 import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, fmt, hm, parseWall, zoneName } from "./time";
-import type { Calendar, GuestStatus, MailResult } from "./types";
+import type { CalItem, Calendar, GuestStatus, MailResult, Step } from "./types";
 
 export const STATUS: Record<GuestStatus, string> = { accepted: "Going", declined: "Not going", tentative: "Maybe", pending: "No answer yet" };
 const STATUS_ICON: Record<GuestStatus, string> = { accepted: "check", declined: "x", tentative: "clock", pending: "clock" };
 
-export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: { e: Placed; calendar?: Calendar; mail: boolean; onClose: () => void; onEdit: () => void; onChanged: (r?: { mail?: MailResult; text?: string }) => void }) {
+export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, onUpdate }: { e: Placed; calendar?: Calendar; mail: boolean; onClose: () => void; onEdit: () => void; /** New state of the task; the window stays open. */ onUpdate: (item: CalItem) => void; onChanged: (r?: { mail?: MailResult; text?: string }) => void }) {
   const t = useT();
   const lang = useLang();
   const { call, toast, user } = useSuite();
@@ -35,6 +36,20 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
       toast(errorText(x, t), "err");
     }
   };
+  const [ticking, setTicking] = useState<number | null>(null);
+  const check = async (step: Step | null, done: boolean) => {
+    setTicking(step?.id ?? 0);
+    try {
+      const { item } = await call<{ item: CalItem }>(`calendar/events/${e.id}/check`, { method: "POST", json: { item: step?.id, done } });
+      onUpdate(item);
+      if (item.done && !e.done) toast(t("Task done"));
+    } catch (x) {
+      toast(errorText(x, t), "err");
+    }
+    setTicking(null);
+  };
+  const steps = e.checklist ?? [];
+  const canFinish = !!e.can_check && !e.recurring && !(e.done && steps.length > 0);
   const host = e.organizer && e.organizer.email !== user.email ? e.organizer : null;
 
   if (deleting) return <DeleteDialog e={e} mail={mail} onClose={() => setDeleting(false)} onDone={(r) => onChanged({ mail: r, text: t("Event deleted") })} />;
@@ -44,17 +59,21 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
       title={eventTitle(e, t)}
       onClose={onClose}
       footer={
-        e.can_edit ? (
+        e.can_edit || canFinish ? (
           <>
-            <Button variant="danger" onClick={() => setDeleting(true)} className="me-auto">
-              <I n="trash" />
-              {t("Delete")}
-            </Button>
-            {e.kind === "task" && !e.recurring && <Button onClick={() => void run(() => call(`calendar/events/${e.id}`, { method: "PATCH", json: { done: !e.done } }), e.done ? undefined : t("Task done"))}>{e.done ? t("Not done yet") : t("Mark as done")}</Button>}
-            <Button variant="primary" onClick={onEdit}>
-              <I n="pencil" />
-              {t("Edit")}
-            </Button>
+            {e.can_edit && (
+              <Button variant="danger" onClick={() => setDeleting(true)} className="me-auto">
+                <I n="trash" />
+                {t("Delete")}
+              </Button>
+            )}
+            {canFinish && <Button disabled={ticking !== null} onClick={() => void check(null, !e.done)}>{e.done ? t("Not done yet") : t("Mark as done")}</Button>}
+            {e.can_edit && (
+              <Button variant="primary" onClick={onEdit}>
+                <I n="pencil" />
+                {t("Edit")}
+              </Button>
+            )}
           </>
         ) : undefined
       }
@@ -66,6 +85,12 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
           {!e.all_day && e.timezone && e.start_wall.slice(11, 16) !== hm(e.from) && <p className="text-fg/65">{t("{time} in {zone}", { time: `${e.start_wall.slice(11, 16)} – ${e.end_wall.slice(11, 16)}`, zone: zoneName(e.timezone) })}</p>}
           {e.estimated && <p className="text-fg/65">{t("Estimated date: it depends on the moon sighting.")}</p>}
         </Line>
+        {steps.length > 0 && (
+          <Line icon="tasks">
+            <ChecklistView steps={steps} canCheck={!!e.can_check} busy={ticking} me={user.id} onCheck={(s) => void check(s, !s.done)} />
+          </Line>
+        )}
+        {e.team && <Line icon="users">{t("Team task")}</Line>}
         {e.video_url && (
           <Line icon="video">
             <a href={e.video_url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg bg-brand px-4 font-medium text-white hover:bg-brand-600">
@@ -147,7 +172,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged }: 
 function Line({ icon, children }: { icon: string; children: ReactNode }) {
   return (
     <div className="flex gap-3">
-      {["pin", "video", "door", "external"].includes(icon) ? <CalIcon n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" /> : <I n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" />}
+      {["pin", "video", "door", "external", "tasks"].includes(icon) ? <CalIcon n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" /> : <I n={icon} className="mt-0.5 h-4 w-4 shrink-0 text-fg/60" />}
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

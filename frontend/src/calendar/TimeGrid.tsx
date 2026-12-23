@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { cn } from "../lib/utils";
 import { LOCALES, useLang } from "../suite/lang";
+import { progress } from "./Checklist";
 import { dayBars, dayBoxes, inkOn, isLong, type Placed } from "./layout";
 import { useT } from "./strings";
 import { DAY, HOUR, MINUTE, fmt, hm, startOfDay, zoneName } from "./time";
@@ -17,7 +18,9 @@ export function eventStyle(e: Placed) {
 }
 
 export function eventTitle(e: Placed, t: (s: string) => string) {
-  return e.title || (e.private ? t("Busy") : t("(no title)"));
+  const title = e.title || (e.private ? t("Busy") : t("(no title)"));
+  const n = progress(e.checklist);
+  return n ? `${title} (${n})` : title;
 }
 
 /** Day and week views: hours down, days across. Drag on an empty zone to create, drag an event to move or resize it. */
