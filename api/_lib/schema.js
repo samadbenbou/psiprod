@@ -353,7 +353,7 @@ export const CALENDAR_DDL = [
 
 /* ------------------------------------------------------------ client files: RC details, shared card, form filled by the client */
 export const CLIENT_FILES_DDL = [
-  ...addCols('biz_clients', [`legal_form ${V(60)}`, `capital ${V(60)}`, `rc_court ${V(120)}`, `tp_number ${V(40)}`, `cnss_number ${V(40)}`, `activity ${V(255)}`, 'card_token VARCHAR(64) NULL']),
+  ...addCols('biz_clients', [`legal_form ${V(60)}`, `capital ${V(60)}`, `rc_court ${V(120)}`, `tp_number ${V(40)}`, `cnss_number ${V(40)}`, `activity ${V(255)}`, 'card_token VARCHAR(64) NULL', `vat_number ${V(40)}`, `site_number ${V(40)}`]),
   `CREATE UNIQUE INDEX IF NOT EXISTS uq_biz_clients_card ON biz_clients (card_token)`,
   // status: open | submitted (to be checked by the team) | done. data: what the client sent (JSON), erased once saved.
   `CREATE TABLE IF NOT EXISTS biz_client_forms (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, client_id INT NULL REFERENCES biz_clients (id) ON DELETE CASCADE, label ${V(190)}, lang VARCHAR(5) NOT NULL DEFAULT 'fr', status VARCHAR(12) NOT NULL DEFAULT 'open', data TEXT, created_by INT NULL, created_at ${TS}, expires_at TIMESTAMP(0) NOT NULL, submitted_at TIMESTAMP(0) NULL)`,

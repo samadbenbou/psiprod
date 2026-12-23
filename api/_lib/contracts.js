@@ -332,7 +332,7 @@ export async function publicContract(token) {
   const row = await one(`${SELECT} WHERE k.share_token = $1`, [token]);
   if (!row) return null;
   const k = decorate(row);
-  const party = await one('SELECT name, type, contact_name, email, phone, address, city, country, ice, rc, if_number FROM biz_clients WHERE id = $1', [k.client_id]);
+  const party = await one('SELECT name, type, contact_name, email, phone, address, city, country, ice, rc, rc_court, if_number, vat_number, site_number FROM biz_clients WHERE id = $1', [k.client_id]);
   const biz = await bizSettings();
   const { company, legal, bank, branding, print, footer } = biz;
   const contract = {

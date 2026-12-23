@@ -7,6 +7,7 @@ import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSPrope
 import { createPortal } from "react-dom";
 import { METHODS, amount, amountInWords, computeTotals, dateFr, lineNet, pct, qty } from "./calc";
 import { PaperAuthQr, TicketAuthQr, showsAuthQr } from "./AuthQr";
+import { documentIds } from "./company-ids";
 import type { DocRenderData, DocType, Line } from "./types";
 
 const TITLES: Record<DocType, string> = { quote: "Devis", invoice: "Facture", credit: "Avoir", delivery: "Bon de livraison", purchase: "Bon de commande" };
@@ -152,8 +153,12 @@ export const DocumentView = forwardRef<HTMLDivElement, { data: DocRenderData; va
             {party?.contact_name && <div>À l’attention de {party.contact_name}</div>}
             {party?.address && <div style={{ whiteSpace: "pre-line" }}>{party.address}</div>}
             {(party?.city || party?.country) && <div>{[party?.city, party?.country].filter(Boolean).join(", ")}</div>}
-            {biz.print.show_client_ice && party?.ice && <div>I.C.E : {party.ice}</div>}
-            {party?.rc && biz.print.show_client_ice && <div>R.C : {party.rc}</div>}
+            {biz.print.show_client_ice &&
+              documentIds(party).map((x) => (
+                <div key={x.key}>
+                  {x.label} : {x.value}
+                </div>
+              ))}
             {(party?.email || party?.phone) && <div>{[party?.phone, party?.email].filter(Boolean).join("  ·  ")}</div>}
           </div>
         </div>

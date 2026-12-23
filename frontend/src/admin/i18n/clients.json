@@ -54,11 +54,6 @@
   "en": "This file cannot be opened. Try a photo or another PDF.",
   "ar": "تعذر فتح هذا الملف. جرب صورة أو ملف PDF آخر."
  },
- "Ce document ne ressemble pas à un RC lisible. Reprenez la photo, bien à plat et nette.": {
-  "fr": "Ce document ne ressemble pas à un RC lisible. Reprenez la photo, bien à plat et nette.",
-  "en": "This does not look like a readable RC. Take the photo again, flat and sharp.",
-  "ar": "لا تبدو هذه الوثيقة سجلا تجاريا مقروءا. أعد التصوير والوثيقة مسطحة وواضحة."
- },
  "Page {n}": {
   "fr": "Page {n}",
   "en": "Page {n}",
@@ -79,20 +74,10 @@
   "en": "PDF or image",
   "ar": "PDF أو صورة"
  },
- "RC, et si besoin l’attestation ICE ou IF : {n} pages au plus.": {
-  "fr": "RC, et si besoin l’attestation ICE ou IF : {n} pages au plus.",
-  "en": "RC and, if needed, the ICE or IF certificate: {n} pages at most.",
-  "ar": "السجل التجاري، وعند الحاجة شهادة ICE أو IF: {n} صفحات على الأكثر."
- },
  "Le document est envoyé à l’IA gratuite de Cloudflare, à l’étranger, pour être lu. PSIPROD ne le garde pas.": {
   "fr": "Le document est envoyé à l’IA gratuite de Cloudflare, à l’étranger, pour être lu. PSIPROD ne le garde pas.",
   "en": "The document is sent to Cloudflare’s free AI, abroad, to be read. PSIPROD does not keep it.",
   "ar": "تُرسل الوثيقة إلى الذكاء الاصطناعي المجاني لـ Cloudflare خارج المغرب لقراءتها. لا تحتفظ بها PSIPROD."
- },
- "Lecture du RC…": {
-  "fr": "Lecture du RC…",
-  "en": "Reading the RC…",
-  "ar": "جارٍ قراءة السجل التجاري…"
  },
  "Remplir la fiche": {
   "fr": "Remplir la fiche",
@@ -199,36 +184,6 @@
   "en": "expires on {date}",
   "ar": "تنتهي في {date}"
  },
- "L’ICE lu semble faux : comparez-le chiffre par chiffre avec le document.": {
-  "fr": "L’ICE lu semble faux : comparez-le chiffre par chiffre avec le document.",
-  "en": "The ICE that was read seems wrong: compare it with the document digit by digit.",
-  "ar": "يبدو رقم ICE المقروء خاطئا: قارنه بالوثيقة رقما برقم."
- },
- "ICE non trouvé dans le document.": {
-  "fr": "ICE non trouvé dans le document.",
-  "en": "ICE not found in the document.",
-  "ar": "لم يُعثر على ICE في الوثيقة."
- },
- "Numéro de RC non trouvé dans le document.": {
-  "fr": "Numéro de RC non trouvé dans le document.",
-  "en": "RC number not found in the document.",
-  "ar": "لم يُعثر على رقم السجل التجاري في الوثيقة."
- },
- "Identifiant fiscal non trouvé dans le document.": {
-  "fr": "Identifiant fiscal non trouvé dans le document.",
-  "en": "Tax ID (IF) not found in the document.",
-  "ar": "لم يُعثر على التعريف الضريبي في الوثيقة."
- },
- "Remplir avec le RC (PDF ou photo)": {
-  "fr": "Remplir avec le RC (PDF ou photo)",
-  "en": "Fill in from the RC (PDF or photo)",
-  "ar": "الملء من السجل التجاري (PDF أو صورة)"
- },
- "L’IA lit la raison sociale, l’ICE, l’IF, le RC, l’adresse… et vous vérifiez.": {
-  "fr": "L’IA lit la raison sociale, l’ICE, l’IF, le RC, l’adresse… et vous vérifiez.",
-  "en": "The AI reads the company name, ICE, IF, RC, address… and you check.",
-  "ar": "يقرأ الذكاء الاصطناعي اسم الشركة وICE وIF والسجل التجاري والعنوان… وأنت تتحقق."
- },
  "Champs remplis depuis le document : vérifiez ceux en orange, puis enregistrez.": {
   "fr": "Champs remplis depuis le document : vérifiez ceux en orange, puis enregistrez.",
   "en": "Filled in from the document: check the orange fields, then save.",
@@ -243,16 +198,6 @@
   "fr": "Ce client existe déjà :",
   "en": "This client already exists:",
   "ar": "هذا العميل موجود من قبل:"
- },
- "Cet ICE semble faux : vérifiez les chiffres.": {
-  "fr": "Cet ICE semble faux : vérifiez les chiffres.",
-  "en": "This ICE seems wrong: check the digits.",
-  "ar": "يبدو رقم ICE خاطئا: تحقق من الأرقام."
- },
- "Tribunal du RC": {
-  "fr": "Tribunal du RC",
-  "en": "RC court",
-  "ar": "محكمة السجل التجاري"
  },
  "Forme juridique": {
   "fr": "Forme juridique",
@@ -288,5 +233,50 @@
   "fr": "PDF et QR code",
   "en": "PDF and QR code",
   "ar": "PDF ورمز QR"
+ },
+ "RC, Kbis, extrait RCS, certificate… de n’importe quel pays : {n} pages au plus.": {
+  "fr": "RC, Kbis, extrait RCS, certificate… de n’importe quel pays : {n} pages au plus.",
+  "en": "RC, Kbis, RCS extract, certificate… from any country: {n} pages at most.",
+  "ar": "سجل تجاري أو Kbis أو RCS أو شهادة تأسيس من أي بلد: {n} صفحات على الأكثر."
+ },
+ "Ce document ne ressemble pas à un document d’entreprise lisible. Reprenez la photo, bien à plat et nette.": {
+  "fr": "Ce document ne ressemble pas à un document d’entreprise lisible. Reprenez la photo, bien à plat et nette.",
+  "en": "This does not look like a readable company document. Take the photo again, flat and sharp.",
+  "ar": "لا يبدو هذا المستند وثيقة شركة مقروءة. أعد التقاط الصورة بشكل مسطح وواضح."
+ },
+ "Lecture du document…": {
+  "fr": "Lecture du document…",
+  "en": "Reading the document…",
+  "ar": "جارٍ قراءة المستند…"
+ },
+ "Remplir avec le RC, Kbis, RCS… (PDF ou photo)": {
+  "fr": "Remplir avec le RC, Kbis, RCS… (PDF ou photo)",
+  "en": "Fill in from the RC, Kbis, RCS… (PDF or photo)",
+  "ar": "التعبئة من السجل التجاري أو Kbis أو RCS… (PDF أو صورة)"
+ },
+ "L’IA reconnaît le pays, lit les numéros et l’adresse, et vous vérifiez.": {
+  "fr": "L’IA reconnaît le pays, lit les numéros et l’adresse, et vous vérifiez.",
+  "en": "The AI recognises the country, reads the numbers and the address, and you check.",
+  "ar": "يتعرف الذكاء الاصطناعي على البلد ويقرأ الأرقام والعنوان، ثم تتحقق أنت."
+ },
+ "Pas trouvé dans le document : {list}.": {
+  "fr": "Pas trouvé dans le document : {list}.",
+  "en": "Not found in the document: {list}.",
+  "ar": "غير موجود في المستند: {list}."
+ },
+ "Ce numéro semble faux : vérifiez-le.": {
+  "fr": "Ce numéro semble faux : vérifiez-le.",
+  "en": "This number looks wrong: check it.",
+  "ar": "يبدو هذا الرقم خاطئا: تحقق منه."
+ },
+ "Les identifiants demandés changent selon le pays.": {
+  "fr": "Les identifiants demandés changent selon le pays.",
+  "en": "The identifiers to fill in depend on the country.",
+  "ar": "تتغير المعرفات المطلوبة حسب البلد."
+ },
+ "Afficher les identifiants du client (ICE, TVA, SIRET…) dans le bloc client": {
+  "fr": "Afficher les identifiants du client (ICE, TVA, SIRET…) dans le bloc client",
+  "en": "Show the client’s identifiers (ICE, VAT, SIRET…) in the client block",
+  "ar": "إظهار معرفات العميل (ICE وTVA وSIRET…) في خانة العميل"
  }
 }
