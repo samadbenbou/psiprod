@@ -2,6 +2,8 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError, api } from "../../lib/api";
 import { preferredLang } from "../../lib/i18n";
+import { intlPhone } from "../../lib/phone";
+import { PhoneInput } from "../../components/PhoneInput";
 import { ClientCardView } from "./ClientCardView";
 import { COMPANY_FIELDS, CONTACT_FIELDS, FULL_NAME, fieldLabel, isId, legalFields, type ClientField, type ClientInfo } from "./client-fields";
 import { CountryOptions, checkId, countryCode, countryName, formatId, idFields, idHint, idLines, storedCountry } from "./company-ids";
@@ -193,6 +195,7 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const bad: typeof errors = {};
+    const phone = intlPhone(f.phone, countryCode(f.country));
     for (const k of ["name", "phone", "email"] as const) if (!f[k].trim()) bad[k] = "required";
     if (!bad.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) bad.email = "email";
     if (company && f.ice && !/^\d{15}$/.test(f.ice.replace(/\s/g, ""))) bad.ice = "ice";
@@ -203,7 +206,7 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
     setFail("");
     try {
       const legal = company ? {} : Object.fromEntries(legalFields(f).map((k) => [k, ""]));
-      await api(`doc/${encodeURIComponent(token)}`, { method: "POST", json: { ...f, ...legal, type } });
+      await api(`doc/${encodeURIComponent(token)}`, { method: "POST", json: { ...f, phone, ...legal, type } });
       onSent();
     } catch (err) {
       if (err instanceof ApiError && err.data.fields) {
@@ -226,20 +229,36 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
           {k === "name" && !company ? FULL_NAME[lang] : fieldLabel(f, k, lang)}
           {o.required && <span className="text-[#ed2123]"> *</span>}
         </label>
-        <input
-          id={`cf-${k}`}
-          type={o.type || "text"}
-          dir={LTR.has(k) ? "ltr" : undefined}
-          inputMode={["ice", "tp_number", "cnss_number"].includes(k) ? "numeric" : undefined}
-          value={f[k]}
-          onChange={(e) => {
-            setF((x) => ({ ...x, [k]: e.target.value }));
-            setErrors((x) => ({ ...x, [k]: undefined }));
-          }}
-          aria-invalid={!!err}
-          aria-describedby={note ? `cf-${k}-note` : undefined}
-          className={`h-12 w-full rounded-lg border bg-white px-3 text-base outline-none focus:border-[#ed2123] ${lang === "ar" ? "text-right" : ""} ${err ? "border-[#ed2123]" : "border-[#d4d4d8]"}`}
-        />
+        {k === "phone" ? (
+          <PhoneInput
+            id="cf-phone"
+            lang={lang}
+            country={countryCode(f.country) || "auto"}
+            value={f.phone}
+            onChange={(v) => {
+              setF((x) => ({ ...x, phone: v }));
+              setErrors((x) => ({ ...x, phone: undefined }));
+            }}
+            invalid={!!err}
+            aria-describedby={note ? "cf-phone-note" : undefined}
+            className={`h-12 rounded-lg border bg-white px-3 text-base focus-within:border-[#ed2123] ${err ? "border-[#ed2123]" : "border-[#d4d4d8]"}`}
+          />
+        ) : (
+          <input
+            id={`cf-${k}`}
+            type={o.type || "text"}
+            dir={LTR.has(k) ? "ltr" : undefined}
+            inputMode={["ice", "tp_number", "cnss_number"].includes(k) ? "numeric" : undefined}
+            value={f[k]}
+            onChange={(e) => {
+              setF((x) => ({ ...x, [k]: e.target.value }));
+              setErrors((x) => ({ ...x, [k]: undefined }));
+            }}
+            aria-invalid={!!err}
+            aria-describedby={note ? `cf-${k}-note` : undefined}
+            className={`h-12 w-full rounded-lg border bg-white px-3 text-base outline-none focus:border-[#ed2123] ${lang === "ar" ? "text-right" : ""} ${err ? "border-[#ed2123]" : "border-[#d4d4d8]"}`}
+          />
+        )}
         {note && (
           <p id={`cf-${k}-note`} className={`mt-1 text-sm ${err || doubt ? "text-[#c5161a]" : "text-[#71717a]"}`}>
             {note}

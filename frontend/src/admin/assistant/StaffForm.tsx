@@ -8,11 +8,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { api } from "../../lib/api";
+import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
 import { tr, trn, trNode } from "../i18n";
 import { MediaField } from "../media";
 import { roleLabel } from "../roles";
-import { Button, Field, Icon, Input, Modal, Select, Textarea, useFeedback } from "../ui";
+import { Button, Field, Icon, Input, PhoneField, Modal, Select, Textarea, useFeedback } from "../ui";
 import { CONTRACTS, STAFF_STATUS, dateFr } from "../biz/calc";
 import type { Staff } from "../biz/types";
 import { checkIban, checkRib, checkSwift, compactIban, digitsOnly, formatIban, formatRib, ibanFromRib, ribFromIban } from "./bank";
@@ -282,6 +283,8 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
       const rib = digitsOnly(f.rib || "");
       const body = {
         ...f,
+        phone: intlPhone(f.phone),
+        emergency_contact_phone: intlPhone(f.emergency_contact_phone),
         monthly_cost: empty(f.monthly_cost) ? "" : f.monthly_cost,
         base_salary: empty(f.base_salary) ? "" : f.base_salary,
         iban: compactIban(f.iban || ""),
@@ -308,7 +311,7 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
   const inputCls = (k: string, extra?: string) => cn(shown(k) && "border-brand!", hl[k] && HL[hl[k]], extra);
   const hintOf = (k: string, hint?: ReactNode) => (shown(k) ? <span className="text-brand-600 dark:text-red-400">{tr(errors[k] || "")}</span> : hint);
 
-  type TextOpts = { type?: string; placeholder?: string; dir?: "rtl" | "ltr" | "auto"; inputMode?: "numeric" | "tel" | "email" | "text"; className?: string; hint?: ReactNode; upper?: boolean; required?: boolean; autoComplete?: string };
+  type TextOpts = { type?: string; placeholder?: string; dir?: "rtl" | "ltr" | "auto"; inputMode?: "numeric" | "email" | "text"; className?: string; hint?: ReactNode; upper?: boolean; required?: boolean; autoComplete?: string };
   const text = (k: keyof Staff & string, label: string, o: TextOpts = {}) => (
     <Field label={label} required={o.required} className={o.className} htmlFor={`sf-${k}`} action={hl[k] ? <ReviewTag c={hl[k]} /> : undefined} hint={hintOf(k, o.hint)}>
       <Input
@@ -323,6 +326,11 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
         aria-invalid={shown(k) ? true : undefined}
         className={inputCls(k)}
       />
+    </Field>
+  );
+  const phone = (k: "phone" | "emergency_contact_phone", label: string) => (
+    <Field label={label} htmlFor={`sf-${k}`} action={hl[k] ? <ReviewTag c={hl[k]} /> : undefined}>
+      <PhoneField id={`sf-${k}`} value={f[k] || ""} onChange={(v) => set(k, v)} className={inputCls(k)} />
     </Field>
   );
   const date = (k: keyof Staff & string, label: string, hint?: ReactNode) => (
@@ -559,7 +567,7 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
 
         {tab === "contact" && (
           <div className="grid gap-4 sm:grid-cols-2">
-            {text("phone", "Téléphone", { type: "tel", inputMode: "tel", placeholder: "+212 6 12 34 56 78", dir: "ltr" })}
+            {phone("phone", "Téléphone")}
             {text("email", "E-mail professionnel", { type: "email", inputMode: "email", dir: "ltr" })}
             {text("personal_email", "E-mail personnel", { type: "email", inputMode: "email", dir: "ltr" })}
             {text("city", "Ville")}
@@ -567,7 +575,7 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
             <Section title="Contact d’urgence">
               <div className="grid gap-4 sm:grid-cols-2">
                 {text("emergency_contact_name", "Nom et lien", { placeholder: "Ex. Amina Bennani (sœur)" })}
-                {text("emergency_contact_phone", "Téléphone d’urgence", { type: "tel", inputMode: "tel", dir: "ltr" })}
+                {phone("emergency_contact_phone", "Téléphone d’urgence")}
               </div>
             </Section>
           </div>

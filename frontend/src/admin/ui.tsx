@@ -16,7 +16,8 @@ import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
-import { tr, trNode, uiLocale } from "./i18n";
+import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
+import { tr, trNode, uiLang, uiLocale } from "./i18n";
 import { Icon } from "./icons";
 
 export const ADMIN_LANGS: { code: Lang; label: string; short: string }[] = [
@@ -194,6 +195,11 @@ const sized = (className?: string) => (className && /(^|\s)w-/.test(className) ?
 
 export function Input({ className, dir, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...rest} dir={dir} className={cn(sized(className), "h-10", dir === "rtl" && "font-arabic", className)} />;
+}
+
+/** Phone number with the country prefix. The country is Morocco until another one is picked. */
+export function PhoneField({ className, ...rest }: Omit<PhoneInputProps, "lang">) {
+  return <PhoneInput autoComplete="off" {...rest} lang={uiLang()} className={cn(inputBase, "h-10 focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]", className)} />;
 }
 
 export function Textarea({ className, dir, rows = 4, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {

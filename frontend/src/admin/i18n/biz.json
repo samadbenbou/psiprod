@@ -1459,10 +1459,10 @@
   "en": "WhatsApp number",
   "ar": "رقم WhatsApp"
  },
- "Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.": {
-  "fr": "Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.",
-  "en": "International or Moroccan format (06…, 07…). Leave empty to choose the contact in WhatsApp.",
-  "ar": "الصيغة الدولية أو المغربية (06…، 07…). اتركه فارغا لاختيار جهة الاتصال في WhatsApp."
+ "Laisser vide pour choisir le contact dans WhatsApp.": {
+  "fr": "Laisser vide pour choisir le contact dans WhatsApp.",
+  "en": "Leave empty to choose the contact in WhatsApp.",
+  "ar": "اتركه فارغا لاختيار جهة الاتصال في WhatsApp."
  },
  "Message": {
   "fr": "Message",
