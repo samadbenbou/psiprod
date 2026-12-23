@@ -19,6 +19,7 @@
  */
 import { HttpError, LANGS, fail, jsonBody, sendJson, str } from './http.js';
 import { rateLimit } from './db.js';
+import { targetKeywords } from './seo-keywords.js';
 import { estimateTokens, freeCheck, freeEnabled, freeModel, postFree } from './ai-free.js';
 
 /** ANTHROPIC_BASE_URL (same variable as Anthropic's SDKs) can point to a gateway or a test server. */
@@ -119,8 +120,8 @@ const SCHEMA_TEXT = {
 const SCHEMA_SEO = {
   type: 'object',
   properties: {
-    title: { type: 'string', description: 'Meta title, 45-60 characters.' },
-    description: { type: 'string', description: 'Meta description, 130-160 characters.' },
+    title: { type: 'string', description: 'Meta title, 40-52 characters.' },
+    description: { type: 'string', description: 'Meta description, 115-145 characters.' },
     keywords: { type: 'string', description: '8-12 comma-separated keywords.' },
   },
   required: ['title', 'description', 'keywords'],
@@ -267,7 +268,8 @@ export async function aiRoute(req, res, me, method) {
   const personal = PERSONAL_FIELDS.includes(str(input.field)) || PERSONAL_RESOURCES.includes(str(input.resource));
   const free = freeEnabled() && !personal;
   if (!free && !aiEnabled()) fail(503, personal ? 'ai_disabled_messages' : 'ai_disabled');
-  if (!(await rateLimit('ai', `user:${me.id}`, 90, 600))) fail(429, 'too_many_requests');
+  // "Fix everything" sends many small requests: the daily limit of the free service is what bounds them.
+  if (!(await rateLimit('ai', `user:${me.id}`, free ? 400 : 90, 600))) fail(429, 'too_many_requests');
 
   const action = /** @type {(typeof ACTIONS)[number]} */ (str(input.action));
   if (!ACTIONS.includes(action)) fail(422, 'validation', { field: 'action' });
@@ -323,7 +325,8 @@ export async function aiRoute(req, res, me, method) {
   if (action === 'seo') {
     const prompt = [
       header,
-      `Write the SEO metadata of this page in ${LANG_NAME[lang]}: a meta title (45-60 characters, main keyword first), a meta description (130-160 characters, specific, with a soft call to action) and 8-12 comma-separated search keywords people in Morocco would type (include the city or "Maroc"/"Morocco"/"المغرب" when relevant).`,
+      `Write the SEO metadata of this page in ${LANG_NAME[lang]}: a meta title (40-52 characters, never more than 60, main keyword first), a meta description (115-145 characters, never more than 160, specific, with a soft call to action) and 8-12 comma-separated search keywords people in Morocco would type (include the city or "Maroc"/"Morocco"/"المغرب" when relevant).`,
+      targetKeywords(lang),
       value.trim() && `Current meta title / description to improve:\n${value}`,
       instructions && `Editor's note: ${instructions}`,
     ]

@@ -1124,11 +1124,6 @@
   "en": "The AI model is no longer free or no longer exists. Tell your developer.",
   "ar": "لم يعد نموذج الذكاء الاصطناعي مجانيًا أو لم يعد موجودًا. أبلغ المطوّر."
  },
- "Service gratuit : comptez quelques minutes par long article en trois langues. Gardez cette page ouverte.": {
-  "fr": "Service gratuit : comptez quelques minutes par long article en trois langues. Gardez cette page ouverte.",
-  "en": "Free service: allow a few minutes for a long article in three languages. Keep this page open.",
-  "ar": "خدمة مجانية: يستغرق المقال الطويل بثلاث لغات بضع دقائق. أبقِ هذه الصفحة مفتوحة."
- },
  "La limite gratuite du jour est atteinte. L'IA revient demain.": {
   "fr": "La limite gratuite du jour est atteinte. L'IA revient demain.",
   "en": "Today's free limit is reached. The AI is back tomorrow.",
@@ -1158,5 +1153,60 @@
   "fr": "L'accès à l'IA est refusé. Prévenez votre développeur.",
   "en": "Access to the AI was refused. Tell your developer.",
   "ar": "رُفض الوصول إلى الذكاء الاصطناعي. أخبر مطوّرك."
+ },
+ "Tout corriger avec l'IA": {
+  "fr": "Tout corriger avec l'IA",
+  "en": "Fix everything with AI",
+  "ar": "تصحيح كل شيء بالذكاء الاصطناعي"
+ },
+ "Tout corriger ({n})": {
+  "fr": "Tout corriger ({n})",
+  "en": "Fix all ({n})",
+  "ar": "تصحيح الكل ({n})"
+ },
+ "Tout enregistrer ({n})": {
+  "fr": "Tout enregistrer ({n})",
+  "en": "Save all ({n})",
+  "ar": "حفظ الكل ({n})"
+ },
+ "Tout appliquer ({n})": {
+  "fr": "Tout appliquer ({n})",
+  "en": "Apply all ({n})",
+  "ar": "تطبيق الكل ({n})"
+ },
+ "En arabe, français et anglais à la fois : l'IA corrige les textes, remplit les champs vides et rédige le titre, la description et les mots-clés Google. Vous validez tout en un clic à la fin.": {
+  "fr": "En arabe, français et anglais à la fois : l'IA corrige les textes, remplit les champs vides et rédige le titre, la description et les mots-clés Google. Vous validez tout en un clic à la fin.",
+  "en": "In Arabic, French and English at once: the AI corrects the texts, fills in the empty fields and writes the Google title, description and keywords. You accept everything in one click at the end.",
+  "ar": "بالعربية والفرنسية والإنجليزية دفعة واحدة: يصحح الذكاء الاصطناعي النصوص، ويملأ الحقول الفارغة، ويكتب عنوان Google ووصفه وكلماته المفتاحية. وفي النهاية توافق على كل شيء بنقرة واحدة."
+ },
+ "La limite gratuite est d'environ 5 longs articles par jour. Quand elle est atteinte, ce qui est fait est gardé et la prochaine fois l'IA continue avec les autres. Gardez cette page ouverte.": {
+  "fr": "La limite gratuite est d'environ 5 longs articles par jour. Quand elle est atteinte, ce qui est fait est gardé et la prochaine fois l'IA continue avec les autres. Gardez cette page ouverte.",
+  "en": "The free limit is about 5 long articles a day. When it is reached, what is done is kept and next time the AI goes on with the others. Keep this page open.",
+  "ar": "الحد المجاني حوالي 5 مقالات طويلة في اليوم. عند بلوغه يُحتفظ بما أُنجز، وفي المرة التالية يكمل الذكاء الاصطناعي الباقي. أبقِ هذه الصفحة مفتوحة."
+ },
+ "Déjà fait": {
+  "fr": "Déjà fait",
+  "en": "Already done",
+  "ar": "تم سابقًا"
+ },
+ "Tout est sélectionné. Décochez ce que vous ne voulez pas, puis validez en un clic.": {
+  "fr": "Tout est sélectionné. Décochez ce que vous ne voulez pas, puis validez en un clic.",
+  "en": "Everything is selected. Untick what you do not want, then accept in one click.",
+  "ar": "كل شيء محدد. ألغِ تحديد ما لا تريده، ثم وافق بنقرة واحدة."
+ },
+ "Les textes marqués « Nouveau » sont écrits par l'IA à partir des autres champs. Vérifiez les faits avant de valider.": {
+  "fr": "Les textes marqués « Nouveau » sont écrits par l'IA à partir des autres champs. Vérifiez les faits avant de valider.",
+  "en": "Texts marked “New” were written by the AI from the other fields. Check the facts before accepting.",
+  "ar": "النصوص المعلَّمة «جديد» كتبها الذكاء الاصطناعي انطلاقًا من الحقول الأخرى. تحقق من المعلومات قبل الموافقة."
+ },
+ "À faire à la main : l'IA ne peut pas l'inventer": {
+  "fr": "À faire à la main : l'IA ne peut pas l'inventer",
+  "en": "To do by hand: the AI cannot make this up",
+  "ar": "للإنجاز يدويًا: لا يمكن للذكاء الاصطناعي اختراعه"
+ },
+ "Enregistrez d'abord vos modifications.": {
+  "fr": "Enregistrez d'abord vos modifications.",
+  "en": "Save your changes first.",
+  "ar": "احفظ تعديلاتك أولًا."
  }
 }
