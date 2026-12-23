@@ -5,6 +5,8 @@
  *   POST /api/mail/inbound            inbound webhook (header x-webhook-secret = MAIL_WEBHOOK_SECRET)
  *   POST /api/mail/login|logout       standalone webmail session (cookie webmail_session, WEBMAIL_JWT_SECRET)
  *   POST /api/mail/login/2fa          second step of the sign-in { token, code }
+ *   POST /api/mail/login/passkey/options|verify        Face ID, fingerprint (WebAuthn, see security.js)
+ *   /api/mail/passkeys                the passkeys of the mailbox
  *   GET  /api/mail/me                 signed-in account
  *   /api/mail/messages|folders|drafts|send|scheduled   webmail-messages.js
  *   /api/mail/settings|2fa|signatures|uploads          preferences, security, signatures and their images
@@ -24,6 +26,7 @@ import { contactsRoute } from './webmail-contacts.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
 import { spamScore } from './webmail-spam.js';
+import { mailPasskeyAdd, mailPasskeyOptions, mailPasskeySignIn, mailPasskeys, passkeySignInOptions } from './security.js';
 import { twoFactorDisable, twoFactorEnable, twoFactorSetup, twoFactorStatus, twoFactorVerify } from './webmail-2fa.js';
 
 const COOKIE = 'webmail_session';
@@ -302,6 +305,18 @@ export async function mailRoute(req, res, seg, method) {
     return sendJson(res, 200, { user: publicAccount(account) });
   }
 
+  if (action === 'login' && seg[2] === 'passkey' && method === 'POST') {
+    if (!(await rateLimit('webmail_passkey', clientIp(req), 40, 900))) fail(429, 'too_many_attempts');
+    if (seg[3] === 'options') return sendJson(res, 200, await passkeySignInOptions(req, 'mail_webauthn_auth'));
+    if (seg[3] !== 'verify') fail(404, 'not_found');
+    const id = await mailPasskeySignIn(req, await jsonBody(req));
+    const account = await one('SELECT id, email, display_name, role, password_hash, is_active FROM mail_accounts WHERE id = $1', [id]);
+    if (!account?.is_active) fail(401, 'passkey_unknown');
+    // The phone has checked the face, finger or screen lock: no second code, as in the admin.
+    await startSession(req, res, account);
+    return sendJson(res, 200, { user: publicAccount(account) });
+  }
+
   if (action === 'login' && !seg[2] && method === 'POST') {
     const ip = clientIp(req);
     if (!(await rateLimit('webmail_login', ip, 10, 900))) fail(429, 'too_many_attempts');
@@ -344,6 +359,13 @@ export async function mailRoute(req, res, seg, method) {
   if (action === 'push') return pushLatestRoute(res, account, seg, method);
   if (action === 'ai') return mailAiRoute(req, res, account, method);
   if (action === '2fa' && method === 'POST') return twoFactorRoute(req, res, account, seg[2] || '');
+  if (action === 'passkeys') {
+    if (seg[2] === 'options' && method === 'POST') return sendJson(res, 200, await mailPasskeyOptions(req, account));
+    if (!seg[2] && method === 'POST') await mailPasskeyAdd(req, account, await jsonBody(req));
+    else if (/^\d{1,9}$/.test(seg[2] || '') && method === 'DELETE') await query('DELETE FROM mail_passkeys WHERE id = $1 AND account_id = $2', [Number(seg[2]), account.id]);
+    else if (seg[2] || method !== 'GET') fail(405, 'method_not_allowed');
+    return sendJson(res, 200, { items: await mailPasskeys(account.id) });
+  }
   if (action === 'uploads' && method === 'POST') {
     if (!(await rateLimit('mail_upload', String(account.id), 30, 3600))) fail(429, 'too_many_requests');
     const file = await apiUpload(req);
@@ -594,8 +616,12 @@ export async function mailAccountsRoute(req, res, seg, method) {
       const password = str(input.password);
       if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) fail(422, 'validation', { fields: { password: 'invalid' } });
       await query('UPDATE mail_accounts SET password_hash = $1 WHERE id = $2', [await bcrypt.hash(password, 12), id]);
+      await query('DELETE FROM mail_passkeys WHERE account_id = $1', [id]); // whoever had access before must know the new password
     }
-    if (input.reset_two_factor) await twoFactorDisable(id);
+    if (input.reset_two_factor) {
+      await twoFactorDisable(id);
+      await query('DELETE FROM mail_passkeys WHERE account_id = $1', [id]);
+    }
     if (input.is_active !== undefined) await query('UPDATE mail_accounts SET is_active = $1 WHERE id = $2', [nextActive, id]);
     if (input.display_name !== undefined) await query('UPDATE mail_accounts SET display_name = $1 WHERE id = $2', [clip(str(input.display_name).trim(), 120), id]);
     if (input.role !== undefined) await query('UPDATE mail_accounts SET role = $1 WHERE id = $2', [nextRole, id]);

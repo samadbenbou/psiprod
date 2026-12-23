@@ -52,4 +52,7 @@ export const useSuiteT = translator({
   Back: ["Retour", "رجوع"],
   "This code is not valid.": ["Ce code n'est pas valide.", "هذا الرمز غير صالح."],
   "The code has expired. Please sign in again.": ["Le délai est dépassé. Reconnectez-vous.", "انتهت المهلة. سجّل الدخول من جديد."],
+  "Face ID or fingerprint": ["Face ID ou empreinte", "Face ID أو البصمة"],
+  "Face ID or fingerprint did not go through. If it is not turned on for this device yet, sign in with your password, then turn it on.": ["Face ID ou l'empreinte n'a pas abouti. S'il n'est pas encore activé sur cet appareil, connectez-vous avec votre mot de passe, puis activez-le.", "لم تكتمل عملية Face ID أو البصمة. إذا لم تكن مفعّلة على هذا الجهاز بعد، فسجّل الدخول بكلمة المرور ثم فعّلها."],
+  "No mailbox matches this Face ID or fingerprint. Sign in with your password, then turn it on.": ["Aucune boîte mail ne correspond. Connectez-vous avec votre mot de passe, puis activez Face ID ou l'empreinte.", "لا يوجد بريد مطابق. سجّل الدخول بكلمة المرور ثم فعّل Face ID أو البصمة."],
 });

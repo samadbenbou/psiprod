@@ -49,3 +49,13 @@ html.in-app .fixed:is(.bottom-4, .bottom-5) { bottom: calc(1rem + var(--app-tabs
 @media (max-width: 639px) {
   html.in-app :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { font-size: 16px; }
 }
+
+/* Onboarding: parts of the drawings float gently. */
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding :is(.float-a, .float-b, .float-c) { animation: psi-float 5s ease-in-out infinite alternate; }
+  .onboarding .float-b { animation-duration: 6.5s; animation-delay: -2s; }
+  .onboarding .float-c { animation-duration: 5.8s; animation-delay: -4s; }
+}
+.onboarding { --art-ink: #15161a; }
+html.admin-dark .onboarding { --art-ink: #34353d; }
+@keyframes psi-float { from { transform: translateY(-4px); } to { transform: translateY(5px); } }

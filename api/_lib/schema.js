@@ -262,6 +262,10 @@ export const MAIL_DDL = [
   ...addCols('mail_settings', [`theme VARCHAR(10) NOT NULL DEFAULT 'dark'`, 'conversation_view BOOLEAN NOT NULL DEFAULT false', `always_bcc ${V(190)}`, `ai_tone VARCHAR(20) NOT NULL DEFAULT 'professional'`, `ai_instructions TEXT NOT NULL DEFAULT ''`]),
   // Webmail: two-step verification (secrets are encrypted, see webmail-2fa.js).
   ...addCols('mail_accounts', ['totp_enabled BOOLEAN NOT NULL DEFAULT false', 'totp_secret TEXT', 'totp_pending TEXT', 'totp_last_step INT NOT NULL DEFAULT 0', 'recovery_codes TEXT']),
+  // Webmail: Face ID, fingerprint and other passkeys, as user_passkeys for the admin.
+  ...addCols('mail_accounts', [`webauthn_handle ${V(64)}`]),
+  `CREATE TABLE IF NOT EXISTS mail_passkeys (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, credential_id VARCHAR(1400) NOT NULL UNIQUE, public_key TEXT NOT NULL, alg INT NOT NULL DEFAULT -7, sign_count BIGINT NOT NULL DEFAULT 0, transports ${V(120)}, name ${V(120)}, created_at ${TS}, last_used_at TIMESTAMP(0) NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_mail_passkeys_account ON mail_passkeys (account_id)`,
   // Webmail: senders reported as spam / not spam, contacts, browsers that receive notifications.
   `CREATE TABLE IF NOT EXISTS mail_spam_rules (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, is_spam BOOLEAN NOT NULL, created_at ${TS}, PRIMARY KEY (account_id, address))`,
   `CREATE TABLE IF NOT EXISTS mail_contacts (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name ${V(190)}, email VARCHAR(190) NOT NULL, phone ${V(60)}, company ${V(190)}, notes TEXT NOT NULL DEFAULT '', created_at ${TS})`,

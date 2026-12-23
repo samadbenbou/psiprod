@@ -55,6 +55,16 @@ the home page of the app.
      notifications there.
 - **iPhone app from the App Store**: not connected yet. It needs an Apple Developer account and a push key.
 
+## Face ID and fingerprint
+
+The admin, Mail and Calendar sign in with passkeys (WebAuthn, `api/_lib/security.js`), turned on from the home page.
+
+- **App added to the home screen**: works without any setup.
+- **Android app**: from version **1.3.0** (`MainActivity.java`). Android checks
+  `frontend/public/.well-known/assetlinks.json`, which names the certificate that signs the app. If the certificate
+  ever changes, change that file and `ANDROID_ORIGIN` in `security.js` too.
+- **iPhone app from the App Store**: not connected yet. It needs an Apple Developer account (associated domains).
+
 ## Work on it
 
 Needs Node 24. `npm install`, then `npx cap sync` after each change of `capacitor.config.json`, `www/` or a plugin.

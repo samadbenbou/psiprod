@@ -168,5 +168,110 @@
   "fr": "Politique de confidentialité",
   "en": "Privacy policy",
   "ar": "سياسة الخصوصية"
+ },
+ "Tout PSIPROD dans votre poche": {
+  "fr": "Tout PSIPROD dans votre poche",
+  "en": "All of PSIPROD in your pocket",
+  "ar": "كل PSIPROD في جيبك"
+ },
+ "Vos e-mails, vos rendez-vous, vos clients et vos ventes, dans une seule application.": {
+  "fr": "Vos e-mails, vos rendez-vous, vos clients et vos ventes, dans une seule application.",
+  "en": "Your emails, meetings, clients and sales, in a single app.",
+  "ar": "رسائلك ومواعيدك وعملاؤك ومبيعاتك في تطبيق واحد."
+ },
+ "Mail et calendrier ensemble": {
+  "fr": "Mail et calendrier ensemble",
+  "en": "Mail and calendar together",
+  "ar": "البريد والتقويم معًا"
+ },
+ "Répondez à vos e-mails et voyez vos prochains rendez-vous dès l'ouverture.": {
+  "fr": "Répondez à vos e-mails et voyez vos prochains rendez-vous dès l'ouverture.",
+  "en": "Answer your emails and see your next events as soon as you open the app.",
+  "ar": "أجب عن رسائلك وشاهد مواعيدك القادمة فور فتح التطبيق."
+ },
+ "Vos clients, où que vous soyez": {
+  "fr": "Vos clients, où que vous soyez",
+  "en": "Your clients, wherever you are",
+  "ar": "عملاؤك أينما كنت"
+ },
+ "Répondez au live chat, envoyez un devis ou une facture, suivez les paiements.": {
+  "fr": "Répondez au live chat, envoyez un devis ou une facture, suivez les paiements.",
+  "en": "Answer the live chat, send a quote or an invoice, follow the payments.",
+  "ar": "أجب عن الدردشة المباشرة، وأرسل عرض سعر أو فاتورة، وتابع المدفوعات."
+ },
+ "Prévenu tout de suite, connecté d'un regard": {
+  "fr": "Prévenu tout de suite, connecté d'un regard",
+  "en": "Told right away, signed in at a glance",
+  "ar": "إشعار فوري ودخول بنظرة"
+ },
+ "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte sur l'accueil.": {
+  "fr": "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte sur l'accueil.",
+  "en": "Sign in once, then turn on notifications and Face ID or fingerprint on the home page.",
+  "ar": "سجّل الدخول مرة أولى، ثم فعّل الإشعارات وFace ID أو البصمة من الصفحة الرئيسية."
+ },
+ "Présentation de l'application": {
+  "fr": "Présentation de l'application",
+  "en": "App introduction",
+  "ar": "التعريف بالتطبيق"
+ },
+ "Revoir la présentation": {
+  "fr": "Revoir la présentation",
+  "en": "See the introduction again",
+  "ar": "إعادة عرض التعريف"
+ },
+ "Passer": {
+  "fr": "Passer",
+  "en": "Skip",
+  "ar": "تخطٍّ"
+ },
+ "Suivant": {
+  "fr": "Suivant",
+  "en": "Next",
+  "ar": "التالي"
+ },
+ "Commencer": {
+  "fr": "Commencer",
+  "en": "Get started",
+  "ar": "ابدأ"
+ },
+ "Activé": {
+  "fr": "Activé",
+  "en": "On",
+  "ar": "مفعّل"
+ },
+ "Face ID ou empreinte": {
+  "fr": "Face ID ou empreinte",
+  "en": "Face ID or fingerprint",
+  "ar": "Face ID أو البصمة"
+ },
+ "La prochaine fois, connectez-vous sans mot de passe.": {
+  "fr": "La prochaine fois, connectez-vous sans mot de passe.",
+  "en": "Next time, sign in without a password.",
+  "ar": "في المرة القادمة، سجّل الدخول دون كلمة مرور."
+ },
+ "Mail et calendrier": {
+  "fr": "Mail et calendrier",
+  "en": "Mail and calendar",
+  "ar": "البريد والتقويم"
+ },
+ "Activation annulée. Vérifiez que le verrouillage de l'écran est activé sur ce téléphone, puis réessayez.": {
+  "fr": "Activation annulée. Vérifiez que le verrouillage de l'écran est activé sur ce téléphone, puis réessayez.",
+  "en": "Not turned on. Check that this phone has a screen lock, then try again.",
+  "ar": "لم يتم التفعيل. تأكد من تفعيل قفل الشاشة على هذا الهاتف ثم حاول مجددًا."
+ },
+ "L'activation n'a pas fonctionné. Vérifiez votre connexion et réessayez.": {
+  "fr": "L'activation n'a pas fonctionné. Vérifiez votre connexion et réessayez.",
+  "en": "It could not be turned on. Check your connection and try again.",
+  "ar": "تعذّر التفعيل. تحقق من الاتصال وحاول مجددًا."
+ },
+ "La connexion n'a pas abouti. Réessayez ou utilisez votre mot de passe.": {
+  "fr": "La connexion n'a pas abouti. Réessayez ou utilisez votre mot de passe.",
+  "en": "Sign-in did not go through. Try again or use your password.",
+  "ar": "لم يكتمل تسجيل الدخول. حاول مجددًا أو استعمل كلمة المرور."
+ },
+ "Face ID ou l'empreinte n'a pas abouti. Si vous ne l'avez pas encore activé sur cet appareil, connectez-vous avec votre mot de passe puis activez-le.": {
+  "fr": "Face ID ou l'empreinte n'a pas abouti. Si vous ne l'avez pas encore activé sur cet appareil, connectez-vous avec votre mot de passe puis activez-le.",
+  "en": "Face ID or fingerprint did not go through. If you have not turned it on for this device yet, sign in with your password, then turn it on.",
+  "ar": "لم تكتمل عملية Face ID أو البصمة. إذا لم تفعّلها على هذا الجهاز بعد، فسجّل الدخول بكلمة المرور ثم فعّلها."
  }
 }

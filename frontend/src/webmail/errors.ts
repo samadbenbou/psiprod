@@ -14,6 +14,8 @@ const TEXT: Record<string, string> = {
   too_many_folders: "You cannot create more folders.",
   contact_exists: "This address is already in your contacts.",
   invalid_password: "The current password is not correct.",
+  passkey_invalid: "Face ID or fingerprint was not recognised. Please try again.",
+  passkey_exists: "This device is already added.",
   invalid_code: "This code is not valid.",
   two_factor_setup_expired: "The setup has expired. Please start again.",
   push_not_supported: "This browser cannot receive notifications.",
