@@ -56,7 +56,7 @@ function ProductionCard({ item, index }: { item: Production; index: number }) {
           {!youtube && <span className="absolute end-5 top-5 text-sm font-semibold text-white/70 tabular-nums">{pad2(index + 1)}</span>}
           <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-6 sm:inset-x-8 sm:bottom-8">
             <div className="min-w-0">
-              <h2 className="display text-[clamp(2rem,4.5vw,4.5rem)] leading-none">{tf(item, "title")}</h2>
+              <h2 className="display text-[clamp(2rem,4.5vw,4.5rem)]">{tf(item, "title")}</h2>
               {tf(item, "summary") && <p className="mt-3 max-w-xl text-white/65">{tf(item, "summary")}</p>}
             </div>
             <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-ink transition-colors duration-500 group-hover:bg-brand group-hover:text-white">

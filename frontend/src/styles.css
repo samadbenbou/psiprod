@@ -132,7 +132,9 @@
     letter-spacing: -0.035em;
     text-transform: uppercase;
   }
-  [dir="rtl"] .display { line-height: 1.22; text-transform: none; }
+  /* Room between lines for accents on capitals (È, Ç) and for Arabic dots and tanween. */
+  :lang(fr) .display { line-height: 1.04; }
+  [dir="rtl"] .display { line-height: 1.32; text-transform: none; }
 
   .eyebrow {
     @apply inline-flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.22em] text-mute;
