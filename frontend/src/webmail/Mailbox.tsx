@@ -38,7 +38,7 @@ const DONE: Partial<Record<MailAction, string>> = {
   not_spam: "Moved to inbox. This sender is no longer treated as spam.",
   move: "Moved",
 };
-/** Asked before an action on every message of a list: button, question. */
+/** Asked before an action on every message of a list, and always before deleting for good: button, question. */
 const CONFIRM: Partial<Record<MailAction, [string, string]>> = {
   trash: ["Move to trash", "All these messages, on every page, will be moved to the trash."],
   delete: ["Delete forever", "All these messages, on every page, will be deleted. This cannot be undone."],
@@ -224,13 +224,14 @@ export function Mailbox() {
       if (!unauthorized(e)) toast(errorText(e, t), "err");
     }
   };
-  const actEverything = (action: MailAction, folderId?: number) => {
+  const actSelected = (action: MailAction, folderId?: number) => {
     setConfirming(null);
     if (everything) void actIds(everything.ids, action, folderId, !!open);
+    else void act((data?.messages ?? []).filter((m) => checked.has(m.id)), action, folderId);
   };
   const actChecked = (action: MailAction, folderId?: number) => {
-    if (everything) return CONFIRM[action] ? setConfirming(action) : actEverything(action, folderId);
-    void act((data?.messages ?? []).filter((m) => checked.has(m.id)), action, folderId);
+    if (action === "delete" || (everything && CONFIRM[action])) setConfirming(action);
+    else actSelected(action, folderId);
   };
 
   const star = async (m: { id: number; is_starred: boolean }) => {
@@ -448,9 +449,9 @@ export function Mailbox() {
           <p className="text-sm">{t("Every message in the trash will be deleted. This cannot be undone.")}</p>
         </Modal>
       )}
-      {confirming && everything && (
-        <Modal title={t("{n} selected", { n: everything.total })} onClose={() => setConfirming(null)} footer={<><Button variant="ghost" onClick={() => setConfirming(null)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => actEverything(confirming)}>{t(CONFIRM[confirming]![0])}</Button></>}>
-          <p className="text-sm">{t(CONFIRM[confirming]![1])}</p>
+      {confirming && (everything || checked.size > 0) && (
+        <Modal title={t("{n} selected", { n: everything?.total ?? checked.size })} onClose={() => setConfirming(null)} footer={<><Button variant="ghost" onClick={() => setConfirming(null)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => actSelected(confirming)}>{t(CONFIRM[confirming]![0])}</Button></>}>
+          <p className="text-sm">{t(everything ? CONFIRM[confirming]![1] : "The selected messages will be deleted. This cannot be undone.")}</p>
         </Modal>
       )}
       {rescheduling && open?.email && <ScheduleModal initial={open.email.scheduled_send_at ? utcDate(open.email.scheduled_send_at) : undefined} onPick={(d) => open.email && void reschedule(open.email, d)} onClose={() => setRescheduling(false)} />}
