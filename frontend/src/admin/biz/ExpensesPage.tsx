@@ -11,6 +11,7 @@ import { Menu, PartySelect, PeriodSelect, Pill, SearchInput, SkeletonRows, Table
 import { useBiz } from "./store";
 import type { Currency, Expense } from "./types";
 import { tr, trn, trNode } from "../i18n";
+import { useRowSelect } from "../select";
 
 const EXP_STATUS: Record<Expense["status"], { label: string; tone: "green" | "blue" | "amber" | "red" }> = {
   paid: { label: "Payée", tone: "green" },
@@ -95,8 +96,11 @@ export function ExpensesPage() {
     }
   };
 
+  const sel = useRowSelect({ rows: sorted, path: (r) => `admin/biz/expenses/${r.id}`, onDeleted: () => void load() });
+
   return (
     <div>
+      {sel.bar}
       <PageHeader
         title={tr("Dépenses")}
         description={tr("Charges de l’agence : loyer, location de matériel de tournage, logiciels, sous-traitance, déplacements…")}
@@ -184,7 +188,7 @@ export function ExpensesPage() {
               ) : (
                 <tbody>
                   {sorted.map((e) => (
-                    <tr key={e.id} className="hover:bg-fg/[0.015]">
+                    <tr key={e.id} {...sel.row(e)} className="hover:bg-fg/[0.015]">
                       <Td className="whitespace-nowrap text-fg/70">{dateFr(e.date)}</Td>
                       <Td className="max-w-[260px]">
                         <button type="button" onClick={() => setEdit(e)} className="block max-w-full truncate text-start font-semibold hover:text-brand-600">

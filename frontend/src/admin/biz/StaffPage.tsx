@@ -11,6 +11,7 @@ import type { Staff } from "./types";
 import { tr } from "../i18n";
 import { StaffModal, type StaffDraft, type UserLite } from "../assistant/StaffForm";
 import { usePrefill } from "../assistant/store";
+import { useRowSelect } from "../select";
 
 export function StaffPage() {
   const fb = useFeedback();
@@ -66,8 +67,11 @@ export function StaffPage() {
     }
   };
 
+  const sel = useRowSelect({ rows: list, path: (r) => `admin/biz/staff/${r.id}`, swipe: true, text: "Préférez le statut « Parti » pour garder l’historique.", onDeleted: () => void load() });
+
   return (
     <div>
+      {sel.bar}
       <PageHeader
         title={tr("Personnel")}
         description={tr("Équipe interne et freelances : poste, coordonnées, statut, contrat, accès au tableau de bord et notes de permissions.")}
@@ -137,7 +141,7 @@ export function StaffPage() {
             !s ? (
               <div key={i} className="h-44 animate-pulse rounded-2xl border border-fg/[0.07] bg-surface" />
             ) : (
-              <article key={s.id} className="flex flex-col rounded-2xl border border-fg/[0.07] bg-surface p-5">
+              <article key={s.id} {...sel.row(s)} className="flex flex-col rounded-2xl border border-fg/[0.07] bg-surface p-5">
                 <div className="flex items-start gap-3">
                   {s.photo ? (
                     <img src={s.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />

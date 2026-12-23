@@ -51,10 +51,12 @@ export type ResultsProposal = Base & {
   items: { title: string; sub?: string; date?: string; amount?: number; currency?: Currency; path: string }[];
   remaining?: { currency: Currency; amount: number }[];
 };
+type Count = { count: number; amount: number };
+export type SummaryProposal = Base & { type: "summary"; period: "today" | "week" | "month" | "last_month" | "year"; from: string; to: string; revenue: number; collected: number; expenses: number; profit: number; unpaid: Count; overdue: Count; quotes: Count };
 export type StaffProposal = Base & { type: "create_staff"; data: StaffFill; warnings?: string[]; images?: CinImages };
 export type FillProposal = Base & { type: "fill_form"; form: "staff"; data: StaffFill; warnings?: string[]; images?: CinImages };
 export type NavProposal = Base & { type: "navigate"; path: string; label: string };
-export type Proposal = DocProposal | ClientProposal | StaffProposal | FillProposal | NavProposal | EmailProposal | ResultsProposal;
+export type Proposal = DocProposal | ClientProposal | StaffProposal | FillProposal | NavProposal | EmailProposal | ResultsProposal | SummaryProposal;
 
 const isDoc = (p: Proposal): p is DocProposal => p.type === "create_quote" || p.type === "create_invoice";
 
@@ -75,6 +77,7 @@ export function proposalSummary(p: Proposal) {
   if (p.type === "send_email") return `[Card ${p.id} write_email: to ${p.client?.name || p.heard || "the address given"}, subject "${p.subject}"${p.document ? `, with ${p.document.number}` : ""} - ${st}]`;
   // What was found stays in the browser: it is not sent to the AI.
   if (p.type === "results") return `[Showed ${p.count} result(s): ${p.what} "${p.query}"]`;
+  if (p.type === "summary") return `[Showed the business summary: ${p.period}]`;
   return `[Opened page ${p.path}]`;
 }
 
@@ -671,6 +674,41 @@ const RESULTS: Record<ResultsProposal["what"], [string, string, string]> = {
   staff: ["Personnel", "team", "/admin/staff"],
 };
 
+const PERIODS: Record<SummaryProposal["period"], string> = { today: "Aujourd’hui", week: "Cette semaine", month: "Ce mois-ci", last_month: "Le mois dernier", year: "Cette année" };
+
+/** Figures of a period, amounts in MAD. */
+export function SummaryCard({ p, onNavigate }: CardProps<SummaryProposal>) {
+  const now: [string, Count, string][] = [
+    ["Factures impayées", p.unpaid, "/admin/sales/invoices"],
+    ["Dont en retard", p.overdue, "/admin/sales/invoices"],
+    ["Devis en attente", p.quotes, "/admin/sales/quotes"],
+  ];
+  return (
+    <Shell icon={<Icon name="chart" className="h-4 w-4" />} title={`${tr("Résumé")} · ${tr(PERIODS[p.period])}`} sub={p.from === p.to ? dateFr(p.from) : `${dateFr(p.from)} – ${dateFr(p.to)}`}>
+      <dl className="grid grid-cols-2 gap-px border-b border-fg/[0.06] bg-fg/[0.06]">
+        {([["Facturé (TTC)", p.revenue], ["Encaissé", p.collected], ["Dépenses", p.expenses], ["Bénéfice (HT)", p.profit]] as [string, number][]).map(([label, value]) => (
+          <div key={label} className="bg-surface px-3 py-2.5">
+            <dt className="text-xs text-fg/50">{tr(label)}</dt>
+            <dd className={cn("mt-0.5 truncate text-[15px] font-semibold tabular-nums", value < 0 && "text-brand-600 dark:text-red-400")}>{money(value, "MAD")}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="divide-y divide-fg/[0.05]">
+        {now.map(([label, c, to]) => (
+          <li key={label}>
+            <Link to={to} onClick={onNavigate} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px] hover:bg-fg/[0.03]">
+              <span className="text-fg/60">
+                {tr(label)} · {c.count}
+              </span>
+              <span className="font-semibold tabular-nums">{money(c.amount, "MAD")}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Shell>
+  );
+}
+
 export function ResultsCard({ p, onNavigate }: CardProps<ResultsProposal>) {
   const [label, icon, all] = RESULTS[p.what];
   return (
@@ -738,5 +776,6 @@ export function ProposalView({ p, onChange, onNavigate }: CardProps<Proposal>) {
   if (p.type === "fill_form") return <FillCard p={p} />;
   if (p.type === "send_email") return <EmailCard p={p} onChange={onChange} onNavigate={onNavigate} />;
   if (p.type === "results") return <ResultsCard p={p} onChange={onChange} onNavigate={onNavigate} />;
+  if (p.type === "summary") return <SummaryCard p={p} onChange={onChange} onNavigate={onNavigate} />;
   return <NavChip p={p} />;
 }

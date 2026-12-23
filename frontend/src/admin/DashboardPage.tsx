@@ -15,6 +15,7 @@ import { useAdmin } from "./context";
 import type { Section } from "./roles";
 import { Badge, Card, Empty, Icon, PageHeader, formatDate } from "./ui";
 import { tr, trn, trNode, uiLocale } from "./i18n";
+import { useRowSelect } from "./select";
 
 type DocSlim = { id: number; type: DocType; number: string; party_name: string; date: string; due_date: string | null; total: number; currency: string; remaining: number; days_overdue: number; effective_status: string };
 type Overview = {
@@ -45,6 +46,7 @@ type Activity = { id: number; user_name: string | null; action: string; entity: 
 function useBlock<T>(path: string, enabled: boolean) {
   const [data, setData] = useState<T | null>(null);
   const [failed, setFailed] = useState(false);
+  const [turn, setTurn] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     let live = true;
@@ -54,12 +56,12 @@ function useBlock<T>(path: string, enabled: boolean) {
     return () => {
       live = false;
     };
-  }, [path, enabled]);
-  return { data, failed, loading: enabled && !data && !failed };
+  }, [path, enabled, turn]);
+  return { data, failed, loading: enabled && !data && !failed, reload: () => setTurn((n) => n + 1) };
 }
 
 export function Dashboard() {
-  const { user, can, has } = useAdmin();
+  const { user, can, has, refreshStats } = useAdmin();
   const allow = (s: Section, feature?: string) => can(s) && has(feature);
   const showBiz = allow("biz", "biz");
   const showTraffic = allow("analytics", "analytics");
@@ -73,6 +75,27 @@ export function Dashboard() {
   const careers = useBlock<Careers>("admin/applications/summary", showCareers);
   const chat = useBlock<Chat>("admin/chat/summary", showChat);
   const stats = useBlock<Stats>("admin/stats", true);
+  const sel = useRowSelect({
+    rows: stats.data?.recent ?? [],
+    path: (m) => `admin/messages/${m.id}`,
+    text: "Les messages choisis seront supprimés définitivement.",
+    swipe: true,
+    archive: {
+      has: () => false,
+      set: async (list) => {
+        try {
+          await Promise.all(list.map((m) => api(`admin/messages/${m.id}`, { method: "PUT", json: { is_archived: true } })));
+        } finally {
+          stats.reload();
+          refreshStats();
+        }
+      },
+    },
+    onDeleted: () => {
+      stats.reload();
+      refreshStats();
+    },
+  });
   const activity = useBlock<{ items: Activity[] }>("admin/activity", true);
 
   const hour = new Date().getHours();
@@ -288,8 +311,9 @@ export function Dashboard() {
                   </div>
                 ) : (
                   <ul>
+                    {sel.bar}
                     {stats.data.recent.map((m) => (
-                      <li key={m.id} className="border-b border-fg/[0.06] last:border-0">
+                      <li key={m.id} {...sel.row(m)} className="border-b border-fg/[0.06] last:border-0">
                         <Link to={`/admin/messages?id=${m.id}`} className="flex items-start gap-4 px-5 py-3.5 hover:bg-fg/[0.02]">
                           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold uppercase text-white">{m.name.slice(0, 1)}</span>
                           <span className="min-w-0 flex-1">

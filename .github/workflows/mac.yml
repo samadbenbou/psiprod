@@ -1,0 +1,69 @@
+# The Mac app (mac/): builds it and opens it on a real Mac. On main, a new version in mac/Info.plist is added to the
+# latest release of the mobile app: app.psiprod.com offers it, and the installed Mac app announces it.
+name: Mac app
+
+on:
+  push:
+    branches: [main]
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+  pull_request:
+    paths: ["mac/**", ".github/workflows/mac.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    runs-on: macos-15-intel # the Apple silicon machines are often all taken
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open it and download a file
+        run: |
+          SWIFT_FLAGS="-D TEST" mac/build.sh
+          mkdir -p shots files
+          app="$PWD/mac/build/PSIPROD/PSIPROD.app/Contents/MacOS/PSIPROD"
+          # A file made by the page, as for invoices.
+          export PSIPROD_JS='const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["ok\n"]));a.download="facture.txt";a.click();"passkeys: "+typeof window.PublicKeyCredential+", print: "+window.print'
+          PSIPROD_FILES="$PWD/files" PSIPROD_URL=https://psiprod.com/calendar "$app" & pid=$!
+          for _ in $(seq 25); do sleep 1; [ -s files/facture.txt ] && break; done
+          screencapture -x shots/calendar.png || true
+          unset PSIPROD_JS
+          kill $pid || { echo "::error::The app stopped by itself."; exit 1; }
+          grep -qx ok files/facture.txt || { echo "::error::The file was not downloaded."; exit 1; }
+          for page in admin mail; do
+            PSIPROD_URL="https://psiprod.com/$page" "$app" & pid=$!
+            sleep 12
+            screencapture -x "shots/$page.png" || true
+            kill $pid || { echo "::error::The app stopped by itself."; exit 1; }
+          done
+      - name: Build the file to install
+        run: |
+          mac/build.sh
+          lipo -info mac/build/PSIPROD/PSIPROD.app/Contents/MacOS/PSIPROD
+          spctl --assess --verbose mac/build/PSIPROD/PSIPROD.app || true # "rejected" is expected without an Apple account
+      - name: Keep the test build in a draft release
+        if: always() && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view mac-test > /dev/null 2>&1 || gh release create mac-test --draft --title "Mac app: test build" --notes "Last build of a pull request, with pictures of the app. Not published."
+          for file in mac/build/*.dmg shots/*.png; do if [ -e "$file" ]; then gh release upload mac-test "$file" --clobber; fi; done
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$(ls mac/build/*.dmg)"
+          tag="$(gh release view --json tagName --jq .tagName)"
+          published="$(gh release view "$tag" --json assets --jq '.assets[].name | select(startswith("PSIPROD-Mac-"))')"
+          if [ "$published" = "$(basename "$file")" ]; then echo "Already published."; exit 0; fi
+          gh release upload "$tag" "$file"
+          for old in $published; do gh release delete-asset "$tag" "$old" --yes; done

@@ -8,6 +8,7 @@ import { Menu, PartySelect, SearchInput, SkeletonRows, TableWrap, Tabs, Td, Th, 
 import { CONTRACT_STATUS, ContractStatusPill } from "./ContractParts";
 import type { Contract, ContractStatus } from "./types";
 import { tr, trNode } from "../i18n";
+import { useRowSelect } from "../select";
 
 type Row = Pick<Contract, "id" | "number" | "client_id" | "quote_id" | "lang" | "title" | "subject" | "status" | "date" | "start_date" | "end_date" | "currency" | "total" | "total_ht" | "signed_at" | "share_token" | "client_name" | "quote_number">;
 type Tab = "all" | ContractStatus;
@@ -54,8 +55,11 @@ export function ContractList() {
     }
   };
 
+  const sel = useRowSelect({ rows: sorted, path: (r) => `admin/biz/contracts/${r.id}`, onDeleted: () => void load() });
+
   return (
     <div>
+      {sel.bar}
       <PageHeader
         title={tr("Contrats")}
         description={tr("Contrats de prestation (FR / AR / EN) selon le droit marocain : calendrier, prix, échéancier de paiement, signatures. Créez-les depuis un devis en un clic.")}
@@ -114,7 +118,7 @@ export function ContractList() {
           ) : (
             <tbody>
               {sorted.map((k) => (
-                <tr key={k.id} className="transition-colors hover:bg-fg/[0.015]">
+                <tr key={k.id} {...sel.row(k)} className="transition-colors hover:bg-fg/[0.015]">
                   <Td>
                     <Link to={`/admin/sales/contracts/${k.id}`} className="font-semibold hover:text-brand-600">
                       {k.number}

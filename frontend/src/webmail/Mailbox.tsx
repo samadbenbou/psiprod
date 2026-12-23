@@ -413,6 +413,11 @@ export function Mailbox() {
                   onOpen={(m) => void openRow(m)}
                   onStar={(m) => void star(m)}
                   onAction={actChecked}
+                  onSwipe={async (m, action) => {
+                    if (action !== "delete") return act([m], action);
+                    check(new Set([m.id]));
+                    setConfirming("delete");
+                  }}
                   onRetry={() => void load()}
                   onEmptyTrash={() => setEmptying(true)}
                 />
