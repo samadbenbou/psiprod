@@ -5,7 +5,7 @@ import { useAdmin } from "./context";
 import { ROLES, roleLabel } from "./roles";
 import { Avatar, PasswordStrength, generatePassword } from "./security-ui";
 import { Badge, Button, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "./ui";
-import { tr, trNode } from "./i18n";
+import { tr, trNode, uiLang } from "./i18n";
 
 type UserRow = {
   id: number;
@@ -17,10 +17,13 @@ type UserRow = {
   created_at: string;
   totp_enabled?: boolean;
   passkeys?: number;
+  team_id?: number | null;
 };
 
-type Form = { name: string; email: string; role: string; avatar: string; password: string };
-const EMPTY: Form = { name: "", email: "", role: "editor", avatar: "", password: "" };
+type Profile = { id: number; name: string; role_en: string; role_fr: string; role_ar: string };
+
+type Form = { name: string; email: string; role: string; avatar: string; password: string; team_id: number | null };
+const EMPTY: Form = { name: "", email: "", role: "editor", avatar: "", password: "", team_id: null };
 
 /** Password field with "generate" and "copy" buttons (used when an administrator sets a password). */
 function NewPassword({ value, onChange, required }: { value: string; onChange: (v: string) => void; required?: boolean }) {
@@ -55,7 +58,7 @@ export function UsersPage() {
   const fb = useFeedback();
   const { user: me, setUser, has } = useAdmin();
   const secure = has("security");
-  const { data, loading, reload } = useLoad<{ items: UserRow[]; mail?: boolean }>("admin/users");
+  const { data, loading, reload } = useLoad<{ items: UserRow[]; team?: Profile[]; mail?: boolean }>("admin/users");
   const [editing, setEditing] = useState<UserRow | "new" | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -63,7 +66,7 @@ export function UsersPage() {
 
   const open = (u: UserRow | "new") => {
     setEditing(u);
-    setForm(u === "new" ? EMPTY : { name: u.name, email: u.email, role: u.role || "admin", avatar: u.avatar || "", password: "" });
+    setForm(u === "new" ? EMPTY : { name: u.name, email: u.email, role: u.role || "admin", avatar: u.avatar || "", password: "", team_id: u.team_id ?? null });
   };
 
   const save = async () => {
@@ -74,7 +77,7 @@ export function UsersPage() {
         await api("admin/users", { method: "POST", json: form });
         fb.success(`${form.name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.`);
       } else {
-        const json: Partial<Form> = { name: form.name, email: form.email, avatar: form.avatar };
+        const json: Partial<Form> = { name: form.name, email: form.email, avatar: form.avatar, team_id: form.team_id };
         if (editing.id !== me?.id) json.role = form.role;
         if (form.password) json.password = form.password;
         const r = await api<{ item: UserRow }>(`admin/users/${editing.id}`, { method: "PUT", json });
@@ -254,6 +257,24 @@ export function UsersPage() {
               <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" />
             </Field>
           </div>
+          {!!data?.team?.length && (
+            <Field label={tr("Profil de la page Équipe")} hint={tr("Dans le live chat, le client voit le nom, le poste et la photo de ce profil.")}>
+              <Select
+                value={form.team_id ?? ""}
+                onChange={(e) => {
+                  const p = data.team?.find((x) => x.id === Number(e.target.value));
+                  setForm({ ...form, team_id: p?.id ?? null, name: form.name.trim() || p?.name || "" });
+                }}
+              >
+                <option value="">{tr("Aucun")}</option>
+                {data.team.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {[p.name, p[`role_${uiLang()}`] || p.role_fr].filter(Boolean).join(" · ")}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field label={tr("Rôle")} hint={self ? tr("Vous ne pouvez pas modifier votre propre rôle.") : ROLES.find((r) => r.value === form.role)?.text}>
             <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} disabled={self}>
               {ROLES.map((r) => (

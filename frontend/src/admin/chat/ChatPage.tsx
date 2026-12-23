@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
-import { api } from "../../lib/api";
+import { ApiError, api } from "../../lib/api";
 import type { Lang } from "../../lib/types";
 import { cn } from "../../lib/utils";
 import { useAdmin } from "../context";
@@ -27,6 +27,9 @@ type Conv = {
   needs_reply: boolean;
   handoff: boolean;
   bot_paused: boolean;
+  /** Admin user who accepted the chat. */
+  agent_id: number | null;
+  agent_name: string;
   unread_admin: number;
   last_message_at: string;
   last_visitor_at: string | null;
@@ -34,6 +37,7 @@ type Conv = {
   online: boolean;
   last_body?: string | null;
   last_sender?: string | null;
+  last_agent?: string | null;
   message_count?: number;
 };
 
@@ -255,6 +259,7 @@ const FILTERS: { id: Status; label: string }[] = [
 
 function Inbox({ onChange }: { onChange: () => void }) {
   const fb = useFeedback();
+  const { user } = useAdmin();
   const [params, setParams] = useSearchParams();
   const activeId = Number(params.get("c")) || null;
   const [status, setStatus] = useState<Status>(() => (params.get("c") ? "all" : "open"));
@@ -307,7 +312,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
       d
         ? {
             ...d,
-            items: d.items.map((x) => (x.id === c.id ? { ...x, ...c, ...(last ? { last_body: last.body, last_sender: last.sender } : {}), message_count: x.message_count } : x)),
+            items: d.items.map((x) => (x.id === c.id ? { ...x, ...c, ...(last ? { last_body: last.body, last_sender: last.sender, last_agent: last.agent_name } : {}), message_count: x.message_count } : x)),
           }
         : d,
     );
@@ -368,13 +373,17 @@ function Inbox({ onChange }: { onChange: () => void }) {
                     <span className="shrink-0 text-[11px] tabular-nums text-fg/40">{ago(c.last_message_at)}</span>
                   </span>
                   <span className={cn("mt-0.5 line-clamp-2 text-[13px]", c.unread_admin > 0 ? "text-fg/80" : "text-fg/50")} dir="auto">
-                    {c.last_sender === "agent" ? tr("You: ") : c.last_sender === "bot" ? tr("Assistant: ") : ""}
+                    {c.last_sender === "agent" ? (c.agent_id && c.agent_id !== user?.id ? `${c.last_agent || c.agent_name} : ` : tr("You: ")) : c.last_sender === "bot" ? tr("Assistant: ") : ""}
                     {c.last_body || "—"}
                   </span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-1">
                     {c.needs_reply && c.status === "open" && <Badge tone="red">{tr("Needs reply")}</Badge>}
                     {c.status === "closed" && <Badge>{tr("Closed")}</Badge>}
-                    {c.bot_paused && c.status === "open" && <Badge tone="green">{tr("With team")}</Badge>}
+                    {c.agent_id ? (
+                      <Badge tone="green">{c.agent_id === user?.id ? tr("With you") : tr("With {name}", { name: c.agent_name })}</Badge>
+                    ) : (
+                      c.bot_paused && c.status === "open" && <Badge tone="green">{tr("With team")}</Badge>
+                    )}
                     <span className="text-[11px] uppercase text-fg/35">{c.lang}</span>
                   </span>
                 </span>
@@ -429,6 +438,7 @@ function Avatar({ conv, size = "md" }: { conv: Conv; size?: "md" | "lg" }) {
 
 function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBack: () => void; onPatch: (c: Conv, last?: Msg) => void; onRemoved: (id: number) => void; onChange: () => void }) {
   const fb = useFeedback();
+  const { user } = useAdmin();
   const [item, setItem] = useState<Conv | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [error, setError] = useState(false);
@@ -494,6 +504,30 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
     }
   };
 
+  /** Take the chat: the visitor sees who is with them. From a colleague, after a confirmation. */
+  const accept = async () => {
+    if (!item) return;
+    const from = item.agent_id && item.agent_id !== user?.id ? item.agent_id : null;
+    if (from) {
+      const ok = await fb.confirm({ title: "Take over this chat?", text: tr("{name} has this chat. The visitor will see that you are with them now.", { name: item.agent_name }), confirmLabel: "Take over" });
+      if (!ok) return;
+    }
+    setBusy("accept");
+    try {
+      const r = await api<{ messages: Msg[]; item: Conv }>(`admin/chat/conversations/${id}/accept`, { method: "POST", json: { from } });
+      stick.current = true;
+      merge(r.messages);
+      setItem(r.item);
+      onPatch(r.item, r.messages[r.messages.length - 1]);
+      onChange();
+    } catch (e) {
+      fb.error(e);
+      void load();
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const remove = async () => {
     if (!item) return;
     const ok = await fb.confirm({ title: "Delete this conversation?", text: `The whole conversation with ${displayName(item)} will be permanently deleted.`, confirmLabel: "Delete", danger: true });
@@ -533,7 +567,7 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
             <p className="truncate text-xs text-fg/45">
               {item.online ? <span className="font-medium text-emerald-700 dark:text-emerald-400">{tr("Online now")}</span> : <>{item.last_visitor_at ? tr("Last seen {when}", { when: timeAgo(item.last_visitor_at) }) : tr("Last seen")}</>}
               {" · "}
-              {item.bot_paused ? tr("Assistant paused") : tr("Assistant answering")}
+              {item.agent_id ? (item.agent_id === user?.id ? tr("With you") : tr("With {name}", { name: item.agent_name })) : item.bot_paused ? tr("Assistant paused") : tr("Assistant answering")}
             </p>
           </div>
           <div className="flex items-center gap-1">
@@ -592,7 +626,17 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
           {msgs.length === 0 && <p className="py-10 text-center text-sm text-fg/40">{tr("No messages.")}</p>}
         </div>
 
-        <Composer conv={item} msgs={msgs} onSent={sent} />
+        {item.agent_id !== user?.id && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-fg/[0.06] bg-raised px-4 py-2.5 text-[13px]">
+            <span className="min-w-0 flex-1 text-fg/65">
+              {item.agent_id ? tr("{name} has this chat.", { name: item.agent_name }) : tr("Nobody has this chat yet. Accept it and the visitor sees your name.")}
+            </span>
+            <Button size="sm" variant={item.agent_id ? "secondary" : "primary"} loading={busy === "accept"} onClick={() => void accept()}>
+              {item.agent_id ? tr("Take over") : tr("Accept chat")}
+            </Button>
+          </div>
+        )}
+        {(!item.agent_id || item.agent_id === user?.id) && <Composer conv={item} msgs={msgs} onSent={sent} onRefused={() => void load()} />}
       </div>
 
       <aside className="hidden w-[280px] shrink-0 overflow-y-auto border-s border-fg/[0.07] xl:block">
@@ -793,7 +837,7 @@ function chatTranscript(msgs: Msg[]) {
   return out.trim();
 }
 
-function Composer({ conv, msgs, onSent }: { conv: Conv; msgs: Msg[]; onSent: (r: { messages: Msg[]; item: Conv; emailed: boolean }) => void }) {
+function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; onRefused: () => void; onSent: (r: { messages: Msg[]; item: Conv; emailed: boolean }) => void }) {
   const fb = useFeedback();
   const { user } = useAdmin();
   const [text, setText] = useState("");
@@ -827,6 +871,8 @@ function Composer({ conv, msgs, onSent }: { conv: Conv; msgs: Msg[]; onSent: (r:
       ref.current?.focus();
     } catch (e) {
       fb.error(e);
+      // A colleague accepted it meanwhile: show who has it.
+      if (e instanceof ApiError && e.data?.error === "chat_taken") onRefused();
     } finally {
       setSending(false);
     }

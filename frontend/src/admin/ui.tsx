@@ -407,6 +407,7 @@ const ERRORS: Record<string, string> = {
   coupon_invalid: "This coupon is not valid any more.",
   amount_required: "Set the price of the booking first.",
   quote_not_sent: "The quote is saved, but the e-mail could not be sent. Try again in a moment.",
+  chat_taken: "A colleague already has this chat. Take it over to answer.",
   order_closed: "This booking is closed: its price and status cannot change any more.",
   offer_already_used: "This offer has already been used.",
   too_many_recipients: "Too many recipients at once.",

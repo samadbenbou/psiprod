@@ -168,7 +168,7 @@ These modules run on the Node.js/Postgres back end (`api/`). The PHP back end (`
 | **Leads & offer popup** | `/admin/leads`, `/admin/popup` | Every e-mail left on the website, with its coupon and conversion; welcome and promotional e-mails (promotions only reach people who agreed); homepage popup with a welcome code, off until you turn it on |
 | **Refer a friend** | `/admin/referrals` | Personal links (`?invite=CODE`), percentages, leaderboard and log; off until you turn it on |
 | **Calendar** | `/calendar` (calendar.psiprod.com), `/admin/meetings` | Day, week, month and agenda views; several calendars, sharing, repeats, invitations, rooms, holidays; booking links for clients (`/book/<name>`); client meetings in the admin; `.ics` sync. Setup: `docs/VERCEL-SETUP.md` |
-| **Live chat** | `/admin/chat`, `/admin/faqs` | Sticky chat button on every public page; the assistant answers from the FAQ; visitors can ask for a person; the team replies from the inbox; unanswered questions are listed so the FAQ can be improved |
+| **Live chat** | `/admin/chat`, `/admin/faqs` | Sticky chat button on every public page; the assistant answers from the FAQ; visitors can ask for a person; the team replies from the inbox, where one agent accepts each chat and the visitor sees their name, role and photo (Team page profile linked in **Users**); unanswered questions are listed so the FAQ can be improved |
 
 **Roles** (`/admin/users`): *Administrator* (everything), *Finance / Commercial* (business suite and staff), *HR / Recruitment* (careers, staff, inbox), *Content writer* (projects, blog, pages, texts, media), *Marketing* (blog, SEO, marketing, analytics, texts, inbox). The API enforces them; the menu only shows what a role can use.
 
