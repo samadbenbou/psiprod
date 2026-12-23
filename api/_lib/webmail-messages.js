@@ -130,14 +130,12 @@ async function folderCounts(accountId) {
   return { counts: c, folders };
 }
 
-/** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {{ id: number }} account */
-async function listMessages(req, res, account) {
-  await settleScheduled(account.id);
-  const qs = queryOf(req);
+/** Condition of the messages a list request asks for: folder, filter and search. @param {Record<string, any>} qs @param {number} accountId */
+function listWhere(qs, accountId) {
   const text = (/** @type {string} */ k) => clip(str(qs[k]).trim(), 120);
   const folder = FOLDERS.includes(str(qs.folder)) ? str(qs.folder) : 'inbox';
   /** @type {unknown[]} */
-  const params = [account.id];
+  const params = [accountId];
   const p = (/** @type {unknown} */ v) => `$${params.push(v)}`;
   const where = ['account_id = $1'];
   if (folder === 'custom') where.push(`folder = 'custom' AND is_deleted = false AND folder_id = ${p(Number(qs.folder_id) || 0)}`);
@@ -163,7 +161,14 @@ async function listMessages(req, res, account) {
   if (isDay(text('before'))) where.push(`created_at < ${p(text('before'))}::date + 1`);
   if (qs.has_attachment === '1') where.push('EXISTS (SELECT 1 FROM mail_attachments a WHERE a.message_id = mail_messages.id)');
 
-  const cond = where.join(' AND ');
+  return { folder, cond: where.join(' AND '), params };
+}
+
+/** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {{ id: number }} account */
+async function listMessages(req, res, account) {
+  await settleScheduled(account.id);
+  const qs = queryOf(req);
+  const { folder, cond, params } = listWhere(qs, account.id);
   const threads = qs.threads === '1' && folder !== 'drafts' && folder !== 'scheduled';
   const total = Number(await scalar(`SELECT COUNT(${threads ? `DISTINCT ${THREAD_KEY}` : '*'}) FROM mail_messages WHERE ${cond}`, params));
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -196,6 +201,11 @@ const FULL_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_a
  */
 export async function messagesRoute(req, res, account, seg, method) {
   if (method === 'GET' && !seg[2]) return listMessages(req, res, account);
+  // "Select all": every message of the list, on all its pages. The action then names them, so one that arrives meanwhile is left alone.
+  if (method === 'GET' && seg[2] === 'ids') {
+    const { cond, params } = listWhere(queryOf(req), account.id);
+    return sendJson(res, 200, { ids: (await rows(`SELECT id FROM mail_messages WHERE ${cond} ORDER BY id DESC LIMIT 20000`, params)).map((r) => r.id) });
+  }
   if (method === 'POST' && seg[2] === 'actions') {
     const input = await jsonBody(req);
     const ids = [...new Set((Array.isArray(input.ids) ? input.ids : []).map(Number))].filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, 500);
