@@ -257,24 +257,25 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
       {open && (
         <motion.div
           id="mobile-menu"
-          className="fixed inset-0 z-[75] flex flex-col bg-ink pt-[100px] lg:hidden"
+          className="fixed inset-0 z-[75] flex flex-col bg-ink pt-[92px] lg:hidden"
           initial={{ clipPath: "circle(0% at 100% 0%)" }}
           animate={{ clipPath: "circle(150% at 100% 0%)" }}
           exit={{ clipPath: "circle(0% at 100% 0%)" }}
           transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
         >
           <div className="pointer-events-none absolute -bottom-40 -end-40 h-[420px] w-[420px] rounded-full bg-brand/30 blur-[120px]" />
-          <nav className="container-x flex flex-1 flex-col justify-center-safe overflow-y-auto py-4" aria-label="Mobile">
+          <nav className="container-x flex flex-1 flex-col justify-center-safe overflow-y-auto py-1" aria-label="Mobile">
             {MOBILE_NAV.map((n, i) => (
               // The padding, cancelled by the negative margin, keeps Arabic descenders and French accents inside the mask.
-              // The size follows the screen height so that the ten links fit without squeezing the lines.
-              <div key={n.key} className="pointer-events-none -my-[0.35em] shrink-0 overflow-hidden text-[clamp(1.5rem,(100svh-21.5rem)/13,9.5vw)] sm:text-[clamp(1.5rem,(100svh-21.5rem)/13,3.75rem)]">
+              // The space between the links follows the screen height; the text size never changes.
+              // In Arabic, "works" starts with a high hamza right under the low hamza of "productions": it gets a little more space.
+              <div key={n.key} className="pointer-events-none -my-[0.35em] shrink-0 overflow-hidden text-[9.5vw] sm:text-6xl">
                 <motion.div className="py-[0.35em]" initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 + i * 0.06 }}>
                   <NavLink
                     to={path(n.to)}
                     end={n.to === ""}
                     onClick={onClose}
-                    className={({ isActive }) => cn("display pointer-events-auto flex items-baseline gap-4 leading-[1.2] rtl:leading-[1.45]", isActive ? "text-brand" : "text-white")}
+                    className={({ isActive }) => cn("display pointer-events-auto flex items-baseline gap-4 leading-[clamp(1.14em,(100dvh-18.5rem)/10,1.45em)]", n.key === "works" && "rtl:pt-[0.12em]", isActive ? "text-brand" : "text-white")}
                   >
                     <span className="text-sm font-medium text-white/40 tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                     {t(`nav.${n.key}`)}
@@ -284,7 +285,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             ))}
           </nav>
           <motion.div
-            className="container-x flex flex-wrap items-end justify-between gap-6 border-t border-white/10 py-8"
+            className="container-x flex flex-wrap items-end justify-between gap-x-2 gap-y-6 border-t border-white/10 py-5 sm:py-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
@@ -294,7 +295,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
               {(settings.phones || []).slice(0, 1).map((p) => (
                 <a key={p} href={`tel:${p.replace(/[^+\d]/g, "")}`} className="block" dir="ltr">{p}</a>
               ))}
-              <div className="flex gap-3 pt-3">
+              <div className="flex gap-2 pt-3 min-[410px]:gap-3">
                 {SOCIAL_ORDER.filter((s) => socials[s]).slice(0, 5).map((s) => (
                   <a key={s} href={socials[s]} target="_blank" rel="noreferrer" aria-label={socialLabel(s)} className="grid h-9 w-9 place-items-center rounded-full border border-white/15">
                     <SocialIcon name={s} className="h-4 w-4" />
