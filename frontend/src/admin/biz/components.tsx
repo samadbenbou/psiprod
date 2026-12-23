@@ -1,11 +1,12 @@
 /** Building blocks shared by the commercial module pages. */
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { Button, Field, Icon, IconButton, Input, Modal, Select, Textarea, Toggle, useFeedback } from "../ui";
 import { CURRENCY_LABEL, DOC_META, METHODS, PAY_STATUS, STATUS_META, dateFr, money, round2, statusLabel, today, type Tone } from "./calc";
+import { checkIce } from "./client-fields";
 import { useBiz } from "./store";
 import type { BizDoc, DocType, Party } from "./types";
 import { tr, trNode } from "../i18n";
@@ -454,6 +455,18 @@ export function PartySelect({
   );
 }
 
+const RcScanBox = lazy(() => import("./RcScan").then((m) => ({ default: m.RcScanBox })));
+
+/** Data opened in the form. `_review`: fields to check, highlighted (sent by the client). `form_id`: the client form they come from. */
+export type PartyDraft = Partial<Party> & { _review?: string[]; form_id?: number };
+
+const RC_WARNING: Record<string, string> = {
+  ice_invalid: "L’ICE lu semble faux : comparez-le chiffre par chiffre avec le document.",
+  ice_missing: "ICE non trouvé dans le document.",
+  rc_missing: "Numéro de RC non trouvé dans le document.",
+  if_number_missing: "Identifiant fiscal non trouvé dans le document.",
+};
+
 const emptyParty = (kind: "clients" | "suppliers"): Partial<Party> => ({
   type: "company",
   name: "",
@@ -485,22 +498,33 @@ export function PartyModal({
 }: {
   kind: "clients" | "suppliers";
   open: boolean;
-  initial: Partial<Party> | null;
+  initial: PartyDraft | null;
   onClose: () => void;
   onSaved: (p: Party) => void;
 }) {
   const fb = useFeedback();
-  const [f, setF] = useState<Partial<Party>>(emptyParty(kind));
+  const [f, setF] = useState<PartyDraft>(emptyParty(kind));
+  const [scan, setScan] = useState(false);
+  const [read, setRead] = useState<{ warnings: string[]; existing: { id: number; name: string } | null } | null>(null);
+  const [review, setReview] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [tried, setTried] = useState(false);
   useEffect(() => {
     if (open) {
-      setF({ ...emptyParty(kind), ...(initial || {}) });
+      const { _review = [], ...data } = initial || {};
+      setF({ ...emptyParty(kind), ...data });
+      setReview(_review);
+      setScan(false);
+      setRead(null);
       setTried(false);
     }
   }, [open, initial, kind]);
   const set = <K extends keyof Party>(k: K, v: Party[K]) => setF((x) => ({ ...x, [k]: v }));
   const isClient = kind === "clients";
+  const company = f.type === "company";
+  const ice = checkIce(f.ice || "");
+  /** Amber border on a field to check. */
+  const mark = (k: keyof Party) => (review.includes(k) ? "border-amber-500/80! bg-amber-400/[0.08]!" : "");
   const save = async () => {
     setTried(true);
     if (!f.name?.trim()) return;
@@ -536,6 +560,48 @@ export function PartyModal({
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
+        {isClient &&
+          (scan ? (
+            <Suspense fallback={<div className="h-40 sm:col-span-2" />}>
+              <RcScanBox
+                onCancel={() => setScan(false)}
+                onDone={(r) => {
+                  setF((x) => ({ ...x, ...r.fields, type: "company" }));
+                  setReview(Object.keys(r.fields));
+                  setRead(r);
+                  setScan(false);
+                }}
+              />
+            </Suspense>
+          ) : (
+            <button type="button" onClick={() => setScan(true)} className="flex items-center gap-3 rounded-xl border border-dashed border-brand/40 bg-brand/[0.03] px-4 py-3 text-start hover:bg-brand/[0.06] sm:col-span-2">
+              <Icon name="upload" className="h-5 w-5 shrink-0 text-brand-600" />
+              <span>
+                <span className="block text-sm font-semibold">{tr("Remplir avec le RC (PDF ou photo)")}</span>
+                <span className="block text-xs text-fg/55">{tr("L’IA lit la raison sociale, l’ICE, l’IF, le RC, l’adresse… et vous vérifiez.")}</span>
+              </span>
+            </button>
+          ))}
+        {review.length > 0 && (
+          <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-4 py-3 text-sm sm:col-span-2" role="status">
+            <p className="font-semibold">{read ? tr("Champs remplis depuis le document : vérifiez ceux en orange, puis enregistrez.") : tr("Champs changés par le client : vérifiez ceux en orange, puis enregistrez.")}</p>
+            {read && read.warnings.length > 0 && (
+              <ul className="mt-1 list-disc ps-5 text-fg/70">
+                {read.warnings.map((w) => (
+                  <li key={w}>{tr(RC_WARNING[w] || w)}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {read?.existing && read.existing.id !== f.id && (
+          <p className="rounded-xl border border-brand/20 bg-brand/[0.06] px-4 py-3 text-sm sm:col-span-2" role="alert">
+            {tr("Ce client existe déjà :")}{" "}
+            <Link to={`/admin/sales/clients/${read.existing.id}`} onClick={onClose} className="font-semibold underline">
+              {read.existing.name}
+            </Link>
+          </p>
+        )}
         <Field label={tr("Type")}>
           <div className="grid grid-cols-2 gap-1 rounded-lg bg-fg/[0.05] p-1">
             {(["company", "individual"] as const).map((t) => (
@@ -554,18 +620,18 @@ export function PartyModal({
           <Input value={f.code || ""} onChange={(e) => set("code", e.target.value)} placeholder={isClient ? tr("CLT-001") : tr("FRS-001")} />
         </Field>
         <Field label={f.type === "company" ? tr("Raison sociale") : tr("Nom complet")} required className="sm:col-span-2">
-          <Input value={f.name || ""} onChange={(e) => set("name", e.target.value)} aria-invalid={tried && !f.name?.trim()} className={tried && !f.name?.trim() ? "border-brand" : ""} autoFocus />
+          <Input value={f.name || ""} onChange={(e) => set("name", e.target.value)} aria-invalid={tried && !f.name?.trim()} className={tried && !f.name?.trim() ? "border-brand" : mark("name")} autoFocus />
         </Field>
         {f.type === "company" && (
           <Field label={tr("Contact")}>
-            <Input value={f.contact_name || ""} onChange={(e) => set("contact_name", e.target.value)} placeholder={tr("Nom de l’interlocuteur")} />
+            <Input value={f.contact_name || ""} className={mark("contact_name")} onChange={(e) => set("contact_name", e.target.value)} placeholder={tr("Nom de l’interlocuteur")} />
           </Field>
         )}
         <Field label={tr("E-mail")}>
-          <Input type="email" value={f.email || ""} onChange={(e) => set("email", e.target.value)} />
+          <Input type="email" value={f.email || ""} className={mark("email")} onChange={(e) => set("email", e.target.value)} />
         </Field>
         <Field label={tr("Téléphone / WhatsApp")}>
-          <Input type="tel" value={f.phone || ""} onChange={(e) => set("phone", e.target.value)} placeholder="+212 6…" />
+          <Input type="tel" value={f.phone || ""} className={mark("phone")} onChange={(e) => set("phone", e.target.value)} placeholder="+212 6…" />
         </Field>
         {!isClient && (
           <Field label={tr("Catégorie")}>
@@ -573,25 +639,40 @@ export function PartyModal({
           </Field>
         )}
         <Field label={tr("Adresse")} className="sm:col-span-2">
-          <Textarea rows={2} value={f.address || ""} onChange={(e) => set("address", e.target.value)} />
+          <Textarea rows={2} value={f.address || ""} className={mark("address")} onChange={(e) => set("address", e.target.value)} />
         </Field>
         <Field label={tr("Ville")}>
-          <Input value={f.city || ""} onChange={(e) => set("city", e.target.value)} />
+          <Input value={f.city || ""} className={mark("city")} onChange={(e) => set("city", e.target.value)} />
         </Field>
         <Field label={tr("Pays")}>
-          <Input value={f.country || ""} onChange={(e) => set("country", e.target.value)} />
+          <Input value={f.country || ""} className={mark("country")} onChange={(e) => set("country", e.target.value)} />
         </Field>
-        <Field label="I.C.E" hint={tr("Identifiant Commun de l’Entreprise (15 chiffres).")}>
-          <Input value={f.ice || ""} onChange={(e) => set("ice", e.target.value)} inputMode="numeric" />
+        <Field label="I.C.E" hint={ice === "key" ? <span className="text-brand-600">{tr("Cet ICE semble faux : vérifiez les chiffres.")}</span> : tr("Identifiant Commun de l’Entreprise (15 chiffres).")}>
+          <Input value={f.ice || ""} className={mark("ice")} onChange={(e) => set("ice", e.target.value)} inputMode="numeric" />
         </Field>
         {isClient && (
           <>
             <Field label="R.C">
-              <Input value={f.rc || ""} onChange={(e) => set("rc", e.target.value)} />
+              <Input value={f.rc || ""} className={mark("rc")} onChange={(e) => set("rc", e.target.value)} />
             </Field>
             <Field label="I.F">
-              <Input value={f.if_number || ""} onChange={(e) => set("if_number", e.target.value)} />
+              <Input value={f.if_number || ""} className={mark("if_number")} onChange={(e) => set("if_number", e.target.value)} />
             </Field>
+            {company &&
+              (
+                [
+                  ["rc_court", "Tribunal du RC"],
+                  ["legal_form", "Forme juridique"],
+                  ["capital", "Capital social"],
+                  ["tp_number", "Taxe professionnelle"],
+                  ["cnss_number", "CNSS"],
+                  ["activity", "Activité"],
+                ] as const
+              ).map(([k, label]) => (
+                <Field key={k} label={tr(label)}>
+                  <Input value={f[k] || ""} className={mark(k)} onChange={(e) => set(k, e.target.value)} />
+                </Field>
+              ))}
             <Field label={tr("Devise de facturation")}>
               <Select value={f.currency || "MAD"} onChange={(e) => set("currency", e.target.value as Party["currency"])}>
                 {Object.entries(CURRENCY_LABEL).map(([k, v0]) => [k, tr(v0)] as const).map(([k, v]) => (

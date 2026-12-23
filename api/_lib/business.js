@@ -24,6 +24,7 @@ import { logActivity } from './activity.js';
 import { mailConfigured, sendMail } from './mail.js';
 import { forgetVerifications, verificationAction, verificationFor } from './verify.js';
 import { staffBankIds } from './bank-ids.js';
+import { clientCardsRoute, closeForm, publicClient, submitClientForm } from './client-cards.js';
 
 // ------------------------------------------------------------------ constants
 
@@ -661,6 +662,7 @@ const TABLES = {
     fields: {
       code: ['str', 30], type: ['str', 20, ['company', 'individual']], name: ['str', 190], contact_name: ['str', 190], email: ['str', 190],
       phone: ['str', 60], address: ['text'], city: ['str', 120], country: ['str', 120], ice: ['str', 30], rc: ['str', 40], if_number: ['str', 40],
+      legal_form: ['str', 60], capital: ['str', 60], rc_court: ['str', 120], tp_number: ['str', 40], cnss_number: ['str', 40], activity: ['str', 255],
       currency: ['str', 3, CURRENCIES], payment_terms: ['int'], notes: ['text'], active: ['bool'],
     },
   },
@@ -1326,6 +1328,11 @@ export async function bizRoute(req, res, me, seg, method) {
     case 'suppliers': {
       const isClient = resource === 'clients';
       const def = TABLES[resource];
+      if (isClient && action) {
+        const done = await clientCardsRoute(req, me, method, id, action, seg[id ? 5 : 4] || '', input);
+        if (done) return ok(done);
+        break;
+      }
       if (!id && method === 'GET') {
         const list = await rows(`SELECT * FROM ${def.table} ORDER BY ${def.order}`);
         const bal = isClient ? await clientBalances() : await supplierDebts();
@@ -1333,7 +1340,11 @@ export async function bizRoute(req, res, me, seg, method) {
           items: list.map((r) => ({ ...r, ...(bal.get(Number(r.id)) || (isClient ? { invoiced: 0, paid: 0, credited: 0, open_credit: 0, remaining: 0, overdue: 0, count: 0, last_date: null } : { debt: Number(r.opening_balance) || 0, overdue: 0, purchased: 0, paid: 0, count: 0, next_due: null })) })),
         });
       }
-      if (!id && method === 'POST') return ok({ item: await createRow(resource, input, me) }, 201);
+      if (!id && method === 'POST') {
+        const item = await createRow(resource, input, me);
+        if (isClient) await closeForm(input.form_id, item.id);
+        return ok({ item }, 201);
+      }
       if (id && !action && method === 'GET') {
         const item = await one(`SELECT * FROM ${def.table} WHERE id = $1`, [id]);
         if (!item) fail(404, 'not_found');
@@ -1346,7 +1357,11 @@ export async function bizRoute(req, res, me, seg, method) {
         const bal = isClient ? (await clientBalances()).get(id) : (await supplierDebts()).get(id);
         return ok({ item: { ...item, ...(bal || {}) }, documents: docs, payments, expenses });
       }
-      if (id && !action && (method === 'PUT' || method === 'PATCH')) return ok({ item: await updateRow(resource, id, input, me) });
+      if (id && !action && (method === 'PUT' || method === 'PATCH')) {
+        const item = await updateRow(resource, id, input, me);
+        if (isClient) await closeForm(input.form_id, id);
+        return ok({ item });
+      }
       if (id && !action && method === 'DELETE') {
         const used = Number(await scalar(`SELECT COUNT(*) FROM biz_documents WHERE ${isClient ? 'client_id' : 'supplier_id'} = $1`, [id]));
         const usedExp = isClient ? 0 : Number(await scalar('SELECT COUNT(*) FROM biz_expenses WHERE supplier_id = $1', [id]));
@@ -1823,7 +1838,7 @@ async function documentsRoute(req, res, me, id, action, method, q, input) {
 }
 
 /**
- * Public read-only shared document: GET /api/doc/<token>
+ * Public read-only shared document: GET /api/doc/<token> (also contracts, client cards, and the client's form: POST)
  * The token is unguessable (144 bits); revoking it (DELETE …/share) disables the link.
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
@@ -1831,13 +1846,13 @@ async function documentsRoute(req, res, me, id, action, method, q, input) {
  * @param {string} method
  */
 export async function publicDocRoute(req, res, seg, method) {
-  void req;
   const token = seg[1] || '';
-  if (method !== 'GET' || !/^[A-Za-z0-9_-]{16,64}$/.test(token)) fail(404, 'not_found');
+  if (!['GET', 'POST'].includes(method) || !/^[A-Za-z0-9_-]{16,64}$/.test(token)) fail(404, 'not_found');
+  if (method === 'POST') return submitClientForm(req, res, token);
   const row = await one(`${DOC_SELECT} WHERE d.share_token = $1`, [token]);
   if (!row) {
-    // Shared contracts use the same /doc/<token> page.
-    const contract = await (await import('./contracts.js')).publicContract(token);
+    // Shared contracts, client cards and client forms use the same /doc/<token> page.
+    const contract = (await (await import('./contracts.js')).publicContract(token)) || (await publicClient(token, bizSettings));
     if (!contract) fail(404, 'not_found');
     return sendJson(res, 200, contract, { 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' });
   }

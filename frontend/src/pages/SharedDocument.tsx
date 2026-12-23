@@ -8,10 +8,13 @@ import { api } from "../lib/api";
 import { DOC_META, dateFr, money } from "../admin/biz/calc";
 import { DocumentView, PrintStage, ScaledPaper } from "../admin/biz/DocumentView";
 import { downloadBlob, pdfName, printStage, renderPdf } from "../admin/biz/pdf";
+import type { ClientPayload } from "../admin/biz/SharedClient";
 import type { BizDoc, ContractRenderData, DocRenderData, Party } from "../admin/biz/types";
 
 /** Shared contracts use the same /doc/<token> links (payload `kind: "contract"`). */
 const SharedContract = lazy(() => import("../admin/biz/SharedContract"));
+/** Client cards (QR code) and forms filled in by a client: `kind: "client"` and `kind: "client_form"`. */
+const SharedClient = lazy(() => import("../admin/biz/SharedClient"));
 
 type Payload = { document: BizDoc & { lines: DocRenderData["doc"]["lines"] }; party: Partial<Party> | null; biz: DocRenderData["biz"] };
 
@@ -21,6 +24,7 @@ export default function SharedDocument() {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [contract, setContract] = useState<ContractRenderData | null>(null);
+  const [client, setClient] = useState<ClientPayload | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,6 +34,7 @@ export default function SharedDocument() {
         if (!live) return;
         const c = r as unknown as ContractRenderData & { kind?: string };
         if (c.kind === "contract") return setContract({ contract: c.contract, party: c.party, biz: c.biz });
+        if (c.kind === "client" || c.kind === "client_form") return setClient(r as unknown as ClientPayload);
         setData({ doc: r.document, party: r.party, biz: r.biz });
         document.title = `${DOC_META[r.document.type].label} ${r.document.number} — ${r.biz.company.name}`;
       })
@@ -64,6 +69,13 @@ export default function SharedDocument() {
     return (
       <Suspense fallback={<main className="min-h-screen bg-[#ececef]" />}>
         <SharedContract data={contract} />
+      </Suspense>
+    );
+
+  if (client)
+    return (
+      <Suspense fallback={<main className="min-h-screen bg-[#f4f4f5]" />}>
+        <SharedClient data={client} token={token} />
       </Suspense>
     );
 

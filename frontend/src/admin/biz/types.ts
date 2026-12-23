@@ -91,6 +91,14 @@ export type Party = {
   ice: string;
   rc?: string;
   if_number?: string;
+  legal_form?: string;
+  capital?: string;
+  rc_court?: string;
+  tp_number?: string;
+  cnss_number?: string;
+  activity?: string;
+  /** Public card behind the QR code; null when it is not shared. */
+  card_token?: string | null;
   category?: string;
   currency?: Currency;
   payment_terms: number;

@@ -10,7 +10,7 @@
  * browser can tell new from already-seen without any server-side "seen" state.
  *
  * Roles: contact messages and live chat need the inbox section, applications the careers section,
- * online bookings the orders section.
+ * online bookings the orders section, client forms the commercial module.
  */
 import { sendJson } from './http.js';
 import { rows, one } from './db.js';
@@ -159,6 +159,14 @@ export async function notificationsRoute(req, res, me) {
       });
     }
     counts.orders = Number((await one(`SELECT COUNT(*) AS n FROM service_orders WHERE status = 'new'`))?.n || 0);
+  }
+
+  if (can(me.role, 'biz')) {
+    const forms = await rows(`SELECT id, data, submitted_at FROM biz_client_forms WHERE status = 'submitted' ORDER BY id DESC LIMIT 10`);
+    for (const f of forms) {
+      const d = JSON.parse(f.data);
+      items.push({ key: `client_form:${f.id}`, kind: 'client_form', id: Number(f.id), title: clip(d.name, 80), text: clip(d.city), at: f.submitted_at, unread: true, to: `/admin/sales/clients?form=${f.id}` });
+    }
   }
 
   items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
