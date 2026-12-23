@@ -1,6 +1,6 @@
 import { motion, useInView, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
-import { cn, IS_TOUCH } from "../lib/utils";
+import { cn, IS_TOUCH, wordsOf } from "../lib/utils";
 
 type Props = { text: string; className?: string; highlight?: number };
 
@@ -12,7 +12,7 @@ export function ScrollRevealText(props: Props) {
 function TimedRevealText({ text, className = "", highlight = 0 }: Props) {
   const ref = useRef<HTMLParagraphElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -25% 0px" });
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = wordsOf(text);
   // The whole paragraph takes at most 1.6 seconds, whatever its length.
   const step = Math.min(45, 1600 / words.length);
   return (
@@ -36,7 +36,7 @@ function TimedRevealText({ text, className = "", highlight = 0 }: Props) {
 function ScrolledRevealText({ text, className = "", highlight = 0 }: Props) {
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = wordsOf(text);
   return (
     <p ref={ref} className={className}>
       <span className="sr-only">{text}</span>

@@ -1,6 +1,6 @@
 import { motion, useInView } from "motion/react";
 import { useRef, type CSSProperties, type ElementType, type ReactNode, type Ref } from "react";
-import { cn } from "../lib/utils";
+import { cn, wordsOf } from "../lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -31,7 +31,7 @@ export function RevealText({
 }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once, margin: "0px 0px -10% 0px" });
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = wordsOf(text);
   const show = inView && start;
   return (
     <Tag ref={ref} className={className}>
