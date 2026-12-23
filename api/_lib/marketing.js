@@ -11,6 +11,7 @@
 import { waitUntil } from '@vercel/functions';
 import { recordEvent } from './analytics.js';
 import { query, rateLimit, rows, one, settingsAll, settingSet } from './db.js';
+import { saveLead } from './promo.js';
 import { LANGS, charLength, clientIp, fail, isEmail, jsonBody, queryOf, sendJson, str } from './http.js';
 
 const clean = (/** @type {unknown} */ v, /** @type {number} */ n) => [...str(v).trim()].slice(0, n).join('');
@@ -40,6 +41,8 @@ export async function newsletterRoute(req, res, method) {
        name = CASE WHEN EXCLUDED.name <> '' THEN EXCLUDED.name ELSE subscribers.name END`,
     [email, clean(input.name, 190), lang, source, ip],
   );
+  // Every sign-up is also a lead (/admin/leads); subscribing is the consent, as the form says.
+  await saveLead({ query }, { email, name: clean(input.name, 190), lang, source, consent: true, ip });
   if (!existing || existing.status !== 'subscribed') waitUntil(recordEvent(req, 'newsletter', str(input.path) || '/').catch(() => {}));
   return sendJson(res, 201, { ok: true, already: !!existing && existing.status === 'subscribed' });
 }
@@ -73,7 +76,6 @@ export const MARKETING_DEFAULTS = {
   bing_site_verification: '',
   facebook_domain_verification: '',
   pinterest_verification: '',
-  consent_banner: true,
   newsletter: true,
   noindex: false,
   og_image: '',
@@ -93,7 +95,7 @@ function cleanMarketing(/** @type {Record<string, any>} */ input, /** @type {Rec
     if (v && !re.test(v)) errors[k] = 'invalid';
     else out[k] = v;
   }
-  for (const k of ['consent_banner', 'newsletter', 'noindex']) if (k in input) out[k] = !!input[k];
+  for (const k of ['newsletter', 'noindex']) if (k in input) out[k] = !!input[k];
   if ('og_image' in input) {
     const v = clean(input.og_image, 255);
     if (v && !/^(\/|https:\/\/)[^\s"'<>]+$/.test(v)) errors.og_image = 'invalid';
@@ -254,7 +256,7 @@ function safeJson(/** @type {unknown} */ v) {
 const subscriberOut = (r) => ({ id: r.id, email: r.email, name: r.name, lang: r.lang, source: r.source, status: r.status, created_at: r.created_at });
 
 /** CSV cell: quoted, and neutralised against spreadsheet formula injection. */
-const csvCell = (/** @type {unknown} */ v) => {
+export const csvCell = (/** @type {unknown} */ v) => {
   let s = v == null ? '' : String(v);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
@@ -331,6 +333,7 @@ export async function marketingAdminRoute(req, res, me, seg, method) {
        ON CONFLICT (email) DO UPDATE SET status = 'subscribed' RETURNING *`,
       [email, clean(input.name, 190), lang],
     );
+    await saveLead({ query }, { email, name: clean(input.name, 190), lang, source: 'admin', consent: true });
     return sendJson(res, 201, { item: subscriberOut(row) });
   }
   if (id !== null && (method === 'PUT' || method === 'PATCH')) {
@@ -339,10 +342,12 @@ export async function marketingAdminRoute(req, res, me, seg, method) {
     if (!['subscribed', 'unsubscribed'].includes(status)) fail(422, 'validation', { fields: { status: 'invalid' } });
     const row = await one('UPDATE subscribers SET status = $1 WHERE id = $2 RETURNING *', [status, id]);
     if (!row) fail(404, 'not_found');
+    await query('UPDATE leads SET marketing_consent = $2 WHERE email = $1', [row.email, status === 'subscribed']);
     return sendJson(res, 200, { item: subscriberOut(row) });
   }
   if (id !== null && method === 'DELETE') {
-    await query('DELETE FROM subscribers WHERE id = $1', [id]);
+    const row = await one('DELETE FROM subscribers WHERE id = $1 RETURNING email', [id]);
+    if (row) await query('UPDATE leads SET marketing_consent = false WHERE email = $1', [row.email]);
     return sendJson(res, 200, { ok: true });
   }
   fail(id === null && sub !== '' ? 404 : 405, id === null && sub !== '' ? 'not_found' : 'method_not_allowed');

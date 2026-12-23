@@ -7,8 +7,8 @@ import { Logo, Wordmark } from "./Logo";
 import { SOCIAL_ORDER, SocialIcon, socialLabel, ArrowUpRight } from "./Icons";
 import { useLenis, scrollToTop } from "./SmoothScroll";
 import { NewsletterBand } from "./marketing/Newsletter";
-import { openCookieSettings } from "./marketing/Tracking";
-import { hasTags } from "./marketing/tags";
+import { openCookieSettings } from "./marketing/CookieBanner";
+import { openReferral } from "./marketing/offers";
 
 const FOOTER_NAV = [
   { key: "home", to: "" },
@@ -135,7 +135,12 @@ export function Footer() {
               {t(`nav.${n.key}`)}
             </Link>
           ))}
-          {hasTags(settings.marketing) && settings.marketing?.consent_banner !== false && (
+          {settings.promo?.referral && (
+            <button type="button" onClick={openReferral} className="hover:text-white">
+              {t("referral.link")}
+            </button>
+          )}
+          {settings.promo?.cookies.enabled && (
             <button type="button" onClick={openCookieSettings} className="hover:text-white">
               {t("cookies.settings")}
             </button>

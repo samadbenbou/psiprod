@@ -14,6 +14,8 @@ const EASE = [0.76, 0, 0.24, 1] as const;
 
 /** Live chat widget: its own chunk, loaded once the site data is ready. */
 const LiveChat = lazy(() => import("./LiveChat"));
+/** Offer popup, invitations and the referral window. */
+const Offers = lazy(() => import("./marketing/OfferLayer"));
 
 export const IntroContext = { done: false };
 
@@ -88,6 +90,7 @@ function Shell({ lang }: { lang: string }) {
       {ready && (
         <Suspense fallback={null}>
           <LiveChat />
+          <Offers />
         </Suspense>
       )}
       <div className="grain" aria-hidden="true" />

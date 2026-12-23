@@ -36,7 +36,7 @@ import { tr, trNode } from "./i18n";
 
 type Row = Record<string, unknown> & { id: number };
 
-type FieldType = "text" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "date" | "select" | "seo" | "captions" | "trtext" | "ref" | "videolink" | "videos";
+type FieldType = "text" | "price" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "date" | "select" | "seo" | "captions" | "trtext" | "ref" | "videolink" | "videos";
 
 type FieldDef = {
   label: string;
@@ -175,14 +175,16 @@ export const RESOURCES: Record<string, ResourceDef> = {
       icon: { label: "Icon", type: "icon" },
       image: { label: "Image", type: "image" },
       active: { label: "Published", type: "toggle" },
+      online_price: { label: "Online price (MAD)", type: "price", placeholder: "On quote", hint: "Shown on the website and used for online bookings and promo codes. Leave empty for “On quote”: you set the amount in the booking." },
       ...SEO_FIELDS,
     },
     main: [{ title: "Content", fields: ["title", "summary", "body", "deliverables"], translated: true }, SEO_CARD],
     side: [
       { title: "Publishing", fields: ["active", "slug"] },
+      { title: "Online booking", fields: ["online_price"] },
       { title: "Appearance", fields: ["icon", "image"] },
     ],
-    defaults: { slug: "", icon: "branding", image: "", active: true, ...trDefaults("title", "summary", "body", "deliverables", "seo_title", "seo_description", "seo_keywords"), ...SEO_DEFAULTS },
+    defaults: { slug: "", icon: "branding", image: "", online_price: 0, active: true, ...trDefaults("title", "summary", "body", "deliverables", "seo_title", "seo_description", "seo_keywords"), ...SEO_DEFAULTS },
     title: (r) => String(r.title_en || "Untitled"),
     subtitle: (r) => String(r.summary_en || "").slice(0, 110),
     image: (r) => String(r.image || ""),
@@ -967,6 +969,12 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
           <Field key={name} label={label} hint={trNode(f.hint)} required={required} action={ai}>
             <Input value={String(value ?? "")} onChange={(e) => set(key, e.target.value)} placeholder={f.placeholder} dir={isAr ? "rtl" : "ltr"} type={f.type === "url" ? "url" : "text"} className={errCls} />
             {err && <p className="mt-1 text-xs text-brand-600">{tr("This field is required.")}</p>}
+          </Field>
+        );
+      case "price":
+        return (
+          <Field key={name} label={label} hint={trNode(f.hint)}>
+            <Input type="number" min={0} step={1} value={value ? String(value) : ""} onChange={(e) => set(key, Math.max(0, Math.round(Number(e.target.value)) || 0))} placeholder={f.placeholder} />
           </Field>
         );
       case "textarea":

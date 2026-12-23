@@ -7,9 +7,9 @@ import { Badge, Button, Card, Field, Icon, Input, Loading, PageHeader, SaveBar, 
 import { tr, trNode } from "../i18n";
 
 type Key = keyof MarketingSettings;
-type Tag = { key: Key; name: string; placeholder: string; hint: string; re: RegExp; where: string };
+export type Tag = { key: Key; name: string; placeholder: string; hint: string; re: RegExp; where: string };
 
-const TAGS: Tag[] = [
+export const TAGS: Tag[] = [
   { key: "ga4_id", name: "Google Analytics 4", placeholder: "G-XXXXXXXXXX", hint: "Measurement ID", re: /^(G|AW)-[A-Z0-9]{4,20}$/i, where: "Analytics → Admin → Data streams → Web" },
   { key: "gtm_id", name: "Google Tag Manager", placeholder: "GTM-XXXXXXX", hint: "Container ID", re: /^GTM-[A-Z0-9]{4,12}$/i, where: "Tag Manager → Workspace (top bar)" },
   { key: "meta_pixel_id", name: "Meta Pixel (Facebook & Instagram ads)", placeholder: "123456789012345", hint: "Pixel / dataset ID", re: /^\d{6,20}$/, where: "Meta Events Manager → Data sources" },
@@ -51,7 +51,7 @@ const QUICK_LINKS = [
   { name: "Bing Webmaster Tools", href: "https://www.bing.com/webmasters", text: "Bing & ChatGPT search indexing" },
 ];
 
-function TagField({ tag, value, onChange, error }: { tag: Tag; value: string; onChange: (v: string) => void; error?: boolean }) {
+export function TagField({ tag, value, onChange, error }: { tag: Tag; value: string; onChange: (v: string) => void; error?: boolean }) {
   const valid = !value || tag.re.test(value);
   return (
     <div className="grid gap-2 border-b border-fg/[0.06] py-4 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_260px] sm:items-center sm:gap-6">
@@ -187,7 +187,7 @@ export default function MarketingPage() {
 
   const save = async () => {
     if (!form) return;
-    const bad = [...TAGS, ...VERIFICATIONS].filter((t) => form[t.key] && !t.re.test(String(form[t.key])));
+    const bad = VERIFICATIONS.filter((t) => form[t.key] && !t.re.test(String(form[t.key])));
     if (bad.length) {
       setErrors(Object.fromEntries(bad.map((t) => [t.key, "invalid"])));
       fb.error(new Error(`Please check: ${bad.map((t) => t.name).join(", ")}.`));
@@ -207,21 +207,14 @@ export default function MarketingPage() {
     }
   };
 
-  const active = form ? TAGS.filter((t) => form[t.key] && t.re.test(String(form[t.key]))).length : 0;
-
   return (
     <>
-      <PageHeader title={tr("Marketing tools")} description={tr("Tracking tags, site verification, privacy banner, newsletter and campaign links.")} />
+      <PageHeader title={tr("Marketing tools")} description={tr("Site verification, newsletter and campaign links.")} />
       {!form ? (
         <Loading />
       ) : (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0 space-y-6">
-            <Card title={tr("Analytics & advertising tags")} description={tr("Paste the IDs only — the website adds the official code. Tags load only after the visitor accepts cookies.")} actions={<Badge tone={active ? "green" : "neutral"}>{active} {tr("active")}</Badge>}>
-              {TAGS.map((t) => (
-                <TagField key={t.key} tag={t} value={String(form[t.key] ?? "")} onChange={(v) => set(t.key, v)} error={!!errors[t.key]} />
-              ))}
-            </Card>
             <Card title={tr("Site verification")} description={tr("Prove to Google, Bing, Meta and Pinterest that you own psiprod.com (you can paste the whole meta tag).")}>
               {VERIFICATIONS.map((t) => (
                 <TagField key={t.key} tag={t} value={String(form[t.key] ?? "")} onChange={(v) => set(t.key, v)} error={!!errors[t.key]} />
@@ -230,14 +223,13 @@ export default function MarketingPage() {
             <UtmBuilder />
           </div>
           <div className="space-y-6">
-            <Card title={tr("Privacy & newsletter")}>
+            <Card title={tr("Tracking tags & cookies")} description={tr("Google Analytics, Meta Pixel and the other tags are now with the cookie banner, which asks visitors before loading them.")}>
+              <Link to="/admin/cookies" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
+                {tr("Open the cookie banner settings")} <Icon name="chevronRight" className="h-4 w-4 rtl:-scale-x-100" />
+              </Link>
+            </Card>
+            <Card title={tr("Newsletter")}>
               <div className="space-y-5">
-                <Toggle
-                  checked={form.consent_banner !== false}
-                  onChange={(v) => set("consent_banner", v)}
-                  label={tr("Cookie consent banner")}
-                  hint={tr("Recommended (Moroccan law 09-08, GDPR for European visitors). Shown only when at least one tag above is set. When off, the tags load without asking.")}
-                />
                 <Toggle checked={form.newsletter !== false} onChange={(v) => set("newsletter", v)} label={tr("Newsletter form in the footer")} hint={tr("Sign-ups appear in Marketing → Newsletter.")} />
               </div>
             </Card>

@@ -162,7 +162,11 @@ These modules run on the Node.js/Postgres back end (`api/`). The PHP back end (`
 | **Careers** | `/admin/jobs`, `/admin/applications` | Job openings (city, position, contract, description, deadline, SEO) published on `/{lang}/careers`; applications with CV and cover letter, status pipeline, rating, notes, CSV export |
 | **Team & studio** | `/admin/team`, `/admin/studio` | Team page by department, software and tools (Adobe, Cinema 4D, Blender, 3ds Max…), CCM filming authorisation card |
 | **Analytics** | `/admin/analytics` | Cookie-less visitor statistics (pages, sources, countries, devices) and conversions (contact, application, newsletter) |
-| **Marketing & SEO** | `/admin/seo`, `/admin/marketing`, `/admin/subscribers` | SEO audit and page titles/descriptions with Google preview; GA4, GTM, Meta, LinkedIn, TikTok, Clarity, Hotjar IDs (loaded only after cookie consent); site verification codes; UTM link builder; newsletter subscribers |
+| **Marketing & SEO** | `/admin/seo`, `/admin/marketing`, `/admin/subscribers` | SEO audit and page titles/descriptions with Google preview; site verification codes; UTM link builder; newsletter subscribers |
+| **Cookie banner** | `/admin/cookies` | On/off, texts and buttons (EN/FR/AR), bar or corner card, colours; GA4, GTM, Meta, LinkedIn, TikTok, Clarity and Hotjar IDs, each loaded only after the visitor accepts its category (analytics or marketing) |
+| **Online bookings & coupons** | `/admin/orders`, `/admin/coupons` | Bookings from `/{lang}/order` (no online payment; prices come from Content → Services, 0 = on quote); promo codes with minimum, expiry and maximum uses. Marking a booking *completed* counts the coupon and rewards the referrer |
+| **Leads & offer popup** | `/admin/leads`, `/admin/popup` | Every e-mail left on the website, with its coupon and conversion; welcome and promotional e-mails (promotions only reach people who agreed); homepage popup with a welcome code, off until you turn it on |
+| **Refer a friend** | `/admin/referrals` | Personal links (`?invite=CODE`), percentages, leaderboard and log; off until you turn it on |
 | **Calendar** | `/calendar` (calendar.psiprod.com), `/admin/meetings` | Day, week, month and agenda views; several calendars, sharing, repeats, invitations, rooms, holidays; booking links for clients (`/book/<name>`); client meetings in the admin; `.ics` sync. Setup: `docs/VERCEL-SETUP.md` |
 | **Live chat** | `/admin/chat`, `/admin/faqs` | Sticky chat button on every public page; the assistant answers from the FAQ; visitors can ask for a person; the team replies from the inbox; unanswered questions are listed so the FAQ can be improved |
 
@@ -285,7 +289,7 @@ scripts/            vercel-build.mjs, dev.mjs + local-server.mjs (local Vercel e
 - `POST /api/track`, `POST /api/newsletter` — first-party analytics and newsletter sign-up
 - `GET /api/chat/config`, `POST /api/chat/message`, `GET /api/chat/messages`, `POST /api/chat/handoff|contact|assistant` — live chat
 - `GET /api/doc/{token}` — shared commercial document
-- `/api/admin/biz/*` (documents, payments, clients, suppliers, items, staff, expenses, overview, stats, settings), `/api/admin/applications/*`, `/api/admin/analytics/*`, `/api/admin/marketing/*`, `/api/admin/subscribers/*`, `/api/admin/chat/*`, `/api/admin/activity` — Vercel back end only
+- `/api/admin/biz/*` (documents, payments, clients, suppliers, items, staff, expenses, overview, stats, settings), `/api/admin/applications/*`, `/api/admin/analytics/*`, `/api/admin/marketing/*`, `/api/admin/subscribers/*`, `/api/admin/chat/*`, `/api/admin/activity`, `/api/admin/{orders,leads,coupons,referrals,popup,cookies}`, public `/api/orders`, `/api/popup`, `/api/referral` — Vercel back end only
 - `/api/admin/*` — authenticated CRUD (`projects`, `services`, `productions`, `artists`, `posts`, `pages`, `clients`, `milestones`, `team`, `testimonials`, `jobs`, `faqs`, `messages`, `texts`, `settings`, `media`, `users`, `account`, `stats`). Write requests require the `X-Requested-With: psiprod` header (CSRF protection).
 
 Security:

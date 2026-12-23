@@ -6,6 +6,7 @@
  *          POST /api/contact        contact form
  *          POST /api/track          first-party analytics beacon
  *          POST /api/newsletter     newsletter sign-up
+ *          /api/popup, /api/orders, /api/referral, /api/unsubscribe   offers and online bookings (_lib/promo*.js)
  *          /api/careers/...         job applications (CV upload + form)
  *          GET  /api/doc/<token>    shared commercial document (read-only link)
  *          /api/calendar/...        calendar app, booking pages, .ics feeds (_lib/calendar.js)
@@ -38,6 +39,9 @@ import { qrAdminRoute } from './_lib/qr.js';
 import { assistantRoute } from './_lib/assistant.js';
 import { staffFilesRoute } from './_lib/staff-files.js';
 import { calendarAdminRoute, calendarRoute } from './_lib/calendar.js';
+import { cookiesAdminRoute, couponsAdminRoute, popupAdminRoute, referralPublicRoute, referralsAdminRoute } from './_lib/promo-admin.js';
+import { leadsAdminRoute, popupRoute, unsubscribeRoute } from './_lib/promo-leads.js';
+import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
 import { currentAccount, mailAccountsRoute, mailRoute } from './_lib/webmail.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
 
@@ -98,6 +102,10 @@ async function route(req, res) {
   if (path === 'sitemap' && method === 'GET') return sitemap(req, res);
   if (path === 'track') return trackRoute(req, res, method);
   if (path === 'newsletter') return newsletterRoute(req, res, method);
+  if (path === 'popup') return popupRoute(req, res, method);
+  if (seg[0] === 'orders') return ordersPublicRoute(req, res, seg, method);
+  if (seg[0] === 'referral') return referralPublicRoute(req, res, seg, method);
+  if (seg[0] === 'unsubscribe') return unsubscribeRoute(req, res, seg, method);
   if (seg[0] === 'careers') return careersPublicRoute(req, res, seg, method);
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
@@ -169,6 +177,12 @@ async function route(req, res) {
     if (res2 === 'applications') return applicationsAdminRoute(req, res, me, seg, method);
     if (res2 === 'analytics') return analyticsAdminRoute(req, res, me, seg, method);
     if (res2 === 'subscribers' || res2 === 'marketing') return marketingAdminRoute(req, res, me, seg, method);
+    if (res2 === 'cookies') return cookiesAdminRoute(req, res, method);
+    if (res2 === 'popup') return popupAdminRoute(req, res, method);
+    if (res2 === 'leads') return leadsAdminRoute(req, res, me, seg, method);
+    if (res2 === 'coupons') return couponsAdminRoute(req, res, me, seg, method);
+    if (res2 === 'referrals') return referralsAdminRoute(req, res, me, seg, method);
+    if (res2 === 'orders') return ordersAdminRoute(req, res, me, seg, method);
     if (res2 === 'chat') return chatAdminRoute(req, res, me, seg, method);
     if (res2 === 'account') return accountRoute(req, res, me, seg, method);
     if (res2 === 'users') return usersRoute(req, res, me, seg, method);
@@ -204,6 +218,7 @@ async function route(req, res) {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
           client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
           contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz',
+          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });
@@ -280,7 +295,7 @@ async function route(req, res) {
 /** Dynamic XML sitemap with hreflang alternates. */
 async function sitemap(req, res) {
   const origin = originOf(req);
-  const paths = ['', '/about', '/team', '/services', '/works', '/productions', '/artists', '/blog', '/careers', '/clients', '/contact'];
+  const paths = ['', '/about', '/team', '/services', '/works', '/productions', '/artists', '/blog', '/careers', '/clients', '/contact', '/order'];
   try {
     const add = async (/** @type {string} */ sql, /** @type {string} */ prefix) => {
       for (const r of await rows(sql)) paths.push(prefix + encodeURIComponent(r.slug));

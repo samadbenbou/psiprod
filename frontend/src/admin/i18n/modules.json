@@ -1439,10 +1439,10 @@
   "en": "Use a backup code",
   "ar": "استخدام رمز استرداد"
  },
- "{rate} % of visitors · {contact} contact · {apply} applications · {newsletter} newsletter": {
-  "fr": "{rate} % des visiteurs · {contact} contact · {apply} candidatures · {newsletter} newsletter",
-  "en": "{rate} % of visitors · {contact} contact · {apply} applications · {newsletter} newsletter",
-  "ar": "{rate}% من الزوار · {contact} طلب تواصل · {apply} طلبات توظيف · {newsletter} نشرة إخبارية"
+ "{rate} % of visitors · {contact} contact · {order} bookings · {apply} applications · {newsletter} newsletter": {
+  "fr": "{rate} % des visiteurs · {contact} contact · {order} réservations · {apply} candidatures · {newsletter} newsletter",
+  "en": "{rate} % of visitors · {contact} contact · {order} bookings · {apply} applications · {newsletter} newsletter",
+  "ar": "{rate}% من الزوار · {contact} طلب تواصل · {order} حجوزات · {apply} طلبات توظيف · {newsletter} نشرة إخبارية"
  },
  "Per day": {
   "fr": "Par jour",

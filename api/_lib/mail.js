@@ -9,7 +9,7 @@ import nodemailer from 'nodemailer';
 export const mailConfigured = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
 /**
- * @param {{ to: string, subject: string, text: string, replyTo?: string, cc?: string, html?: string, from?: string,
+ * @param {{ to: string, subject: string, text: string, replyTo?: string, cc?: string, html?: string, from?: string, headers?: Record<string, string>,
  *   attachments?: Array<{ filename: string, content: Buffer, contentType?: string }> }} msg
  */
 export async function sendMail(msg) {
@@ -33,6 +33,7 @@ export async function sendMail(msg) {
     text: msg.text,
     html: msg.html || undefined,
     replyTo: msg.replyTo,
+    headers: msg.headers,
     attachments: msg.attachments,
   });
 }

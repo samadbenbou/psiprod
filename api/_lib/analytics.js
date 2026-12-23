@@ -14,7 +14,7 @@ import { LANGS, clientIp, fail, header, jsonBody, queryOf, sendJson, str } from 
 const BOT_RE =
   /bot\b|bot\/|crawl|spider|slurp|mediapartners|facebookexternalhit|facebookcatalog|embedly|quora link preview|whatsapp|telegrambot|discordbot|slackbot|skypeuripreview|bitlybot|vkshare|pinterest\/|preview|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|statuscake|curl\/|wget|python-|axios|node-fetch|undici|go-http|java\/|okhttp|httpclient|libwww|phantom|selenium|playwright|puppeteer|electron|scrapy|semrush|ahrefs|mj12|dotbot|petalbot|yandex|baidu|bingpreview|applebot|duckduck|seznam/i;
 
-const CONVERSIONS = new Set(['contact', 'apply', 'newsletter']);
+const CONVERSIONS = new Set(['contact', 'apply', 'newsletter', 'order']);
 
 /* ------------------------------------------------------------ helpers */
 
@@ -244,13 +244,14 @@ async function totals(/** @type {string} */ from, /** @type {string} */ to) {
             (SELECT COUNT(*) FROM v WHERE pv = 1) AS bounces,
             (SELECT COUNT(*) FROM ev WHERE type = 'contact') AS contact,
             (SELECT COUNT(*) FROM ev WHERE type = 'apply') AS apply,
-            (SELECT COUNT(*) FROM ev WHERE type = 'newsletter') AS newsletter`,
+            (SELECT COUNT(*) FROM ev WHERE type = 'newsletter') AS newsletter,
+            (SELECT COUNT(*) FROM ev WHERE type = 'order') AS orders`,
     [from, to],
   );
   const visitors = Number(r?.visitors || 0);
   const pageviews = Number(r?.pageviews || 0);
-  const conversions = { contact: Number(r?.contact || 0), apply: Number(r?.apply || 0), newsletter: Number(r?.newsletter || 0) };
-  const conv = conversions.contact + conversions.apply + conversions.newsletter;
+  const conversions = { contact: Number(r?.contact || 0), apply: Number(r?.apply || 0), newsletter: Number(r?.newsletter || 0), order: Number(r?.orders || 0) };
+  const conv = conversions.contact + conversions.apply + conversions.newsletter + conversions.order;
   return {
     visitors,
     pageviews,

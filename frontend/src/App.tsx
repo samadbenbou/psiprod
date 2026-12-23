@@ -32,6 +32,7 @@ const SharedDocument = lazy(() => import("./pages/SharedDocument"));
 const Careers = lazy(() => import("./pages/Careers"));
 const JobDetail = lazy(() => import("./pages/Careers").then((m) => ({ default: m.JobDetail })));
 const Team = lazy(() => import("./pages/Team"));
+const Order = lazy(() => import("./pages/Order"));
 
 const lazyPage = (el: React.ReactNode) => <Suspense fallback={<div className="min-h-screen" />}>{el}</Suspense>;
 
@@ -102,6 +103,7 @@ const createRouter = () =>
             { path: "works/:slug", element: <WorkDetail /> },
             { path: "clients", element: <Clients /> },
             { path: "contact", element: <Contact /> },
+            { path: "order", element: lazyPage(<Order />) },
             { path: "productions", element: <Productions /> },
             { path: "productions/:slug", element: <ProductionDetail /> },
             { path: "artists", element: <Artists /> },
