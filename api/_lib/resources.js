@@ -40,8 +40,8 @@ export const RESOURCES = {
     int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
   },
   milestones: {
-    fields: ['year', 'image', 'project_id', 'sort', 'active', ...tr('place', 'text')],
-    int: ['project_id', 'sort'], bool: ['active'], json: [], nullable: ['project_id'], required: ['year'], order: 'sort ASC, year ASC',
+    fields: ['year', 'icon', 'sort', 'active', ...tr('place', 'text')],
+    int: ['sort'], bool: ['active'], json: [], required: ['year'], order: 'sort ASC, year ASC',
   },
   team: {
     fields: ['name', 'photo', 'department', 'linkedin', 'portfolio', 'skills', 'featured', 'sort', 'active', ...tr('role', 'bio')],

@@ -2,6 +2,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { SERVICE_ICON_NAMES, ServiceIcon } from "../components/Icons";
+import { HISTORY_ICON_NAMES, HistoryIcon } from "../components/sections/StoryIcons";
 import { api } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
@@ -36,7 +37,7 @@ import { tr, trNode } from "./i18n";
 
 type Row = Record<string, unknown> & { id: number };
 
-type FieldType = "text" | "price" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "date" | "select" | "seo" | "captions" | "trtext" | "ref" | "videolink" | "videos";
+type FieldType = "text" | "price" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "historyicon" | "date" | "select" | "seo" | "captions" | "trtext" | "ref" | "videolink" | "videos";
 
 type FieldDef = {
   label: string;
@@ -377,15 +378,13 @@ export const RESOURCES: Record<string, ResourceDef> = {
       year: { label: "Year", type: "text", required: true, placeholder: "2025" },
       place: { label: "Place", type: "text", tr: true },
       text: { label: "Description", type: "textarea", tr: true, rows: 4 },
-      project_id: { label: "Linked project", type: "ref", ref: "projects", hint: "Its cover is shown with the year, with a link to the project." },
-      image: { label: "Photo", type: "image", hint: "Optional. Replaces the cover of the linked project." },
+      icon: { label: "Icon", type: "historyicon" },
       active: { label: "Published", type: "toggle" },
     },
     main: [{ title: "Milestone", fields: ["place", "text"], translated: true }],
-    side: [{ title: "Details", fields: ["year", "project_id", "image", "active"] }],
-    defaults: { year: "", image: "", project_id: null, active: true, ...trDefaults("place", "text") },
+    side: [{ title: "Details", fields: ["year", "icon", "active"] }],
+    defaults: { year: "", icon: "star", active: true, ...trDefaults("place", "text") },
     title: (r) => `${r.year} — ${r.place_en || ""}`,
-    image: (r) => String(r.image || ""),
     subtitle: (r) => String(r.text_en || "").slice(0, 120),
   },
   team: {
@@ -782,18 +781,28 @@ export function ResourceList({ def }: { def: ResourceDef }) {
 
 /* ================================================================ editor */
 
-function IconPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function IconPicker({
+  value,
+  onChange,
+  names = SERVICE_ICON_NAMES,
+  Glyph = ServiceIcon,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  names?: string[];
+  Glyph?: (p: { name: string; className?: string }) => ReactNode;
+}) {
   return (
     <div className="grid grid-cols-4 gap-2">
-      {SERVICE_ICON_NAMES.map((n) => (
+      {names.map((n) => (
         <button
           key={n}
           type="button"
           title={n}
           onClick={() => onChange(n)}
-          className={cn("grid aspect-square place-items-center rounded-xl border transition-colors", value === n ? "border-brand bg-brand text-white" : "border-fg/10 text-fg/60 hover:border-fg/30 hover:text-fg")}
+          className={cn("grid aspect-square place-items-center rounded-xl border transition-colors", value === n ? "border-brand bg-brand text-white [--accent:var(--color-ink)]" : "border-fg/10 text-fg/60 hover:border-fg/30 hover:text-fg")}
         >
-          <ServiceIcon name={n} className="h-6 w-6" />
+          <Glyph name={n} className="h-6 w-6" />
         </button>
       ))}
     </div>
@@ -939,7 +948,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
   const aiContext = () => {
     const out: Record<string, unknown> = {};
     for (const [name, f] of Object.entries(def.fields)) {
-      if (name.startsWith("seo_") || ["image", "video", "gallery", "captions", "seo", "videos", "videolink", "icon", "toggle"].includes(f.type)) continue;
+      if (name.startsWith("seo_") || ["image", "video", "gallery", "captions", "seo", "videos", "videolink", "icon", "historyicon", "toggle"].includes(f.type)) continue;
       if (f.type === "service" || f.type === "ref") {
         const list = f.type === "service" ? services.data?.items : refs.data?.items;
         const hit = list?.find((x) => x.id === form[name]);
@@ -1065,6 +1074,12 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
         return (
           <Field key={name} label={trNode(f.label)}>
             <IconPicker value={String(value ?? "")} onChange={(v) => set(key, v)} />
+          </Field>
+        );
+      case "historyicon":
+        return (
+          <Field key={name} label={trNode(f.label)}>
+            <IconPicker value={String(value ?? "")} onChange={(v) => set(key, v)} names={HISTORY_ICON_NAMES} Glyph={HistoryIcon} />
           </Field>
         );
       case "seo":

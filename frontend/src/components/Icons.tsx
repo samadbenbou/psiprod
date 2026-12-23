@@ -18,15 +18,6 @@ export function ArrowUpRight({ className = "", strokeWidth = 2 }: { className?: 
   );
 }
 
-/** The same arrow for very large sizes: square corner, clean ends. */
-export function BigArrow({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" fill="none" className={`rtl:-scale-x-100 ${className}`} aria-hidden="true">
-      <path d="M7 93 88 12M14 9h77v77" stroke="currentColor" strokeWidth="18" />
-    </svg>
-  );
-}
-
 export function ArrowRight({ className = "", strokeWidth = 2 }: { className?: string; strokeWidth?: number }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={`rtl:-scale-x-100 ${className}`} aria-hidden="true">

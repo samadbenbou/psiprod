@@ -197,6 +197,23 @@
   /* Text and blocks that appear when they enter the screen (components/Reveal.tsx, ScrollRevealText.tsx). */
   .reveal-word { transform: translateY(110%) rotate(4deg); }
   .reveal-word.is-shown { transform: none; transition: transform 1s var(--ease-expo); }
+  /* History: the red road, its icons and its texts (components/sections/History.tsx). --wait: place in the row. */
+  .road { transition: scale 0.55s ease-in-out; }
+  .road-stop { transition: scale 0.7s var(--ease-expo); }
+  .road-text { transition: opacity 0.8s ease-out, translate 0.8s var(--ease-expo); }
+  .road-turn { clip-path: inset(0 0 100% 0); transition: clip-path 0.6s ease-in-out; }
+  .is-shown > .road-turn { clip-path: inset(0); }
+  @media (min-width: 64rem) {
+    .is-shown > :is(.road, .road-stop, .road-text) { transition-delay: var(--wait, 0ms); }
+    .is-shown > .road-turn { transition-delay: calc(var(--wait, 0ms) + 0.4s); }
+  }
+  /* Vision and Mission: lines that draw themselves, then the filled part (components/sections/StoryIcons.tsx). */
+  .draw-icon > path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .draw-icon.is-shown > path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.3s ease-in-out; }
+  .draw-pop { scale: 0; transform-box: fill-box; transform-origin: center; }
+  .draw-icon.is-shown > .draw-pop { scale: 1; transition: scale 0.8s var(--ease-expo) 0.7s; }
+  .draw-arrow { translate: 60px -60px; opacity: 0; }
+  .draw-icon.is-shown > .draw-arrow { translate: 0 0; opacity: 1; transition: translate 0.5s var(--ease-expo) 1s, opacity 0.15s 1s; }
   .light-word { opacity: 0.14; }
   .light-word.is-shown { opacity: 1; transition: opacity 0.5s ease-out; }
   .fade-up { opacity: 0; translate: 0 40px; }

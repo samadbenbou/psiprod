@@ -64,8 +64,7 @@ export const MARKETING_DDL = [
   ...addCols('services', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('productions', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('jobs', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
-  // History: a photo per year, or the project whose cover is shown.
-  ...addCols('milestones', [`image ${V(255)}`, 'project_id INT NULL']),
+  ...addCols('milestones', [`icon ${V(40)}`]), // history on the home and About pages
 ];
 
 /* ------------------------------------------------------------ cookies, offer popup, leads, coupons, service orders, referrals (promo*.js) */
@@ -408,20 +407,11 @@ export const DATA_MIGRATIONS = [
     },
   },
   {
-    // History: each year shows a project made that year (only years without a photo or project yet).
-    id: 'milestones_projects',
+    // History: an icon for each of the first years (only where none is set yet).
+    id: 'milestones_icons',
     run: async (c) => {
-      for (const [year, slug] of Object.entries({
-        2018: 'music-video-productions',
-        2019: 'cagor-generation-green',
-        2021: 'rooh-website-experience',
-        2022: 'ecohabitat-lux-brand-identity',
-        2023: 'green-eyes-awards-2023',
-        2024: 'petrostar-3d-stand',
-        2025: 'proway-branding-guidelines',
-      })) {
-        await c.query(`UPDATE milestones SET project_id = (SELECT id FROM projects WHERE slug = $2) WHERE year = $1 AND project_id IS NULL AND image = ''`, [year, slug]);
-      }
+      const icons = { 2018: 'music', 2019: 'motion', 2020: 'web', 2021: 'stage', 2022: 'globe', 2023: 'award', 2024: 'campaign', 2025: 'star', 2026: 'place' };
+      for (const [year, icon] of Object.entries(icons)) await c.query(`UPDATE milestones SET icon = $2 WHERE year = $1 AND icon = ''`, [year, icon]);
     },
   },
   {

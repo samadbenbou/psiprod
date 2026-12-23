@@ -4,7 +4,7 @@ import { Overview, ServicesMarquee } from "../components/sections/Overview";
 import { ServicesList } from "../components/sections/ServicesList";
 import { WorksHorizontal } from "../components/sections/WorksHorizontal";
 import { VisionMission } from "../components/sections/VisionMission";
-import { HistoryStrip } from "../components/sections/History";
+import { History } from "../components/sections/History";
 import { ClientsSection, Testimonials } from "../components/sections/ClientsSection";
 import { NewsSection } from "./Blog";
 
@@ -18,7 +18,7 @@ export default function Home() {
       <ServicesList />
       <WorksHorizontal />
       <VisionMission />
-      <HistoryStrip />
+      <History />
       <ClientsSection />
       <Testimonials />
       <NewsSection />
