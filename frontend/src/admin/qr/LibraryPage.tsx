@@ -10,6 +10,7 @@ import { ModePill, QrSvg, TypeBadge, ltr } from "./components";
 import { downloadPng, downloadSvg } from "./export";
 import { QIcon } from "./icons";
 import { QR_TYPES, qrText, shortLink, styleOf, type QrItem } from "./types";
+import { useRowSelect, type RowProps } from "../select";
 
 type ListData = { items: QrItem[]; folders: string[]; days: string[] };
 
@@ -103,8 +104,16 @@ export default function LibraryPage() {
 
   const filtered = !!(q || type || folder || mode);
 
+  const sel = useRowSelect({
+    rows: items,
+    path: (it) => `admin/qr/${it.id}`,
+    text: "Les codes dynamiques déjà imprimés ne fonctionneront plus et leurs statistiques seront supprimées.",
+    onDeleted: (ids) => setData((d) => (d ? { ...d, items: d.items.filter((x) => !ids.has(x.id)) } : d)),
+  });
+
   return (
     <div>
+      {sel.bar}
       <PageHeader
         title="QR codes"
         description="Créez des QR codes pour les clients, les projets, les festivals et les badges de l'équipe, puis suivez leurs scans."
@@ -185,7 +194,7 @@ export default function LibraryPage() {
           {items.length ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {items.map((it) => (
-                <QrCard key={it.id} it={it} onToggle={() => patch(it, { active: !it.active })} onDuplicate={() => duplicate(it)} onDelete={() => remove(it)} onDownload={(k) => download(it, k)} onCopy={() => copy(it)} onFolder={(f) => setFolder(f)} />
+                <QrCard key={it.id} it={it} rowProps={sel.row(it)} onToggle={() => patch(it, { active: !it.active })} onDuplicate={() => duplicate(it)} onDelete={() => remove(it)} onDownload={(k) => download(it, k)} onCopy={() => copy(it)} onFolder={(f) => setFolder(f)} />
               ))}
             </div>
           ) : (
@@ -219,6 +228,7 @@ function QrCard({
   onDownload,
   onCopy,
   onFolder,
+  rowProps,
 }: {
   it: QrItem;
   onToggle: () => void;
@@ -227,13 +237,14 @@ function QrCard({
   onDownload: (k: "png" | "svg") => void;
   onCopy: () => void;
   onFolder: (f: string) => void;
+  rowProps: RowProps;
 }) {
   const text = useMemo(() => qrText(it), [it]);
   const style = useMemo(() => ({ ...styleOf(it), frame: "none" as const, margin: 2 }), [it]);
   const week = (it.last7 || []).reduce((a, b) => a + b, 0);
   const expired = !!it.expires_at && new Date(String(it.expires_at).replace(" ", "T")) < new Date();
   return (
-    <article className={cn("flex flex-col rounded-2xl border bg-surface p-4 transition-shadow hover:shadow-lg", it.dynamic && !it.active ? "border-dashed border-fg/15" : "border-fg/[0.07]")}>
+    <article {...rowProps} className={cn("flex flex-col rounded-2xl border bg-surface p-4 transition-shadow hover:shadow-lg", it.dynamic && !it.active ? "border-dashed border-fg/15" : "border-fg/[0.07]")}>
       <div className="flex gap-4">
         <Link to={`/admin/qr/${it.id}`} className={cn("block w-24 shrink-0 self-start overflow-hidden rounded-xl border border-fg/[0.06] sm:w-28", it.dynamic && !it.active && "opacity-40 grayscale")} aria-label={tr("Modifier « {name} »", { name: it.name })}>
           <QrSvg text={text} style={style} />

@@ -9,6 +9,7 @@ import { METHODS, dateFr, docPath, downloadCsv, money, money0, round2 } from "./
 import { Alert, DocLink, DueCell, Menu, PartySelect, PayPill, PaymentModal, PeriodSelect, SearchInput, SkeletonRows, TableWrap, Tabs, Td, Th, Toolbar, periodOf, useSort, type Period } from "./components";
 import type { BizDoc, Payment } from "./types";
 import { tr, trn } from "../i18n";
+import { useRowSelect } from "../select";
 
 type Tab = "payments" | "open" | "partial";
 
@@ -180,7 +181,7 @@ export function PaymentsPage() {
         payments !== null && !fPayments.length ? (
           <Empty icon="wallet" title={tr("Aucun paiement")} text={tr("Aucun paiement enregistré pour ces critères.")} />
         ) : (
-          <PaymentsTable rows={fPayments} loading={payments === null} kind={kind} onDelete={removePayment} />
+          <PaymentsTable rows={fPayments} loading={payments === null} kind={kind} onDelete={removePayment} onDeleted={() => void load()} />
         )
       ) : docs !== null && !fDocs.length ? (
         <Empty icon="check" title={tab === "open" ? tr("Aucun solde restant") : tr("Aucun paiement partiel")} text={kind === "in" ? tr("Toutes les factures sont réglées. 🎉") : tr("Tous les bons de commande sont réglés.")} />
@@ -203,8 +204,9 @@ export function PaymentsPage() {
   );
 }
 
-function PaymentsTable({ rows, loading, kind, onDelete }: { rows: Payment[]; loading: boolean; kind: "in" | "out"; onDelete: (p: Payment) => void }) {
+function PaymentsTable({ rows, loading, kind, onDelete, onDeleted }: { rows: Payment[]; loading: boolean; kind: "in" | "out"; onDelete: (p: Payment) => void; onDeleted: () => void }) {
   const { sorted, by } = useSort(rows, { key: "date", dir: "desc" }, (p, k) => (k === "amount" ? p.amount * (p.fx_rate || 1) : k === "party" ? p.party_name : `${p.date}${String(p.id).padStart(8, "0")}`));
+  const sel = useRowSelect({ rows: sorted, path: (p) => `admin/biz/payments/${p.id}`, text: "Le solde des documents concernés sera recalculé.", onDeleted });
   const total = rows.reduce((a, p) => a + p.amount * (p.fx_rate || 1), 0);
   return (
     <TableWrap minWidth={780}>
@@ -218,7 +220,7 @@ function PaymentsTable({ rows, loading, kind, onDelete }: { rows: Payment[]; loa
           <Th align="right" {...by("amount")}>
             {tr("Montant")}
           </Th>
-          <Th align="right" className="w-[60px]" />
+          <Th align="right" className="w-[60px]">{sel.bar}</Th>
         </tr>
       </thead>
       {loading ? (
@@ -227,7 +229,7 @@ function PaymentsTable({ rows, loading, kind, onDelete }: { rows: Payment[]; loa
         <>
           <tbody>
             {sorted.map((p) => (
-              <tr key={p.id} className="hover:bg-fg/[0.015]">
+              <tr key={p.id} {...sel.row(p)} className="hover:bg-fg/[0.015]">
                 <Td className="whitespace-nowrap text-fg/70">{dateFr(p.date)}</Td>
                 <Td>{p.type && p.number ? <DocLink d={{ id: p.document_id, type: p.type, number: p.number }} /> : "—"}</Td>
                 <Td className="max-w-[220px] truncate">

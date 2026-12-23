@@ -10,6 +10,7 @@ import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, LangTabs, L
 import { FaqLanguages } from "./FaqLanguages";
 import { tr, trNode, uiLocale } from "../i18n";
 import { timeAgo } from "../notifications";
+import { useRowSelect } from "../select";
 
 /* ------------------------------------------------------------------ types */
 
@@ -326,6 +327,18 @@ function Inbox({ onChange }: { onChange: () => void }) {
     void load(true);
   };
 
+  const sel = useRowSelect({
+    rows: data?.items ?? [],
+    path: (c) => `admin/chat/conversations/${c.id}`,
+    text: "Les conversations choisies et leurs messages seront supprimés définitivement.",
+    onDeleted: (ids) => {
+      setData((d) => (d ? { ...d, items: d.items.filter((x) => !ids.has(x.id)) } : d));
+      if (activeId && ids.has(activeId)) select(null);
+      onChange();
+      void load(true);
+    },
+  });
+
   if (!data && !failed) return <Loading />;
   if (!data) return <Empty icon="alert" title={tr("Live chat is not available")} text={tr("The chat module could not be loaded on this server. It needs the Node.js API (Vercel) and its database.")} />;
 
@@ -333,6 +346,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
 
   return (
     <div className="grid h-[calc(100dvh-250px)] min-h-[560px] overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:grid-cols-[340px_minmax(0,1fr)]">
+      {sel.bar}
       {/* conversation list */}
       <div className={cn("flex min-h-0 flex-col border-fg/[0.07] lg:border-e", !!activeId && "hidden lg:flex")}>
         <div className="space-y-2 border-b border-fg/[0.06] p-3">
@@ -357,7 +371,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto" aria-label={tr("Conversations")}>
           {items.map((c) => (
-            <li key={c.id}>
+            <li key={c.id} {...sel.row(c)}>
               <button
                 type="button"
                 onClick={() => select(c.id)}

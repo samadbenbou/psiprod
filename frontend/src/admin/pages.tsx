@@ -7,6 +7,7 @@ import { useAdmin } from "./context";
 import { useOnNotification } from "./notifications";
 import { Card, Empty, Icon, IconButton, Loading, PageHeader, formatDate, useFeedback, useLoad } from "./ui";
 import { tr } from "./i18n";
+import { useRowSelect } from "./select";
 
 export type Message = {
   id: number;
@@ -77,12 +78,24 @@ export function MessagesPage() {
     }
   };
 
+  const sel = useRowSelect({
+    rows: list,
+    path: (m) => `admin/messages/${m.id}`,
+    text: "Les messages choisis seront supprimés définitivement.",
+    onDeleted: (ids) => {
+      setData({ items: items.filter((m) => !ids.has(m.id)) });
+      if (activeId && ids.has(activeId)) setActiveId(null);
+      refreshStats();
+    },
+  });
+
   if (loading && !data) return <Loading />;
 
   const unread = items.filter((m) => !m.is_read).length;
 
   return (
     <>
+      {sel.bar}
       <PageHeader title={tr("Messages")} description={tr("Requests sent through the website contact form.")} />
       {items.length === 0 ? (
         <Empty icon="messages" title={tr("Your inbox is empty")} text={tr("When someone fills in the contact form, the message appears here and is also e-mailed to the notification address set in Settings.")} />
@@ -98,7 +111,7 @@ export function MessagesPage() {
             </div>
             <ul className="max-h-[70vh] overflow-y-auto">
               {list.map((m) => (
-                <li key={m.id}>
+                <li key={m.id} {...sel.row(m)}>
                   <button
                     type="button"
                     onClick={() => setActiveId(m.id)}
