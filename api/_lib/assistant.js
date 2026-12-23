@@ -794,7 +794,7 @@ async function scanId(input, lang) {
     '- cin_number: the card number (N°), upper case, no spaces.',
     '- Dates as YYYY-MM-DD (the card prints DD.MM.YYYY or DD/MM/YYYY).',
     '- gender: "M" or "F" (Sexe / الجنس; ذكر = M, أنثى = F).',
-    '- address: from the back of the card (Adresse / العنوان).',
+    '- address: from the back of the card (Adresse / العنوان), without that label.',
     '- Never extract the parents\' names (fils / fille de, والده / والدته) or the civil-status number (N° d\'état civil): they are not part of the answer.',
     `- warnings: very short notes in ${LANG_NAME[lang] || 'French'} about what the user should double-check (blur, glare, card expired, the two sides do not match). Empty list when everything is clear.`,
     '- If the image is not a Moroccan ID card, set document to "other" and leave the fields empty.',

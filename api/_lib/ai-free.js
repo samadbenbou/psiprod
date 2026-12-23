@@ -1,39 +1,52 @@
 // @ts-check
 /**
- * The free AI of the admin: Vercel AI Gateway (vercel.com/docs/ai-gateway), on the $5 of credit Vercel gives every
- * month to each team. The site proves who it is with its own Vercel identity, so there is no key to create or renew.
- * Vercel asks for a payment method on the team before it opens the free credit; nothing is charged as long as no
- * credits are bought and auto-reload stays off, and requests stop (ai_quota) when the free credit is used up.
+ * The free AI of the admin: Cloudflare Workers AI, on PSIPROD's Cloudflare account. No bank card and no key: 10,000
+ * "neurons" a day are free, and on Cloudflare's free plan requests simply stop (ai_quota_day) until 00:00 UTC.
+ * Cloudflare does not train on the content.
+ *
+ * On Vercel the site calls the Worker "psiprod-ai" (cloudflare/ai-worker.js) and signs in with its own Vercel identity,
+ * which the Worker accepts from the production site only. Elsewhere, CLOUDFLARE_AI_TOKEN (a Workers AI token) calls
+ * Cloudflare's API directly; when it is set it is used on Vercel too.
  *
  * postFree takes the same request as the Claude Messages API (system, messages, JSON-schema answer) and returns the
  * same shape, so ai.js can use either. postFreeTools is the admin assistant's request (assistant-free.js),
  * freeTranscribe turns a voice recording into text and postFreeVision reads photos, for the ID-card scan.
  *
- * Only models of the free tier work (vercel.com/ai-gateway/models?freeTier=true). Every request also asks for
- * providers that do not train on what they receive.
- * Optional variables: AI_TEXT_MODEL, AI_PHOTO_MODEL and AI_VOICE_MODEL replace the models; AI_GATEWAY_API_KEY is only
- * for running outside Vercel; AI_GATEWAY_BASE_URL changes the address (tests).
+ * Optional variables: AI_TEXT_MODEL, AI_PHOTO_MODEL and AI_VOICE_MODEL replace the models (Workers AI models);
+ * CLOUDFLARE_ACCOUNT_ID if the token belongs to another account; CLOUDFLARE_AI_URL and CLOUDFLARE_API_URL change the
+ * addresses of the Worker and of the API.
  */
 import { getVercelOidcToken } from '@vercel/oidc';
 import { HttpError, str } from './http.js';
 
 const env = (/** @type {string} */ name) => str(process.env[name]).trim();
 
-export const freeModel = () => env('AI_TEXT_MODEL') || 'openai/gpt-oss-120b';
-const photoModel = () => env('AI_PHOTO_MODEL') || 'google/gemini-2.5-flash';
-const voiceModel = () => env('AI_VOICE_MODEL') || 'openai/gpt-transcribe';
-/** Longest answer that every provider of the text model accepts. */
+/** The token as Cloudflare expects it: spaces and quotes that came along with the paste are dropped. */
+const cfToken = () => env('CLOUDFLARE_AI_TOKEN').replace(/^["']+|["']+$/g, '').trim();
+/** PSIPROD's Worker and Cloudflare account. Not secrets: the Worker refuses everyone but the site. */
+const WORKER_URL = 'https://psiprod-ai.shy-sound-d094.workers.dev';
+const CF_ACCOUNT = '4fb145ad94fcfed943cedd0bc8900371';
+
+export const freeModel = () => env('AI_TEXT_MODEL') || '@cf/openai/gpt-oss-120b';
+const photoModel = () => env('AI_PHOTO_MODEL') || '@cf/qwen/qwen3.8-27b';
+const voiceModel = () => env('AI_VOICE_MODEL') || '@cf/openai/whisper-large-v3-turbo';
+/** Longest answer asked for. */
 const MAX_ANSWER = 8000;
-/** Routing options of every request: never a provider that trains on prompts. */
-const GATEWAY = { disallowPromptTraining: true };
 
-export const freeEnabled = () => !!(env('AI_GATEWAY_API_KEY') || process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN);
-const gatewayUrl = (/** @type {string} */ path) => `${(env('AI_GATEWAY_BASE_URL') || 'https://ai-gateway.vercel.sh').replace(/\/+$/, '')}${path}`;
+export const freeEnabled = () => !!(cfToken() || process.env.VERCEL || process.env.VERCEL_OIDC_TOKEN);
 
-/** The token of the current request; it changes within the hour, so it is never kept. */
+/** Address of the service. The Worker has the same paths as the API. */
+function serviceUrl(/** @type {string} */ path) {
+  const base = cfToken()
+    ? `${(env('CLOUDFLARE_API_URL') || 'https://api.cloudflare.com/client/v4').replace(/\/+$/, '')}/accounts/${env('CLOUDFLARE_ACCOUNT_ID') || CF_ACCOUNT}/ai`
+    : (env('CLOUDFLARE_AI_URL') || WORKER_URL).replace(/\/+$/, '');
+  return base + path;
+}
+
+/** The Vercel token changes within the hour, so it is never kept. */
 async function credential() {
-  const key = env('AI_GATEWAY_API_KEY');
-  if (key) return key;
+  const token = cfToken();
+  if (token) return token;
   try {
     return await getVercelOidcToken();
   } catch (e) {
@@ -51,18 +64,18 @@ export function estimateTokens(/** @type {string} */ s) {
 const plain = (/** @type {any} */ content) => (typeof content === 'string' ? content : (content || []).map((/** @type {any} */ b) => str(b?.text)).join('\n'));
 
 /**
- * One call to the gateway. Throws HttpError ai_* codes.
+ * One call to the service in use. Throws HttpError ai_* codes.
  * @param {string} path @param {Record<string, any>} body
- * @param {{ timeout?: number, headers?: Record<string, string> }} [o]
+ * @param {{ timeout?: number }} [o]
  * @returns {Promise<any>}
  */
-async function request(path, body, { timeout = 55_000, headers = {} } = {}) {
+async function request(path, body, { timeout = 55_000 } = {}) {
   const token = await credential();
   let res;
   try {
-    res = await fetch(gatewayUrl(path), {
+    res = await fetch(serviceUrl(path), {
       method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...headers },
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeout),
     });
@@ -73,21 +86,51 @@ async function request(path, body, { timeout = 55_000, headers = {} } = {}) {
   const data = /** @type {any} */ (await res.json().catch(() => null));
   if (res.ok) return data;
 
-  const type = str(data?.error?.type) || str(data?.type);
-  const message = str(data?.error?.message) || str(data?.error);
-  console.error('[ai] gateway error', res.status, type, message.slice(0, 300));
-  if (res.status === 402) throw new HttpError(429, 'ai_quota');
-  if (res.status === 403 && (type === 'customer_verification_required' || /credit card|payment method/i.test(message))) throw new HttpError(503, 'ai_card');
-  // A model that left the free tier, or that no longer exists.
-  if (res.status === 404 || (res.status === 403 && /free (tier|credit)|paid credit/i.test(message))) throw new HttpError(502, 'ai_model');
-  if (res.status === 401 || res.status === 403) throw new HttpError(503, 'ai_key_invalid');
+  // Codes: developers.cloudflare.com/workers-ai/platform/errors
+  const error = data?.errors?.[0] || data?.error;
+  const message = str(error?.message) || str(error);
+  const code = Number(error?.code) || Number(/\b[357]\d{3}\b/.exec(message)?.[0]) || 0;
+  console.error('[ai] service error', res.status, code, message.slice(0, 300));
+  if (code === 3036 || /daily free allocation/i.test(message)) throw new HttpError(429, 'ai_quota_day');
+  // A model that no longer exists, or that is only for paid plans.
+  if ([3042, 5007, 5028, 5035].includes(code)) throw new HttpError(502, 'ai_model');
+  // 7003: the account in the address does not exist.
+  if (res.status === 401 || res.status === 403 || code === 7003) throw new HttpError(503, 'ai_key_invalid');
+  if (res.status === 400) throw new HttpError(502, 'ai_failed', { refused: true });
+  if (res.status === 408) throw new HttpError(504, 'ai_timeout');
   if (res.status === 413) throw new HttpError(422, 'ai_too_long');
   if (res.status === 429 || res.status === 503) throw new HttpError(res.status, 'ai_busy', { retry_after: Math.ceil(Number(res.headers.get('retry-after')) || 20) });
   throw new HttpError(502, 'ai_failed');
 }
 
 /** @param {Record<string, any>} body @param {number} [timeout] */
-const chat = (body, timeout) => request('/v1/chat/completions', { ...body, stream: false, providerOptions: { gateway: GATEWAY } }, { timeout });
+const chat = (body, timeout) => request('/v1/chat/completions', { ...body, stream: false }, { timeout });
+
+/** The text of an answer that should be JSON, without the ``` fence or the sentence some models add around it. */
+function jsonText(/** @type {any} */ content) {
+  if (content && typeof content === 'object') return JSON.stringify(content);
+  const t = str(content).trim();
+  return /^[^{]*(\{[\s\S]*\})[^}]*$/.exec(t)?.[1] ?? t;
+}
+
+/**
+ * A chat request whose answer follows a JSON schema. Not every model enforces schemas, so it is
+ * also written in the request, and a refusal of the format is tried again without it.
+ * @param {Record<string, any>} body @param {any} schema @param {number} [timeout]
+ */
+async function chatJson(body, schema, timeout) {
+  const response_format = { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } };
+  const rule = `Answer with one JSON object that follows this JSON schema, and nothing else:\n${JSON.stringify(schema)}`;
+  const messages = [...body.messages];
+  const last = messages[messages.length - 1];
+  messages[messages.length - 1] = { ...last, content: typeof last.content === 'string' ? `${last.content}\n\n${rule}` : [...last.content, { type: 'text', text: rule }] };
+  try {
+    return await chat({ ...body, messages, response_format }, timeout);
+  } catch (e) {
+    if (!(e instanceof HttpError) || !e.extra?.refused) throw e;
+    return chat({ ...body, messages }, timeout);
+  }
+}
 
 /**
  * @param {Record<string, any>} payload  Messages API body: max_tokens, system, messages, output_config
@@ -96,7 +139,7 @@ const chat = (body, timeout) => request('/v1/chat/completions', { ...body, strea
  */
 export async function postFree(payload, o = {}) {
   const schema = payload.output_config?.format?.schema;
-  const data = await chat({
+  const body = {
     model: freeModel(),
     messages: [
       ...(payload.system ? [{ role: 'system', content: plain(payload.system) }] : []),
@@ -104,10 +147,10 @@ export async function postFree(payload, o = {}) {
     ],
     max_tokens: Math.min(payload.max_tokens, MAX_ANSWER),
     reasoning_effort: 'low',
-    ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } } } : {}),
-  }, o.timeout);
+  };
+  const data = await (schema ? chatJson(body, schema, o.timeout) : chat(body, o.timeout));
   const choice = data?.choices?.[0];
-  return { content: [{ type: 'text', text: str(choice?.message?.content) }], stop_reason: choice?.finish_reason === 'length' ? 'max_tokens' : 'end_turn' };
+  return { content: [{ type: 'text', text: schema ? jsonText(choice?.message?.content) : str(choice?.message?.content) }], stop_reason: choice?.finish_reason === 'length' ? 'max_tokens' : 'end_turn' };
 }
 
 /**
@@ -130,18 +173,19 @@ export async function postFreeTools({ system, messages, tools, maxTokens }) {
   throw new HttpError(502, 'ai_failed');
 }
 
+/** Words the recordings are likely to hold, written the way they should come out (Whisper keeps 224 tokens at most). */
+const VOICE_HINT = /** @type {Record<string, string>} */ ({
+  darija: 'صاوب ليا facture، دير ليا devis، صيفط email لل client، زيد client جديد، وري ليا les factures اللي ما خلصوش، montage، tournage، logo، خمسة آلاف درهم.',
+  fr: 'Facture, devis, client, e-mail, montage, tournage, logo, TTC, HT, dirhams.',
+});
+
 /**
- * Speech to text. The model has no Darija of its own: Arabic with French is the closest.
+ * Speech to text. The models have no Darija of their own: Arabic, with French words, is the closest.
  * @param {Buffer} wav @param {'darija' | 'fr' | 'ar' | 'en'} lang @param {number} [timeout]
  */
 export async function freeTranscribe(wav, lang, timeout = 30_000) {
-  const model = voiceModel();
-  const data = await request('/v4/ai/transcription-model', {
-    audio: wav.toString('base64'),
-    mediaType: 'audio/wav',
-    providerOptions: { gateway: GATEWAY, ...(model === 'openai/gpt-transcribe' ? { openai: { languages: lang === 'darija' ? ['ar', 'fr'] : [lang] } } : {}) },
-  }, { timeout, headers: { 'ai-gateway-protocol-version': '0.0.1', 'ai-transcription-model-specification-version': '4', 'ai-model-id': model } });
-  return str(data?.text).replace(/\s+/g, ' ').trim();
+  const data = await request(`/run/${voiceModel()}`, { audio: wav.toString('base64'), language: lang === 'darija' ? 'ar' : lang, ...(VOICE_HINT[lang] ? { initial_prompt: VOICE_HINT[lang] } : {}) }, { timeout });
+  return str(data?.result?.text).replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -150,9 +194,7 @@ export async function freeTranscribe(wav, lang, timeout = 30_000) {
  * @returns {Promise<any>} the parsed object
  */
 export async function postFreeVision({ text, images, schema, maxTokens, timeout }) {
-  // Gemini refuses a schema whose list of values holds an empty one.
-  const accepted = JSON.parse(JSON.stringify(schema, (k, v) => (k === 'enum' && v.includes('') ? undefined : v)));
-  const data = await chat({
+  const data = await chatJson({
     model: photoModel(),
     messages: [
       {
@@ -165,11 +207,11 @@ export async function postFreeVision({ text, images, schema, maxTokens, timeout 
     ],
     max_tokens: maxTokens,
     temperature: 0,
-    reasoning_effort: 'none',
-    response_format: { type: 'json_schema', json_schema: { name: 'answer', schema: accepted } },
-  }, timeout);
+    // Reading a card needs no reasoning, which would use up the answer's tokens.
+    chat_template_kwargs: { enable_thinking: false },
+  }, schema, timeout);
   try {
-    const out = JSON.parse(str(data?.choices?.[0]?.message?.content));
+    const out = JSON.parse(jsonText(data?.choices?.[0]?.message?.content));
     if (out && typeof out === 'object' && !Array.isArray(out)) return out;
   } catch {
     /* not JSON: reported below */

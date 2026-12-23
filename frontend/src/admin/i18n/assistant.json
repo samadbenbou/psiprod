@@ -1114,69 +1114,49 @@
   "en": "Voice commands",
   "ar": "الأوامر الصوتية"
  },
- "Revenez ici et testez.": {
-  "fr": "Revenez ici et testez.",
-  "en": "Come back here and test.",
-  "ar": "ارجع إلى هنا واختبر."
- },
  "Vérifier l’IA et voir les étapes": {
   "fr": "Vérifier l’IA et voir les étapes",
   "en": "Check the AI and see the steps",
   "ar": "التحقق من الذكاء الاصطناعي وعرض الخطوات"
- },
- "L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.": {
-  "fr": "L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.",
-  "en": "The free AI works on the website hosted by Vercel. Elsewhere it needs the AI_GATEWAY_API_KEY key.",
-  "ar": "يعمل الذكاء الاصطناعي المجاني على الموقع المستضاف لدى Vercel. في غيره يلزم المفتاح AI_GATEWAY_API_KEY."
  },
  "Le modèle d'IA n'est plus gratuit ou n'existe plus. Prévenez votre développeur.": {
   "fr": "Le modèle d'IA n'est plus gratuit ou n'existe plus. Prévenez votre développeur.",
   "en": "The AI model is no longer free or no longer exists. Tell your developer.",
   "ar": "لم يعد نموذج الذكاء الاصطناعي مجانيًا أو لم يعد موجودًا. أبلغ المطوّر."
  },
- "Le crédit gratuit du mois est épuisé. Il revient le mois prochain.": {
-  "fr": "Le crédit gratuit du mois est épuisé. Il revient le mois prochain.",
-  "en": "This month's free credit is used up. It comes back next month.",
-  "ar": "نفد الرصيد المجاني لهذا الشهر. سيتجدد في الشهر المقبل."
- },
- "Vercel demande une carte bancaire dans votre compte avant d'ouvrir le crédit gratuit. Voir Mon compte → IA gratuite.": {
-  "fr": "Vercel demande une carte bancaire dans votre compte avant d'ouvrir le crédit gratuit. Voir Mon compte → IA gratuite.",
-  "en": "Vercel asks for a bank card on your account before it opens the free credit. See My account → Free AI.",
-  "ar": "يطلب Vercel إضافة بطاقة بنكية إلى حسابك قبل تفعيل الرصيد المجاني. راجع حسابي ← الذكاء الاصطناعي المجاني."
- },
- "L'accès à l'IA est refusé. Lancez le test dans Mon compte → IA gratuite.": {
-  "fr": "L'accès à l'IA est refusé. Lancez le test dans Mon compte → IA gratuite.",
-  "en": "Access to the AI was refused. Run the test in My account → Free AI.",
-  "ar": "رُفض الوصول إلى الذكاء الاصطناعي. شغّل الاختبار في حسابي ← الذكاء الاصطناعي المجاني."
- },
  "Service gratuit : comptez quelques minutes par long article en trois langues. Gardez cette page ouverte.": {
   "fr": "Service gratuit : comptez quelques minutes par long article en trois langues. Gardez cette page ouverte.",
   "en": "Free service: allow a few minutes for a long article in three languages. Keep this page open.",
   "ar": "خدمة مجانية: يستغرق المقال الطويل بثلاث لغات بضع دقائق. أبقِ هذه الصفحة مفتوحة."
  },
- "Votre demande passe par des services externes : Vercel (IA), et Google ou Apple pour la voix.": {
-  "fr": "Votre demande passe par des services externes : Vercel (IA), et Google ou Apple pour la voix.",
-  "en": "Your request goes through outside services: Vercel (AI), and Google or Apple for speech.",
-  "ar": "يمر طلبك عبر خدمات خارجية: Vercel (الذكاء الاصطناعي)، وGoogle أو Apple للصوت."
+ "La limite gratuite du jour est atteinte. L'IA revient demain.": {
+  "fr": "La limite gratuite du jour est atteinte. L'IA revient demain.",
+  "en": "Today's free limit is reached. The AI is back tomorrow.",
+  "ar": "بلغت الحد المجاني لليوم. يعود الذكاء الاصطناعي غدًا."
  },
- "IA gratuite (Vercel)": {
-  "fr": "IA gratuite (Vercel)",
-  "en": "Free AI (Vercel)",
-  "ar": "الذكاء الاصطناعي المجاني (Vercel)"
+ "Votre demande passe par des services externes : Cloudflare (IA), et Google ou Apple pour la voix.": {
+  "fr": "Votre demande passe par des services externes : Cloudflare (IA), et Google ou Apple pour la voix.",
+  "en": "Your request goes through outside services: Cloudflare (AI), and Google or Apple for speech.",
+  "ar": "يمر طلبك عبر خدمات خارجية: Cloudflare (الذكاء الاصطناعي)، وGoogle أو Apple للصوت."
  },
- "Vérifie que l’IA répond. Aucune clé à créer : le site utilise le crédit gratuit de votre compte Vercel.": {
-  "fr": "Vérifie que l’IA répond. Aucune clé à créer : le site utilise le crédit gratuit de votre compte Vercel.",
-  "en": "Checks that the AI answers. No key to create: the website uses the free credit of your Vercel account.",
-  "ar": "يتحقق من أن الذكاء الاصطناعي يجيب. لا حاجة إلى إنشاء مفتاح: يستخدم الموقع الرصيد المجاني لحسابك في Vercel."
+ "IA gratuite": {
+  "fr": "IA gratuite",
+  "en": "Free AI",
+  "ar": "الذكاء الاصطناعي المجاني"
  },
- "Ouvrez AI Gateway dans Vercel et ajoutez une carte bancaire si Vercel la demande :": {
-  "fr": "Ouvrez AI Gateway dans Vercel et ajoutez une carte bancaire si Vercel la demande :",
-  "en": "Open AI Gateway in Vercel and add a bank card if Vercel asks for one:",
-  "ar": "افتح AI Gateway في Vercel وأضف بطاقة بنكية إذا طلبها Vercel:"
+ "Vérifie que l’IA répond, avec une très courte demande pour chaque usage.": {
+  "fr": "Vérifie que l’IA répond, avec une très courte demande pour chaque usage.",
+  "en": "Checks that the AI answers, with one very short request for each use.",
+  "ar": "يتحقق من أن الذكاء الاصطناعي يجيب، بطلب قصير جدًا لكل استخدام."
  },
- "N’achetez pas de crédits et laissez « Auto-reload » désactivé : l’IA reste alors gratuite et s’arrête quand le crédit du mois est épuisé.": {
-  "fr": "N’achetez pas de crédits et laissez « Auto-reload » désactivé : l’IA reste alors gratuite et s’arrête quand le crédit du mois est épuisé.",
-  "en": "Do not buy credits and leave “Auto-reload” off: the AI then stays free and stops when the month's credit is used up.",
-  "ar": "لا تشترِ رصيدًا واترك «Auto-reload» معطلًا: يبقى الذكاء الاصطناعي مجانيًا ويتوقف عند نفاد رصيد الشهر."
+ "L'IA gratuite n'est disponible que sur le site en ligne.": {
+  "fr": "L'IA gratuite n'est disponible que sur le site en ligne.",
+  "en": "The free AI only works on the live site.",
+  "ar": "الذكاء الاصطناعي المجاني متاح على الموقع المنشور فقط."
+ },
+ "L'accès à l'IA est refusé. Prévenez votre développeur.": {
+  "fr": "L'accès à l'IA est refusé. Prévenez votre développeur.",
+  "en": "Access to the AI was refused. Tell your developer.",
+  "ar": "رُفض الوصول إلى الذكاء الاصطناعي. أخبر مطوّرك."
  }
 }

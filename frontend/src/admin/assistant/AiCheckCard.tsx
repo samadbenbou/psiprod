@@ -14,12 +14,6 @@ const USES: [keyof Check, string][] = [
   ["voice", "Commandes à la voix"],
 ];
 
-const A = ({ href, children }: { href: string; children: string }) => (
-  <a href={href} target="_blank" rel="noreferrer" className="font-semibold text-brand hover:underline">
-    {children}
-  </a>
-);
-
 export function AiCheckCard() {
   const fb = useFeedback();
   const [busy, setBusy] = useState(false);
@@ -39,7 +33,7 @@ export function AiCheckCard() {
   const errors = r ? [...new Set(USES.map(([k]) => r[k]).filter(Boolean))] : [];
 
   return (
-    <Card title="IA gratuite (Vercel)" description="Vérifie que l’IA répond. Aucune clé à créer : le site utilise le crédit gratuit de votre compte Vercel.">
+    <Card title="IA gratuite" description="Vérifie que l’IA répond, avec une très courte demande pour chaque usage.">
       <div id="ia" className="space-y-4 text-[13px] leading-relaxed">
         <Button icon="sparkles" loading={busy} onClick={() => void run()}>
           {tr("Tester l’IA")}
@@ -57,15 +51,6 @@ export function AiCheckCard() {
               </li>
             ))}
           </ul>
-        )}
-        {(!r || errors.length > 0) && (
-          <ol className="list-decimal space-y-1.5 ps-5 text-fg/70">
-            <li>
-              {tr("Ouvrez AI Gateway dans Vercel et ajoutez une carte bancaire si Vercel la demande :")} <A href="https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway&title=Go+to+AI+Gateway">AI Gateway</A>
-            </li>
-            <li>{tr("N’achetez pas de crédits et laissez « Auto-reload » désactivé : l’IA reste alors gratuite et s’arrête quand le crédit du mois est épuisé.")}</li>
-            <li>{tr("Revenez ici et testez.")}</li>
-          </ol>
         )}
       </div>
     </Card>

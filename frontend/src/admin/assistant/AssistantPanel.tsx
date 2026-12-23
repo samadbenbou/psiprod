@@ -652,7 +652,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                     <Icon name="shield" className="h-3.5 w-3.5 shrink-0" />
                     {tr("Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.")}
                   </p>
-                  {ai?.record && <p className="mt-1 ps-5 text-[11.5px] text-fg/40">{tr("Votre demande passe par des services externes : Vercel (IA), et Google ou Apple pour la voix.")}</p>}
+                  {ai?.record && <p className="mt-1 ps-5 text-[11.5px] text-fg/40">{tr("Votre demande passe par des services externes : Cloudflare (IA), et Google ou Apple pour la voix.")}</p>}
                   <div className="mt-4 grid gap-1.5">
                     {quicks.map((q) => (
                       <button key={q.id} type="button" onClick={() => quick(q)} className="group flex items-center gap-3 rounded-xl border border-fg/[0.08] bg-surface px-3 py-2.5 text-start text-sm font-medium transition-colors hover:border-brand/30 hover:bg-brand/[0.03]">
@@ -922,7 +922,7 @@ function NotConfigured({ admin, shortcuts, onNavigate }: { admin: boolean; short
         </p>
         {admin ? (
           <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-fg/70">
-            <p>{tr("L'IA gratuite fonctionne sur le site hébergé par Vercel. Ailleurs, il faut la clé AI_GATEWAY_API_KEY.")}</p>
+            <p>{tr("L'IA gratuite n'est disponible que sur le site en ligne.")}</p>
             <Link to="/admin/account" onClick={onNavigate} className="inline-block font-semibold text-brand hover:underline">
               {tr("Vérifier l’IA et voir les étapes")}
             </Link>
