@@ -3,7 +3,7 @@
  * Notifications on phones and browsers.
  *   web   Web Push (RFC 8030, VAPID RFC 8292): browsers, and the app added to the home screen (iPhone, Android).
  *         The text is encrypted for the device (RFC 8291): the push service of the browser cannot read it.
- *   fcm   Firebase Cloud Messaging: the installed Android app. Needs FIREBASE_SERVICE_ACCOUNT, see mobile/README.md.
+ *   fcm   Firebase Cloud Messaging: the installed Android app. See mobile/README.md.
  *
  * A device receives what concerns the people signed in on it: a mailbox (new mail, team calendar) and, in the mobile
  * app, an admin user (website messages, live chat, applications, by role). It keeps receiving after an idle session
@@ -11,6 +11,7 @@
  */
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
+import { getVercelOidcToken } from '@vercel/oidc';
 import { one, query, rows } from './db.js';
 import { fail, header, jsonBody, sendJson, str } from './http.js';
 import { can } from './roles.js';
@@ -94,8 +95,18 @@ export async function sendWebPush(endpoint, body) {
 
 /* ============================================================ Firebase */
 
-/** The service account key: the JSON file of Firebase, as it is or in base64. @returns {{ project_id: string, client_email: string, private_key: string } | null} */
-function firebase() {
+/**
+ * The Firebase project of the Android app (mobile/android/app/google-services.json). In production the site signs in
+ * without a key: Google trusts the identity Vercel gives to it (Workload Identity Federation, pool and provider
+ * "vercel", see mobile/README.md). None of these names is secret.
+ */
+const PROJECT = 'psiprod-app-2';
+const ACCOUNT = `firebase-adminsdk-fbsvc@${PROJECT}.iam.gserviceaccount.com`;
+const PROVIDER = '//iam.googleapis.com/projects/249356743132/locations/global/workloadIdentityPools/vercel/providers/vercel';
+const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
+
+/** Optional key, for a server outside Vercel: the JSON file of Firebase, as it is or in base64. @returns {{ project_id: string, client_email: string, private_key: string } | null} */
+function firebaseKey() {
   const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
   if (!raw) return null;
   try {
@@ -106,31 +117,78 @@ function firebase() {
   }
 }
 
-/** @type {{ value: string, until: number } | null} */
-let access = null;
-
-/** @param {{ client_email: string, private_key: string }} account */
-async function firebaseToken(account) {
-  if (access && access.until > Date.now()) return access.value;
-  const iat = Math.floor(Date.now() / 1000);
-  const aud = 'https://oauth2.googleapis.com/token';
-  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: account.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud, iat, exp: iat + 3600 })}`;
-  const assertion = `${unsigned}.${crypto.sign('sha256', Buffer.from(unsigned), account.private_key).toString('base64url')}`;
-  const r = await fetch(aud, { method: 'POST', body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }), signal: AbortSignal.timeout(TIMEOUT) });
+/** @param {string} step @param {string} url @param {RequestInit} init @returns {Promise<any>} */
+async function google(step, url, init) {
+  const r = await fetch(url, { method: 'POST', ...init, signal: AbortSignal.timeout(TIMEOUT) });
   /** @type {any} */
   const data = await r.json().catch(() => ({}));
-  if (!r.ok || !data.access_token) throw new Error(`Firebase sign-in refused: ${r.status} ${str(data.error)}`);
-  access = { value: data.access_token, until: Date.now() + (Number(data.expires_in) || 3600) * 1000 - 300_000 };
-  return access.value;
+  if (!r.ok) throw new Error(`Firebase ${step} refused: ${r.status} ${str(data.error?.status || data.error)}`);
+  return data;
+}
+
+/** @returns {Promise<{ project: string, token: string, until: number }>} */
+async function signIn() {
+  const key = firebaseKey();
+  if (key) {
+    const iat = Math.floor(Date.now() / 1000);
+    const aud = 'https://oauth2.googleapis.com/token';
+    const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: key.client_email, scope: SCOPE, aud, iat, exp: iat + 3600 })}`;
+    const assertion = `${unsigned}.${crypto.sign('sha256', Buffer.from(unsigned), key.private_key).toString('base64url')}`;
+    const data = await google('sign-in', aud, { body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }) });
+    return { project: key.project_id, token: data.access_token, until: Date.now() + 3600_000 };
+  }
+  if (process.env.VERCEL_ENV !== 'production') throw new Error('Firebase not configured');
+  const identity = await getVercelOidcToken({ audience: `https:${PROVIDER}` });
+  const federated = await google('federation', 'https://sts.googleapis.com/v1/token', {
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+      audience: PROVIDER,
+      scope: 'https://www.googleapis.com/auth/cloud-platform',
+      requested_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+      subject_token_type: 'urn:ietf:params:oauth:token-type:jwt',
+      subject_token: identity,
+    }),
+  });
+  const data = await google('account', `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${ACCOUNT}:generateAccessToken`, {
+    headers: { Authorization: `Bearer ${federated.access_token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ scope: [SCOPE], lifetime: '3600s' }),
+  });
+  return { project: PROJECT, token: data.accessToken, until: Date.now() + 3600_000 };
+}
+
+/** @type {{ session: ReturnType<typeof signIn>, until: number } | null} */
+let access = null;
+
+/** The sign-in is shared by all the devices of this server for 55 minutes; a refusal is tried again after 30 seconds. */
+function firebase() {
+  if (!access || access.until < Date.now()) {
+    const mine = { session: signIn(), until: Date.now() + 55 * 60_000 };
+    mine.session.catch(() => {
+      mine.until = Date.now() + 30_000;
+    });
+    access = mine;
+  }
+  return access.session;
+}
+
+/** Whether the installed Android app can receive now. The reason only names the step and the HTTP status. */
+async function firebaseStatus() {
+  try {
+    await firebase();
+    return { firebase: true };
+  } catch (e) {
+    const reason = str(/** @type {Error} */ (e)?.message);
+    console.error('PSIPROD push:', reason);
+    return { firebase: false, firebase_error: reason.startsWith('Firebase ') ? reason.slice(0, 120) : 'Vercel identity not available' };
+  }
 }
 
 /** @param {string} token @param {Note} note @returns {Promise<boolean>} false when the app was removed from the phone */
 async function sendFirebase(token, note) {
-  const account = firebase();
-  if (!account) return true;
-  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`, {
+  const { project, token: bearer } = await firebase();
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(project)}/messages:send`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${await firebaseToken(account)}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${bearer}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       message: {
         token,
@@ -212,7 +270,7 @@ const USER_KEY = (/** @type {string} */ t) => `md5(${t}.password_hash || ':' || 
  * @param {() => Promise<{ account: { id: number } | null, user: { id: number } | null }>} sessions
  */
 export async function pushRoute(req, res, seg, method, sessions) {
-  if (method === 'GET' && !seg[1]) return sendJson(res, 200, { public_key: (await vapidKeys()).publicKey, firebase: !!firebase() });
+  if (method === 'GET' && !seg[1]) return sendJson(res, 200, { public_key: (await vapidKeys()).publicKey, ...(await firebaseStatus()) });
   if (method !== 'POST') fail(405, 'method_not_allowed');
   if (header(req, 'x-requested-with') !== 'psiprod') fail(403, 'csrf_check_failed');
   const input = await jsonBody(req);
