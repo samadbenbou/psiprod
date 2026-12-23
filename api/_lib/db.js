@@ -252,38 +252,77 @@ let readyPromise = null;
 /** @type {string} */
 let sessionSecret = '';
 
+/**
+ * What this deployment expects to find in the database. Each fingerprint is recorded under its own key, so
+ * two deployments that are live at the same time never undo each other's record and set up again and again.
+ */
+function setupPlan() {
+  const content = readSeed('content.json');
+  const texts = readSeed('texts.json');
+  const seed = seedHash(content, texts);
+  const ddl = extraDdlHash();
+  return { content, texts, seed, ddl, seedKey: `seed_hash_${seed}`, ddlKey: `extra_ddl_hash_${ddl}` };
+}
+
+/**
+ * @param {pg.Pool | pg.PoolClient} c
+ * @param {ReturnType<typeof setupPlan>} plan
+ */
+async function setupState(c, plan) {
+  const list = (await c.query(`SELECT "key", value FROM meta WHERE "key" = ANY($1)`, [
+    ['schema_version', 'session_secret', 'seed_hash', 'extra_ddl_hash', plan.seedKey, plan.ddlKey],
+  ])).rows;
+  /** @type {Record<string, string>} */
+  const meta = Object.fromEntries(list.map((r) => [r.key, r.value]));
+  return {
+    schema: Number(meta.schema_version || 0) >= SCHEMA_VERSION,
+    // seed_hash and extra_ddl_hash: single records written by earlier versions of this file.
+    seed: plan.seedKey in meta || meta.seed_hash === plan.seed,
+    ddl: plan.ddlKey in meta || meta.extra_ddl_hash === plan.ddl,
+    secret: meta.session_secret || '',
+  };
+}
+
+/** True when the database is already set up for this deployment. No lock, no transaction: a new instance never waits for another. @param {ReturnType<typeof setupPlan>} plan */
+async function alreadySetUp(plan) {
+  try {
+    const db = getPool();
+    const [state, users] = await Promise.all([setupState(db, plan), db.query('SELECT EXISTS (SELECT 1 FROM users) AS found')]);
+    if (!state.schema || !state.seed || !state.ddl || !state.secret || !users.rows[0].found) return false;
+    sessionSecret = process.env.SESSION_SECRET || state.secret;
+    return true;
+  } catch (e) {
+    if (/** @type {any} */ (e)?.code === '42P01') return false; // empty database: no tables yet
+    throw e;
+  }
+}
+
 /** Runs once per function instance: schema, starter content, first admin, session secret. */
 export function ready() {
   if (!readyPromise) {
     readyPromise = (async () => {
+      const plan = setupPlan();
+      if (await alreadySetUp(plan)) return;
       const c = await getPool().connect();
       try {
         await c.query('BEGIN');
         await c.query('SELECT pg_advisory_xact_lock(4827101)'); // one deployment instance migrates at a time
         await c.query(`CREATE TABLE IF NOT EXISTS meta ("key" VARCHAR(60) PRIMARY KEY, value TEXT)`);
-        const version = Number((await c.query(`SELECT value FROM meta WHERE "key" = 'schema_version'`)).rows[0]?.value || 0);
-        const content = readSeed('content.json');
-        const texts = readSeed('texts.json');
-        const hash = seedHash(content, texts);
-        const storedHash = (await c.query(`SELECT value FROM meta WHERE "key" = 'seed_hash'`)).rows[0]?.value;
-        if (version < SCHEMA_VERSION) {
-          await migrate(c, content, texts);
-          await c.query(
-            `INSERT INTO meta ("key", value) VALUES ('schema_version', $1) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`,
-            [String(SCHEMA_VERSION)],
-          );
-        } else if (storedHash !== hash) {
-          await addMissingTextsAndSettings(c, content, texts);
+        const state = await setupState(c, plan); // read again: another instance may have done it while this one waited
+        const record = (/** @type {string} */ key, /** @type {string} */ value) =>
+          c.query(`INSERT INTO meta ("key", value) VALUES ($1, $2) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`, [key, value]);
+        if (!state.schema) {
+          await migrate(c, plan.content, plan.texts);
+          await record('schema_version', String(SCHEMA_VERSION));
+        } else if (!state.seed) {
+          await addMissingTextsAndSettings(c, plan.content, plan.texts);
         }
-        if (storedHash !== hash) {
-          await c.query(`INSERT INTO meta ("key", value) VALUES ('seed_hash', $1) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`, [hash]);
-        }
-        const ddlHash = extraDdlHash();
-        if ((await c.query(`SELECT value FROM meta WHERE "key" = 'extra_ddl_hash'`)).rows[0]?.value !== ddlHash) {
+        if (!state.seed) await record(plan.seedKey, '1');
+        if (!state.ddl) {
           await migrateExtra(c);
-          await c.query(`INSERT INTO meta ("key", value) VALUES ('extra_ddl_hash', $1) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`, [ddlHash]);
+          await record(plan.ddlKey, '1');
         }
-        let secret = (await c.query(`SELECT value FROM meta WHERE "key" = 'session_secret'`)).rows[0]?.value;
+        let { secret } = state;
         if (!secret) {
           secret = crypto.randomBytes(32).toString('hex');
           await c.query(`INSERT INTO meta ("key", value) VALUES ('session_secret', $1)`, [secret]);
