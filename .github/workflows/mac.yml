@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   mac:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 20
     permissions:
       contents: write
