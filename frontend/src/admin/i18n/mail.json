@@ -1,0 +1,77 @@
+{
+ "Ajoutez d'abord RESEND_API_KEY dans Vercel.": {
+  "fr": "Ajoutez d'abord RESEND_API_KEY dans Vercel.",
+  "en": "First add RESEND_API_KEY in Vercel.",
+  "ar": "أضف أولًا RESEND_API_KEY في Vercel."
+ },
+ "La clé RESEND_API_KEY ne permet que l'envoi. Remplacez-la dans Vercel par une clé « Full access » de Resend.": {
+  "fr": "La clé RESEND_API_KEY ne permet que l'envoi. Remplacez-la dans Vercel par une clé « Full access » de Resend.",
+  "en": "The RESEND_API_KEY key only allows sending. Replace it in Vercel with a \"Full access\" key from Resend.",
+  "ar": "مفتاح RESEND_API_KEY يسمح بالإرسال فقط. استبدله في Vercel بمفتاح «Full access» من Resend."
+ },
+ "Le domaine psiprod.com n'est pas dans le compte Resend de cette clé.": {
+  "fr": "Le domaine psiprod.com n'est pas dans le compte Resend de cette clé.",
+  "en": "The domain psiprod.com is not in the Resend account of this key.",
+  "ar": "النطاق psiprod.com غير موجود في حساب Resend الخاص بهذا المفتاح."
+ },
+ "Resend n'a pas répondu comme prévu. Réessayez dans un instant.": {
+  "fr": "Resend n'a pas répondu comme prévu. Réessayez dans un instant.",
+  "en": "Resend did not answer as expected. Try again in a moment.",
+  "ar": "لم يستجب Resend كما هو متوقع. حاول مرة أخرى بعد قليل."
+ },
+ "Copié": {
+  "fr": "Copié",
+  "en": "Copied",
+  "ar": "تم النسخ"
+ },
+ "Réception des e-mails": {
+  "fr": "Réception des e-mails",
+  "en": "Receiving e-mail",
+  "ar": "استقبال البريد"
+ },
+ "Les e-mails envoyés à une adresse @psiprod.com arrivent dans mail.psiprod.com.": {
+  "fr": "Les e-mails envoyés à une adresse @psiprod.com arrivent dans mail.psiprod.com.",
+  "en": "E-mails sent to an @psiprod.com address arrive in mail.psiprod.com.",
+  "ar": "الرسائل المرسلة إلى عنوان ‎@psiprod.com تصل إلى mail.psiprod.com."
+ },
+ "À terminer": {
+  "fr": "À terminer",
+  "en": "To finish",
+  "ar": "بحاجة إلى إكمال"
+ },
+ "Activer la réception": {
+  "fr": "Activer la réception",
+  "en": "Turn on receiving",
+  "ar": "تفعيل الاستقبال"
+ },
+ "La boîte contact@psiprod.com n'existe pas encore. Créez-la avec « Nouveau compte ».": {
+  "fr": "La boîte contact@psiprod.com n'existe pas encore. Créez-la avec « Nouveau compte ».",
+  "en": "The mailbox contact@psiprod.com does not exist yet. Create it with \"New account\".",
+  "ar": "صندوق contact@psiprod.com غير موجود بعد. أنشئه عبر «حساب جديد»."
+ },
+ "Dernière étape : dans Vercel, Domains, psiprod.com, supprimez les enregistrements MX actuels et ajoutez celui-ci. Revenez ensuite ici et cliquez sur « Vérifier ».": {
+  "fr": "Dernière étape : dans Vercel, Domains, psiprod.com, supprimez les enregistrements MX actuels et ajoutez celui-ci. Revenez ensuite ici et cliquez sur « Vérifier ».",
+  "en": "Last step: in Vercel, Domains, psiprod.com, delete the current MX records and add this one. Then come back here and click \"Check\".",
+  "ar": "الخطوة الأخيرة: في Vercel ثم Domains ثم psiprod.com، احذف سجلات MX الحالية وأضف هذا السجل. ثم عد إلى هنا واضغط «تحقق»."
+ },
+ "laisser vide": {
+  "fr": "laisser vide",
+  "en": "leave empty",
+  "ar": "اتركه فارغًا"
+ },
+ "MX actuels :": {
+  "fr": "MX actuels :",
+  "en": "Current MX records:",
+  "ar": "سجلات MX الحالية:"
+ },
+ "Les boîtes qui utilisent encore ce service ne recevront plus de nouveaux messages.": {
+  "fr": "Les boîtes qui utilisent encore ce service ne recevront plus de nouveaux messages.",
+  "en": "Mailboxes that still use this service will get no new messages.",
+  "ar": "الصناديق التي ما زالت تستخدم هذه الخدمة لن تستقبل رسائل جديدة."
+ },
+ "L'enregistrement MX est visible. Resend le vérifie : cliquez sur « Vérifier » dans quelques minutes.": {
+  "fr": "L'enregistrement MX est visible. Resend le vérifie : cliquez sur « Vérifier » dans quelques minutes.",
+  "en": "The MX record is visible. Resend is checking it: click \"Check\" in a few minutes.",
+  "ar": "سجل MX ظاهر. يتحقق منه Resend: اضغط «تحقق» بعد بضع دقائق."
+ }
+}

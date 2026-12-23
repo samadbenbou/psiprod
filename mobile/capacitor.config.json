@@ -10,7 +10,8 @@
     "allowNavigation": ["psiprod.com", "www.psiprod.com"]
   },
   "ios": {
-    "contentInset": "never"
+    "contentInset": "never",
+    "appendUserAgent": "PSIPROD-Passkeys"
   },
   "plugins": {
     "SystemBars": {

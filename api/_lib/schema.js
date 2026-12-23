@@ -242,6 +242,7 @@ export const MAIL_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_mail_messages_thread ON mail_messages (account_id, message_id)`,
   `CREATE TABLE IF NOT EXISTS mail_attachments (id SERIAL PRIMARY KEY, message_id INT NOT NULL REFERENCES mail_messages (id) ON DELETE CASCADE, filename VARCHAR(255) NOT NULL, mime_type VARCHAR(190) NOT NULL DEFAULT 'application/octet-stream', size_bytes INT NOT NULL DEFAULT 0, storage_url TEXT, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_mail_attachments_message ON mail_attachments (message_id)`,
+  ...addCols('mail_attachments', [`provider_id ${V(80)}`]), // file kept by Resend
   // Settings: layout, language, default signature.
   `CREATE TABLE IF NOT EXISTS mail_settings (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, layout VARCHAR(10) NOT NULL DEFAULT 'column', language VARCHAR(5) NOT NULL DEFAULT 'en', signature_id INT NULL, created_at ${TS}, updated_at ${TS})`,
   // Signatures: one or more per account with HTML content.

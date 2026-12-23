@@ -108,10 +108,20 @@ jobs:
             --title "PSIPROD app $(jq -r .version package.json)" --notes "Install it from https://app.psiprod.com"
 
   ios:
-    runs-on: macos-latest
+    # After "publish", so that the version sent to Apple can be noted on its release. Pull requests skip that job.
+    needs: publish
+    if: ${{ !cancelled() }}
+    runs-on: macos-26
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: mobile
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APP_STORE_KEY_ID }}
+      ISSUER: ${{ secrets.APP_STORE_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -121,5 +131,44 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
       - run: npx cap sync ios
-      - run: xcodebuild -project App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Send to TestFlight?
+        id: send
+        env:
+          KEY: ${{ secrets.APP_STORE_KEY }}
+        run: |
+          tag="mobile-v$(jq -r .version package.json)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" != refs/heads/main ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then exit 0; fi
+          if [ -z "$KEY" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$TEAM" ]; then
+            echo "::notice::No Apple keys (see mobile/README.md): the iPhone app is only built, not sent to TestFlight."
+            exit 0
+          fi
+          # Run by hand: always, because a TestFlight build ends after 90 days.
+          if [ "$GITHUB_EVENT_NAME" = push ] && gh release view "$tag" --json assets --jq '.assets[].name' 2> /dev/null | grep -qx testflight.txt; then exit 0; fi
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - name: Build for the simulator
+        if: steps.send.outputs.go != 'true'
+        run: xcodebuild -project App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
         working-directory: mobile/ios/App
+      - name: Build and send to TestFlight
+        if: steps.send.outputs.go == 'true'
+        working-directory: mobile/ios/App
+        run: |
+          # Signed "to run locally" first, which keeps the entitlements; the export signs again with Apple's certificate,
+          # created and kept by Apple, so that no certificate has to be stored here.
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
+            MARKETING_VERSION="$(jq -r .version ../../package.json)" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES DEVELOPMENT_TEAM="$TEAM"
+          plutil -create xml1 "$RUNNER_TEMP/export.plist"
+          plutil -insert method -string app-store-connect "$RUNNER_TEMP/export.plist"
+          plutil -insert destination -string upload "$RUNNER_TEMP/export.plist"
+          plutil -insert signingStyle -string automatic "$RUNNER_TEMP/export.plist"
+          plutil -insert teamID -string "$TEAM" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          # Read by the installed iPhone app (frontend/src/mobile/release.ts).
+          echo "Sent to TestFlight" > "$RUNNER_TEMP/testflight.txt"
+          gh release upload "${{ steps.send.outputs.tag }}" "$RUNNER_TEMP/testflight.txt" --clobber

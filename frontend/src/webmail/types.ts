@@ -23,7 +23,7 @@ export type EmailRow = {
   thread_ids?: number[];
 };
 
-export type MailAttachment = { id: number; filename: string; mime_type: string; size_bytes: number };
+export type MailAttachment = { id: number; filename: string; mime_type: string; size_bytes: number; available: boolean };
 
 export type EmailFull = Omit<EmailRow, "preview" | "has_attachments"> & {
   bcc_addresses: string;

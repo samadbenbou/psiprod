@@ -129,8 +129,12 @@ mailbox). Messages, chats and applications always appear in the admin even witho
   needs a key with **Full access**: with a *Sending access* key, sending and scheduling work but cancelling is refused.
 - Messages of the website's contact form go straight to the inbox of `contact@psiprod.com` (create it in
   **/admin → Comptes mail**; until then, to the first admin mailbox). This needs no variable.
-- Incoming messages arrive on `POST /api/mail/inbound` with the header `x-webhook-secret: MAIL_WEBHOOK_SECRET`.
-  Spam is sorted there; "Spam" and "Not spam" in the webmail teach the mailbox its own list of senders.
+- **Receiving e-mail from outside**: `/admin → Comptes mail → Réception des e-mails → Activer la réception` turns
+  receiving on in Resend, creates the webhook and shows the MX record to add in **Vercel → Domains → psiprod.com**
+  (the nameservers of psiprod.com are Vercel's; records at Hostinger have no effect). Delete the Hostinger MX records
+  there: only one service can receive for the domain. Files stay at Resend and open from the message.
+- Another forwarding service can also call `POST /api/mail/inbound` with the header `x-webhook-secret: MAIL_WEBHOOK_SECRET`.
+- Spam is sorted on arrival; "Spam" and "Not spam" in the webmail teach the mailbox its own list of senders.
 - Browser notifications need no variable: the keys are created on first use and kept in the database.
 - "Ask AI" uses `ANTHROPIC_API_KEY`, like the admin.
 - Images in signatures and messages use the storage of section 3.

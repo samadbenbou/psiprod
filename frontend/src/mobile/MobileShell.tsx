@@ -6,6 +6,7 @@ import { isNative } from "../lib/app-mode";
 import { surfaceOf } from "../lib/surface";
 import "./ionic";
 import "./mobile.css";
+import { UpdatePopup } from "./UpdatePopup";
 
 const TABS = [
   { id: "app", root: "/app", label: "Accueil", icon: "home" },
@@ -64,6 +65,7 @@ export default function MobileShell() {
           </ion-tab-button>
         ))}
       </ion-tab-bar>
+      {isNative && <UpdatePopup />}
     </>
   );
 }

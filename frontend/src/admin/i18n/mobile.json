@@ -119,11 +119,6 @@
   "en": "New version {v} available",
   "ar": "يتوفر إصدار جديد {v}"
  },
- "Touchez pour la télécharger. Vous restez connecté.": {
-  "fr": "Touchez pour la télécharger. Vous restez connecté.",
-  "en": "Tap to download it. You stay signed in.",
-  "ar": "اضغط للتنزيل. يبقى تسجيل دخولك محفوظًا."
- },
  "Demandes de devis, réservations, live chat, messages du site, candidatures, nouveaux e-mails et calendrier.": {
   "fr": "Demandes de devis, réservations, live chat, messages du site, candidatures, nouveaux e-mails et calendrier.",
   "en": "Quote requests, bookings, live chat, website messages, applications, new emails and calendar.",
@@ -273,5 +268,85 @@
   "fr": "Face ID ou l'empreinte n'a pas abouti. Si vous ne l'avez pas encore activé sur cet appareil, connectez-vous avec votre mot de passe puis activez-le.",
   "en": "Face ID or fingerprint did not go through. If you have not turned it on for this device yet, sign in with your password, then turn it on.",
   "ar": "لم تكتمل عملية Face ID أو البصمة. إذا لم تفعّلها على هذا الجهاز بعد، فسجّل الدخول بكلمة المرور ثم فعّلها."
+ },
+ "Touchez pour l'installer. Vous restez connecté.": {
+  "fr": "Touchez pour l'installer. Vous restez connecté.",
+  "en": "Tap to install it. You stay signed in.",
+  "ar": "المس للتثبيت. ستبقى مسجّل الدخول."
+ },
+ "Mettre à jour": {
+  "fr": "Mettre à jour",
+  "en": "Update",
+  "ar": "تحديث"
+ },
+ "Plus tard": {
+  "fr": "Plus tard",
+  "en": "Later",
+  "ar": "لاحقًا"
+ },
+ "Elle s'installe depuis l'application. Vous restez connecté.": {
+  "fr": "Elle s'installe depuis l'application. Vous restez connecté.",
+  "en": "It installs from inside the app. You stay signed in.",
+  "ar": "يتم التثبيت من داخل التطبيق. ستبقى مسجّل الدخول."
+ },
+ "TestFlight va s'ouvrir : touchez Mettre à jour à côté de PSIPROD. Vous restez connecté.": {
+  "fr": "TestFlight va s'ouvrir : touchez Mettre à jour à côté de PSIPROD. Vous restez connecté.",
+  "en": "TestFlight will open: tap Update next to PSIPROD. You stay signed in.",
+  "ar": "سيفتح TestFlight: المس «تحديث» بجانب PSIPROD. ستبقى مسجّل الدخول."
+ },
+ "Téléchargement… {n} %": {
+  "fr": "Téléchargement… {n} %",
+  "en": "Downloading… {n}%",
+  "ar": "جارٍ التنزيل… {n}%"
+ },
+ "Installation… L'application va se fermer : rouvrez-la ensuite.": {
+  "fr": "Installation… L'application va se fermer : rouvrez-la ensuite.",
+  "en": "Installing… The app will close: open it again afterwards.",
+  "ar": "جارٍ التثبيت… سيُغلق التطبيق: افتحه مجددًا بعد ذلك."
+ },
+ "Autorisez PSIPROD à installer des applications dans l'écran qui s'est ouvert, puis réessayez.": {
+  "fr": "Autorisez PSIPROD à installer des applications dans l'écran qui s'est ouvert, puis réessayez.",
+  "en": "Allow PSIPROD to install apps on the screen that opened, then try again.",
+  "ar": "اسمح لـ PSIPROD بتثبيت التطبيقات في الشاشة التي فُتحت ثم حاول مجددًا."
+ },
+ "Mise à jour annulée. Vous pouvez la reprendre quand vous voulez.": {
+  "fr": "Mise à jour annulée. Vous pouvez la reprendre quand vous voulez.",
+  "en": "Update cancelled. You can start it again whenever you want.",
+  "ar": "أُلغي التحديث. يمكنك استئنافه متى شئت."
+ },
+ "Le téléchargement n'a pas abouti. Vérifiez votre connexion et réessayez.": {
+  "fr": "Le téléchargement n'a pas abouti. Vérifiez votre connexion et réessayez.",
+  "en": "The download did not finish. Check your connection and try again.",
+  "ar": "لم يكتمل التنزيل. تحقق من الاتصال وحاول مجددًا."
+ },
+ "L'installation n'a pas fonctionné. Réessayez.": {
+  "fr": "L'installation n'a pas fonctionné. Réessayez.",
+  "en": "The installation did not work. Try again.",
+  "ar": "لم ينجح التثبيت. حاول مجددًا."
+ },
+ "Mettez à jour l'application PSIPROD pour utiliser Face ID ou l'empreinte.": {
+  "fr": "Mettez à jour l'application PSIPROD pour utiliser Face ID ou l'empreinte.",
+  "en": "Update the PSIPROD app to use Face ID or fingerprint.",
+  "ar": "حدّث تطبيق PSIPROD لاستخدام Face ID أو البصمة."
+ },
+ "Ce navigateur ne permet pas Face ID ou l'empreinte. Ouvrez PSIPROD dans Safari ou Chrome.": {
+  "fr": "Ce navigateur ne permet pas Face ID ou l'empreinte. Ouvrez PSIPROD dans Safari ou Chrome.",
+  "en": "This browser cannot use Face ID or fingerprint. Open PSIPROD in Safari or Chrome.",
+  "ar": "هذا المتصفح لا يدعم Face ID أو البصمة. افتح PSIPROD في Safari أو Chrome."
+ },
+ "Activez d'abord Face ID, l'empreinte ou un code dans les réglages de ce téléphone, puis rouvrez l'application.": {
+  "fr": "Activez d'abord Face ID, l'empreinte ou un code dans les réglages de ce téléphone, puis rouvrez l'application.",
+  "en": "First turn on Face ID, fingerprint or a screen lock in this phone's settings, then reopen the app.",
+  "ar": "فعّل أولًا Face ID أو البصمة أو رمز القفل في إعدادات هذا الهاتف، ثم أعد فتح التطبيق."
+ },
+ "Connectez-vous une fois avec votre mot de passe, puis activez-le ici.": {
+  "fr": "Connectez-vous une fois avec votre mot de passe, puis activez-le ici.",
+  "en": "Sign in once with your password, then turn it on here.",
+  "ar": "سجّل الدخول مرة واحدة بكلمة المرور، ثم فعّله هنا."
+ },
+ "Une dernière fois, la page de téléchargement va s'ouvrir. Ensuite, les mises à jour s'installeront depuis l'application.": {
+  "fr": "Une dernière fois, la page de téléchargement va s'ouvrir. Ensuite, les mises à jour s'installeront depuis l'application.",
+  "en": "The download page will open one last time. After that, updates install from inside the app.",
+  "ar": "ستُفتح صفحة التنزيل للمرة الأخيرة. بعد ذلك تُثبَّت التحديثات من داخل التطبيق."
  }
 }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { passkeyCancelled, passkeySignIn, passkeysSupported } from "../admin/webauthn";
+import { passkeyCancelled, passkeySignIn, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
 import { ApiError, api } from "../lib/api";
+import { openUpdate } from "../mobile/update";
 import { Logo, LogoMark } from "../components/Logo";
 import type { SuiteApp, SuiteUser } from "./session";
 import { useSuiteT } from "./strings";
@@ -50,6 +51,15 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
     } finally {
       setBusy(false);
     }
+  };
+
+  const faceId = () => {
+    if (passkeysNeedUpdate()) {
+      setError(t("Update the PSIPROD app to use Face ID or fingerprint."));
+      openUpdate();
+      return;
+    }
+    void attempt(async () => onLogin((await passkeySignIn<{ user: SuiteUser }>("mail")).user));
   };
 
   const submit = (e: FormEvent) => {
@@ -113,8 +123,8 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
             <Button type="submit" variant="primary" className="h-11 w-full" disabled={busy || (ticket ? !code.trim() : !email.trim() || !password)}>
               {busy ? t("Signing in…") : t(ticket ? "Verify" : "Sign in")}
             </Button>
-            {!ticket && passkeysSupported() && (
-              <Button className="h-11 w-full" disabled={busy} onClick={() => void attempt(async () => onLogin((await passkeySignIn<{ user: SuiteUser }>("mail")).user))}>
+            {!ticket && (passkeysSupported() || passkeysNeedUpdate()) && (
+              <Button className="h-11 w-full" disabled={busy} onClick={faceId}>
                 <I n="faceid" className="h-5 w-5" /> {t("Face ID or fingerprint")}
               </Button>
             )}

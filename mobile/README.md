@@ -27,6 +27,27 @@ installs an update signed with the same key, so without it everyone would have t
 Without the secret, the workflow leaves the unsigned app in a draft release. Sign it with `apksigner` and the same key,
 replace the file by `PSIPROD.apk` and publish the draft.
 
+### Updates from inside the app
+
+The app shows a popup when a newer version is published (`frontend/src/mobile/UpdatePopup.tsx`). From **1.3.0**, Android
+downloads and installs it itself (`AppUpdatePlugin.java`): the phone asks once to allow PSIPROD to install apps, may ask to
+confirm, then closes the app. Older versions open app.psiprod.com. On iPhone the popup opens TestFlight.
+
+## iPhone app
+
+Apple does not allow installing an app from a downloaded file: it goes through TestFlight, then the App Store. Until the
+keys below exist, GitHub only checks that the app builds.
+
+1. Join the Apple Developer Program, then at developer.apple.com create the App ID `com.psiprod.app` with *Push
+   Notifications* and *Associated Domains*, and a key for *Apple Push Notifications service (APNs)*.
+2. In App Store Connect, create the app with that App ID, and a team API key with the *Admin* role.
+3. GitHub secrets: `APPLE_TEAM_ID`, `APP_STORE_KEY_ID`, `APP_STORE_ISSUER_ID`, `APP_STORE_KEY` (content of the .p8 file).
+4. Vercel variables: `APPLE_TEAM_ID`, `APNS_KEY_ID`, `APNS_KEY` (content of the .p8 file); then redeploy.
+5. GitHub → Actions → *Mobile app* → *Run workflow* on `main` sends the app to TestFlight.
+
+After that, each new version goes to TestFlight by itself. A TestFlight build ends after 90 days: run the workflow again
+before then if no new version came out.
+
 ## Notifications
 
 New mail, team events, website messages, live chat and applications (`api/_lib/push.js`). Each person turns them on from
@@ -53,7 +74,8 @@ the home page of the app.
      `https://psiprod.com/api/push` then says `"firebase": true`, or which step was refused.
   3. Publish version **1.2.0** or later. Older versions do not contain the Firebase file, so the app does not offer
      notifications there.
-- **iPhone app from the App Store**: not connected yet. It needs an Apple Developer account and a push key.
+- **iPhone app from TestFlight / the App Store**: straight to Apple, once `APNS_KEY`, `APNS_KEY_ID` and `APPLE_TEAM_ID`
+  are set in Vercel (see *iPhone app*).
 
 ## Face ID and fingerprint
 
@@ -63,7 +85,9 @@ The admin, Mail and Calendar sign in with passkeys (WebAuthn, `api/_lib/security
 - **Android app**: from version **1.3.0** (`MainActivity.java`). Android checks
   `frontend/public/.well-known/assetlinks.json`, which names the certificate that signs the app. If the certificate
   ever changes, change that file and `ANDROID_ORIGIN` in `security.js` too.
-- **iPhone app from the App Store**: not connected yet. It needs an Apple Developer account (associated domains).
+- **iPhone app from TestFlight / the App Store**: through `App.entitlements` and
+  `/.well-known/apple-app-site-association`, once `APPLE_TEAM_ID` is set in Vercel (see *iPhone app*).
+- Where it cannot be used yet, the home page and the sign-in screens say why (older app: update it first).
 
 ## Work on it
 

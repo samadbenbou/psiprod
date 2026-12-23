@@ -219,7 +219,7 @@ export async function messagesRoute(req, res, account, seg, method) {
             [account.id, email.thread_key, id],
           )
         : [email];
-    const files = await rows('SELECT id, message_id, filename, mime_type, size_bytes FROM mail_attachments WHERE message_id = ANY($1::int[]) ORDER BY id', [thread.map((/** @type {any} */ m) => m.id)]);
+    const files = await rows(`SELECT id, message_id, filename, mime_type, size_bytes, provider_id <> '' AS available FROM mail_attachments WHERE message_id = ANY($1::int[]) ORDER BY id`, [thread.map((/** @type {any} */ m) => m.id)]);
     const full = (/** @type {any} */ m) => ({ ...m, thread_key: undefined, attachments: files.filter((/** @type {any} */ f) => f.message_id === m.id) });
     return sendJson(res, 200, { email: full(email), thread: thread.map(full) });
   }

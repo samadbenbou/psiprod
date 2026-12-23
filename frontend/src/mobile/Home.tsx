@@ -12,14 +12,13 @@ import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, t
 import type { CalItem, Me } from "../calendar/types";
 import { Logo } from "../components/Logo";
 import { ApiError, api } from "../lib/api";
-import { isNative } from "../lib/app-mode";
 import { syncPush } from "../lib/push";
 import type { ListState } from "../webmail/types";
 import "./ionic";
 import { FaceIdCard } from "./FaceIdCard";
 import { NotificationsCard } from "./NotificationsCard";
 import { Onboarding, onboardingSeen } from "./Onboarding";
-import { DOWNLOAD_PAGE, isNewer, latestRelease } from "./release";
+import { openUpdate, useUpdate } from "./update";
 
 type Overview = { unpaid: { count: number; amount: number }; overdue: { count: number; amount: number } };
 type Business = { user: AdminUser; features: string[]; overview: Overview | null; unread: number | null; chats: number | null; applications: number | null };
@@ -128,7 +127,7 @@ export default function Home() {
           <UpdateNotice />
           {/* At the end of the page once it is on. */}
           {(admin || suite) && <NotificationsCard />}
-          {(admin || suite) && <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />}
+          <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />
 
           {quick.length > 0 && (
             <nav aria-label={tr("Actions rapides")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -196,27 +195,18 @@ export default function Home() {
   );
 }
 
-/** Android app: a newer version can be downloaded. (On iPhone, the App Store or the browser updates the app.) */
+/** A newer version of the installed app: reopens the popup (UpdatePopup.tsx). */
 function UpdateNotice() {
-  const [version, setVersion] = useState("");
-  useEffect(() => {
-    if (!isNative) return;
-    void (async () => {
-      const [{ Capacitor }, { App }] = await Promise.all([import("@capacitor/core"), import("@capacitor/app")]);
-      if (Capacitor.getPlatform() !== "android") return;
-      const [installed, latest] = await Promise.all([App.getInfo(), latestRelease()]);
-      if (latest && isNewer(latest.version, installed.version)) setVersion(latest.version);
-    })().catch(() => {});
-  }, []);
-  if (!version) return null;
+  const update = useUpdate();
+  if (!update) return null;
   return (
-    <a href={DOWNLOAD_PAGE} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-2xl bg-brand p-4 text-white">
+    <button type="button" onClick={openUpdate} className="flex items-center gap-4 rounded-2xl bg-brand p-4 text-start text-white">
       <Icon name="download" className="h-5 w-5 shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{tr("Nouvelle version {v} disponible", { v: version })}</span>
-        <span className="block text-sm text-white/85">{tr("Touchez pour la télécharger. Vous restez connecté.")}</span>
+        <span className="block font-semibold">{tr("Nouvelle version {v} disponible", { v: update.version })}</span>
+        <span className="block text-sm text-white/85">{tr("Touchez pour l'installer. Vous restez connecté.")}</span>
       </span>
-    </a>
+    </button>
   );
 }
 
@@ -318,7 +308,8 @@ function SignIn({ to, account, icon, title, text, onDone }: { to: string; accoun
       void syncPush().catch(() => {});
       await onDone();
     } catch (e) {
-      if (!passkeyCancelled(e)) setError(tr("La connexion n'a pas abouti. Réessayez ou utilisez votre mot de passe."));
+      if (passkeyCancelled(e) && passkeyHere(account)) return;
+      setError(tr(passkeyCancelled(e) ? "Face ID ou l'empreinte n'a pas abouti. Si vous ne l'avez pas encore activé sur cet appareil, connectez-vous avec votre mot de passe puis activez-le." : "La connexion n'a pas abouti. Réessayez ou utilisez votre mot de passe."));
     } finally {
       setBusy(false);
     }
@@ -333,12 +324,12 @@ function SignIn({ to, account, icon, title, text, onDone }: { to: string; accoun
           <h2 className="font-semibold">{tr(title)}</h2>
           <p className="mt-1 text-sm text-fg/55">{tr(text)}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {passkeysSupported() && passkeyHere(account) && (
-              <button type="button" disabled={busy} onClick={() => void faceId()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-60">
+            {passkeysSupported() && (
+              <button type="button" disabled={busy} onClick={() => void faceId()} className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:opacity-60 ${passkeyHere(account) ? "bg-brand text-white" : "order-1 border border-fg/10"}`}>
                 <Icon name="faceid" className="h-5 w-5" /> {tr("Face ID ou empreinte")}
               </button>
             )}
-            <Link to={to} className={`inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold ${passkeysSupported() && passkeyHere(account) ? "border border-fg/10" : "bg-brand text-white"}`}>
+            <Link to={to} className={`inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold ${passkeyHere(account) ? "border border-fg/10" : "bg-brand text-white"}`}>
               {tr("Se connecter")}
             </Link>
           </div>
