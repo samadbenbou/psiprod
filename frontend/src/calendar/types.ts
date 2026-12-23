@@ -71,7 +71,7 @@ export type Calendar = {
   feed_token?: string | null;
 };
 
-export type View = "day" | "week" | "month" | "agenda";
+export type View = "day" | "week" | "month" | "agenda" | "tasks";
 export type CalSettings = {
   timezone: string;
   week_start: 0 | 1 | 6;

@@ -337,4 +337,5 @@ export const useT = translator({
   "Select all {n} messages": ["Sélectionner les {n} messages", "تحديد كل الرسائل ({n})"],
   "Show in dark colors": ["Afficher en sombre", "عرض بألوان داكنة"],
   "Show original colors": ["Afficher les couleurs d'origine", "عرض الألوان الأصلية"],
+  "The selected messages will be deleted. This cannot be undone.": ["Les messages sélectionnés seront supprimés. Cette action est irréversible.", "ستُحذف الرسائل المحددة. لا يمكن التراجع عن ذلك."],
 });

@@ -34,7 +34,7 @@ import { announce, announceRemoval, markSeen, noticesOf } from './team-notices.j
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
-  COLOR, busyTimes, calendarsOf, canCheck, changeEvent, checkTask, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
+  COLOR, busyTimes, calendarsOf, canCheck, changeEvent, checkTask, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, listTasks, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
   teamCalendar, toItem, videoUrl, withDetails,
 } from './calendar-store.js';
 
@@ -74,6 +74,9 @@ export async function calendarRoute(req, res, seg, method) {
       break;
     case 'events':
       return eventsRoute(req, res, me, seg, method);
+    case 'tasks':
+      if (method === 'GET') return sendJson(res, 200, { items: await listTasks(me) });
+      break;
     case 'search':
       if (method === 'GET') return searchRoute(req, res, me);
       break;
