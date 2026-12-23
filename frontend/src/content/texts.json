@@ -67,6 +67,8 @@
   {"key":"about.mission.points","group":"Vision & Mission","label":"Mission key points (one per line)","kind":"textarea","en":"Deadlines respected\nStrong relationships\nHigh-quality work","fr":"Délais respectés\nRelations solides\nTravail de grande qualité","ar":"احترام المواعيد\nعلاقات متينة\nأعمال عالية الجودة"},
   {"key":"history.label","group":"History","label":"Section label","en":"History","fr":"Histoire","ar":"مسيرتنا"},
   {"key":"history.title","group":"History","label":"Section title","en":"Eight years of building brands across borders.","fr":"Huit ans à construire des marques au-delà des frontières.","ar":"ثماني سنوات من بناء العلامات التجارية عبر الحدود."},
+  {"key":"history.previous","group":"History","label":"Previous year button (screen readers)","en":"Previous year","fr":"Année précédente","ar":"السنة السابقة"},
+  {"key":"history.next","group":"History","label":"Next year button (screen readers)","en":"Next year","fr":"Année suivante","ar":"السنة التالية"},
   {"key":"clients.label","group":"Clients","label":"Section label","en":"Clients","fr":"Clients","ar":"عملاؤنا"},
   {"key":"clients.title","group":"Clients","label":"Section title","en":"Trusted by ambitious brands.","fr":"Ils nous font confiance.","ar":"علامات طموحة تثق بنا."},
   {"key":"clients.text","group":"Clients","label":"Section text","kind":"textarea","en":"From Casablanca to Luxembourg, Dubai and Riyadh, we partner with companies that want to stand out.","fr":"De Casablanca à Luxembourg, Dubaï et Riyad, nous accompagnons les entreprises qui veulent se démarquer.","ar":"من الدار البيضاء إلى لوكسمبورغ ودبي والرياض، نرافق الشركات التي تريد أن تتميّز."},
