@@ -1,9 +1,29 @@
 import { motion, useAnimationFrame, useMotionValue, useScroll, useSpring, useTransform, useVelocity, wrap } from "motion/react";
 import { useRef, type ReactNode } from "react";
-import { prefersReducedMotion } from "../lib/utils";
+import { IS_TOUCH, prefersReducedMotion } from "../lib/utils";
 
-/** Infinite marquee whose speed and direction react to scroll velocity. */
-export function VelocityMarquee({ children, baseVelocity = -3, className = "" }: { children: ReactNode; baseVelocity?: number; className?: string }) {
+type VelocityProps = { children: ReactNode; baseVelocity?: number; className?: string };
+
+/** Infinite marquee whose speed and direction react to scroll velocity. On phones: the same speed, all the time, in CSS. */
+export function VelocityMarquee(props: VelocityProps) {
+  if (!IS_TOUCH) return <ScrollMarquee {...props} />;
+  const { children, baseVelocity = -3, className = "" } = props;
+  return (
+    <div className={`overflow-hidden whitespace-nowrap ${className}`} dir="ltr">
+      <div
+        className="flex w-max animate-marquee"
+        style={{ ["--marquee-duration" as string]: `${50 / Math.abs(baseVelocity)}s`, animationDirection: baseVelocity > 0 ? "reverse" : "normal" }}
+      >
+        <div className="flex shrink-0">{children}</div>
+        <div className="flex shrink-0" aria-hidden="true">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ScrollMarquee({ children, baseVelocity = -3, className = "" }: VelocityProps) {
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useVelocity(scrollY);
@@ -39,7 +59,7 @@ export function VelocityMarquee({ children, baseVelocity = -3, className = "" }:
 /** Pure CSS marquee (logos). */
 export function CssMarquee({ children, duration = 40, reverse = false, className = "" }: { children: ReactNode; duration?: number; reverse?: boolean; className?: string }) {
   return (
-    <div className={`group overflow-hidden ${className}`} dir="ltr" style={{ maskImage: "linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)" }}>
+    <div className={`group overflow-hidden ${className}`} dir="ltr" style={IS_TOUCH ? undefined : { maskImage: "linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent)" }}>
       <div
         className="flex w-max animate-marquee group-hover:[animation-play-state:paused]"
         style={{ ["--marquee-duration" as string]: `${duration}s`, animationDirection: reverse ? "reverse" : "normal" }}

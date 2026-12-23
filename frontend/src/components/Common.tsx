@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useI18n } from "../lib/i18n";
@@ -9,6 +9,7 @@ import { ArrowUpRight, Star } from "./Icons";
 import { RevealText, FadeUp } from "./Reveal";
 import { Magnetic } from "./Magnetic";
 import { RollText } from "./Header";
+import { useSectionProgress } from "./useSectionProgress";
 
 /** Browser tab title. seoTitle (the page's own Google title, set in /admin) is used as it is: Google reads the title after the app has started. */
 export function useTitle(title?: string, seoTitle?: string | null) {
@@ -30,7 +31,7 @@ export function SectionLabel({ children, className = "", dark = false }: { child
 
 export function PageHero({ label, title, text, children }: { label: string; title: string; text?: string; children?: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const scrollYProgress = useSectionProgress(ref, ["start start", "end start"], 0);
   const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   return (
@@ -68,7 +69,7 @@ export function ProjectCard({ project, className = "", aspect = "aspect-[4/5]", 
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
         {service && (
-          <span className="absolute start-4 top-4 rounded-full bg-ink/60 px-3.5 py-1.5 text-[12px] font-medium text-white backdrop-blur-md">
+          <span className="absolute start-4 top-4 rounded-full bg-ink/60 px-3.5 py-1.5 text-[12px] font-medium text-white backdrop-blur-md touch:backdrop-blur-none">
             {tf(service, "title")}
           </span>
         )}
@@ -96,7 +97,7 @@ export function CTASection() {
   const { t, path } = useI18n();
   const { settings } = useSiteData();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  const scrollYProgress = useSectionProgress(ref, ["start end", "end end"], 1);
   const draw = useTransform(scrollYProgress, [0.15, 0.85], [0, 1]);
   const rotate = useTransform(scrollYProgress, [0, 1], [-25, 0]);
   return (

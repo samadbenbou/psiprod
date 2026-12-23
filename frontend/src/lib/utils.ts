@@ -25,6 +25,12 @@ export const isTouch = () => typeof window !== "undefined" && !window.matchMedia
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * Phones and tablets. Effects tied to the scroll position run in JavaScript on every frame, which iPhone Safari
+ * cannot keep up with, so they are left out there. Never changes while the page is open.
+ */
+export const IS_TOUCH = typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
 export type TextBlock = { type: "h"; text: string } | { type: "p"; text: string } | { type: "ul"; items: string[] };

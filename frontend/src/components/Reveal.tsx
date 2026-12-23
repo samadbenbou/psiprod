@@ -1,11 +1,12 @@
-import { motion, useInView, type Variants } from "motion/react";
-import { useRef, type ReactNode, type ElementType } from "react";
+import { motion, useInView } from "motion/react";
+import { useRef, type CSSProperties, type ElementType, type ReactNode, type Ref } from "react";
 import { cn } from "../lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Splits text into words that slide up from a mask when visible.
+ * The movement is a CSS transition (.reveal-word in styles.css): the browser runs it without JavaScript on each frame.
  * The padding (cancelled by the negative margins) gives the mask room for what sticks out of the
  * line: Arabic descenders, dots and tanween, French accents on capitals, the tail of a Q.
  */
@@ -38,14 +39,12 @@ export function RevealText({
       <span aria-hidden="true">
         {words.map((w, i) => (
           <span key={i} className="inline-block overflow-hidden align-top -mx-[0.1em] -my-[0.35em]">
-            <motion.span
-              className={cn("inline-block px-[0.1em] py-[0.35em] will-change-transform", wordClassName)}
-              initial={{ y: "110%", rotate: 4 }}
-              animate={show ? { y: "0%", rotate: 0 } : { y: "110%", rotate: 4 }}
-              transition={{ duration: 1, ease: EASE, delay: delay + i * stagger }}
+            <span
+              className={cn("reveal-word inline-block px-[0.1em] py-[0.35em]", show && "is-shown", wordClassName)}
+              style={{ transitionDelay: show ? `${Math.round((delay + i * stagger) * 1000)}ms` : undefined }}
             >
               {w}
-            </motion.span>
+            </span>
             {i < words.length - 1 && "\u00A0"}
           </span>
         ))}
@@ -54,16 +53,12 @@ export function RevealText({
   );
 }
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 40 },
-  show: (d: number = 0) => ({ opacity: 1, y: 0, transition: { duration: 1, ease: EASE, delay: d } }),
-};
-
+/** Block that fades in and rises when visible (CSS, see .fade-up in styles.css). */
 export function FadeUp({
   children,
   className = "",
   delay = 0,
-  as = "div",
+  as: Tag = "div",
   amount = 0.2,
 }: {
   children: ReactNode;
@@ -72,11 +67,16 @@ export function FadeUp({
   as?: "div" | "section" | "li" | "p" | "span" | "article";
   amount?: number;
 }) {
-  const M = motion[as] as typeof motion.div;
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { once: true, amount });
   return (
-    <M className={className} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true, amount }} custom={delay}>
+    <Tag
+      ref={ref as Ref<never>}
+      className={cn("fade-up", inView && "is-shown", className)}
+      style={delay ? ({ "--reveal-delay": `${Math.round(delay * 1000)}ms` } as CSSProperties) : undefined}
+    >
       {children}
-    </M>
+    </Tag>
   );
 }
 

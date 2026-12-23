@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useI18n } from "../lib/i18n";
@@ -10,6 +10,7 @@ import { ArrowUpRight } from "../components/Icons";
 import { ShareButtons } from "../components/marketing/Share";
 import { cn, lines, pad2, paragraphs, videoEmbed } from "../lib/utils";
 import NotFound from "./NotFound";
+import { useSectionProgress } from "../components/useSectionProgress";
 
 /** Caption of a gallery image in the current language (falls back to English). */
 function captionOf(project: Project, src: string, lang: Lang) {
@@ -61,7 +62,7 @@ export default function WorkDetail() {
   const project = projects[index];
   useTitle(project ? tf(project, "title") : undefined, project?.[`seo_title_${lang}`]);
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const scrollYProgress = useSectionProgress(ref, ["start start", "end start"], 0);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.25]);
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
   if (!project) return <NotFound />;

@@ -1,8 +1,30 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { SiteData } from "./types";
-import { api } from "./api";
+import { api, EDITED_KEY } from "./api";
 
 type SiteState = { data: SiteData | null; ready: boolean; error: boolean; reload: () => void };
+declare global {
+  interface Window {
+    /** Content request started by index.html, before the scripts of the page have loaded. */
+    __psiSite?: Promise<SiteData>;
+  }
+}
+
+function loadSite(): Promise<SiteData> {
+  const early = window.__psiSite;
+  window.__psiSite = undefined;
+  return early ? early.catch(() => api<SiteData>(sitePath())) : api<SiteData>(sitePath());
+}
+
+/** The content is kept at the edge for up to 11 minutes. After a change in the admin, this device skips that copy (same test in index.html). */
+function sitePath() {
+  try {
+    return Date.now() - Number(localStorage.getItem(EDITED_KEY)) < 15 * 60_000 ? `site?fresh=${Date.now()}` : "site";
+  } catch {
+    return "site";
+  }
+}
+
 const SiteContext = createContext<SiteState>({ data: null, ready: false, error: false, reload: () => {} });
 
 /** Bundled portfolio content, used only if the API is unreachable (e.g. before install). */
@@ -46,7 +68,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    api<SiteData>("site")
+    loadSite()
       .then((d) => alive && (setData({ ...EMPTY_LISTS, ...d }), setError(false)))
       .catch(async () => {
         const fb = await loadFallback();

@@ -1,6 +1,7 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import { useRef } from "react";
-import { cn } from "../lib/utils";
+import { cn, IS_TOUCH } from "../lib/utils";
+import { useSectionProgress } from "./useSectionProgress";
 
 /** Image inside a frame that moves slower than the page (parallax) and un-zooms on scroll. */
 export function ParallaxImage({
@@ -19,7 +20,7 @@ export function ParallaxImage({
   priority?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scrollYProgress = useSectionProgress(ref, ["start end", "end start"], 0.5);
   const y = useTransform(scrollYProgress, [0, 1], [`-${strength}%`, `${strength}%`]);
   const scale = useTransform(scrollYProgress, [0, 0.5], [1.25, 1.12]);
   return (
@@ -30,7 +31,7 @@ export function ParallaxImage({
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         style={{ y, scale }}
-        className={cn("absolute inset-0 h-full w-full object-cover will-change-transform", imgClassName)}
+        className={cn("absolute inset-0 h-full w-full object-cover", !IS_TOUCH && "will-change-transform", imgClassName)}
       />
     </div>
   );

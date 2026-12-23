@@ -2,6 +2,8 @@
 
 @custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
 /* Admin dark mode: <html class="admin-dark"> (toggle in the admin top bar). */
+/* Phones and tablets, same test as IS_TOUCH in lib/utils.ts. */
+@custom-variant touch (@media (hover: none) and (pointer: coarse));
 @custom-variant dark (&:where(.admin-dark, .admin-dark *));
 
 @theme {
@@ -40,11 +42,16 @@
 
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   --animate-spin-slow: spin 18s linear infinite;
+  --animate-scroll-hint: scroll-hint 1.6s ease-in-out infinite;
   --animate-float: float 7s ease-in-out infinite;
 
   @keyframes marquee {
     from { transform: translate3d(0, 0, 0); }
     to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes scroll-hint {
+    from { transform: translate3d(0, -100%, 0); }
+    to { transform: translate3d(0, 200%, 0); }
   }
   @keyframes float {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -175,6 +182,22 @@
     50% { transform: translate(12%, 9%); }
     70% { transform: translate(9%, 4%); }
     90% { transform: translate(-1%, 7%); }
+  }
+
+  /* A full-screen layer that moves all the time: too much for a phone, where it is hardly visible. */
+  @media (hover: none) and (pointer: coarse) {
+    .grain { display: none; }
+  }
+
+  /* Text and blocks that appear when they enter the screen (components/Reveal.tsx, ScrollRevealText.tsx). */
+  .reveal-word { transform: translateY(110%) rotate(4deg); }
+  .reveal-word.is-shown { transform: none; transition: transform 1s var(--ease-expo); }
+  .light-word { opacity: 0.14; }
+  .light-word.is-shown { opacity: 1; transition: opacity 0.5s ease-out; }
+  .fade-up { opacity: 0; translate: 0 40px; }
+  .fade-up.is-shown { animation: fade-up 1s var(--ease-expo) var(--reveal-delay, 0s) backwards; opacity: 1; translate: none; }
+  @keyframes fade-up {
+    from { opacity: 0; translate: 0 40px; }
   }
 
   .link-underline {

@@ -1,15 +1,16 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import { useRef } from "react";
 import { useI18n } from "../../lib/i18n";
 import { useSiteData } from "../../lib/site";
 import { SectionLabel } from "../Common";
 import { RevealText, FadeUp, DrawLine } from "../Reveal";
 import { Star } from "../Icons";
+import { useSectionProgress } from "../useSectionProgress";
 
 export function VisionMission() {
   const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scrollYProgress = useSectionProgress(ref, ["start end", "end start"], 0);
   const rotate = useTransform(scrollYProgress, [0, 1], [0, 180]);
   const items = [
     { title: t("about.vision.title"), text: t("about.vision.text") },

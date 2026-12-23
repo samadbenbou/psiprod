@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useTransform } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
@@ -15,6 +15,7 @@ import type { Production, ProductionVideo } from "../lib/types";
 import { cn, formatDate, pad2, paragraphs } from "../lib/utils";
 import { isYoutubeChannel, isYoutubeUrl, subscribeUrl, videoSource, videoThumb, youtubeId } from "../lib/video";
 import NotFound from "./NotFound";
+import { useSectionProgress } from "../components/useSectionProgress";
 
 const PAGE_SIZE = 12;
 
@@ -45,9 +46,9 @@ function ProductionCard({ item, index }: { item: Production; index: number }) {
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
           <div className="absolute start-5 top-5 flex flex-wrap gap-2 pe-28">
-            {tf(item, "kind") && <span className="rounded-full bg-ink/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">{tf(item, "kind")}</span>}
+            {tf(item, "kind") && <span className="rounded-full bg-ink/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur touch:backdrop-blur-none">{tf(item, "kind")}</span>}
             {count > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur touch:backdrop-blur-none">
                 <PlayIcon className="h-3 w-3 text-brand" />
                 {videoCount(count)}
               </span>
@@ -169,7 +170,7 @@ function Player({ video, playing, onPlay, poster }: { video: PlayableVideo; play
         </span>
       </span>
       {source && (
-        <span className="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur">
+        <span className="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur touch:backdrop-blur-none">
           {source.kind === "youtube" ? <SocialIcon name="youtube" className="h-4 w-4" /> : null}
           {source.kind === "youtube" ? "YouTube" : "Vimeo"}
         </span>
@@ -469,7 +470,7 @@ export function ProductionDetail() {
   useTitle(item ? (shared ? `${tf(shared, "title")} — ${tf(item, "title")}` : tf(item, "title")) : undefined);
   const [tab, setTab] = useState<"videos" | "about">("videos");
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const scrollYProgress = useSectionProgress(ref, ["start start", "end start"], 0);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
   if (!item) return <NotFound />;
 
