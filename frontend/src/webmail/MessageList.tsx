@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -50,7 +50,7 @@ export function MoveSelect({ folders, onMove }: { folders: Folder[]; onMove: (id
 
 export function MessageList({
   data, place, error, compact, selectedId, checked, filter, sort, searching,
-  everything, onEverything, onFilter, onSort, onPage, onCheck, onOpen, onStar, onAction, onRetry, onEmptyTrash,
+  everything, onEverything, onFilter, onSort, onPage, onCheck, onOpen, onStar, onAction, onSwipe, onRetry, onEmptyTrash,
 }: {
   data: ListState | null;
   place: Place;
@@ -72,6 +72,7 @@ export function MessageList({
   onOpen: (m: EmailRow) => void;
   onStar: (m: EmailRow) => void;
   onAction: (action: MailAction, folderId?: number) => void;
+  onSwipe: (m: EmailRow, action: MailAction) => Promise<unknown>;
   onRetry: () => void;
   onEmptyTrash: () => void;
 }) {
@@ -153,7 +154,7 @@ export function MessageList({
         ) : (
           <ul>
             {messages.map((m) => (
-              <Row key={m.id} m={m} compact={compact} place={place} selected={selectedId === m.id} checked={checked.has(m.id)} picking={some} onOpen={() => onOpen(m)} onStar={() => onStar(m)}
+              <Row key={m.id} m={m} compact={compact} place={place} selected={selectedId === m.id} checked={checked.has(m.id)} picking={some} onSwipe={(a) => onSwipe(m, a)} onOpen={() => onOpen(m)} onStar={() => onStar(m)}
                 onCheck={() => {
                   const next = new Set(checked);
                   if (!next.delete(m.id)) next.add(m.id);
@@ -182,8 +183,44 @@ const EMPTY: Record<string, string> = {
 const HOLD_MS = 450;
 const MOVE_PX = 10;
 
-/** On a touch screen, a long press ticks a message, and while some are ticked a tap ticks or unticks. A mouse click still opens. */
-function useLongPress(picking: boolean, onPick: () => void) {
+/** Finger travel after which letting go acts on the message. */
+const SWIPE_PX = 96;
+
+/** What a swipe does in a folder: to the left it deletes, to the right it puts the message away (or back). */
+function swipesFor(place: Place): { left?: [MailAction, string, string]; right?: [MailAction, string, string] } {
+  const actions = actionsFor(place);
+  const find = (names: MailAction[]) => actions.find(([a]) => names.includes(a));
+  return { left: find(["trash", "delete"]), right: find(["archive", "not_spam", "inbox", "restore"]) };
+}
+
+/**
+ * Touch gestures of a row. A long press ticks the message, and while some are ticked a tap ticks or unticks.
+ * A swipe moves `card` aside and calls `onSwipe`. A mouse click still opens.
+ */
+function useRowTouch(picking: boolean, onPick: () => void, can: { left: boolean; right: boolean }, onSwipe: (side: "left" | "right") => Promise<unknown>) {
+  const card = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<"left" | "right" | null>(null);
+  const from = useRef<{ x: number; y: number } | null>(null);
+  const swiping = useRef(false);
+  const busy = useRef(false);
+  const slide = (x: number, animate: boolean) => {
+    if (!card.current) return;
+    card.current.style.transition = animate ? "transform 200ms ease-out" : "none";
+    card.current.style.transform = x ? `translateX(${x}px)` : "";
+  };
+  const back = () => {
+    slide(0, true);
+    window.setTimeout(() => !swiping.current && setSide(null), 200);
+  };
+  const drop = async (x: number) => {
+    swiping.current = false;
+    if (Math.abs(x) < SWIPE_PX) return back();
+    busy.current = true;
+    slide(Math.sign(x) * (card.current?.offsetWidth ?? 400), true);
+    await onSwipe(x < 0 ? "left" : "right");
+    busy.current = false;
+    back(); // still there when the action was refused or has to be confirmed
+  };
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
   const touch = useRef(false);
   const swallow = useRef(false);
@@ -198,12 +235,18 @@ function useLongPress(picking: boolean, onPick: () => void) {
     e.preventDefault();
     e.stopPropagation();
   };
-  return {
+  const travel = (e: PointerEvent) => {
+    const x = from.current ? e.clientX - from.current.x : 0;
+    return (x < 0 ? can.left : can.right) ? x : 0;
+  };
+  const on = {
     onPointerDown: (e: PointerEvent) => {
       release();
       swallow.current = false;
       touch.current = e.pointerType === "touch";
-      if (!touch.current || picking) return;
+      from.current = null;
+      if (!touch.current || picking || busy.current || !e.isPrimary) return;
+      from.current = { x: e.clientX, y: e.clientY };
       const timer = window.setTimeout(() => {
         hold.current = null;
         swallow.current = true;
@@ -214,10 +257,31 @@ function useLongPress(picking: boolean, onPick: () => void) {
     },
     onPointerMove: (e: PointerEvent) => {
       if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > MOVE_PX) release();
+      const start = from.current;
+      if (!start || (swallow.current && !swiping.current)) return;
+      if (!swiping.current) {
+        // Mostly sideways is a swipe; up and down stays the scrolling of the page (touch-action: pan-y).
+        const dx = Math.abs(e.clientX - start.x);
+        if (dx < MOVE_PX) return;
+        if (dx < Math.abs(e.clientY - start.y) * 1.5) return void (from.current = null);
+        swiping.current = true;
+        swallow.current = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }
+      const x = travel(e);
+      setSide(x ? (x < 0 ? "left" : "right") : null);
+      slide(x, false);
     },
-    onPointerUp: release,
-    onPointerCancel: release,
-    onPointerLeave: release,
+    onPointerUp: (e: PointerEvent) => {
+      release();
+      if (swiping.current) void drop(travel(e));
+      from.current = null;
+    },
+    onPointerCancel: () => {
+      release();
+      from.current = null;
+      if (swiping.current) (swiping.current = false), back();
+    },
     // Android opens a menu on a long press.
     onContextMenu: (e: MouseEvent) => {
       if (hold.current || swallow.current) e.preventDefault();
@@ -233,12 +297,15 @@ function useLongPress(picking: boolean, onPick: () => void) {
       }
     },
   };
+  return { on, card, side };
 }
 
-function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, onCheck }: { m: EmailRow; compact: boolean; place: Place; selected: boolean; checked: boolean; picking: boolean; onOpen: () => void; onStar: () => void; onCheck: () => void }) {
+function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, onCheck, onSwipe }: { m: EmailRow; compact: boolean; place: Place; selected: boolean; checked: boolean; picking: boolean; onOpen: () => void; onStar: () => void; onCheck: () => void; onSwipe: (a: MailAction) => Promise<unknown> }) {
   const t = useT();
   const locale = LOCALES[useLang()];
-  const press = useLongPress(picking, onCheck);
+  const swipes = swipesFor(place);
+  const { on, card, side } = useRowTouch(picking, onCheck, { left: !!swipes.left, right: !!swipes.right }, (s) => onSwipe(swipes[s]![0]));
+  const swipe = side && swipes[side];
   const unread = unreadOf(m);
   const who = m.direction === "inbound" ? m.from_name || m.from_address : t("To: {name}", { name: m.to_addresses || "…" });
   const subject = m.subject || t("(no subject)");
@@ -265,26 +332,36 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
     </span>
   );
   return (
-    <li className={cn("flex items-center gap-2 border-b border-fg/[0.05] px-3 transition-colors hover:bg-fg/[0.04] md:px-5", selected && "bg-fg/[0.08]", checked && "bg-brand/10")}>
-      <input type="checkbox" checked={checked} onChange={onCheck} aria-label={t("Select: {subject}", { subject })} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />
-      <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("grid h-8 w-7 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg")}>
-        <I n="star" className="h-4 w-4" fill={m.is_starred ? "currentColor" : "none"} />
-      </button>
-      <button type="button" onClick={onOpen} {...press} className="flex min-w-0 flex-1 text-start touch:select-none touch:[-webkit-touch-callout:none]">
-        <span className={cn("flex min-w-0 flex-1", !compact && "lg:hidden")}>{stacked}</span>
-        {!compact && (
-          <span className="hidden h-12 min-w-0 flex-1 items-center gap-3 text-sm lg:flex">
-            <span className={cn("flex w-52 shrink-0 xl:w-64", unread ? "font-semibold" : "text-fg/70")}><span className="truncate">{who}</span>{count}</span>
-            <span className="grid w-3 shrink-0 place-items-center">{unread && <Dot label={t("Unread")} />}</span>
-            <span className="min-w-0 flex-1 truncate rtl:text-right" dir="auto">
-              <span className={unread ? "font-semibold" : "text-fg/75"}>{subject}</span>
-              <span className="text-fg/50">{m.preview && `  ${m.preview}`}</span>
-            </span>
-            {extras}
-            <span className="shrink-0 text-[13px] text-fg/60">{when}</span>
-          </span>
-        )}
-      </button>
+    <li className="relative overflow-hidden border-b border-fg/[0.05]">
+      {swipe && (
+        <span aria-hidden="true" className={cn("absolute inset-0 flex items-center gap-2 px-5 text-sm font-semibold text-white", side === "left" ? "justify-end bg-brand" : "bg-emerald-600")} dir="ltr">
+          <I n={swipe[1]} className="h-5 w-5" />
+          {t(swipe[2] === "Move to trash" ? "Delete" : swipe[2])}
+        </span>
+      )}
+      <div ref={card} className="bg-surface">
+        <div className={cn("flex items-center gap-2 px-3 transition-colors hover:bg-fg/[0.04] md:px-5", selected && "bg-fg/[0.08]", checked && "bg-brand/10")}>
+          <input type="checkbox" checked={checked} onChange={onCheck} aria-label={t("Select: {subject}", { subject })} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />
+          <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("grid h-8 w-7 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg")}>
+            <I n="star" className="h-4 w-4" fill={m.is_starred ? "currentColor" : "none"} />
+          </button>
+          <button type="button" onClick={onOpen} {...on} className="flex min-w-0 flex-1 touch-pan-y text-start touch:select-none touch:[-webkit-touch-callout:none]">
+            <span className={cn("flex min-w-0 flex-1", !compact && "lg:hidden")}>{stacked}</span>
+            {!compact && (
+              <span className="hidden h-12 min-w-0 flex-1 items-center gap-3 text-sm lg:flex">
+                <span className={cn("flex w-52 shrink-0 xl:w-64", unread ? "font-semibold" : "text-fg/70")}><span className="truncate">{who}</span>{count}</span>
+                <span className="grid w-3 shrink-0 place-items-center">{unread && <Dot label={t("Unread")} />}</span>
+                <span className="min-w-0 flex-1 truncate rtl:text-right" dir="auto">
+                  <span className={unread ? "font-semibold" : "text-fg/75"}>{subject}</span>
+                  <span className="text-fg/50">{m.preview && `  ${m.preview}`}</span>
+                </span>
+                {extras}
+                <span className="shrink-0 text-[13px] text-fg/60">{when}</span>
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
     </li>
   );
 }
