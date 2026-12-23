@@ -1,10 +1,12 @@
 /** Links to the form a client fills in (/doc/<token>): create and send one, follow the open ones, check what clients sent. */
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
+import { intlPhone } from "../../lib/phone";
 import { formatDate, Button, Field, IconButton, Input, Modal, Select, useFeedback } from "../ui";
 import { tr, trn, uiLang } from "../i18n";
 import { Alert } from "./components";
 import type { ClientInfo } from "./client-fields";
+import { countryCode } from "./company-ids";
 import type { DocLang } from "./doc-i18n";
 import { waNumber } from "./ShareModal";
 import type { Party } from "./types";
@@ -52,7 +54,7 @@ export function ClientFormModal({ open, client, onClose, onChanged }: { open: bo
       {link ? (
         <>
           <Input readOnly dir="ltr" value={link.url} onFocus={(e) => e.currentTarget.select()} aria-label={tr("Lien du formulaire")} />
-          <SendButtons link={link} phone={client?.phone} />
+          <SendButtons link={link} phone={intlPhone(client?.phone, countryCode(client?.country))} />
           <p className="mt-4 text-xs text-fg/50">{tr("Le lien sert une seule fois et expire dans 14 jours.")}</p>
         </>
       ) : (

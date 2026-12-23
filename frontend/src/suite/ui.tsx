@@ -1,6 +1,8 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
 import { cn } from "../lib/utils";
 import { I } from "./icons";
+import { useLang } from "./lang";
 import { useSuiteT } from "./strings";
 
 export const fieldCls =
@@ -12,6 +14,11 @@ const merge = (base: string, className = "") =>
 
 export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...p} className={merge(fieldCls, className)} />;
+}
+
+/** Phone number with the country prefix. In a Field, give both the same `htmlFor` and `id`. */
+export function PhoneField(p: Omit<PhoneInputProps, "lang" | "className">) {
+  return <PhoneInput {...p} lang={useLang()} className={cn(fieldCls, "focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]")} />;
 }
 
 export function Button({ variant = "outline", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "outline" | "ghost" | "danger" }) {
@@ -66,13 +73,16 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
   );
 }
 
-export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string; children: ReactNode }) {
+/** The label wraps its field, or points to it with `htmlFor` when the field has several controls. */
+export function Field({ label, hint, error, htmlFor, children }: { label: string; hint?: ReactNode; error?: string; htmlFor?: string; children: ReactNode }) {
+  const Box = htmlFor ? "div" : "label";
+  const Title = htmlFor ? "label" : "span";
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-fg/75">{label}</span>
+    <Box className="block">
+      <Title htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-fg/75">{label}</Title>
       {children}
       {error ? <span className="mt-1.5 block text-xs text-danger">{error}</span> : hint ? <span className="mt-1.5 block text-xs text-fg/55">{hint}</span> : null}
-    </label>
+    </Box>
   );
 }
 

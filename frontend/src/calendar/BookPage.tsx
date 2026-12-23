@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { ApiError, api } from "../lib/api";
+import { isPhone } from "../lib/phone";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang, type Lang } from "../suite/lang";
-import { Button, Field, Input, Notice, Spinner } from "../suite/ui";
+import { Button, Field, Input, Notice, PhoneField, Spinner } from "../suite/ui";
 import { Select, Textarea } from "./form";
 import { CalIcon } from "./icons";
 import { MiniMonth } from "./MiniMonth";
@@ -200,8 +201,9 @@ function Book() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!slot) return;
-    setBusy(true);
     setError("");
+    if (v.phone && !isPhone(v.phone)) return setBad({ phone: "invalid" });
+    setBusy(true);
     setBad({});
     try {
       const r = await api<{ booking: Booking }>(`calendar/public/book/${encodeURIComponent(slug)}`, { method: "POST", json: { ...v, start: slot, lang, timezone: tz } });
@@ -252,8 +254,8 @@ function Book() {
             <Field label={t("Your email")} error={bad.email && t("Enter a valid email address.")}>
               <Input {...field("email")} type="email" autoComplete="email" dir="ltr" required maxLength={190} />
             </Field>
-            <Field label={page.location_type === "phone" ? t("Phone number we should call") : t("Phone (optional)")} error={bad.phone && t("Enter a valid phone number.")}>
-              <Input {...field("phone")} type="tel" autoComplete="tel" dir="ltr" maxLength={60} />
+            <Field label={page.location_type === "phone" ? t("Phone number we should call") : t("Phone (optional)")} htmlFor="book-phone" error={bad.phone && t("Enter a valid phone number.")}>
+              <PhoneField id="book-phone" country="auto" value={v.phone} onChange={(phone) => setV({ ...v, phone })} invalid={!!bad.phone} />
             </Field>
             <Field label={t("Company (optional)")}>
               <Input {...field("company")} autoComplete="organization" maxLength={190} />

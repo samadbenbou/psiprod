@@ -139,7 +139,7 @@ export function MessagesPage() {
                   {(
                     [
                       ["E-mail", <a href={`mailto:${active.email}`} className="text-brand hover:underline">{active.email}</a>],
-                      ["Phone", active.phone ? <a href={`tel:${active.phone}`} className="hover:underline">{active.phone}</a> : null],
+                      ["Phone", active.phone ? <a href={`tel:${active.phone.replace(/[^\d+]/g, "")}`} dir="ltr" className="hover:underline">{active.phone}</a> : null],
                       ["Company", active.company],
                       ["Service", active.service],
                       ["Budget", active.budget],

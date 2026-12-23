@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
 import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../../lib/voice";
 import { useAdmin } from "../context";
 import { AiAssist } from "../ai";
-import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, LangTabs, Loading, Modal, PageHeader, SaveBar, Select, Spinner, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, PhoneField, LangTabs, Loading, Modal, PageHeader, SaveBar, Select, Spinner, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
 import { FaqLanguages } from "./FaqLanguages";
 import { tr, trNode, uiLocale } from "../i18n";
 import { timeAgo } from "../notifications";
@@ -1298,8 +1298,8 @@ function ChatSettings() {
               <Field label={tr("Name shown in the chat header")} hint={tr("Your own name is shown on the replies you send.")}>
                 <Input value={String(form.agent_name || "")} onChange={(e) => set("agent_name", e.target.value)} maxLength={60} />
               </Field>
-              <Field label={tr("WhatsApp number")} hint={data.site_whatsapp ? `Leave empty to use the number from Settings (${data.site_whatsapp}).` : tr("International format, e.g. +212 6…")}>
-                <Input value={String(form.whatsapp || "")} onChange={(e) => set("whatsapp", e.target.value)} placeholder={data.site_whatsapp || "+212…"} dir="ltr" inputMode="tel" />
+              <Field label={tr("WhatsApp number")} htmlFor="chat-whatsapp" hint={data.site_whatsapp ? `Leave empty to use the number from Settings (${data.site_whatsapp}).` : undefined}>
+                <PhoneField id="chat-whatsapp" value={String(form.whatsapp || "")} onChange={(v) => set("whatsapp", v)} />
               </Field>
             </div>
           </div>

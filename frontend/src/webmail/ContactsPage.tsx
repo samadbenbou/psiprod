@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
-import { Avatar, Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls } from "../suite/ui";
+import { Avatar, Button, Field, IconButton, Input, Modal, Notice, PhoneField, Spinner, cardCls } from "../suite/ui";
 import { errorText } from "./errors";
 import { EMAIL_RE } from "./format";
 import { useT } from "./strings";
@@ -88,8 +88,12 @@ function ContactModal({ contact, onClose, onSaved }: { contact: Partial<Contact>
     >
       <div className="space-y-4">
         {([["name", "Name"], ["email", "Email address"], ["phone", "Phone"], ["company", "Company"], ["notes", "Notes"]] as const).map(([k, label], i) => (
-          <Field key={k} label={t(label)}>
-            <Input value={form[k]} autoFocus={i === 0} type={k === "email" ? "email" : k === "phone" ? "tel" : "text"} dir={k === "email" || k === "phone" ? "ltr" : "auto"} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+          <Field key={k} label={t(label)} htmlFor={k === "phone" ? "contact-phone" : undefined}>
+            {k === "phone" ? (
+              <PhoneField id="contact-phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} />
+            ) : (
+              <Input value={form[k]} autoFocus={i === 0} type={k === "email" ? "email" : "text"} dir={k === "email" ? "ltr" : "auto"} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+            )}
           </Field>
         ))}
         {error && <Notice>{error}</Notice>}

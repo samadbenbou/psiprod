@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from "react";
 import { cn } from "../../lib/utils";
 import { tr } from "../i18n";
 import { GalleryField, MediaField } from "../media";
-import { Button, Field, IconButton, Input, Select, Textarea, Toggle } from "../ui";
+import { Button, Field, IconButton, Input, PhoneField, Select, Textarea, Toggle } from "../ui";
 import { ColorField, Segmented } from "./components";
 import { QIcon } from "./icons";
 import { SOCIAL_KINDS, coordsFromLink, type QrContent, type QrType } from "./types";
@@ -34,7 +34,7 @@ const FORMS: Record<QrType, FieldDef[]> = {
     { k: "department", label: "Département" },
     { k: "photo", label: "Photo", kind: "media", wide: true },
     { section: "Coordonnées" },
-    { k: "mobile", label: "Mobile", kind: "tel", placeholder: "+212 6 00 00 00 00" },
+    { k: "mobile", label: "Mobile", kind: "tel" },
     { k: "phone", label: "Téléphone fixe", kind: "tel" },
     { k: "whatsapp", label: "WhatsApp", kind: "tel" },
     { k: "email", label: "E-mail", kind: "email" },
@@ -107,7 +107,7 @@ const FORMS: Record<QrType, FieldDef[]> = {
     { k: "fallback_url", label: "Lien pour les ordinateurs", kind: "url", wide: true, hint: "Les iPhone vont vers l'App Store, les Android vers Google Play, les autres voient une page avec les deux boutons." },
   ],
   whatsapp: [
-    { k: "phone", label: "Numéro WhatsApp", kind: "tel", required: true, placeholder: "+212 6 00 00 00 00", hint: "Avec l'indicatif du pays." },
+    { k: "phone", label: "Numéro WhatsApp", kind: "tel", required: true },
     { k: "message", label: "Message pré-rempli", kind: "textarea", wide: true, rows: 3 },
   ],
   email: [
@@ -116,7 +116,7 @@ const FORMS: Record<QrType, FieldDef[]> = {
     { k: "body", label: "Message", kind: "textarea", wide: true, rows: 4 },
   ],
   phone: [
-    { k: "phone", label: "Numéro de téléphone", kind: "tel", required: true, placeholder: "+212 5 22 00 00 00" },
+    { k: "phone", label: "Numéro de téléphone", kind: "tel", required: true },
     { k: "title", label: "Libellé (page de scan)", placeholder: "Accueil PSIPROD" },
   ],
   sms: [
@@ -238,14 +238,20 @@ function FieldInput({ f, value, set, error, allDay }: { f: Extract<FieldDef, { k
           />
         </Field>
       );
+    case "tel":
+      return (
+        <Field label={f.label} required={f.required} hint={err} className={cls} htmlFor={id}>
+          <PhoneField id={id} value={v ?? ""} onChange={(x) => set(f.k, x)} invalid={!!error} />
+        </Field>
+      );
     default:
       return (
         <Field label={f.label} required={f.required} hint={err ?? f.hint} className={cls} htmlFor={id}>
           <Input
             id={id}
-            type={f.kind === "email" ? "email" : f.kind === "tel" ? "tel" : f.kind === "url" ? "url" : f.kind === "password" ? "text" : "text"}
-            inputMode={f.kind === "number" ? "decimal" : f.kind === "tel" ? "tel" : undefined}
-            dir={["url", "email", "tel", "number"].includes(f.kind || "") ? "ltr" : undefined}
+            type={f.kind === "email" ? "email" : f.kind === "url" ? "url" : f.kind === "password" ? "text" : "text"}
+            inputMode={f.kind === "number" ? "decimal" : undefined}
+            dir={["url", "email", "number"].includes(f.kind || "") ? "ltr" : undefined}
             value={v ?? ""}
             placeholder={ph}
             autoComplete="off"
@@ -317,7 +323,7 @@ function LinksEditor({ value, onChange, error }: { value: LinkRow[]; onChange: (
     onChange(next);
   };
   const placeholder = (kind: string) =>
-    kind === "email" ? "contact@psiprod.com" : kind === "phone" || kind === "whatsapp" ? "+212 6 00 00 00 00" : kind === "instagram" ? "https://www.instagram.com/…" : "https://…";
+    kind === "email" ? "contact@psiprod.com" : kind === "instagram" ? "https://www.instagram.com/…" : "https://…";
   return (
     <Field label="Boutons" required hint={error ? <span className="text-brand-600">{tr(error)}</span> : "Dans l'ordre d'affichage. Le texte du bouton est facultatif (le nom du réseau par défaut)."}>
       <div className="space-y-2">
@@ -330,7 +336,12 @@ function LinksEditor({ value, onChange, error }: { value: LinkRow[]; onChange: (
                 </option>
               ))}
             </Select>
-            <Input dir="ltr" value={l.url} onChange={(e) => update(i, { url: e.target.value })} placeholder={placeholder(l.kind)} aria-label={tr("Lien")} />
+            {/* An older button may hold a link instead of a number: it stays a link. */}
+            {(l.kind === "phone" || l.kind === "whatsapp") && !/^[a-z]/i.test(l.url) ? (
+              <PhoneField value={l.url} onChange={(url) => update(i, { url })} aria-label={tr("Téléphone")} />
+            ) : (
+              <Input dir="ltr" value={l.url} onChange={(e) => update(i, { url: e.target.value })} placeholder={placeholder(l.kind)} aria-label={tr("Lien")} />
+            )}
             <Input value={l.label} onChange={(e) => update(i, { label: e.target.value })} placeholder={tr("Texte du bouton")} aria-label={tr("Texte du bouton")} />
             <div className="flex items-center justify-end">
               <IconButton icon="up" label="Monter" onClick={() => move(i, -1)} disabled={i === 0} />

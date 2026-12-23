@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { PageHero, useTitle } from "../components/Common";
+import { PHONE_FIELD, PhoneInput } from "../components/PhoneInput";
 import { isEmail } from "../components/marketing/offers";
 import { ApiError, api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { isPhone } from "../lib/phone";
 import { cn } from "../lib/utils";
 
 const TYPES = ["complaint", "technical", "billing", "other"] as const;
@@ -43,7 +45,7 @@ function NewTicket() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (sending) return;
-    const bad = { name: form.name.trim().length < 2, email: !isEmail(form.email), subject: form.subject.trim().length < 3, message: form.message.trim().length < 10 };
+    const bad = { name: form.name.trim().length < 2, email: !isEmail(form.email), phone: !!form.phone && !isPhone(form.phone), subject: form.subject.trim().length < 3, message: form.message.trim().length < 10 };
     setErrors(bad);
     setFailed("");
     if (Object.values(bad).some(Boolean)) return;
@@ -59,7 +61,7 @@ function NewTicket() {
   };
 
   const invalid = (k: string) => !!errors[k] && <span className="mt-2 block text-sm text-brand-300">{t("contact.form.invalid")}</span>;
-  const field = (name: "name" | "email" | "phone" | "reference" | "subject", label: string, type = "text", autoComplete = "off", required = true) => (
+  const field = (name: "name" | "email" | "reference" | "subject", label: string, type = "text", autoComplete = "off", required = true) => (
     <label className="block">
       <span className="text-sm text-white/50">
         {label}
@@ -87,7 +89,13 @@ function NewTicket() {
         <div className="mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2">
           {field("name", t("contact.form.name"), "text", "name")}
           {field("email", t("contact.form.email"), "email", "email")}
-          {field("phone", t("contact.form.phone"), "tel", "tel", false)}
+          <div>
+            <label htmlFor="support-phone" className="text-sm text-white/50">
+              {t("contact.form.phone")}
+            </label>
+            <PhoneInput id="support-phone" country="auto" lang={lang} value={form.phone} onChange={(v) => set("phone", v)} invalid={!!errors.phone} className={cn(PHONE_FIELD, !!errors.phone && "field-error")} inputClassName="text-lg" />
+            {invalid("phone")}
+          </div>
           {field("reference", t("support.reference"), "text", "off", false)}
         </div>
         <div className="mt-6">{field("subject", t("support.subject"))}</div>

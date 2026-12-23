@@ -239,7 +239,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                     )}
                     {p.phone && (
                       <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="block truncate hover:text-fg">
-                        {p.phone}
+                        <bdi dir="ltr">{p.phone}</bdi>
                       </a>
                     )}
                   </Td>
