@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 import { useI18n } from "../../lib/i18n";
-import { Glow, GlowFade, ORANGE_GLOW } from "../Glow";
+import { Glow, ORANGE_GLOW, TopGlow } from "../Glow";
 import { useSiteData } from "../../lib/site";
 import { useIntroDone } from "../SiteLayout";
 import { RevealText } from "../Reveal";
@@ -61,12 +61,11 @@ export function Hero() {
       {heroVideo ? (
         <video className="absolute inset-0 h-full w-full object-cover opacity-40" src={heroVideo} autoPlay muted loop playsInline />
       ) : null}
-      <Glow className="bottom-[calc(-30%-480px)] end-[calc(-15%-480px)] h-[calc(min(80vw,900px)+960px)] w-[calc(min(80vw,900px)+960px)] [--glow:0.15] lg:animate-breathe lg:[--glow:0.33]" />
+      <TopGlow className="[--glow:0.27] lg:animate-breathe lg:[--glow:0.33]" />
       <Glow
         image={ORANGE_GLOW}
         className="start-[calc(-10%-420px)] top-[calc(-20%-420px)] h-[calc(min(50vw,600px)+840px)] w-[calc(min(50vw,600px)+840px)] [--glow:0.03] lg:[--glow:0.09]"
       />
-      <GlowFade />
 
       {/* 3D brand mark */}
       <motion.div

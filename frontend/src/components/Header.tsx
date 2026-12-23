@@ -6,7 +6,7 @@ import { LANGS, LANG_LABELS, LANG_NAMES } from "../lib/types";
 import { useSiteData } from "../lib/site";
 import { Logo } from "./Logo";
 import { Magnetic } from "./Magnetic";
-import { Glow, GlowFade } from "./Glow";
+import { EdgeFade, Glow } from "./Glow";
 import { ArrowUpRight, SOCIAL_ORDER, ServiceIcon, SocialIcon, socialLabel } from "./Icons";
 import { cn } from "../lib/utils";
 
@@ -266,9 +266,9 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         >
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <Glow className="-bottom-[420px] -end-[520px] h-[1140px] w-[1140px] [--glow:0.25]" />
-            <GlowFade top={false} />
+            <EdgeFade side="bottom" />
           </div>
-          <nav className="container-x flex flex-1 flex-col justify-center-safe overflow-y-auto py-1" aria-label="Mobile">
+          <nav className="container-x relative flex flex-1 flex-col justify-center-safe overflow-y-auto py-1" aria-label="Mobile">
             {MOBILE_NAV.map((n, i) => (
               // The padding, cancelled by the negative margin, keeps Arabic descenders and French accents inside the mask.
               // The space between the links follows the screen height; the text size never changes.
@@ -289,7 +289,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             ))}
           </nav>
           <motion.div
-            className="container-x flex flex-wrap items-end justify-between gap-x-2 gap-y-6 border-t border-white/10 py-5 sm:py-8"
+            className="container-x relative flex flex-wrap items-end justify-between gap-x-2 gap-y-6 border-t border-white/10 py-5 sm:py-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
