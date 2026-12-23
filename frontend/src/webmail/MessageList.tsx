@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -153,7 +153,7 @@ export function MessageList({
         ) : (
           <ul>
             {messages.map((m) => (
-              <Row key={m.id} m={m} compact={compact} place={place} selected={selectedId === m.id} checked={checked.has(m.id)} onOpen={() => onOpen(m)} onStar={() => onStar(m)}
+              <Row key={m.id} m={m} compact={compact} place={place} selected={selectedId === m.id} checked={checked.has(m.id)} picking={some} onOpen={() => onOpen(m)} onStar={() => onStar(m)}
                 onCheck={() => {
                   const next = new Set(checked);
                   if (!next.delete(m.id)) next.add(m.id);
@@ -179,9 +179,66 @@ const EMPTY: Record<string, string> = {
   trash: "Deleted messages will appear here.",
 };
 
-function Row({ m, compact, place, selected, checked, onOpen, onStar, onCheck }: { m: EmailRow; compact: boolean; place: Place; selected: boolean; checked: boolean; onOpen: () => void; onStar: () => void; onCheck: () => void }) {
+const HOLD_MS = 450;
+const MOVE_PX = 10;
+
+/** On a touch screen, a long press ticks a message, and while some are ticked a tap ticks or unticks. A mouse click still opens. */
+function useLongPress(picking: boolean, onPick: () => void) {
+  const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const touch = useRef(false);
+  const swallow = useRef(false);
+  const pick = useRef(onPick);
+  pick.current = onPick;
+  const release = () => {
+    if (hold.current) window.clearTimeout(hold.current.timer);
+    hold.current = null;
+  };
+  useEffect(() => release, []);
+  const stop = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      release();
+      swallow.current = false;
+      touch.current = e.pointerType === "touch";
+      if (!touch.current || picking) return;
+      const timer = window.setTimeout(() => {
+        hold.current = null;
+        swallow.current = true;
+        navigator.vibrate?.(15);
+        pick.current();
+      }, HOLD_MS);
+      hold.current = { timer, x: e.clientX, y: e.clientY };
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > MOVE_PX) release();
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    onPointerLeave: release,
+    // Android opens a menu on a long press.
+    onContextMenu: (e: MouseEvent) => {
+      if (hold.current || swallow.current) e.preventDefault();
+    },
+    onClickCapture: (e: MouseEvent) => {
+      if (swallow.current) {
+        // The click that ends the long press itself.
+        swallow.current = false;
+        stop(e);
+      } else if (touch.current && picking && e.detail > 0) {
+        stop(e);
+        pick.current();
+      }
+    },
+  };
+}
+
+function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, onCheck }: { m: EmailRow; compact: boolean; place: Place; selected: boolean; checked: boolean; picking: boolean; onOpen: () => void; onStar: () => void; onCheck: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
+  const press = useLongPress(picking, onCheck);
   const unread = unreadOf(m);
   const who = m.direction === "inbound" ? m.from_name || m.from_address : t("To: {name}", { name: m.to_addresses || "…" });
   const subject = m.subject || t("(no subject)");
@@ -213,7 +270,7 @@ function Row({ m, compact, place, selected, checked, onOpen, onStar, onCheck }: 
       <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("grid h-8 w-7 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg")}>
         <I n="star" className="h-4 w-4" fill={m.is_starred ? "currentColor" : "none"} />
       </button>
-      <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 text-start">
+      <button type="button" onClick={onOpen} {...press} className="flex min-w-0 flex-1 text-start touch:select-none touch:[-webkit-touch-callout:none]">
         <span className={cn("flex min-w-0 flex-1", !compact && "lg:hidden")}>{stacked}</span>
         {!compact && (
           <span className="hidden h-12 min-w-0 flex-1 items-center gap-3 text-sm lg:flex">
