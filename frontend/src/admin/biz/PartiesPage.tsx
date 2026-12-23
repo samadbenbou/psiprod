@@ -1,16 +1,19 @@
 /** Clients & Fournisseurs: directory with balances / debts, and a detail page with the full history. */
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
 import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, useFeedback } from "../ui";
 import { METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
-import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
+import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort, type PartyDraft } from "./components";
+import { ClientFormModal, ClientFormsPanel, type ClientFormLink } from "./ClientForms";
+import { ClientShareModal } from "./ClientShare";
 import type { BizDoc, Expense, Party, Payment } from "./types";
 import { useAdmin } from "../context";
 import { tr, trn } from "../i18n";
 import { usePrefill } from "../assistant/store";
+import { useOnNotification } from "../notifications";
 
 type Kind = "clients" | "suppliers";
 const BASE: Record<Kind, string> = { clients: "/admin/sales/clients", suppliers: "/admin/purchases/suppliers" };
@@ -23,7 +26,11 @@ export function PartiesPage({ kind }: { kind: Kind }) {
   const [rows, setRows] = useState<Party[] | null>(null);
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<"all" | "credit" | "archived">("all");
-  const [edit, setEdit] = useState<Partial<Party> | null>(null);
+  const [edit, setEdit] = useState<PartyDraft | null>(null);
+  const [forms, setForms] = useState<ClientFormLink[]>([]);
+  const [formFor, setFormFor] = useState<{ client: Party | null } | null>(null);
+  const [share, setShare] = useState<Party | null>(null);
+  const [sp, setSp] = useSearchParams();
   // Client prepared by the assistant ("Modifier") opens in the normal form.
   usePrefill<Partial<Party>>("client", isClient && rows !== null, (d) => setEdit(d));
 
@@ -39,6 +46,36 @@ export function PartiesPage({ kind }: { kind: Kind }) {
   useEffect(() => {
     void load();
   }, [load]);
+  const loadForms = useCallback(async () => {
+    if (!isClient) return;
+    try {
+      setForms((await api<{ items: ClientFormLink[] }>("admin/biz/clients/forms")).items);
+    } catch (e) {
+      fb.error(e);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isClient]);
+  useEffect(() => {
+    void loadForms();
+  }, [loadForms]);
+  useOnNotification(["client_form"], () => void loadForms());
+
+  /** What the client sent, in the normal form. For an existing client, only what changed is highlighted. */
+  const reviewForm = (form: ClientFormLink) => {
+    if (!form.data) return;
+    const current = rows?.find((p) => p.id === form.client_id);
+    const changed = current ? Object.entries(form.data).filter(([k, v]) => v !== (current[k as keyof Party] ?? "")) : [];
+    setEdit({ ...current, ...form.data, form_id: form.id, _review: changed.map(([k]) => k) });
+  };
+  // A notification opens /admin/sales/clients?form=<id>.
+  const asked = Number(sp.get("form"));
+  useEffect(() => {
+    const form = forms.find((x) => x.id === asked);
+    if (!asked || !rows || !form) return;
+    reviewForm(form);
+    setSp({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked, forms, rows]);
 
   const balance = (p: Party) => (isClient ? p.remaining || 0 : p.debt || 0);
   const filtered = useMemo(() => {
@@ -92,6 +129,11 @@ export function PartiesPage({ kind }: { kind: Kind }) {
             >
               {tr("Export CSV")}
             </Button>
+            {isClient && (
+              <Button icon="link" onClick={() => setFormFor({ client: null })}>
+                {tr("Formulaire client")}
+              </Button>
+            )}
             <Button variant="primary" icon="plus" onClick={() => setEdit({})}>
               {isClient ? tr("Nouveau client") : tr("Nouveau fournisseur")}
             </Button>
@@ -107,6 +149,8 @@ export function PartiesPage({ kind }: { kind: Kind }) {
             .join(" · ")}
         </Alert>
       )}
+
+      {isClient && <ClientFormsPanel forms={forms} onReview={reviewForm} onChanged={() => void loadForms()} />}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label={isClient ? tr("Clients actifs") : tr("Fournisseurs actifs")} value={String(active.length)} icon={isClient ? "clients" : "truck"} />
@@ -213,6 +257,9 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                         items={[
                           ...(isClient
                             ? [
+                                { label: "Partager (PDF, QR code)", icon: "qr", onClick: () => setShare(p) },
+                                { label: "Faire vérifier par le client", icon: "link", onClick: () => setFormFor({ client: p }) },
+                                { label: "", divider: true },
                                 { label: "Nouvelle facture", icon: "invoice", to: `/admin/sales/invoices/new?client=${p.id}` },
                                 { label: "Nouveau devis", icon: "quote", to: `/admin/sales/quotes/new?client=${p.id}` },
                                 ...(has("calendar") ? [{ label: "Nouveau rendez-vous", icon: "calendar", to: `/admin/meetings?new=1&client=${p.id}` }] : []),
@@ -240,8 +287,11 @@ export function PartiesPage({ kind }: { kind: Kind }) {
         onSaved={() => {
           setEdit(null);
           void load();
+          void loadForms();
         }}
       />
+      <ClientFormModal open={!!formFor} client={formFor?.client} onClose={() => setFormFor(null)} onChanged={() => void loadForms()} />
+      <ClientShareModal client={share} onClose={() => setShare(null)} onChanged={(card_token) => setRows((l) => l && l.map((x) => (x.id === share?.id ? { ...x, card_token } : x)))} />
     </div>
   );
 }
@@ -257,6 +307,8 @@ export function PartyDetail({ kind }: { kind: Kind }) {
   const [data, setData] = useState<{ item: Party; documents: BizDoc[]; payments: Payment[]; expenses: Expense[] } | null>(null);
   const [edit, setEdit] = useState(false);
   const [pay, setPay] = useState(false);
+  const [share, setShare] = useState(false);
+  const [ask, setAsk] = useState(false);
   const [tab, setTab] = useState<"docs" | "payments" | "expenses">("docs");
 
   const load = useCallback(async () => {
@@ -290,6 +342,12 @@ export function PartyDetail({ kind }: { kind: Kind }) {
             </Button>
             {isClient ? (
               <>
+                <Button icon="qr" onClick={() => setShare(true)}>
+                  {tr("PDF et QR code")}
+                </Button>
+                <Button icon="link" onClick={() => setAsk(true)}>
+                  {tr("Faire vérifier par le client")}
+                </Button>
                 {has("calendar") && (
                   <Button icon="calendar" onClick={() => nav(`/admin/meetings?client=${p.id}`)}>
                     {tr("Rendez-vous")}
@@ -466,7 +524,7 @@ export function PartyDetail({ kind }: { kind: Kind }) {
               <Info icon="clock" v={tr("Paiement à {n} jours", { n: p.payment_terms })} />
             </dl>
           </Card>
-          {(p.ice || p.rc || p.if_number) && (
+          {(p.ice || p.rc || p.if_number || p.rc_court || p.tp_number || p.cnss_number || p.legal_form || p.capital || p.activity) && (
             <Card title={tr("Identifiants légaux")}>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
                 {p.ice && (
@@ -486,6 +544,23 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                     <dt className="text-fg/45">{tr("IF")}</dt>
                     <dd className="font-mono">{p.if_number}</dd>
                   </>
+                )}
+                {(
+                  [
+                    ["Tribunal du RC", p.rc_court],
+                    ["Taxe professionnelle", p.tp_number],
+                    ["CNSS", p.cnss_number],
+                    ["Forme juridique", p.legal_form],
+                    ["Capital social", p.capital],
+                    ["Activité", p.activity],
+                  ] as const
+                ).map(([label, v]) =>
+                  v ? (
+                    <Fragment key={label}>
+                      <dt className="text-fg/45">{tr(label)}</dt>
+                      <dd>{v}</dd>
+                    </Fragment>
+                  ) : null,
                 )}
               </dl>
             </Card>
@@ -508,6 +583,12 @@ export function PartyDetail({ kind }: { kind: Kind }) {
           void load();
         }}
       />
+      {isClient && (
+        <>
+          <ClientShareModal client={share ? p : null} onClose={() => setShare(false)} onChanged={(card_token) => setData((d) => d && { ...d, item: { ...d.item, card_token } })} />
+          <ClientFormModal open={ask} client={p} onClose={() => setAsk(false)} />
+        </>
+      )}
       {isClient && (
         <PaymentModal
           open={pay}

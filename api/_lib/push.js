@@ -310,6 +310,7 @@ const LABEL = {
   visitor: { fr: 'Live chat : nouveau message', en: 'Live chat: new message', ar: 'الدردشة المباشرة: رسالة جديدة' },
   chat: { fr: 'Live chat : réponse attendue', en: 'Live chat: reply needed', ar: 'الدردشة المباشرة: بانتظار الرد' },
   application: { fr: 'Nouvelle candidature', en: 'New application', ar: 'طلب توظيف جديد' },
+  client_form: { fr: 'Fiche client reçue', en: 'Client details received', ar: 'توصلنا بمعلومات العميل' },
 };
 
 /**

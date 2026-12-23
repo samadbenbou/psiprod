@@ -1,0 +1,292 @@
+{
+ "Fiche client reçue": {
+  "fr": "Fiche client reçue",
+  "en": "Client details received",
+  "ar": "توصلنا بمعلومات العميل"
+ },
+ "Partager la fiche client": {
+  "fr": "Partager la fiche client",
+  "en": "Share the client card",
+  "ar": "مشاركة بطاقة العميل"
+ },
+ "Désactiver ce QR code ?": {
+  "fr": "Désactiver ce QR code ?",
+  "en": "Turn off this QR code?",
+  "ar": "إيقاف رمز QR هذا؟"
+ },
+ "Le lien et tous les QR codes déjà envoyés ou imprimés ne marcheront plus.": {
+  "fr": "Le lien et tous les QR codes déjà envoyés ou imprimés ne marcheront plus.",
+  "en": "The link and every QR code already sent or printed will stop working.",
+  "ar": "سيتوقف الرابط وكل رموز QR التي أُرسلت أو طُبعت عن العمل."
+ },
+ "Fiche en PDF": {
+  "fr": "Fiche en PDF",
+  "en": "Card as PDF",
+  "ar": "البطاقة بصيغة PDF"
+ },
+ "QR code de la fiche": {
+  "fr": "QR code de la fiche",
+  "en": "QR code of the card",
+  "ar": "رمز QR للبطاقة"
+ },
+ "Lien de la fiche": {
+  "fr": "Lien de la fiche",
+  "en": "Link to the card",
+  "ar": "رابط البطاقة"
+ },
+ "Image PNG": {
+  "fr": "Image PNG",
+  "en": "PNG image",
+  "ar": "صورة PNG"
+ },
+ "Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone et e-mail. Les factures, soldes et notes internes n’y sont jamais.": {
+  "fr": "Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone et e-mail. Les factures, soldes et notes internes n’y sont jamais.",
+  "en": "Anyone who scans this QR code sees this card: identifiers, address, phone and e-mail. Invoices, balances and internal notes are never on it.",
+  "ar": "كل من يمسح رمز QR يرى هذه البطاقة: المعرفات والعنوان والهاتف والبريد الإلكتروني. الفواتير والأرصدة والملاحظات الداخلية لا تظهر فيها أبدا."
+ },
+ "Seules les {n} premières pages sont lues.": {
+  "fr": "Seules les {n} premières pages sont lues.",
+  "en": "Only the first {n} pages are read.",
+  "ar": "تُقرأ الصفحات {n} الأولى فقط."
+ },
+ "Impossible d’ouvrir ce fichier. Essayez une photo ou un autre PDF.": {
+  "fr": "Impossible d’ouvrir ce fichier. Essayez une photo ou un autre PDF.",
+  "en": "This file cannot be opened. Try a photo or another PDF.",
+  "ar": "تعذر فتح هذا الملف. جرب صورة أو ملف PDF آخر."
+ },
+ "Ce document ne ressemble pas à un RC lisible. Reprenez la photo, bien à plat et nette.": {
+  "fr": "Ce document ne ressemble pas à un RC lisible. Reprenez la photo, bien à plat et nette.",
+  "en": "This does not look like a readable RC. Take the photo again, flat and sharp.",
+  "ar": "لا تبدو هذه الوثيقة سجلا تجاريا مقروءا. أعد التصوير والوثيقة مسطحة وواضحة."
+ },
+ "Page {n}": {
+  "fr": "Page {n}",
+  "en": "Page {n}",
+  "ar": "الصفحة {n}"
+ },
+ "Retirer cette page": {
+  "fr": "Retirer cette page",
+  "en": "Remove this page",
+  "ar": "إزالة هذه الصفحة"
+ },
+ "Ajouter une page": {
+  "fr": "Ajouter une page",
+  "en": "Add a page",
+  "ar": "إضافة صفحة"
+ },
+ "PDF ou image": {
+  "fr": "PDF ou image",
+  "en": "PDF or image",
+  "ar": "PDF أو صورة"
+ },
+ "RC, et si besoin l’attestation ICE ou IF : {n} pages au plus.": {
+  "fr": "RC, et si besoin l’attestation ICE ou IF : {n} pages au plus.",
+  "en": "RC and, if needed, the ICE or IF certificate: {n} pages at most.",
+  "ar": "السجل التجاري، وعند الحاجة شهادة ICE أو IF: {n} صفحات على الأكثر."
+ },
+ "Le document est envoyé à l’IA gratuite de Cloudflare, à l’étranger, pour être lu. PSIPROD ne le garde pas.": {
+  "fr": "Le document est envoyé à l’IA gratuite de Cloudflare, à l’étranger, pour être lu. PSIPROD ne le garde pas.",
+  "en": "The document is sent to Cloudflare’s free AI, abroad, to be read. PSIPROD does not keep it.",
+  "ar": "تُرسل الوثيقة إلى الذكاء الاصطناعي المجاني لـ Cloudflare خارج المغرب لقراءتها. لا تحتفظ بها PSIPROD."
+ },
+ "Lecture du RC…": {
+  "fr": "Lecture du RC…",
+  "en": "Reading the RC…",
+  "ar": "جارٍ قراءة السجل التجاري…"
+ },
+ "Remplir la fiche": {
+  "fr": "Remplir la fiche",
+  "en": "Fill in the form",
+  "ar": "ملء البطاقة"
+ },
+ "Demander au client de vérifier ses informations": {
+  "fr": "Demander au client de vérifier ses informations",
+  "en": "Ask the client to check their details",
+  "ar": "طلب التحقق من المعلومات من العميل"
+ },
+ "Faire remplir la fiche par le client": {
+  "fr": "Faire remplir la fiche par le client",
+  "en": "Let the client fill in the form",
+  "ar": "جعل العميل يملأ البطاقة بنفسه"
+ },
+ "Le client ouvre le lien, corrige ses informations et les envoie. Vous les vérifiez avant de les enregistrer.": {
+  "fr": "Le client ouvre le lien, corrige ses informations et les envoie. Vous les vérifiez avant de les enregistrer.",
+  "en": "The client opens the link, corrects their details and sends them. You check them before saving.",
+  "ar": "يفتح العميل الرابط ويصحح معلوماته ويرسلها. ثم تتحقق منها قبل حفظها."
+ },
+ "Le client ouvre le lien et saisit lui-même ses informations. Vous recevez une notification et vous les vérifiez avant de les enregistrer.": {
+  "fr": "Le client ouvre le lien et saisit lui-même ses informations. Vous recevez une notification et vous les vérifiez avant de les enregistrer.",
+  "en": "The client opens the link and enters their own details. You get a notification and check them before saving.",
+  "ar": "يفتح العميل الرابط ويُدخل معلوماته بنفسه. يصلك إشعار وتتحقق منها قبل حفظها."
+ },
+ "Lien du formulaire": {
+  "fr": "Lien du formulaire",
+  "en": "Link to the form",
+  "ar": "رابط الاستمارة"
+ },
+ "Le lien sert une seule fois et expire dans 14 jours.": {
+  "fr": "Le lien sert une seule fois et expire dans 14 jours.",
+  "en": "The link works once and expires in 14 days.",
+  "ar": "يعمل الرابط مرة واحدة وتنتهي صلاحيته بعد 14 يوما."
+ },
+ "Pour qui ?": {
+  "fr": "Pour qui ?",
+  "en": "Who is it for?",
+  "ar": "لمن؟"
+ },
+ "Facultatif, pour vous y retrouver.": {
+  "fr": "Facultatif, pour vous y retrouver.",
+  "en": "Optional, to help you recognise it.",
+  "ar": "اختياري، ليسهل عليك التعرف عليه."
+ },
+ "Langue du formulaire": {
+  "fr": "Langue du formulaire",
+  "en": "Form language",
+  "ar": "لغة الاستمارة"
+ },
+ "Supprimer ces informations ?": {
+  "fr": "Supprimer ces informations ?",
+  "en": "Delete these details?",
+  "ar": "حذف هذه المعلومات؟"
+ },
+ "Annuler ce lien ?": {
+  "fr": "Annuler ce lien ?",
+  "en": "Cancel this link?",
+  "ar": "إلغاء هذا الرابط؟"
+ },
+ "Ce que le client a envoyé sera perdu.": {
+  "fr": "Ce que le client a envoyé sera perdu.",
+  "en": "What the client sent will be lost.",
+  "ar": "سيضيع ما أرسله العميل."
+ },
+ "Le client ne pourra plus l’ouvrir.": {
+  "fr": "Le client ne pourra plus l’ouvrir.",
+  "en": "The client will no longer be able to open it.",
+  "ar": "لن يتمكن العميل من فتحه بعد الآن."
+ },
+ "{n} fiche remplie par un client, à vérifier": {
+  "fr": "{n} fiche remplie par un client, à vérifier",
+  "en": "{n} form filled in by a client, to check",
+  "ar": "{n} استمارة ملأها عميل، تنتظر التحقق"
+ },
+ "{n} fiches remplies par des clients, à vérifier": {
+  "fr": "{n} fiches remplies par des clients, à vérifier",
+  "en": "{n} forms filled in by clients, to check",
+  "ar": "{n} استمارات ملأها عملاء، تنتظر التحقق"
+ },
+ "mise à jour": {
+  "fr": "mise à jour",
+  "en": "update",
+  "ar": "تحديث"
+ },
+ "nouveau client": {
+  "fr": "nouveau client",
+  "en": "new client",
+  "ar": "عميل جديد"
+ },
+ "{n} formulaire en attente du client": {
+  "fr": "{n} formulaire en attente du client",
+  "en": "{n} form waiting for the client",
+  "ar": "{n} استمارة في انتظار العميل"
+ },
+ "{n} formulaires en attente des clients": {
+  "fr": "{n} formulaires en attente des clients",
+  "en": "{n} forms waiting for clients",
+  "ar": "{n} استمارات في انتظار العملاء"
+ },
+ "expire le {date}": {
+  "fr": "expire le {date}",
+  "en": "expires on {date}",
+  "ar": "تنتهي في {date}"
+ },
+ "L’ICE lu semble faux : comparez-le chiffre par chiffre avec le document.": {
+  "fr": "L’ICE lu semble faux : comparez-le chiffre par chiffre avec le document.",
+  "en": "The ICE that was read seems wrong: compare it with the document digit by digit.",
+  "ar": "يبدو رقم ICE المقروء خاطئا: قارنه بالوثيقة رقما برقم."
+ },
+ "ICE non trouvé dans le document.": {
+  "fr": "ICE non trouvé dans le document.",
+  "en": "ICE not found in the document.",
+  "ar": "لم يُعثر على ICE في الوثيقة."
+ },
+ "Numéro de RC non trouvé dans le document.": {
+  "fr": "Numéro de RC non trouvé dans le document.",
+  "en": "RC number not found in the document.",
+  "ar": "لم يُعثر على رقم السجل التجاري في الوثيقة."
+ },
+ "Identifiant fiscal non trouvé dans le document.": {
+  "fr": "Identifiant fiscal non trouvé dans le document.",
+  "en": "Tax ID (IF) not found in the document.",
+  "ar": "لم يُعثر على التعريف الضريبي في الوثيقة."
+ },
+ "Remplir avec le RC (PDF ou photo)": {
+  "fr": "Remplir avec le RC (PDF ou photo)",
+  "en": "Fill in from the RC (PDF or photo)",
+  "ar": "الملء من السجل التجاري (PDF أو صورة)"
+ },
+ "L’IA lit la raison sociale, l’ICE, l’IF, le RC, l’adresse… et vous vérifiez.": {
+  "fr": "L’IA lit la raison sociale, l’ICE, l’IF, le RC, l’adresse… et vous vérifiez.",
+  "en": "The AI reads the company name, ICE, IF, RC, address… and you check.",
+  "ar": "يقرأ الذكاء الاصطناعي اسم الشركة وICE وIF والسجل التجاري والعنوان… وأنت تتحقق."
+ },
+ "Champs remplis depuis le document : vérifiez ceux en orange, puis enregistrez.": {
+  "fr": "Champs remplis depuis le document : vérifiez ceux en orange, puis enregistrez.",
+  "en": "Filled in from the document: check the orange fields, then save.",
+  "ar": "مُلئت الحقول من الوثيقة: تحقق من الحقول البرتقالية ثم احفظ."
+ },
+ "Champs changés par le client : vérifiez ceux en orange, puis enregistrez.": {
+  "fr": "Champs changés par le client : vérifiez ceux en orange, puis enregistrez.",
+  "en": "Changed by the client: check the orange fields, then save.",
+  "ar": "حقول غيّرها العميل: تحقق من الحقول البرتقالية ثم احفظ."
+ },
+ "Ce client existe déjà :": {
+  "fr": "Ce client existe déjà :",
+  "en": "This client already exists:",
+  "ar": "هذا العميل موجود من قبل:"
+ },
+ "Cet ICE semble faux : vérifiez les chiffres.": {
+  "fr": "Cet ICE semble faux : vérifiez les chiffres.",
+  "en": "This ICE seems wrong: check the digits.",
+  "ar": "يبدو رقم ICE خاطئا: تحقق من الأرقام."
+ },
+ "Tribunal du RC": {
+  "fr": "Tribunal du RC",
+  "en": "RC court",
+  "ar": "محكمة السجل التجاري"
+ },
+ "Forme juridique": {
+  "fr": "Forme juridique",
+  "en": "Legal form",
+  "ar": "الشكل القانوني"
+ },
+ "Taxe professionnelle": {
+  "fr": "Taxe professionnelle",
+  "en": "Business tax (TP)",
+  "ar": "الرسم المهني"
+ },
+ "CNSS": {
+  "fr": "CNSS",
+  "en": "CNSS",
+  "ar": "الضمان الاجتماعي (CNSS)"
+ },
+ "Formulaire client": {
+  "fr": "Formulaire client",
+  "en": "Client form",
+  "ar": "استمارة العميل"
+ },
+ "Partager (PDF, QR code)": {
+  "fr": "Partager (PDF, QR code)",
+  "en": "Share (PDF, QR code)",
+  "ar": "مشاركة (PDF، رمز QR)"
+ },
+ "Faire vérifier par le client": {
+  "fr": "Faire vérifier par le client",
+  "en": "Ask the client to check",
+  "ar": "التحقق من طرف العميل"
+ },
+ "PDF et QR code": {
+  "fr": "PDF et QR code",
+  "en": "PDF and QR code",
+  "ar": "PDF ورمز QR"
+ }
+}

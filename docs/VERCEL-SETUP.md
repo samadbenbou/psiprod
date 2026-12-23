@@ -49,6 +49,7 @@ project it accepts are written at the top of the file: change them there if the 
 |---|---|---|
 | Website texts, assistant | `@cf/openai/gpt-oss-120b` | 31,818 / 68,182 per million tokens in / out |
 | ID-card scan | `@cf/qwen/qwen3.8-27b` | about 115 for one image with both sides |
+| RC scan | `@cf/qwen/qwen3.8-27b` | about 185 for one page |
 | Voice recordings | `@cf/openai/whisper-large-v3-turbo` | 47 per minute of audio |
 
 Estimate: about 5 long articles in three languages a day. Cloudflare does not train on the content.
@@ -83,6 +84,8 @@ It prepares quotes, invoices, clients, employees and e-mails, finds documents an
 What uses it:
 - **✨ buttons** for live-chat replies and e-mails to clients (never for website texts on Vercel).
 - **AI assistant**: requests with a photo.
+- **RC scan** (client form; free AI): up to 3 pages (PDF or photos) of a company's registre de commerce fill the client file for review. The
+  document is sent to Cloudflare and is not stored by the site.
 - **ID-card scan** (staff form; free AI, not this key): a photo of a Moroccan CIN fills the name (Latin and Arabic), CIN number, dates and
   address for review. The photo sent for the scan is not stored. CIN recto/verso images you choose to keep are stored
   privately in the database, never in the public media library.

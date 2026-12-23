@@ -17,7 +17,7 @@ import { useStoredState } from "./theme";
 import { Icon } from "./ui";
 import { tr, trNode } from "./i18n";
 
-export type NotificationKind = "message" | "chat" | "application" | "order";
+export type NotificationKind = "message" | "chat" | "application" | "order" | "client_form";
 
 export type AdminNotification = {
   key: string;
@@ -43,6 +43,7 @@ const KIND: Record<NotificationKind, { icon: string; label: string; tone: string
   chat: { icon: "chat", label: "Live chat", tone: "bg-emerald-500/12 text-emerald-600" },
   application: { icon: "userCheck", label: "Nouvelle candidature", tone: "bg-amber-500/15 text-amber-600" },
   order: { icon: "cart", label: "Nouvelle réservation", tone: "bg-brand/10 text-brand" },
+  client_form: { icon: "clients", label: "Fiche client reçue", tone: "bg-violet-500/12 text-violet-700" },
 };
 
 const FAST = 20_000;
