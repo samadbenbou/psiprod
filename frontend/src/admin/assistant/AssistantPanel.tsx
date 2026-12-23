@@ -2,7 +2,8 @@
  * Floating AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
  * - Round button at the bottom end of the screen (raised above sticky save bars and dialog footers). It can be dragged
  *   anywhere, or moved with the arrow keys; the place is remembered on this device.
- * - Side panel on desktop, bottom sheet on phones. Ctrl/Cmd + J toggles it.
+ * - Large window on desktop (or a panel on the side, beside the open form or page), full screen on phones. Ctrl/Cmd + J toggles it.
+ * - Voice: a screen of its own (Orb.tsx, VoiceStage) while the user speaks and the answer is prepared.
  * - "Désactiver l’assistant" hides everything (remembered in this browser); turn it back on in Mon compte or with
  *   Ctrl/Cmd + J. Every action stays available manually.
  */
@@ -17,18 +18,20 @@ import { Icon, IconButton, errorMessage, useFeedback } from "../ui";
 import { ProposalView, proposalSummary, type Proposal } from "./Cards";
 import { CinScanBox, type ScanOutcome } from "./CinScan";
 import { AIcon } from "./icons";
+import { Orb, Sparkles, VoiceStage } from "./Orb";
 import { downscale, type Shot } from "./image";
 import { VOICE_LANGS, readVoiceLang, saveVoiceLang, useSpeech, type SpeechError, type VoiceLang } from "./speech";
-import { loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
+import { loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, setAssistantWide, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
 
 type Img = { url: string; base64?: string; blob?: Blob };
+type Retry = { text: string; images: Img[]; heard?: string[] };
 type Msg =
-  | { id: string; role: "user"; text: string; images?: Img[]; photos?: number }
-  | { id: string; role: "assistant"; text: string; proposals?: Proposal[] }
-  | { id: string; role: "error"; text: string; retry?: { text: string; images: Img[] } }
+  | { id: string; role: "user"; text: string; images?: Img[]; photos?: number; voice?: boolean }
+  | { id: string; role: "assistant"; text: string; proposals?: Proposal[]; choices?: string[] }
+  | { id: string; role: "error"; text: string; retry?: Retry }
   | { id: string; role: "scan" };
 
-type ChatResponse = { reply: string; proposals: Proposal[] };
+type ChatResponse = { reply: string; proposals: Proposal[]; choices?: string[] };
 
 const CHAT_KEY = "psi_assistant_chat";
 const MAX_TURNS = 12;
@@ -50,7 +53,7 @@ function saveChat(msgs: Msg[]) {
       .filter((m) => m.role !== "scan")
       .slice(-40)
       .map((m) => {
-        if (m.role === "user") return { id: m.id, role: m.role, text: m.text, photos: (m.images?.length || 0) + (m.photos || 0) };
+        if (m.role === "user") return { id: m.id, role: m.role, text: m.text, voice: m.voice, photos: (m.images?.length || 0) + (m.photos || 0) };
         if (m.role === "assistant") return { ...m, proposals: m.proposals?.map(({ images: _i, ...p }: Proposal & { images?: unknown }) => p) };
         if (m.role === "error") return { id: m.id, role: m.role, text: m.text };
         return m;
@@ -238,6 +241,9 @@ const QUICK: Quick[] = [
   { id: "open", icon: "external", label: "Ouvrir une page…", text: "Ouvre ", need: "any" },
 ];
 
+/** Questions in Darija that work at once: "who has not paid?", "how much did we make this month?". */
+const ASKS = ["شكون اللي ما خلصش؟", "شحال دخلنا هاد الشهر؟"];
+
 const SHORTCUTS: { to: string; icon: string; label: string; need: "biz" | "staff" }[] = [
   { to: "/admin/sales/quotes/new", icon: "quote", label: "Nouveau devis", need: "biz" },
   { to: "/admin/sales/invoices/new", icon: "invoice", label: "Nouvelle facture", need: "biz" },
@@ -296,7 +302,7 @@ export default function AssistantPanel() {
             }}
             style={drag.at ?? { bottom: `calc(env(safe-area-inset-bottom, 0px) + ${(mobile ? 16 : 24) + lift}px)` }}
             className={cn(
-              "group fixed z-[105] grid touch-none select-none place-items-center rounded-full bg-gradient-to-br from-brand to-brand-600 text-white shadow-[0_10px_30px_-8px_rgba(237,33,35,0.55)] ring-1 ring-white/20 transition-[bottom,transform] duration-300",
+              "group fixed z-[105] grid touch-none select-none place-items-center rounded-full text-white shadow-[0_12px_30px_-8px_rgba(237,33,35,0.65)] transition-[bottom,transform] duration-300",
               !drag.at && "end-4 sm:end-6",
               drag.dragging ? "scale-110 cursor-grabbing" : "hover:scale-105 active:scale-95",
               mobile ? "h-12 w-12" : "h-14 w-14",
@@ -304,7 +310,10 @@ export default function AssistantPanel() {
             aria-label={tr("Ouvrir l’assistant IA ({key})", { key: shortcutLabel() })}
             title={tr("Assistant IA ({key}) · glissez pour le déplacer", { key: shortcutLabel() })}
           >
-            <Icon name="sparkles" className={mobile ? "h-5 w-5" : "h-6 w-6"} />
+            <span className="psi-fab-ping" aria-hidden="true" />
+            <span className="psi-fab-ring" aria-hidden="true" />
+            <span className="psi-fab-face" aria-hidden="true" />
+            <Sparkles className={cn("relative", mobile ? "h-6 w-6" : "h-7 w-7")} />
           </motion.button>
         )}
       </AnimatePresence>
@@ -321,6 +330,9 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   const loc = useLocation();
   const { user, can } = useAdmin();
   const status = useAiStatus();
+  const { wide: wanted, form } = useAssistant();
+  // An open staff form stays visible: the assistant fills it.
+  const wide = !mobile && wanted && !form;
   const [msgs, setMsgs] = useState<Msg[]>(loadChat);
   const [input, setInput] = useState("");
   const [imgs, setImgs] = useState<Img[]>([]);
@@ -335,6 +347,10 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   const camRef = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
   const base = useRef("");
+  const level = useRef(0);
+  /** The voice screen covers the conversation until the answer is there. */
+  const [stage, setStage] = useState(false);
+  const [said, setSaid] = useState("");
   const rtl = document.documentElement.dir === "rtl";
 
   const ai: AiStatus | null | undefined = status;
@@ -349,18 +365,25 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   // A spoken command is sent as soon as it is finished: the card that comes back is what the user checks.
   const speech = useSpeech(voice, !!ai?.record, {
     onText: (t) => setInput(withBase(t)),
-    onDone: (t) => void send({ text: withBase(t), images: imgs, voice: true }),
+    onDone: (t, others) => {
+      setSaid(withBase(t));
+      void send({ text: withBase(t), images: imgs, voice: true, heard: others.map(withBase) });
+    },
+    onLevel: (v) => (level.current = Math.max(level.current, v)),
     onFail: (e) => setNote(errorMessage(e)),
   });
 
   useEffect(() => saveChat(msgs), [msgs]);
   useEffect(() => {
-    taRef.current?.focus();
+    // On phones the keyboard would cover the microphone and the suggestions.
+    if (!mobile) taRef.current?.focus();
+    else rootRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Keep the latest message in view.
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (el && msgs.length) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
   // Auto-grow the text box.
   useEffect(() => {
@@ -369,15 +392,15 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
     ta.style.height = "auto";
     ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`;
   }, [input]);
-  // Phones: the page behind the sheet does not scroll.
+  // The page behind a full screen or a large window does not scroll.
   useEffect(() => {
-    if (!mobile) return;
+    if (!mobile && !wide) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [mobile]);
+  }, [mobile, wide]);
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => {
     if (speech.error) setNote(SPEECH_ERRORS[speech.error]);
@@ -388,6 +411,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
 
   const afterNavigate = () => {
     if (mobile) onClose();
+    else setAssistantWide(false, false);
   };
 
   /* ---------------------------------------------------------------- attachments */
@@ -429,7 +453,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
 
   /* ---------------------------------------------------------------- send */
 
-  const send = async (given?: { text: string; images: Img[]; voice?: boolean }) => {
+  const send = async (given?: Retry & { voice?: boolean }) => {
     if (busy) return;
     if (speech.listening || speech.writing) speech.cancel();
     const retry = given?.voice ? undefined : given;
@@ -437,7 +461,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
     const text = (given ? given.text : input).trim() || (images.length ? tr("Voici la photo.") : "");
     if (!text) return;
     setNote("");
-    const userMsg: Msg = { id: uid(), role: "user", text, images };
+    const userMsg: Msg = { id: uid(), role: "user", text, images, voice: given?.voice };
     const history = [...msgs.filter((m) => !(retry && m.role === "error")), userMsg];
     setMsgs(history);
     if (!retry) {
@@ -462,6 +486,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
           lang: uiLang(),
           page: loc.pathname,
           form: form?.kind || "",
+          ...(given?.heard ? { heard: given.heard } : {}),
         },
       });
       const photos = images.filter((i) => i.blob);
@@ -486,14 +511,14 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
       });
       const replaced = new Set(proposals.filter((p) => p.replaces).map((p) => p.type));
       const drop = (l: Msg[]) => (replaced.size ? l.map((m) => (m.role === "assistant" ? { ...m, proposals: m.proposals?.map((p) => (replaced.has(p.type) && (!p.status || p.status === "open") ? { ...p, status: "cancelled" as const } : p)) } : m)) : l);
-      setMsgs((l) => [...drop(l), { id: uid(), role: "assistant", text: r.reply || (proposals.length ? "" : tr("Je n’ai pas compris. Pouvez-vous reformuler ?")), proposals }]);
+      setMsgs((l) => [...drop(l), { id: uid(), role: "assistant", text: r.reply || (proposals.length ? "" : tr("Je n’ai pas compris. Pouvez-vous reformuler ?")), proposals, choices: r.choices }]);
       if (navigated) afterNavigate();
     } catch (e) {
       if (ctrl.signal.aborted) {
         setMsgs((l) => [...l, { id: uid(), role: "error", text: tr("Demande arrêtée.") }]);
       } else {
         if (e instanceof ApiError && e.data?.error === "ai_disabled") void loadAiStatus(true);
-        setMsgs((l) => [...l, { id: uid(), role: "error", text: errorMessage(e), retry: { text, images } }]);
+        setMsgs((l) => [...l, { id: uid(), role: "error", text: errorMessage(e), retry: { text, images, heard: given?.heard } }]);
       }
     } finally {
       abort.current = null;
@@ -513,7 +538,30 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
     speech.clearError();
     if (speech.listening) return speech.stop();
     base.current = input.trim();
+    level.current = 0;
+    setStage(true);
     speech.start();
+  };
+
+  const staged = stage && (speech.listening || speech.writing || busy);
+  useEffect(() => {
+    if (!speech.listening && !speech.writing && !busy) setStage(false);
+  }, [speech.listening, speech.writing, busy]);
+  /** Leave the voice screen. `keep`: go on in writing with what was heard. */
+  const leaveStage = (keep: boolean) => {
+    if (busy) abort.current?.abort();
+    speech.cancel();
+    setStage(false);
+    setInput((t) => (keep ? t || said : base.current));
+    window.setTimeout(() => (keep || !mobile) && taRef.current?.focus(), 0);
+  };
+  /** Take a message back to correct it. */
+  const correct = (text: string) => {
+    setInput(text);
+    window.setTimeout(() => {
+      taRef.current?.focus();
+      taRef.current?.setSelectionRange(text.length, text.length);
+    }, 0);
   };
 
   /* ---------------------------------------------------------------- CIN scan in the panel */
@@ -563,11 +611,12 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
         return;
       }
       e.stopPropagation();
-      onClose();
+      if (staged) leaveStage(false);
+      else onClose();
       return;
     }
     if (e.key !== "Tab" || !rootRef.current) return;
-    const items = Array.from(rootRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="file"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+    const items = Array.from(rootRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="file"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null && (!staged || el.closest("[data-voice-stage]")));
     if (!items.length) return;
     const first = items[0];
     const last = items[items.length - 1];
@@ -592,12 +641,13 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
 
   return (
     <>
-      {mobile && <motion.div className="fixed inset-0 z-[109] bg-ink/40 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />}
+      {wide && <motion.div className="fixed inset-0 z-[109] bg-ink/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />}
       <motion.div
         ref={rootRef}
         data-assistant-panel
         role="dialog"
-        aria-modal={mobile ? true : undefined}
+        tabIndex={-1}
+        aria-modal={mobile || wide ? true : undefined}
         aria-labelledby="assistant-title"
         onKeyDown={onPanelKey}
         onDragOver={(e) => {
@@ -607,21 +657,21 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
         }}
         onDragLeave={(e) => e.currentTarget === e.target && setDragOver(false)}
         onDrop={onDrop}
-        initial={mobile ? { y: "100%" } : { opacity: 0, x: rtl ? -24 : 24, scale: 0.98 }}
-        animate={mobile ? { y: 0 } : { opacity: 1, x: 0, scale: 1 }}
-        exit={mobile ? { y: "100%" } : { opacity: 0, x: rtl ? -24 : 24, scale: 0.98 }}
+        initial={mobile ? { y: "100%" } : wide ? { opacity: 0, y: 24, scale: 0.96 } : { opacity: 0, x: rtl ? -24 : 24, scale: 0.98 }}
+        animate={mobile ? { y: 0 } : { opacity: 1, x: 0, y: 0, scale: 1 }}
+        exit={mobile ? { y: "100%" } : wide ? { opacity: 0, y: 24, scale: 0.96 } : { opacity: 0, x: rtl ? -24 : 24, scale: 0.98 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
-          "fixed z-[110] flex flex-col overflow-hidden border border-fg/[0.08] bg-canvas shadow-[0_24px_80px_-20px_rgba(0,0,0,0.35)]",
-          mobile ? "inset-x-0 bottom-0 h-[88dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]" : "bottom-3 end-3 top-3 w-[400px] max-w-[calc(100vw-24px)] rounded-2xl",
+          "fixed z-[110] flex flex-col overflow-hidden bg-canvas outline-none",
+          mobile ? "psi-assistant-full inset-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]" : "border border-fg/[0.08] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.35)]",
+          !mobile && (wide ? "inset-4 m-auto max-h-[900px] max-w-[980px] rounded-3xl" : "bottom-3 end-3 top-3 w-[430px] max-w-[calc(100vw-24px)] rounded-2xl"),
         )}
       >
-        {mobile && <span className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-fg/15" aria-hidden="true" />}
         {/* header */}
         <header className="flex shrink-0 items-center gap-2.5 border-b border-fg/[0.06] bg-surface px-3.5 py-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-600 text-white">
-            <Icon name="sparkles" className="h-[18px] w-[18px]" />
-          </span>
+          <Orb size={36} mode={busy ? "thinking" : "idle"}>
+            <Sparkles className="h-6 w-6" />
+          </Orb>
           <div className="min-w-0 flex-1">
             <h2 id="assistant-title" className="truncate text-[15px] font-semibold leading-tight">
               {tr("Assistant IA")}
@@ -632,6 +682,11 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
             </p>
           </div>
           {msgs.length > 0 && <IconButton icon="refresh" label="Nouvelle conversation" onClick={() => (abort.current?.abort(), setMsgs([]), setNote(""), taRef.current?.focus())} />}
+          {!mobile && !form && (
+            <button type="button" onClick={() => setAssistantWide(!wide)} className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg" title={wide ? tr("Mettre sur le côté") : tr("Agrandir")} aria-label={wide ? tr("Mettre sur le côté") : tr("Agrandir")}>
+              <AIcon name={wide ? "dock" : "grow"} className="h-4 w-4 rtl:-scale-x-100" />
+            </button>
+          )}
           <button type="button" onClick={turnOff} className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg" title={tr("Désactiver l’assistant")} aria-label={tr("Désactiver l’assistant")}>
             <AIcon name="power" className="h-4 w-4" />
           </button>
@@ -645,30 +700,49 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
           ) : (
             <>
               {msgs.length === 0 && (
-                <div className="pb-2 pt-1">
-                  <p className="text-[17px] font-semibold leading-snug">{firstName ? tr("Bonjour {name}, que voulez-vous faire ?", { name: firstName }) : tr("Bonjour, que voulez-vous faire ?")}</p>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-fg/55">{tr("Décrivez votre demande à l’écrit ou à la voix, en français, en arabe, en darija ou en anglais. Je prépare tout, vous vérifiez puis confirmez.")}</p>
-                  <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-fg/40">
-                    <Icon name="shield" className="h-3.5 w-3.5 shrink-0" />
-                    {tr("Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.")}
+                <div className={cn("mx-auto flex min-h-full max-w-[680px] flex-col items-center justify-center pb-2 pt-3 text-center")}>
+                  <button type="button" onClick={toggleMic} className="psi-rise rounded-full transition-transform hover:scale-105 active:scale-95" aria-label={tr("Appuyez et parlez")}>
+                    <Orb size={wide ? 148 : 108}>
+                      <AIcon name="mic" className={wide ? "h-12 w-12" : "h-10 w-10"} />
+                    </Orb>
+                  </button>
+                  <p className="psi-rise mt-6 text-[13px] font-semibold text-brand-600 dark:text-red-400" style={{ animationDelay: "0.05s" }}>
+                    {tr("Appuyez et parlez")}
                   </p>
-                  {ai?.record && <p className="mt-1 ps-5 text-[11.5px] text-fg/40">{tr("Votre demande passe par des services externes : Cloudflare (IA), et Google ou Apple pour la voix.")}</p>}
-                  <div className="mt-4 grid gap-1.5">
+                  <p className={cn("psi-rise psi-hello mt-1.5 pb-1 font-semibold leading-tight", wide ? "text-[34px]" : "text-[25px]")} style={{ animationDelay: "0.1s" }}>
+                    {firstName ? tr("Bonjour {name}, que voulez-vous faire ?", { name: firstName }) : tr("Bonjour, que voulez-vous faire ?")}
+                  </p>
+                  <p className="psi-rise mt-1.5 max-w-md text-[13px] leading-relaxed text-fg/55" style={{ animationDelay: "0.15s" }}>
+                    {tr("Parlez en darija, français, arabe ou anglais. Je prépare tout, vous vérifiez puis confirmez.")}
+                  </p>
+                  {canBiz && (
+                    <div className="psi-rise mt-5 flex flex-wrap justify-center gap-2" style={{ animationDelay: "0.2s" }}>
+                      {ASKS.map((q) => (
+                        <button key={q} type="button" dir="rtl" lang="ar" onClick={() => void send({ text: q, images: [] })} className="rounded-full border border-brand/25 bg-brand/[0.05] px-3.5 py-2 text-[13.5px] font-medium text-brand-600 transition-colors hover:bg-brand/10 dark:text-red-300">
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className={cn("psi-rise mt-4 grid w-full gap-2", wide ? "grid-cols-4" : "grid-cols-2")} style={{ animationDelay: "0.25s" }}>
                     {quicks.map((q) => (
-                      <button key={q.id} type="button" onClick={() => quick(q)} className="group flex items-center gap-3 rounded-xl border border-fg/[0.08] bg-surface px-3 py-2.5 text-start text-sm font-medium transition-colors hover:border-brand/30 hover:bg-brand/[0.03]">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-fg/[0.05] text-fg/60 group-hover:bg-brand/10 group-hover:text-brand">
+                      <button key={q.id} type="button" onClick={() => quick(q)} className="group flex items-center gap-2.5 rounded-2xl border border-fg/[0.08] bg-surface p-2.5 text-start text-[13px] font-medium leading-tight transition-colors hover:border-brand/30 hover:bg-brand/[0.03]">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/60 group-hover:bg-brand/10 group-hover:text-brand">
                           <Icon name={q.icon} className="h-4 w-4" />
                         </span>
-                        <span className="min-w-0 flex-1 truncate">{tr(q.label)}</span>
-                        <AIcon name="arrowEnd" className="h-4 w-4 shrink-0 text-fg/25 group-hover:text-brand" />
+                        <span className="min-w-0 flex-1">{tr(q.label)}</span>
                       </button>
                     ))}
                   </div>
+                  <p className="mt-4 max-w-lg text-[11.5px] leading-relaxed text-fg/45">
+                    {tr("Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.")}
+                    {ai?.record && ` ${tr("Votre demande passe par des services externes : Cloudflare (IA), et Google ou Apple pour la voix.")}`}
+                  </p>
                 </div>
               )}
-              <div className="space-y-3">
-                {msgs.map((m) => (
-                  <MessageView key={m.id} m={m} onRetry={(r) => void send(r)} onScan={(o) => onScan(m.id, o)} onCancelScan={() => setMsgs((l) => l.filter((x) => x.id !== m.id))} onProposal={(pid, patch) => updateProposal(m.id, pid, patch)} onNavigate={afterNavigate} />
+              <div className={cn("space-y-3", wide && "mx-auto max-w-[680px]")}>
+                {msgs.map((m, i) => (
+                  <MessageView key={m.id} m={m} onRetry={(r) => void send(r)} onScan={(o) => onScan(m.id, o)} onCancelScan={() => setMsgs((l) => l.filter((x) => x.id !== m.id))} onProposal={(pid, patch) => updateProposal(m.id, pid, patch)} onNavigate={afterNavigate} last={i === msgs.length - 1 && !busy} onChoice={(text) => void send({ text, images: [] })} onCorrect={i >= msgs.length - 2 && !busy ? correct : undefined} onSayAgain={toggleMic} />
                 ))}
                 {busy && <Typing />}
               </div>
@@ -683,7 +757,8 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
 
         {/* composer */}
         {configured && (
-          <div className="shrink-0 border-t border-fg/[0.06] bg-surface px-3 pb-3 pt-2.5">
+          <div className="shrink-0 px-3 pb-3 pt-2">
+            <div className={cn(wide && "mx-auto max-w-[704px]")}>
             {note && (
               <p className="mb-2 flex items-start gap-2 rounded-lg bg-amber-400/10 px-2.5 py-2 text-xs text-amber-800 dark:text-amber-300" role="status">
                 <Icon name="alert" className="mt-px h-3.5 w-3.5 shrink-0" />
@@ -705,22 +780,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                 ))}
               </div>
             )}
-            {speech.listening && (
-              <p className="mb-1.5 flex items-center gap-2 text-xs font-medium text-brand-600 dark:text-red-400" role="status">
-                <span className="flex h-3 items-end gap-[2px]" aria-hidden="true">
-                  {[60, 100, 45, 80].map((h, i) => (
-                    <span key={i} className="w-[3px] animate-pulse rounded-full bg-brand" style={{ animationDelay: `${i * 0.15}s`, height: `${h}%` }} />
-                  ))}
-                </span>
-                {tr("J’écoute… la demande part toute seule quand vous vous taisez.")}
-              </p>
-            )}
-            {speech.writing && (
-              <p className="mb-1.5 text-xs font-medium text-fg/55" role="status">
-                {tr("J’écris ce que vous avez dit…")}
-              </p>
-            )}
-            <div className={cn("flex items-end gap-1.5 rounded-2xl border bg-canvas p-1.5 transition-colors", speech.listening ? "border-brand/50" : "border-fg/[0.12] focus-within:border-brand/60 focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.08)]")}>
+            <div className={cn("flex items-end gap-1.5 rounded-[26px] border border-fg/[0.12] bg-surface p-1.5 ps-3 shadow-sm transition-colors", "focus-within:border-brand/60 focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.08)]")}>
               {photos && <div className="relative">
                 <button
                   type="button"
@@ -754,28 +814,26 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                 onPaste={onPaste}
                 rows={1}
                 dir="auto"
-                placeholder={speech.listening ? tr("Parlez maintenant…") : tr("Un devis, une facture, un client…")}
+                placeholder={tr("Un devis, une facture, un client…")}
                 aria-label={tr("Votre demande")}
-                className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-1 py-2 text-[14px] leading-snug outline-none placeholder:text-fg/35"
+                className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2.5 text-[15px] leading-snug outline-none placeholder:text-fg/35"
               />
               <button
                 type="button"
                 onClick={toggleMic}
                 disabled={busy || speech.writing}
-                className={cn("relative grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors disabled:opacity-40", speech.listening ? "bg-brand text-white" : "text-fg/55 hover:bg-fg/5 hover:text-fg")}
-                aria-label={speech.listening ? tr("Arrêter la dictée") : tr("Dicter")}
-                aria-pressed={speech.listening}
-                title={speech.listening ? tr("Arrêter la dictée") : tr("Dicter")}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand-600 transition-colors hover:bg-brand/20 disabled:opacity-40 dark:text-red-400"
+                aria-label={tr("Dicter")}
+                title={tr("Dicter")}
               >
-                {speech.listening && <span className="absolute inset-0 animate-ping rounded-xl bg-brand/40" aria-hidden="true" />}
-                <AIcon name="mic" className="relative h-[18px] w-[18px]" />
+                <AIcon name="mic" className="h-5 w-5" />
               </button>
               {busy ? (
-                <button key="stop" type="button" onClick={() => abort.current?.abort()} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-fg text-surface" aria-label={tr("Arrêter")} title={tr("Arrêter")}>
+                <button key="stop" type="button" onClick={() => abort.current?.abort()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fg text-surface" aria-label={tr("Arrêter")} title={tr("Arrêter")}>
                   <AIcon name="stop" className="h-4 w-4" />
                 </button>
               ) : (
-                <button key="send" type="button" onClick={() => void send()} disabled={!input.trim() && !imgs.length} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-white transition-colors hover:bg-brand-600 disabled:bg-fg/10 disabled:text-fg/35" aria-label={tr("Envoyer")} title={tr("Envoyer")}>
+                <button key="send" type="button" onClick={() => void send()} disabled={!input.trim() && !imgs.length} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-white transition-colors hover:bg-brand-600 disabled:bg-fg/10 disabled:text-fg/35" aria-label={tr("Envoyer")} title={tr("Envoyer")}>
                   <AIcon name="send" className="h-[17px] w-[17px] rtl:-scale-x-100" />
                 </button>
               )}
@@ -803,10 +861,12 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
               </label>
               {!mobile && <span className="truncate text-fg/40">{tr("Entrée : envoyer")}</span>}
             </div>
+            </div>
             <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => (void addFiles(e.target.files), (e.target.value = ""))} />
             <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => (void addFiles(e.target.files), (e.target.value = ""))} />
           </div>
         )}
+        {staged && <VoiceStage state={speech.listening ? "listening" : speech.writing ? "writing" : "thinking"} text={speech.listening ? input : speech.writing ? "" : said} level={level} big={wide} onDone={speech.stop} onCancel={() => leaveStage(false)} onType={() => leaveStage(true)} />}
       </motion.div>
     </>
   );
@@ -816,12 +876,8 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
 
 function Typing() {
   return (
-    <div className="flex items-center gap-2 text-xs text-fg/45">
-      <span className="inline-flex items-center gap-1 rounded-2xl rounded-ss-md bg-surface px-3 py-2.5 shadow-sm ring-1 ring-fg/[0.06]" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-fg/40" style={{ animationDelay: `${i * 0.15}s` }} />
-        ))}
-      </span>
+    <div className="flex items-center gap-2.5 text-[13px] text-fg/55">
+      <Orb size={28} mode="thinking" />
       <span>{tr("L’assistant prépare la réponse…")}</span>
     </div>
   );
@@ -852,7 +908,22 @@ function RichText({ text }: { text: string }) {
   );
 }
 
-function MessageView({ m, onRetry, onScan, onCancelScan, onProposal, onNavigate }: { m: Msg; onRetry: (r: { text: string; images: Img[] }) => void; onScan: (o: ScanOutcome) => void; onCancelScan: () => void; onProposal: (pid: string, patch: Partial<Proposal>) => void; onNavigate: () => void }) {
+type MessageProps = {
+  m: Msg;
+  /** The newest message: its choices can be tapped. */
+  last: boolean;
+  onChoice: (text: string) => void;
+  /** Given for the newest request: take it back to correct it. */
+  onCorrect?: (text: string) => void;
+  onSayAgain: () => void;
+  onRetry: (r: Retry) => void;
+  onScan: (o: ScanOutcome) => void;
+  onCancelScan: () => void;
+  onProposal: (pid: string, patch: Partial<Proposal>) => void;
+  onNavigate: () => void;
+};
+
+function MessageView({ m, last, onChoice, onCorrect, onSayAgain, onRetry, onScan, onCancelScan, onProposal, onNavigate }: MessageProps) {
   if (m.role === "user") {
     const n = m.photos || 0;
     return (
@@ -873,6 +944,20 @@ function MessageView({ m, onRetry, onScan, onCancelScan, onProposal, onNavigate 
         <div className="max-w-full whitespace-pre-wrap break-words rounded-2xl rounded-se-md bg-fg px-3.5 py-2 text-[14px] leading-relaxed text-surface" dir="auto">
           {m.text}
         </div>
+        {onCorrect && (
+          <div className="flex gap-1 text-xs font-medium text-fg/60">
+            {m.voice && (
+              <button type="button" onClick={onSayAgain} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 hover:bg-fg/5 hover:text-fg">
+                <AIcon name="mic" className="h-3.5 w-3.5" />
+                {tr("Redire")}
+              </button>
+            )}
+            <button type="button" onClick={() => onCorrect(m.text)} className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 hover:bg-fg/5 hover:text-fg">
+              <AIcon name="pencil" className="h-3.5 w-3.5" />
+              {tr("Corriger")}
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -899,7 +984,7 @@ function MessageView({ m, onRetry, onScan, onCancelScan, onProposal, onNavigate 
       </div>
     );
   return (
-    <div className="pe-4">
+    <div className="psi-rise pe-4">
       {m.text && (
         <div className="rounded-2xl rounded-ss-md bg-surface px-3.5 py-2.5 text-[14px] leading-relaxed shadow-sm ring-1 ring-fg/[0.06]" dir="auto">
           <RichText text={m.text} />
@@ -908,6 +993,15 @@ function MessageView({ m, onRetry, onScan, onCancelScan, onProposal, onNavigate 
       {m.proposals?.map((p) => (
         <ProposalView key={p.id} p={p} onChange={(patch) => onProposal(p.id, patch)} onNavigate={onNavigate} />
       ))}
+      {last && !!m.choices?.length && (
+        <div className="mt-2 flex flex-col items-start gap-2">
+          {m.choices.map((c) => (
+            <button key={c} type="button" dir="auto" onClick={() => onChoice(c)} className="rounded-2xl border border-brand/25 bg-brand/[0.05] px-3.5 py-2 text-start text-[13.5px] font-medium text-brand-600 transition-colors hover:bg-brand/10 dark:text-red-300">
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

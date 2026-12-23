@@ -5,6 +5,7 @@ import { Badge, Button, Empty, Field, IconButton, Input, PhoneField, Loading, Mo
 import { tr } from "../i18n";
 import type { Coupon } from "./CouponsPage";
 import { Table, offLabel, useDebounced } from "./shared";
+import { useRowSelect } from "../select";
 
 type Lead = {
   id: number;
@@ -78,8 +79,11 @@ export default function LeadsPage() {
   };
 
   const c = data?.counts;
+  const sel = useRowSelect({ rows: items, path: (r) => `admin/leads/${r.id}`, text: "The address is also removed from the newsletter list. This person can then sign up for the welcome offer again.", onStart: () => setPicked(new Set()), onDeleted: () => void reload() });
+
   return (
     <>
+      {sel.bar}
       <PageHeader
         title="Leads"
         description="Everybody who left an e-mail address on the website: offer popup, newsletter, bookings and referral links."
@@ -136,7 +140,7 @@ export default function LeadsPage() {
           </label>
           <Table min={980} head={["", "E-mail", "Source", "Date", "Coupon", "Promotions", "E-mails sent", "Status", ""]}>
             {items.map((l) => (
-              <tr key={l.id}>
+              <tr key={l.id} {...sel.row(l)}>
                 <td>
                   <input type="checkbox" className="h-4 w-4 accent-brand" checked={picked.has(l.id)} onChange={() => toggle(l.id)} aria-label={l.email} />
                 </td>

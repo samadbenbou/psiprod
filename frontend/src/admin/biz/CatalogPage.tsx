@@ -10,6 +10,7 @@ import { Alert, Menu, Pill, SearchInput, SkeletonRows, TableWrap, Tabs, Td, Th, 
 import { useBiz } from "./store";
 import type { Item, StockMove } from "./types";
 import { tr, trn, trNode } from "../i18n";
+import { useRowSelect } from "../select";
 
 const UNITS = ["forfait", "jour", "demi-journée", "heure", "unité", "page", "écran", "minute", "mois", "lot", "m²", "pièce"];
 
@@ -64,8 +65,11 @@ export function CatalogPage() {
   const services = (items || []).filter((i) => i.kind === "service");
   const products = (items || []).filter((i) => i.kind === "product");
 
+  const sel = useRowSelect({ rows: sorted, path: (r) => `admin/biz/items/${r.id}`, text: "Les documents existants gardent leurs lignes. Vous pouvez aussi désactiver l’article.", onDeleted: () => void load() });
+
   return (
     <div>
+      {sel.bar}
       <PageHeader
         title={tr("Produits & Services")}
         description={tr("Catalogue des prestations PSIPROD (direction artistique, branding, UI/UX, web & apps, 3D, tournage, post-production, son, événementiel) et des produits stockés.")}
@@ -139,7 +143,7 @@ export function CatalogPage() {
           ) : (
             <tbody>
               {sorted.map((i) => (
-                <tr key={i.id} className={cn("hover:bg-fg/[0.015]", !i.active && "opacity-50")}>
+                <tr key={i.id} {...sel.row(i)} className={cn("hover:bg-fg/[0.015]", !i.active && "opacity-50")}>
                   <Td className="font-mono text-xs text-fg/55">{i.ref || "—"}</Td>
                   <Td className="max-w-[340px]">
                     <button type="button" onClick={() => setEdit(i)} className="block max-w-full truncate text-start font-semibold hover:text-brand-600">

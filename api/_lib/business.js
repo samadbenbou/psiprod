@@ -905,7 +905,7 @@ function lineValues(d) {
 // ------------------------------------------------------------------ overview & statistics
 
 /** @param {Record<string, string | string[]>} q */
-async function overview(q) {
+export async function overview(q) {
   const now = today();
   const from = isoDate(q.from) || `${now.slice(0, 4)}-01-01`;
   const to = isoDate(q.to) || now;

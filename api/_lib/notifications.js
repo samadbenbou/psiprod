@@ -46,7 +46,7 @@ export async function notificationsRoute(req, res, me) {
   if (inbox) {
     const msgs = await rows(
       `SELECT id, name, email, service, message, is_read, created_at FROM messages
-        WHERE created_at > LOCALTIMESTAMP(0) - INTERVAL '14 days' ORDER BY id DESC LIMIT 15`,
+        WHERE created_at > LOCALTIMESTAMP(0) - INTERVAL '14 days' AND is_archived = false ORDER BY id DESC LIMIT 15`,
     );
     for (const m of msgs) {
       items.push({
@@ -60,7 +60,7 @@ export async function notificationsRoute(req, res, me) {
         to: `/admin/messages?id=${m.id}`,
       });
     }
-    counts.messages = Number((await one('SELECT COUNT(*) AS n FROM messages WHERE is_read = false'))?.n || 0);
+    counts.messages = Number((await one('SELECT COUNT(*) AS n FROM messages WHERE is_read = false AND is_archived = false'))?.n || 0);
 
     const convs = await safe(
       () =>

@@ -4,6 +4,7 @@ import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
 import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { tr } from "../i18n";
+import { useRowSelect } from "../select";
 
 type Subscriber = { id: number; email: string; name: string; lang: string; source: string; status: string; created_at: string };
 type Data = {
@@ -68,8 +69,11 @@ export default function SubscribersPage() {
   };
 
   const c = data?.counts;
+  const sel = useRowSelect({ rows: data?.items ?? [], path: (r) => `admin/subscribers/${r.id}`, text: "Les abonnés choisis seront retirés de la liste.", onDeleted: () => void reload() });
+
   return (
     <>
+      {sel.bar}
       <PageHeader
         title={tr("Newsletter")}
         description={tr("People who signed up from the website footer. Export the list to Brevo, Mailchimp or any e-mailing tool.")}
@@ -130,7 +134,7 @@ export default function SubscribersPage() {
             </thead>
             <tbody>
               {data.items.map((s) => (
-                <tr key={s.id} className="border-b border-fg/[0.05] last:border-b-0">
+                <tr key={s.id} {...sel.row(s)} className="border-b border-fg/[0.05] last:border-b-0">
                   <td className="px-4 py-2.5">
                     <a href={`mailto:${s.email}`} className={cn("font-medium hover:text-brand", s.status !== "subscribed" && "text-fg/45")}>
                       {s.email}

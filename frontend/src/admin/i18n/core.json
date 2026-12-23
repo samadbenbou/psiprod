@@ -2453,5 +2453,150 @@
   "fr": "Non appliqué",
   "en": "Not applied",
   "ar": "غير مطبق"
+ },
+ "Supprimer {n} élément ?": {
+  "fr": "Supprimer {n} élément ?",
+  "en": "Delete {n} item?",
+  "ar": "حذف عنصر واحد؟"
+ },
+ "Supprimer {n} éléments ?": {
+  "fr": "Supprimer {n} éléments ?",
+  "en": "Delete {n} items?",
+  "ar": "حذف {n} من العناصر؟"
+ },
+ "{n} élément supprimé.": {
+  "fr": "{n} élément supprimé.",
+  "en": "{n} item deleted.",
+  "ar": "تم حذف عنصر واحد."
+ },
+ "{n} éléments supprimés.": {
+  "fr": "{n} éléments supprimés.",
+  "en": "{n} items deleted.",
+  "ar": "تم حذف {n} من العناصر."
+ },
+ "{done} sur {n} supprimés. {reason}": {
+  "fr": "{done} sur {n} supprimés. {reason}",
+  "en": "{done} of {n} deleted. {reason}",
+  "ar": "تم حذف {done} من أصل {n}. {reason}"
+ },
+ "Sélection": {
+  "fr": "Sélection",
+  "en": "Selection",
+  "ar": "التحديد"
+ },
+ "Les conversations choisies et leurs messages seront supprimés définitivement.": {
+  "fr": "Les conversations choisies et leurs messages seront supprimés définitivement.",
+  "en": "The selected conversations and their messages will be permanently deleted.",
+  "ar": "سيتم حذف المحادثات المحددة ورسائلها نهائياً."
+ },
+ "Les messages choisis seront supprimés définitivement.": {
+  "fr": "Les messages choisis seront supprimés définitivement.",
+  "en": "The selected messages will be permanently deleted.",
+  "ar": "سيتم حذف الرسائل المحددة نهائياً."
+ },
+ "Les tickets choisis et leurs messages seront supprimés définitivement.": {
+  "fr": "Les tickets choisis et leurs messages seront supprimés définitivement.",
+  "en": "The selected tickets and their messages will be permanently deleted.",
+  "ar": "سيتم حذف التذاكر المحددة ورسائلها نهائياً."
+ },
+ "Le solde des documents concernés sera recalculé.": {
+  "fr": "Le solde des documents concernés sera recalculé.",
+  "en": "The balance of the documents concerned will be recalculated.",
+  "ar": "ستتم إعادة حساب رصيد المستندات المعنية."
+ },
+ "Les candidatures choisies et leurs fichiers seront supprimés définitivement.": {
+  "fr": "Les candidatures choisies et leurs fichiers seront supprimés définitivement.",
+  "en": "The selected applications and their files will be permanently deleted.",
+  "ar": "سيتم حذف طلبات التوظيف المحددة وملفاتها نهائياً."
+ },
+ "Les codes dynamiques déjà imprimés ne fonctionneront plus et leurs statistiques seront supprimées.": {
+  "fr": "Les codes dynamiques déjà imprimés ne fonctionneront plus et leurs statistiques seront supprimées.",
+  "en": "Dynamic codes already printed will stop working and their statistics will be deleted.",
+  "ar": "ستتوقف الرموز الديناميكية المطبوعة عن العمل وستُحذف إحصائياتها."
+ },
+ "Les pages qui utilisent encore ces fichiers afficheront une image cassée.": {
+  "fr": "Les pages qui utilisent encore ces fichiers afficheront une image cassée.",
+  "en": "Pages that still use these files will show a broken image.",
+  "ar": "الصفحات التي لا تزال تستخدم هذه الملفات ستظهر فيها صورة معطلة."
+ },
+ "Les abonnés choisis seront retirés de la liste.": {
+  "fr": "Les abonnés choisis seront retirés de la liste.",
+  "en": "The selected subscribers will be removed from the list.",
+  "ar": "ستتم إزالة المشتركين المحددين من القائمة."
+ },
+ "Archiver": {
+  "fr": "Archiver",
+  "en": "Archive",
+  "ar": "أرشفة"
+ },
+ "Désarchiver": {
+  "fr": "Désarchiver",
+  "en": "Unarchive",
+  "ar": "إلغاء الأرشفة"
+ },
+ "Archivées": {
+  "fr": "Archivées",
+  "en": "Archived",
+  "ar": "المؤرشفة"
+ },
+ "Archivée": {
+  "fr": "Archivée",
+  "en": "Archived",
+  "ar": "مؤرشفة"
+ },
+ "{n} élément archivé.": {
+  "fr": "{n} élément archivé.",
+  "en": "{n} item archived.",
+  "ar": "تمت أرشفة عنصر واحد."
+ },
+ "{n} éléments archivés.": {
+  "fr": "{n} éléments archivés.",
+  "en": "{n} items archived.",
+  "ar": "تمت أرشفة {n} من العناصر."
+ },
+ "{n} élément sorti des archives.": {
+  "fr": "{n} élément sorti des archives.",
+  "en": "{n} item moved out of the archive.",
+  "ar": "تم إخراج عنصر واحد من الأرشيف."
+ },
+ "{n} éléments sortis des archives.": {
+  "fr": "{n} éléments sortis des archives.",
+  "en": "{n} items moved out of the archive.",
+  "ar": "تم إخراج {n} من العناصر من الأرشيف."
+ },
+ "Conversation archivée": {
+  "fr": "Conversation archivée",
+  "en": "Conversation archived",
+  "ar": "تمت أرشفة المحادثة"
+ },
+ "Conversation sortie des archives": {
+  "fr": "Conversation sortie des archives",
+  "en": "Conversation moved out of the archive",
+  "ar": "تم إخراج المحادثة من الأرشيف"
+ },
+ "Cette conversation est archivée. Envoyer une réponse la remet dans les conversations ouvertes.": {
+  "fr": "Cette conversation est archivée. Envoyer une réponse la remet dans les conversations ouvertes.",
+  "en": "This conversation is archived. Sending a reply moves it back to the open ones.",
+  "ar": "هذه المحادثة مؤرشفة. إرسال رد يعيدها إلى المحادثات المفتوحة."
+ },
+ "Tous ({n})": {
+  "fr": "Tous ({n})",
+  "en": "All ({n})",
+  "ar": "الكل ({n})"
+ },
+ "Non lus ({n})": {
+  "fr": "Non lus ({n})",
+  "en": "Unread ({n})",
+  "ar": "غير مقروءة ({n})"
+ },
+ "Archivés ({n})": {
+  "fr": "Archivés ({n})",
+  "en": "Archived ({n})",
+  "ar": "المؤرشفة ({n})"
+ },
+ "Aucun message ici.": {
+  "fr": "Aucun message ici.",
+  "en": "No messages here.",
+  "ar": "لا توجد رسائل هنا."
  }
 }

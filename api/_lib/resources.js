@@ -94,7 +94,7 @@ export const RESOURCES = {
     slug_from: 'title_en', required: ['production_id', 'title_en', 'video_url'], order: 'production_id ASC, sort ASC, id DESC', timestamps: true, new_first: true,
   },
   messages: {
-    fields: ['is_read'], int: [], bool: ['is_read'], json: [], order: 'created_at DESC, id DESC', no_create: true,
+    fields: ['is_read', 'is_archived'], int: [], bool: ['is_read', 'is_archived'], json: [], order: 'created_at DESC, id DESC', no_create: true,
   },
 };
 // The SEO "noindex" switch is a boolean wherever the SEO fields are used.
