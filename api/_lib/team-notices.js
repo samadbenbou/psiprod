@@ -38,8 +38,17 @@ async function notifyTeam(eventId, { accountId = null, name }) {
   const added = await query(`INSERT INTO team_notices (event_id, actor_id, actor_name) SELECT e.id, $2, $3 FROM cal_events e WHERE e.id = $1 AND ${SHOWN} ON CONFLICT (event_id) DO NOTHING`, [eventId, accountId, [...name].slice(0, 190).join('')]);
   if (!added.rowCount) return;
   await query(`DELETE FROM team_notices WHERE created_at < LOCALTIMESTAMP - INTERVAL '${KEEP_DAYS} days'`);
-  const team = await rows('SELECT DISTINCT s.account_id AS id FROM mail_push_subscriptions s JOIN mail_accounts a ON a.id = s.account_id WHERE a.is_active AND a.id IS DISTINCT FROM $1', [accountId]);
-  await Promise.all(team.map((/** @type {{ id: number }} */ a) => pushNewMail(a.id)));
+  const team = await rows(
+    `SELECT id, email, display_name, role FROM mail_accounts a WHERE is_active AND id IS DISTINCT FROM $1
+        AND (EXISTS (SELECT 1 FROM push_devices d WHERE d.account_id = a.id) OR EXISTS (SELECT 1 FROM mail_push_subscriptions s WHERE s.account_id = a.id))`,
+    [accountId],
+  );
+  await Promise.all(
+    team.map(async (/** @type {Account} */ a) => {
+      const n = await latestNotice(a, undefined);
+      if (n) await pushNewMail(a.id, { title: n.label, body: [n.title, n.when, n.by].filter(Boolean).join('\n'), url: n.url, tag: `notice-${n.id}` });
+    }),
+  );
 }
 
 /**

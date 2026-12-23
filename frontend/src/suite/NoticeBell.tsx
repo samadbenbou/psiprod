@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { cn } from "../lib/utils";
-import { enablePush, pushEnabled, pushSupported } from "../webmail/push";
+import { enablePush, pushEnabled, pushSupported } from "../lib/push";
 import { I } from "./icons";
 import { LOCALES, useLang } from "./lang";
 import { useSuite } from "./session";

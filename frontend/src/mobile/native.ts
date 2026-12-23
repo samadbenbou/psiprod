@@ -4,9 +4,10 @@
  */
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
-import { SystemBars, SystemBarsStyle } from "@capacitor/core";
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Keyboard } from "@capacitor/keyboard";
+import { PushNotifications } from "@capacitor/push-notifications";
 import { Share } from "@capacitor/share";
 import { blobToBase64 } from "../admin/biz/pdf";
 import { tr } from "../admin/i18n";
@@ -84,6 +85,13 @@ export function startNative(go: (to: string) => void) {
     else if ((window.history.state as { idx?: number } | null)?.idx) window.history.back();
     else go("/app");
   });
+
+  if (Capacitor.isPluginAvailable("PushNotifications")) {
+    void PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
+      const url = (notification.data as { url?: unknown } | undefined)?.url;
+      if (typeof url === "string" && APP_PATH.test(url.split("?")[0])) go(url);
+    });
+  }
 
   const html = document.documentElement;
   void Keyboard.addListener("keyboardWillShow", () => html.classList.add("app-typing"));
