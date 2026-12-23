@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "../components/Logo";
+import { OptionalPart } from "../components/PageError";
 import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { leavePush, syncPush } from "../lib/push";
@@ -548,7 +549,9 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
         <CommandPalette open={palette} onClose={() => setPalette(false)} />
         {features.includes("assistant") && (
           <Suspense fallback={null}>
-            <AssistantPanel />
+            <OptionalPart>
+              <AssistantPanel />
+            </OptionalPart>
           </Suspense>
         )}
 

@@ -7,6 +7,7 @@ import { Cursor } from "./Cursor";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { SiteTracking } from "./marketing/Tracking";
+import { OptionalPart } from "./PageError";
 import { Preloader } from "./Preloader";
 import { SmoothScroll, scrollToTop, useLenis } from "./SmoothScroll";
 
@@ -89,8 +90,12 @@ function Shell({ lang }: { lang: string }) {
       </AnimatePresence>
       {ready && (
         <Suspense fallback={null}>
-          <LiveChat />
-          <Offers />
+          <OptionalPart>
+            <LiveChat />
+          </OptionalPart>
+          <OptionalPart>
+            <Offers />
+          </OptionalPart>
         </Suspense>
       )}
       <div className="grain" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect } from "react";
-import { createBrowserRouter, RouterProvider, useLocation } from "react-router";
+import { createBrowserRouter, RouterProvider, useLocation, type RouteObject } from "react-router";
+import { PageError } from "./components/PageError";
 import { SiteLayout } from "./components/SiteLayout";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -47,12 +48,15 @@ function Suite() {
   return calendar ? <CalendarApp /> : <WebmailApp />;
 }
 
+/** Every router shows our own error page, never the developer screen of React Router. */
+const routerOf = (routes: RouteObject[]) => createBrowserRouter([{ errorElement: <PageError />, children: routes }]);
+
 // The admin panel gets its own router: otherwise public routes such as /:lang/clients
 // would outrank /admin/* for URLs like /admin/clients.
 const createRouter = () =>
   inApp && ["app", "admin", "mail", "calendar"].includes(surface)
     ? // Mobile app: everything in one router, under one tab bar.
-      createBrowserRouter([
+      routerOf([
         {
           element: lazyPage(<MobileShell />),
           children: [
@@ -63,18 +67,18 @@ const createRouter = () =>
         },
       ])
     : surface === "calendar" || surface === "mail"
-    ? createBrowserRouter([{ path: "/*", element: lazyPage(<Suite />) }])
+    ? routerOf([{ path: "/*", element: lazyPage(<Suite />) }])
     : surface === "download"
-    ? createBrowserRouter([{ path: "*", element: lazyPage(<DownloadPage />) }])
+    ? routerOf([{ path: "*", element: lazyPage(<DownloadPage />) }])
     : surface === "booking"
-    ? createBrowserRouter([
+    ? routerOf([
         { path: "/book/:slug", element: lazyPage(<BookPage />) },
         { path: "/booking/:token", element: lazyPage(<ManageBooking />) },
         { path: "/rsvp/:token", element: lazyPage(<RsvpPage />) },
         { path: "*", element: lazyPage(<BookPage />) },
       ])
     : surface === "admin"
-    ? createBrowserRouter([
+    ? routerOf([
         {
           path: "/admin/*",
           element: (
@@ -85,8 +89,8 @@ const createRouter = () =>
         },
       ])
     : surface === "doc"
-    ? createBrowserRouter([{ path: "/doc/:token", element: lazyPage(<SharedDocument />) }])
-    : createBrowserRouter([
+    ? routerOf([{ path: "/doc/:token", element: lazyPage(<SharedDocument />) }])
+    : routerOf([
         { path: "/", element: <SiteLayout /> },
         {
           path: "/:lang",
