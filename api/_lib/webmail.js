@@ -27,7 +27,7 @@ import { contactsRoute } from './webmail-contacts.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
 import { attachmentRoute, receivedMessage, receivingRoute } from './webmail-receiving.js';
-import { spamScore } from './webmail-spam.js';
+import { isSpamFor } from './webmail-spam.js';
 import { mailPasskeyAdd, mailPasskeyOptions, mailPasskeySignIn, mailPasskeys, passkeySignInOptions } from './security.js';
 import { twoFactorDisable, twoFactorEnable, twoFactorSetup, twoFactorStatus, twoFactorVerify } from './webmail-2fa.js';
 
@@ -163,8 +163,7 @@ async function storeInMailbox(account, f, receivedId) {
   let text = clip(f.text, MAX_BODY);
   if (!text && html) text = clip(htmlToText(html), MAX_BODY);
 
-  const rule = await one('SELECT is_spam FROM mail_spam_rules WHERE account_id = $1 AND address = $2', [account.id, f.from]);
-  const isSpam = rule ? rule.is_spam : spamScore({ from: f.from, subject: f.subject, text, html, authResults: f.authResults }).spam;
+  const isSpam = await isSpamFor(account.id, { from: f.from, subject: f.subject, text, html, authResults: f.authResults });
 
   const row = await one(
     `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam, from_name, resend_id)
@@ -214,8 +213,7 @@ export async function receiveWebsiteMessage(m) {
   const account = (await one('SELECT id FROM mail_accounts WHERE email = $1 AND is_active = true', [WEBSITE_MAILBOX])) || (await defaultMailbox());
   if (!account) return;
   const from = m.from.toLowerCase();
-  const rule = await one('SELECT is_spam FROM mail_spam_rules WHERE account_id = $1 AND address = $2', [account.id, from]);
-  const isSpam = !!rule?.is_spam;
+  const isSpam = await isSpamFor(account.id, { from, subject: m.subject, text: m.text, html: '' });
   const row = await one(
     `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, subject, body_text, message_id, folder, is_spam, from_name)
      VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
