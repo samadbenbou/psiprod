@@ -7,7 +7,7 @@ import { qrSvgPath } from "./qr";
 import { roleLabel } from "./roles";
 import { Avatar, CodeInput, LOGIN_METHOD, PasswordStrength, readLastAccount, writeLastAccount } from "./security-ui";
 import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, PasswordInput, formatDate, useFeedback, useLoad } from "./ui";
-import { addPasskey as registerPasskey, passkeyCancelled, passkeysSupported, platformAuthenticator } from "./webauthn";
+import { addPasskey as registerPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported, platformAuthenticator } from "./webauthn";
 import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 import { AiCheckCard } from "./assistant/AiCheckCard";
@@ -514,7 +514,9 @@ export function AccountPage() {
                           ? hasPlatform === false
                             ? tr("Cet appareil n'a pas de capteur biométrique intégré : vous pouvez utiliser votre téléphone (QR code) ou une clé de sécurité.")
                             : tr("Connectez-vous en un geste avec le visage, l'empreinte ou le code de cet appareil, sans mot de passe.")
-                          : tr("Ce navigateur ne prend pas en charge les clés d'accès (ou la page n'est pas en HTTPS).")
+                          : passkeysNeedUpdate()
+                            ? tr("Mettez à jour l'application PSIPROD pour utiliser Face ID ou l'empreinte.")
+                            : tr("Ce navigateur ne prend pas en charge les clés d'accès (ou la page n'est pas en HTTPS).")
                       }
                       action={
                         passkeyOk && (

@@ -4,12 +4,14 @@
  *   web   Web Push (RFC 8030, VAPID RFC 8292): browsers, and the app added to the home screen (iPhone, Android).
  *         The text is encrypted for the device (RFC 8291): the push service of the browser cannot read it.
  *   fcm   Firebase Cloud Messaging: the installed Android app. See mobile/README.md.
+ *   apn   Apple Push Notification service: the installed iPhone app (TestFlight, App Store).
  *
  * A device receives what concerns the people signed in on it: a mailbox (new mail, team calendar) and, in the mobile
  * app, an admin user (quote requests, bookings, website messages, live chat, applications, by role). It keeps receiving after an idle session
  * ends, and stops when the person signs out, changes their password or is deactivated.
  */
 import crypto from 'node:crypto';
+import http2 from 'node:http2';
 import { waitUntil } from '@vercel/functions';
 import { getVercelOidcToken } from '@vercel/oidc';
 import { one, query, rows } from './db.js';
@@ -21,7 +23,7 @@ import { can } from './roles.js';
  * frontend/src/lib/push.ts, so that each person chooses the sound of each one in the phone's settings.
  * @typedef {{ title: string, body: string, url: string, tag: string, channel: 'chat' | 'mail' | 'calendar' | 'site' }} Note
  */
-/** @typedef {{ id: number, kind: 'web' | 'fcm', address: string, p256dh: string, auth: string, lang: 'fr' | 'en' | 'ar', in_app: boolean }} Device */
+/** @typedef {{ id: number, kind: 'web' | 'fcm' | 'apn', address: string, p256dh: string, auth: string, lang: 'fr' | 'en' | 'ar', in_app: boolean }} Device */
 
 const DEVICES_EACH = 20;
 const TIMEOUT = 8000;
@@ -206,6 +208,68 @@ async function sendFirebase(token, note) {
   return true;
 }
 
+/* ============================================================ Apple */
+
+const APP_ID = 'com.psiprod.app';
+
+/** Key of the Apple Developer account (APNS_KEY: the content of the .p8 file). @returns {{ key: string, id: string, team: string } | null} */
+function appleKey() {
+  const env = (/** @type {string} */ name) => (process.env[name] || '').trim();
+  // Some forms turn the line breaks of the file into "\\n".
+  const [key, id, team] = [env('APNS_KEY').replace(/\\n/g, '\n'), env('APNS_KEY_ID'), env('APPLE_TEAM_ID')];
+  return key && id && team ? { key, id, team } : null;
+}
+
+/** @type {{ token: string, until: number } | null} Apple refuses a token renewed too often, or older than an hour. */
+let appleToken = null;
+
+/** @param {string} token @param {Note} note @returns {Promise<boolean>} false when the app was removed from the phone */
+async function sendApple(token, note) {
+  const k = appleKey();
+  if (!k) throw new Error('Apple push not configured');
+  if (!appleToken || appleToken.until < Date.now()) {
+    const unsigned = `${b64({ alg: 'ES256', kid: k.id })}.${b64({ iss: k.team, iat: Math.floor(Date.now() / 1000) })}`;
+    appleToken = { token: `${unsigned}.${crypto.sign('sha256', Buffer.from(unsigned), { key: k.key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`, until: Date.now() + 45 * 60_000 };
+  }
+  const body = JSON.stringify({ aps: { alert: { title: note.title, body: note.body }, sound: 'default', 'thread-id': note.channel }, url: note.url });
+  const headers = {
+    ':method': 'POST',
+    ':path': `/3/device/${token}`,
+    authorization: `bearer ${appleToken.token}`,
+    'apns-topic': APP_ID,
+    'apns-push-type': 'alert',
+    'apns-priority': '10',
+    'apns-expiration': String(Math.floor(Date.now() / 1000) + 86400),
+    'apns-collapse-id': note.tag.slice(0, 64),
+  };
+  /** @type {{ status: number, text: string }} */
+  const r = await new Promise((resolve, reject) => {
+    const session = http2.connect(process.env.APNS_URL || 'https://api.push.apple.com');
+    const stop = (/** @type {Error} */ e) => {
+      session.destroy();
+      reject(e);
+    };
+    session.on('error', stop);
+    const req = session.request(headers);
+    let status = 0;
+    let text = '';
+    req.setEncoding('utf8');
+    req.setTimeout(TIMEOUT, () => stop(new Error('Apple push timeout')));
+    req.on('response', (h) => (status = Number(h[':status'])));
+    req.on('data', (d) => (text += d));
+    req.on('error', stop);
+    req.on('end', () => {
+      session.close();
+      resolve({ status, text });
+    });
+    req.end(body);
+  });
+  if (r.status === 200) return true;
+  if (r.status === 410 || r.text.includes('BadDeviceToken')) return false;
+  console.error('PSIPROD Apple push refused:', r.status, r.text.slice(0, 200));
+  return true;
+}
+
 /* ============================================================ sending */
 
 /** @param {Device[]} devices @param {(lang: Device['lang']) => Note} noteFor */
@@ -215,7 +279,7 @@ async function deliver(devices, noteFor) {
       const raw = noteFor(d.lang);
       const note = { ...raw, title: clip(raw.title, 120), body: raw.body.split('\n').map((l) => clip(l, 180)).filter(Boolean).slice(0, 4).join('\n') };
       try {
-        const exists = d.kind === 'fcm' ? await sendFirebase(d.address, note) : await sendWebPush(d.address, encryptPush(JSON.stringify({ ...note, app: d.in_app }), d));
+        const exists = d.kind === 'fcm' ? await sendFirebase(d.address, note) : d.kind === 'apn' ? await sendApple(d.address, note) : await sendWebPush(d.address, encryptPush(JSON.stringify({ ...note, app: d.in_app }), d));
         if (!exists) await query('DELETE FROM push_devices WHERE id = $1', [d.id]);
       } catch (e) {
         console.error('PSIPROD push failed:', /** @type {Error} */ (e)?.message);
@@ -263,8 +327,8 @@ export function pushToAdmins(section, kind, { name, text, url, tag }) {
 const USER_KEY = (/** @type {string} */ t) => `md5(${t}.password_hash || ':' || COALESCE(${t}.session_epoch, 0))`;
 
 /**
- * GET  /api/push           { public_key, firebase }
- * POST /api/push           { endpoint, p256dh, auth } or { token }, + { lang, app }: this device receives notifications for the sessions open on it
+ * GET  /api/push           { public_key, firebase, apple }
+ * POST /api/push           { endpoint, p256dh, auth } or { token, platform }, + { lang, app }: this device receives notifications for the sessions open on it
  * POST /api/push/leave     { address, from: 'mail' | 'admin' }: before signing out of one of them
  * POST /api/push/remove    { address }
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
@@ -272,7 +336,7 @@ const USER_KEY = (/** @type {string} */ t) => `md5(${t}.password_hash || ':' || 
  * @param {() => Promise<{ account: { id: number } | null, user: { id: number } | null }>} sessions
  */
 export async function pushRoute(req, res, seg, method, sessions) {
-  if (method === 'GET' && !seg[1]) return sendJson(res, 200, { public_key: (await vapidKeys()).publicKey, ...(await firebaseStatus()) });
+  if (method === 'GET' && !seg[1]) return sendJson(res, 200, { public_key: (await vapidKeys()).publicKey, ...(await firebaseStatus()), apple: !!appleKey() });
   if (method !== 'POST') fail(405, 'method_not_allowed');
   if (header(req, 'x-requested-with') !== 'psiprod') fail(403, 'csrf_check_failed');
   const input = await jsonBody(req);
@@ -292,10 +356,10 @@ export async function pushRoute(req, res, seg, method, sessions) {
   const { account, user } = await sessions();
   const admin = input.app === true ? user : null;
   if (!account && !admin) fail(401, 'unauthorized');
-  const kind = input.token ? 'fcm' : 'web';
+  const kind = !input.token ? 'web' : input.platform === 'ios' ? 'apn' : 'fcm';
   const address = str(input.token || input.endpoint).trim();
   const [p256dh, auth] = kind === 'web' ? [str(input.p256dh), str(input.auth)] : ['', ''];
-  const valid = kind === 'fcm' ? /^[\w:-]{20,4096}$/.test(address) : validEndpoint(address) && Buffer.from(p256dh, 'base64url').length === 65 && Buffer.from(auth, 'base64url').length === 16;
+  const valid = kind === 'apn' ? /^[0-9a-f]{64,200}$/i.test(address) : kind === 'fcm' ? /^[\w:-]{20,4096}$/.test(address) : validEndpoint(address) && Buffer.from(p256dh, 'base64url').length === 65 && Buffer.from(auth, 'base64url').length === 16;
   if (!valid) fail(422, 'push_not_supported');
   const lang = ['fr', 'en', 'ar'].includes(str(input.lang)) ? str(input.lang) : 'fr';
   await query(

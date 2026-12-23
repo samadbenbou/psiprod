@@ -6,7 +6,7 @@ import { tr, uiLang } from "../admin/i18n";
 import { api } from "./api";
 import { inApp, isNative } from "./app-mode";
 
-type Config = { public_key: string; firebase: boolean };
+type Config = { public_key: string; firebase: boolean; apple?: boolean };
 
 const SW = "/mail-sw.js";
 /** First version of the Android app that contains the Firebase file: registering without it would close the app. */
@@ -23,7 +23,9 @@ const nativeToken = () => localStorage.getItem(NATIVE_KEY);
 export async function pushSupport(): Promise<"yes" | "install" | "no"> {
   if (!isNative) return pushSupported() ? "yes" : /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "install" : "no";
   const [{ Capacitor }, { App }, { isNewer }] = await Promise.all([import("@capacitor/core"), import("@capacitor/app"), import("../mobile/release")]);
-  if (Capacitor.getPlatform() !== "android" || !Capacitor.isPluginAvailable("PushNotifications") || isNewer(NATIVE_SINCE, (await App.getInfo()).version)) return "no";
+  if (!Capacitor.isPluginAvailable("PushNotifications")) return "no";
+  if (Capacitor.getPlatform() === "ios") return (await api<Config>("push")).apple ? "yes" : "no";
+  if (isNewer(NATIVE_SINCE, (await App.getInfo()).version)) return "no";
   return (await api<Config>("push")).firebase ? "yes" : "no";
 }
 
@@ -37,7 +39,12 @@ export async function pushEnabled() {
   return !!(await subscription());
 }
 
-const save = (address: { endpoint: string; p256dh: string; auth: string } | { token: string }) => api("push", { method: "POST", json: { ...address, app: inApp, lang: uiLang() } });
+const save = (address: { endpoint: string; p256dh: string; auth: string } | { token: string; platform: string }) => api("push", { method: "POST", json: { ...address, app: inApp, lang: uiLang() } });
+
+async function saveNative(token: string) {
+  const { Capacitor } = await import("@capacitor/core");
+  await save({ token, platform: Capacitor.getPlatform() });
+}
 
 function saveWeb(sub: PushSubscription) {
   const { endpoint = "", keys = {} } = sub.toJSON();
@@ -66,6 +73,8 @@ async function register() {
 
 /** Android categories ("channel" in api/_lib/push.js): sound, banner and lock screen, each with its own switch in the phone's settings. */
 async function createChannels() {
+  const { Capacitor } = await import("@capacitor/core");
+  if (Capacitor.getPlatform() !== "android") return;
   const { PushNotifications } = await import("@capacitor/push-notifications");
   const names = { chat: "Live chat", mail: "E-mails", calendar: "Calendrier", site: "Devis, messages du site et candidatures" };
   // Importance 4: rings and slides over the screen. An existing channel keeps the person's choices, only its name follows the language.
@@ -79,7 +88,7 @@ export async function enablePush() {
     if ((await PushNotifications.requestPermissions()).receive !== "granted") throw new Error("denied");
     await createChannels();
     const token = await register();
-    await save({ token });
+    await saveNative(token);
     localStorage.setItem(NATIVE_KEY, token);
     return;
   }
@@ -116,7 +125,7 @@ export async function syncPush() {
   if (isNative) {
     await createChannels();
     const token = await register(); // Firebase changes it from time to time
-    await save({ token });
+    await saveNative(token);
     localStorage.setItem(NATIVE_KEY, token);
     return;
   }

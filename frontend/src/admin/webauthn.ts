@@ -17,8 +17,10 @@ const toB64 = (buf: ArrayBuffer | null | undefined) => {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
 
-/** In the installed app, only from the version that allows it (MainActivity.java adds this word). */
-export const passkeysSupported = () => typeof window !== "undefined" && (!isNative || navigator.userAgent.includes("PSIPROD-Passkeys")) && !!window.PublicKeyCredential && !!navigator.credentials && window.isSecureContext;
+/** Installed app too old for passkeys: MainActivity.java adds this word from the version that allows them. */
+export const passkeysNeedUpdate = () => isNative && !navigator.userAgent.includes("PSIPROD-Passkeys");
+
+export const passkeysSupported = () => typeof window !== "undefined" && !passkeysNeedUpdate() && !!window.PublicKeyCredential && !!navigator.credentials && window.isSecureContext;
 
 /** Is a built-in authenticator (Face ID, Touch ID, Windows Hello) available on this device? */
 export async function platformAuthenticator() {
