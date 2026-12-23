@@ -124,15 +124,15 @@
   "en": "Tap to download it. You stay signed in.",
   "ar": "اضغط للتنزيل. يبقى تسجيل دخولك محفوظًا."
  },
- "Nouveaux e-mails, rendez-vous de l'équipe, messages du site, live chat et candidatures.": {
-  "fr": "Nouveaux e-mails, rendez-vous de l'équipe, messages du site, live chat et candidatures.",
-  "en": "New emails, team events, website messages, live chat and applications.",
-  "ar": "الرسائل الجديدة ومواعيد الفريق ورسائل الموقع والدردشة المباشرة وطلبات التوظيف."
+ "Demandes de devis, réservations, live chat, messages du site, candidatures, nouveaux e-mails et calendrier.": {
+  "fr": "Demandes de devis, réservations, live chat, messages du site, candidatures, nouveaux e-mails et calendrier.",
+  "en": "Quote requests, bookings, live chat, website messages, applications, new emails and calendar.",
+  "ar": "طلبات عروض الأسعار والحجوزات والدردشة المباشرة ورسائل الموقع وطلبات التوظيف والرسائل الجديدة والتقويم."
  },
- "Messages du site et candidatures": {
-  "fr": "Messages du site et candidatures",
-  "en": "Website messages and applications",
-  "ar": "رسائل الموقع وطلبات التوظيف"
+ "Devis, messages du site et candidatures": {
+  "fr": "Devis, messages du site et candidatures",
+  "en": "Quotes, website messages and applications",
+  "ar": "عروض الأسعار ورسائل الموقع وطلبات التوظيف"
  },
  "Activer les notifications": {
   "fr": "Activer les notifications",

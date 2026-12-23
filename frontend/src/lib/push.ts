@@ -67,7 +67,7 @@ async function register() {
 /** Android categories ("channel" in api/_lib/push.js): sound, banner and lock screen, each with its own switch in the phone's settings. */
 async function createChannels() {
   const { PushNotifications } = await import("@capacitor/push-notifications");
-  const names = { chat: "Live chat", mail: "E-mails", calendar: "Calendrier", site: "Messages du site et candidatures" };
+  const names = { chat: "Live chat", mail: "E-mails", calendar: "Calendrier", site: "Devis, messages du site et candidatures" };
   // Importance 4: rings and slides over the screen. An existing channel keeps the person's choices, only its name follows the language.
   await Promise.all(Object.entries(names).map(([id, name]) => PushNotifications.createChannel({ id, name: tr(name), importance: 4, vibration: true, lights: true })));
 }

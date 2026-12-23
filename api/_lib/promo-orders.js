@@ -21,7 +21,8 @@ import { recordEvent } from './analytics.js';
 import { one, query, rateLimit, rows, settingsAll } from './db.js';
 import { charLength, clientIp, fail, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { NO_OFFER, clip, discountOf, emailKey, findCoupon, issueCoupon, langOf, normalizeCode, phoneKey, referralSettings, round2, saveLead, tx } from './promo.js';
-import { deliverAll, orderMail, orderNotice, promoMailReady, quoteMail, rewardMail } from './promo-mail.js';
+import { deliverAll, moneyText, orderMail, orderNotice, promoMailReady, quoteMail, rewardMail } from './promo-mail.js';
+import { pushToAdmins } from './push.js';
 import { quotePdf } from './quote-pdf.js';
 
 /** @typedef {import('./promo.js').Db} Db */
@@ -140,6 +141,13 @@ export async function ordersPublicRoute(req, res, seg, method) {
       console.error('PSIPROD automatic quote failed:', /** @type {Error} */ (e)?.message);
     }
   }
+  // No fixed price: the client waits for a quote from the team.
+  pushToAdmins('orders', order.subtotal === null ? 'quote' : 'order', {
+    name: [order.name, order.company].filter(Boolean).join(' · '),
+    text: [[order.service_title, order.total === null ? '' : moneyText(order.total, 'fr')].filter(Boolean).join(' · '), order.message].filter(Boolean).join('\n'),
+    url: `/admin/orders?id=${order.id}`,
+    tag: `order-${order.id}`,
+  });
   waitUntil(notifyOrder(order, originOf(req), quoted));
   waitUntil(recordEvent(req, 'order', '/order').catch(() => {}));
   return sendJson(res, 201, { ok: true, order: { id: order.id, service: order.service_title, subtotal: order.subtotal, discount: order.discount, total: order.total, quoted } });
