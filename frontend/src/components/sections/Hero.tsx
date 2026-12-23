@@ -78,7 +78,7 @@ export function Hero() {
         animate={intro ? { opacity: 1, scale: 1, rotate: 0 } : {}}
         transition={{ duration: 1.8, ease: EASE, delay: 0.1 }}
       >
-        <motion.div style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }} className={cn("animate-float", !inView && "[animation-play-state:paused]")}>
+        <motion.div style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }} className={cn("animate-float touch:animate-none", !inView && "[animation-play-state:paused]")}>
           <img src="/media/brand/mark-3d.webp" alt="" className="w-full opacity-60 drop-shadow-[0_40px_80px_rgba(0,0,0,0.6)] touch:drop-shadow-none lg:opacity-80" fetchPriority="high" />
         </motion.div>
       </motion.div>
