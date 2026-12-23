@@ -224,16 +224,19 @@ async function deliver(devices, noteFor) {
   );
 }
 
-/** Devices of a mailbox. @param {number} accountId @param {Note} note */
-export async function pushToMailbox(accountId, note) {
-  await deliver(
-    await rows(
-      `SELECT d.* FROM push_devices d JOIN mail_accounts a ON a.id = d.account_id
-        WHERE a.id = $1 AND a.is_active AND d.account_key = md5(a.password_hash) ORDER BY d.id DESC LIMIT ${DEVICES_EACH}`,
-      [accountId],
-    ),
-    () => note,
+/**
+ * Devices of a mailbox.
+ * @param {number} accountId @param {Note} note
+ * @param {string} [section] section of the admin that already announces it: the devices told by pushToAdmins are left out
+ */
+export async function pushToMailbox(accountId, note, section) {
+  /** @type {(Device & { role: string | null })[]} */
+  const devices = await rows(
+    `SELECT d.*, u.role FROM push_devices d JOIN mail_accounts a ON a.id = d.account_id LEFT JOIN users u ON u.id = d.user_id AND d.user_key = ${USER_KEY('u')}
+      WHERE a.id = $1 AND a.is_active AND d.account_key = md5(a.password_hash) ORDER BY d.id DESC LIMIT ${DEVICES_EACH}`,
+    [accountId],
   );
+  await deliver(devices.filter((d) => !(section && d.role && can(d.role, section))), () => note);
 }
 
 const LABEL = {
