@@ -8,6 +8,7 @@
 import crypto from 'node:crypto';
 import { getSessionSecret, one } from './db.js';
 import { HttpError, cookies, header, isHttps } from './http.js';
+import { USER_PHOTO } from './people.js';
 
 const COOKIE = 'psi_admin';
 const IDLE = 8 * 3600; // seconds
@@ -108,7 +109,7 @@ export async function currentUser(req, res) {
     endSession(req, res);
     return null;
   }
-  const user = await one('SELECT id, name, email, role, avatar, last_login_at, password_hash, session_epoch FROM users WHERE id = $1', [data.uid]);
+  const user = await one(`SELECT u.id, u.name, u.email, u.role, ${USER_PHOTO} AS avatar, u.last_login_at, u.password_hash, u.session_epoch FROM users u WHERE u.id = $1`, [data.uid]);
   if (!user || passwordVersion(user.password_hash, Number(user.session_epoch) || 0) !== data.pv) {
     endSession(req, res);
     return null;

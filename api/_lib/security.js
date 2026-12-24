@@ -30,6 +30,7 @@ import { parseUa } from './analytics.js';
 import { FEATURES, isRole } from './roles.js';
 import { logActivity } from './activity.js';
 import { cardContent, cleanCardFields, saveCardFields, syncCard, teamCardRoute } from './team-card.js';
+import { USER_PHOTO, photoOf, savePhoto } from './people.js';
 
 const DOMAIN = 'psiprod.com';
 /**
@@ -65,8 +66,9 @@ function checkPassword(/** @type {string} */ pw) {
 
 /** Avatar: a media-library path or an https URL. */
 function cleanAvatar(/** @type {unknown} */ v) {
-  const s = str(v).trim().slice(0, 500);
-  if (s && !/^(\/(?!\/)|https:\/\/)/.test(s)) fail(422, 'validation', { field: 'avatar' });
+  const s = str(v).trim();
+  // 255: the length of the same photo on the Team page.
+  if (s.length > 255 || (s && !/^(\/(?!\/)|https:\/\/)/.test(s))) fail(422, 'validation', { field: 'avatar' });
   return s;
 }
 
@@ -144,7 +146,7 @@ async function completeLogin(req, res, user, method, remember) {
   await query('UPDATE users SET last_login_at = LOCALTIMESTAMP(0) WHERE id = $1', [user.id]);
   await recordLogin(req, Number(user.id), user.email, method, true);
   await startSession(req, res, user, { remember });
-  return sendJson(res, 200, { user: publicUser(user), features: FEATURES });
+  return sendJson(res, 200, { user: publicUser({ ...user, avatar: await photoOf(user.id) }), features: FEATURES });
 }
 
 /* ------------------------------------------------------------ TOTP (authenticator apps) */
@@ -815,7 +817,7 @@ export async function accountRoute(req, res, me, seg, method) {
   const ip = clientIp(req);
 
   if (!sub && method === 'GET') {
-    const user = await one('SELECT id, name, email, role, avatar, last_login_at FROM users WHERE id = $1', [me.id]);
+    const user = await one(`SELECT u.id, u.name, u.email, u.role, ${USER_PHOTO} AS avatar, u.last_login_at FROM users u WHERE u.id = $1`, [me.id]);
     return sendJson(res, 200, { user: publicUser(user), security: await securitySummary(Number(me.id)) });
   }
 
@@ -823,7 +825,7 @@ export async function accountRoute(req, res, me, seg, method) {
     const user = await one('SELECT * FROM users WHERE id = $1', [me.id]);
     const name = [...str(input.name ?? user.name).trim()].slice(0, 120).join('');
     const email = str(input.email ?? user.email).trim().toLowerCase();
-    const avatar = input.avatar === undefined ? str(user.avatar) : cleanAvatar(input.avatar);
+    const avatar = input.avatar === undefined ? null : cleanAvatar(input.avatar);
     const next = str(input.new_password);
     if (!name || !isEmail(email)) fail(422, 'validation');
     cleanCardFields(input);
@@ -834,7 +836,8 @@ export async function accountRoute(req, res, me, seg, method) {
     }
     if (email !== user.email && Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1 AND id <> $2', [email, me.id])) > 0) fail(409, 'email_taken');
     if (next !== '') checkPassword(next);
-    await query('UPDATE users SET name = $1, email = $2, avatar = $3 WHERE id = $4', [name, email, avatar, me.id]);
+    await query('UPDATE users SET name = $1, email = $2 WHERE id = $3', [name, email, me.id]);
+    if (avatar !== null) await savePhoto(Number(me.id), avatar);
     await saveCardFields(Number(me.id), input);
     await syncCard(Number(me.id));
     if (next !== '') {
@@ -842,7 +845,7 @@ export async function accountRoute(req, res, me, seg, method) {
       await renewSession(req, res, Number(me.id)); // other browsers are signed out
       notifyPasswordChanged(req, { name, email }, 'depuis Mon compte');
     }
-    const fresh = await one('SELECT id, name, email, role, avatar, last_login_at FROM users WHERE id = $1', [me.id]);
+    const fresh = await one(`SELECT u.id, u.name, u.email, u.role, ${USER_PHOTO} AS avatar, u.last_login_at FROM users u WHERE u.id = $1`, [me.id]);
     return sendJson(res, 200, { user: publicUser(fresh), card: await cardContent(Number(me.id), str(input.lang)) });
   }
 
@@ -926,7 +929,7 @@ export async function accountRoute(req, res, me, seg, method) {
 
 /* ------------------------------------------------------------ user management (administrators) */
 
-const USER_COLS = `u.id, u.name, u.email, u.role, u.avatar, u.last_login_at, u.created_at, u.totp_enabled, u.team_id,
+const USER_COLS = `u.id, u.name, u.email, u.role, ${USER_PHOTO} AS avatar, u.last_login_at, u.created_at, u.totp_enabled, u.team_id,
   (SELECT COUNT(*) FROM user_passkeys p WHERE p.user_id = u.id)::int AS passkeys`;
 
 /** Id of an existing profile of the Team page, or null. @param {unknown} v */
@@ -962,16 +965,17 @@ export async function usersRoute(req, res, me, seg, method) {
     const pw = str(input.password);
     const role = isRole(input.role) ? str(input.role) : 'admin';
     if (!name || !isEmail(email)) fail(422, 'validation');
+    const avatar = cleanAvatar(input.avatar);
     checkPassword(pw);
     if (Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1', [email])) > 0) fail(409, 'email_taken');
-    const row = await one('INSERT INTO users (name, email, password_hash, role, avatar, team_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id', [
+    const row = await one('INSERT INTO users (name, email, password_hash, role, team_id) VALUES ($1, $2, $3, $4, $5) RETURNING id', [
       name,
       email,
       await bcrypt.hash(pw, 12),
       role,
-      cleanAvatar(input.avatar),
       await teamProfile(input.team_id),
     ]);
+    if (avatar) await savePhoto(Number(row.id), avatar);
     await logActivity(me, 'created', 'user', Number(row.id), `${name} (${role})`);
     return sendJson(res, 201, { ok: true, item: await userRow(Number(row.id)) });
   }
@@ -988,12 +992,13 @@ export async function usersRoute(req, res, me, seg, method) {
     const email = input.email === undefined ? target.email : str(input.email).trim().toLowerCase();
     if (!name || !isEmail(email)) fail(422, 'validation');
     if (email !== target.email && Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1 AND id <> $2', [email, id])) > 0) fail(409, 'email_taken');
-    const avatar = input.avatar === undefined ? str(target.avatar) : cleanAvatar(input.avatar);
+    const avatar = input.avatar === undefined ? null : cleanAvatar(input.avatar);
     const role = input.role === undefined ? target.role : str(input.role);
     const teamId = input.team_id === undefined ? target.team_id : await teamProfile(input.team_id);
     const pw = str(input.password);
     if (pw) checkPassword(pw);
-    await query('UPDATE users SET name = $1, email = $2, avatar = $3, role = $4, team_id = $5 WHERE id = $6', [name, email, avatar, role, teamId, id]);
+    await query('UPDATE users SET name = $1, email = $2, role = $3, team_id = $4 WHERE id = $5', [name, email, role, teamId, id]);
+    if (avatar !== null) await savePhoto(id, avatar);
     if (role !== target.role) await logActivity(me, 'role', 'user', id, `${name} → ${role}`);
     if (pw) {
       // The user's other sessions end (the cookie fingerprint includes the password hash).

@@ -1,6 +1,25 @@
 // @ts-check
 /** Names and photos of the colleagues, as in their profile (/admin > My account) and on the team page. */
-import { rows } from './db.js';
+import { one, query, rows } from './db.js';
+
+/**
+ * One photo per person: the one of their profile on the Team page (users.team_id), else the one of their account.
+ * SQL for the user `u`; savePhoto and saveTeamPhoto keep both the same.
+ */
+export const USER_PHOTO = `COALESCE(NULLIF((SELECT p.photo FROM team p WHERE p.id = u.team_id), ''), u.avatar)`;
+
+/** @param {number} userId @returns {Promise<string>} */
+export const photoOf = async (userId) => String((await one(`SELECT ${USER_PHOTO} AS photo FROM users u WHERE u.id = $1`, [userId]))?.photo ?? '');
+
+/** A photo chosen in "Mon compte" or in Utilisateurs: also on the Team page. @param {number} userId @param {string} photo */
+export async function savePhoto(userId, photo) {
+  if (photo === (await photoOf(userId))) return;
+  await query('UPDATE users SET avatar = $1 WHERE id = $2', [photo, userId]);
+  await query('UPDATE team SET photo = $1 WHERE id = (SELECT team_id FROM users WHERE id = $2)', [photo, userId]);
+}
+
+/** A photo changed on the Team page: also in the accounts of that person. @param {number} teamId @param {string} photo */
+export const saveTeamPhoto = (teamId, photo) => query('UPDATE users SET avatar = $1 WHERE team_id = $2', [photo, teamId]);
 
 /** @typedef {{ id: number, email: string, name: string, photo: string, active: boolean }} Colleague */
 
@@ -44,7 +63,7 @@ export function matchColleagues(accounts, users, team) {
 export async function colleagues() {
   const [accounts, users, team] = await Promise.all([
     rows('SELECT id, email, display_name, is_active FROM mail_accounts ORDER BY email'),
-    rows('SELECT email, name, avatar, team_id FROM users ORDER BY id'),
+    rows(`SELECT u.email, u.name, ${USER_PHOTO} AS avatar, u.team_id FROM users u ORDER BY u.id`),
     rows('SELECT id, name, photo FROM team ORDER BY sort, id'),
   ]);
   return new Map(matchColleagues(accounts, users, team).map((p) => [p.id, p]));

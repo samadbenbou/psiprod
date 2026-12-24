@@ -1,10 +1,12 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { Photo } from "../components/Photo";
 import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
 import { Spokes } from "../components/Spokes";
 import { useMove } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { I } from "./icons";
 import { useLang } from "./lang";
+import { usePhotoOf } from "./photos";
 import { useSuiteT } from "./strings";
 
 export const fieldCls =
@@ -108,14 +110,17 @@ export function Spinner({ className }: { className?: string }) {
 
 const AVATAR_COLORS = ["bg-[#c8161a]", "bg-[#257de0]", "bg-[#0c8574]", "bg-[#b45309]", "bg-[#8a4a9e]", "bg-[#3a57b0]"];
 
-export function Avatar({ email, name, className }: { email: string; name?: string; className?: string }) {
+/** Photo of a colleague, or the first letter. `plain`: always the letter, for a message whose sender may be forged. */
+export function Avatar({ email, name, className, plain }: { email: string; name?: string; className?: string; plain?: boolean }) {
+  const photo = usePhotoOf(email);
   const key = (email || "?").trim().toLowerCase();
   const idx = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATAR_COLORS.length;
-  return (
+  const letter = (
     <span className={cn("grid shrink-0 place-items-center rounded-full font-semibold text-white", AVATAR_COLORS[idx], className)} aria-hidden="true">
       {(name?.trim()[0] || key[0] || "?").toUpperCase()}
     </span>
   );
+  return <Photo src={plain ? "" : photo} className={cn("shrink-0 rounded-full bg-fg/[0.06] object-cover", className)} fallback={letter} />;
 }
 
 /** Calls `close` on Escape or on a press outside the returned element. */

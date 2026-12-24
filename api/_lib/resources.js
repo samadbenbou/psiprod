@@ -2,6 +2,7 @@
 /** Editable content types and their generic CRUD handlers (same behaviour as the PHP API). */
 import { one, query, rows, scalar, settingsAll } from './db.js';
 import { HttpError, LANGS, slugify } from './http.js';
+import { saveTeamPhoto } from './people.js';
 import { publicPromo } from './promo.js';
 import { youtubeThumb } from './video-url.js';
 
@@ -229,12 +230,14 @@ export async function createRow(/** @type {string} */ resource, /** @type {Recor
 }
 
 export async function updateRow(/** @type {string} */ resource, /** @type {number} */ id, /** @type {Record<string, any>} */ input) {
-  if (!(await getRow(resource, id))) throw new HttpError(404, 'not_found');
+  const before = await getRow(resource, id);
+  if (!before) throw new HttpError(404, 'not_found');
   const values = await prepareValues(resource, input, id);
   const cols = Object.keys(values);
   const sets = cols.map((c, i) => `"${c}" = $${i + 1}`);
   if (TABLES_WITH_UPDATED_AT.has(resource)) sets.push('updated_at = LOCALTIMESTAMP(0)');
   if (sets.length) await query(`UPDATE ${resource} SET ${sets.join(', ')} WHERE id = $${cols.length + 1}`, [...Object.values(values), id]);
+  if (resource === 'team' && values.photo !== undefined && values.photo !== before.photo) await saveTeamPhoto(id, values.photo);
   return getRow(resource, id);
 }
 

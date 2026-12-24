@@ -669,4 +669,16 @@ export const DATA_MIGRATIONS = [
       }
     },
   },
+  {
+    // One photo per person (people.js): accounts are linked to the profile of the Team page with the same name.
+    id: 'users_team_profile',
+    run: async (c) => {
+      const name = (/** @type {string} */ col) => `LOWER(REGEXP_REPLACE(TRIM(${col}), '\\s+', ' ', 'g'))`;
+      await c.query(
+        `UPDATE users u SET team_id = t.id FROM team t
+          WHERE u.team_id IS NULL AND TRIM(t.name) <> '' AND ${name('t.name')} = ${name('u.name')}
+            AND NOT EXISTS (SELECT 1 FROM team o WHERE o.id <> t.id AND ${name('o.name')} = ${name('t.name')})`,
+      );
+    },
+  },
 ];
