@@ -379,6 +379,7 @@ export function Mailbox() {
             title={page === "contacts" ? t("Contacts") : page === "settings" ? t("Settings") : label}
             onMenu={openMenu}
             cta={{ label: t("New message"), icon: "pencil", onClick: () => startCompose({}) }}
+            reading={page === "mail" && !!open}
             actions={
               page === "mail" && (
                 <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden h-10 w-10 rounded-xl border border-fg/10 bg-surface md:grid" />

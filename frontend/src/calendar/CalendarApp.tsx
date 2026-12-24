@@ -420,7 +420,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className={MAIN} aria-busy={state === "loading"}>
+        <main className={cn(MAIN, view === "month" && "max-lg:pb-20")} aria-busy={state === "loading"}>
           <section className={cn(cardCls, CARD, "flex flex-col")}>
           {!wide && view !== "tasks" && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">

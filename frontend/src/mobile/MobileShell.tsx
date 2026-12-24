@@ -5,7 +5,7 @@ import { tr, useUiLang } from "../admin/i18n";
 import { CalIcon } from "../calendar/icons";
 import { isNative } from "../lib/app-mode";
 import { useBadges, type BadgeTab } from "../lib/badges";
-import { isPhoneSettings } from "../lib/phone-settings";
+import { isPhoneSettings, keepPage } from "../lib/phone-settings";
 import { surfaceOf } from "../lib/surface";
 import "./ionic";
 import "./mobile.css";
@@ -34,6 +34,7 @@ export default function MobileShell() {
   // A tab opens where it was left; touching the open tab goes back to its first page.
   const last = useRef<Record<string, string>>({});
   useEffect(() => {
+    keepPage(location);
     if (!isPhoneSettings(location.pathname)) last.current[current] = location.pathname + location.search;
   }, [current, location]);
   // The settings take the whole screen on phones (mobile.css).

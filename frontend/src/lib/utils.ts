@@ -98,3 +98,7 @@ export function splitEmails(text: string): { text: string; email?: boolean }[] {
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts;
 }
+
+/** Phones: the "Create" button, always at the bottom of the screen, above the tab bar of the app. */
+export const createPlace = "create-button fixed inset-x-0 bottom-[calc(var(--app-tabs,env(safe-area-inset-bottom,0px))+14px)] z-20 mx-auto w-fit lg:hidden";
+export const createPill = "flex h-12 items-center gap-2 rounded-full bg-brand pe-6 ps-5 text-[15px] font-semibold text-white shadow-lg shadow-ink/30 active:bg-brand-600";

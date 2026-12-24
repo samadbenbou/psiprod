@@ -343,3 +343,7 @@ tr[data-pick="on"] > td:first-child { padding-inline-start: 48px; }
 [data-swiping]:not([data-armed])::before, [data-swiping]:not([data-armed])::after { filter: saturate(0.55); }
 /* Room under the last rows for the selection bar. */
 ul:has(> [data-picking]), main:has([data-picking]) { padding-bottom: 88px; }
+
+/* The "Create" button of phones leaves the place to a save bar, to the actions on selected lines and to the keyboard. */
+html.app-typing .create-button,
+body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-button { display: none; }
