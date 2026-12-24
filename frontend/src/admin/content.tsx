@@ -5,7 +5,7 @@ import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
 import { AiAssist } from "./ai";
 import { MediaField } from "./media";
-import { ADMIN_LANGS, Badge, Button, Card, Field, Icon, IconButton, Input, Loading, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "./ui";
+import { ADMIN_LANGS, Badge, Button, Card, Field, Icon, IconButton, Input, Loading, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning, PhoneField } from "./ui";
 import { tr, trn, trNode } from "./i18n";
 
 /* ================================================================ texts */
@@ -264,7 +264,7 @@ export function SettingsPage() {
               <div className="space-y-2">
                 {form.phones.map((p, i) => (
                   <div key={i} className="flex gap-2">
-                    <Input value={p} onChange={(e) => set("phones", form.phones.map((x, k) => (k === i ? e.target.value : x)))} placeholder="+212 (0) 6…" />
+                    <PhoneField value={p} onChange={(v) => set("phones", form.phones.map((x, k) => (k === i ? v : x)))} aria-label={tr("Phone numbers")} className="flex-1" />
                     <IconButton icon="trash" label={tr("Remove number")} className="h-10 w-10" onClick={() => set("phones", form.phones.filter((_, k) => k !== i))} />
                   </div>
                 ))}
@@ -273,8 +273,8 @@ export function SettingsPage() {
                 </Button>
               </div>
             </Field>
-            <Field label={tr("WhatsApp number")} hint={tr("International format, digits only, e.g. +212661488052. Leave empty to hide the WhatsApp button.")}>
-              <Input value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} placeholder="+212…" />
+            <Field label={tr("WhatsApp number")} hint={tr("Leave empty to hide the WhatsApp button.")} htmlFor="site-whatsapp">
+              <PhoneField id="site-whatsapp" value={form.whatsapp} onChange={(v) => set("whatsapp", v)} />
             </Field>
             {ADMIN_LANGS.map((l) => (
               <Field key={l.code} label={`Address — ${trNode(l.label)}`}>

@@ -3,8 +3,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { api } from "../../lib/api";
+import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
-import { Button, Field, Icon, IconButton, Input, Modal, Select, Textarea, Toggle, useFeedback } from "../ui";
+import { Button, Field, Icon, IconButton, Input, PhoneField, Modal, Select, Textarea, Toggle, useFeedback } from "../ui";
 import { CURRENCY_LABEL, DOC_META, METHODS, PAY_STATUS, STATUS_META, dateFr, money, round2, statusLabel, today, type Tone } from "./calc";
 import { CountryOptions, checkId, countryCode, idFields, idHint, idLabel, isMoroccan, storedCountry } from "./company-ids";
 import { useBiz } from "./store";
@@ -527,7 +528,7 @@ export function PartyModal({
     if (!f.name?.trim()) return;
     setSaving(true);
     try {
-      const body = { ...f };
+      const body = { ...f, phone: intlPhone(f.phone, countryCode(f.country)) };
       const r = f.id
         ? await api<{ item: Party }>(`admin/biz/${kind}/${f.id}`, { method: "PUT", json: body })
         : await api<{ item: Party }>(`admin/biz/${kind}`, { method: "POST", json: body });
@@ -627,8 +628,8 @@ export function PartyModal({
         <Field label={tr("E-mail")}>
           <Input type="email" value={f.email || ""} className={mark("email")} onChange={(e) => set("email", e.target.value)} />
         </Field>
-        <Field label={tr("Téléphone / WhatsApp")}>
-          <Input type="tel" value={f.phone || ""} className={mark("phone")} onChange={(e) => set("phone", e.target.value)} placeholder="+212 6…" />
+        <Field label={tr("Téléphone / WhatsApp")} htmlFor="party-phone">
+          <PhoneField id="party-phone" value={f.phone || ""} country={countryCode(f.country)} className={mark("phone")} onChange={(v) => set("phone", v)} />
         </Field>
         {!isClient && (
           <Field label={tr("Catégorie")}>

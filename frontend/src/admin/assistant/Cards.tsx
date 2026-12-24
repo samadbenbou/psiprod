@@ -2,13 +2,15 @@
  * Confirmation cards for the actions the assistant proposes. Nothing is saved before "Confirmer": the card then
  * calls the usual admin endpoints with the same data as the normal forms. "Modifier" opens the normal form pre-filled.
  */
-import { useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { api } from "../../lib/api";
+import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
 import { tr, trn } from "../i18n";
-import { Button, Icon, errorMessage } from "../ui";
+import { Button, Icon, errorMessage, PhoneField } from "../ui";
 import { CONTRACTS, DOC_META, addDays, computeTotals, dateFr, money } from "../biz/calc";
+import { countryCode } from "../biz/company-ids";
 import { useBiz } from "../biz/store";
 import type { Currency, Line, Party, Staff, TaxMode } from "../biz/types";
 import { checkIban, checkRib, compactIban, digitsOnly, formatIban, formatRib } from "./bank";
@@ -51,10 +53,12 @@ export type ResultsProposal = Base & {
   items: { title: string; sub?: string; date?: string; amount?: number; currency?: Currency; path: string }[];
   remaining?: { currency: Currency; amount: number }[];
 };
+type Count = { count: number; amount: number };
+export type SummaryProposal = Base & { type: "summary"; period: "today" | "week" | "month" | "last_month" | "year"; from: string; to: string; revenue: number; collected: number; expenses: number; profit: number; unpaid: Count; overdue: Count; quotes: Count };
 export type StaffProposal = Base & { type: "create_staff"; data: StaffFill; warnings?: string[]; images?: CinImages };
 export type FillProposal = Base & { type: "fill_form"; form: "staff"; data: StaffFill; warnings?: string[]; images?: CinImages };
 export type NavProposal = Base & { type: "navigate"; path: string; label: string };
-export type Proposal = DocProposal | ClientProposal | StaffProposal | FillProposal | NavProposal | EmailProposal | ResultsProposal;
+export type Proposal = DocProposal | ClientProposal | StaffProposal | FillProposal | NavProposal | EmailProposal | ResultsProposal | SummaryProposal;
 
 const isDoc = (p: Proposal): p is DocProposal => p.type === "create_quote" || p.type === "create_invoice";
 
@@ -75,6 +79,7 @@ export function proposalSummary(p: Proposal) {
   if (p.type === "send_email") return `[Card ${p.id} write_email: to ${p.client?.name || p.heard || "the address given"}, subject "${p.subject}"${p.document ? `, with ${p.document.number}` : ""} - ${st}]`;
   // What was found stays in the browser: it is not sent to the AI.
   if (p.type === "results") return `[Showed ${p.count} result(s): ${p.what} "${p.query}"]`;
+  if (p.type === "summary") return `[Showed the business summary: ${p.period}]`;
   return `[Opened page ${p.path}]`;
 }
 
@@ -128,6 +133,17 @@ function Actions({ busy, onConfirm, onEdit, onCancel, confirmLabel = "Confirmer"
 }
 
 const cellInput = "h-8 w-full min-w-0 rounded-md border border-fg/[0.12] bg-surface px-2 text-[13px] tabular-nums outline-none focus:border-brand";
+
+/** On its own line: the prefix and the number do not fit in half a card. */
+function PhoneCell({ label, value, country, onChange }: { label: string; value?: string; country?: string; onChange: (v: string) => void }) {
+  const id = useId();
+  return (
+    <div className="col-span-2 min-w-0">
+      <label htmlFor={id} className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr(label)}</label>
+      <PhoneField id={id} value={value || ""} country={country} onChange={onChange} />
+    </div>
+  );
+}
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
   if (value === undefined || value === null || value === "") return null;
@@ -357,7 +373,7 @@ export function ClientCard({ p, onChange, onNavigate }: CardProps<ClientProposal
     if (!d.name?.trim()) return setErr(tr("Le nom du client est obligatoire."));
     setBusy("confirm");
     try {
-      const c = await createClient(d);
+      const c = await createClient({ ...d, phone: intlPhone(d.phone, countryCode(d.country)) });
       onChange({ status: "done", link: `/admin/sales/clients/${c.id}`, linkLabel: tr("Ouvrir la fiche de {name}", { name: c.name }) });
     } catch (e) {
       setErr(errorMessage(e));
@@ -395,12 +411,16 @@ export function ClientCard({ p, onChange, onNavigate }: CardProps<ClientProposal
               </button>
             ))}
           </div>
-          {CLIENT_FIELDS.map(([k, label, dir]) => (
-            <label key={k} className={cn("min-w-0", (k === "name" || k === "address") && "col-span-2")}>
-              <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr(label)}</span>
-              <input value={String(d[k] ?? "")} onChange={(e) => setD({ ...d, [k]: e.target.value })} dir={dir as "ltr" | undefined} className={cellInput} />
-            </label>
-          ))}
+          {CLIENT_FIELDS.map(([k, label, dir]) =>
+            k === "phone" ? (
+              <PhoneCell key={k} label={label} value={d.phone} country={countryCode(d.country)} onChange={(phone) => setD({ ...d, phone })} />
+            ) : (
+              <label key={k} className={cn("min-w-0", (k === "name" || k === "address") && "col-span-2")}>
+                <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr(label)}</span>
+                <input value={String(d[k] ?? "")} onChange={(e) => setD({ ...d, [k]: e.target.value })} dir={dir as "ltr" | undefined} className={cellInput} />
+              </label>
+            ),
+          )}
         </div>
       ) : (
         <dl className="px-3 py-2">
@@ -467,7 +487,7 @@ export function StaffCard({ p, onChange, onNavigate }: CardProps<StaffProposal>)
     setBusy("confirm");
     try {
       const rib = digitsOnly(str("rib"));
-      const body: Partial<Staff> & Record<string, unknown> = { status: "active", contract: "cdi", ...d, iban: compactIban(str("iban")), ...(rib.length === 24 ? { rib } : {}) };
+      const body: Partial<Staff> & Record<string, unknown> = { status: "active", contract: "cdi", ...d, phone: intlPhone(str("phone")), iban: compactIban(str("iban")), ...(rib.length === 24 ? { rib } : {}) };
       const r = await api<{ item: Staff }>("admin/biz/staff", { method: "POST", json: body });
       let failed = 0;
       if (keep && photos) {
@@ -498,12 +518,16 @@ export function StaffCard({ p, onChange, onNavigate }: CardProps<StaffProposal>)
     <Shell icon={<Icon name="team" className="h-4 w-4" />} title={tr("Nouvel employé")} sub={str("name") || undefined} status={p.status} link={p.link} linkLabel={p.linkLabel}>
       {open ? (
         <div className="grid grid-cols-2 gap-2 px-3 py-2.5">
-          {STAFF_EDIT.map(([k, label, kind]) => (
-            <label key={k} className={cn("min-w-0", k === "name" && "col-span-2")}>
-              <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr(label)}</span>
-              <input type={kind === "date" ? "date" : "text"} value={str(k)} onChange={(e) => setD({ ...d, [k]: k === "cin" ? e.target.value.toUpperCase() : e.target.value })} dir={kind === "ltr" ? "ltr" : undefined} className={cellInput} />
-            </label>
-          ))}
+          {STAFF_EDIT.map(([k, label, kind]) =>
+            k === "phone" ? (
+              <PhoneCell key={k} label={label} value={str(k)} onChange={(v) => setD({ ...d, [k]: v })} />
+            ) : (
+              <label key={k} className={cn("min-w-0", k === "name" && "col-span-2")}>
+                <span className="mb-0.5 block text-[11.5px] font-medium text-fg/55">{tr(label)}</span>
+                <input type={kind === "date" ? "date" : "text"} value={str(k)} onChange={(e) => setD({ ...d, [k]: k === "cin" ? e.target.value.toUpperCase() : e.target.value })} dir={kind === "ltr" ? "ltr" : undefined} className={cellInput} />
+              </label>
+            ),
+          )}
         </div>
       ) : null}
       {shown.length > 0 && (
@@ -671,6 +695,41 @@ const RESULTS: Record<ResultsProposal["what"], [string, string, string]> = {
   staff: ["Personnel", "team", "/admin/staff"],
 };
 
+const PERIODS: Record<SummaryProposal["period"], string> = { today: "Aujourd’hui", week: "Cette semaine", month: "Ce mois-ci", last_month: "Le mois dernier", year: "Cette année" };
+
+/** Figures of a period, amounts in MAD. */
+export function SummaryCard({ p, onNavigate }: CardProps<SummaryProposal>) {
+  const now: [string, Count, string][] = [
+    ["Factures impayées", p.unpaid, "/admin/sales/invoices"],
+    ["Dont en retard", p.overdue, "/admin/sales/invoices"],
+    ["Devis en attente", p.quotes, "/admin/sales/quotes"],
+  ];
+  return (
+    <Shell icon={<Icon name="chart" className="h-4 w-4" />} title={`${tr("Résumé")} · ${tr(PERIODS[p.period])}`} sub={p.from === p.to ? dateFr(p.from) : `${dateFr(p.from)} – ${dateFr(p.to)}`}>
+      <dl className="grid grid-cols-2 gap-px border-b border-fg/[0.06] bg-fg/[0.06]">
+        {([["Facturé (TTC)", p.revenue], ["Encaissé", p.collected], ["Dépenses", p.expenses], ["Bénéfice (HT)", p.profit]] as [string, number][]).map(([label, value]) => (
+          <div key={label} className="bg-surface px-3 py-2.5">
+            <dt className="text-xs text-fg/50">{tr(label)}</dt>
+            <dd className={cn("mt-0.5 truncate text-[15px] font-semibold tabular-nums", value < 0 && "text-brand-600 dark:text-red-400")}>{money(value, "MAD")}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="divide-y divide-fg/[0.05]">
+        {now.map(([label, c, to]) => (
+          <li key={label}>
+            <Link to={to} onClick={onNavigate} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px] hover:bg-fg/[0.03]">
+              <span className="text-fg/60">
+                {tr(label)} · {c.count}
+              </span>
+              <span className="font-semibold tabular-nums">{money(c.amount, "MAD")}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Shell>
+  );
+}
+
 export function ResultsCard({ p, onNavigate }: CardProps<ResultsProposal>) {
   const [label, icon, all] = RESULTS[p.what];
   return (
@@ -738,5 +797,6 @@ export function ProposalView({ p, onChange, onNavigate }: CardProps<Proposal>) {
   if (p.type === "fill_form") return <FillCard p={p} />;
   if (p.type === "send_email") return <EmailCard p={p} onChange={onChange} onNavigate={onNavigate} />;
   if (p.type === "results") return <ResultsCard p={p} onChange={onChange} onNavigate={onNavigate} />;
+  if (p.type === "summary") return <SummaryCard p={p} onChange={onChange} onNavigate={onNavigate} />;
   return <NavChip p={p} />;
 }

@@ -4,6 +4,7 @@ import { money } from "../biz/calc";
 import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, Toggle, formatDate, useFeedback, useLoad } from "../ui";
 import { tr } from "../i18n";
 import { Table, offLabel } from "./shared";
+import { useRowSelect } from "../select";
 
 export type Coupon = {
   id: number;
@@ -70,8 +71,11 @@ export default function CouponsPage() {
     !c.active ? <Badge>Off</Badge> : c.expired ? <Badge tone="amber">Expired</Badge> : c.max_uses !== null && c.used_count + c.reserved >= c.max_uses ? <Badge tone="amber">Used up</Badge> : <Badge tone="green">In use</Badge>;
   const set = (k: keyof Draft, v: string | boolean) => setDraft((d) => (d ? { ...d, [k]: v } : d));
 
+  const sel = useRowSelect({ rows: items, path: (r) => `admin/coupons/${r.id}`, text: "People who have this code will not be able to use it any more.", onDeleted: () => void reload() });
+
   return (
     <>
+      {sel.bar}
       <PageHeader
         title="Coupons"
         description="Promo codes for online bookings. Each person can use a code once."
@@ -99,7 +103,7 @@ export default function CouponsPage() {
       ) : (
         <Table head={["Code", "Discount", "Minimum", "Used", "Valid until", "Status", ""]}>
           {items.map((c) => (
-            <tr key={c.id}>
+            <tr key={c.id} {...sel.row(c)}>
               <td>
                 <button type="button" onClick={() => void copy(c.code)} title={tr("Copy")} className="font-mono font-semibold hover:text-brand" dir="ltr">
                   {c.code}

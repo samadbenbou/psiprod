@@ -516,9 +516,16 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
         </aside>
 
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
-          <Link to="/admin">
-            <Logo className="h-8 w-auto text-fg" />
-          </Link>
+          {/* The menu button is on the side the menu opens from: left, or right in Arabic. */}
+          <div className="flex items-center gap-1.5">
+            <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Ouvrir le menu")}>
+              <Icon name="menu" />
+              {unread > 0 && <span className="absolute end-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-brand" />}
+            </button>
+            <Link to="/admin">
+              <Logo className="h-8 w-auto text-fg" />
+            </Link>
+          </div>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setPalette(true)} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Rechercher")}>
               <Icon name="search" />
@@ -529,10 +536,6 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             </button>
             <button type="button" onClick={() => theme.setPref(theme.dark ? "light" : "dark")} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Changer de thème")}>
               <Icon name={theme.dark ? "sun" : "moon"} />
-            </button>
-            <button type="button" onClick={() => setMenu(true)} className="relative grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Ouvrir le menu")}>
-              <Icon name="menu" />
-              {unread > 0 && <span className="absolute end-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-brand" />}
             </button>
           </div>
         </header>

@@ -14,6 +14,7 @@ import { setHrSettings, useHrContext } from "./store";
 import { HR_META, HR_TYPES, PAYSLIP_NOTE } from "./templates";
 import type { HrDoc, HrLang, HrSettings, HrType, PayrollScale } from "./types";
 import { tr, trNode } from "../i18n";
+import { useRowSelect } from "../select";
 
 type Tab = "history" | "settings";
 const LANG_SHORT: Record<HrLang, string> = { fr: "FR", ar: "AR", en: "EN" };
@@ -128,8 +129,11 @@ function History() {
     }
   };
 
+  const sel = useRowSelect({ rows: sorted, path: (r) => `admin/biz/hr-documents/${r.id}`, text: "Il disparaît de l’historique. Cette action est définitive.", onDeleted: () => void load() });
+
   return (
     <>
+      {sel.bar}
       <div className="mb-6 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {HR_TYPES.map((t) => (
           <Link
@@ -205,7 +209,7 @@ function History() {
           ) : (
             <tbody>
               {sorted.map((d) => (
-                <tr key={d.id} className="transition-colors hover:bg-fg/[0.015]">
+                <tr key={d.id} {...sel.row(d)} className="transition-colors hover:bg-fg/[0.015]">
                   <Td>
                     <Link to={`/admin/hr-documents/${d.id}`} className="font-mono text-[13px] font-semibold hover:text-brand-600">
                       {d.number}

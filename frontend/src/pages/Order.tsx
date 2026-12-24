@@ -3,8 +3,10 @@ import { Navigate, useSearchParams } from "react-router";
 import { PageHero, useTitle } from "../components/Common";
 import { CouponBox, type CouponError } from "../components/marketing/CouponBox";
 import { closePopupForGood, fill, forgetInvite, isEmail, moneyMad, offText, openReferral, readInvite } from "../components/marketing/offers";
+import { PHONE_FIELD, PhoneInput } from "../components/PhoneInput";
 import { ApiError, api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
+import { isPhone } from "../lib/phone";
 import { useSiteData } from "../lib/site";
 import { cn } from "../lib/utils";
 
@@ -38,7 +40,7 @@ export default function Order() {
 
   // The offer depends on who books: check again once the address or the phone is complete.
   const email = isEmail(form.email) ? form.email.trim() : "";
-  const phone = form.phone.replace(/\D/g, "").length >= 9 ? form.phone.trim() : "";
+  const phone = isPhone(form.phone) ? form.phone : "";
   useEffect(() => {
     if (!serviceId) return;
     let alive = true;
@@ -117,7 +119,7 @@ export default function Order() {
   };
 
   const today = new Date().toISOString().slice(0, 10);
-  const field = (name: "name" | "email" | "phone" | "company", label: string, type: string, autoComplete: string, required = true) => (
+  const field = (name: "name" | "email" | "company", label: string, type: string, autoComplete: string, required = true) => (
     <label className="block">
       <span className="text-sm text-white/50">
         {label}
@@ -181,7 +183,14 @@ export default function Order() {
             <div className="mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {field("name", t("contact.form.name"), "text", "name")}
               {field("email", t("contact.form.email"), "email", "email")}
-              {field("phone", t("order.phone"), "tel", "tel")}
+              <div>
+                <label htmlFor="order-phone" className="text-sm text-white/50">
+                  {t("order.phone")}
+                  <span className="text-brand"> *</span>
+                </label>
+                <PhoneInput id="order-phone" country="auto" lang={lang} required value={form.phone} onChange={(v) => set("phone", v)} invalid={!!errors.phone} className={cn(PHONE_FIELD, !!errors.phone && "field-error")} inputClassName="text-lg" />
+                {!!errors.phone && <span className="mt-2 block text-sm text-brand-300">{t("contact.form.invalid")}</span>}
+              </div>
               {field("company", t("contact.form.company"), "text", "organization", false)}
               <label className="block">
                 <span className="text-sm text-white/50">{t("order.date")}</span>

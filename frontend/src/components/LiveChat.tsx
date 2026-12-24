@@ -4,12 +4,14 @@ import { Link, useLocation } from "react-router";
 import defaultTexts from "../content/texts.json";
 import { ApiError, api } from "../lib/api";
 import { isLang, useI18n } from "../lib/i18n";
+import { isPhone } from "../lib/phone";
 import { useSiteData } from "../lib/site";
 import { LANGS, LANG_LABELS, LANG_NAMES, type Lang } from "../lib/types";
 import { cn } from "../lib/utils";
 import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../lib/voice";
 import { SocialIcon } from "./Icons";
 import { LogoMark } from "./Logo";
+import { PhoneInput } from "./PhoneInput";
 import { useIntroDone } from "./SiteLayout";
 import { useLenis } from "./SmoothScroll";
 
@@ -1022,7 +1024,7 @@ function ContactForm({ token, lang, t, onDone, onCancel }: { token: string | nul
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const okEmail = !email.trim() || /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z0-9-]{2,}$/i.test(email.trim());
-    const okPhone = !phone.trim() || /^\+?[\d\s().-]{6,24}$/.test(phone.trim());
+    const okPhone = !phone || isPhone(phone);
     if (name.trim().length < 2 || (!email.trim() && !phone.trim()) || !okEmail || !okPhone || !token) {
       setErr(t("chat.form.invalid"));
       return;
@@ -1050,7 +1052,7 @@ function ContactForm({ token, lang, t, onDone, onCancel }: { token: string | nul
       <div className="space-y-2">
         <input ref={nameRef} className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("chat.form.name")} aria-label={t("chat.form.name")} autoComplete="name" maxLength={120} required />
         <input className={field} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("chat.form.email")} aria-label={t("chat.form.email")} autoComplete="email" maxLength={190} dir={email ? "ltr" : undefined} />
-        <input className={field} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t("chat.form.phone")} aria-label={t("chat.form.phone")} autoComplete="tel" maxLength={60} dir={phone ? "ltr" : undefined} />
+        <PhoneInput country="auto" lang={lang} value={phone} onChange={setPhone} placeholder={t("chat.form.phone")} aria-label={t("chat.form.phone")} className={cn(field, "focus-within:border-white/35")} inputClassName="placeholder:text-white/35" />
         <input className="hidden" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} name="website" aria-hidden="true" />
       </div>
       <p className="mt-2 text-[11px] text-white/40">{t("chat.form.hint")}</p>

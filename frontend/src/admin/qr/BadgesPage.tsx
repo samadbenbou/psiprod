@@ -7,7 +7,7 @@ import { downloadBlob, printStage } from "../biz/pdf";
 import { tr, trn, useUiLang } from "../i18n";
 import { MediaField } from "../media";
 import { useStoredState } from "../theme";
-import { Button, Card, Field, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, errorMessage, useFeedback, useLoad } from "../ui";
+import { Button, Card, Field, IconButton, Input, PhoneField, Loading, Modal, PageHeader, Select, Textarea, Toggle, errorMessage, useFeedback, useLoad } from "../ui";
 import { ColorField, QrSvg, Segmented } from "./components";
 import { fileBase } from "./export";
 import { QIcon } from "./icons";
@@ -442,7 +442,7 @@ export default function BadgesPage() {
                 <p className="mb-2 text-[13px] font-medium text-fg/75">{tr("Contact au verso (carte perdue, urgence)")}</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Input value={settings.company} maxLength={60} onChange={(e) => set({ company: e.target.value })} placeholder="PSIPROD" aria-label={tr("Société")} />
-                  <Input value={settings.phone} maxLength={30} onChange={(e) => set({ phone: e.target.value })} placeholder="+212 5 22 00 00 00" dir="ltr" inputMode="tel" aria-label={tr("Téléphone")} />
+                  <PhoneField value={settings.phone} onChange={(phone) => set({ phone })} aria-label={tr("Téléphone")} />
                   <Input value={settings.email} maxLength={80} onChange={(e) => set({ email: e.target.value })} placeholder="contact@psiprod.com" dir="ltr" type="email" aria-label={tr("E-mail")} />
                   <Input value={settings.website} maxLength={80} onChange={(e) => set({ website: e.target.value })} placeholder="https://www.psiprod.com" dir="ltr" aria-label={tr("Site web")} />
                 </div>
@@ -635,7 +635,7 @@ function PersonModal({ value, onClose, onSave }: { value: Custom | null; onClose
           </Select>
         </Field>
         <Field label="Téléphone" htmlFor="bp-phone">
-          <Input id="bp-phone" value={f.phone} maxLength={30} dir="ltr" inputMode="tel" onChange={(e) => up({ phone: e.target.value })} />
+          <PhoneField id="bp-phone" value={f.phone} onChange={(phone) => up({ phone })} />
         </Field>
         <Field label="E-mail" className="sm:col-span-2" htmlFor="bp-email">
           <Input id="bp-email" value={f.email} maxLength={80} dir="ltr" type="email" onChange={(e) => up({ email: e.target.value })} />

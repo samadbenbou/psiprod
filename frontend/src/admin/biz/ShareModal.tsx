@@ -1,10 +1,12 @@
 /** Partager: PDF, impression, lien public, WhatsApp, e-mail (avec le PDF en pièce jointe). */
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
+import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
 import { AiAssist } from "../ai";
-import { Button, Field, Icon, Input, Modal, Textarea, Toggle, useFeedback } from "../ui";
+import { Button, Field, Icon, Input, PhoneField, Modal, Textarea, Toggle, useFeedback } from "../ui";
 import { DOC_META, dateFr, money, plain } from "./calc";
+import { countryCode } from "./company-ids";
 import type { DocVariant } from "./DocumentView";
 import { blobToBase64, downloadBlob, pdfName, printStage } from "./pdf";
 import { useBiz } from "./store";
@@ -71,7 +73,7 @@ export function ShareModal({
   useEffect(() => {
     if (!open || !biz) return;
     setTab("share");
-    setPhone(party?.phone || "");
+    setPhone(intlPhone(party?.phone, countryCode(party?.country)));
     setTo(party?.email || "");
     setCc("");
     setSubject(fill(biz.email.subject, vars));
@@ -231,8 +233,8 @@ export function ShareModal({
 
       {tab === "whatsapp" && (
         <div className="space-y-4">
-          <Field label={tr("Numéro WhatsApp")} hint={tr("Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.")}>
-            <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212 6…" />
+          <Field label={tr("Numéro WhatsApp")} hint={tr("Laisser vide pour choisir le contact dans WhatsApp.")} htmlFor="share-phone">
+            <PhoneField id="share-phone" value={phone} country={countryCode(party?.country)} onChange={setPhone} />
           </Field>
           <Field label={tr("Message")}>
             <Textarea rows={7} value={waText} onChange={(e) => setWaText(e.target.value)} />

@@ -1,0 +1,142 @@
+/*
+ * Look and movement of the AI assistant (AssistantPanel.tsx, Orb.tsx).
+ * Light on phones: only transform and opacity move, soft edges are gradients (no blur filter), and nothing moves for ever
+ * on a touch screen except while the assistant listens or thinks. --lv (0 to 1) is how loud the voice is.
+ */
+.psi-orb {
+  --lv: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.psi-orb-body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ff8d7a 0%, #ff4a43 30%, #ed2123 58%, #a80d12 100%);
+  box-shadow: 0 18px 44px -14px rgb(237 33 35 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  transform: scale(calc(1 + var(--lv) * 0.09));
+}
+.psi-orb-body > i {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+}
+.psi-orb-body > i:nth-child(1) { background: radial-gradient(circle at 30% 34%, rgb(255 196 120 / 0.95) 0%, rgb(255 140 70 / 0.5) 20%, transparent 42%); }
+.psi-orb-body > i:nth-child(2) { background: radial-gradient(circle at 70% 62%, rgb(255 236 232 / 0.85) 0%, rgb(255 120 130 / 0.45) 18%, transparent 40%); }
+.psi-orb-body > i:nth-child(3) { background: radial-gradient(circle at 42% 78%, rgb(110 4 24 / 0.9) 0%, rgb(150 8 30 / 0.45) 24%, transparent 46%); }
+.psi-orb-halo {
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 60%, rgb(237 33 35 / 0.34) 64%, rgb(237 33 35 / 0.1) 69%, transparent 71%);
+  opacity: 0;
+}
+.psi-orb-icon {
+  position: relative;
+  color: #fff;
+}
+
+/* At rest: a short movement when it appears; it goes on only where there is a mouse. */
+.psi-orb-body > i:nth-child(1) { animation: psi-turn 9s linear 1; }
+.psi-orb-body > i:nth-child(2) { animation: psi-turn 13s linear 1 reverse; }
+.psi-orb-body > i:nth-child(3) { animation: psi-turn 17s linear 1; }
+@media (hover: hover) and (pointer: fine) {
+  .psi-orb-body > i { animation-iteration-count: infinite !important; }
+}
+/* Listening: rings that follow the voice. */
+.psi-orb[data-mode="listening"] .psi-orb-body > i { animation-duration: 4s; animation-iteration-count: infinite; }
+.psi-orb[data-mode="listening"] .psi-orb-body > i:nth-child(2) { animation-duration: 5.5s; }
+.psi-orb[data-mode="listening"] .psi-orb-halo { opacity: calc(0.35 + var(--lv) * 0.65); }
+.psi-orb[data-mode="listening"] .psi-orb-halo:nth-of-type(1) { transform: scale(calc(1.12 + var(--lv) * 0.3)); }
+.psi-orb[data-mode="listening"] .psi-orb-halo:nth-of-type(2) { transform: scale(calc(1.3 + var(--lv) * 0.55)); opacity: calc(0.15 + var(--lv) * 0.5); }
+/* Thinking: it turns faster and breathes. */
+.psi-orb[data-mode="thinking"] { animation: psi-breathe 1.5s ease-in-out infinite; }
+.psi-orb[data-mode="thinking"] .psi-orb-body > i { animation-duration: 1.8s; animation-iteration-count: infinite; }
+.psi-orb[data-mode="thinking"] .psi-orb-body > i:nth-child(2) { animation-duration: 2.6s; }
+
+/* The voice screen: light that rises from the bottom with the voice. */
+.psi-aurora {
+  --lv: 0;
+  position: absolute;
+  inset: auto 0 0;
+  height: 58%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.psi-aurora > i {
+  position: absolute;
+  bottom: -46%;
+  width: 90%;
+  height: 100%;
+  border-radius: 50%;
+  transform-origin: 50% 100%;
+  transform: scaleY(calc(0.72 + var(--lv) * 0.5));
+}
+.psi-aurora > i:nth-child(1) { left: -22%; background: radial-gradient(closest-side, rgb(255 122 60 / 0.42), rgb(255 122 60 / 0.16) 50%, transparent); }
+.psi-aurora > i:nth-child(2) { left: 6%; background: radial-gradient(closest-side, rgb(237 33 35 / 0.5), rgb(237 33 35 / 0.2) 50%, transparent); }
+.psi-aurora > i:nth-child(3) { right: -24%; background: radial-gradient(closest-side, rgb(206 20 90 / 0.4), rgb(206 20 90 / 0.15) 50%, transparent); }
+
+/* Bars beside "J'écoute". */
+.psi-bars { display: inline-flex; height: 16px; align-items: center; gap: 3px; }
+.psi-bars > i { width: 3px; height: 100%; border-radius: 3px; background: currentColor; transform: scaleY(0.25); animation: psi-bar 0.9s ease-in-out infinite alternate; }
+.psi-bars > i:nth-child(2) { animation-delay: -0.5s; }
+.psi-bars > i:nth-child(3) { animation-delay: -0.2s; }
+.psi-bars > i:nth-child(4) { animation-delay: -0.7s; }
+
+/* Round button. */
+.psi-fab-ring {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.psi-fab-ring::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(from 0deg, #ed2123, #ffb066, #fff1ec, #ff5a5c, #b10f3a, #ed2123);
+  animation: psi-turn 3.2s linear 3;
+}
+.psi-fab-face {
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #ff6a5e 0%, #ed2123 48%, #b80f14 100%);
+}
+.psi-fab-ping {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(237 33 35 / 0.55);
+  opacity: 0;
+  animation: psi-ping 1.6s ease-out 0.3s 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  .psi-fab-ring::before { animation-duration: 6s; animation-iteration-count: infinite; }
+}
+.psi-star { transform-box: fill-box; transform-origin: center; animation: psi-star 1.8s ease-in-out 3; }
+.psi-star:nth-child(2) { animation-delay: 0.35s; }
+.psi-star:nth-child(3) { animation-delay: 0.7s; }
+.group:hover .psi-star { animation-iteration-count: infinite; }
+
+.psi-rise { animation: psi-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.psi-hello {
+  background: linear-gradient(95deg, #ed2123, #ff7a3c 55%, #ce145a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Full screen in the installed app: the app already keeps room for the home indicator. */
+html.in-app .psi-assistant-full { padding-bottom: 0; }
+
+@keyframes psi-turn { to { transform: rotate(360deg); } }
+@keyframes psi-breathe { 50% { transform: scale(0.93); } }
+@keyframes psi-bar { to { transform: scaleY(1); } }
+@keyframes psi-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes psi-star { 50% { transform: scale(0.55) rotate(45deg); opacity: 0.6; } }
+@keyframes psi-rise { from { opacity: 0; transform: translateY(12px); } }
