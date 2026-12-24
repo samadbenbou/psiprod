@@ -362,6 +362,8 @@ export const CALENDAR_DDL = [
   ...addCols('team_notices', [`kind VARCHAR(10) NOT NULL DEFAULT 'added'`]),
   // Tasks of the whole team, with a checklist: who does what (calendar-store.js).
   ...addCols('cal_events', ['team BOOLEAN NOT NULL DEFAULT false']),
+  // Mailboxes a team task is for; empty: everyone. Nobody else sees it, except administrators.
+  ...addCols('cal_events', [`people INT[] NOT NULL DEFAULT '{}'`]),
   `CREATE INDEX IF NOT EXISTS idx_cal_events_team ON cal_events (start_at) WHERE team`,
   `CREATE TABLE IF NOT EXISTS cal_checklist (id SERIAL PRIMARY KEY, event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, text VARCHAR(300) NOT NULL, assignee_id INT NULL REFERENCES mail_accounts (id) ON DELETE SET NULL, done BOOLEAN NOT NULL DEFAULT false, done_by ${V(190)}, sort INT NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS idx_cal_checklist_event ON cal_checklist (event_id, sort)`,

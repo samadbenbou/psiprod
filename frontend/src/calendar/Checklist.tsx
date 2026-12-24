@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { IconButton } from "../suite/ui";
+import { PersonPhoto, nameOf } from "./People";
 import { useT } from "./strings";
 import type { Person, Step } from "./types";
 
@@ -16,6 +17,7 @@ export const newStep = (s?: Partial<Step>): StepDraft => ({ key: ++last, id: s?.
 export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]; onChange: (v: StepDraft[]) => void; people: Person[] | null }) {
   const t = useT();
   const box = useRef<HTMLOListElement>(null);
+  const doer = (s: StepDraft) => people?.find((p) => p.id === s.assignee_id);
   const focus = (i: number) => window.setTimeout(() => box.current?.querySelectorAll<HTMLInputElement>("input")[i]?.focus());
   const set = (key: number, patch: Partial<StepDraft>) => onChange(value.map((s) => (s.key === key ? { ...s, ...patch } : s)));
   const add = (at: number) => {
@@ -64,12 +66,12 @@ export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]
               />
               {people && (
                 <span className="relative flex shrink-0 items-center max-sm:mb-2.5 max-sm:ms-2 max-sm:self-start">
-                  <I n="user" className={cn("pointer-events-none absolute start-2 h-3.5 w-3.5", s.assignee_id ? "text-brand-600" : "text-fg/50")} />
-                  <select value={s.assignee_id ?? ""} onChange={(e) => set(s.key, { assignee_id: Number(e.target.value) || null })} aria-label={t("Person for step {n}", { n: i + 1 })} className={cn("h-8 w-40 cursor-pointer truncate rounded-lg bg-surface pe-1 ps-7 text-[13px] outline-none ring-1 ring-fg/10 focus:ring-2 focus:ring-brand/40", s.assignee_id ? "font-medium" : "text-fg/65")}>
+                  {doer(s) ? <PersonPhoto person={doer(s)!} className="pointer-events-none absolute start-1 h-6 w-6 text-[11px]" /> : <I n="user" className="pointer-events-none absolute start-2 h-3.5 w-3.5 text-fg/50" />}
+                  <select value={doer(s)?.id ?? ""} onChange={(e) => set(s.key, { assignee_id: Number(e.target.value) || null })} aria-label={t("Person for step {n}", { n: i + 1 })} className={cn("h-8 w-40 cursor-pointer truncate rounded-lg bg-surface pe-1 ps-8 text-[13px] outline-none ring-1 ring-fg/10 focus:ring-2 focus:ring-brand/40", doer(s) ? "font-medium" : "text-fg/65")}>
                     <option value="">{t("Everyone")}</option>
                     {people.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.display_name || p.email}
+                        {nameOf(p)}
                       </option>
                     ))}
                   </select>
@@ -93,9 +95,10 @@ export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]
 export const progress = (steps: Step[] | undefined) => (steps?.length ? `${steps.filter((s) => s.done).length}/${steps.length}` : "");
 
 /** The steps of an open task: everyone of the team ticks what is done. */
-export function ChecklistView({ steps, canCheck, busy, me, onCheck }: { steps: Step[]; canCheck: boolean; busy: number | null; me: number; onCheck: (s: Step) => void }) {
+export function ChecklistView({ steps, people, canCheck, busy, me, onCheck }: { steps: Step[]; people: Person[]; canCheck: boolean; busy: number | null; me: number; onCheck: (s: Step) => void }) {
   const t = useT();
   const done = steps.filter((s) => s.done).length;
+  const doer = (s: Step) => people.find((p) => p.id === s.assignee_id);
   return (
     <div>
       <div className="mb-2 flex items-center gap-3">
@@ -117,6 +120,7 @@ export function ChecklistView({ steps, canCheck, busy, me, onCheck }: { steps: S
                   </span>
                 )}
               </span>
+              {doer(s) && <PersonPhoto person={doer(s)!} className="h-6 w-6 text-[11px]" />}
             </label>
           </li>
         ))}

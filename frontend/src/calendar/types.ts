@@ -5,7 +5,7 @@ export type EventKind = "event" | "meeting" | "focus" | "task" | "holiday";
 export type GuestStatus = "pending" | "accepted" | "declined" | "tentative";
 export type Guest = { email: string; name: string; status: GuestStatus; comment?: string };
 export type Resource = { id: number; name: string; kind: "room" | "equipment"; capacity: number; location: string };
-export type Person = { id: number; email: string; display_name: string };
+export type Person = { id: number; email: string; display_name: string; photo?: string };
 
 /** Step of a task. */
 export type Step = { id: number; text: string; done: boolean; done_by: string; assignee_id: number | null; assignee: string | null };
@@ -33,8 +33,10 @@ export type CalItem = {
   kind: EventKind;
   done: boolean;
   checklist?: Step[];
-  /** Task of the whole team: everyone sees it and ticks its steps. */
+  /** Task of the team, given by an administrator: those it is for see it and tick its steps. */
   team?: boolean;
+  /** Mailboxes a team task is for; empty: everyone. */
+  people?: number[];
   can_check?: boolean;
   description?: string;
   location?: string;
@@ -84,7 +86,8 @@ export type CalSettings = {
   language: Lang;
 };
 export type Me = {
-  user: { id: number; email: string; display_name: string; role: string };
+  /** `boss`: gives tasks to the team and changes them. */
+  user: { id: number; email: string; display_name: string; role: string; boss?: boolean };
   settings: CalSettings;
   calendars: Calendar[];
   resources: Resource[];
@@ -106,6 +109,8 @@ export type Prefill = {
   attendees?: string[];
   rrule?: string;
   kind?: EventKind;
+  /** Task for the team. */
+  team?: boolean;
   video_url?: string;
   calendar_id?: number;
 };

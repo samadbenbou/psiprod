@@ -7,18 +7,19 @@ import { Button, Modal } from "../suite/ui";
 import type { Scope } from "./EventModal";
 import { ChecklistView } from "./Checklist";
 import { Check, errorText, leadText } from "./form";
+import { PeopleLine } from "./People";
 import { CalIcon } from "./icons";
 import { isLong, type Placed } from "./layout";
 import { ruleText } from "./recurrence";
 import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, fmt, hm, parseWall, zoneName } from "./time";
-import type { CalItem, Calendar, GuestStatus, MailResult, Step } from "./types";
+import type { CalItem, Calendar, GuestStatus, MailResult, Person, Step } from "./types";
 
 export const STATUS: Record<GuestStatus, string> = { accepted: "Going", declined: "Not going", tentative: "Maybe", pending: "No answer yet" };
 const STATUS_ICON: Record<GuestStatus, string> = { accepted: "check", declined: "x", tentative: "clock", pending: "clock" };
 
-export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, onUpdate }: { e: Placed; calendar?: Calendar; mail: boolean; onClose: () => void; onEdit: () => void; /** New state of the task; the window stays open. */ onUpdate: (item: CalItem) => void; onChanged: (r?: { mail?: MailResult; text?: string }) => void }) {
+export function EventDetails({ e, people, calendar, mail, onClose, onEdit, onChanged, onUpdate }: { e: Placed; people: Person[]; calendar?: Calendar; mail: boolean; onClose: () => void; onEdit: () => void; /** New state of the task; the window stays open. */ onUpdate: (item: CalItem) => void; onChanged: (r?: { mail?: MailResult; text?: string }) => void }) {
   const t = useT();
   const lang = useLang();
   const { call, toast, user } = useSuite();
@@ -49,6 +50,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
     setTicking(null);
   };
   const steps = e.checklist ?? [];
+  const chosen = people.filter((p) => e.people?.includes(p.id));
   const canFinish = !!e.can_check && !e.recurring && !(e.done && steps.length > 0);
   const host = e.organizer && e.organizer.email !== user.email ? e.organizer : null;
 
@@ -77,10 +79,10 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
         </Line>
         {steps.length > 0 && (
           <Line icon="tasks">
-            <ChecklistView steps={steps} canCheck={!!e.can_check} busy={ticking} me={user.id} onCheck={(s) => void check(s, !s.done)} />
+            <ChecklistView people={people} steps={steps} canCheck={!!e.can_check} busy={ticking} me={user.id} onCheck={(s) => void check(s, !s.done)} />
           </Line>
         )}
-        {e.team && <Line icon="users">{t("Team task")}</Line>}
+        {e.team && <Line icon="users">{chosen.length ? <PeopleLine people={chosen} size="h-7 w-7 text-xs" /> : t("Team task")}</Line>}
         {e.video_url && (
           <Line icon="video">
             <a href={e.video_url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg bg-brand px-4 font-medium text-white hover:bg-brand-600">
