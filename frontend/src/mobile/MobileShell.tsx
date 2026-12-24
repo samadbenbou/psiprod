@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { Icon } from "../admin/icons";
 import { tr, useUiLang } from "../admin/i18n";
 import { CalIcon } from "../calendar/icons";
 import { isNative } from "../lib/app-mode";
 import { useBadges, type BadgeTab } from "../lib/badges";
+import { isPhoneSettings } from "../lib/phone-settings";
 import { surfaceOf } from "../lib/surface";
 import "./ionic";
 import "./mobile.css";
@@ -33,8 +34,14 @@ export default function MobileShell() {
   // A tab opens where it was left; touching the open tab goes back to its first page.
   const last = useRef<Record<string, string>>({});
   useEffect(() => {
-    last.current[current] = location.pathname + location.search;
+    if (!isPhoneSettings(location.pathname)) last.current[current] = location.pathname + location.search;
   }, [current, location]);
+  // The settings take the whole screen on phones (mobile.css).
+  const full = isPhoneSettings(location.pathname);
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("app-full", full);
+    return () => document.documentElement.classList.remove("app-full");
+  }, [full]);
 
   useEffect(() => {
     document.documentElement.classList.add("in-app");

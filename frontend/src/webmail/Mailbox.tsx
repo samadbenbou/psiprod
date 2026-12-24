@@ -8,7 +8,7 @@ import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { FOLDER_COLOR, labelColor } from "./colors";
-import { HeaderTabs, QuickRow, QuickToggle, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
+import { HeaderTabs, QuickRow, QuickToggle, SettingsBar, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar, useWide } from "../suite/SuiteShell";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { Compose } from "./Compose";
 import { ContactsPage } from "./ContactsPage";
@@ -57,6 +57,8 @@ export function Mailbox() {
   // /mail, /mail/contacts and /mail/settings/<section>; on mail.psiprod.com the /mail prefix is optional.
   const path = useLocation().pathname.replace(/^\/(mail|webmail)(?=\/|$)/, "").split("/").filter(Boolean);
   const page = path[0] === "contacts" || path[0] === "settings" ? path[0] : "mail";
+
+  const wide = useWide();
 
   const [place, setPlace] = useState<Place>({ folder: "inbox" });
   const [filter, setFilter] = useState<Filter>("all");
@@ -372,7 +374,7 @@ export function Mailbox() {
             </nav>
           </SuiteSidebar>
         )}
-        header={(openMenu) => (
+        header={(openMenu) => page === "settings" && !wide ? <SettingsBar inSection={!!path[1]} /> : (
           <SuiteHeader
             title={page === "contacts" ? t("Contacts") : page === "settings" ? t("Settings") : label}
             onMenu={openMenu}
@@ -428,7 +430,7 @@ export function Mailbox() {
         {page === "contacts" ? (
           <ContactsPage data={contacts} query={contactQuery} onReload={() => (loadContacts(), void loadRef.current(true))} onWrite={(email) => startCompose({ to: email })} />
         ) : page === "settings" ? (
-          <SettingsPage section={path[1] || "general"} onSection={(s) => navigate(`/mail/settings/${s}`)} signatures={signatures} onSignatures={loadSignatures} />
+          <SettingsPage section={path[1]} onSection={(s) => navigate(`/mail/settings/${s}`)} signatures={signatures} onSignatures={loadSignatures} />
         ) : (
           <main className={cn(cardCls, "mx-4 mb-4 flex min-h-0 flex-1 overflow-hidden lg:mx-10 lg:mb-8")}>
             {showList && (

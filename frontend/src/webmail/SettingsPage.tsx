@@ -5,6 +5,7 @@ import { qrSvgPath } from "../admin/qr";
 import { I } from "../suite/icons";
 import { LANG_LABELS, type Lang } from "../suite/lang";
 import { useSuite, type SuiteSettings } from "../suite/session";
+import { UserAvatar, useWide } from "../suite/SuiteShell";
 import type { Theme } from "../suite/theme";
 import { Button, Field, Input, Modal, Notice, Spinner, Toggle, cardCls, fieldCls } from "../suite/ui";
 import { errorText } from "./errors";
@@ -20,24 +21,61 @@ import type { Signature } from "./types";
 const CalendarSettings = lazy(() => import("../calendar/Settings").then((m) => ({ default: m.CalendarSettings })));
 const TaskSettings = lazy(() => import("../calendar/Settings").then((m) => ({ default: m.TaskSettings })));
 
+/** Id, label, icon, and the group on phones. */
 const SECTIONS = [
-  ["general", "General", "settings"],
-  ["layout", "Layout", "columns"],
-  ["calendar", "Calendar", "calendar"],
-  ["tasks", "Tasks", "check"],
-  ["identity", "Sender name and Bcc", "user"],
-  ["signatures", "Signatures", "pencil"],
-  ["security", "Password and 2FA", "shield"],
-  ["notifications", "Notifications", "bell"],
-  ["connect", "Connect apps & devices", "devices"],
+  ["general", "General", "settings", 0],
+  ["layout", "Layout", "columns", 0],
+  ["calendar", "Calendar", "calendar", 0],
+  ["tasks", "Tasks", "check", 0],
+  ["identity", "Sender name and Bcc", "user", 1],
+  ["signatures", "Signatures", "pencil", 1],
+  ["security", "Password and 2FA", "shield", 2],
+  ["notifications", "Notifications", "bell", 2],
+  ["connect", "Connect apps & devices", "devices", 2],
 ] as const;
 
-export function SettingsPage({ section, onSection, signatures, onSignatures }: { section: string; onSection: (s: string) => void; signatures: Signature[] | null; onSignatures: () => Promise<void> }) {
+/** The menu on phones, like "My account" of the admin: whose mailbox it is, then the sections in groups. */
+function PhoneMenu({ onSection }: { onSection: (s: string) => void }) {
   const t = useT();
-  const current = SECTIONS.some(([id]) => id === section) ? section : "general";
+  const { user } = useSuite();
+  const name = user.display_name || user.email.split("@")[0];
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 lg:flex-row lg:gap-6 lg:px-10">
-      <nav aria-label={t("Settings")} className="flex shrink-0 gap-1 overflow-x-auto lg:w-64 lg:flex-col">
+    <div className="space-y-6">
+      <div className="flex flex-col items-center text-center">
+        <UserAvatar name={name} className="h-[104px] w-[104px] rounded-full text-4xl" />
+        <h1 className="mt-3 max-w-full truncate text-2xl font-bold tracking-tight">{name}</h1>
+        <p className="mt-0.5 max-w-full truncate text-sm text-fg/50" dir="ltr">{user.email}</p>
+      </div>
+      <nav aria-label={t("Settings")} className="space-y-6">
+        {[0, 1, 2].map((group) => (
+          <ul key={group} className="overflow-hidden rounded-3xl bg-surface">
+            {SECTIONS.filter((s) => s[3] === group).map(([id, label, icon], i) => (
+              <li key={id}>
+                <button type="button" onClick={() => onSection(id)} className="flex w-full items-center gap-4 ps-5 text-start active:bg-brand/10">
+                  <I n={icon} className="h-[22px] w-[22px] shrink-0 text-fg/80" />
+                  <span className={cn("flex min-h-14 min-w-0 flex-1 items-center gap-2 pe-4", i > 0 && "border-t border-fg/[0.08]")}>
+                    <span className="min-w-0 flex-1 text-base">{t(label)}</span>
+                    <I n="chevronRight" className="h-4 w-4 shrink-0 text-fg/35 rtl:rotate-180" />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+export function SettingsPage({ section, onSection, signatures, onSignatures }: { section?: string; onSection: (s: string) => void; signatures: Signature[] | null; onSignatures: () => Promise<void> }) {
+  const t = useT();
+  const wide = useWide();
+  const picked = SECTIONS.find(([id]) => id === section)?.[0];
+  // Phones open on the menu, then show one section at a time. Computers always show a section beside the menu.
+  const current = picked ?? (wide ? "general" : null);
+  return (
+    <div className="flex min-h-0 flex-1 gap-6 lg:px-10" data-no-pull="">
+      <nav aria-label={t("Settings")} className="flex w-64 shrink-0 flex-col gap-1 max-lg:hidden">
         {SECTIONS.map(([id, label, icon]) => (
           <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("flex h-9 shrink-0 items-center gap-3 whitespace-nowrap px-4 text-sm", menuLine(current === id))}>
             <I n={icon} />
@@ -45,8 +83,9 @@ export function SettingsPage({ section, onSection, signatures, onSignatures }: {
           </button>
         ))}
       </nav>
-      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
-        <div className="max-w-3xl space-y-5">
+      <div key={current} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-8 max-lg:px-4 max-lg:pt-2">
+        <div className="mx-auto max-w-3xl space-y-5 lg:mx-0">
+          {!current && <PhoneMenu onSection={onSection} />}
           {current === "general" && <General />}
           {current === "layout" && <Layout />}
           <Suspense fallback={<Spinner />}>

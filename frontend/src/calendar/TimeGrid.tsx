@@ -4,7 +4,7 @@ import { LOCALES, useLang } from "../suite/lang";
 import { progress } from "./Checklist";
 import { dayBars, dayBoxes, inkOn, isLong, type Placed } from "./layout";
 import { useT } from "./strings";
-import { DAY, HOUR, MINUTE, fmt, hm, startOfDay, zoneName } from "./time";
+import { DAY, HOUR, MINUTE, fmt, hm, startOfDay } from "./time";
 
 const ROW = 56; // pixels per hour
 const SNAP = 15;
@@ -29,7 +29,6 @@ export function TimeGrid({
   days,
   items,
   now,
-  tz,
   workStart,
   onCreate,
   onOpen,
@@ -40,7 +39,6 @@ export function TimeGrid({
   days: number;
   items: Placed[];
   now: number;
-  tz: string;
   workStart: string;
   onCreate: (from: number, to: number, allDay: boolean) => void;
   onOpen: (e: Placed) => void;
@@ -130,15 +128,14 @@ export function TimeGrid({
     <div className="flex min-h-0 flex-1 flex-col">
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" tabIndex={-1}>
         <div className="sticky top-0 z-20 bg-surface">
-          <div className="flex border-b border-fg/[0.1]">
-            <div className="flex w-14 shrink-0 items-center justify-end pe-1 text-[10px] text-fg/60 sm:pe-2 sm:w-20 sm:text-xs">
-              <span className="truncate" title={tz}>{zoneName(tz)}</span>
-            </div>
+          {/* One day on phones: it is already written above, next to "Today". */}
+          <div className={cn("flex border-b border-fg/[0.1]", days === 1 && "max-lg:hidden")}>
+            <div className="w-14 shrink-0 sm:w-20" />
             <div className="grid flex-1" style={cols}>
               {list.map((d) => (
                 <button key={d} type="button" onClick={() => onDay(d)} className="flex h-11 min-w-0 items-center justify-center gap-1 text-xs text-fg/75 hover:text-fg sm:gap-1.5 sm:text-sm" aria-current={d === today ? "date" : undefined}>
-                  <span className={cn("truncate", days > 1 && "max-sm:hidden")}>{fmt(d, locale, { weekday: "short" })}</span>
-                  <span className={cn("sm:hidden", days === 1 && "hidden")}>{fmt(d, locale, { weekday: "narrow" })}</span>
+                  <span className="truncate max-sm:hidden">{fmt(d, locale, { weekday: "short" })}</span>
+                  <span className="sm:hidden">{fmt(d, locale, { weekday: "narrow" })}</span>
                   <span className={cn("grid h-6 min-w-6 place-items-center rounded-md px-1 tabular-nums", d === today && "bg-brand font-semibold text-white")}>{new Date(d).getUTCDate()}</span>
                 </button>
               ))}
