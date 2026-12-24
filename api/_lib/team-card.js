@@ -3,14 +3,14 @@
  * Contact card (vCard) of the signed-in user, shown to a client as a QR code from "Mon compte".
  *
  *   GET  /api/admin/account/card   my card, made from my profile (nothing to fill in here)
- *   POST /api/admin/account/card   saves the card in the QR codes page (folder "Cartes de l'équipe") => { code }
+ *   POST /api/admin/account/card   saves the card in the QR codes page (folder "Cartes de l'équipe") => { code, scans }
  *
  * Name, e-mail, photo, phone and job title come from the profile (users); the company, website and address from the
  * company settings. phone and job_title are NULL until the user saves them: the staff file and the Team page fill the
  * gap. The link /q/<code> is a vCard code of the QR module (qr_codes, ref "user:<id>"), read live from the profile.
  */
 import { bizSettings } from './business.js';
-import { one, query } from './db.js';
+import { one, query, scalar } from './db.js';
 import { fail, queryOf, sendJson, str } from './http.js';
 import { cleanContent, insertCode } from './qr.js';
 
@@ -88,12 +88,12 @@ export async function teamCardRoute(req, res, me, method) {
     if (existing) {
       await syncCard(id);
       // Turned off on the QR codes page: it stays off.
-      return sendJson(res, 200, { code: existing.active ? existing.code : null });
+      return sendJson(res, 200, { code: existing.active ? existing.code : null, scans: Number(await scalar('SELECT COUNT(*) FROM qr_scans WHERE qr_id = $1', [existing.id])) });
     }
     const f = { name: str(me.name), type: 'vcard', dynamic: true, content: await storedContent(id), style: {}, folder: FOLDER, client: '', active: true, expires_at: null };
     const r = await insertCode(f, { id }, `user:${id}`);
     if (!r) fail(500, 'server_error');
-    return sendJson(res, 201, { code: r.code });
+    return sendJson(res, 201, { code: r.code, scans: 0 });
   }
   fail(405, 'method_not_allowed');
 }
