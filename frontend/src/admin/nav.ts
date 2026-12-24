@@ -104,7 +104,7 @@ export const NAV: NavGroup[] = [
       { to: "/admin/marketing", label: "Marketing tools", icon: "megaphone", section: "marketing", feature: "marketing", keywords: "google analytics tag manager pixel utm" },
       { to: "/admin/cookies", label: "Cookie banner", icon: "shield", section: "marketing", feature: "offers", keywords: "cookies consent gdpr rgpd privacy tracking pixel analytics" },
       { to: "/admin/subscribers", label: "Newsletter", icon: "mail", section: "marketing", feature: "marketing", keywords: "subscribers emails" },
-      { to: "/admin/qr", label: "QR codes", icon: "qr", section: "marketing", feature: "qr", keywords: "qr code generator vcard wifi map link event festival badge scan analytics" },
+      { to: "/admin/qr", label: "QR codes", icon: "qr", section: "marketing", feature: "qr", keywords: "qr code generator vcard wifi map link event festival scan analytics" },
     ],
   },
   {

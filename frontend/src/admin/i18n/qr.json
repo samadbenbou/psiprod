@@ -364,11 +364,6 @@
     "en": "Red",
     "ar": "أحمر"
   },
-  "Papier": {
-    "fr": "Papier",
-    "en": "Paper",
-    "ar": "ورقي"
-  },
   "Festival": {
     "fr": "Festival",
     "en": "Festival",
@@ -378,26 +373,6 @@
     "fr": "Staff",
     "en": "Staff",
     "ar": "طاقم العمل"
-  },
-  "Artiste": {
-    "fr": "Artiste",
-    "en": "Artist",
-    "ar": "فنان"
-  },
-  "Presse": {
-    "fr": "Presse",
-    "en": "Press",
-    "ar": "الصحافة"
-  },
-  "VIP": {
-    "fr": "VIP",
-    "en": "VIP",
-    "ar": "كبار الضيوف"
-  },
-  "Bénévole": {
-    "fr": "Bénévole",
-    "en": "Volunteer",
-    "ar": "متطوع"
   },
   "Prestataire": {
     "fr": "Prestataire",
@@ -409,80 +384,20 @@
     "en": "Team",
     "ar": "الفريق"
   },
-  "Personnel (RH)": {
-    "fr": "Personnel (RH)",
-    "en": "Staff (HR)",
-    "ar": "الموظفون (الموارد البشرية)"
-  },
-  "Accréditations": {
-    "fr": "Accréditations",
-    "en": "Accreditations",
-    "ar": "الاعتمادات"
-  },
-  "Ajoutés": {
-    "fr": "Ajoutés",
-    "en": "Added",
-    "ar": "المُضافون"
-  },
-  "Badges et accréditations": {
-    "fr": "Badges et accréditations",
-    "en": "Badges and accreditations",
-    "ar": "الشارات والاعتمادات"
-  },
-  "Cartes d'équipe au format carte bancaire (CR80, 85,6 × 54 mm) et badges de festival, avec un QR code vCard au verso.": {
-    "fr": "Cartes d'équipe au format carte bancaire (CR80, 85,6 × 54 mm) et badges de festival, avec un QR code vCard au verso.",
-    "en": "Team ID cards in credit-card size (CR80, 85.6 × 54 mm) and festival badges, with a vCard QR code on the back.",
-    "ar": "بطاقات الفريق بحجم البطاقة البنكية (CR80، ‏85.6 × 54 مم) وشارات المهرجانات، مع رمز QR لبطاقة الاتصال على الظهر."
-  },
-  "Imprimer {n} badge": {
-    "fr": "Imprimer {n} badge",
-    "en": "Print {n} badge",
-    "ar": "طباعة {n} شارة"
-  },
-  "Imprimer {n} badges": {
-    "fr": "Imprimer {n} badges",
-    "en": "Print {n} badges",
-    "ar": "طباعة {n} شارات"
-  },
   "Modèle": {
     "fr": "Modèle",
     "en": "Template",
     "ar": "القالب"
-  },
-  "Type de badge": {
-    "fr": "Type de badge",
-    "en": "Badge type",
-    "ar": "نوع الشارة"
-  },
-  "Carte d'équipe": {
-    "fr": "Carte d'équipe",
-    "en": "Team ID card",
-    "ar": "بطاقة الفريق"
-  },
-  "Accréditation festival": {
-    "fr": "Accréditation festival",
-    "en": "Festival accreditation",
-    "ar": "اعتماد المهرجان"
   },
   "Orientation": {
     "fr": "Orientation",
     "en": "Orientation",
     "ar": "الاتجاه"
   },
-  "Paysage": {
-    "fr": "Paysage",
-    "en": "Landscape",
-    "ar": "أفقي"
-  },
   "Portrait": {
     "fr": "Portrait",
     "en": "Portrait",
     "ar": "عمودي"
-  },
-  "Langue de la carte": {
-    "fr": "Langue de la carte",
-    "en": "Card language",
-    "ar": "لغة البطاقة"
   },
   "Nom de l'événement": {
     "fr": "Nom de l'événement",
@@ -494,50 +409,10 @@
     "en": "Lights Festival 2027",
     "ar": "مهرجان الأضواء 2027"
   },
-  "Dates / lieu": {
-    "fr": "Dates / lieu",
-    "en": "Dates / venue",
-    "ar": "التواريخ / المكان"
-  },
-  "12–14 juin · Casablanca": {
-    "fr": "12–14 juin · Casablanca",
-    "en": "12–14 June · Casablanca",
-    "ar": "12–14 يونيو · الدار البيضاء"
-  },
-  "Catégorie par défaut": {
-    "fr": "Catégorie par défaut",
-    "en": "Default category",
-    "ar": "الفئة الافتراضية"
-  },
-  "Chaque personne ajoutée peut avoir sa propre catégorie (couleur d'accès).": {
-    "fr": "Chaque personne ajoutée peut avoir sa propre catégorie (couleur d'accès).",
-    "en": "Each added person can have their own category (access colour).",
-    "ar": "يمكن أن تكون لكل شخص مُضاف فئته الخاصة (لون الدخول)."
-  },
   "Fond": {
     "fr": "Fond",
     "en": "Background",
     "ar": "الخلفية"
-  },
-  "Accent": {
-    "fr": "Accent",
-    "en": "Accent",
-    "ar": "لون التمييز"
-  },
-  "QR code au verso": {
-    "fr": "QR code au verso",
-    "en": "QR code on the back",
-    "ar": "رمز QR على الظهر"
-  },
-  "Un code vCard par personne, créé automatiquement, modifiable et suivi (dossier « Badges »).": {
-    "fr": "Un code vCard par personne, créé automatiquement, modifiable et suivi (dossier « Badges »).",
-    "en": "One vCard code per person, created automatically, editable and tracked (“Badges” folder).",
-    "ar": "رمز بطاقة اتصال لكل شخص، يُنشأ تلقائيًا، قابل للتعديل والتتبع (مجلد «الشارات»)."
-  },
-  "La vCard est dans le code : sans connexion, mais non modifiable et plus dense.": {
-    "fr": "La vCard est dans le code : sans connexion, mais non modifiable et plus dense.",
-    "en": "The vCard is inside the code: works offline, but cannot be edited and is denser.",
-    "ar": "بطاقة الاتصال داخل الرمز: تعمل دون اتصال، لكنها غير قابلة للتعديل وأكثر كثافة."
   },
   "Dynamique": {
     "fr": "Dynamique",
@@ -549,16 +424,6 @@
     "en": "Static",
     "ar": "ثابت"
   },
-  "Matricule (personnel RH)": {
-    "fr": "Matricule (personnel RH)",
-    "en": "Employee ID (HR staff)",
-    "ar": "رقم التسجيل (موظفو الموارد البشرية)"
-  },
-  "Contact au verso (carte perdue, urgence)": {
-    "fr": "Contact au verso (carte perdue, urgence)",
-    "en": "Contact on the back (lost card, emergency)",
-    "ar": "جهة الاتصال على الظهر (بطاقة مفقودة، طوارئ)"
-  },
   "Société": {
     "fr": "Société",
     "en": "Company",
@@ -569,185 +434,25 @@
     "en": "People",
     "ar": "الأشخاص"
   },
-  "Cochez les personnes à imprimer ; cliquez sur un nom pour l'aperçu.": {
-    "fr": "Cochez les personnes à imprimer ; cliquez sur un nom pour l'aperçu.",
-    "en": "Tick the people to print; click a name to preview.",
-    "ar": "حدّد الأشخاص المراد طباعة شاراتهم؛ انقر على اسم لمعاينته."
-  },
   "Tout désélectionner": {
     "fr": "Tout désélectionner",
     "en": "Deselect all",
     "ar": "إلغاء تحديد الكل"
-  },
-  "Ajouter une personne": {
-    "fr": "Ajouter une personne",
-    "en": "Add a person",
-    "ar": "إضافة شخص"
-  },
-  "Importer une liste": {
-    "fr": "Importer une liste",
-    "en": "Import a list",
-    "ar": "استيراد قائمة"
-  },
-  "Aucun membre publié dans Équipe.": {
-    "fr": "Aucun membre publié dans Équipe.",
-    "en": "No published member in Team.",
-    "ar": "لا يوجد عضو منشور في الفريق."
-  },
-  "Aucun employé.": {
-    "fr": "Aucun employé.",
-    "en": "No employees.",
-    "ar": "لا يوجد موظفون."
-  },
-  "Ajoutez des personnes (invités, artistes, presse, bénévoles…) ou importez une liste.": {
-    "fr": "Ajoutez des personnes (invités, artistes, presse, bénévoles…) ou importez une liste.",
-    "en": "Add people (guests, artists, press, volunteers…) or import a list.",
-    "ar": "أضف أشخاصًا (ضيوف، فنانون، صحافة، متطوعون…) أو استورد قائمة."
-  },
-  "Sélectionner {name}": {
-    "fr": "Sélectionner {name}",
-    "en": "Select {name}",
-    "ar": "تحديد {name}"
-  },
-  "{n} personne sélectionnée": {
-    "fr": "{n} personne sélectionnée",
-    "en": "{n} person selected",
-    "ar": "تم تحديد {n} شخص"
-  },
-  "{n} personnes sélectionnées": {
-    "fr": "{n} personnes sélectionnées",
-    "en": "{n} people selected",
-    "ar": "تم تحديد {n} أشخاص"
-  },
-  "{n} planche A4": {
-    "fr": "{n} planche A4",
-    "en": "{n} A4 sheet",
-    "ar": "{n} ورقة A4"
-  },
-  "{n} planches A4": {
-    "fr": "{n} planches A4",
-    "en": "{n} A4 sheets",
-    "ar": "{n} أوراق A4"
   },
   "Vider": {
     "fr": "Vider",
     "en": "Clear",
     "ar": "إفراغ"
   },
-  "Le QR code de cette personne sera créé à l'impression ou au téléchargement (aperçu provisoire).": {
-    "fr": "Le QR code de cette personne sera créé à l'impression ou au téléchargement (aperçu provisoire).",
-    "en": "This person's QR code will be created when printing or downloading (temporary preview).",
-    "ar": "سيُنشأ رمز QR لهذا الشخص عند الطباعة أو التنزيل (معاينة مؤقتة)."
-  },
-  "vCard statique : code dense, imprimez en bonne qualité et testez-le avant de lancer la série.": {
-    "fr": "vCard statique : code dense, imprimez en bonne qualité et testez-le avant de lancer la série.",
-    "en": "Static vCard: dense code, print in good quality and test it before printing the whole batch.",
-    "ar": "بطاقة اتصال ثابتة: رمز كثيف، اطبعه بجودة جيدة واختبره قبل طباعة الدفعة كاملة."
-  },
-  "PNG (recto + verso)": {
-    "fr": "PNG (recto + verso)",
-    "en": "PNG (front + back)",
-    "ar": "PNG (الوجه + الظهر)"
-  },
-  "PDF de la carte": {
-    "fr": "PDF de la carte",
-    "en": "Card PDF",
-    "ar": "ملف PDF للبطاقة"
-  },
-  "Choisissez ou ajoutez une personne.": {
-    "fr": "Choisissez ou ajoutez une personne.",
-    "en": "Choose or add a person.",
-    "ar": "اختر شخصًا أو أضفه."
-  },
   "Impression": {
     "fr": "Impression",
     "en": "Printing",
     "ar": "الطباعة"
   },
-  "Ordre des pages": {
-    "fr": "Ordre des pages",
-    "en": "Page order",
-    "ar": "ترتيب الصفحات"
-  },
-  "Recto-verso alterné": {
-    "fr": "Recto-verso alterné",
-    "en": "Alternating front/back",
-    "ar": "وجه وظهر بالتناوب"
-  },
-  "Rectos puis versos": {
-    "fr": "Rectos puis versos",
-    "en": "All fronts, then all backs",
-    "ar": "كل الأوجه ثم كل الظهور"
-  },
-  "Planche A4 : {n} cartes par page, avec traits de coupe.": {
-    "fr": "Planche A4 : {n} cartes par page, avec traits de coupe.",
-    "en": "A4 sheet: {n} cards per page, with crop marks.",
-    "ar": "ورقة A4: ‏{n} بطاقات في الصفحة، مع علامات القص."
-  },
-  "Versos en miroir : imprimez en recto-verso, retournement sur le bord long, à l'échelle 100 % (sans « ajuster à la page »).": {
-    "fr": "Versos en miroir : imprimez en recto-verso, retournement sur le bord long, à l'échelle 100 % (sans « ajuster à la page »).",
-    "en": "Backs are mirrored: print double-sided, flip on long edge, at 100% scale (no “fit to page”).",
-    "ar": "الظهور معكوسة: اطبع على الوجهين مع القلب على الحافة الطويلة، بمقياس 100% (دون «ملاءمة الصفحة»)."
-  },
-  "Pour du PVC, enregistrez en PDF depuis la fenêtre d'impression et envoyez-le à l'imprimeur.": {
-    "fr": "Pour du PVC, enregistrez en PDF depuis la fenêtre d'impression et envoyez-le à l'imprimeur.",
-    "en": "For PVC cards, save as PDF from the print dialog and send it to the printer.",
-    "ar": "لبطاقات PVC، احفظ الملف بصيغة PDF من نافذة الطباعة وأرسله إلى المطبعة."
-  },
-  "{n} personne ajoutée": {
-    "fr": "{n} personne ajoutée",
-    "en": "{n} person added",
-    "ar": "تمت إضافة {n} شخص"
-  },
-  "{n} personnes ajoutées": {
-    "fr": "{n} personnes ajoutées",
-    "en": "{n} people added",
-    "ar": "تمت إضافة {n} أشخاص"
-  },
   "Personne": {
     "fr": "Personne",
     "en": "Person",
     "ar": "شخص"
-  },
-  "Fonction / rôle": {
-    "fr": "Fonction / rôle",
-    "en": "Job / role",
-    "ar": "الوظيفة / الدور"
-  },
-  "Organisation": {
-    "fr": "Organisation",
-    "en": "Organisation",
-    "ar": "المؤسسة"
-  },
-  "Catégorie (accréditation)": {
-    "fr": "Catégorie (accréditation)",
-    "en": "Category (accreditation)",
-    "ar": "الفئة (الاعتماد)"
-  },
-  "Les personnes ajoutées ici restent dans ce navigateur uniquement.": {
-    "fr": "Les personnes ajoutées ici restent dans ce navigateur uniquement.",
-    "en": "People added here are kept in this browser only.",
-    "ar": "يُحتفظ بالأشخاص المضافين هنا في هذا المتصفح فقط."
-  },
-  "Ajouter {n} personne": {
-    "fr": "Ajouter {n} personne",
-    "en": "Add {n} person",
-    "ar": "إضافة {n} شخص"
-  },
-  "Ajouter {n} personnes": {
-    "fr": "Ajouter {n} personnes",
-    "en": "Add {n} people",
-    "ar": "إضافة {n} أشخاص"
-  },
-  "Une personne par ligne. Colonnes séparées par un point-virgule ou une tabulation (copier-coller depuis Excel) : Nom ; Fonction ; Catégorie ; Organisation ; Téléphone ; E-mail.": {
-    "fr": "Une personne par ligne. Colonnes séparées par un point-virgule ou une tabulation (copier-coller depuis Excel) : Nom ; Fonction ; Catégorie ; Organisation ; Téléphone ; E-mail.",
-    "en": "One person per line. Columns separated by a semicolon or a tab (copy-paste from Excel): Name; Job; Category; Organisation; Phone; Email.",
-    "ar": "شخص واحد في كل سطر. أعمدة مفصولة بفاصلة منقوطة أو بعلامة جدولة (نسخ ولصق من Excel): الاسم؛ الوظيفة؛ الفئة؛ المؤسسة؛ الهاتف؛ البريد الإلكتروني."
-  },
-  "Catégories : {list}": {
-    "fr": "Catégories : {list}",
-    "en": "Categories: {list}",
-    "ar": "الفئات: {list}"
   },
   "Adresse du site (URL)": {
     "fr": "Adresse du site (URL)",
@@ -1659,10 +1364,10 @@
     "en": "Only visible in the admin.",
     "ar": "يظهر في لوحة الإدارة فقط."
   },
-  "Ex. : Festival 2027, Badges, Clients…": {
-    "fr": "Ex. : Festival 2027, Badges, Clients…",
-    "en": "E.g.: Festival 2027, Badges, Clients…",
-    "ar": "مثال: مهرجان 2027، الشارات، العملاء…"
+  "Ex. : Festival 2027, Clients…": {
+    "fr": "Ex. : Festival 2027, Clients…",
+    "en": "E.g. Festival 2027, Clients…",
+    "ar": "مثال: مهرجان 2027، العملاء…"
   },
   "Client / projet": {
     "fr": "Client / projet",
@@ -1839,10 +1544,10 @@
     "en": "QR code deleted",
     "ar": "تم حذف رمز QR"
   },
-  "Créez des QR codes pour les clients, les projets, les festivals et les badges de l'équipe, puis suivez leurs scans.": {
-    "fr": "Créez des QR codes pour les clients, les projets, les festivals et les badges de l'équipe, puis suivez leurs scans.",
-    "en": "Create QR codes for clients, projects, festivals and team badges, then track their scans.",
-    "ar": "أنشئ رموز QR للعملاء والمشاريع والمهرجانات وشارات الفريق، ثم تتبّع عمليات مسحها."
+  "Créez des QR codes pour les clients, les projets et les festivals, puis suivez leurs scans.": {
+    "fr": "Créez des QR codes pour les clients, les projets et les festivals, puis suivez leurs scans.",
+    "en": "Create QR codes for clients, projects and festivals, then track their scans.",
+    "ar": "أنشئ رموز QR للعملاء والمشاريع والمهرجانات، ثم تابع عمليات المسح."
   },
   "Créer un QR code": {
     "fr": "Créer un QR code",

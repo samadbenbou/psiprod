@@ -154,6 +154,9 @@ export const SECURITY_DDL = [
     'recovery_codes TEXT NULL',
     `webauthn_handle ${V(64)}`,
     'password_changed_at TIMESTAMP(0) NULL',
+    // For the contact card (team-card.js). NULL: never saved by the user.
+    'phone VARCHAR(60) NULL',
+    'job_title VARCHAR(120) NULL',
   ]),
   `CREATE TABLE IF NOT EXISTS user_passkeys (id SERIAL PRIMARY KEY, user_id INT NOT NULL, credential_id VARCHAR(1400) NOT NULL UNIQUE, public_key TEXT NOT NULL, alg INT NOT NULL DEFAULT -7, sign_count BIGINT NOT NULL DEFAULT 0, transports ${V(120)}, name ${V(120)}, created_at ${TS}, last_used_at TIMESTAMP(0) NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_user_passkeys_user ON user_passkeys (user_id)`,
@@ -214,9 +217,9 @@ export const LANDING_DDL = addCols('pages', [
   `og_image ${V(500)}`, `canonical_url ${V(500)}`, 'noindex BOOLEAN NOT NULL DEFAULT false',
 ]);
 
-/* ------------------------------------------------------------ QR codes: generator, dynamic links, scan analytics, team badges */
+/* ------------------------------------------------------------ QR codes: generator, dynamic links, scan analytics, contact cards of the team */
 export const QR_DDL = [
-  // content / style: JSON objects (type-specific fields, design). ref links a badge code to a person ("staff:12", "team:3").
+  // content / style: JSON objects (type-specific fields, design). ref links a code to a person: "user:5" is the contact card of a user (team-card.js); "staff:12" and "team:3" are badges printed before 2027.
   `CREATE TABLE IF NOT EXISTS qr_codes (id SERIAL PRIMARY KEY, code VARCHAR(16) NOT NULL UNIQUE, name ${V(190)}, type VARCHAR(20) NOT NULL DEFAULT 'url', dynamic BOOLEAN NOT NULL DEFAULT true, content JSONB NOT NULL DEFAULT '{}'::jsonb, style JSONB NOT NULL DEFAULT '{}'::jsonb, folder ${V(120)}, client ${V(190)}, ref ${V(60)}, active BOOLEAN NOT NULL DEFAULT true, expires_at TIMESTAMP(0) NULL, created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_qr_codes_ref ON qr_codes (ref) WHERE ref <> ''`,
   // One row per scan, in UTC. No IP: ip_hash = sha256(secret, day, IP, user agent), unique_day = first scan of that scanner that day.
