@@ -64,6 +64,7 @@ export const MARKETING_DDL = [
   ...addCols('services', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('productions', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
   ...addCols('jobs', [...trCols('seo_title', V(190)), ...trCols('seo_description', 'TEXT')]),
+  ...addCols('milestones', [`icon ${V(40)}`]), // history on the home and About pages
 ];
 
 /* ------------------------------------------------------------ cookies, offer popup, leads, coupons, service orders, referrals (promo*.js) */
@@ -417,6 +418,14 @@ export const DATA_MIGRATIONS = [
     id: 'team_founder_department',
     run: async (c) => {
       await c.query(`UPDATE team SET department = 'direction', featured = true WHERE name = 'Samad Benbou' AND department = ''`);
+    },
+  },
+  {
+    // History: an icon for each of the first years (only where none is set yet).
+    id: 'milestones_icons',
+    run: async (c) => {
+      const icons = { 2018: 'music', 2019: 'motion', 2020: 'web', 2021: 'stage', 2022: 'globe', 2023: 'award', 2024: 'campaign', 2025: 'star', 2026: 'place' };
+      for (const [year, icon] of Object.entries(icons)) await c.query(`UPDATE milestones SET icon = $2 WHERE year = $1 AND icon = ''`, [year, icon]);
     },
   },
   {

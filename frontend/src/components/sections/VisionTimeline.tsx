@@ -3,8 +3,10 @@ import { useRef } from "react";
 import { useI18n } from "../../lib/i18n";
 import { useSiteData } from "../../lib/site";
 import { SectionLabel } from "../Common";
-import { RevealText, FadeUp, DrawLine } from "../Reveal";
+import { Glow } from "../Glow";
+import { RevealText, FadeUp } from "../Reveal";
 import { Star } from "../Icons";
+import { HistoryIcon } from "./HistoryIcons";
 import { useSectionProgress } from "../useSectionProgress";
 
 export function VisionMission() {
@@ -35,34 +37,40 @@ export function VisionMission() {
   );
 }
 
-export function Timeline({ dark = false }: { dark?: boolean }) {
+/** The years on one vertical line, an icon for each; on computers the title stays beside them. */
+export function Timeline() {
   const { t, tf } = useI18n();
   const { milestones } = useSiteData();
   if (!milestones.length) return null;
-  const muted = dark ? "text-white/55" : "text-ink/55";
   return (
-    <section className={dark ? "bg-ink py-28 sm:py-36" : "bg-paper pb-28 text-ink sm:pb-36"}>
-      <div className="container-x">
-        <div className={`flex flex-col gap-6 pt-20 lg:flex-row lg:items-end lg:justify-between ${dark ? "" : "border-t border-ink/15"}`}>
-          <div>
-            <SectionLabel dark={!dark}>{t("history.label")}</SectionLabel>
-            <RevealText as="h2" text={t("history.title")} className="display mt-6 max-w-[18ch] text-[clamp(2.2rem,5vw,5rem)]" />
+    <section id="history" className="relative bg-ink py-28 sm:py-36">
+      {/* Clipped here and not on the section, where it would stop the title from staying in place. Both lights end inside it. */}
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <Glow className="-end-[350px] top-0 h-[900px] w-[900px] [--glow:0.42] lg:-end-[300px] lg:h-[1200px] lg:w-[1200px]" />
+        <Glow className="-start-[450px] bottom-0 h-[900px] w-[900px] [--glow:0.32] lg:-start-[400px] lg:h-[1100px] lg:w-[1100px]" />
+      </div>
+      <div className="container-x relative">
+        <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
+          <div className="self-start lg:sticky lg:top-32">
+            <SectionLabel>{t("history.label")}</SectionLabel>
+            <RevealText as="h2" text={t("history.title")} className="display mt-6 max-w-[14ch] text-[clamp(2.2rem,4vw,4rem)]" />
           </div>
-        </div>
-        <DrawLine className={`mt-16 ${dark ? "text-white/20" : "text-ink"}`} />
-        <ol className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
-          {milestones.map((m, i) => (
-            <FadeUp as="li" key={m.id} delay={(i % 4) * 0.08} className="group">
-              <div className="inline-flex flex-col items-start">
-                <span className={`px-3 py-1 text-4xl font-semibold tabular-nums text-white sm:text-5xl ${i % 2 ? "bg-brand" : "bg-ink"} transition-transform duration-500 group-hover:-translate-y-1`}>
-                  {m.year}
+          <ol>
+            {milestones.map((m) => (
+              <FadeUp as="li" key={m.id} className="group relative flex gap-6 pb-12 last:pb-0 sm:gap-8">
+                <span className="absolute bottom-0 start-6 top-12 w-px bg-white/20 group-last:hidden" aria-hidden="true" />
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20">
+                  <HistoryIcon name={m.icon} className="h-6 w-6" />
                 </span>
-                <span className={`border px-3 py-2 text-[12px] font-medium uppercase ${dark ? "border-white/30" : "border-ink"}`}>{tf(m, "place")}</span>
-              </div>
-              <p className={`mt-6 max-w-xs text-[15px] font-medium uppercase leading-relaxed rtl:normal-case ${muted}`}>{tf(m, "text")}</p>
-            </FadeUp>
-          ))}
-        </ol>
+                <div>
+                  <p className="text-4xl font-semibold leading-12 tabular-nums">{m.year}</p>
+                  <p className="mt-1 text-sm font-semibold text-brand-300">{tf(m, "place")}</p>
+                  <p className="mt-2 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">{tf(m, "text")}</p>
+                </div>
+              </FadeUp>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

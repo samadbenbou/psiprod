@@ -31,7 +31,7 @@ export type Project = {
   Partial<Tr<"scope" | "seo_title" | "seo_description">>;
 
 export type Client = { id: number; name: string; logo: string; url: string; sort: number; active: boolean };
-export type Milestone = { id: number; year: string; sort: number; active: boolean } & Tr<"place" | "text">;
+export type Milestone = { id: number; year: string; /** Name in HistoryIcons.tsx. */ icon?: string; sort: number; active: boolean } & Tr<"place" | "text">;
 export type TeamMember = {
   id: number;
   name: string;

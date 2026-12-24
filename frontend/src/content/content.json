@@ -919,6 +919,7 @@
   "milestones": [
     {
       "year": "2018",
+      "icon": "music",
       "place_en": "Casablanca — Morocco",
       "place_fr": "Casablanca — Maroc",
       "place_ar": "الدار البيضاء — المغرب",
@@ -928,6 +929,7 @@
     },
     {
       "year": "2019",
+      "icon": "motion",
       "place_en": "Oujda — Morocco",
       "place_fr": "Oujda — Maroc",
       "place_ar": "وجدة — المغرب",
@@ -937,6 +939,7 @@
     },
     {
       "year": "2020",
+      "icon": "web",
       "place_en": "Nationwide — Morocco",
       "place_fr": "Tout le Maroc",
       "place_ar": "على الصعيد الوطني — المغرب",
@@ -946,6 +949,7 @@
     },
     {
       "year": "2021",
+      "icon": "stage",
       "place_en": "Riyadh, KSA — Dubai, UAE",
       "place_fr": "Riyad, KSA — Dubaï, EAU",
       "place_ar": "الرياض، السعودية — دبي، الإمارات",
@@ -955,6 +959,7 @@
     },
     {
       "year": "2022",
+      "icon": "globe",
       "place_en": "Leudelange — Luxembourg",
       "place_fr": "Leudelange — Luxembourg",
       "place_ar": "ليوديلانج — لوكسمبورغ",
@@ -964,6 +969,7 @@
     },
     {
       "year": "2023",
+      "icon": "award",
       "place_en": "Khouribga, Casablanca — Morocco",
       "place_fr": "Khouribga, Casablanca — Maroc",
       "place_ar": "خريبكة، الدار البيضاء — المغرب",
@@ -973,6 +979,7 @@
     },
     {
       "year": "2024",
+      "icon": "campaign",
       "place_en": "Riyadh, KSA — Dubai, UAE",
       "place_fr": "Riyad, KSA — Dubaï, EAU",
       "place_ar": "الرياض، السعودية — دبي، الإمارات",
@@ -982,6 +989,7 @@
     },
     {
       "year": "2025",
+      "icon": "star",
       "place_en": "Casablanca — Morocco",
       "place_fr": "Casablanca — Maroc",
       "place_ar": "الدار البيضاء — المغرب",
@@ -991,6 +999,7 @@
     },
     {
       "year": "2026",
+      "icon": "place",
       "place_en": "Marrakech — Morocco",
       "place_fr": "Marrakech — Maroc",
       "place_ar": "مراكش — المغرب",

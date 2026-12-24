@@ -40,7 +40,7 @@ export const RESOURCES = {
     int: ['sort'], bool: ['active'], json: [], required: ['name'], order: 'sort ASC, id ASC',
   },
   milestones: {
-    fields: ['year', 'sort', 'active', ...tr('place', 'text')],
+    fields: ['year', 'icon', 'sort', 'active', ...tr('place', 'text')],
     int: ['sort'], bool: ['active'], json: [], required: ['year'], order: 'sort ASC, year ASC',
   },
   team: {
