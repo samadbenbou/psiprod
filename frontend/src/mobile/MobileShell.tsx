@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { Icon } from "../admin/icons";
 import { tr, useUiLang } from "../admin/i18n";
+import { CalIcon } from "../calendar/icons";
 import { isNative } from "../lib/app-mode";
 import { surfaceOf } from "../lib/surface";
 import "./ionic";
@@ -12,6 +13,7 @@ const TABS = [
   { id: "app", root: "/app", label: "Accueil", icon: "home" },
   { id: "mail", root: "/mail", label: "Mail", icon: "mail" },
   { id: "calendar", root: "/calendar", label: "Calendrier", icon: "calendar" },
+  { id: "tasks", root: "/calendar?view=tasks", label: "Tâches", icon: "tasks" },
   { id: "admin", root: "/admin", label: "Admin", icon: "dashboard" },
 ];
 
@@ -20,7 +22,9 @@ export default function MobileShell() {
   useUiLang();
   const location = useLocation();
   const navigate = useNavigate();
-  const current = surfaceOf(window.location.hostname, location.pathname);
+  const surface = surfaceOf(window.location.hostname, location.pathname);
+  // The tasks are a view of the calendar, with their own tab.
+  const current = surface === "calendar" && new URLSearchParams(location.search).get("view") === "tasks" ? "tasks" : surface;
   // A tab opens where it was left; touching the open tab goes back to its first page.
   const last = useRef<Record<string, string>>({});
   useEffect(() => {
@@ -60,7 +64,7 @@ export default function MobileShell() {
       <ion-tab-bar selectedTab={current} class="app-tabs" data-assistant-avoid="">
         {TABS.map((t) => (
           <ion-tab-button key={t.id} tab={t.id} onClick={() => void navigate(t.id === current ? t.root : (last.current[t.id] ?? t.root))}>
-            <Icon name={t.icon} className="h-[22px] w-[22px]" />
+            {t.id === "tasks" ? <CalIcon n="tasks" className="h-[22px] w-[22px]" /> : <Icon name={t.icon} className="h-[22px] w-[22px]" />}
             <span className="mt-1 text-[11px] font-medium leading-none">{tr(t.label)}</span>
           </ion-tab-button>
         ))}
