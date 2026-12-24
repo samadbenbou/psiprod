@@ -27,6 +27,7 @@ import { one, query, rateLimit, rows } from './db.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { requireAccount } from './webmail.js';
 import { currentUser } from './auth.js';
+import { colleagues } from './people.js';
 import { logActivity } from './activity.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, expand, isTimeZone, isoWall, parseWall, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, calendarUrl, parseIcs } from './calendar-ics.js';
@@ -108,6 +109,9 @@ export async function calendarRoute(req, res, seg, method) {
   fail(405, 'method_not_allowed');
 }
 
+/** The name colleagues know. @param {Account} me */
+const nameOf = async (me) => (await colleagues()).get(me.id)?.name || me.email;
+
 /** @param {number} id */
 async function settingsOf(id) {
   const s = await one('SELECT timezone, week_start, default_view, default_duration, reminders, work_start, work_end, video_link FROM cal_settings WHERE account_id = $1', [id]);
@@ -117,20 +121,14 @@ async function settingsOf(id) {
 
 /** @param {Res} res @param {Account} me */
 async function meRoute(res, me) {
-  const [settings, calendars, resources, people, account] = await Promise.all([
+  const [settings, calendars, resources, team, account] = await Promise.all([
     settingsOf(me.id),
     calendarsOf(me),
     rows('SELECT id, name, kind, capacity, location FROM cal_resources WHERE active ORDER BY sort, id'),
-    // The photo is that of the admin user or team member with the same address, or else the same name.
-    rows(`SELECT a.id, a.email, a.display_name, COALESCE(p.photo, '') AS photo FROM mail_accounts a LEFT JOIN LATERAL (
-            SELECT x.photo FROM (
-              SELECT COALESCE(NULLIF(u.avatar, ''), t.photo) AS photo, CASE WHEN lower(u.email) = lower(a.email) THEN 0 ELSE 1 END AS rank FROM users u LEFT JOIN team t ON t.id = u.team_id
-               WHERE lower(u.email) = lower(a.email) OR lower(trim(u.name)) = lower(trim(a.display_name))
-              UNION ALL SELECT t.photo, 2 FROM team t WHERE lower(trim(t.name)) = lower(trim(a.display_name))
-            ) x WHERE x.photo <> '' ORDER BY x.rank LIMIT 1) p ON true
-           WHERE a.is_active ORDER BY a.email`),
+    colleagues(),
     googleAccount(),
   ]);
+  const people = [...team.values()].filter((p) => p.active).map((p) => ({ id: p.id, email: p.email, display_name: p.name, photo: p.photo }));
   // Everyone may know that Meet links are on; the account itself is for administrators.
   const google = { configured: googleConfigured(), connected: googleConfigured() && !!account, ...(me.role === 'admin' ? { email: account?.email || '', error: account?.error || '' } : {}) };
   return sendJson(res, 200, { user: me, settings, calendars, resources, people, google, mail: calendarMailReady() });
@@ -247,7 +245,7 @@ async function eventsRoute(req, res, me, seg, method) {
     if (input.client_id !== undefined) delete input.client_id; // clients are linked from /admin
     if (input.source_message_id && !(await one('SELECT id FROM mail_messages WHERE id = $1 AND account_id = $2', [Number(input.source_message_id) || 0, me.id]))) delete input.source_message_id;
     const event = await createEvent({ accountId: me.id, calendarId: /** @type {any} */ (calendar).id, input, source: input.source === 'mail' ? 'mail' : 'manual' });
-    announce(event.id, { accountId: me.id, name: me.display_name || me.email });
+    announce(event.id, { accountId: me.id, name: await nameOf(me) });
     const mail = input.notify && event.attendees.length ? await invite(event, 'invite', req, me) : null;
     return sendJson(res, 201, { item: itemOf(event, me, 'owner'), mail });
   }
@@ -272,7 +270,7 @@ async function eventsRoute(req, res, me, seg, method) {
   if (method === 'POST' && seg[3] === 'check') {
     if (!canCheck(row, access) || (row.is_private && row.account_id !== me.id)) fail(403, 'forbidden');
     const input = await jsonBody(req);
-    const name = me.display_name || me.email;
+    const name = await nameOf(me);
     const { finished, event } = await checkTask(row, Number(input.item) || null, !!input.done, name);
     if (finished) announce(event.id, { accountId: me.id, name }, 'done');
     return sendJson(res, 200, { item: itemOf(event, me, access) });
@@ -289,7 +287,7 @@ async function eventsRoute(req, res, me, seg, method) {
     if (row.team && !calendars.some((k) => k.id === row.calendar_id) && calendars.find((k) => k.is_default)?.id === Number(input.calendar_id)) delete input.calendar_id;
     const target = input.calendar_id !== undefined && Number(input.calendar_id) !== row.calendar_id ? writable(calendars, input.calendar_id).id : undefined;
     const { event, removed, changed } = await changeEvent(row, input, target);
-    if (changed) announce(event.id, { accountId: me.id, name: me.display_name || me.email }, 'changed');
+    if (changed) announce(event.id, { accountId: me.id, name: await nameOf(me) }, 'changed');
     /** @type {any} */
     let mail = null;
     if (input.notify) {
@@ -304,7 +302,7 @@ async function eventsRoute(req, res, me, seg, method) {
     const scope = str(q.scope) || 'all';
     const original = parseWall(q.original_start);
     const what = await removeEvent(row, scope, original);
-    announceRemoval(removedPart(row, original), { accountId: me.id, name: me.display_name || me.email });
+    announceRemoval(removedPart(row, original), { accountId: me.id, name: await nameOf(me) });
     /** @type {any} */
     let mail = null;
     if (str(q.notify) === '1') {

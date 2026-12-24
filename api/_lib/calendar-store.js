@@ -6,6 +6,7 @@
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { getPool, one, query, ready, rows } from './db.js';
+import { colleagues } from './people.js';
 import { fail, isEmail, str } from './http.js';
 import { DAY, DEFAULT_TZ, MINUTE, cleanRule, dbTime, expand, holidays, isTimeZone, isoWall, parseWall, ruleUntil, seriesEnd, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, downloadIcs, parseIcs } from './calendar-ics.js';
@@ -125,12 +126,13 @@ export async function withDetails(list) {
   const clients = [...new Set(list.map((e) => e.client_id).filter(Boolean))];
   const owners = [...new Set(list.map((e) => e.account_id).filter(Boolean))];
   const tasks = list.filter((e) => e.kind === 'task').map((e) => e.id);
-  const [guests, rooms, names, people, steps] = await Promise.all([
+  const [guests, rooms, names, people, team, steps] = await Promise.all([
     rows('SELECT id, event_id, email, name, status, comment, token, invited_at FROM cal_attendees WHERE event_id = ANY($1) ORDER BY id', [ids]),
     rows('SELECT er.event_id, r.id, r.name, r.kind FROM cal_event_resources er JOIN cal_resources r ON r.id = er.resource_id WHERE er.event_id = ANY($1) ORDER BY r.sort, r.id', [ids]),
     clients.length ? rows('SELECT id, name FROM biz_clients WHERE id = ANY($1)', [clients]) : [],
     owners.length ? rows('SELECT id, email, display_name FROM mail_accounts WHERE id = ANY($1)', [owners]) : [],
-    tasks.length ? rows(`SELECT c.id, c.event_id, c.text, c.assignee_id, c.done, c.done_by, COALESCE(NULLIF(a.display_name, ''), a.email) AS assignee FROM cal_checklist c LEFT JOIN mail_accounts a ON a.id = c.assignee_id WHERE c.event_id = ANY($1) ORDER BY c.sort, c.id`, [tasks]) : [],
+    owners.length || tasks.length ? colleagues() : null,
+    tasks.length ? rows(`SELECT c.id, c.event_id, c.text, c.assignee_id, c.done, c.done_by FROM cal_checklist c WHERE c.event_id = ANY($1) ORDER BY c.sort, c.id`, [tasks]) : [],
   ]);
   const by = (/** @type {any[]} */ l) => l.reduce((m, x) => m.set(x.event_id, [...(m.get(x.event_id) || []), x]), new Map());
   const g = by(guests);
@@ -139,10 +141,10 @@ export async function withDetails(list) {
   for (const e of list) {
     e.attendees = g.get(e.id) || [];
     e.resources = r.get(e.id) || [];
-    e.checklist = c.get(e.id) || [];
+    e.checklist = (c.get(e.id) || []).map((/** @type {any} */ x) => ({ ...x, assignee: team?.get(x.assignee_id)?.name ?? null }));
     e.client_name = names.find((c) => c.id === e.client_id)?.name || null;
     const o = people.find((p) => p.id === e.account_id);
-    e.organizer = o ? { id: o.id, email: o.email, name: o.display_name || o.email } : null;
+    e.organizer = o ? { id: o.id, email: o.email, name: team?.get(o.id)?.name || o.email, sender: o.display_name || o.email } : null;
   }
   return list;
 }
@@ -761,7 +763,7 @@ export function icsOf(r, o = {}) {
   return {
     ...seriesOf(r), uid: r.uid, title: r.title, description: [r.description, r.video_url].filter(Boolean).join('\n\n'), location: r.location || r.video_url, url: r.video_url || undefined, busy: r.busy,
     recurrence_id: r.recurring_id ? r.original_start : null, sequence: r.sequence, updated_at: str(r.updated_at).replace(' ', 'T') || undefined, cancelled: r.status === 'cancelled',
-    organizer: r.organizer ? { name: r.organizer.name, email: r.organizer.email } : null, attendees: o.guests ? r.attendees : [],
+    organizer: r.organizer ? { name: r.organizer.sender, email: r.organizer.email } : null, attendees: o.guests ? r.attendees : [],
   };
 }
 
