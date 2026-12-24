@@ -90,7 +90,7 @@ async function peopleOf(settings) {
 }
 
 /**
- * The person a mailbox belongs to: the same e-mail, the same name, then the first name or first.last before the @.
+ * The person a mailbox belongs to: the same e-mail, the first name or first.last before the @, then the same name.
  * The company (0) when nobody fits.
  * @param {{ email: string, display_name: string }} box @param {{ id: number, name: string, email: string }[]} people
  */
@@ -100,8 +100,8 @@ export function ownerOf(box, people) {
   const local = box.email.split('@')[0];
   const found =
     people.find((u) => u.id && plain(u.email) === box.email) ??
-    people.find((u) => u.id && name && plain(u.name) === name) ??
-    people.find((u) => u.id && (plain(u.name).split(/\s+/)[0] === local || plain(u.name).split(/\s+/).join('.') === local));
+    people.find((u) => u.id && (plain(u.name).split(/\s+/)[0] === local || plain(u.name).split(/\s+/).join('.') === local)) ??
+    people.find((u) => u.id && name && plain(u.name) === name);
   return found?.id ?? 0;
 }
 
