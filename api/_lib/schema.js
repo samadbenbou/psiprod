@@ -283,6 +283,8 @@ export const MAIL_DDL = [
   ...addCols('mail_signatures', ['user_id INT NULL']),
   // What the signature of the mailbox was last made from (mail-signature.js); it is made again when that changes.
   ...addCols('mail_accounts', [`signature_key ${V(64)}`]),
+  // Messages received by Resend that were put in a mailbox (webmail-receiving.js): the others are brought back.
+  `CREATE TABLE IF NOT EXISTS mail_received (resend_id VARCHAR(80) PRIMARY KEY, created_at ${TS})`,
   // Calendar events: title, description, start/end time, timezone, all-day flag.
   `CREATE TABLE IF NOT EXISTS mail_calendar_events (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, title VARCHAR(255) NOT NULL, description TEXT, start_time TIMESTAMP(0) NOT NULL, end_time TIMESTAMP(0) NOT NULL, timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', all_day BOOLEAN NOT NULL DEFAULT false, created_at ${TS}, updated_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_mail_calendar_events_account ON mail_calendar_events (account_id, start_time)`,
@@ -678,6 +680,24 @@ export const DATA_MIGRATIONS = [
         `UPDATE users u SET team_id = t.id FROM team t
           WHERE u.team_id IS NULL AND TRIM(t.name) <> '' AND ${name('t.name')} = ${name('u.name')}
             AND NOT EXISTS (SELECT 1 FROM team o WHERE o.id <> t.id AND ${name('o.name')} = ${name('t.name')})`,
+      );
+    },
+  },
+  {
+    // Mail for an address without a mailbox was put in the first administrator's mailbox: it belongs to contact@psiprod.com.
+    // Messages that also name a real mailbox are left alone. Same moment: from now on received messages are checked (webmail-receiving.js).
+    id: 'mail_shared_mailbox',
+    run: async (c) => {
+      await c.query(`INSERT INTO meta ("key", value) VALUES ('mail_received_since', $1) ON CONFLICT ("key") DO NOTHING`, [new Date().toISOString()]);
+      const list = "string_to_array(replace(lower(concat_ws(',', m.to_addresses, NULLIF(m.cc_addresses, ''))), ' ', ''), ',')";
+      await c.query(
+        `UPDATE mail_messages m SET account_id = s.id FROM mail_accounts s
+          WHERE s.email = 'contact@psiprod.com' AND s.is_active
+            AND m.account_id = (SELECT id FROM mail_accounts WHERE role = 'admin' AND is_active ORDER BY id LIMIT 1) AND m.account_id <> s.id
+            AND m.direction = 'inbound' AND m.resend_id IS NOT NULL AND m.folder IN ('inbox', 'spam') AND m.folder_id IS NULL AND m.is_deleted = false
+            AND EXISTS (SELECT 1 FROM unnest(${list}) a WHERE a LIKE '%@psiprod.com')
+            AND NOT EXISTS (SELECT 1 FROM mail_accounts o WHERE o.email = ANY(${list}))
+            AND NOT EXISTS (SELECT 1 FROM mail_messages d WHERE d.account_id = s.id AND d.message_id = m.message_id)`,
       );
     },
   },

@@ -17,7 +17,7 @@ const PROBLEMS: Record<string, string> = {
   resend_domain_missing: "Le domaine psiprod.com n'est pas dans le compte Resend de cette clé.",
   resend_failed: "Resend n'a pas répondu comme prévu. Réessayez dans un instant.",
 };
-const problem = (e: unknown) => (e instanceof ApiError && PROBLEMS[String(e.data?.error)]) || PROBLEMS.resend_failed;
+export const problem = (e: unknown) => (e instanceof ApiError && PROBLEMS[String(e.data?.error)]) || PROBLEMS.resend_failed;
 
 /** Receiving outside e-mail in the mailboxes: done from here, except the MX record. */
 export function ReceivingCard({ mailboxes }: { mailboxes: number }) {

@@ -12,7 +12,7 @@
  *   /api/mail/messages|folders|drafts|send|scheduled   webmail-messages.js
  *   /api/mail/settings|2fa|signatures|uploads          preferences, security, signatures and their images
  *   /api/mail/contacts|subscriptions|push|ai   webmail-contacts.js, webmail-subscriptions.js, webmail-push.js, webmail-ai.js
- *   /api/admin/mail-accounts          account management from /admin (existing admin session)
+ *   /api/admin/mail-accounts          account management from /admin (existing admin session); /receiving and /check: webmail-receiving.js
  *
  * The session is shared by the apps on *.psiprod.com (mail, calendar): use requireAccount() in their routes.
  */
@@ -31,7 +31,7 @@ import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, mes
 import { colleagues } from './people.js';
 import { pushToAdmins } from './push.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
-import { attachmentRoute, receivedMessage, receivingRoute } from './webmail-receiving.js';
+import { attachmentRoute, catchUp, checkRoute, markReceived, receivedMessage, receivingRoute } from './webmail-receiving.js';
 import { isSpamFor } from './webmail-spam.js';
 import { mailPasskeyAdd, mailPasskeyOptions, mailPasskeySignIn, mailPasskeys, passkeySignInOptions } from './security.js';
 import { twoFactorDisable, twoFactorEnable, twoFactorSetup, twoFactorStatus, twoFactorVerify } from './webmail-2fa.js';
@@ -127,8 +127,7 @@ function inboundFields(input) {
 /**
  * POST /api/mail/inbound — called by a forwarding service. Resend calls /api/mail/inbound/resend/<token> instead.
  * Verified with `x-webhook-secret: MAIL_WEBHOOK_SECRET` (or `Authorization: Bearer <secret>`).
- * Unknown recipients fall back to the default admin mailbox; when no mailbox exists the message
- * is acknowledged with { ignored: true } (HTTP 200) so the sender does not retry.
+ * A @psiprod.com address without a mailbox is read at contact@psiprod.com. Without that mailbox the answer is 503: the sender tries again.
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req
  * @param {import('node:http').ServerResponse} res
  * @param {string[]} seg
@@ -138,7 +137,7 @@ export async function inboundMailRoute(req, res, seg, method) {
   if (method !== 'POST') fail(405, 'method_not_allowed');
   if (seg[2] === 'resend') {
     const got = await receivedMessage(seg[3] || '', await jsonBody(req));
-    return sendJson(res, 200, got ? await storeInbound(inboundFields(got.message), addressList(got.recipients), got.id) : { ok: true, ignored: true });
+    return sendJson(res, 200, got ? await storeReceived(got) : { ok: true, ignored: true });
   }
   const expected = (process.env.MAIL_WEBHOOK_SECRET || '').trim();
   if (!expected) fail(503, 'webhook_not_configured');
@@ -150,15 +149,28 @@ export async function inboundMailRoute(req, res, seg, method) {
   return sendJson(res, 200, await storeInbound(inboundFields(await jsonBody(req))));
 }
 
+/** @param {NonNullable<Awaited<ReturnType<typeof receivedMessage>>>} got */
+async function storeReceived(got) {
+  const stored = await storeInbound(inboundFields(got.message), addressList(got.recipients), got.id);
+  await markReceived(got.id);
+  return stored;
+}
+
 /**
- * Stores a message in the mailbox of each recipient that has one, otherwise in the default admin mailbox.
+ * Stores a message in the mailbox of each recipient. The addresses @psiprod.com that have no active mailbox are read at
+ * contact@psiprod.com, never in the mailbox of a person.
  * @param {ReturnType<typeof inboundFields>} f @param {string[]} [recipients] when known apart from "To" @param {string} [receivedId] id of the message at Resend
  */
 async function storeInbound(f, recipients = [], receivedId) {
-  /** @type {{ id: number }[]} */
-  let accounts = await rows('SELECT id FROM mail_accounts WHERE email = ANY($1) AND is_active = true ORDER BY id', [recipients.length ? recipients : [...f.to, ...f.cc]]);
-  if (!accounts.length) accounts = [await defaultMailbox()].filter((a) => !!a);
-  if (!accounts.length) return { ok: true, ignored: true };
+  const asked = recipients.length ? recipients : [...f.to, ...f.cc];
+  /** @type {{ id: number, email: string }[]} */
+  const accounts = await rows('SELECT id, email FROM mail_accounts WHERE email = ANY($1) AND is_active = true ORDER BY id', [asked]);
+  const unknown = asked.some((a) => a.endsWith(`@${DOMAIN}`) && !accounts.some((m) => m.email === a));
+  if ((unknown || !accounts.length) && !accounts.some((m) => m.email === WEBSITE_MAILBOX)) {
+    const shared = await sharedMailbox();
+    if (shared) accounts.push(shared);
+    else if (!accounts.length) fail(503, 'no_shared_mailbox');
+  }
   const stored = [];
   for (const account of accounts) stored.push(await storeInMailbox(account, f, receivedId));
   return stored[0];
@@ -243,19 +255,19 @@ async function tellOfMail(accountId, f, note, category) {
   return pushNewMail(accountId, note, section);
 }
 
-/** Mailbox of the messages that have no mailbox of their own. @returns {Promise<{ id: number } | null>} */
-const defaultMailbox = () => one(`SELECT id FROM mail_accounts WHERE role = 'admin' AND is_active = true ORDER BY id ASC LIMIT 1`);
-
+/** Mailbox of the website and of every address that has no mailbox of its own. */
 export const WEBSITE_MAILBOX = `contact@${DOMAIN}`;
+/** @returns {Promise<{ id: number, email: string } | null>} */
+const sharedMailbox = () => one('SELECT id, email FROM mail_accounts WHERE email = $1 AND is_active = true', [WEBSITE_MAILBOX]);
 
 /**
- * Puts a message of the website's contact form in the inbox of contact@psiprod.com (or of the default mailbox while that
- * one does not exist), as if the client had written it: "Reply" answers the client from the business address.
+ * Puts a message of the website's contact form in the inbox of contact@psiprod.com (without that mailbox it is
+ * only in the admin), as if the client had written it: "Reply" answers the client from the business address.
  * @param {{ from: string, fromName: string, subject: string, text: string, messageId: string }} m
  *   messageId is also the one of the e-mail sent by the website, so a copy forwarded here is not stored twice.
  */
 export async function receiveWebsiteMessage(m) {
-  const account = (await one('SELECT id FROM mail_accounts WHERE email = $1 AND is_active = true', [WEBSITE_MAILBOX])) || (await defaultMailbox());
+  const account = await sharedMailbox();
   if (!account) return;
   const from = m.from.toLowerCase();
   const isSpam = await isSpamFor(account.id, { from, subject: m.subject, text: m.text, html: '' });
@@ -437,7 +449,10 @@ export async function mailRoute(req, res, seg, method) {
 
   const account = await requireAccount(req, res);
 
-  if (action === 'messages') return messagesRoute(req, res, account, seg, method);
+  if (action === 'messages') {
+    if (method === 'GET') waitUntil(catchUp(storeReceived).catch((e) => console.error('PSIPROD mail catch-up failed:', e?.message)));
+    return messagesRoute(req, res, account, seg, method);
+  }
   if (action === 'attachments' && method === 'GET') return attachmentRoute(res, account, seg[2] || '');
   if (action === 'folders') return foldersRoute(req, res, account, seg, method);
   if (action === 'drafts') return draftsRoute(req, res, account, method);
@@ -668,6 +683,7 @@ async function otherActiveAdmins(/** @type {number} */ exceptId) {
  */
 export async function mailAccountsRoute(req, res, seg, method) {
   if (seg[2] === 'receiving') return receivingRoute(res, method);
+  if (seg[2] === 'check') return checkRoute(res, method, storeReceived);
   if (seg[2] === 'signatures') return teamSignaturesRoute(req, res, seg, method);
   const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
 
@@ -688,7 +704,7 @@ export async function mailAccountsRoute(req, res, seg, method) {
     const email = `${username}@${DOMAIN}`;
     if (await one('SELECT id FROM mail_accounts WHERE email = $1', [email])) fail(409, 'email_exists');
     const displayName = clip(str(input.display_name).trim(), 120) || username;
-    // The first mailbox is always an admin so there is a default recipient for catch-all mail.
+    // The first mailbox is always an admin.
     const admin = await one(`SELECT id FROM mail_accounts WHERE role = 'admin' AND is_active = true LIMIT 1`);
     const role = input.role === 'admin' || !admin ? 'admin' : 'user';
     const item = await one(
@@ -700,13 +716,14 @@ export async function mailAccountsRoute(req, res, seg, method) {
 
   if ((method === 'PATCH' || method === 'PUT') && id !== null) {
     const input = await jsonBody(req);
-    const current = await one('SELECT id, role, is_active FROM mail_accounts WHERE id = $1', [id]);
+    const current = await one('SELECT id, email, role, is_active FROM mail_accounts WHERE id = $1', [id]);
     if (!current) fail(404, 'not_found');
     const nextRole = input.role !== undefined ? (input.role === 'admin' ? 'admin' : 'user') : current.role;
     const nextActive = input.is_active !== undefined ? !!input.is_active : current.is_active;
     if (current.role === 'admin' && current.is_active && (nextRole !== 'admin' || !nextActive) && (await otherActiveAdmins(id)) === 0) {
       fail(409, 'last_admin');
     }
+    if (current.email === WEBSITE_MAILBOX && !nextActive) fail(409, 'shared_mailbox');
     if (input.password !== undefined) {
       const password = str(input.password);
       if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) fail(422, 'validation', { fields: { password: 'invalid' } });
@@ -725,9 +742,10 @@ export async function mailAccountsRoute(req, res, seg, method) {
   }
 
   if (method === 'DELETE' && id !== null) {
-    const current = await one('SELECT id, role, is_active FROM mail_accounts WHERE id = $1', [id]);
+    const current = await one('SELECT id, email, role, is_active FROM mail_accounts WHERE id = $1', [id]);
     if (!current) fail(404, 'not_found');
     if (current.role === 'admin' && current.is_active && (await otherActiveAdmins(id)) === 0) fail(409, 'last_admin');
+    if (current.email === WEBSITE_MAILBOX) fail(409, 'shared_mailbox');
     await query('DELETE FROM mail_accounts WHERE id = $1', [id]);
     return sendJson(res, 200, { ok: true });
   }

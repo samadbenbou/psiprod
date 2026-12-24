@@ -10,7 +10,7 @@
  */
 import crypto from 'node:crypto';
 import { resolveMx } from 'node:dns/promises';
-import { one, query } from './db.js';
+import { one, query, rateLimit, rows } from './db.js';
 import { fail, sendJson, str } from './http.js';
 
 const DOMAIN = 'psiprod.com';
@@ -56,7 +56,12 @@ export async function receivedMessage(token, event) {
   const digest = (/** @type {string} */ s) => crypto.createHash('sha256').update(s).digest();
   if (!crypto.timingSafeEqual(digest(token), digest(await hookToken()))) fail(401, 'unauthorized');
   const id = str(event.data?.email_id);
-  if (event.type !== 'email.received' || !/^[\w-]{10,80}$/.test(id)) return null;
+  return event.type === 'email.received' ? readReceived(id) : null;
+}
+
+/** A received message, read at Resend, or null when it does not exist there. @param {string} id */
+async function readReceived(id) {
+  if (!/^[\w-]{10,80}$/.test(id)) return null;
   let r = await resend('GET', `emails/receiving/${id}`);
   // Images are inside the HTML; without them when the message would be too long to keep.
   if (r.status === 200 && str(r.data.html).length > MAX_HTML) r = await resend('GET', `emails/receiving/${id}?html_format=cid`);
@@ -76,6 +81,81 @@ export async function receivedMessage(token, event) {
     /** Addresses the message was delivered to: also right for Bcc and forwarded messages. @type {string[]} */
     recipients: r.data.received_for || [],
   };
+}
+
+/* ============================================================ nothing is lost: what Resend received, compared with the mailboxes */
+
+/** @typedef {NonNullable<Awaited<ReturnType<typeof receivedMessage>>>} Received */
+/** @typedef {{ id: string, from: string, to: string[], subject: string, created_at: string, message_id: string }} Listed */
+
+/** Remembers that a message was stored: one deleted later by its owner is not brought back. @param {string} id */
+export const markReceived = (id) => query('INSERT INTO mail_received (resend_id) VALUES ($1) ON CONFLICT (resend_id) DO NOTHING', [id]);
+
+/** The last messages received by Resend that are in no mailbox. @returns {Promise<Listed[]>} */
+async function missingMessages() {
+  /** @type {Listed[]} */
+  const list = (await setup('GET', 'emails/receiving?limit=100')).data || [];
+  // The webhook of a message that has just arrived may still be running.
+  const settled = list.filter((m) => Date.now() - Date.parse(m.created_at) > 120_000);
+  const known = new Set(
+    (
+      await rows(
+        `SELECT resend_id AS k FROM mail_received WHERE resend_id = ANY($1)
+         UNION SELECT resend_id FROM mail_messages WHERE resend_id = ANY($1)
+         UNION SELECT btrim(message_id, '<>') FROM mail_messages WHERE direction = 'inbound' AND message_id = ANY($2)`,
+        [settled.map((m) => m.id), settled.flatMap((m) => [bare(m.message_id), `<${bare(m.message_id)}>`])],
+      )
+    ).map((r) => r.k),
+  );
+  return settled.filter((m) => !known.has(m.id) && !(m.message_id && known.has(bare(m.message_id))));
+}
+const bare = (/** @type {unknown} */ id) => str(id).trim().replace(/^<|>$/g, '');
+
+/** @param {Listed[]} list @param {(got: Received) => Promise<unknown>} store @returns {Promise<number>} number of messages put in a mailbox */
+async function recover(list, store) {
+  let n = 0;
+  for (const m of [...list].reverse().slice(0, 20)) {
+    const got = await readReceived(m.id);
+    if (!got) continue;
+    await store(got);
+    n++;
+  }
+  return n;
+}
+
+/**
+ * Brings back the messages whose webhook call failed. Runs when someone reads their mail, at most every 5 minutes for all the mailboxes.
+ * Only for messages received since this check exists: older ones may have been deleted by their owner (see checkRoute).
+ * @param {(got: Received) => Promise<unknown>} store
+ */
+export async function catchUp(store) {
+  if (!(process.env.RESEND_API_KEY || '').trim() || !(await rateLimit('mail_catchup', 'all', 1, 300))) return;
+  const since = Date.parse(str((await one(`SELECT value FROM meta WHERE "key" = 'mail_received_since'`))?.value));
+  if (!since) return;
+  const n = await recover((await missingMessages()).filter((m) => Date.parse(m.created_at) >= since), store);
+  if (n) console.warn('PSIPROD received messages brought back:', n);
+}
+
+const FAILED = ['bounced', 'failed', 'suppressed', 'complained'];
+
+/**
+ * GET  /api/admin/mail-accounts/check   received messages that are in no mailbox, sent ones that were refused, and the limits of the Resend plan
+ * POST /api/admin/mail-accounts/check   puts the missing ones in their mailboxes => { recovered }
+ * @param {import('node:http').ServerResponse} res @param {string} method @param {(got: Received) => Promise<unknown>} store
+ */
+export async function checkRoute(res, method, store) {
+  if (method === 'POST') return sendJson(res, 200, { recovered: await recover(await missingMessages(), store) });
+  if (method !== 'GET') fail(405, 'method_not_allowed');
+  const [missing, sent, usage] = await Promise.all([missingMessages(), setup('GET', 'emails?limit=100'), resend('GET', 'usage')]);
+  const quota = (/** @type {any} */ q) => (q && q.limit ? { used: Number(q.used) || 0, limit: Number(q.limit) } : null);
+  return sendJson(res, 200, {
+    missing: missing.map((m) => ({ id: m.id, from: str(m.from), to: m.to, subject: str(m.subject), created_at: m.created_at })),
+    refused: (sent.data || [])
+      .filter((/** @type {any} */ m) => FAILED.includes(m.last_event))
+      .map((/** @type {any} */ m) => ({ id: m.id, from: str(m.from), to: m.to, status: m.last_event, created_at: m.created_at })),
+    daily: quota(usage.data?.emails?.daily),
+    monthly: quota(usage.data?.emails?.monthly),
+  });
 }
 
 /** GET /api/mail/attachments/<id>: opens the file, kept by Resend. @param {import('node:http').ServerResponse} res @param {{ id: number }} account @param {string} id */
