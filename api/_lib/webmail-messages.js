@@ -420,9 +420,19 @@ export async function sendRoute(req, res, account) {
 
   const always = str(await scalar('SELECT always_bcc FROM mail_settings WHERE account_id = $1', [account.id]));
   if (always && ![...to, ...cc, ...bcc].includes(always)) bcc.push(always);
-  if (!(await rateLimit('mail_send', String(account.id), 60, 3600))) fail(429, 'too_many_requests');
-
   const inReplyTo = clip(str(input.in_reply_to).replace(/[\r\n]/g, '').trim(), 500);
+  const sent = await deliver(account, { to, cc, bcc, subject, text, html, inReplyTo, at });
+  if (Number(input.draft_id)) await query(`DELETE FROM mail_messages WHERE id = $1 AND account_id = $2 AND folder = 'drafts'`, [Number(input.draft_id), account.id]);
+  return sendJson(res, 201, { ok: true, id: sent.id, provider_id: sent.resendId, scheduled_at: at ? at.toISOString() : null });
+}
+
+/**
+ * Sends a message whose fields are already checked, and keeps it in the Sent (or Scheduled) folder of the mailbox.
+ * @param {{ id: number, email: string, display_name: string }} account
+ * @param {{ to: string[], cc?: string[], bcc?: string[], subject: string, text: string, html: string, inReplyTo: string, at?: Date | null }} m
+ */
+export async function deliver(account, { to, cc = [], bcc = [], subject, text, html, inReplyTo, at = null }) {
+  if (!(await rateLimit('mail_send', String(account.id), 60, 3600))) fail(429, 'too_many_requests');
   const data = await resend('POST', '', {
     from: fromHeader(account),
     to,
@@ -440,8 +450,7 @@ export async function sendRoute(req, res, account) {
      VALUES ($1, 'outbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, true, $11, $12) RETURNING id`,
     [account.id, account.email, to.join(', '), cc.join(', '), bcc.join(', '), subject, text, html || null, resendId, inReplyTo || null, at ? 'scheduled' : 'sent', at ? utc(at) : null],
   );
-  if (Number(input.draft_id)) await query(`DELETE FROM mail_messages WHERE id = $1 AND account_id = $2 AND folder = 'drafts'`, [Number(input.draft_id), account.id]);
-  return sendJson(res, 201, { ok: true, id: row.id, provider_id: resendId, scheduled_at: at ? at.toISOString() : null });
+  return { id: /** @type {number} */ (row.id), resendId };
 }
 
 /** Cancel at the mail service, then turn the message back into a draft. @param {number} accountId @param {{ id: number, resend_id: string }} m */
