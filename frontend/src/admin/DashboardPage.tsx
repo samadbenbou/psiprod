@@ -32,7 +32,7 @@ type Overview = {
   quotes: { count: number; amount: number };
   purchases_due: number;
   expenses_due: number;
-  stock: { out: number; critical: number; alerts: { id: number; name: string; ref: string; stock: number; stock_min: number; unit: string }[] };
+  stock?: { out: number; critical: number; alerts: { id: number; name: string; ref: string; stock: number; stock_min: number; unit: string }[] };
   series: { month: string; revenue: number; collected: number; expenses: number }[];
   recent: DocSlim[];
 };
@@ -64,6 +64,8 @@ export function Dashboard() {
   const { user, can, has, refreshStats } = useAdmin();
   const allow = (s: Section, feature?: string) => can(s) && has(feature);
   const showBiz = allow("biz", "biz");
+  // The totals of the company: the API leaves them out of the overview for the other roles.
+  const showReports = showBiz && can("reports");
   const showTraffic = allow("analytics", "analytics");
   const showCareers = allow("careers", "careers");
   const showChat = allow("inbox", "chat");
@@ -143,7 +145,7 @@ export function Dashboard() {
           <AlertRow tone="red" icon="alert" to="/admin/sales/payments?tab=open" text={trn(biz.data.overdue.count, "{n} facture en retard de paiement", "{n} factures en retard de paiement")} value={money0(biz.data.overdue.amount)} />
         )}
         {chat.data && chat.data.needs_reply > 0 && <AlertRow tone="blue" icon="messages" to="/admin/chat" text={trn(chat.data.needs_reply, "{n} conversation de live chat attend une réponse", "{n} conversations de live chat attendent une réponse")} />}
-        {biz.data && biz.data.stock.out + biz.data.stock.critical > 0 && (
+        {biz.data?.stock && biz.data.stock.out + biz.data.stock.critical > 0 && (
           <AlertRow tone="amber" icon="box" to="/admin/stock?tab=critical" text={tr("Stock : {out} en rupture · {critical} en stock critique", { out: biz.data.stock.out, critical: biz.data.stock.critical })} />
         )}
         {careers.data && careers.data.new > 0 && <AlertRow tone="green" icon="userCheck" to="/admin/applications?status=new" text={trn(careers.data.new, "{n} nouvelle candidature à examiner", "{n} nouvelles candidatures à examiner")} />}
@@ -152,45 +154,47 @@ export function Dashboard() {
       {/* ---------------------------------------------------------------- billing */}
       {showBiz && (
         <section aria-labelledby="dash-biz" className="mt-6">
-          <SectionTitle id="dash-biz" title={tr("Activité commerciale {year}", { year })} to="/admin/statistics" link={tr("Statistiques")} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <StatTile label={tr("Revenu total (TTC)")} value={biz.data ? money0(biz.data.revenue) : "…"} icon="trendUp" tone="brand" trend={biz.data?.series.map((s) => s.revenue)} sub={biz.data ? tr("{amount} HT", { amount: money0(biz.data.revenue_ht) }) : undefined} to="/admin/sales/invoices" />
-            <StatTile label={tr("Dépenses")} value={biz.data ? money0(biz.data.expenses) : "…"} icon="receipt" sub={biz.data ? tr("Résultat HT : {amount}", { amount: money0(biz.data.profit) }) : undefined} to="/admin/purchases/expenses" />
+          <SectionTitle id="dash-biz" title={tr("Activité commerciale {year}", { year })} to={showReports ? "/admin/statistics" : undefined} link={tr("Statistiques")} />
+          <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", showReports && "xl:grid-cols-5")}>
+            {showReports && <StatTile label={tr("Revenu total (TTC)")} value={biz.data ? money0(biz.data.revenue) : "…"} icon="trendUp" tone="brand" trend={biz.data?.series.map((s) => s.revenue)} sub={biz.data ? tr("{amount} HT", { amount: money0(biz.data.revenue_ht) }) : undefined} to="/admin/sales/invoices" />}
+            {showReports && <StatTile label={tr("Dépenses")} value={biz.data ? money0(biz.data.expenses) : "…"} icon="receipt" sub={biz.data ? tr("Résultat HT : {amount}", { amount: money0(biz.data.profit) }) : undefined} to="/admin/purchases/expenses" />}
             <StatTile label={tr("Factures impayées")} value={biz.data ? String(biz.data.unpaid.count) : "…"} icon="invoice" tone="warning" sub={biz.data ? money0(biz.data.unpaid.amount) : undefined} to="/admin/sales/payments?tab=open" />
-            <StatTile label={tr("Total encaissé")} value={biz.data ? money0(biz.data.collected) : "…"} icon="wallet" tone="success" trend={biz.data?.series.map((s) => s.collected)} to="/admin/sales/payments" />
+            {showReports && <StatTile label={tr("Total encaissé")} value={biz.data ? money0(biz.data.collected) : "…"} icon="wallet" tone="success" trend={biz.data?.series.map((s) => s.collected)} to="/admin/sales/payments" />}
             <StatTile label={tr("Reste à recouvrer")} value={biz.data ? money0(biz.data.remaining) : "…"} icon="coins" tone={biz.data && biz.data.overdue.count ? "danger" : "default"} sub={biz.data ? tr("dont partiel : {amount}", { amount: money0(biz.data.partial_remaining) }) : undefined} to="/admin/sales/payments?tab=open" />
           </div>
 
-          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <ChartCard
-              title={tr("12 derniers mois")}
-              description={tr("Facturé (avoirs déduits), encaissé et dépensé — en MAD TTC.")}
-              legend={
-                <Legend
-                  items={[
-                    { name: "Facturé", color: SERIES[0] },
-                    { name: "Encaissé", color: SERIES[2] },
-                    { name: "Dépenses", color: SERIES[1] },
-                  ]}
-                />
-              }
-              table={biz.data ? { head: ["Mois", "Facturé", "Encaissé", "Dépenses"], rows: biz.data.series.map((s, i) => [months[i], money0(s.revenue), money0(s.collected), money0(s.expenses)]) } : undefined}
-            >
-              {biz.data ? (
-                <ColumnChart
-                  labels={months}
-                  format={money0}
-                  series={[
-                    { name: "Facturé", values: biz.data.series.map((s) => s.revenue), color: SERIES[0] },
-                    { name: "Encaissé", values: biz.data.series.map((s) => s.collected), color: SERIES[2] },
-                    { name: "Dépenses", values: biz.data.series.map((s) => s.expenses), color: SERIES[1] },
-                  ]}
-                />
-              ) : (
-                <div className="h-[260px] animate-pulse rounded-xl bg-fg/[0.04]" />
-              )}
-            </ChartCard>
-            <div className="grid grid-cols-1 content-start gap-6">
+          <div className={cn("mt-6 grid gap-6", showReports && "xl:grid-cols-[minmax(0,1fr)_380px]")}>
+            {showReports && (
+              <ChartCard
+                title={tr("12 derniers mois")}
+                description={tr("Facturé (avoirs déduits), encaissé et dépensé — en MAD TTC.")}
+                legend={
+                  <Legend
+                    items={[
+                      { name: "Facturé", color: SERIES[0] },
+                      { name: "Encaissé", color: SERIES[2] },
+                      { name: "Dépenses", color: SERIES[1] },
+                    ]}
+                  />
+                }
+                table={biz.data ? { head: ["Mois", "Facturé", "Encaissé", "Dépenses"], rows: biz.data.series.map((s, i) => [months[i], money0(s.revenue), money0(s.collected), money0(s.expenses)]) } : undefined}
+              >
+                {biz.data ? (
+                  <ColumnChart
+                    labels={months}
+                    format={money0}
+                    series={[
+                      { name: "Facturé", values: biz.data.series.map((s) => s.revenue), color: SERIES[0] },
+                      { name: "Encaissé", values: biz.data.series.map((s) => s.collected), color: SERIES[2] },
+                      { name: "Dépenses", values: biz.data.series.map((s) => s.expenses), color: SERIES[1] },
+                    ]}
+                  />
+                ) : (
+                  <div className="h-[260px] animate-pulse rounded-xl bg-fg/[0.04]" />
+                )}
+              </ChartCard>
+            )}
+            <div className={cn("grid grid-cols-1 content-start gap-6", !showReports && "xl:grid-cols-2")}>
               <DocListCard title={tr("Factures en retard")} empty={tr("Aucune facture en retard. 👌")} items={biz.data?.overdue.items} loading={biz.loading} to="/admin/sales/payments?tab=open" overdue />
               <DocListCard title={tr("Échéances à venir (15 j)")} empty={tr("Rien à encaisser dans les 15 prochains jours.")} items={biz.data?.due_soon} loading={biz.loading} to="/admin/sales/payments?tab=open" />
             </div>

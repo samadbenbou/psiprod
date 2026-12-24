@@ -3,7 +3,7 @@
  * Commercial module (PSIPROD SARL AU): sales, purchases, stock, staff, payments, statistics.
  *
  * Everything lives under /api/admin/biz/<resource>[/<id>[/<action>]] and is reachable by the
- * "admin" and "finance" roles (staff also by "hr", see roles.js). Amounts are stored in the
+ * "admin", "finance" and "commercial" roles (staff also by "hr", see roles.js). Amounts are stored in the
  * document's currency with fx_rate = value of 1 unit in MAD; dashboards and statistics convert to MAD.
  *
  * Documents (biz_documents.type):
@@ -22,6 +22,7 @@ import { fail, sendJson, jsonBody, queryOf, str, isEmail, escapeHtml, originOf }
 import { query, rows, one, scalar, getPool, ready, settingsAll, settingSet } from './db.js';
 import { logActivity } from './activity.js';
 import { mailConfigured, sendMail } from './mail.js';
+import { can } from './roles.js';
 import { forgetVerifications, verificationAction, verificationFor } from './verify.js';
 import { staffBankIds } from './bank-ids.js';
 import { clientCardsRoute, closeForm, publicClient, submitClientForm } from './client-cards.js';
@@ -1028,6 +1029,18 @@ export async function overview(q) {
   };
 }
 
+/**
+ * Overview for a role: the totals of the company need "reports", the stock alerts need "stock".
+ * @param {string | undefined} role @param {Awaited<ReturnType<typeof overview>>} o
+ */
+function overviewFor(role, o) {
+  /** @type {Partial<typeof o>} */
+  const out = { ...o };
+  if (!can(role, 'reports')) for (const k of /** @type {const} */ (['revenue', 'revenue_ht', 'expenses', 'expenses_ht', 'profit', 'collected', 'series'])) delete out[k];
+  if (!can(role, 'stock')) delete out.stock;
+  return out;
+}
+
 /** @param {Record<string, string | string[]>} q */
 async function statistics(q) {
   const now = today();
@@ -1317,7 +1330,7 @@ export async function bizRoute(req, res, me, seg, method) {
 
     // ------------------------------------------------------------ overview / stats
     case 'overview':
-      if (method === 'GET') return ok(await overview(q));
+      if (method === 'GET') return ok(overviewFor(me.role, await overview(q)));
       break;
     case 'stats':
       if (method === 'GET') return ok(await statistics(q));

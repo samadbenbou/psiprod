@@ -95,7 +95,7 @@ export async function notificationsRoute(req, res, me) {
     );
   }
 
-  if (inbox) {
+  if (can(me.role, 'tickets')) {
     const tickets = await rows(
       `SELECT t.id, t.name, t.subject, t.lang, t.needs_reply, t.status, m.id AS mid, m.created_at FROM tickets t
          JOIN LATERAL (SELECT id, created_at FROM ticket_messages WHERE ticket_id = t.id AND sender = 'client' ORDER BY id DESC LIMIT 1) m ON true

@@ -42,8 +42,8 @@ export const NAV: NavGroup[] = [
     id: "stock",
     title: "Stock & Catalogue",
     items: [
-      { to: "/admin/catalog", label: "Produits & Services", icon: "tag", section: "biz", feature: "biz", keywords: "products services catalog prices" },
-      { to: "/admin/stock", label: "Stock", icon: "box", section: "biz", feature: "biz", keywords: "inventory stock" },
+      { to: "/admin/catalog", label: "Produits & Services", icon: "tag", section: "stock", feature: "biz", keywords: "products services catalog prices" },
+      { to: "/admin/stock", label: "Stock", icon: "box", section: "stock", feature: "biz", keywords: "inventory stock" },
     ],
   },
   {
@@ -60,8 +60,8 @@ export const NAV: NavGroup[] = [
     id: "insights",
     title: "Pilotage",
     items: [
-      { to: "/admin/statistics", label: "Statistiques", icon: "bars", section: "biz", feature: "biz", keywords: "statistics reports revenue charts" },
-      { to: "/admin/business-settings", label: "Paramètres & Modèles", icon: "palette", section: "biz", feature: "biz", keywords: "invoice template logo stamp watermark numbering tva ice" },
+      { to: "/admin/statistics", label: "Statistiques", icon: "bars", section: "reports", feature: "biz", keywords: "statistics reports revenue charts" },
+      { to: "/admin/business-settings", label: "Paramètres & Modèles", icon: "palette", section: "bizsettings", feature: "biz", keywords: "invoice template logo stamp watermark numbering tva ice" },
     ],
   },
   {
@@ -120,7 +120,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox" },
       { to: "/admin/chat", label: "Live chat", icon: "chat", section: "inbox", feature: "chat", keywords: "live chat conversations visitors" },
-      { to: "/admin/tickets", label: "Complaints & support", icon: "alert", section: "inbox", feature: "tickets", keywords: "tickets complaints support réclamations شكايات" },
+      { to: "/admin/tickets", label: "Complaints & support", icon: "alert", section: "tickets", feature: "tickets", keywords: "tickets complaints support réclamations شكايات" },
       { to: "/admin/mail-accounts", label: "Comptes mail", icon: "mail", section: "users", feature: "mail", keywords: "webmail mailboxes email accounts boîtes mail psiprod mail.psiprod.com" },
     ],
   },

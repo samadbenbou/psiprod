@@ -99,10 +99,10 @@
   "en": "Bar at the bottom",
   "ar": "شريط في الأسفل"
  },
- "Blog, SEO, marketing tools, offers, online bookings, analytics, website texts and the inbox.": {
-  "fr": "Blog, SEO, outils marketing, offres, réservations en ligne, analytics, textes du site et messagerie.",
-  "en": "Blog, SEO, marketing tools, offers, online bookings, analytics, website texts and the inbox.",
-  "ar": "المدونة وSEO وأدوات التسويق والعروض والحجوزات والإحصائيات ونصوص الموقع والرسائل."
+ "Content, blog, SEO, marketing tools, offers, online bookings, analytics and website texts.": {
+  "fr": "Contenu, blog, SEO, outils marketing, offres, réservations en ligne, analytics et textes du site.",
+  "en": "Content, blog, SEO, marketing tools, offers, online bookings, analytics and website texts.",
+  "ar": "المحتوى والمدونة وSEO وأدوات التسويق والعروض والحجوزات والإحصائيات ونصوص الموقع."
  },
  "Booked": {
   "fr": "Réservé",

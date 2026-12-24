@@ -13,6 +13,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { useAdmin } from "../context";
+import type { Section } from "../roles";
 import { tr, uiLang } from "../i18n";
 import { Icon, IconButton, errorMessage, useFeedback } from "../ui";
 import { ProposalView, proposalSummary, type Proposal } from "./Cards";
@@ -242,7 +243,10 @@ const QUICK: Quick[] = [
 ];
 
 /** Questions in Darija that work at once: "who has not paid?", "how much did we make this month?". */
-const ASKS = ["شكون اللي ما خلصش؟", "شحال دخلنا هاد الشهر؟"];
+const ASKS: { text: string; need: Section }[] = [
+  { text: "شكون اللي ما خلصش؟", need: "biz" },
+  { text: "شحال دخلنا هاد الشهر؟", need: "reports" },
+];
 
 const SHORTCUTS: { to: string; icon: string; label: string; need: "biz" | "staff" }[] = [
   { to: "/admin/sales/quotes/new", icon: "quote", label: "Nouveau devis", need: "biz" },
@@ -717,7 +721,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                   </p>
                   {canBiz && (
                     <div className="psi-rise mt-5 flex flex-wrap justify-center gap-2" style={{ animationDelay: "0.2s" }}>
-                      {ASKS.map((q) => (
+                      {ASKS.filter((q) => can(q.need)).map(({ text: q }) => (
                         <button key={q} type="button" dir="rtl" lang="ar" onClick={() => void send({ text: q, images: [] })} className="rounded-full border border-brand/25 bg-brand/[0.05] px-3.5 py-2 text-[13.5px] font-medium text-brand-600 transition-colors hover:bg-brand/10 dark:text-red-300">
                           {q}
                         </button>
