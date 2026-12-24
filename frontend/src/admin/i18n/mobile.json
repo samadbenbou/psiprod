@@ -353,5 +353,15 @@
   "fr": "Tâches",
   "en": "Tasks",
   "ar": "المهام"
+ },
+ "Actualisation…": {
+  "fr": "Actualisation…",
+  "en": "Refreshing…",
+  "ar": "جارٍ التحديث…"
+ },
+ "Ce que vous avez écrit sans l'enregistrer sera perdu. Actualiser quand même ?": {
+  "fr": "Ce que vous avez écrit sans l'enregistrer sera perdu. Actualiser quand même ?",
+  "en": "What you typed without saving will be lost. Refresh anyway?",
+  "ar": "سيضيع ما كتبته دون حفظ. هل تريد التحديث رغم ذلك؟"
  }
 }

@@ -27,6 +27,8 @@ html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs);
 }
 html.admin-dark .app-tabs { --color-selected: #ff6b6d; }
 html.app-typing .app-tabs { display: none; }
+/* Circle that comes down when the page is pulled ; PullToRefresh.tsx sets its place above the page. */
+.app-pull { position: fixed; top: 0; left: 50%; z-index: 29; width: 2.5rem; height: 2.5rem; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
 .app-home { position: fixed; inset: var(--app-top) 0 var(--app-tabs); }
 
 /* Full-height screens end above the tab bar. */

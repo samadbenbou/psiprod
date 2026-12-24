@@ -6,6 +6,7 @@ import { OptionalPart } from "../components/PageError";
 import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { leavePush, syncPush } from "../lib/push";
+import { useRefresh } from "../lib/refresh";
 import { cn } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
@@ -552,6 +553,18 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
     return () => window.removeEventListener("keydown", h);
   }, []);
 
+  // Pulled down in the mobile app: the page is opened again, so that it loads its data again.
+  const [round, setRound] = useState(0);
+  const typed = useRef(false);
+  useEffect(() => {
+    typed.current = false;
+  }, [location.pathname, round]);
+  useRefresh(() => {
+    if ((typed.current || hasUnsavedChanges()) && !window.confirm(tr("Ce que vous avez écrit sans l'enregistrer sera perdu. Actualiser quand même ?"))) return;
+    setRound((r) => r + 1);
+    refreshStats();
+  });
+
   const logout = useCallback(async () => {
     await leavePush("admin").catch(() => {});
     try {
@@ -629,9 +642,9 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
 
         <main className={cn("transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", collapsed ? "lg:ps-[76px]" : "lg:ps-64")}>
           <TopBar onSearch={() => setPalette(true)} theme={theme} />
-          <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+          <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10" onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
             <Suspense fallback={<Loading />}>
-              <Routes>
+              <Routes key={round}>
                 <Route index element={<Dashboard />} />
                 {Object.values(RESOURCES).map((def) => (
                   <Route

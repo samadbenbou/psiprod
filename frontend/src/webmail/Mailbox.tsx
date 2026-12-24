@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ApiError } from "../lib/api";
+import { useRefresh } from "../lib/refresh";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -195,6 +196,18 @@ export function Mailbox() {
       toast(t("Could not open this message."), "err");
     }
   };
+
+  /** The open conversation, with the answers received since. */
+  const reopen = async () => {
+    const n = openSeq.current;
+    if (!open?.email) return;
+    const r = await call<{ email: EmailFull; thread: EmailFull[] }>(`mail/messages/${open.row.id}${threads ? "?thread=1" : ""}`);
+    if (n === openSeq.current) setOpen((o) => o && { ...o, email: r.email, thread: r.thread });
+  };
+  useRefresh(() => {
+    if (page === "contacts") loadContacts();
+    return Promise.all([loadRef.current(true), reopen()]);
+  });
 
   const act = async (rows: EmailRow[], action: MailAction, folderId?: number) => {
     await actIds(rows.flatMap((r) => r.thread_ids ?? [r.id]), action, folderId, !!open && rows.some((r) => r.id === open.row.id));
