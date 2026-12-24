@@ -12,6 +12,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../../lib/api";
+import { Sparkles } from "../../components/Sparkles";
 import { cn } from "../../lib/utils";
 import { useAdmin } from "../context";
 import { tr, uiLang } from "../i18n";
@@ -19,7 +20,7 @@ import { Icon, IconButton, errorMessage, useFeedback } from "../ui";
 import { ProposalView, proposalSummary, type Proposal } from "./Cards";
 import { CinScanBox, type ScanOutcome } from "./CinScan";
 import { AIcon } from "./icons";
-import { Orb, Sparkles, VoiceStage } from "./Orb";
+import { Orb, VoiceStage } from "./Orb";
 import { downscale, type Shot } from "./image";
 import { useSpeech, type SpeechError } from "./speech";
 import { hideButton, loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, setAssistantWide, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
@@ -323,7 +324,8 @@ export default function AssistantPanel() {
             }}
             style={at ?? { bottom: `max(calc(env(safe-area-inset-bottom, 0px) + ${mobile ? 16 : 24}px), ${(mobile ? 16 : 24) + lift}px)` }}
             className={cn(
-              "psi-fab group fixed z-[105] grid touch-none select-none place-items-center rounded-full text-white shadow-[0_12px_30px_-8px_rgba(237,33,35,0.65)] transition-[bottom,transform] duration-300",
+              // On phones the assistant opens from the top bar (components/PhoneBar.tsx).
+              "psi-fab group fixed max-lg:hidden z-[105] grid touch-none select-none place-items-center rounded-full text-white shadow-[0_12px_30px_-8px_rgba(237,33,35,0.65)] transition-[bottom,transform] duration-300",
               !drag.at && "end-4 sm:end-6",
               drag.dragging ? cn("cursor-grabbing", drag.onCross ? "invisible" : "scale-110") : "hover:scale-105 active:scale-95",
               mobile ? "h-12 w-12" : "h-14 w-14",

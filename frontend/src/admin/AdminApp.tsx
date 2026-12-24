@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "../components/Logo";
+import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { OptionalPart } from "../components/PageError";
 import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
@@ -233,7 +234,7 @@ function AccountMenu({ phone }: { phone?: boolean }) {
     <Dropdown
       button={(open, toggle) =>
         phone ? (
-          <button type="button" onClick={toggle} className="-me-1 grid h-10 w-10 place-items-center rounded-full" aria-label={tr("Compte")} aria-expanded={open}>
+          <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center rounded-full" aria-label={tr("Compte")} aria-expanded={open}>
             <Avatar name={user?.name ?? ""} src={user?.avatar} size={32} />
           </button>
         ) : (
@@ -363,7 +364,7 @@ const TITLES: Record<string, string> = Object.fromEntries(NAV.flatMap((g) => g.i
 function AccountBar() {
   const inSection = new URLSearchParams(useLocation().search).has("s");
   return (
-    <header className="app-bar app-bar-plain sticky top-0 z-30 flex h-14 items-center bg-canvas px-4 text-fg lg:hidden">
+    <header className="app-bar app-bar-plain sticky top-0 z-30 flex h-16 items-center bg-canvas px-4 text-fg lg:hidden">
       <Link to={inSection ? "/admin/account" : pageBefore("/admin")} aria-label={tr("Retour")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
         <Icon name="back" className="h-6 w-6" /> {inSection && tr("Mon compte")}
       </Link>
@@ -480,25 +481,21 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
         {account ? (
           <AccountBar />
         ) : (
-          <header className="app-bar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
-            {/* The menu button is on the side the menu opens from: left, or right in Arabic. */}
-            <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Ouvrir le menu")}>
-                <Icon name="menu" />
-                <MenuDot />
-              </button>
-              <Link to="/admin">
-                <Logo className="h-8 w-auto text-fg max-[359px]:hidden" />
-                <LogoMark className="h-8 w-8 min-[360px]:hidden" />
-              </Link>
-            </div>
-            <div className="flex items-center gap-1">
-              <button type="button" onClick={() => setPalette(true)} aria-label={tr("Rechercher")} title={tr("Rechercher")} className="grid h-10 w-10 place-items-center rounded-full text-fg/65 hover:bg-brand/10 hover:text-fg">
-                <Icon name="search" className="h-[18px] w-[18px]" />
-              </button>
-              <NotificationBell compact />
-              <AccountMenu phone />
-            </div>
+          <header className={cn(phoneBarCls, "sticky top-0 z-30 lg:hidden")}>
+            <PhoneBar
+              start={
+                /* On the side the menu opens from: left, or right in Arabic. */
+                <button type="button" onClick={() => setMenu(true)} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full active:bg-brand/10" aria-label={tr("Ouvrir le menu")}>
+                  <Icon name="menu" />
+                  <MenuDot />
+                </button>
+              }
+              search={tr("Rechercher")}
+              onSearch={() => setPalette(true)}
+              account={<AccountMenu phone />}
+              bell={<NotificationBell compact />}
+              assistant={features.includes("assistant") && <AssistantButton />}
+            />
           </header>
         )}
         <AnimatePresence>

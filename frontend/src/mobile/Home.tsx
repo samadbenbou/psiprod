@@ -12,11 +12,13 @@ import { CommandPalette, CreateMenu } from "../admin/shell-parts";
 import { Card } from "../admin/ui";
 import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, toWall } from "../calendar/time";
 import type { CalItem, Me } from "../calendar/types";
-import { Logo } from "../components/Logo";
+import { Logo, LogoMark } from "../components/Logo";
+import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { ApiError, api } from "../lib/api";
 import { setMyAdmin } from "../lib/my-admin";
 import { syncPush } from "../lib/push";
 import { useSplash } from "../lib/splash";
+import { cn } from "../lib/utils";
 import type { ListState } from "../webmail/types";
 import "./ionic";
 import { FaceIdCard } from "./FaceIdCard";
@@ -115,7 +117,7 @@ export default function Home() {
       {admin ? (
         <AdminFrame b={admin} />
       ) : (
-        <Bar>{suite && <Shortcuts to="/mail/settings" name={suite.name} onSearch={() => void navigate("/mail", { state: { search: true } })} />}</Bar>
+        <Bar>{suite ? <Shortcuts to="/mail/settings" name={suite.name} onSearch={() => void navigate("/mail", { state: { search: true } })} /> : undefined}</Bar>
       )}
       <ion-content class="flex-1">
         <ion-refresher slot="fixed" onionRefresh={(e) => void load().finally(() => e.detail.complete())}>
@@ -190,26 +192,28 @@ export default function Home() {
 }
 
 function Bar({ children }: { children?: ReactNode }) {
-  return (
-    <header className="app-bar relative z-30 flex h-14 shrink-0 items-center justify-between gap-1 border-b border-fg/[0.07] bg-surface px-4">
-      <Logo className="h-8 w-auto text-fg" />
-      <div className="flex items-center gap-1">{children}</div>
-    </header>
-  );
+  return <header className={cn(phoneBarCls, "relative z-30 shrink-0")}>{children ?? <Logo className="ms-1 h-8 w-auto" />}</header>;
 }
 
-/** Search, bell (`children`) and picture, in the same order as in Mail, Calendar and the admin. */
-function Shortcuts({ to, name, src, onSearch, children }: { to: string; name: string; src?: string; onSearch: () => void; children?: ReactNode }) {
+/** The same bar as in Mail, Calendar and the admin; this page has no menu, so the logo takes its place. */
+function Shortcuts({ to, name, src, onSearch, bell, assistant }: { to: string; name: string; src?: string; onSearch: () => void; bell?: ReactNode; assistant?: ReactNode }) {
   return (
-    <>
-      <button type="button" onClick={onSearch} aria-label={tr("Rechercher")} className="grid h-10 w-10 place-items-center rounded-full text-fg/65 active:bg-brand/10">
-        <Icon name="search" className="h-[18px] w-[18px]" />
-      </button>
-      {children}
-      <Link to={to} aria-label={tr("Compte")} className="-me-1 grid h-10 w-10 place-items-center rounded-full">
-        <Avatar name={name} src={src} size={32} />
-      </Link>
-    </>
+    <PhoneBar
+      start={
+        <span className="grid h-10 w-10 shrink-0 place-items-center">
+          <LogoMark className="h-7 w-7" />
+        </span>
+      }
+      search={tr("Rechercher")}
+      onSearch={onSearch}
+      account={
+        <Link to={to} aria-label={tr("Compte")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full">
+          <Avatar name={name} src={src} size={32} />
+        </Link>
+      }
+      bell={bell}
+      assistant={assistant}
+    />
   );
 }
 
@@ -233,9 +237,7 @@ function AdminFrame({ b }: { b: Business }) {
     <AdminCtx.Provider value={ctx}>
       <NotificationsProvider>
         <Bar>
-          <Shortcuts to="/admin/account" name={b.user.name} src={b.user.avatar} onSearch={() => setSearching(true)}>
-            <NotificationBell compact />
-          </Shortcuts>
+          <Shortcuts to="/admin/account" name={b.user.name} src={b.user.avatar} onSearch={() => setSearching(true)} bell={<NotificationBell compact />} assistant={b.features.includes("assistant") && <AssistantButton />} />
         </Bar>
         <CommandPalette open={searching} onClose={() => setSearching(false)} />
         <CreateMenu floating />
