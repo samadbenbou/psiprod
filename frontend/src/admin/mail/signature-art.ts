@@ -9,13 +9,13 @@ export type SignaturePerson = { name: string; title: string; phone: string; emai
 const ART = "/media/brand/signature";
 const SCALE = 3;
 const WIDTH = 300;
-const HEIGHT = 100;
+const HEIGHT = 105;
 const PIECES: Record<keyof SignaturePieces, [number, number, number, number]> = {
-  photo: [0, 0, 80, 100],
-  name: [80, 0, 220, 39],
-  phone: [80, 39, 86, 14],
-  email: [166, 39, 134, 14],
-  address: [80, 53, 220, 14],
+  photo: [0, 0, 80, 105],
+  name: [80, 0, 220, 44],
+  phone: [80, 44, 86, 14],
+  email: [166, 44, 134, 14],
+  address: [80, 58, 220, 14],
 };
 
 async function picture(src: string) {
@@ -58,7 +58,7 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
   g.fillRect(0, 0, WIDTH, HEIGHT);
   if (art) g.drawImage(art, 0, 0, WIDTH, HEIGHT);
 
-  const [cx, cy, r] = [40, 50, 28];
+  const [cx, cy, r] = [40, 39, 28];
   if (face) {
     g.save();
     g.beginPath();
@@ -77,12 +77,16 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
   g.fillStyle = "#fff";
   line(g, p.name.toUpperCase(), 80, 22, 208, 14, 700, 0.3);
   line(g, p.title, 80, 34, 208, 9.5, 500, 0.1);
+  // Like the line above the icons, which is part of their pictures.
+  g.fillStyle = "rgba(255, 255, 255, 0.35)";
+  g.fillRect(80, 41, 206, 0.75);
+  g.fillStyle = "#fff";
   // Phone and e-mail on one line. Without a phone number, the e-mail starts at the left.
   const phone = p.phone.replace(/\(0\)\s*/, "");
   const left = phone ? 172 : 80;
-  if (phone) line(g, phone, 80, 49, 84, 9.5, 500);
-  line(g, p.email, left, 49, 288 - left, 9.5, 500);
-  line(g, p.address, 80, 62, 208, 9, 400);
+  if (phone) line(g, phone, 80, 54.5, 84, 9.5, 500);
+  line(g, p.email, left, 54.5, 288 - left, 9.5, 500);
+  line(g, p.address, 80, 67.5, 208, 9, 400);
 
   const cut = ([left, top, w, h]: [number, number, number, number]) => {
     const c = document.createElement("canvas");

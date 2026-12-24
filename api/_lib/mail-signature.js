@@ -46,8 +46,8 @@ export function signatureHtml(p) {
   const row = `<table ${table} width="220" style="border-collapse:collapse"><tr>`;
   return (
     `<table ${table} dir="ltr" width="300" bgcolor="#0a0a0b" style="border-collapse:separate;width:300px;background-color:#0a0a0b;color:#ffffff;border-radius:12px;font-family:Arial,Helvetica,sans-serif"><tr>` +
-    `<td valign="top" ${cell}>${img(p.pieces.photo, 80, 100, 'PSIPROD', SITE, 'border-radius:12px 0 0 12px')}</td>` +
-    `<td valign="top" ${cell}>${img(p.pieces.name, 220, 39, [p.name, p.title].filter(Boolean).join(', '), SITE, 'border-radius:0 12px 0 0')}` +
+    `<td valign="top" ${cell}>${img(p.pieces.photo, 80, 105, 'PSIPROD', SITE, 'border-radius:12px 0 0 12px')}</td>` +
+    `<td valign="top" ${cell}>${img(p.pieces.name, 220, 44, [p.name, p.title].filter(Boolean).join(', '), SITE, 'border-radius:0 12px 0 0')}` +
     `${row}<td ${cell}>${img(p.pieces.phone, 86, 14, phone, tel ? `tel:${tel}` : `mailto:${p.email}`)}</td>` +
     `<td ${cell}>${img(p.pieces.email, 134, 14, p.email, `mailto:${p.email}`)}</td></tr></table>` +
     `${img(p.pieces.address, 220, 14, address, address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`PSIPROD, ${address}`)}` : SITE)}` +
