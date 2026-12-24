@@ -3,22 +3,27 @@ import { Icon } from "../admin/icons";
 import { tr } from "../admin/i18n";
 import { canRefresh, refreshAll } from "../lib/refresh";
 
-/** Distance of the circle that starts the refresh, and the furthest it goes. */
-const TRIGGER = 64;
-const MAX = 96;
+/** Distance of the circle that starts the refresh, and the furthest it goes. The page follows the finger at this pace. */
+const TRIGGER = 52;
+const MAX = 90;
+const PACE = 0.6;
+/** Finger movement before the page follows. */
+const SLACK = 8;
 /** Shortest time the circle turns, so that a fast answer is still seen. */
 const MIN_MS = 700;
 
-/** Only a page scrolled to its top can be pulled, never a dialog, a drawer or something being dragged. */
-function pullable(target: EventTarget | null) {
-  if (!(target instanceof Element) || !canRefresh() || window.scrollY > 0) return false;
+/** What scrolls under the finger, or null where nothing can be pulled: a dialog, a drawer or something being dragged. */
+function scrollersOf(target: EventTarget | null) {
+  if (!(target instanceof Element) || !canRefresh()) return null;
   // The home page has the refresher of Ionic.
-  if (target.closest("ion-content, input[type=range], [data-no-pull]") || document.querySelector('[aria-modal="true"]')) return false;
+  if (target.closest("ion-content, input[type=range], [data-no-pull]") || document.querySelector('[aria-modal="true"]')) return null;
+  const list: Element[] = [];
   for (let el: Element | null = target; el && el !== document.body; el = el.parentElement) {
     const css = getComputedStyle(el);
-    if (css.position === "fixed" || css.touchAction === "none" || el.scrollTop > 0) return false;
+    if (css.position === "fixed" || css.touchAction === "none") return null;
+    if (/auto|scroll/.test(css.overflowY)) list.push(el);
   }
-  return true;
+  return list;
 }
 
 /** Pull the page down to load it again, in Mail, Calendar, Tasks and the admin. The header and the tab bar do not move. */
@@ -31,6 +36,7 @@ export function PullToRefresh() {
     let pulling = false;
     let running = false;
     let shown = 0;
+    let scrollers: Element[] = [];
     /** What slides down under the header. */
     let page: HTMLElement | null = null;
 
@@ -40,30 +46,30 @@ export function PullToRefresh() {
       if (!el) return;
       el.style.transition = animate ? "transform 0.25s, opacity 0.25s" : "none";
       el.style.transform = `translate(-50%, ${y}px) rotate(${Math.round(y * 3)}deg)`;
-      el.style.opacity = String(Math.min(1, Math.max(0, y - 24) / 30));
+      el.style.opacity = String(Math.min(1, Math.max(0, y - 16) / 30));
       if (!page) return;
       page.style.transition = animate ? "transform 0.25s" : "none";
       page.style.transform = y ? `translateY(${y}px)` : "";
     };
     const move = (e: TouchEvent) => {
-      if (!from || e.touches.length > 1) return end(true);
-      const x = e.touches[0].clientX - from.x;
-      const y = e.touches[0].clientY - from.y;
+      if (!from) return;
+      if (e.touches.length > 1) return end(true);
+      const { clientX, clientY } = e.touches[0];
       if (!pulling) {
-        if (y <= 0 || Math.abs(x) >= y) {
-          // Scrolling down the page, or a swipe to the side.
-          if (Math.hypot(x, y) > 4) end(true);
+        // The pull starts where the page reaches its top, also in the middle of a gesture that was scrolling it.
+        if (window.scrollY > 0 || scrollers.some((s) => s.scrollTop > 0) || clientY < from.y) {
+          from = { x: clientX, y: clientY };
           return;
         }
-        if (y > 10) pulling = true;
+        const x = Math.abs(clientX - from.x);
+        if (x > SLACK && x > clientY - from.y) return end(true); // a swipe to the side
+        if (clientY - from.y > SLACK) pulling = true;
       }
-      // Once the browser scrolls by itself, the gesture is no longer ours.
-      if (!e.cancelable) return end(true);
-      e.preventDefault();
-      if (pulling) show(Math.min(MAX, Math.max(0, y - 10) * 0.5), false);
+      // Stops the browser from moving the whole page, header included.
+      if (e.cancelable && clientY >= from.y) e.preventDefault();
+      if (pulling) show(Math.min(MAX, Math.max(0, clientY - from.y - SLACK) * PACE), false);
     };
     const end = (cancel: boolean) => {
-      document.removeEventListener("touchmove", move);
       const go = pulling && !cancel && shown >= TRIGGER;
       from = null;
       pulling = false;
@@ -81,16 +87,20 @@ export function PullToRefresh() {
       show(0, true);
     };
     const start = (e: TouchEvent) => {
-      if (running || e.touches.length > 1 || !pullable(e.target)) return;
+      if (running || e.touches.length > 1) return;
+      const list = scrollersOf(e.target);
+      if (!list) return;
       page = document.querySelector("main");
+      scrollers = page ? [page, ...list] : list;
       // The circle comes down into the space opened above the page: 12 px from its top while it turns.
       if (page && circle.current) circle.current.style.top = `${page.getBoundingClientRect().top + 12 - TRIGGER}px`;
       from = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      document.addEventListener("touchmove", move, { passive: false });
     };
     const up = () => from && end(false);
     const lost = () => from && end(true);
     document.addEventListener("touchstart", start, { passive: true });
+    // Always there: iPhones ignore a listener added once the finger is down.
+    document.addEventListener("touchmove", move, { passive: false });
     document.addEventListener("touchend", up);
     document.addEventListener("touchcancel", lost);
     return () => {

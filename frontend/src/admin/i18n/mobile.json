@@ -363,5 +363,10 @@
   "fr": "Ce que vous avez écrit sans l'enregistrer sera perdu. Actualiser quand même ?",
   "en": "What you typed without saving will be lost. Refresh anyway?",
   "ar": "سيضيع ما كتبته دون حفظ. هل تريد التحديث رغم ذلك؟"
+ },
+ "{n} à voir": {
+  "fr": "{n} à voir",
+  "en": "{n} to see",
+  "ar": "{n} في انتظارك"
  }
 }

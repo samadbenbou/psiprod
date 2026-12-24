@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { scrollToTop } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
 import { Alert } from "../biz/components";
 import { tr, uiLocale, useUiLang } from "../i18n";
@@ -150,7 +151,7 @@ export default function EditorPage() {
     if (t !== draft.type) setDraft((d) => ({ ...d, type: t, dynamic: typeDef(t).mode !== "never", content: defaultContent(t) }));
     setTouched(false);
     setStep(1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop("smooth");
   };
 
   const goDesign = () => {
@@ -160,7 +161,7 @@ export default function EditorPage() {
       return;
     }
     setStep(2);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop("smooth");
   };
 
   const save = async () => {

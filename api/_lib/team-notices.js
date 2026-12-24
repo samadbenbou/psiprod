@@ -144,6 +144,7 @@ export async function noticesOf(me, limit = 30) {
     return {
       id: n.id,
       change: n.change,
+      kind: n.kind,
       label,
       title: n.title,
       note: n.yours ? `${TEXT[lang].yours} ${n.yours}` : '',

@@ -13,6 +13,7 @@ import type { CalItem, Me } from "../calendar/types";
 import { Logo } from "../components/Logo";
 import { ApiError, api } from "../lib/api";
 import { syncPush } from "../lib/push";
+import { useSplash } from "../lib/splash";
 import type { ListState } from "../webmail/types";
 import "./ionic";
 import { FaceIdCard } from "./FaceIdCard";
@@ -86,6 +87,8 @@ export default function Home() {
       document.removeEventListener("visibilitychange", again);
     };
   }, [load]);
+
+  useSplash(intro || (business !== undefined && office !== undefined));
 
   const hour = new Date().getHours();
   const hello = tr(hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir");

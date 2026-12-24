@@ -8,6 +8,7 @@ html.in-app {
   --ion-text-color: var(--color-fg);
   --ion-color-primary: var(--color-brand);
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
 }
 html.in-app.app-typing { --app-tabs: 0px; }
 html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs); overscroll-behavior-y: none; }
@@ -27,6 +28,13 @@ html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs);
 }
 html.admin-dark .app-tabs { --color-selected: #ff6b6d; }
 html.app-typing .app-tabs { display: none; }
+/* The admin scrolls under its header, inside its own frame: when the whole page scrolls, iPhones pull the header down with it. */
+html.in-app .app-shell { display: flex; flex-direction: column; height: calc(100dvh - var(--app-top) - var(--app-tabs)); min-height: 0; }
+html.in-app .app-shell > header { position: relative; top: 0; flex-shrink: 0; }
+html.in-app .app-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; }
+html.in-app .app-scroll > .sticky.top-0 { top: 0; }
+html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
+
 /* Circle that comes down when the page is pulled ; PullToRefresh.tsx sets its place above the page. */
 .app-pull { position: fixed; top: 0; left: 50%; z-index: 29; width: 2.5rem; height: 2.5rem; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
 .app-home { position: fixed; inset: var(--app-top) 0 var(--app-tabs); }
@@ -44,7 +52,6 @@ html.in-app aside.fixed.inset-y-0 { top: var(--app-top); bottom: var(--app-tabs)
 html.in-app .fixed.inset-0 { top: var(--app-top); border-bottom: var(--app-bottom) solid var(--color-surface); }
 
 /* Save bars and messages float above the tab bar. */
-html.in-app .sticky.bottom-4 { bottom: calc(1rem + var(--app-tabs)); }
 html.in-app .fixed:is(.bottom-4, .bottom-5) { bottom: calc(1rem + var(--app-tabs)); }
 
 /* iPhones zoom into smaller fields when typing. */

@@ -11,9 +11,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../lib/api";
+import { setBadge } from "../lib/badges";
 import { cn } from "../lib/utils";
 import { useAdmin } from "./context";
-import { URGENT_BADGES, type NavBadge } from "./nav";
+import { URGENT_BADGES, waiting, type NavBadge } from "./nav";
 import { useStoredState } from "./theme";
 import { Icon } from "./ui";
 import { tr, trNode } from "./i18n";
@@ -251,6 +252,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     try {
       const f = await api<Feed>("admin/notifications");
       setFeed(f);
+      setBadge("admin", waiting(f.counts));
       const keys = f.items.map((n) => n.key);
       if (known.current === null) {
         known.current = new Set(keys);
