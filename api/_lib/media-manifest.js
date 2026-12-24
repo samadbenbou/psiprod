@@ -97,6 +97,38 @@ export default [
   "size": 176948
  },
  {
+  "path": "/media/brand/signature/banner.jpg",
+  "size": 11278
+ },
+ {
+  "path": "/media/brand/signature/facebook.jpg",
+  "size": 2463
+ },
+ {
+  "path": "/media/brand/signature/instagram.jpg",
+  "size": 2747
+ },
+ {
+  "path": "/media/brand/signature/linkedin.jpg",
+  "size": 2539
+ },
+ {
+  "path": "/media/brand/signature/mark.png",
+  "size": 44168
+ },
+ {
+  "path": "/media/brand/signature/site.jpg",
+  "size": 5896
+ },
+ {
+  "path": "/media/brand/signature/tiktok.jpg",
+  "size": 2403
+ },
+ {
+  "path": "/media/brand/signature/youtube.jpg",
+  "size": 2451
+ },
+ {
   "path": "/media/clients/auto-hall.png",
   "size": 22063
  },

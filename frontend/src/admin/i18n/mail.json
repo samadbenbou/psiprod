@@ -93,5 +93,80 @@
   "fr": "Budget",
   "en": "Budget",
   "ar": "الميزانية"
+ },
+ "Signatures": {
+  "fr": "Signatures",
+  "en": "Signatures",
+  "ar": "التوقيعات"
+ },
+ "Signatures e-mail de l'équipe": {
+  "fr": "Signatures e-mail de l'équipe",
+  "en": "Team email signatures",
+  "ar": "توقيعات البريد للفريق"
+ },
+ "Chaque signature est faite avec le profil de la personne (Mon compte) et les réseaux sociaux du site. Elle s'ajoute aux nouveaux messages ; les signatures personnelles sont gardées.": {
+  "fr": "Chaque signature est faite avec le profil de la personne (Mon compte) et les réseaux sociaux du site. Elle s'ajoute aux nouveaux messages ; les signatures personnelles sont gardées.",
+  "en": "Each signature is made from the person's profile (My account) and the website's social networks. It is added to new messages; personal signatures are kept.",
+  "ar": "يُنشأ كل توقيع من ملف الشخص (حسابي) وشبكات الموقع الاجتماعية. يُضاف إلى الرسائل الجديدة، وتبقى التوقيعات الشخصية محفوظة."
+ },
+ "Montrer la photo de la personne": {
+  "fr": "Montrer la photo de la personne",
+  "en": "Show the person's photo",
+  "ar": "إظهار صورة الشخص"
+ },
+ "Sans photo, le logo PSIPROD est affiché.": {
+  "fr": "Sans photo, le logo PSIPROD est affiché.",
+  "en": "Without a photo, the PSIPROD logo is shown.",
+  "ar": "بدون صورة، يظهر شعار PSIPROD."
+ },
+ "Ne pas changer": {
+  "fr": "Ne pas changer",
+  "en": "Leave unchanged",
+  "ar": "بدون تغيير"
+ },
+ "PSIPROD (sans nom)": {
+  "fr": "PSIPROD (sans nom)",
+  "en": "PSIPROD (no name)",
+  "ar": "PSIPROD (بدون اسم)"
+ },
+ "Installée": {
+  "fr": "Installée",
+  "en": "Installed",
+  "ar": "مثبّت"
+ },
+ "Installer ({n})": {
+  "fr": "Installer ({n})",
+  "en": "Install ({n})",
+  "ar": "تثبيت ({n})"
+ },
+ "{n} signature(s) installée(s)": {
+  "fr": "{n} signature(s) installée(s)",
+  "en": "{n} signature(s) installed",
+  "ar": "تم تثبيت {n} توقيع"
+ },
+ "Voir la signature de {email}": {
+  "fr": "Voir la signature de {email}",
+  "en": "Preview the signature of {email}",
+  "ar": "معاينة توقيع {email}"
+ },
+ "Signature de {email}": {
+  "fr": "Signature de {email}",
+  "en": "Signature for {email}",
+  "ar": "توقيع {email}"
+ },
+ "Il manque dans le profil : {list}": {
+  "fr": "Il manque dans le profil : {list}",
+  "en": "Missing in the profile: {list}",
+  "ar": "ناقص في الملف: {list}"
+ },
+ "téléphone": {
+  "fr": "téléphone",
+  "en": "phone",
+  "ar": "الهاتف"
+ },
+ "fonction": {
+  "fr": "fonction",
+  "en": "job title",
+  "ar": "المسمى الوظيفي"
  }
 }
