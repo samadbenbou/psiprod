@@ -28,6 +28,7 @@ import { categoryOf, unsubscribeOf } from './webmail-category.js';
 import { contactsRoute } from './webmail-contacts.js';
 import { subscriptionsRoute } from './webmail-subscriptions.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
+import { pushToAdmins } from './push.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
 import { attachmentRoute, receivedMessage, receivingRoute } from './webmail-receiving.js';
 import { isSpamFor } from './webmail-spam.js';
@@ -219,8 +220,26 @@ async function storeInMailbox(account, f, receivedId) {
   }
 
   const note = { title: f.fromName || f.from, body: f.subject, url: '/mail', tag: `mail-${row.id}`, channel: /** @type {const} */ ('mail') };
-  if (!isSpam) waitUntil(pushNewMail(account.id, note).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
+  if (!isSpam) waitUntil(tellOfMail(account.id, f, note, category).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
   return { ok: true, id: row.id };
+}
+
+/**
+ * A new mail on the devices of its mailbox. contact@ belongs to the whole team: the admin users are told too, whatever mailbox is open on their phone,
+ * and once per device. The answer of a client to a website message goes to those who read these messages, other mails (except promotions) to administrators.
+ * @param {number} accountId @param {ReturnType<typeof inboundFields>} f @param {import('./push.js').Note} note @param {string} category
+ */
+async function tellOfMail(accountId, f, note, category) {
+  const shared = await one('SELECT 1 AS ok FROM mail_accounts WHERE id = $1 AND email = $2', [accountId, WEBSITE_MAILBOX]);
+  if (!shared || category) return pushNewMail(accountId, note);
+  const asked = await one(
+    `SELECT m.id FROM messages m WHERE lower(m.email) = lower($2) AND EXISTS (SELECT 1 FROM mail_messages s
+        WHERE s.account_id = $1 AND s.direction = 'outbound' AND s.folder NOT IN ('drafts', 'scheduled') AND s.in_reply_to LIKE '<website-' || m.id || '-%') ORDER BY m.id DESC LIMIT 1`,
+    [accountId, f.from],
+  );
+  const section = asked ? 'inbox' : 'users';
+  pushToAdmins(section, asked ? 'answer' : 'mail', { name: note.title, text: note.body, url: asked ? `/admin/messages?id=${asked.id}` : note.url, tag: note.tag });
+  return pushNewMail(accountId, note, section);
 }
 
 /** Mailbox of the messages that have no mailbox of their own. @returns {Promise<{ id: number } | null>} */

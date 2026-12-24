@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "../admin/icons";
 import { tr } from "../admin/i18n";
-import { disablePush, enablePush, pushEnabled, pushSupport } from "../lib/push";
+import { disablePush, enablePush, pushEnabled, pushSupport, testPush } from "../lib/push";
 
 type State = "on" | "off" | "install" | "no";
 
@@ -10,6 +10,7 @@ export function NotificationsCard() {
   const [state, setState] = useState<State>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [tested, setTested] = useState(false);
 
   useEffect(() => {
     void (async () => {
@@ -18,8 +19,19 @@ export function NotificationsCard() {
     })().catch(() => setState("no"));
   }, []);
 
+  const test = async () => {
+    setBusy(true);
+    setError("");
+    setTested(false);
+    const sent = await testPush().catch(() => false);
+    setTested(sent);
+    if (!sent) setError(tr("Le test n'a pas pu être envoyé. Désactivez puis réactivez les notifications, et réessayez."));
+    setBusy(false);
+  };
+
   const change = async (next: "on" | "off") => {
     setBusy(true);
+    setTested(false);
     setError("");
     try {
       await (next === "on" ? enablePush() : disablePush());
@@ -43,6 +55,11 @@ export function NotificationsCard() {
           <p className="mt-1 text-[13px] text-fg/55">
             {tr(state === "no" ? "Cet appareil ne peut pas recevoir de notifications." : state === "install" ? "Sur iPhone, ajoutez d'abord cette page à l'écran d'accueil (Partager > Sur l'écran d'accueil), puis ouvrez PSIPROD depuis son icône." : "Demandes de devis, réservations, live chat, messages du site, candidatures, nouveaux e-mails et calendrier.")}
           </p>
+          {on && (
+            <button type="button" disabled={busy} onClick={() => void test()} className="me-2 mt-3 inline-flex h-10 items-center rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-60">
+              {tr("Envoyer un test")}
+            </button>
+          )}
           {(state === "on" || state === "off") && (
             <button
               type="button"
@@ -52,6 +69,11 @@ export function NotificationsCard() {
             >
               {tr(on ? "Désactiver" : "Activer les notifications")}
             </button>
+          )}
+          {tested && (
+            <p role="status" className="mt-3 text-[13px] text-fg/70">
+              {tr("Test envoyé. Il doit apparaître dans quelques secondes. Sinon, autorisez PSIPROD dans les réglages de notifications du téléphone.")}
+            </p>
           )}
           {error && (
             <p role="alert" className="mt-3 text-[13px] text-brand-600">

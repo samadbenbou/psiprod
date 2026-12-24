@@ -28,6 +28,7 @@ import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, s3FileR
 import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
 import { FEATURES, can, requireSection } from './_lib/roles.js';
 import { recentActivity } from './_lib/activity.js';
+import { accountingRoute } from './_lib/accounting.js';
 import { bizRoute, publicDocRoute } from './_lib/business.js';
 import { applicationsAdminRoute, careersPublicRoute } from './_lib/careers.js';
 import { analyticsAdminRoute, recordEvent, trackRoute } from './_lib/analytics.js';
@@ -205,6 +206,7 @@ async function route(req, res) {
 
     // Modules with their own routers (they read the request body themselves).
     if (res2 === 'biz') return bizRoute(req, res, me, seg, method);
+    if (res2 === 'accounting') return accountingRoute(req, res, me, seg, method);
     if (res2 === 'applications') return applicationsAdminRoute(req, res, me, seg, method);
     if (res2 === 'analytics') return analyticsAdminRoute(req, res, me, seg, method);
     if (res2 === 'subscribers' || res2 === 'marketing') return marketingAdminRoute(req, res, me, seg, method);
@@ -251,7 +253,7 @@ async function route(req, res) {
         const sectionOfEntity = {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
           client: 'biz', supplier: 'biz', item: 'stock', stock: 'stock', biz_settings: 'bizsettings', email: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
-          contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz',
+          contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz', accounting: 'accounting',
           order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'tickets',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);

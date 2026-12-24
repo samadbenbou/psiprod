@@ -9,7 +9,7 @@
  *  5. CNSS salarié 4.48 % of SBI capped at 6 000; AMO 2.26 % of SBI (no cap); CIMR optional.
  *  6. Frais professionnels: 35 % of SBI when the annual SBI (×12) is ≤ 78 000, else 25 %, capped at 35 000 / 12 per month.
  *  7. Salaire net imposable (SNI) = SBI − CNSS − AMO − CIMR − frais professionnels.
- *  8. IR = SNI × rate − deduction of the bracket (monthly 2025 scale), minus 41.67 per dependant (max 6), never below 0.
+ *  8. IR = SNI × rate − deduction of the bracket (monthly 2025 scale), minus 50 per dependant (max 6), never below 0.
  *  9. Net = SBI − CNSS − AMO − CIMR − IR + indemnités non imposables; net à payer = net − avances / retenues diverses.
  * Employer charges (information): CNSS 8.98 % capped, allocations familiales 6.40 %, TFP 1.60 %, AMO 4.11 %.
  */
