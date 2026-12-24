@@ -352,10 +352,8 @@ html:is(.admin-mode, .webmail-mode) button:active:not(:disabled, .w-full, .psi-f
 html:is(.admin-mode, .webmail-mode) :is(a[href], button.w-full):active:not(:disabled) { scale: 0.98; }
 
 /* The line of "Create" under the finger. */
-.create-menu [role="menuitem"] { color: var(--color-fg); }
-.create-menu [data-over] { background: color-mix(in oklab, var(--color-brand) 88%, transparent); color: #fff; scale: 1.03; box-shadow: 0 8px 20px -10px rgb(237 33 35 / 0.7); }
-.create-menu [data-over] :is(svg, span) { color: #fff; }
-.create-menu [data-over] .bg-brand\/10 { background: rgb(255 255 255 / 0.2); }
+.create-menu [role="menuitem"] { color: var(--color-fg); border-radius: 14px; }
+.create-menu [role="menuitem"]:is([data-over], :hover, :focus-visible) { background: color-mix(in oklab, var(--color-fg) 12%, transparent); }
 
 /* Small menus of the top bar. */
 .pop-in { animation: pop-in 0.18s cubic-bezier(0.32, 0.72, 0, 1); transform-origin: top; }

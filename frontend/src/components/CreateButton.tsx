@@ -23,7 +23,7 @@ export function CreateButton({ icon, label, title, onClick, menu }: { icon: Reac
       {open && <Blur className="fixed inset-0 z-[106] bg-canvas/50 backdrop-blur-md lg:hidden" onClick={close} />}
       <div {...slide} className={cn("create-button touch-none select-none [-webkit-touch-callout:none] fixed bottom-[calc(var(--app-tabs,env(safe-area-inset-bottom,0px))+14px)] end-4 lg:hidden", open ? "z-[107]" : "z-20")}>
         {open && (
-          <Menu label={title ?? label} className="create-menu absolute bottom-full end-0 mb-3 origin-bottom-right rtl:origin-bottom-left max-h-[calc(100dvh-14rem)] w-[19rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-fg/10 bg-surface p-1.5 text-fg shadow-xl">
+          <Menu label={title ?? label} className="create-menu absolute bottom-full end-0 mb-3 origin-bottom-right rtl:origin-bottom-left max-h-[calc(100dvh-13rem)] w-[19rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-3xl border border-fg/10 bg-surface p-3 text-fg shadow-xl">
             {menu?.(close)}
           </Menu>
         )}
