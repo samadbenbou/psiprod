@@ -538,9 +538,28 @@ function Guard({ section, feature, children }: { section: Section; feature?: str
 
 const TITLES: Record<string, string> = Object.fromEntries(NAV.flatMap((g) => g.items.map((it) => [it.to.replace(/^\/admin\/?/, ""), it.label])));
 
+/** The page to go back to from Mon compte. */
+let beforeAccount = "/admin";
+
+/** Phones, in Mon compte: only the way back, in place of the menu bar. */
+function AccountBar() {
+  const inSection = new URLSearchParams(useLocation().search).has("s");
+  return (
+    <header className="app-bar app-bar-plain sticky top-0 z-30 flex h-14 items-center bg-canvas px-4 text-fg lg:hidden">
+      <Link to={inSection ? "/admin/account" : beforeAccount} aria-label={tr("Retour")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
+        <Icon name="back" className="h-6 w-6" /> {inSection && tr("Mon compte")}
+      </Link>
+    </header>
+  );
+}
+
 function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: AdminUser | null) => void; features: string[] }) {
   const fb = useFeedback();
   const location = useLocation();
+  const account = location.pathname.replace(/\/$/, "") === "/admin/account";
+  useEffect(() => {
+    if (!account) beforeAccount = location.pathname + location.search;
+  }, [account, location]);
   const theme = useTheme();
   const [unread, setUnread] = useState(0);
   const [menu, setMenu] = useState(false);
@@ -619,24 +638,28 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} />
         </aside>
 
-        <header className="app-bar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
-          {/* The menu button is on the side the menu opens from: left, or right in Arabic. */}
-          <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Ouvrir le menu")}>
-              <Icon name="menu" />
-              <MenuDot />
-            </button>
-            <Link to="/admin">
-              <Logo className="h-8 w-auto text-fg max-[359px]:hidden" />
-              <LogoMark className="h-8 w-8 min-[360px]:hidden" />
-            </Link>
-          </div>
-          <div className="flex items-center gap-1">
-            <CreateMenu compact />
-            <NotificationBell compact />
-            <AccountMenu phone />
-          </div>
-        </header>
+        {account ? (
+          <AccountBar />
+        ) : (
+          <header className="app-bar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
+            {/* The menu button is on the side the menu opens from: left, or right in Arabic. */}
+            <div className="flex items-center gap-1.5">
+              <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Ouvrir le menu")}>
+                <Icon name="menu" />
+                <MenuDot />
+              </button>
+              <Link to="/admin">
+                <Logo className="h-8 w-auto text-fg max-[359px]:hidden" />
+                <LogoMark className="h-8 w-8 min-[360px]:hidden" />
+              </Link>
+            </div>
+            <div className="flex items-center gap-1">
+              <CreateMenu compact />
+              <NotificationBell compact />
+              <AccountMenu phone />
+            </div>
+          </header>
+        )}
         <AnimatePresence>
           {menu && (
             <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

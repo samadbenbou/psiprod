@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../lib/api";
+import { SOCIAL_ORDER, SocialIcon, socialLabel } from "../components/Icons";
+import { scrollToTop } from "../lib/scroll";
 import { cn } from "../lib/utils";
 import { useAdmin, type AdminUser } from "./context";
 import { MediaPicker } from "./media";
@@ -291,9 +293,62 @@ function PasswordConfirm({ open, title, text, label, danger, onClose, onConfirm 
 
 /* ------------------------------------------------------------ menu */
 
-type Section = { key: string; icon: string; title: string; hint: ReactNode };
+type Section = { key: string; icon: string; title: string; hint: ReactNode; group: number; /** What is chosen now, shown at the end of the row on phones. */ value?: string };
 
-/** The sections of the page. On computers it stays beside the open section. */
+/** The menu on phones: who is signed in, the sections in groups, and PSIPROD's social networks. */
+function PhoneMenu({ sections, className }: { sections: Section[]; className?: string }) {
+  const { user } = useAdmin();
+  const [socials, setSocials] = useState<Record<string, string>>({});
+  useEffect(() => {
+    api<{ socials: Record<string, string> }>("socials").then(
+      (r) => setSocials(r.socials),
+      () => {},
+    );
+  }, []);
+  const links = SOCIAL_ORDER.filter((s) => socials[s]);
+  return (
+    <div className={cn("space-y-6", className)}>
+      <Link to="/admin/account?s=profile" className="-mt-4 flex flex-col items-center text-center">
+        <Avatar name={user?.name ?? ""} src={user?.avatar} size={104} />
+        <h1 className="mt-3 text-2xl font-bold tracking-tight">{user?.name}</h1>
+        <p className="mt-0.5 max-w-full truncate text-sm text-fg/50">
+          <bdi>{user?.email}</bdi>
+        </p>
+      </Link>
+      <nav aria-label={tr("Mon compte")} className="space-y-6">
+        {[...new Set(sections.map((s) => s.group))].sort().map((g) => (
+          <ul key={g} className="overflow-hidden rounded-3xl bg-surface">
+            {sections
+              .filter((s) => s.group === g)
+              .map((s, i) => (
+                <li key={s.key}>
+                  <Link to={`/admin/account?s=${s.key}`} className="flex items-center gap-4 ps-5 active:bg-brand/10">
+                    <Icon name={s.icon} className="h-[22px] w-[22px] shrink-0 text-fg/80" />
+                    <span className={cn("flex min-h-14 min-w-0 flex-1 items-center gap-2 pe-4", i > 0 && "border-t border-fg/[0.08]")}>
+                      <span className="min-w-0 flex-1 text-base">{tr(s.title)}</span>
+                      {s.value && <span className="shrink-0 text-[15px] text-fg/50">{s.value}</span>}
+                      <Icon name="chevronRight" className="h-4 w-4 shrink-0 text-fg/35" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        ))}
+      </nav>
+      {links.length > 0 && (
+        <nav aria-label={tr("Réseaux sociaux de PSIPROD")} className="flex flex-wrap justify-center gap-3 pb-4 pt-1">
+          {links.map((s) => (
+            <a key={s} href={socials[s]} target="_blank" rel="noreferrer" aria-label={socialLabel(s)} className="grid h-11 w-11 place-items-center rounded-full bg-surface text-fg/70 active:bg-brand/10">
+              <SocialIcon name={s} className="h-5 w-5" />
+            </a>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+/** The sections of the page on computers, beside the open section. */
 function SectionMenu({ sections, current, className }: { sections: Section[]; current: string; className?: string }) {
   return (
     <nav aria-label={tr("Mon compte")} className={cn("overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:sticky lg:top-24 lg:p-2", className)}>
@@ -312,7 +367,6 @@ function SectionMenu({ sections, current, className }: { sections: Section[]; cu
                 <span className="block text-[15px] font-semibold lg:text-sm">{tr(s.title)}</span>
                 <span className="mt-0.5 block truncate text-[13px] text-fg/50 lg:text-xs">{s.hint}</span>
               </span>
-              <Icon name="chevronRight" className="h-4 w-4 shrink-0 text-fg/30 lg:hidden" />
             </Link>
           </li>
         ))}
@@ -433,42 +487,40 @@ export function AccountPage() {
   const theme = useTheme();
   const passkeyOk = passkeysSupported();
 
+  const now = (label: string) => ({ hint: label, value: label });
   const sections: Section[] = [
-    { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et e-mail") },
-    { key: "language", icon: "globe", title: "Langue de l'interface", hint: UI_LANGS.find((l) => l.code === uiLang())!.label },
-    { key: "theme", icon: theme.dark ? "moon" : "sun", title: "Apparence", hint: tr(THEMES.find((x) => x.value === theme.pref)!.label) },
-    ...(inApp ? [{ key: "notifications", icon: "bell", title: "Notifications", hint: tr("Sur ce téléphone") }] : []),
-    ...(has("assistant") ? [{ key: "assistant", icon: "sparkles", title: "PSI Assistant", hint: tr("Afficher ou masquer le bouton") }] : []),
-    ...(has("ai") && user?.role === "admin" ? [{ key: "ai", icon: "activity", title: "IA gratuite", hint: tr("Vérifier qu'elle répond") }] : []),
-    { key: "password", icon: "key", title: "Mot de passe", hint: tr("Changer le mot de passe") },
+    { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et e-mail"), group: 1 },
+    { key: "language", icon: "globe", title: "Langue de l'interface", ...now(UI_LANGS.find((l) => l.code === uiLang())!.label), group: 2 },
+    { key: "theme", icon: theme.dark ? "moon" : "sun", title: "Apparence", ...now(tr(THEMES.find((x) => x.value === theme.pref)!.label)), group: 2 },
+    ...(inApp ? [{ key: "notifications", icon: "bell", title: "Notifications", hint: tr("Sur ce téléphone"), group: 2 }] : []),
+    ...(has("assistant") ? [{ key: "assistant", icon: "sparkles", title: "PSI Assistant", hint: tr("Afficher ou masquer le bouton"), group: 2 }] : []),
+    ...(has("ai") && user?.role === "admin" ? [{ key: "ai", icon: "activity", title: "IA gratuite", hint: tr("Vérifier qu'elle répond"), group: 2 }] : []),
+    { key: "password", icon: "key", title: "Mot de passe", hint: tr("Changer le mot de passe"), group: 1 },
     ...(secure
       ? [
-          { key: "security", icon: "shield", title: "Sécurité de connexion", hint: tr("Code, Face ID et appareils") },
-          { key: "activity", icon: "history", title: "Activité de connexion", hint: tr("Vos dernières connexions") },
+          { key: "security", icon: "shield", title: "Sécurité de connexion", hint: tr("Code, Face ID et appareils"), group: 1 },
+          { key: "activity", icon: "history", title: "Activité de connexion", hint: tr("Vos dernières connexions"), group: 1 },
         ]
       : []),
-    ...(inApp ? [{ key: "about", icon: "idcard", title: "À propos de l'application", hint: tr("Présentation et confidentialité") }] : []),
+    ...(inApp ? [{ key: "about", icon: "idcard", title: "À propos de l'application", hint: tr("Présentation et confidentialité"), group: 3 }] : []),
   ];
   // Phones open on the menu, then show one section at a time. Computers always show a section beside the menu.
   const [params] = useSearchParams();
   const picked = sections.find((s) => s.key === params.get("s"))?.key;
   const section = picked ?? "profile";
   useEffect(() => {
-    window.scrollTo(0, 0);
+    scrollToTop();
   }, [picked]);
 
   return (
     <>
-      <div className={cn(picked && "max-lg:hidden")}>
+      <div className="max-lg:hidden">
         <PageHeader title={tr("Mon compte")} description={tr("Votre profil, votre mot de passe et la sécurité de votre connexion.")} />
       </div>
-      {picked && (
-        <Link to="/admin/account" className="-ms-2 -mt-3 mb-3 inline-flex min-h-11 items-center gap-1.5 px-2 text-[15px] font-semibold text-fg/70 lg:hidden">
-          <Icon name="back" className="h-5 w-5" /> {tr("Mon compte")}
-        </Link>
-      )}
+      {/* Phones: the way back is in the bar at the top (AccountBar in AdminApp.tsx). */}
+      {!picked && <PhoneMenu sections={sections} className="lg:hidden" />}
       <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <SectionMenu sections={sections} current={section} className={cn(picked && "max-lg:hidden")} />
+        <SectionMenu sections={sections} current={section} className="max-lg:hidden" />
         <div className={cn("min-w-0 max-w-3xl space-y-6", !picked && "max-lg:hidden")}>
           {/* ---------------- profile */}
           {section === "profile" && (
