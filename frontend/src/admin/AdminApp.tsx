@@ -9,7 +9,7 @@ import { leavePush, syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
 import { useSplash } from "../lib/splash";
-import { setMyPhoto } from "../lib/my-photo";
+import { setMyAdmin } from "../lib/my-admin";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { cn, menuLine } from "../lib/utils";
@@ -377,7 +377,6 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   useEffect(() => {
     keepPage(location);
   }, [location]);
-  useEffect(() => setMyPhoto(user.avatar), [user.avatar]);
   // "Create" on phones: not over a form being filled in, nor over the reply field of the live chat.
   const creating = !account && !/\/(new|\d+)(\/|$)|^\/admin\/chat/.test(location.pathname);
   const theme = useTheme();
@@ -494,7 +493,8 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
         </AnimatePresence>
         <CommandPalette open={palette} onClose={() => setPalette(false)} />
         {creating && <CreateMenu floating />}
-        {features.includes("assistant") && (
+        {/* The app has its own, on every tab (mobile/AppAssistant.tsx). */}
+        {!inApp && features.includes("assistant") && (
           <Suspense fallback={null}>
             <OptionalPart>
               <AssistantPanel />
@@ -593,6 +593,10 @@ export default function AdminApp() {
       .catch(() => setUser(null));
     return () => html.classList.remove("admin-mode", "admin-dark");
   }, []);
+
+  useEffect(() => {
+    if (user !== undefined) setMyAdmin(user && { user, features });
+  }, [user, features]);
 
   const signedIn = user?.id;
   useEffect(() => {

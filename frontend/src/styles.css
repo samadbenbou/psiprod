@@ -344,6 +344,15 @@ tr[data-pick="on"] > td:first-child { padding-inline-start: 48px; }
 /* Room under the last rows for the selection bar. */
 ul:has(> [data-picking]), main:has([data-picking]) { padding-bottom: 88px; }
 
+/* While its menu is open, it stays above the blurred page. */
+.create-blur { animation: create-in 0.18s ease-out; }
+.create-menu { animation: create-in 0.18s ease-out; }
+@keyframes create-in { from { opacity: 0; } }
+
+/* The assistant's round button is not over the introduction, nor over the page while something is typed in the app. */
+html.app-typing .psi-fab,
+body:has(.onboarding) .psi-fab { display: none; }
+
 /* The "Create" button of phones leaves the place to a save bar, to the actions on selected lines and to the keyboard. */
 html.app-typing .create-button,
 body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-button { display: none; }

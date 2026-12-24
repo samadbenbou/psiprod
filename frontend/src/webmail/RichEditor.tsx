@@ -192,7 +192,7 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
           )}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-0.5 border-t border-fg/10 px-2 py-1.5" role="toolbar" aria-label={t("Formatting")}>
+      <div className="flex flex-wrap items-center gap-0.5 border-t border-fg/10 px-2 py-1.5" role="toolbar" data-assistant-avoid aria-label={t("Formatting")}>
         <select aria-label={t("Font")} disabled={off} defaultValue={FONTS[0][1]} onChange={(e) => run("fontName", e.target.value)} className={selectCls}>
           {FONTS.map(([n, v]) => <option key={n} value={v}>{n}</option>)}
         </select>

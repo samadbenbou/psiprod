@@ -1183,5 +1183,10 @@
   "fr": "Scanner une CIN",
   "en": "Scan an ID card",
   "ar": "مسح بطاقة الهوية"
+ },
+ "Assistant fermé. Il revient à la prochaine ouverture, ou dans Mon compte.": {
+  "fr": "Assistant fermé. Il revient à la prochaine ouverture, ou dans Mon compte.",
+  "en": "Assistant closed. It comes back next time you open the app, or from My account.",
+  "ar": "تم إغلاق المساعد. سيعود عند الفتح القادم للتطبيق، أو من «حسابي»."
  }
 }

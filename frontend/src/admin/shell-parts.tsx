@@ -2,7 +2,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { cn, createPill, createPlace, menuLine } from "../lib/utils";
+import { CreateButton } from "../components/CreateButton";
+import { cn, menuLine } from "../lib/utils";
 import { useAdmin } from "./context";
 import { tr } from "./i18n";
 import { NAV, QUICK_CREATE, searchNav } from "./nav";
@@ -118,7 +119,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   );
 }
 
-export function Dropdown({ button, children, align = "end", up }: { button: (open: boolean, toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "start" | "end" | "center"; /** Opens above the button. */ up?: boolean }) {
+export function Dropdown({ button, children, align = "end" }: { button: (open: boolean, toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "start" | "end" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -142,7 +143,7 @@ export function Dropdown({ button, children, align = "end", up }: { button: (ope
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className={cn("absolute z-50 min-w-[230px] overflow-hidden rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl", up ? "bottom-full mb-2" : "top-full mt-2", align === "center" ? "inset-x-1/2 -ms-[125px] w-[250px]" : align === "end" ? "end-0" : "start-0")}
+            className={cn("absolute top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl", align === "end" ? "end-0" : "start-0")}
           >
             {children(() => setOpen(false))}
           </motion.div>
@@ -158,38 +159,30 @@ export function CreateMenu({ floating }: { floating?: boolean }) {
   const navigate = useNavigate();
   const creates = QUICK_CREATE.filter((a) => can(a.section) && has(a.feature));
   if (!creates.length) return null;
-  const menu = (
+  const list = (close: () => void) =>
+    creates.map((c) => (
+      <button
+        key={c.to}
+        type="button"
+        onClick={() => {
+          close();
+          navigate(c.to);
+        }}
+        className={cn("flex w-full items-center gap-3 px-3 py-2 text-start text-sm", floating && "py-2.5", menuLine())}
+      >
+        <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
+      </button>
+    ));
+  if (floating) return <CreateButton icon={<Icon name="plus" className="h-5 w-5" />} label={tr("Créer")} menu={list} />;
+  return (
     <Dropdown
-      up={floating}
-      align={floating ? "center" : "end"}
-      button={(open, toggle) =>
-        floating ? (
-          <button type="button" onClick={toggle} aria-expanded={open} className={createPill}>
-            <Icon name="plus" className="h-5 w-5" /> {tr("Créer")}
-          </button>
-        ) : (
-          <Button variant="primary" icon="plus" onClick={toggle} aria-expanded={open}>
-            {tr("Nouveau")}
-          </Button>
-        )
-      }
+      button={(open, toggle) => (
+        <Button variant="primary" icon="plus" onClick={toggle} aria-expanded={open}>
+          {tr("Nouveau")}
+        </Button>
+      )}
     >
-      {(close) =>
-        creates.map((c) => (
-          <button
-            key={c.to}
-            type="button"
-            onClick={() => {
-              close();
-              navigate(c.to);
-            }}
-            className={cn("flex w-full items-center gap-3 px-3 py-2 text-start text-sm", floating && "py-2.5", menuLine())}
-          >
-            <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
-          </button>
-        ))
-      }
+      {list}
     </Dropdown>
   );
-  return floating ? <div className={createPlace}>{menu}</div> : menu;
 }

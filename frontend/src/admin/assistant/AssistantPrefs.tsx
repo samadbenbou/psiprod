@@ -4,11 +4,11 @@ import { Button, Card, Toggle } from "../ui";
 import { resetButton, setAssistantEnabled, setAssistantOpen, shortcutLabel, useAssistant } from "./store";
 
 export function AssistantPrefs() {
-  const { enabled, places } = useAssistant();
+  const { enabled, hidden, places } = useAssistant();
   return (
     <Card title="PSI Assistant" description="Créez devis, factures, clients et fiches employés à l’écrit, à la voix ou en photographiant une CIN.">
       <Toggle
-        checked={enabled}
+        checked={enabled && !hidden}
         onChange={(on) => {
           setAssistantEnabled(on);
           if (on) setAssistantOpen(true);
