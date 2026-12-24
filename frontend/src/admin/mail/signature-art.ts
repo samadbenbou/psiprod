@@ -29,14 +29,13 @@ async function picture(src: string) {
   );
 }
 
-/** Writes on one line, smaller when the text is too long for the space. */
-function line(g: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, size: number, weight: number, spacing = 0) {
-  for (let s = size; ; s -= 0.5) {
+/** Sets the font, smaller when the text is too long for the space. Returns the size. */
+function fit(g: CanvasRenderingContext2D, text: string, max: number, size: number, weight: number, spacing = 0) {
+  g.letterSpacing = `${spacing}px`;
+  for (let s = size; ; s -= 0.1) {
     g.font = `${weight} ${s}px "IBM Plex Sans", "IBM Plex Sans Arabic", Arial, sans-serif`;
-    g.letterSpacing = `${spacing}px`;
-    if (s <= 7 || g.measureText(text).width <= max) break;
+    if (s <= 7 || g.measureText(text).width <= max) return s;
   }
-  g.fillText(text, x, y, max);
 }
 
 export async function signaturePieces(p: SignaturePerson): Promise<SignaturePieces> {
@@ -75,18 +74,27 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
   }
 
   g.fillStyle = "#fff";
-  line(g, p.name.toUpperCase(), 80, 22, 208, 14, 700, 0.3);
-  line(g, p.title, 80, 34, 208, 9.5, 500, 0.1);
+  const name = p.name.toUpperCase();
+  fit(g, name, 208, 14, 700, 0.3);
+  g.fillText(name, 80, 22, 208);
+  g.fillStyle = "rgba(255, 255, 255, 0.7)";
+  fit(g, p.title, 208, 9.5, 500, 0.1);
+  g.fillText(p.title, 80, 34, 208);
   // Like the line above the icons, which is part of their pictures.
   g.fillStyle = "rgba(255, 255, 255, 0.35)";
   g.fillRect(80, 41, 206, 0.75);
+
+  // Phone and e-mail on one line, then the address, all in one size: the largest one that fits the three.
+  // Without a phone number, the e-mail starts at the left.
   g.fillStyle = "#fff";
-  // Phone and e-mail on one line. Without a phone number, the e-mail starts at the left.
   const phone = p.phone.replace(/\(0\)\s*/, "");
   const left = phone ? 172 : 80;
-  if (phone) line(g, phone, 80, 54.5, 84, 9.5, 500);
-  line(g, p.email, left, 54.5, 288 - left, 9.5, 500);
-  line(g, p.address, 80, 67.5, 208, 9, 400);
+  let size = fit(g, p.address, 206, 9.2, 500);
+  size = fit(g, phone, 84, size, 500);
+  fit(g, p.email, 288 - left, size, 500);
+  if (phone) g.fillText(phone, 80, 54.5, 84);
+  g.fillText(p.email, left, 54.5, 288 - left);
+  g.fillText(p.address, 80, 67.5, 208);
 
   const cut = ([left, top, w, h]: [number, number, number, number]) => {
     const c = document.createElement("canvas");
