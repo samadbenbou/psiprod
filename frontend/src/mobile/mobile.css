@@ -41,6 +41,9 @@ html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
  */
 @media (max-width: 1023px) {
   html.in-app .app-bar { position: fixed; top: var(--app-top); left: 0; right: 0; z-index: 30; background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* Settings and Mon compte: no tab bar. */
+  html.in-app.app-full:not(.app-typing) { --app-tabs: var(--app-bottom); }
+  html.app-full .app-tabs { display: none; }
   html.in-app .app-bar-space { padding-top: 3.5rem; }
   /* Mon compte: the bar has the color of the page, up to the top of the screen. */
   html.in-app .app-bar-plain { background: var(--color-canvas); }

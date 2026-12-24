@@ -1,7 +1,8 @@
 import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { inApp } from "../lib/app-mode";
+import { isPhoneSettings } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
@@ -21,6 +22,23 @@ const APPS: { id: SuiteView; label: string; icon: string }[] = [
 ];
 const CONTACTS: (typeof APPS)[number] = { id: "contacts", label: "Contacts", icon: "users" };
 
+/** The page to go back to from the settings, in Mail or in Calendar. */
+let beforeSettings = HREF.mail;
+
+/** Phones, in the settings: only the way back, in place of the top bar, as in "My account" of the admin. */
+export function SettingsBar({ inSection }: { inSection: boolean }) {
+  const t = useSuiteT();
+  return (
+    <header className="app-bar-space shrink-0">
+      <div className="app-bar app-bar-plain flex h-14 items-center bg-canvas px-4">
+        <Link to={inSection ? "/mail/settings" : beforeSettings} aria-label={t("Back")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
+          <I n="back" className="h-6 w-6" /> {inSection && t("Settings")}
+        </Link>
+      </div>
+    </header>
+  );
+}
+
 const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void; /** On phones: closes the menu. */ close?: () => void }>({ collapsed: false });
 
 /**
@@ -31,6 +49,10 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
   const t = useSuiteT();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_suite_sidebar_collapsed", false);
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    if (!isPhoneSettings(pathname)) beforeSettings = pathname + search;
+  }, [pathname, search]);
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -433,7 +455,7 @@ function Choice({ on, onClick, lead, children }: { on: boolean; onClick: () => v
   );
 }
 
-function UserAvatar({ name, className }: { name: string; className: string }) {
+export function UserAvatar({ name, className }: { name: string; className: string }) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
   return (
     <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>

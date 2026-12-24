@@ -443,7 +443,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               days={days}
               items={placed}
               now={now}
-              tz={tz}
               workStart={s.work_start}
               onCreate={newEvent}
               onOpen={(e) => setDialog({ type: "open", e })}
@@ -503,6 +502,7 @@ function Steps({ onStep, onToday }: { onStep: (n: number) => void; onToday: () =
 function Period({ view, from, anchor, now, first, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onToday: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
+  const wide = useWide();
   const [open, setOpen] = useState(false);
   // The header clips what is longer than a line, so the month is placed on the window.
   const [at, setAt] = useState<{ top: number; insetInlineStart: number }>();
@@ -522,8 +522,18 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
         aria-expanded={open}
         className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
       >
-        <span className="truncate first-letter:uppercase max-xl:hidden">{label}</span>
-        <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
+        {view === "day" && !wide ? (
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="first-letter:uppercase">{fmt(anchor, locale, { weekday: "short" })}</span>
+            <span className={cn("grid h-7 min-w-7 place-items-center rounded-md px-1 tabular-nums", anchor === startOfDay(now) && "bg-brand text-white")}>{new Date(anchor).getUTCDate()}</span>
+            <span className="truncate max-[359px]:hidden">{fmt(anchor, locale, { month: "short" })}</span>
+          </span>
+        ) : (
+          <>
+            <span className="truncate first-letter:uppercase max-xl:hidden">{label}</span>
+            <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
+          </>
+        )}
         <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
       </button>
       {open && (

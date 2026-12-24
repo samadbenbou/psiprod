@@ -32,7 +32,7 @@ const PATHS: Record<string, string> = {
 };
 
 /** Point "forward" or "back": mirrored in Arabic. Chevrons are turned by the buttons that use them. */
-const MIRRORED = new Set(["reply", "logout", "send", "collapse", "expand"]);
+const MIRRORED = new Set(["back", "reply", "logout", "send", "collapse", "expand"]);
 
 /** Icon of Mail and Calendar: the admin's own drawing whenever there is one. */
 export function I({ n, className = "h-[18px] w-[18px]", fill = "none" }: { n: string; className?: string; fill?: string }) {

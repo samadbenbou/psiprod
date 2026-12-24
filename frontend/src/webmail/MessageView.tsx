@@ -38,7 +38,7 @@ export function MessageView({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center border-b border-fg/[0.06] px-2 py-1.5 md:px-4">
-        <IconButton icon="back" label={t("Back to messages")} onClick={onBack} className={showBack ? "rtl:rotate-180" : "md:hidden rtl:rotate-180"} />
+        <IconButton icon="back" label={t("Back to messages")} onClick={onBack} className={showBack ? undefined : "md:hidden"} />
         <ActionButtons actions={actionsFor(place).filter(([a]) => a !== "read")} onAction={onAction} />
         {movable && <MoveSelect folders={folders.filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
       </div>
