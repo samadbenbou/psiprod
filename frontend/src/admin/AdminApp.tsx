@@ -681,7 +681,8 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
 
         <main className={cn("app-scroll transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", collapsed ? "lg:ps-[76px]" : "lg:ps-64")}>
           <TopBar onSearch={() => setPalette(true)} theme={theme} />
-          <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10" onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
+          {/* In the app, the title is at the same height as in Mail, Calendar and Tasks. */}
+          <div className={cn("mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10", inApp && !account && "max-lg:pt-4")} onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
             <Suspense fallback={<Loading />}>
               <Routes key={round}>
                 <Route index element={<Dashboard />} />

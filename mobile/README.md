@@ -7,6 +7,8 @@ Made with [Ionic](https://ionicframework.com) and [Capacitor](https://capacitorj
 - This folder holds the two native apps (`android/`, `ios/`). They open psiprod.com/app, so a change of the admin,
   Mail or Calendar is in the app as soon as `main` is deployed: no new version to install.
 - A new version is only needed when something changes in this folder (icon, name, permissions, plugins).
+- `icon.svg` is the source of the icons of the website, the phones and the Mac (`mac/icon.png`). An iPhone icon added from Safari
+  keeps its old picture until the person adds it again.
 
 ## Install it
 

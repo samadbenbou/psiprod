@@ -109,7 +109,7 @@ export default function Home() {
         <ion-refresher slot="fixed" onionRefresh={(e) => void load().finally(() => e.detail.complete())}>
           <ion-refresher-content />
         </ion-refresher>
-        <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-6">
+        <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 pb-6 pt-4">
           <div>
             <h1 className="text-[32px] font-bold leading-10 tracking-tight">{name ? tr("{hello}, {name}", { hello, name }) : hello}</h1>
             <p className="mt-1 text-sm text-fg/55 first-letter:uppercase">{new Date().toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
