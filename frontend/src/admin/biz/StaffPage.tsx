@@ -1,6 +1,7 @@
 /** Personnel: team directory (poste, contact, statut, contrat), optional link to an admin account. */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import { Photo, initialsOf } from "../../components/Photo";
 import { api } from "../../lib/api";
 import { StatTile } from "../charts";
 import { roleLabel } from "../roles";
@@ -143,18 +144,11 @@ export function StaffPage() {
             ) : (
               <article key={s.id} {...sel.row(s)} className="flex flex-col rounded-2xl border border-fg/[0.07] bg-surface p-5">
                 <div className="flex items-start gap-3">
-                  {s.photo ? (
-                    <img src={s.photo} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
-                  ) : (
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-fg/[0.06] text-sm font-bold text-fg/60">
-                      {s.name
-                        .split(/\s+/)
-                        .map((w) => w[0])
-                        .slice(0, 2)
-                        .join("")
-                        .toUpperCase()}
-                    </span>
-                  )}
+                  <Photo
+                    src={s.photo}
+                    className="h-12 w-12 shrink-0 rounded-full object-cover"
+                    fallback={<span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-fg/[0.06] text-sm font-bold text-fg/60">{initialsOf(s.name)}</span>}
+                  />
                   <div className="min-w-0 flex-1">
                     <button type="button" onClick={() => setEdit(s)} className="block max-w-full truncate text-start font-semibold hover:text-brand-600">
                       {s.name}

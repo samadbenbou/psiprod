@@ -1,6 +1,7 @@
 import { motion, useTransform } from "motion/react";
 import { useRef } from "react";
 import { cn, IS_TOUCH } from "../lib/utils";
+import { useRetryImage } from "./Photo";
 import { useSectionProgress } from "./useSectionProgress";
 
 /** Image inside a frame that moves slower than the page (parallax) and un-zooms on scroll. */
@@ -37,8 +38,12 @@ export function ParallaxImage({
   );
 }
 
-/** Image revealed by a clip-path wipe when it enters the viewport. */
-export function RevealImage({ src, alt = "", className = "", delay = 0 }: { src: string; alt?: string; className?: string; delay?: number }) {
+/** Image revealed by a clip-path wipe when it enters the viewport. `fallback` (e.g. initials) takes its place when there is no image or it cannot be loaded. */
+export function RevealImage({ src, alt = "", className = "", delay = 0, fallback }: { src: string; alt?: string; className?: string; delay?: number; fallback?: string }) {
+  const { url, failed, onError } = useRetryImage(src);
+  if (failed && fallback) {
+    return <div className={cn("grid place-items-center border border-white/10 bg-ink-2 text-5xl font-semibold text-white/30", className)}>{fallback}</div>;
+  }
   return (
     <motion.div
       className={cn("relative overflow-hidden bg-ink-3", className)}
@@ -48,8 +53,9 @@ export function RevealImage({ src, alt = "", className = "", delay = 0 }: { src:
       transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1], delay }}
     >
       <motion.img
-        src={src}
+        src={url}
         alt={alt}
+        onError={onError}
         loading="lazy"
         decoding="async"
         className="h-full w-full object-cover"

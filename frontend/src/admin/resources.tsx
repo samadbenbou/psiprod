@@ -2,6 +2,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { SERVICE_ICON_NAMES, ServiceIcon } from "../components/Icons";
+import { Photo } from "../components/Photo";
 import { api } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
@@ -561,7 +562,7 @@ function ListRow({ rowProps, def, row, services, refs = [], canDrag, onDragEnd, 
       )}
       {def.image && (
         <Link to={`/admin/${def.key}/${row.id}`} className={cn("block h-12 w-16 shrink-0 overflow-hidden rounded-lg", def.imageFit === "contain" ? "bg-ink p-1.5" : "bg-fg/5")}>
-          {def.thumb ? def.thumb(row) : img ? <img src={img} alt="" loading="lazy" className={cn("h-full w-full", def.imageFit === "contain" ? "object-contain" : "object-cover")} /> : <MediaThumb path="" className="h-full w-full" />}
+          {def.thumb ? def.thumb(row) : <Photo src={img} loading="lazy" className={cn("h-full w-full", def.imageFit === "contain" ? "object-contain" : "object-cover")} fallback={<MediaThumb path="" className="h-full w-full" />} />}
         </Link>
       )}
       {def.key === "services" && (

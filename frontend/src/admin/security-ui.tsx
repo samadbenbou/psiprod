@@ -1,30 +1,26 @@
-import { useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useMemo, useRef, type ClipboardEvent, type KeyboardEvent } from "react";
+import { Photo, initialsOf } from "../components/Photo";
 import { cn } from "../lib/utils";
 import { tr } from "./i18n";
 
 /* ---------------------------------------------------------------- avatar */
 
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase() || "?";
-
 /** Profile picture, or initials on the brand colour. */
 export function Avatar({ name, src, size = 32, className, rounded = "full" }: { name: string; src?: string | null; size?: number; className?: string; rounded?: "full" | "lg" }) {
-  const [broken, setBroken] = useState<string | null>(null);
   const style = { width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)) };
   const radius = rounded === "full" ? "rounded-full" : "rounded-lg";
-  if (src && broken !== src) {
-    return <img src={src} alt="" loading="lazy" style={style} onError={() => setBroken(src)} className={cn("max-w-none shrink-0 bg-fg/[0.06] object-cover", radius, className)} />;
-  }
   return (
-    <span aria-hidden="true" style={style} className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", radius, className)}>
-      {initialsOf(name)}
-    </span>
+    <Photo
+      src={src}
+      loading="lazy"
+      style={style}
+      className={cn("max-w-none shrink-0 bg-fg/[0.06] object-cover", radius, className)}
+      fallback={
+        <span aria-hidden="true" style={style} className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", radius, className)}>
+          {initialsOf(name) || "?"}
+        </span>
+      }
+    />
   );
 }
 
