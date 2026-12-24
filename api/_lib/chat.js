@@ -51,9 +51,6 @@ export const CHAT_DEFAULTS = {
   greeting_en: 'Hello! I’m the PSIPROD assistant. Ask me about our services, quotes, filming or anything else — or talk directly to our team.',
   greeting_fr: 'Bonjour ! Je suis l’assistant PSIPROD. Posez-moi vos questions sur nos services, les devis, les tournages… ou parlez directement à notre équipe.',
   greeting_ar: 'مرحباً! أنا مساعد PSIPROD. اسألني عن خدماتنا أو عروض الأسعار أو التصوير أو أي شيء آخر، أو تحدث مباشرة مع فريقنا.',
-  reply_time_en: 'The team usually replies within a few hours',
-  reply_time_fr: 'L’équipe répond généralement en quelques heures',
-  reply_time_ar: 'يرد الفريق عادة خلال بضع ساعات',
   hours_en: '',
   hours_fr: '',
   hours_ar: '',
@@ -101,7 +98,7 @@ async function loadSettings() {
 }
 
 /** Texts that may stay empty (the widget then hides them). */
-const OPTIONAL_TEXTS = new Set(['hours', 'reply_time']);
+const OPTIONAL_TEXTS = new Set(['hours']);
 /** Localised setting text; bot messages fall back to the built-in text when the admin left them empty. @param {Record<string, any>} s @param {string} name @param {string} lang */
 const txt = (s, name, lang) => {
   const own = String(s[`${name}_${lang}`] || '');
@@ -687,7 +684,6 @@ export async function chatPublicRoute(req, res, seg, method) {
         enabled: true,
         agent_name: chat.agent_name,
         greeting: txt(chat, 'greeting', lang),
-        reply_time: txt(chat, 'reply_time', lang),
         hours: txt(chat, 'hours', lang),
         whatsapp: chat.whatsapp || String(all.whatsapp || '').replace(/[^\d+]/g, ''),
         suggestions: await popular(lang, 4),

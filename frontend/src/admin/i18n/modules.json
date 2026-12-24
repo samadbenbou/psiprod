@@ -769,11 +769,6 @@
   "en": "Reply",
   "ar": "رد"
  },
- "Reply time": {
-  "fr": "Délai de réponse",
-  "en": "Reply time",
-  "ar": "مدة الرد"
- },
  "Reply to “hello”": {
   "fr": "Réponse à « bonjour »",
   "en": "Reply to “hello”",
@@ -848,11 +843,6 @@
   "fr": "Affichée dans le filtre « À répondre ».",
   "en": "Shown in the Needs reply filter.",
   "ar": "تظهر ضمن تصفية «بحاجة إلى رد»."
- },
- "Shown under the name in the chat header. Leave empty to hide.": {
-  "fr": "Affiché sous le nom dans l'en-tête du chat. Laissez vide pour le masquer.",
-  "en": "Shown under the name in the chat header. Leave empty to hide.",
-  "ar": "يظهر تحت الاسم في رأس الدردشة. اتركه فارغا لإخفائه."
  },
  "Small talk": {
   "fr": "Discussion informelle",

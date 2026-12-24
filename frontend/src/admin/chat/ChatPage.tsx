@@ -1264,7 +1264,6 @@ type SettingsRes = { settings: ChatSettingsData; defaults: ChatSettingsData; sit
 
 const TEXT_FIELDS: { key: string; label: string; hint?: string; rows?: number }[] = [
   { key: "greeting", label: "Greeting", hint: "First message shown when the chat opens.", rows: 3 },
-  { key: "reply_time", label: "Reply time", hint: "Shown under the name in the chat header. Leave empty to hide.", rows: 1 },
   { key: "hours", label: "Opening hours", hint: "Optional, e.g. “Mon–Fri, 9:00–18:00 (GMT+1)”.", rows: 1 },
   { key: "fallback", label: "No answer found", hint: "When no FAQ matches. The visitor then gets buttons to talk to the team, WhatsApp and the contact page.", rows: 2 },
   { key: "suggest", label: "Suggestions intro", hint: "Shown above up to three “Did you mean” questions.", rows: 2 },
@@ -1295,7 +1294,7 @@ function ChatSettings() {
   const missing = useMemo(() => {
     const out: Partial<Record<ChatLang, number>> = {};
     if (!form) return out;
-    for (const l of LANGS) out[l] = TEXT_FIELDS.filter((f) => f.key !== "hours" && f.key !== "reply_time" && !String(form[`${f.key}_${l}`] || "").trim()).length;
+    for (const l of LANGS) out[l] = TEXT_FIELDS.filter((f) => f.key !== "hours" && !String(form[`${f.key}_${l}`] || "").trim()).length;
     return out;
   }, [form]);
 

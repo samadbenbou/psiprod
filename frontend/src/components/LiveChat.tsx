@@ -30,7 +30,7 @@ type Msg = { id: number; sender: "visitor" | "bot" | "agent" | "system"; agent_n
 /** The person of the team who accepted the conversation. */
 type Agent = { name: string; photo: string; title: Record<Lang, string>; sales: boolean };
 type ChatState = { agent?: Agent | null; status: string; bot_paused: boolean; handoff: boolean; needs_reply: boolean; has_contact: boolean; name: string; lang?: string };
-type Config = { enabled: boolean; agent_name?: string; greeting?: string; reply_time?: string; hours?: string; whatsapp?: string; suggestions?: Suggestion[] };
+type Config = { enabled: boolean; agent_name?: string; greeting?: string; hours?: string; whatsapp?: string; suggestions?: Suggestion[] };
 
 const K_TOKEN = "psi_chat_token";
 const K_MSGS = "psi_chat_messages";
@@ -638,13 +638,7 @@ export default function LiveChat() {
                   </button>
                 </div>
               </div>
-              {(config.reply_time || config.hours) && (
-                <p className="mt-2 line-clamp-2 text-[11.5px] leading-snug text-white/50">
-                  {config.reply_time}
-                  {config.reply_time && config.hours ? " · " : ""}
-                  {config.hours && <span className="text-white/40">{config.hours}</span>}
-                </p>
-              )}
+              {config.hours && <p className="mt-2 line-clamp-2 text-[11.5px] leading-snug text-white/40">{config.hours}</p>}
             </header>
 
             {/* messages */}
