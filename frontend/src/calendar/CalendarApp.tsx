@@ -6,11 +6,11 @@ import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { SuiteGate, useSuite } from "../suite/session";
-import { QuickLink, QuickRow, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
+import { HeaderTabs, QuickLink, QuickRow, SuiteHeader, SuiteShell, SuiteSidebar, useWide } from "../suite/SuiteShell";
 import { Button, IconButton, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { AGENDA_DAYS, AgendaView } from "./AgendaView";
 import { BookingLinksModal } from "./BookingLinks";
-import { CalendarSettingsModal, HolidaysModal, LayerModal, RoomsModal, SyncModal } from "./dialogs";
+import { HolidaysModal, LayerModal, RoomsModal, SyncModal } from "./dialogs";
 import { EventDetails, ScopeDialog } from "./EventDetails";
 import EventModal, { type Scope } from "./EventModal";
 import { Check, errorText } from "./form";
@@ -46,7 +46,7 @@ export type Dialog =
   | { type: "edit"; e: Placed; scope: Scope }
   | { type: "move"; m: Move }
   | { type: "layer"; calendar?: Calendar }
-  | { type: "holidays" | "sync" | "booking" | "rooms" | "settings" }
+  | { type: "holidays" | "sync" | "booking" | "rooms" }
   | null;
 
 export default function CalendarApp() {
@@ -237,6 +237,8 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   }, [google]);
 
   const setView = (v: View) => setViewState(v);
+  const wide = useWide();
+  const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={() => today()} />;
   // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
   const simple = inApp && view === "tasks";
   const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
@@ -368,15 +370,18 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
                 { label: t("Task"), hint: t("Action plan with a checklist for the team"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
               ],
             }}
-            title={view === "tasks" ? <h1 className="truncate">{t("Tasks")}</h1> : <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={today} />}
+            title={<h1 className="truncate">{view === "tasks" ? t("Tasks") : wide ? period : t("Calendar")}</h1>}
             actions={
-              <>
-                {view !== "tasks" && <Steps onStep={step} onToday={today} />}
-                {!simple && <ViewTabs view={view} onChange={setView} className="max-sm:hidden" />}
-              </>
+              wide && (
+                <>
+                  {view !== "tasks" && <Steps onStep={step} onToday={today} />}
+                  {!simple && <ViewTabs view={view} onChange={setView} />}
+                </>
+              )
             }
+            tabs={!simple && <HeaderTabs label={t("View")} tabs={VIEWS.map(([v, label]) => [v, t(label)] as const)} value={view} onChange={setView} />}
             settings={{
-              onAllSettings: () => setDialog({ type: "settings" }),
+              onAllSettings: () => void navigate("/mail/settings/calendar"),
               onConnect: () => setDialog({ type: "sync" }),
               children: (
                 <>
@@ -408,9 +413,10 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       >
         <main className={MAIN} aria-busy={state === "loading"}>
           <section className={cn(cardCls, CARD, "flex flex-col")}>
-          {!simple && (
-            <div className="shrink-0 border-b border-fg/[0.07] p-2 sm:hidden">
-              <ViewTabs view={view} onChange={setView} />
+          {!wide && view !== "tasks" && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">
+              <div className="min-w-0">{period}</div>
+              <Steps onStep={step} onToday={today} />
             </div>
           )}
           {state === "error" && (
@@ -459,7 +465,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       {dialog?.type === "layer" && <LayerModal me={me} calendar={dialog.calendar} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "holidays" && <HolidaysModal me={me} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "sync" && <SyncModal me={me} onClose={close} setCalendars={setCalendars} setGoogle={(google) => setMe((m) => m && { ...m, google })} />}
-      {dialog?.type === "settings" && <CalendarSettingsModal me={me} onClose={close} save={saveSettings} onRooms={() => setDialog({ type: "rooms" })} />}
       {dialog?.type === "rooms" && <RoomsModal onClose={close} onChange={(resources) => setMe((m) => m && { ...m, resources })} />}
       {dialog?.type === "booking" && <BookingLinksModal me={me} onClose={close} />}
       {reminder}
@@ -468,12 +473,12 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 }
 
 /** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
-function ViewTabs({ view, onChange, className }: { view: View; onChange: (v: View) => void; className?: string }) {
+function ViewTabs({ view, onChange }: { view: View; onChange: (v: View) => void }) {
   const t = useT();
   return (
-    <div role="group" aria-label={t("View")} className={cn("flex h-10 items-center gap-0.5 rounded-full border border-fg/10 bg-surface p-1", className)}>
+    <div role="group" aria-label={t("View")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 bg-surface p-1">
       {VIEWS.map(([v, label]) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap px-3 text-[13px] font-medium max-xl:px-2.5 max-sm:flex-1 max-sm:px-1", menuLine(view === v))}>
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap px-3 text-[13px] font-medium max-xl:px-2.5", menuLine(view === v))}>
           {t(label)}
         </button>
       ))}
@@ -507,22 +512,20 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
   const label = view === "day" ? fmt(anchor, locale, { day: "numeric", month: "long", year: "numeric" }) : fmt(shown, locale, { month: "long", year: "numeric" });
   return (
     <div ref={ref}>
-      <h1>
-        <button
-          type="button"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
-            setOpen(!open);
-          }}
-          aria-expanded={open}
-          className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
-        >
-          <span className="truncate first-letter:uppercase max-xl:hidden">{label}</span>
-          <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
-          <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
-        </button>
-      </h1>
+      <button
+        type="button"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
+          setOpen(!open);
+        }}
+        aria-expanded={open}
+        className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
+      >
+        <span className="truncate first-letter:uppercase max-xl:hidden">{label}</span>
+        <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
+        <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
+      </button>
       {open && (
         <div style={at} className="fixed z-40 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm font-normal tracking-normal shadow-xl">
           <MiniMonth

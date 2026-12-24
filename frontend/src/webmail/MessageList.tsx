@@ -8,7 +8,7 @@ import { formatFull, formatTime } from "./format";
 import { useT } from "./strings";
 import type { EmailRow, Filter, Folder, ListState, MailAction, Place } from "./types";
 
-const FILTERS: [Filter, string][] = [["all", "All mail"], ["unread", "Unread"], ["read", "Read"], ["starred", "Starred"]];
+export const FILTERS: [Filter, string][] = [["all", "All mail"], ["unread", "Unread"], ["read", "Read"], ["starred", "Starred"]];
 export const unreadOf = (m: EmailRow) => m.thread_unread ?? !m.is_read;
 
 /** Actions offered for a selection, depending on the folder. */
@@ -115,8 +115,9 @@ export function MessageList({
             {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
           </div>
         ) : (
-          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact ? "order-last basis-full" : "order-last basis-full md:order-none md:basis-0")}>
-            {reading && <div className="inline-flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1">{FILTERS.map(([id, label]) => (
+          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact ? "order-last basis-full" : "order-last basis-full md:order-none md:basis-0", place.folder !== "trash" && "max-lg:hidden")}>
+            {/* On phones they are under the title of the page. */}
+            {reading && <div className="inline-flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1 max-lg:hidden">{FILTERS.map(([id, label]) => (
               <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-7 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium", menuLine(filter === id))}>
                 {t(label)}
               </button>

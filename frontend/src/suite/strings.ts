@@ -12,6 +12,7 @@ export const useSuiteT = translator({
   "Quick settings": ["Réglages rapides", "إعدادات سريعة"],
   Search: ["Rechercher", "بحث"],
   "Close search": ["Fermer la recherche", "إغلاق البحث"],
+  Settings: ["Réglages", "الإعدادات"],
   "All settings": ["Tous les réglages", "كل الإعدادات"],
   "Collapse menu": ["Réduire le menu", "تصغير القائمة"],
   "Expand menu": ["Agrandir le menu", "توسيع القائمة"],

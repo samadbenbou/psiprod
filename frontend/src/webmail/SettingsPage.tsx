@@ -1,12 +1,12 @@
 import { addPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn, menuLine } from "../lib/utils";
 import { qrSvgPath } from "../admin/qr";
 import { I } from "../suite/icons";
 import { LANG_LABELS, type Lang } from "../suite/lang";
 import { useSuite, type SuiteSettings } from "../suite/session";
 import type { Theme } from "../suite/theme";
-import { Button, Field, Input, Modal, Notice, Toggle, cardCls, fieldCls } from "../suite/ui";
+import { Button, Field, Input, Modal, Notice, Spinner, Toggle, cardCls, fieldCls } from "../suite/ui";
 import { errorText } from "./errors";
 import { EMAIL_RE } from "./format";
 import { disablePush, enablePush, pushEnabled, pushSupport } from "../lib/push";
@@ -17,8 +17,14 @@ import { AboutApp } from "../mobile/AboutApp";
 import { useT } from "./strings";
 import type { Signature } from "./types";
 
+const CalendarSettings = lazy(() => import("../calendar/Settings").then((m) => ({ default: m.CalendarSettings })));
+const TaskSettings = lazy(() => import("../calendar/Settings").then((m) => ({ default: m.TaskSettings })));
+
 const SECTIONS = [
   ["general", "General", "settings"],
+  ["layout", "Layout", "columns"],
+  ["calendar", "Calendar", "calendar"],
+  ["tasks", "Tasks", "check"],
   ["identity", "Sender name and Bcc", "user"],
   ["signatures", "Signatures", "pencil"],
   ["security", "Password and 2FA", "shield"],
@@ -42,6 +48,11 @@ export function SettingsPage({ section, onSection, signatures, onSignatures }: {
       <div className="min-h-0 flex-1 overflow-y-auto pb-8">
         <div className="max-w-3xl space-y-5">
           {current === "general" && <General />}
+          {current === "layout" && <Layout />}
+          <Suspense fallback={<Spinner />}>
+            {current === "calendar" && <CalendarSettings />}
+            {current === "tasks" && <TaskSettings />}
+          </Suspense>
           {current === "identity" && <Identity />}
           {current === "signatures" && <Signatures items={signatures} reload={onSignatures} />}
           {current === "security" && <Security />}
@@ -91,12 +102,6 @@ function General() {
   return (
     <>
       <Card title={t("General")}>
-        <Field label={t("Layout")}>
-          <select value={settings.layout} onChange={(e) => void save({ layout: e.target.value as SuiteSettings["layout"] }, true)} className={cn(fieldCls, "cursor-pointer")}>
-            <option value="row">{t("Row: full-width list")}</option>
-            <option value="column">{t("Column: list and message side by side")}</option>
-          </select>
-        </Field>
         <Field label={t("Theme")}>
           <select value={settings.theme} onChange={(e) => void save({ theme: e.target.value as Theme }, true)} className={cn(fieldCls, "cursor-pointer")}>
             <option value="system">{t("System")}</option>
@@ -109,16 +114,33 @@ function General() {
             {Object.entries(LANG_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </Field>
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold">{t("Conversation view")}</p>
-            <p className="mt-0.5 text-xs text-fg/60">{t("Group the messages of one exchange together.")}</p>
-          </div>
-          <Toggle checked={settings.conversation_view} onChange={(v) => void save({ conversation_view: v }, true)} label={t("Conversation view")} />
-        </div>
       </Card>
       {inApp && <AboutApp />}
     </>
+  );
+}
+
+/** How the messages are shown. */
+function Layout() {
+  const t = useT();
+  const { settings } = useSuite();
+  const save = useSave();
+  return (
+    <Card title={t("Layout")}>
+      <Field label={t("Message list")}>
+        <select value={settings.layout} onChange={(e) => void save({ layout: e.target.value as SuiteSettings["layout"] }, true)} className={cn(fieldCls, "cursor-pointer")}>
+          <option value="row">{t("Row: full-width list")}</option>
+          <option value="column">{t("Column: list and message side by side")}</option>
+        </select>
+      </Field>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold">{t("Conversation view")}</p>
+          <p className="mt-0.5 text-xs text-fg/60">{t("Group the messages of one exchange together.")}</p>
+        </div>
+        <Toggle checked={settings.conversation_view} onChange={(v) => void save({ conversation_view: v }, true)} label={t("Conversation view")} />
+      </div>
+    </Card>
   );
 }
 
