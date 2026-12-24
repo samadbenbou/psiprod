@@ -301,6 +301,11 @@ export const MAIL_DDL = [
   `CREATE TABLE IF NOT EXISTS mail_spam_rules (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, is_spam BOOLEAN NOT NULL, created_at ${TS}, PRIMARY KEY (account_id, address))`,
   `CREATE TABLE IF NOT EXISTS mail_contacts (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name ${V(190)}, email VARCHAR(190) NOT NULL, phone ${V(60)}, company ${V(190)}, notes TEXT NOT NULL DEFAULT '', created_at ${TS})`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_mail_contacts_email ON mail_contacts (account_id, email)`,
+  // Webmail: tabs of the inbox (category: '' = Primary, promotions, social) and the way to unsubscribe. personal: blocked for this mailbox only.
+  ...addCols('mail_messages', [`category ${V(12)}`, `unsub_url ${V(2000)}`, `unsub_mail ${V(500)}`, 'unsub_post BOOLEAN NOT NULL DEFAULT false']),
+  ...addCols('mail_spam_rules', ['personal BOOLEAN NOT NULL DEFAULT false']),
+  `CREATE TABLE IF NOT EXISTS mail_category_rules (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, category ${V(12)}, created_at ${TS}, PRIMARY KEY (account_id, address))`,
+  `CREATE TABLE IF NOT EXISTS mail_unsubscribed (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, created_at ${TS}, PRIMARY KEY (account_id, address))`,
   `CREATE TABLE IF NOT EXISTS mail_push_subscriptions (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, created_at ${TS})`,
 ];
 
@@ -608,6 +613,22 @@ export const DATA_MIGRATIONS = [
       const { FAQ_DARIJA } = await import('./chat-darija.js');
       for (const [en, [question, answer]] of Object.entries(FAQ_DARIJA)) {
         await c.query(`UPDATE faqs SET question_ary = $1, answer_ary = $2 WHERE question_en = $3 AND question_ary = '' AND COALESCE(answer_ary, '') = ''`, [question, answer, en]);
+      }
+    },
+  },
+  {
+    // Tabs of the inbox for the messages received before them. Their headers were not kept: the links in the text are used.
+    id: 'mail_categories',
+    run: async (c) => {
+      const { categoryOf, unsubscribeOf } = await import('./webmail-category.js');
+      const { rows: list } = await c.query(
+        `SELECT id, from_address, subject, in_reply_to, right(COALESCE(body_html, ''), 300000) AS html, right(COALESCE(body_text, ''), 20000) AS text
+           FROM mail_messages WHERE direction = 'inbound' AND COALESCE(message_id, '') NOT LIKE '<website-%' ORDER BY id DESC LIMIT 2000`,
+      );
+      for (const m of list) {
+        const { url } = unsubscribeOf(m);
+        const category = categoryOf({ from: m.from_address, subject: m.subject || '', inReplyTo: m.in_reply_to || '', listed: !!url });
+        if (url || category) await c.query('UPDATE mail_messages SET category = $2, unsub_url = $3 WHERE id = $1', [m.id, category, url]);
       }
     },
   },
