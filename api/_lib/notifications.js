@@ -9,8 +9,11 @@
  * message, a new visitor message in a live-chat conversation, a new job application, a new online booking), so the
  * browser can tell new from already-seen without any server-side "seen" state.
  *
- * Roles: contact messages and live chat need the inbox section, applications the careers section,
- * online bookings the orders section, client forms the commercial module.
+ * `counts` is what is waiting to be dealt with, shown next to the sidebar items (NavItem.badge in nav.ts).
+ *
+ * Roles: contact messages and live chat need the inbox section, complaints the tickets section, applications the
+ * careers section, online bookings the orders section, client forms and late invoices the commercial module,
+ * stock alerts the stock section.
  */
 import { sendJson } from './http.js';
 import { rows, one } from './db.js';
@@ -41,7 +44,7 @@ export async function notificationsRoute(req, res, me) {
   const careers = can(me.role, 'careers');
   /** @type {{ key: string, kind: string, id: number, title: string, text: string, at: string, unread: boolean, to: string, lang?: string, urgent?: boolean }[]} */
   const items = [];
-  const counts = { messages: 0, chat: 0, applications: 0, orders: 0, tickets: 0 };
+  const counts = { messages: 0, chat: 0, applications: 0, orders: 0, tickets: 0, client_forms: 0, overdue: 0, stock: 0 };
 
   if (inbox) {
     const msgs = await rows(
@@ -95,7 +98,7 @@ export async function notificationsRoute(req, res, me) {
     );
   }
 
-  if (inbox) {
+  if (can(me.role, 'tickets')) {
     const tickets = await rows(
       `SELECT t.id, t.name, t.subject, t.lang, t.needs_reply, t.status, m.id AS mid, m.created_at FROM tickets t
          JOIN LATERAL (SELECT id, created_at FROM ticket_messages WHERE ticket_id = t.id AND sender = 'client' ORDER BY id DESC LIMIT 1) m ON true
@@ -167,6 +170,31 @@ export async function notificationsRoute(req, res, me) {
       const d = JSON.parse(f.data);
       items.push({ key: `client_form:${f.id}`, kind: 'client_form', id: Number(f.id), title: clip(d.name, 80), text: clip(d.city), at: f.submitted_at, unread: true, to: `/admin/sales/clients?form=${f.id}` });
     }
+    counts.client_forms = Number((await one(`SELECT COUNT(*) AS n FROM biz_client_forms WHERE status = 'submitted'`))?.n || 0);
+    // Same rule as decorate() in business.js: open invoices past their due date with something left to pay.
+    counts.overdue = Number(
+      (
+        await one(
+          `SELECT COUNT(*) AS n FROM biz_documents d
+            WHERE d.type = 'invoice' AND d.status NOT IN ('draft','cancelled') AND d.due_date < $1::date
+              AND d.total - COALESCE((SELECT SUM(p.amount) FROM biz_payments p WHERE p.document_id = d.id), 0)
+                - COALESCE((SELECT SUM(cr.total) FROM biz_documents cr WHERE cr.type = 'credit' AND cr.invoice_id = d.id AND cr.status = 'validated'), 0) > 0.005`,
+          [new Date().toISOString().slice(0, 10)],
+        )
+      )?.n || 0,
+    );
+  }
+
+  if (can(me.role, 'stock')) {
+    // Out of stock or at the minimum, like stock_state in business.js.
+    counts.stock = Number(
+      (
+        await one(
+          `SELECT COUNT(*) AS n FROM biz_items i
+            WHERE i.track_stock AND i.stock_initial + COALESCE((SELECT SUM(m.qty) FROM biz_stock_moves m WHERE m.item_id = i.id), 0) <= GREATEST(i.stock_min, 0)`,
+        )
+      )?.n || 0,
+    );
   }
 
   items.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));

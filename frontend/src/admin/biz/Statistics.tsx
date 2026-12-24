@@ -1,11 +1,15 @@
-/** Statistiques: revenue vs expenses, paid vs unpaid, top clients & services, VAT and payroll — all in MAD. */
-import { useEffect, useState } from "react";
+/**
+ * Statistiques, a section of the dashboard: revenue vs expenses, paid vs unpaid, top clients & services, VAT and
+ * payroll — all in MAD.
+ */
+import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../../lib/api";
+import { cn } from "../../lib/utils";
 import { BarList, ChartCard, ColumnChart, Donut, Legend, LineChart, SERIES, StatTile, pctChange, useMonthLabels } from "../charts";
-import { Button, Empty, Icon, PageHeader, Select, useFeedback } from "../ui";
+import { Button, Empty, Icon, Select, useFeedback } from "../ui";
 import { downloadCsv, money, money0, round2 } from "./calc";
 import { Alert, Tabs } from "./components";
-import { tr, trn } from "../i18n";
+import { tr, trn, uiLocale } from "../i18n";
 
 type Stats = {
   year: number;
@@ -25,13 +29,16 @@ type Stats = {
 const STATUS_COLORS = { paid: SERIES[2], partial: SERIES[0], unpaid: SERIES[3], overdue: "var(--color-brand)" };
 const STATUS_LABELS = { paid: "Payées", partial: "Partielles", unpaid: "Non payées", overdue: "En retard" };
 
-export function StatisticsPage() {
+export type Last12 = { month: string; revenue: number; collected: number; expenses: number }[];
+
+/** `last12`: the twelve months before today (undefined while loading). `aside`: cards shown next to the main chart. */
+export function Statistics({ last12, aside }: { last12?: Last12; aside?: ReactNode }) {
   const fb = useFeedback();
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(thisYear);
   const [s, setS] = useState<Stats | null>(null);
   const [err, setErr] = useState(false);
-  const [view, setView] = useState<"flow" | "compare">("flow");
+  const [view, setView] = useState<"last12" | "flow" | "compare">("last12");
   const labels = useMonthLabels(year);
 
   useEffect(() => {
@@ -55,6 +62,15 @@ export function StatisticsPage() {
   const t = s?.totals;
   const statusItems = s ? (["paid", "partial", "unpaid", "overdue"] as const).map((k) => ({ label: `${tr(STATUS_LABELS[k])} (${s.by_status[k].count})`, value: s.by_status[k].amount, color: STATUS_COLORS[k] })) : [];
   const vatDue = t ? round2(t.tax_collected - t.tax_deductible) : 0;
+  const bars =
+    view === "last12"
+      ? last12 && {
+          labels: last12.map((m) => new Date(`${m.month}-01T12:00:00`).toLocaleDateString(uiLocale(), { month: "short" })),
+          revenue: last12.map((m) => m.revenue),
+          collected: last12.map((m) => m.collected),
+          expenses: last12.map((m) => m.expenses),
+        }
+      : s && { labels, ...s.monthly };
   const empty = s && !t?.revenue && !t?.expenses && !s.quotes.count;
 
   const exportCsv = () => {
@@ -67,25 +83,32 @@ export function StatisticsPage() {
   };
 
   return (
-    <div>
-      <PageHeader
-        title={tr("Statistiques")}
-        description={tr("Vue financière de l’année : chiffre d’affaires, encaissements, dépenses, TVA. Montants convertis en MAD.")}
-        actions={
-          <>
-            <Select value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-auto" aria-label={tr("Année")}>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </Select>
-            <Button icon="download" onClick={exportCsv} disabled={!s}>
-              {tr("Export CSV")}
-            </Button>
-          </>
-        }
-      />
+    <section id="statistics" aria-labelledby="dash-stats" className="mt-6 scroll-mt-24">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="dash-stats" className="text-[13px] font-semibold uppercase tracking-[0.08em] text-fg/45">
+          {tr("Statistiques")}
+        </h2>
+        <div className="flex items-center gap-2">
+          <Select
+            value={year}
+            onChange={(e) => {
+              setYear(Number(e.target.value));
+              if (view === "last12") setView("flow");
+            }}
+            className="w-auto"
+            aria-label={tr("Année")}
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </Select>
+          <Button icon="download" onClick={exportCsv} disabled={!s}>
+            {tr("Export CSV")}
+          </Button>
+        </div>
+      </div>
 
       {err && <Alert title={tr("Statistiques indisponibles")}>{tr("Impossible de charger les données. Réessayez dans un instant.")}</Alert>}
 
@@ -96,77 +119,85 @@ export function StatisticsPage() {
         <StatTile label={tr("Résultat (HT)")} value={s ? money0(s.profit) : "…"} icon="chart" tone={s && s.profit < 0 ? "danger" : "default"} sub={t && t.revenue_ht ? tr("Marge {n} %", { n: Math.round((s!.profit / t.revenue_ht) * 100) }) : tr("CA HT − dépenses HT")} />
       </div>
 
-      {empty ? (
-        <Empty icon="chart" title={tr("Aucune donnée pour {year}", { year })} text={tr("Les statistiques apparaîtront dès vos premières factures et dépenses de l’année.")} />
-      ) : (
-        <div className="grid grid-cols-1 gap-6">
-          <ChartCard
-            title={view === "flow" ? tr("Chiffre d’affaires vs dépenses") : tr("Chiffre d’affaires {year} vs {prev}", { year, prev: year - 1 })}
-            description={view === "flow" ? tr("Facturé (TTC, avoirs déduits), encaissé et dépensé, par mois.") : tr("CA TTC mensuel comparé à l’année précédente.")}
-            actions={
-              <Tabs
-                value={view}
-                onChange={setView}
-                tabs={[
-                  { id: "flow", label: "Flux" },
-                  { id: "compare", label: `vs ${year - 1}` },
-                ]}
-              />
-            }
-            legend={
-              view === "flow" ? (
-                <Legend
-                  items={[
-                    { name: "Facturé", color: SERIES[0] },
-                    { name: "Encaissé", color: SERIES[2] },
-                    { name: "Dépenses", color: SERIES[1] },
-                  ]}
-                />
-              ) : (
-                <Legend
-                  shape="line"
-                  items={[
-                    { name: String(year), color: SERIES[0] },
-                    { name: String(year - 1), color: SERIES[3] },
-                  ]}
-                />
-              )
-            }
-            table={
-              s
-                ? view === "flow"
-                  ? { head: ["Mois", "Facturé", "Encaissé", "Dépenses"], rows: labels.map((l, i) => [l, money0(s.monthly.revenue[i]), money0(s.monthly.collected[i]), money0(s.monthly.expenses[i])]) }
-                  : { head: ["Mois", String(year), String(year - 1)], rows: labels.map((l, i) => [l, money0(s.monthly.revenue[i]), money0(s.monthly.revenue_prev[i])]) }
-                : undefined
-            }
-          >
-            {!s ? (
-              <div className="h-[280px] animate-pulse rounded-xl bg-fg/[0.04]" />
-            ) : view === "flow" ? (
-              <ColumnChart
-                labels={labels}
-                height={280}
-                format={money0}
-                series={[
-                  { name: "Facturé", values: s.monthly.revenue, color: SERIES[0] },
-                  { name: "Encaissé", values: s.monthly.collected, color: SERIES[2] },
-                  { name: "Dépenses", values: s.monthly.expenses, color: SERIES[1] },
+      <div className={cn("grid grid-cols-1 gap-6", !!aside && "xl:grid-cols-[minmax(0,1fr)_380px]")}>
+        <ChartCard
+          title={view === "last12" ? tr("12 derniers mois") : view === "flow" ? tr("Chiffre d’affaires vs dépenses") : tr("Chiffre d’affaires {year} vs {prev}", { year, prev: year - 1 })}
+          description={view !== "compare" ? tr("Facturé (TTC, avoirs déduits), encaissé et dépensé, par mois.") : tr("CA TTC mensuel comparé à l’année précédente.")}
+          actions={
+            <Tabs
+              value={view}
+              onChange={setView}
+              tabs={[
+                { id: "last12", label: "12 mois" },
+                { id: "flow", label: String(year) },
+                { id: "compare", label: `vs ${year - 1}` },
+              ]}
+            />
+          }
+          legend={
+            view !== "compare" ? (
+              <Legend
+                items={[
+                  { name: "Facturé", color: SERIES[0] },
+                  { name: "Encaissé", color: SERIES[2] },
+                  { name: "Dépenses", color: SERIES[1] },
                 ]}
               />
             ) : (
-              <LineChart
-                labels={labels}
-                height={280}
-                format={money0}
-                area={false}
-                series={[
-                  { name: String(year), values: s.monthly.revenue, color: SERIES[0] },
-                  { name: String(year - 1), values: s.monthly.revenue_prev, color: SERIES[3] },
+              <Legend
+                shape="line"
+                items={[
+                  { name: String(year), color: SERIES[0] },
+                  { name: String(year - 1), color: SERIES[3] },
                 ]}
               />
-            )}
-          </ChartCard>
+            )
+          }
+          table={
+            view === "compare"
+              ? s
+                ? { head: ["Mois", String(year), String(year - 1)], rows: labels.map((l, i) => [l, money0(s.monthly.revenue[i]), money0(s.monthly.revenue_prev[i])]) }
+                : undefined
+              : bars
+                ? { head: ["Mois", "Facturé", "Encaissé", "Dépenses"], rows: bars.labels.map((l, i) => [l, money0(bars.revenue[i]), money0(bars.collected[i]), money0(bars.expenses[i])]) }
+                : undefined
+          }
+        >
+          {!s || !bars ? (
+            <div className="h-[280px] animate-pulse rounded-xl bg-fg/[0.04]" />
+          ) : view !== "compare" ? (
+            <ColumnChart
+              labels={bars.labels}
+              height={280}
+              format={money0}
+              series={[
+                { name: "Facturé", values: bars.revenue, color: SERIES[0] },
+                { name: "Encaissé", values: bars.collected, color: SERIES[2] },
+                { name: "Dépenses", values: bars.expenses, color: SERIES[1] },
+              ]}
+            />
+          ) : (
+            <LineChart
+              labels={labels}
+              height={280}
+              format={money0}
+              area={false}
+              series={[
+                { name: String(year), values: s.monthly.revenue, color: SERIES[0] },
+                { name: String(year - 1), values: s.monthly.revenue_prev, color: SERIES[3] },
+              ]}
+            />
+          )}
+        </ChartCard>
+        {aside && <div className="grid grid-cols-1 content-start gap-6">{aside}</div>}
+      </div>
 
+      {empty ? (
+        <div className="mt-6">
+          <Empty icon="chart" title={tr("Aucune donnée pour {year}", { year })} text={tr("Les statistiques apparaîtront dès vos premières factures et dépenses de l’année.")} />
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-1 gap-6">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <ChartCard title={tr("Factures payées vs impayées")} description={tr("Payées : montant TTC · autres : reste à payer.")} table={s ? { head: ["Statut", "Factures", "Montant"], rows: (["paid", "partial", "unpaid", "overdue"] as const).map((k) => [STATUS_LABELS[k], s.by_status[k].count, money0(s.by_status[k].amount)]) } : undefined}>
               {s ? <Donut items={statusItems} format={money0} center={{ label: tr("Factures"), value: String(Object.values(s.by_status).reduce((a, b) => a + b.count, 0)) }} /> : <div className="h-[180px] animate-pulse rounded-xl bg-fg/[0.04]" />}
@@ -211,7 +242,7 @@ export function StatisticsPage() {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 

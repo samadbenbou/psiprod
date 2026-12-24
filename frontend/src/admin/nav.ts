@@ -1,10 +1,16 @@
+import { tr, trAll } from "./i18n";
 import type { Section } from "./roles";
 
 /**
  * Admin navigation: sidebar groups, command palette entries and quick-create actions.
  * `feature` hides an entry when the API does not implement that module (the PHP back end has none of them).
  */
-export type NavItem = { to: string; label: string; icon: string; section: Section; end?: boolean; feature?: string; keywords?: string };
+/** What waits to be dealt with: `counts` of GET /api/admin/notifications. */
+export type NavBadge = "messages" | "chat" | "tickets" | "applications" | "orders" | "client_forms" | "overdue" | "stock";
+/** Someone is waiting for the team (red badge). The other counts are reminders and stay quiet. */
+export const URGENT_BADGES: readonly NavBadge[] = ["messages", "chat", "tickets", "applications", "orders", "client_forms"];
+
+export type NavItem = { to: string; label: string; icon: string; section: Section; end?: boolean; feature?: string; keywords?: string; badge?: NavBadge };
 export type NavGroup = { id: string; title?: string; items: NavItem[] };
 
 export const NAV: NavGroup[] = [
@@ -13,20 +19,23 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/admin", label: "Tableau de bord", icon: "dashboard", section: "open", end: true, keywords: "dashboard home overview" },
       { to: "/admin/analytics", label: "Analytics", icon: "activity", section: "analytics", feature: "analytics", keywords: "visitors traffic pageviews audience" },
+      // Part of the dashboard page (DashboardPage.tsx).
+      { to: "/admin#statistics", label: "Statistiques", icon: "bars", section: "reports", feature: "biz", keywords: "statistics reports revenue charts" },
     ],
   },
   {
     id: "sales",
     title: "Ventes",
     items: [
-      { to: "/admin/sales/quotes", label: "Devis", icon: "quote", section: "biz", feature: "biz", keywords: "quotes estimates" },
-      { to: "/admin/sales/invoices", label: "Factures", icon: "invoice", section: "biz", feature: "biz", keywords: "invoices billing" },
+      { to: "/admin/sales/quotes", label: "Devis", icon: "quote", section: "biz", feature: "biz", keywords: "quotes estimates عرض سعر" },
+      { to: "/admin/sales/invoices", label: "Factures", icon: "invoice", section: "biz", feature: "biz", keywords: "invoices billing فاتورة" },
       { to: "/admin/sales/credit-notes", label: "Avoirs", icon: "credit", section: "biz", feature: "biz", keywords: "credit notes refunds" },
       { to: "/admin/sales/delivery-notes", label: "Bons de livraison", icon: "truck", section: "biz", feature: "biz", keywords: "delivery notes BL" },
       { to: "/admin/sales/contracts", label: "Contrats", icon: "stamp", section: "biz", feature: "biz", keywords: "contracts agreements contrat عقد signature" },
-      { to: "/admin/sales/clients", label: "Clients", icon: "clients", section: "biz", feature: "biz", keywords: "customers billing clients" },
+      { to: "/admin/sales/clients", label: "Clients", icon: "clients", section: "biz", feature: "biz", keywords: "customers billing clients زبون عميل", badge: "client_forms" },
       { to: "/admin/meetings", label: "Rendez-vous", icon: "calendar", section: "biz", feature: "calendar", keywords: "calendar meetings appointments booking calendrier réunion rdv client اجتماع موعد" },
-      { to: "/admin/sales/payments", label: "Suivi paiements", icon: "wallet", section: "biz", feature: "biz", keywords: "payments collections receivables" },
+      { to: "/admin/sales/payments", label: "Suivi paiements", icon: "wallet", section: "biz", feature: "biz", keywords: "payments collections receivables", badge: "overdue" },
+      { to: "/admin/business-settings", label: "Paramètres & Modèles", icon: "palette", section: "bizsettings", feature: "biz", keywords: "invoice template logo stamp watermark numbering tva ice" },
     ],
   },
   {
@@ -34,7 +43,7 @@ export const NAV: NavGroup[] = [
     title: "Achats & Dépenses",
     items: [
       { to: "/admin/purchases/orders", label: "Bons de commande", icon: "cart", section: "biz", feature: "biz", keywords: "purchase orders" },
-      { to: "/admin/purchases/expenses", label: "Dépenses", icon: "receipt", section: "biz", feature: "biz", keywords: "expenses costs" },
+      { to: "/admin/purchases/expenses", label: "Dépenses", icon: "receipt", section: "biz", feature: "biz", keywords: "expenses costs مصروف" },
       { to: "/admin/purchases/suppliers", label: "Fournisseurs", icon: "briefcase", section: "biz", feature: "biz", keywords: "suppliers vendors debt" },
     ],
   },
@@ -43,7 +52,7 @@ export const NAV: NavGroup[] = [
     title: "Stock & Catalogue",
     items: [
       { to: "/admin/catalog", label: "Produits & Services", icon: "tag", section: "biz", feature: "biz", keywords: "products services catalog prices" },
-      { to: "/admin/stock", label: "Stock", icon: "box", section: "biz", feature: "biz", keywords: "inventory stock" },
+      { to: "/admin/stock", label: "Stock", icon: "box", section: "biz", feature: "biz", keywords: "inventory stock", badge: "stock" },
     ],
   },
   {
@@ -53,15 +62,7 @@ export const NAV: NavGroup[] = [
       { to: "/admin/staff", label: "Personnel", icon: "idcard", section: "staff", feature: "biz", keywords: "staff employees team hr" },
       { to: "/admin/hr-documents", label: "Documents RH", icon: "file", section: "staff", feature: "biz", keywords: "hr documents attestation certificat travail salaire bulletin fiche de paie payslip stage congé ordre de mission" },
       { to: "/admin/jobs", label: "Job openings", icon: "briefcase", section: "careers", feature: "careers", keywords: "jobs openings careers positions" },
-      { to: "/admin/applications", label: "Applications", icon: "userCheck", section: "careers", feature: "careers", keywords: "applications candidates cv resumes" },
-    ],
-  },
-  {
-    id: "insights",
-    title: "Pilotage",
-    items: [
-      { to: "/admin/statistics", label: "Statistiques", icon: "bars", section: "biz", feature: "biz", keywords: "statistics reports revenue charts" },
-      { to: "/admin/business-settings", label: "Paramètres & Modèles", icon: "palette", section: "biz", feature: "biz", keywords: "invoice template logo stamp watermark numbering tva ice" },
+      { to: "/admin/applications", label: "Applications", icon: "userCheck", section: "careers", feature: "careers", keywords: "applications candidates cv resumes", badge: "applications" },
     ],
   },
   {
@@ -85,7 +86,7 @@ export const NAV: NavGroup[] = [
     id: "offers",
     title: "Offers & leads",
     items: [
-      { to: "/admin/orders", label: "Online bookings", icon: "cart", section: "orders", feature: "offers", keywords: "orders bookings réservations commandes services حجوزات" },
+      { to: "/admin/orders", label: "Online bookings", icon: "cart", section: "orders", feature: "offers", keywords: "orders bookings réservations commandes services حجوزات", badge: "orders" },
       { to: "/admin/leads", label: "Leads", icon: "userCheck", section: "marketing", feature: "offers", keywords: "prospects emails campaign promotions عملاء محتملون" },
       { to: "/admin/coupons", label: "Coupons", icon: "percent", section: "marketing", feature: "offers", keywords: "promo codes discount réductions تخفيض" },
       { to: "/admin/referrals", label: "Referrals", icon: "share", section: "marketing", feature: "offers", keywords: "refer a friend parrainage إحالة" },
@@ -118,9 +119,9 @@ export const NAV: NavGroup[] = [
     id: "inbox",
     title: "Inbox",
     items: [
-      { to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox" },
-      { to: "/admin/chat", label: "Live chat", icon: "chat", section: "inbox", feature: "chat", keywords: "live chat conversations visitors" },
-      { to: "/admin/tickets", label: "Complaints & support", icon: "alert", section: "inbox", feature: "tickets", keywords: "tickets complaints support réclamations شكايات" },
+      { to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox", badge: "messages" },
+      { to: "/admin/chat", label: "Live chat", icon: "chat", section: "inbox", feature: "chat", keywords: "live chat conversations visitors", badge: "chat" },
+      { to: "/admin/tickets", label: "Complaints & support", icon: "alert", section: "inbox", feature: "tickets", keywords: "tickets complaints support réclamations شكايات", badge: "tickets" },
       { to: "/admin/mail-accounts", label: "Comptes mail", icon: "mail", section: "users", feature: "mail", keywords: "webmail mailboxes email accounts boîtes mail psiprod mail.psiprod.com" },
     ],
   },
@@ -145,3 +146,33 @@ export const QUICK_CREATE: NavItem[] = [
   { to: "/admin/posts/new", label: "New blog article", icon: "texts", section: "blog" },
   { to: "/admin/projects/new", label: "New project", icon: "projects", section: "content" },
 ];
+
+/* ------------------------------------------------------------------ search */
+
+/** Lower case, without accents, Arabic vowel signs or letter variants (أ/ا, ة/ه, ى/ي). */
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u0610-\u061a\u0640\u064b-\u065f\u0670]/g, "")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
+
+/** Entries matching every typed word, in any interface language; names starting with the search come first. */
+export function searchNav<T extends NavItem & { group: string }>(entries: T[], query: string): T[] {
+  const q = fold(query).trim();
+  if (!q) return entries;
+  const words = q.split(/\s+/);
+  const rank = (e: T) => {
+    const names = [tr(e.label), ...trAll(e.label).split(" ")].map(fold);
+    if (names.some((n) => n.startsWith(q))) return 0;
+    const label = fold(trAll(e.label));
+    if (words.every((w) => label.includes(w))) return 1;
+    return words.every((w) => `${label} ${fold(`${trAll(e.group)} ${e.keywords ?? ""}`)}`.includes(w)) ? 2 : 3;
+  };
+  return entries
+    .map((e) => ({ e, r: rank(e) }))
+    .filter((x) => x.r < 3)
+    .sort((a, b) => a.r - b.r)
+    .map((x) => x.e);
+}
