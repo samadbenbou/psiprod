@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
@@ -142,9 +142,9 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-fg/[0.07] p-3 md:px-6">
-        <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center rounded-lg border border-fg/10 p-1">
+        <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 p-1">
           {[false, true].map((m) => (
-            <button key={String(m)} type="button" aria-pressed={mine === m} onClick={() => setMine(m)} className={cn("h-full rounded-md px-3 text-[13px] font-medium", mine === m ? "bg-fg/[0.09] text-fg" : "text-fg/60 hover:text-fg")}>
+            <button key={String(m)} type="button" aria-pressed={mine === m} onClick={() => setMine(m)} className={cn("h-full px-3 text-[13px] font-medium", menuLine(mine === m))}>
               {t(m ? "For me" : "All tasks")}
             </button>
           ))}

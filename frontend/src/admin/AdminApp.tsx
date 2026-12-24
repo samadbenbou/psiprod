@@ -9,7 +9,7 @@ import { leavePush, syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
 import { useSplash } from "../lib/splash";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
 import { CAREERS_ROUTES } from "./careers/routes";
@@ -86,14 +86,12 @@ function NavRow({ it, collapsed, picked, onNavigate }: { it: NavItem; collapsed:
       aria-current={isActive ? "page" : undefined}
       title={collapsed ? [tr(it.label), waiting].filter(Boolean).join(" · ") : waiting}
       className={cn(
-        "group relative flex items-center rounded-lg text-sm transition-colors",
-        collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3 py-[7px]",
-        isActive ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg",
-        picked && "bg-brand/10 text-fg",
+        "group relative flex items-center text-sm",
+        collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3.5 py-[7px]",
+        menuLine(isActive || picked),
       )}
     >
-      {isActive && <motion.span layoutId="nav-dot" className={cn("absolute w-[3px] rounded-full bg-brand", collapsed ? "inset-y-2.5 -start-2" : "inset-y-2 start-0")} />}
-      <Icon name={it.icon} className="h-[18px] w-[18px] shrink-0" />
+      <Icon name={it.icon} className={cn("h-[18px] w-[18px] shrink-0", isActive && "text-brand-600")} />
       {!collapsed && <span className="flex-1 truncate">{tr(it.label)}</span>}
       {count > 0 &&
         (collapsed ? (
@@ -395,7 +393,7 @@ function CreateMenu({ compact }: { compact?: boolean }) {
               close();
               navigate(c.to);
             }}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm text-fg/80 hover:bg-fg/[0.05] hover:text-fg"
+            className={cn("flex w-full items-center gap-3 px-3 py-2 text-start text-sm", menuLine())}
           >
             <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
           </button>
@@ -436,10 +434,10 @@ function AccountMenu({ phone }: { phone?: boolean }) {
             </div>
           </div>
           <div className="pt-1.5">
-            <button type="button" onClick={() => (close(), navigate("/admin/account"))} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
+            <button type="button" onClick={() => (close(), navigate("/admin/account"))} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine())}>
               <Icon name="account" className="h-4 w-4" /> {tr("Mon compte")}
             </button>
-            <button type="button" onClick={() => (close(), void logout())} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
+            <button type="button" onClick={() => (close(), void logout())} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine())}>
               <Icon name="logout" className="h-4 w-4" /> {tr("Se déconnecter")}
             </button>
           </div>
@@ -493,7 +491,7 @@ function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<t
                         theme.setPref(t.value);
                         close();
                       }}
-                      className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm", theme.pref === t.value ? "bg-brand/10 font-medium text-fg" : "text-fg/70 hover:bg-fg/[0.05]")}
+                      className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine(theme.pref === t.value))}
                     >
                       <Icon name={t.icon} className="h-4 w-4" /> <span className="flex-1 text-start">{tr(t.label)}</span>
                       {theme.pref === t.value && <Icon name="check" className="h-4 w-4 text-brand" />}
@@ -630,7 +628,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
         <header className="app-bar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
           {/* The menu button is on the side the menu opens from: left, or right in Arabic. */}
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Ouvrir le menu")}>
+            <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Ouvrir le menu")}>
               <Icon name="menu" />
               <MenuDot />
             </button>
@@ -640,7 +638,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             </Link>
           </div>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setPalette(true)} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Rechercher…")}>
+            <button type="button" onClick={() => setPalette(true)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Rechercher…")}>
               <Icon name="search" />
             </button>
             <CreateMenu compact />

@@ -303,7 +303,7 @@ function SectionMenu({ sections, current, className }: { sections: Section[]; cu
             <Link
               to={`/admin/account?s=${s.key}`}
               aria-current={current === s.key ? "page" : undefined}
-              className={cn("flex items-center gap-3.5 px-4 py-3.5 transition-colors active:bg-fg/[0.05] lg:gap-3 lg:rounded-full lg:px-2.5 lg:py-2 lg:hover:bg-brand/10", current === s.key && "lg:bg-brand/15")}
+              className={cn("flex items-center gap-3.5 px-4 py-3.5 transition-colors active:bg-fg/[0.05] lg:gap-3 lg:rounded-full lg:px-2.5 lg:py-2 lg:hover:bg-brand/10 lg:dark:hover:bg-brand/20", current === s.key && "lg:bg-brand/15 lg:dark:bg-brand/30")}
             >
               <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/70 lg:h-9 lg:w-9 lg:rounded-full", current === s.key && "lg:bg-brand lg:text-white")}>
                 <Icon name={s.icon} className="h-5 w-5 lg:h-[18px] lg:w-[18px]" />

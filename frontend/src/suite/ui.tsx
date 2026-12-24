@@ -31,8 +31,8 @@ export function Button({ variant = "outline", className, ...p }: ButtonHTMLAttri
         cn(
           "inline-flex h-10 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
           variant === "primary" && "bg-brand text-white hover:bg-brand-600",
-          variant === "outline" && "border border-fg/10 bg-surface text-fg hover:bg-fg/[0.03]",
-          variant === "ghost" && "text-fg/70 hover:bg-fg/5 hover:text-fg",
+          variant === "outline" && "border border-fg/10 bg-surface text-fg hover:border-brand/30 hover:bg-brand/10",
+          variant === "ghost" && "text-fg/70 hover:bg-brand/10 hover:text-fg",
           variant === "danger" && "border border-brand/20 bg-surface text-brand-600 hover:bg-brand hover:text-white",
         ),
         className,
@@ -49,7 +49,7 @@ export function IconButton({ icon, label, active, className, ...p }: ButtonHTMLA
       aria-label={label}
       {...p}
       className={merge(
-        cn("h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent", !/(^|\s)hidden(\s|$)/.test(className ?? "") && "grid", active ? "text-brand-600" : "text-fg/60"),
+        cn("h-9 w-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-brand/10 hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent", !/(^|\s)hidden(\s|$)/.test(className ?? "") && "grid", active ? "text-brand-600" : !/(^|\s)text-/.test(className ?? "") && "text-fg/60"),
         className,
       )}
     >

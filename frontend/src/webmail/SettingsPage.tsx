@@ -1,6 +1,6 @@
 import { addPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { qrSvgPath } from "../admin/qr";
 import { I } from "../suite/icons";
 import { LANG_LABELS, type Lang } from "../suite/lang";
@@ -33,7 +33,7 @@ export function SettingsPage({ section, onSection, signatures, onSignatures }: {
     <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 lg:flex-row lg:gap-6 lg:px-10">
       <nav aria-label={t("Settings")} className="flex shrink-0 gap-1 overflow-x-auto lg:w-64 lg:flex-col">
         {SECTIONS.map(([id, label, icon]) => (
-          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("flex h-9 shrink-0 items-center gap-3 whitespace-nowrap rounded-full px-4 text-sm transition-colors", current === id ? "bg-brand/15 font-medium text-fg" : "text-fg/65 hover:bg-brand/10 hover:text-fg")}>
+          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("flex h-9 shrink-0 items-center gap-3 whitespace-nowrap px-4 text-sm", menuLine(current === id))}>
             <I n={icon} />
             {t(label)}
           </button>

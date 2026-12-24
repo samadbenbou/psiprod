@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { inApp } from "../lib/app-mode";
 import { useRefresh } from "../lib/refresh";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { SuiteGate, useSuite } from "../suite/session";
@@ -471,9 +471,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 function ViewTabs({ view, onChange, className }: { view: View; onChange: (v: View) => void; className?: string }) {
   const t = useT();
   return (
-    <div role="group" aria-label={t("View")} className={cn("flex h-10 items-center rounded-lg border border-fg/10 bg-surface p-1", className)}>
+    <div role="group" aria-label={t("View")} className={cn("flex h-10 items-center gap-0.5 rounded-full border border-fg/10 bg-surface p-1", className)}>
       {VIEWS.map(([v, label]) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors max-xl:px-2.5 max-sm:flex-1 max-sm:px-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap px-3 text-[13px] font-medium max-xl:px-2.5 max-sm:flex-1 max-sm:px-1", menuLine(view === v))}>
           {t(label)}
         </button>
       ))}
