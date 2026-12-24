@@ -8,17 +8,14 @@ export type SignaturePerson = { name: string; title: string; phone: string; emai
 
 const ART = "/media/brand/signature";
 const SCALE = 3;
-const WIDTH = 320;
-const HEIGHT = 140;
+const WIDTH = 310;
+const HEIGHT = 98;
 const PIECES: Record<keyof SignaturePieces, [number, number, number, number]> = {
-  photo: [0, 0, 104, 96],
-  name: [104, 0, 216, 68],
-  phone: [0, 96, 140, 44],
-  email: [140, 96, 180, 44],
+  photo: [0, 0, 84, 98],
+  name: [84, 0, 226, 43],
+  phone: [84, 43, 98, 21],
+  email: [182, 43, 128, 21],
 };
-
-const PHONE = "M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z";
-const MAIL = "M4 4h16a2 2 0 0 1 2 2v.6l-10 6.2L2 6.6V6a2 2 0 0 1 2-2Zm18 4.9V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.9l10 6.2 10-6.2Z";
 
 async function picture(src: string) {
   if (!src) return null;
@@ -60,7 +57,7 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
   g.fillRect(0, 0, WIDTH, HEIGHT);
   if (art) g.drawImage(art, 0, 0, WIDTH, HEIGHT);
 
-  const [cx, cy, r] = [54, 54, 38];
+  const [cx, cy, r] = [42, 49, 30];
   if (face) {
     g.save();
     g.beginPath();
@@ -68,37 +65,22 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
     g.clip();
     if (photo) {
       // The face is in the upper part of a portrait: a little closer.
-      const side = Math.min(face.naturalWidth, face.naturalHeight) * (face.naturalHeight > face.naturalWidth * 1.2 ? 0.85 : 1);
+      const side = Math.min(face.naturalWidth, face.naturalHeight) * (face.naturalHeight > face.naturalWidth * 1.2 ? 0.86 : 1);
       g.drawImage(face, (face.naturalWidth - side) / 2, (face.naturalHeight - side) * 0.12, side, side, cx - r, cy - r, r * 2, r * 2);
     } else {
-      // The mark is red like the background: on a black disc.
-      g.fillStyle = "#0a0a0b";
-      g.fillRect(cx - r, cy - r, r * 2, r * 2);
-      g.drawImage(face, cx - 33, cy - 33, 66, 66);
+      g.drawImage(face, cx - r, cy - r, r * 2, r * 2);
     }
     g.restore();
   }
 
   g.fillStyle = "#fff";
-  line(g, p.name.toUpperCase(), 106, 38, 200, 20, 700, 0.3);
-  line(g, p.title, 106, 56, 200, 12.5, 500, 0.2);
-
+  line(g, p.name.toUpperCase(), 84, 25, 212, 16, 700, 0.3);
+  line(g, p.title, 84, 39, 212, 11, 500, 0.1);
   // Phone and e-mail on one line. Without a phone number, the e-mail starts at the left.
-  const symbol = (d: string, x: number) => {
-    g.save();
-    g.translate(x, 108.5);
-    g.scale(0.55, 0.55);
-    g.fill(new Path2D(d));
-    g.restore();
-  };
   const phone = p.phone.replace(/\(0\)\s*/, "");
-  const left = phone ? 148 : 16;
-  if (phone) {
-    symbol(PHONE, 16);
-    line(g, phone, 34, 119, 104, 12.5, 500);
-  }
-  symbol(MAIL, left);
-  line(g, p.email, left + 18, 119, 304 - left - 18, 12.5, 500);
+  const left = phone ? 186 : 84;
+  if (phone) line(g, phone, 84, 57, 94, 11, 500);
+  line(g, p.email, left, 57, 298 - left, 11, 500);
 
   const cut = ([left, top, w, h]: [number, number, number, number]) => {
     const c = document.createElement("canvas");

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * E-mail signature of a team member: a small banner in the colours of PSIPROD, 320 px wide so it fits a phone.
+ * E-mail signature of a team member: a small banner in the colours of PSIPROD, 310 px wide so it fits a phone.
  *
  * It is cut into JPEG pieces in a table, each with its own link and a text for programs that block pictures. The pieces
  * of a person are drawn in the browser (frontend/src/admin/mail/signature-art.ts); the icons and the website are the same for all.
@@ -40,20 +40,17 @@ export function signatureHtml(p) {
   const cell = 'style="padding:0;font-size:12px;line-height:0"';
   const icons = SIGNATURE_SOCIALS.map((k) => {
     const url = str(p.socials?.[k]);
-    return `<td ${cell}>${img(`${PICTURES}/${k}.jpg`, 23, 28, LABELS[/** @type {keyof typeof LABELS} */ (k)], isWeb(url) ? url : SITE)}</td>`;
+    return `<td ${cell}>${img(`${PICTURES}/${k}.jpg`, 19, 34, LABELS[/** @type {keyof typeof LABELS} */ (k)], isWeb(url) ? url : SITE)}</td>`;
   }).join('');
-  const row = `<table ${table} width="320" style="border-collapse:collapse"><tr>`;
+  const row = `<table ${table} width="226" style="border-collapse:collapse"><tr>`;
   return (
-    `<table ${table} dir="ltr" width="320" bgcolor="#0a0a0b" style="border-collapse:separate;width:320px;background-color:#0a0a0b;color:#ffffff;border-radius:14px;font-family:Arial,Helvetica,sans-serif">` +
-    `<tr><td ${cell}>${row}` +
-    `<td valign="top" ${cell}>${img(p.pieces.photo, 104, 96, 'PSIPROD', SITE, 'border-radius:14px 0 0 0')}</td>` +
-    `<td valign="top" ${cell}>${img(p.pieces.name, 216, 68, [p.name, p.title].filter(Boolean).join(', '), SITE, 'border-radius:0 14px 0 0')}` +
-    `<table ${table} width="216" style="border-collapse:collapse"><tr>${icons}<td ${cell}>${img(`${PICTURES}/site.jpg`, 101, 28, 'psiprod.com', SITE)}</td></tr></table></td>` +
-    `</tr></table></td></tr>` +
-    `<tr><td ${cell}>${row}` +
-    `<td ${cell}>${img(p.pieces.phone, 140, 44, phone, tel ? `tel:${tel}` : `mailto:${p.email}`, 'border-radius:0 0 0 14px')}</td>` +
-    `<td ${cell}>${img(p.pieces.email, 180, 44, p.email, `mailto:${p.email}`, 'border-radius:0 0 14px 0')}</td>` +
-    `</tr></table></td></tr></table>`
+    `<table ${table} dir="ltr" width="310" bgcolor="#0a0a0b" style="border-collapse:separate;width:310px;background-color:#0a0a0b;color:#ffffff;border-radius:12px;font-family:Arial,Helvetica,sans-serif"><tr>` +
+    `<td valign="top" ${cell}>${img(p.pieces.photo, 84, 98, 'PSIPROD', SITE, 'border-radius:12px 0 0 12px')}</td>` +
+    `<td valign="top" ${cell}>${img(p.pieces.name, 226, 43, [p.name, p.title].filter(Boolean).join(', '), SITE, 'border-radius:0 12px 0 0')}` +
+    `${row}<td ${cell}>${img(p.pieces.phone, 98, 21, phone, tel ? `tel:${tel}` : `mailto:${p.email}`)}</td>` +
+    `<td ${cell}>${img(p.pieces.email, 128, 21, p.email, `mailto:${p.email}`)}</td></tr></table>` +
+    `${row}${icons}<td ${cell}>${img(`${PICTURES}/site.jpg`, 131, 34, 'psiprod.com', SITE, 'border-radius:0 0 12px 0')}</td></tr></table></td>` +
+    `</tr></table>`
   );
 }
 
