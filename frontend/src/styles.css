@@ -122,6 +122,11 @@
   html.admin-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
   html.admin-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
   html.admin-mode ::-webkit-scrollbar-track { background: transparent; }
+  /* Rows of buttons that slide sideways: no scroll bar under them on phones. Tables are not flex and keep theirs. */
+  @media (max-width: 1023px) {
+    html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto { scrollbar-width: none; }
+    html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto::-webkit-scrollbar { display: none; }
+  }
   /* Solid colors behind text-white/N, text-ink/N and text-fg/N in Arabic (see solidArabicText in vite.config.ts). */
   [dir="rtl"] { --text-over-white: var(--color-ink); --text-over-ink: #fff; --text-over-fg: var(--color-surface); }
   [dir="rtl"] .bg-brand { --text-over-white: var(--color-brand); --text-over-ink: var(--color-brand); }

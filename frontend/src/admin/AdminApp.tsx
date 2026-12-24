@@ -9,6 +9,7 @@ import { leavePush, syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
 import { useSplash } from "../lib/splash";
+import { useKeptScroll } from "../lib/kept-scroll";
 import { cn, menuLine } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
@@ -145,6 +146,7 @@ function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boo
     search("");
     onNavigate?.();
   };
+  const list = useKeptScroll<HTMLElement>("admin", !searching);
   const toggleGroup = (id: string) => setClosed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   return (
@@ -193,7 +195,7 @@ function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boo
           )}
         </div>
       )}
-      <nav className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3", collapsed ? "space-y-3 px-2" : "space-y-4 px-3")} aria-label={tr("Admin")}>
+      <nav ref={list} className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3", collapsed ? "space-y-3 px-2" : "space-y-4 px-3")} aria-label={tr("Admin")}>
         {searching && <SidebarResults entries={results} index={index} onNavigate={leave} />}
         {!searching && groups.map((g) => {
           const containsActive = g.items.some((it) => isCurrent(it, location));
@@ -544,14 +546,6 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   const [menu, setMenu] = useState(false);
   const [palette, setPalette] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_admin_sidebar_collapsed", false);
-  const navigate = useNavigate();
-  // The search button on the home page of the app.
-  const find = new URLSearchParams(location.search).has("find");
-  useEffect(() => {
-    if (!find) return;
-    setPalette(true);
-    void navigate("/admin", { replace: true });
-  }, [find, navigate]);
 
   const refreshStats = useCallback(() => {
     api<{ unread: number }>("admin/stats")
@@ -638,9 +632,6 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             </Link>
           </div>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setPalette(true)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Rechercher…")}>
-              <Icon name="search" />
-            </button>
             <CreateMenu compact />
             <NotificationBell compact />
             <AccountMenu phone />
