@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "../components/Logo";
 import { OptionalPart } from "../components/PageError";
 import { api } from "../lib/api";
@@ -16,12 +16,12 @@ import { MARKETING_ROUTES } from "./marketing/routes";
 import { OFFERS_ROUTES } from "./offers/routes";
 import { CHAT_ROUTES } from "./chat/routes";
 import { QR_ROUTES } from "./qr/routes";
-import { NAV, QUICK_CREATE, type NavItem } from "./nav";
+import { NAV, QUICK_CREATE, searchNav, URGENT_BADGES, type NavItem } from "./nav";
 import { Dashboard } from "./DashboardPage";
 import { LoginPage } from "./LoginPage";
 import { Avatar } from "./security-ui";
 import { MediaPage, MessagesPage } from "./pages";
-import { NotificationBell, NotificationsProvider } from "./notifications";
+import { MenuDot, NotificationBell, NotificationsProvider, useNavBadges } from "./notifications";
 import { AccountPage } from "./AccountPage";
 import { UsersPage } from "./UsersPage";
 import { RESOURCES, ResourceEditor, ResourceList } from "./resources";
@@ -29,7 +29,7 @@ import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
 import { useStoredState, useTheme, type ThemePref } from "./theme";
 import { Button, FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
-import { applyUiLang, setUiLang, setUiLangGuard, tr, trNode, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
+import { applyUiLang, setUiLang, setUiLangGuard, tr, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
 import { LangMenu } from "./LangSwitch";
 
 const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
@@ -50,47 +50,100 @@ function useVisibleNav() {
   );
 }
 
-function NavRow({ it, collapsed, unread, onNavigate }: { it: NavItem; collapsed: boolean; unread: number; onNavigate?: () => void }) {
-  return (
-    <NavLink
-      to={it.to}
-      end={it.end}
-      onClick={onNavigate}
-      title={collapsed ? tr(it.label) : undefined}
-      className={({ isActive }) =>
-        cn(
-          "group relative flex items-center rounded-lg text-sm transition-colors",
-          collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3 py-[7px]",
-          isActive ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg",
-        )
-      }
-    >
-      {({ isActive }) => (
-        <>
-          {isActive && <motion.span layoutId="nav-dot" className={cn("absolute w-[3px] rounded-full bg-brand", collapsed ? "inset-y-2.5 -start-2" : "inset-y-2 start-0")} />}
-          <Icon name={it.icon} className="h-[18px] w-[18px] shrink-0" />
-          {!collapsed && <span className="flex-1 truncate">{tr(it.label)}</span>}
-          {it.icon === "messages" && unread > 0 &&
-            (collapsed ? (
-              <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-brand" />
-            ) : (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">{unread}</span>
-            ))}
-          {collapsed && (
-            <span className="pointer-events-none absolute start-full z-50 ms-3 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100">
-              {tr(it.label)}
-            </span>
-          )}
-        </>
-      )}
-    </NavLink>
+/** Every page and "+ New" action the signed-in user can open, for the searches. `group` is a source string. */
+function useSearchEntries() {
+  const groups = useVisibleNav();
+  const { can, has } = useAdmin();
+  return useMemo(
+    () => ({
+      pages: groups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.title || "Général" }))),
+      actions: QUICK_CREATE.filter((a) => can(a.section) && has(a.feature)).map((a) => ({ ...a, group: "Créer" })),
+    }),
+    [groups, can, has],
   );
 }
 
-function Sidebar({ unread, user, collapsed, onToggle, onLogout, onNavigate }: { unread: number; user: AdminUser; collapsed: boolean; onToggle?: () => void; onLogout: () => void; onNavigate?: () => void }) {
-  const groups = useVisibleNav();
+/** Whether a nav item is the page on screen. An item can be a part of a page ("/admin#statistics"). */
+function isCurrent(it: NavItem, loc: { pathname: string; hash: string }) {
+  const [path, hash] = it.to.split("#");
+  if (hash) return loc.pathname === path && loc.hash === `#${hash}`;
+  if (it.end) return loc.pathname === path && !NAV.some((g) => g.items.some((x) => x.to === `${path}${loc.hash}` && x !== it));
+  return loc.pathname === path || loc.pathname.startsWith(`${path}/`);
+}
+
+function NavRow({ it, collapsed, picked, onNavigate }: { it: NavItem; collapsed: boolean; picked?: boolean; onNavigate?: () => void }) {
+  const isActive = isCurrent(it, useLocation());
+  const count = useNavBadges()(it.badge);
+  const urgent = !!it.badge && URGENT_BADGES.includes(it.badge);
+  const waiting = count > 0 ? tr("{n} à traiter", { n: count }) : undefined;
+  return (
+    <Link
+      to={it.to}
+      onClick={onNavigate}
+      aria-current={isActive ? "page" : undefined}
+      title={collapsed ? [tr(it.label), waiting].filter(Boolean).join(" · ") : waiting}
+      className={cn(
+        "group relative flex items-center rounded-lg text-sm transition-colors",
+        collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3 py-[7px]",
+        isActive ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg",
+        picked && "bg-brand/10 text-fg",
+      )}
+    >
+      {isActive && <motion.span layoutId="nav-dot" className={cn("absolute w-[3px] rounded-full bg-brand", collapsed ? "inset-y-2.5 -start-2" : "inset-y-2 start-0")} />}
+      <Icon name={it.icon} className="h-[18px] w-[18px] shrink-0" />
+      {!collapsed && <span className="flex-1 truncate">{tr(it.label)}</span>}
+      {count > 0 &&
+        (collapsed ? (
+          <span className={cn("absolute end-1.5 top-1.5 h-2 w-2 rounded-full", urgent ? "bg-brand" : "bg-amber-500")} />
+        ) : (
+          <span className={cn("grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular-nums", urgent ? "bg-brand text-white" : "bg-amber-500/20 text-amber-800 dark:text-amber-300")}>
+            {count > 99 ? "99+" : count}
+          </span>
+        ))}
+      {collapsed && (
+        <span className="pointer-events-none absolute start-full z-50 ms-3 whitespace-nowrap rounded-md bg-ink px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100">
+          {tr(it.label)}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/** What the sidebar shows while something is typed in its search. */
+function SidebarResults({ entries, index, onNavigate }: { entries: (NavItem & { group: string })[]; index: number; onNavigate: () => void }) {
+  if (!entries.length) return <p className="px-3 py-6 text-center text-sm text-fg/45">{tr("Aucun résultat.")}</p>;
+  return (
+    <ul className="space-y-0.5">
+      {entries.map((it, i) => (
+        <li key={it.to}>
+          <NavRow it={it} collapsed={false} picked={i === index} onNavigate={onNavigate} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Sidebar({ collapsed, onToggle, onSearch, onLogout, onNavigate }: { collapsed: boolean; onToggle?: () => void; onSearch?: () => void; onLogout?: () => void; onNavigate?: () => void }) {
+  const nav = useVisibleNav();
+  // On computers the account is in the top bar's menu only (the searches still find it).
+  const groups = onToggle ? nav.map((g) => ({ ...g, items: g.items.filter((it) => it.to !== "/admin/account") })).filter((g) => g.items.length) : nav;
   const location = useLocation();
   const [closed, setClosed] = useStoredState<string[]>("psi_admin_nav_closed", []);
+  const count = useNavBadges();
+  const navigate = useNavigate();
+  const { pages, actions } = useSearchEntries();
+  const [q, setQ] = useState("");
+  const [index, setIndex] = useState(0);
+  const searching = !collapsed && q.trim() !== "";
+  const results = useMemo(() => (searching ? searchNav([...pages, ...actions], q) : []), [searching, pages, actions, q]);
+  const search = (v: string) => {
+    setQ(v);
+    setIndex(0);
+  };
+  const leave = () => {
+    search("");
+    onNavigate?.();
+  };
   const toggleGroup = (id: string) => setClosed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   return (
@@ -105,10 +158,46 @@ function Sidebar({ unread, user, collapsed, onToggle, onLogout, onNavigate }: { 
           </button>
         )}
       </div>
+      {collapsed ? (
+        onSearch && (
+          <button type="button" onClick={onSearch} className="mx-auto grid h-10 w-10 shrink-0 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg" title={tr("Rechercher")} aria-label={tr("Rechercher")}>
+            <Icon name="search" className="h-[18px] w-[18px]" />
+          </button>
+        )
+      ) : (
+        <div className="relative shrink-0 px-3 pb-1">
+          <Icon name="search" className="pointer-events-none absolute start-6 top-[11px] h-4 w-4 text-fg/40" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => search(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                setIndex((i) => Math.max(0, Math.min(results.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))));
+              } else if (e.key === "Enter" && results[index]) {
+                navigate(results[index].to);
+                leave();
+              } else if (e.key === "Escape") search("");
+            }}
+            placeholder={tr("Rechercher…")}
+            aria-label={tr("Rechercher dans le menu")}
+            autoComplete="off"
+            className="h-[38px] w-full rounded-lg border border-fg/10 bg-fg/[0.03] pe-9 ps-9 text-base outline-none placeholder:text-fg/40 focus:border-brand lg:text-sm [&::-webkit-search-cancel-button]:hidden"
+          />
+          {q && (
+            <button type="button" onClick={() => search("")} className="absolute end-4 top-[5px] grid h-7 w-7 place-items-center rounded-md text-fg/45 hover:bg-fg/[0.06] hover:text-fg" aria-label={tr("Effacer")}>
+              <Icon name="x" className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      )}
       <nav className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3", collapsed ? "space-y-3 px-2" : "space-y-4 px-3")} aria-label={tr("Admin")}>
-        {groups.map((g) => {
-          const containsActive = g.items.some((it) => (it.end ? location.pathname === it.to : location.pathname.startsWith(it.to)));
+        {searching && <SidebarResults entries={results} index={index} onNavigate={leave} />}
+        {!searching && groups.map((g) => {
+          const containsActive = g.items.some((it) => isCurrent(it, location));
           const isClosed = !collapsed && !!g.title && closed.includes(g.id) && !containsActive;
+          const waiting = isClosed ? g.items.filter((it) => count(it.badge) > 0) : [];
           return (
             <div key={g.id}>
               {g.title &&
@@ -116,7 +205,10 @@ function Sidebar({ unread, user, collapsed, onToggle, onLogout, onNavigate }: { 
                   <div className="mx-auto mb-2 h-px w-6 bg-fg/10" />
                 ) : (
                   <button type="button" onClick={() => toggleGroup(g.id)} className="mb-1 flex w-full items-center justify-between rounded-md px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-fg/35 hover:text-fg/65" aria-expanded={!isClosed}>
-                    {tr(g.title)}
+                    <span className="flex items-center gap-2">
+                      {tr(g.title)}
+                      {waiting.length > 0 && <span className={cn("h-2 w-2 rounded-full", waiting.some((it) => URGENT_BADGES.includes(it.badge!)) ? "bg-brand" : "bg-amber-500")} />}
+                    </span>
                     <Icon name="down" className={cn("h-3.5 w-3.5 transition-transform", isClosed && "-rotate-90 rtl:rotate-90")} />
                   </button>
                 ))}
@@ -125,7 +217,7 @@ function Sidebar({ unread, user, collapsed, onToggle, onLogout, onNavigate }: { 
                   <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className={cn("space-y-0.5", !collapsed && "overflow-hidden")}>
                     {g.items.map((it) => (
                       <li key={it.to}>
-                        <NavRow it={it} collapsed={collapsed} unread={unread} onNavigate={onNavigate} />
+                        <NavRow it={it} collapsed={collapsed} onNavigate={onNavigate} />
                       </li>
                     ))}
                   </motion.ul>
@@ -135,36 +227,21 @@ function Sidebar({ unread, user, collapsed, onToggle, onLogout, onNavigate }: { 
           );
         })}
       </nav>
-      <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "space-y-1 p-2" : "p-3")}>
-        {collapsed ? (
-          <>
-            {onToggle && (
-              <button type="button" onClick={onToggle} className="mx-auto grid h-10 w-10 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg" title={tr("Agrandir le menu")} aria-label={tr("Agrandir le menu")}>
-                <Icon name="expand" className="h-[18px] w-[18px]" />
-              </button>
-            )}
-            <Link to="/admin/account" onClick={onNavigate} title={user.name} aria-label={tr("Mon compte")} className="mx-auto grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]">
-              <Avatar name={user.name} src={user.avatar} size={28} />
-            </Link>
-            <button type="button" onClick={onLogout} title={tr("Se déconnecter")} aria-label={tr("Se déconnecter")} className="mx-auto grid h-10 w-10 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg">
-              <Icon name="logout" className="h-4 w-4" />
-            </button>
-          </>
-        ) : (
-          <div className="flex items-center gap-1 rounded-lg">
-            <Link to="/admin/account" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 hover:bg-fg/[0.04]" title={tr("Mon compte")}>
-              <Avatar name={user.name} src={user.avatar} size={34} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{user.name}</span>
-                <span className="block truncate text-xs text-fg/45">{tr(roleLabel(user.role))}</span>
-              </span>
-            </Link>
-            <button type="button" onClick={onLogout} title={tr("Se déconnecter")} aria-label={tr("Se déconnecter")} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-fg/45 hover:bg-fg/[0.06] hover:text-fg">
-              <Icon name="logout" className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-      </div>
+      {/* The profile is in the top bar's menu. Phones have no top bar: "My account" stays in the list, with this button. */}
+      {!onToggle && (
+        <div className="shrink-0 border-t border-fg/[0.07] p-3">
+          <button type="button" onClick={onLogout} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/60 hover:bg-fg/[0.04] hover:text-fg">
+            <Icon name="logout" className="h-[18px] w-[18px]" /> {tr("Se déconnecter")}
+          </button>
+        </div>
+      )}
+      {onToggle && collapsed && (
+        <div className="shrink-0 border-t border-fg/[0.07] p-2">
+          <button type="button" onClick={onToggle} className="mx-auto grid h-10 w-10 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg" title={tr("Agrandir le menu")} aria-label={tr("Agrandir le menu")}>
+            <Icon name="expand" className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -172,21 +249,13 @@ function Sidebar({ unread, user, collapsed, onToggle, onLogout, onNavigate }: { 
 /* ====================================================== command palette */
 
 function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const groups = useVisibleNav();
-  const { can, has } = useAdmin();
+  const { pages, actions } = useSearchEntries();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const entries = useMemo(() => {
-    const pages = groups.flatMap((g) => g.items.map((it) => ({ ...it, source: it.label, label: tr(it.label), group: tr(g.title || "Général") })));
-    const actions = QUICK_CREATE.filter((a) => can(a.section) && has(a.feature)).map((a) => ({ ...a, source: a.label, label: tr(a.label), group: tr("Créer") }));
-    const all = [...actions, ...pages];
-    const needle = q.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (!needle) return all;
-    return all.filter((e) => `${trNode(e.label)} ${e.source} ${e.group} ${e.keywords ?? ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(needle));
-  }, [groups, q, can, has]);
+  const entries = useMemo(() => searchNav([...actions, ...pages], q), [actions, pages, q]);
 
   useEffect(() => {
     if (open) {
@@ -251,8 +320,8 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
                     <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", i === index ? "bg-brand text-white" : "bg-fg/[0.05] text-fg/55")}>
                       <Icon name={e.icon} className="h-4 w-4" />
                     </span>
-                    <span className="flex-1 truncate font-medium">{trNode(e.label)}</span>
-                    <span className="text-xs text-fg/40">{e.group}</span>
+                    <span className="flex-1 truncate font-medium">{tr(e.label)}</span>
+                    <span className="text-xs text-fg/40">{tr(e.group)}</span>
                   </button>
                 </li>
               ))}
@@ -512,7 +581,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
       <NotificationsProvider>
       <div className="min-h-screen">
         <aside className={cn("fixed inset-y-0 start-0 z-30 hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
-          <Sidebar unread={unread} user={user} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onLogout={() => void logout()} />
+          <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} />
         </aside>
 
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
@@ -520,7 +589,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Ouvrir le menu")}>
               <Icon name="menu" />
-              {unread > 0 && <span className="absolute end-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-brand" />}
+              <MenuDot />
             </button>
             <Link to="/admin">
               <Logo className="h-8 w-auto text-fg" />
@@ -544,7 +613,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="absolute inset-0 bg-ink/50" onClick={() => setMenu(false)} />
               <motion.div className="absolute inset-y-0 start-0 w-72 max-w-[85vw]" initial={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} animate={{ x: 0 }} exit={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
-                <Sidebar unread={unread} user={user} collapsed={false} onLogout={() => void logout()} onNavigate={() => setMenu(false)} />
+                <Sidebar collapsed={false} onLogout={() => void logout()} onNavigate={() => setMenu(false)} />
               </motion.div>
             </motion.div>
           )}

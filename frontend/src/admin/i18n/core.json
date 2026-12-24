@@ -2608,5 +2608,25 @@
   "fr": "Aucun message ici.",
   "en": "No messages here.",
   "ar": "لا توجد رسائل هنا."
+ },
+ "À suivre": {
+  "fr": "À suivre",
+  "en": "To follow up",
+  "ar": "للمتابعة"
+ },
+ "{n} à traiter": {
+  "fr": "{n} à traiter",
+  "en": "{n} to deal with",
+  "ar": "{n} في انتظار المعالجة"
+ },
+ "Rechercher dans le menu": {
+  "fr": "Rechercher dans le menu",
+  "en": "Search the menu",
+  "ar": "البحث في القائمة"
+ },
+ "Effacer": {
+  "fr": "Effacer",
+  "en": "Clear",
+  "ar": "مسح"
  }
 }

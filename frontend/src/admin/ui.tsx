@@ -208,7 +208,7 @@ export function Textarea({ className, dir, rows = 4, ...rest }: TextareaHTMLAttr
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...rest} className={cn(sized(className), "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pe-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")" }}>
+    <select {...rest} className={cn(sized(className), "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pe-9 rtl:bg-[left_10px_center]", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")" }}>
       {children}
     </select>
   );

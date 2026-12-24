@@ -1,4 +1,5 @@
 import { lazy, type ComponentType } from "react";
+import { Navigate } from "react-router";
 import type { AdminRoute } from "../routes";
 import type { DocType } from "./types";
 
@@ -15,7 +16,6 @@ const StockPage = named<object>(() => import("./CatalogPage"), "StockPage");
 const StaffPage = named<object>(() => import("./StaffPage"), "StaffPage");
 const ExpensesPage = named<object>(() => import("./ExpensesPage"), "ExpensesPage");
 const PaymentsPage = named<object>(() => import("./PaymentsPage"), "PaymentsPage");
-const StatisticsPage = named<object>(() => import("./StatisticsPage"), "StatisticsPage");
 const SettingsPage = named<object>(() => import("./SettingsPage"), "SettingsPage");
 const ContractList = named<object>(() => import("./ContractList"), "ContractList");
 const ContractForm = named<object>(() => import("./ContractForm"), "ContractForm");
@@ -50,7 +50,8 @@ export const BIZ_ROUTES: AdminRoute[] = [
   biz("catalog", <CatalogPage />, "stock"),
   biz("stock", <StockPage />, "stock"),
   biz("staff", <StaffPage />, "staff"),
-  biz("statistics", <StatisticsPage />, "reports"),
+  // Now part of the dashboard page; old links still arrive.
+  biz("statistics", <Navigate to="/admin#statistics" replace />, "reports"),
   biz("business-settings", <SettingsPage />, "bizsettings"),
   biz("sales/contracts", <ContractList />),
   biz("sales/contracts/new", <ContractForm key="contract-new" />),
