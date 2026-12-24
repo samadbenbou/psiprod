@@ -348,5 +348,10 @@
   "fr": "Une dernière fois, la page de téléchargement va s'ouvrir. Ensuite, les mises à jour s'installeront depuis l'application.",
   "en": "The download page will open one last time. After that, updates install from inside the app.",
   "ar": "ستُفتح صفحة التنزيل للمرة الأخيرة. بعد ذلك تُثبَّت التحديثات من داخل التطبيق."
+ },
+ "Tâches": {
+  "fr": "Tâches",
+  "en": "Tasks",
+  "ar": "المهام"
  }
 }
