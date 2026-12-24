@@ -311,7 +311,7 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }: {
               <h3 className="font-semibold">{trNode(title)}</h3>
               <IconButton icon="x" label={tr("Close")} onClick={onClose} />
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-5">{children}</div>
             {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
           </motion.div>
         </motion.div>

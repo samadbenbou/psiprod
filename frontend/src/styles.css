@@ -281,6 +281,16 @@ html.webmail-mode.admin-dark .text-brand-600 { color: #ff6b6d; }
   :is(input:not([type="checkbox"], [type="radio"]), select, textarea, [contenteditable="true"]):not(.field, .text-lg, .text-xl, .text-2xl) { font-size: 16px; }
 }
 
+/*
+ * iPhones draw date and time fields as native buttons that ignore box-sizing: with width 100%, they stick out of their
+ * container by their own padding and the form slides sideways. Without the native look they keep the width of the others.
+ * Only on iOS (touch-callout): elsewhere these fields are fine.
+ */
+@supports (-webkit-touch-callout: none) {
+  input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+  input::-webkit-date-and-time-value { min-height: 1.5em; text-align: start; }
+}
+
 /* Writing in dark mode: only the display is inverted, so the message is sent with its own colours. Pictures keep theirs. */
 html.admin-dark .rich-editor, html.admin-dark .rich-editor img { filter: invert(1) hue-rotate(180deg); }
 
