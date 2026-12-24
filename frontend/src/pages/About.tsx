@@ -3,6 +3,7 @@ import { useSiteData } from "../lib/site";
 import { ButtonLink, CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
 import { CcmCard, ToolTile, useStudio } from "../components/careers/studio";
 import { ParallaxImage, RevealImage } from "../components/Parallax";
+import { initialsOf } from "../components/Photo";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { Stats } from "../components/sections/Overview";
 import { VisionMission, Timeline } from "../components/sections/VisionTimeline";
@@ -51,7 +52,7 @@ export default function About() {
             <div className="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
               {team.map((m, i) => (
                 <FadeUp key={m.id} delay={i * 0.1} className="group">
-                  <RevealImage src={m.photo} alt={m.name} className="aspect-[4/5] rounded-[22px] grayscale transition duration-700 group-hover:grayscale-0" />
+                  <RevealImage src={m.photo} alt={m.name} fallback={initialsOf(m.name)} className="aspect-[4/5] rounded-[22px] grayscale transition duration-700 group-hover:grayscale-0" />
                   <h3 className="mt-6 text-2xl font-semibold">{m.name}</h3>
                   <p className="mt-1 text-brand">{tf(m, "role")}</p>
                   {tf(m, "bio") && <p className="mt-4 text-white/60">{tf(m, "bio")}</p>}

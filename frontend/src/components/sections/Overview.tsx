@@ -7,6 +7,7 @@ import { Counter } from "../Counter";
 import { DrawLine, FadeUp } from "../Reveal";
 import { ArrowUpRight, Star } from "../Icons";
 import { VelocityMarquee } from "../Marquee";
+import { Photo, initialsOf } from "../Photo";
 
 export function ServicesMarquee() {
   const { tf } = useI18n();
@@ -54,7 +55,13 @@ export function Overview() {
           <SectionLabel>{t("home.overview.label")}</SectionLabel>
           {founder && (
             <FadeUp className="mt-10 flex items-center gap-4">
-              <img src={founder.photo} alt={founder.name} className="h-16 w-16 rounded-full object-cover ring-2 ring-brand/60" loading="lazy" />
+              <Photo
+                src={founder.photo}
+                alt={founder.name}
+                className="h-16 w-16 rounded-full object-cover ring-2 ring-brand/60"
+                loading="lazy"
+                fallback={<span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-ink-4 text-lg font-semibold ring-2 ring-brand/60">{initialsOf(founder.name)}</span>}
+              />
               <div>
                 <p className="text-sm text-white/50">{tf(founder, "role")}</p>
                 <p className="font-semibold">{founder.name}</p>

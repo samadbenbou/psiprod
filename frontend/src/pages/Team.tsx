@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ButtonLink, PageHero, SectionLabel, useTitle } from "../components/Common";
 import { ArrowUpRight, SocialIcon } from "../components/Icons";
 import { RevealImage } from "../components/Parallax";
+import { Photo, initialsOf } from "../components/Photo";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { CcmCard, DISCIPLINES, DisciplineIcon, ToolTile, useStudio } from "../components/careers/studio";
 import { useI18n } from "../lib/i18n";
@@ -9,26 +10,12 @@ import { useSiteData } from "../lib/site";
 import type { TeamMember } from "../lib/types";
 import { cn } from "../lib/utils";
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
-
 function MemberCard({ m, index }: { m: TeamMember; index: number }) {
   const { t, tf } = useI18n();
   const skills = (m.skills || "").split(",").map((s) => s.trim()).filter(Boolean);
   return (
     <FadeUp delay={(index % 3) * 0.08} className="group">
-      {m.photo ? (
-        <RevealImage src={m.photo} alt={m.name} className="aspect-[4/5] rounded-[22px] grayscale transition duration-700 group-hover:grayscale-0" />
-      ) : (
-        <div className="grid aspect-[4/5] place-items-center rounded-[22px] border border-white/10 bg-ink-2 text-5xl font-semibold text-white/30">{initials(m.name)}</div>
-      )}
+      <RevealImage src={m.photo} alt={m.name} fallback={initialsOf(m.name)} className="aspect-[4/5] rounded-[22px] grayscale transition duration-700 group-hover:grayscale-0" />
       <div className="mt-6 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-2xl font-semibold">{m.name}</h3>
@@ -113,15 +100,21 @@ export default function Team() {
                 <p className="mt-6 text-sm text-white/40">{t(`team.dept.${d.id}.roles`)}</p>
                 {members.length > 0 && (
                   <div className="mt-6 flex -space-x-2 rtl:space-x-reverse">
-                    {members.slice(0, 5).map((m) =>
-                      m.photo ? (
-                        <img key={m.id} src={m.photo} alt={m.name} title={m.name} className="h-9 w-9 rounded-full border-2 border-ink object-cover" loading="lazy" />
-                      ) : (
-                        <span key={m.id} title={m.name} className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-ink-4 text-[11px] font-semibold">
-                          {initials(m.name)}
-                        </span>
-                      ),
-                    )}
+                    {members.slice(0, 5).map((m) => (
+                      <Photo
+                        key={m.id}
+                        src={m.photo}
+                        alt={m.name}
+                        title={m.name}
+                        className="h-9 w-9 rounded-full border-2 border-ink object-cover"
+                        loading="lazy"
+                        fallback={
+                          <span title={m.name} className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-ink-4 text-[11px] font-semibold">
+                            {initialsOf(m.name)}
+                          </span>
+                        }
+                      />
+                    ))}
                   </div>
                 )}
               </FadeUp>

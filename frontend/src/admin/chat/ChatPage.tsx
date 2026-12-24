@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
+import { Photo } from "../../components/Photo";
 import { ApiError, api } from "../../lib/api";
 import type { Lang } from "../../lib/types";
 import { cn } from "../../lib/utils";
@@ -737,11 +738,11 @@ function TransferModal({ conv, onClose, onDone, onRefused }: { conv: Conv; onClo
             {list.map((a) => (
               <li key={a.id}>
                 <button type="button" disabled={!!busy} onClick={() => void transfer(a.id)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-start hover:bg-fg/[0.04] disabled:opacity-50">
-                  {a.photo ? (
-                    <img src={a.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
-                  ) : (
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fg/[0.07] text-sm font-semibold text-fg/70">{initials(a)}</span>
-                  )}
+                  <Photo
+                    src={a.photo}
+                    className="h-10 w-10 shrink-0 rounded-full object-cover"
+                    fallback={<span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fg/[0.07] text-sm font-semibold text-fg/70">{initials(a)}</span>}
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{a.name}</span>
                     <span className="block truncate text-xs text-fg/50">{a.title[lang] || a.title.fr || a.title.en}</span>

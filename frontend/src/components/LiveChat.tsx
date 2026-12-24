@@ -12,6 +12,7 @@ import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../lib/voice";
 import { SocialIcon } from "./Icons";
 import { LogoMark } from "./Logo";
 import { PhoneInput } from "./PhoneInput";
+import { Photo, initialsOf } from "./Photo";
 import { useIntroDone } from "./SiteLayout";
 import { useLenis } from "./SmoothScroll";
 
@@ -908,13 +909,16 @@ export default function LiveChat() {
 
 /** Photo of the agent (Team page or account picture), else their initials. */
 function AgentPhoto({ agent }: { agent: Agent }) {
-  const [broken, setBroken] = useState(false);
-  if (agent.photo && !broken) return <img src={agent.photo} alt="" onError={() => setBroken(true)} className="h-10 w-10 rounded-full object-cover" />;
-  const initials = agent.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-brand text-sm font-semibold text-white">
-      {initials}
-    </span>
+    <Photo
+      src={agent.photo}
+      className="h-10 w-10 rounded-full object-cover"
+      fallback={
+        <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-brand text-sm font-semibold text-white">
+          {initialsOf(agent.name)}
+        </span>
+      }
+    />
   );
 }
 

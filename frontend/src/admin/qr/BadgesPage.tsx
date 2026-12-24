@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Photo } from "../../components/Photo";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { SearchInput, Tabs } from "../biz/components";
@@ -589,10 +590,13 @@ export default function BadgesPage() {
 /* ------------------------------------------------------------ list bits */
 
 function Avatar({ person }: { person: Person }) {
-  return person.photo ? (
-    <img src={person.photo} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />
-  ) : (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fg/[0.07] text-xs font-semibold text-fg/60">{initials(person.name)}</span>
+  return (
+    <Photo
+      src={person.photo}
+      className="h-9 w-9 shrink-0 rounded-full object-cover"
+      loading="lazy"
+      fallback={<span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fg/[0.07] text-xs font-semibold text-fg/60">{initials(person.name)}</span>}
+    />
   );
 }
 
