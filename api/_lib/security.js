@@ -29,6 +29,7 @@ import { mailConfigured, sendMail } from './mail.js';
 import { parseUa } from './analytics.js';
 import { FEATURES, isRole } from './roles.js';
 import { logActivity } from './activity.js';
+import { teamCardRoute } from './team-card.js';
 
 const DOMAIN = 'psiprod.com';
 /**
@@ -809,6 +810,7 @@ async function confirmPassword(me, password) {
  */
 export async function accountRoute(req, res, me, seg, method) {
   const sub = seg[2] || '';
+  if (sub === 'card') return teamCardRoute(req, res, me, seg, method);
   const input = method === 'GET' || method === 'DELETE' ? {} : await jsonBody(req);
   const ip = clientIp(req);
 
@@ -1031,6 +1033,7 @@ export async function usersRoute(req, res, me, seg, method) {
     await query('DELETE FROM users WHERE id = $1', [id]);
     await query('DELETE FROM user_passkeys WHERE user_id = $1', [id]);
     await query('DELETE FROM auth_tokens WHERE user_id = $1', [id]);
+    await query('DELETE FROM qr_codes WHERE ref = $1', [`user:${id}`]); // their contact card
     await logActivity(me, 'deleted', 'user', id, target.name);
     return sendJson(res, 200, { ok: true });
   }

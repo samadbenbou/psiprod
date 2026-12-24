@@ -19,6 +19,7 @@ import { AboutApp } from "../mobile/AboutApp";
 import { NotificationsCard } from "../mobile/NotificationsCard";
 import { AiCheckCard } from "./assistant/AiCheckCard";
 import { AssistantPrefs } from "./assistant/AssistantPrefs";
+import { TeamCards } from "./TeamCards";
 
 type Passkey = { id: number; name: string; created_at: string; last_used_at: string | null };
 type LoginEvent = { id: number; method: string; success: boolean; ip: string; device: string; created_at: string };
@@ -490,6 +491,7 @@ export function AccountPage() {
   const now = (label: string) => ({ hint: label, value: label });
   const sections: Section[] = [
     { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et e-mail"), group: 1 },
+    { key: "card", icon: "qr", title: "Carte de visite", hint: tr("QR code à montrer au client"), group: 1 },
     { key: "language", icon: "globe", title: "Langue de l'interface", ...now(UI_LANGS.find((l) => l.code === uiLang())!.label), group: 2 },
     { key: "theme", icon: theme.dark ? "moon" : "sun", title: "Apparence", ...now(tr(THEMES.find((x) => x.value === theme.pref)!.label)), group: 2 },
     ...(inApp ? [{ key: "notifications", icon: "bell", title: "Notifications", hint: tr("Sur ce téléphone"), group: 2 }] : []),
@@ -557,6 +559,8 @@ export function AccountPage() {
               </form>
             </Card>
           )}
+
+          {section === "card" && <TeamCards />}
 
           {/* ---------------- language, assistant */}
           {section === "language" && (
