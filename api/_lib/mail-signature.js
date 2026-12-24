@@ -3,14 +3,18 @@
  * E-mail signature of a team member: a small banner in the colours of PSIPROD, 300 px wide so it fits a phone.
  *
  * It is cut into JPEG pieces in a table, each with its own link and a text for programs that block pictures. The pieces
- * of a person are drawn in the browser (frontend/src/admin/mail/signature-art.ts); the icons and the website are the same for all.
+ * of a person are drawn in the browser (frontend/src/lib/signature-art.ts); the icons and the website are the same for all.
  *
  *   GET  /api/admin/mail-accounts/signatures         mailboxes, the person each one belongs to, and the people
  *   POST /api/admin/mail-accounts/signatures         { account_id, user_id, pieces, preview? } puts the signature in a mailbox
+ *                                                    (user_id: a user, 0 the company, -id a person of the Team page without an account)
  *   POST /api/admin/mail-accounts/signatures/piece   one piece, JPEG => { url }
+ *   GET  /api/mail/signatures/team   what the signature of my mailbox is made from; due: it must be drawn (again)
+ *   POST /api/mail/signatures/team   { key, pieces } saves it. The webmail does this by itself when it opens.
  */
+import crypto from 'node:crypto';
 import { one, query, rows, settingsAll } from './db.js';
-import { fail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
+import { fail, jsonBody, originOf, sendJson, str } from './http.js';
 import { apiUpload } from './media.js';
 import { cardContent } from './team-card.js';
 
@@ -56,27 +60,120 @@ export function signatureHtml(p) {
   );
 }
 
-/** Address of the company in the site settings. @param {Record<string, any>} settings @param {string} lang */
-const companyAddress = (settings, lang) => str(settings.address?.[lang] || settings.address?.fr).trim();
-
 /** Mailboxes of the company, not of a person: signed "PSIPROD" with the phone number of the website. */
 const COMPANY = /^(contact|info|hello|sales|commercial|devis|support)@/;
 const plain = (/** @type {unknown} */ s) => str(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 
+/** Change it when the design changes: every signature is then drawn again. */
+const DESIGN = 1;
+
+/** @typedef {{ id: number, name: string, email: string, title: string, phone: string, photo: string }} Person */
+
 /**
- * The person a mailbox most likely belongs to: a user id, 0 for the company, null when nobody fits.
+ * The company (id 0), the users, and the people of the Team page who have no account (negative ids).
+ * @param {Record<string, any>} settings
+ * @returns {Promise<Person[]>}
+ */
+async function peopleOf(settings) {
+  const users = await rows('SELECT id, name, email FROM users ORDER BY id');
+  const team = await rows('SELECT id, name, role_fr, role_en, photo FROM team t WHERE active AND NOT EXISTS (SELECT 1 FROM users u WHERE u.team_id = t.id OR LOWER(u.name) = LOWER(t.name)) ORDER BY sort, id');
+  return [
+    { id: 0, name: 'PSIPROD', email: '', title: 'Media Agency', phone: str(settings.phones?.[0]), photo: '' },
+    ...(await Promise.all(
+      users.map(async (u) => {
+        const card = await cardContent(u.id);
+        return { id: u.id, name: str(u.name).trim(), email: str(u.email), title: str(card?.title), phone: str(card?.mobile), photo: str(card?.photo) };
+      }),
+    )),
+    ...team.map((t) => ({ id: -t.id, name: str(t.name).trim(), email: '', title: str(t.role_fr || t.role_en), phone: '', photo: str(t.photo) })),
+  ];
+}
+
+/**
+ * The person a mailbox belongs to: the same e-mail, the same name, then the first name or first.last before the @.
+ * The company (0) when nobody fits.
  * @param {{ email: string, display_name: string }} box @param {{ id: number, name: string, email: string }[]} people
  */
 export function ownerOf(box, people) {
   if (COMPANY.test(box.email)) return 0;
   const name = plain(box.display_name);
   const local = box.email.split('@')[0];
-  const only = (/** @type {typeof people} */ found) => (found.length === 1 ? found[0].id : null);
-  return (
-    only(people.filter((u) => plain(u.email) === box.email)) ??
-    (name ? only(people.filter((u) => plain(u.name) === name)) : null) ??
-    only(people.filter((u) => plain(u.name).split(/\s+/)[0] === local || plain(u.name).split(/\s+/).join('.') === local))
+  const found =
+    people.find((u) => u.id && plain(u.email) === box.email) ??
+    people.find((u) => u.id && name && plain(u.name) === name) ??
+    people.find((u) => u.id && (plain(u.name).split(/\s+/)[0] === local || plain(u.name).split(/\s+/).join('.') === local));
+  return found?.id ?? 0;
+}
+
+const companyAddress = (/** @type {Record<string, any>} */ settings) => str(settings.address?.fr || settings.address?.en).trim();
+
+/** @param {{ email: string }} box @param {Person} person @param {Record<string, any>} settings */
+function keyOf(box, person, settings) {
+  const from = [DESIGN, box.email, person, companyAddress(settings), settings.socials ?? null];
+  return crypto.createHash('sha256').update(JSON.stringify(from)).digest('hex');
+}
+
+/** @param {any} input @returns {Record<string, string>} */
+function cleanPieces(input) {
+  /** @type {Record<string, string>} */
+  const pieces = {};
+  for (const k of PIECES) {
+    pieces[k] = str(input?.[k]);
+    if (!isWeb(pieces[k])) fail(422, 'validation', { fields: { pieces: 'required' } });
+  }
+  return pieces;
+}
+
+/** @param {{ email: string }} box @param {Person} person @param {Record<string, string>} pieces @param {Record<string, any>} settings */
+const htmlOf = (box, person, pieces, settings) =>
+  signatureHtml({ name: person.name, title: person.title, phone: person.phone, email: box.email, address: companyAddress(settings), pieces, socials: settings.socials });
+
+/**
+ * Saves the PSIPROD signature of a mailbox. The first time it becomes the default one; the signatures its owner wrote are kept.
+ * One statement: the mailbox never ends up with two default signatures.
+ * @param {number} accountId @param {number} personId @param {string} html
+ */
+const save = (accountId, personId, html) =>
+  query(
+    `WITH old AS (SELECT id FROM mail_signatures WHERE account_id = $1 AND user_id IS NOT NULL ORDER BY id LIMIT 1),
+          others AS (UPDATE mail_signatures SET is_default = false WHERE account_id = $1 AND is_default AND NOT EXISTS (SELECT 1 FROM old)),
+          kept AS (UPDATE mail_signatures SET user_id = $2, html_content = $3, updated_at = LOCALTIMESTAMP(0) WHERE id IN (SELECT id FROM old) RETURNING id)
+     INSERT INTO mail_signatures (account_id, name, html_content, is_default, user_id) SELECT $1, 'PSIPROD', $3, true, $2 WHERE NOT EXISTS (SELECT 1 FROM old)`,
+    [accountId, personId, html],
   );
+
+const BOX = `SELECT m.id, m.email, m.display_name, m.signature_key,
+    (SELECT s.user_id FROM mail_signatures s WHERE s.account_id = m.id AND s.user_id IS NOT NULL ORDER BY s.id LIMIT 1) AS installed
+  FROM mail_accounts m WHERE m.is_active`;
+
+/** @param {any} box @param {Person[]} people */
+const personOf = (box, people) => people.find((p) => p.id === box.installed) ?? /** @type {Person} */ (people.find((p) => p.id === ownerOf(box, people)));
+
+/**
+ * The signature of the signed-in mailbox. One that its owner deleted comes back only when the profile changes.
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @param {{ id: number }} account
+ * @param {string} method
+ */
+export async function mySignatureRoute(req, res, account, method) {
+  const box = /** @type {any} */ (await one(`${BOX} AND m.id = $1`, [account.id]));
+  const settings = /** @type {Record<string, any>} */ (await settingsAll());
+  const person = personOf(box, await peopleOf(settings));
+  const key = keyOf(box, person, settings);
+  if (method === 'GET') {
+    const { name, title, phone, photo } = person;
+    return sendJson(res, 200, { due: box.signature_key !== key, key, person: { name, title, phone, photo, email: box.email, address: companyAddress(settings) } });
+  }
+  if (method !== 'POST') fail(405, 'method_not_allowed');
+  const input = await jsonBody(req);
+  const pieces = cleanPieces(input.pieces);
+  // The profile changed while the pictures were drawn: the next visit draws them again.
+  if (input.key !== key) fail(409, 'changed');
+  // Two devices at once: only the first one saves.
+  const claimed = await one('UPDATE mail_accounts SET signature_key = $2 WHERE id = $1 AND signature_key IS DISTINCT FROM $2 RETURNING id', [box.id, key]);
+  if (claimed) await save(box.id, person.id, htmlOf(box, person, pieces, settings));
+  return sendJson(res, 200, { ok: true });
 }
 
 /**
@@ -86,62 +183,30 @@ export function ownerOf(box, people) {
  * @param {string} method
  */
 export async function teamSignaturesRoute(req, res, seg, method) {
-  if (method === 'GET') {
-    const boxes = await rows(
-      `SELECT m.id, m.email, m.display_name, s.user_id AS installed FROM mail_accounts m
-         LEFT JOIN LATERAL (SELECT user_id FROM mail_signatures WHERE account_id = m.id AND user_id IS NOT NULL ORDER BY id LIMIT 1) s ON true
-        WHERE m.is_active ORDER BY m.email`,
-    );
-    const users = await rows('SELECT id, name, email FROM users ORDER BY name');
-    const lang = str(queryOf(req).lang);
-    const people = await Promise.all(
-      users.map(async (u) => {
-        const card = await cardContent(u.id, lang);
-        return { id: u.id, name: u.name, title: card?.title ?? '', phone: card?.mobile ?? '', photo: card?.photo ?? '' };
-      }),
-    );
-    const settings = /** @type {Record<string, any>} */ (await settingsAll());
-    // Id 0: the company. The picture of a mailbox without a person is the PSIPROD mark.
-    people.unshift({ id: 0, name: 'PSIPROD', title: 'Media Agency', phone: str(settings.phones?.[0]), photo: '' });
-    return sendJson(res, 200, { people, address: companyAddress(settings, lang), mailboxes: boxes.map((b) => ({ ...b, owner: b.installed ?? ownerOf(/** @type {any} */ (b), /** @type {any} */ (users)) })) });
-  }
-  if (method !== 'POST') fail(405, 'method_not_allowed');
-  if (seg[3] === 'piece') {
+  if (method === 'POST' && seg[3] === 'piece') {
     const file = await apiUpload(req);
     return sendJson(res, 201, { url: new URL(file.path, originOf(req)).href });
   }
+  const settings = /** @type {Record<string, any>} */ (await settingsAll());
+  const people = await peopleOf(settings);
+  if (method === 'GET') {
+    const boxes = await rows(`${BOX} ORDER BY m.email`);
+    return sendJson(res, 200, {
+      address: companyAddress(settings),
+      people: people.map(({ email: _email, ...p }) => p),
+      mailboxes: boxes.map((b) => ({ id: b.id, email: b.email, installed: b.installed !== null, owner: personOf(b, people).id })),
+    });
+  }
+  if (method !== 'POST') fail(405, 'method_not_allowed');
 
   const input = await jsonBody(req);
-  const box = await one('SELECT id, email FROM mail_accounts WHERE id = $1 AND is_active', [Number(input.account_id) || 0]);
-  if (!box) fail(404, 'not_found');
-  const userId = Number(input.user_id) || 0;
-  const card = userId ? await cardContent(userId, str(input.lang)) : null;
-  if (userId && !card) fail(404, 'not_found');
-  const settings = /** @type {Record<string, any>} */ (await settingsAll());
-  /** @type {Record<string, string>} */
-  const pieces = {};
-  for (const k of PIECES) {
-    pieces[k] = str(input.pieces?.[k]);
-    if (!isWeb(pieces[k])) fail(422, 'validation', { fields: { pieces: 'required' } });
+  const box = /** @type {any} */ (await one(`${BOX} AND m.id = $1`, [Number(input.account_id) || 0]));
+  const person = people.find((p) => p.id === Number(input.user_id));
+  if (!box || !person) return fail(404, 'not_found');
+  const html = htmlOf(box, person, cleanPieces(input.pieces), settings);
+  if (!input.preview) {
+    await save(box.id, person.id, html);
+    await query('UPDATE mail_accounts SET signature_key = $2 WHERE id = $1', [box.id, keyOf(box, person, settings)]);
   }
-  const html = signatureHtml({
-    name: card ? `${card.first_name} ${card.last_name}`.trim() : 'PSIPROD',
-    title: card ? card.title : 'Media Agency',
-    phone: card ? card.mobile : str(settings.phones?.[0]),
-    email: box.email,
-    address: companyAddress(settings, str(input.lang)),
-    pieces,
-    socials: settings.socials,
-  });
-  if (input.preview) return sendJson(res, 200, { html });
-
-  // One statement: the mailbox never ends up with two default signatures. The person's own signatures are kept.
-  await query(
-    `WITH old AS (SELECT id FROM mail_signatures WHERE account_id = $1 AND user_id IS NOT NULL ORDER BY id LIMIT 1),
-          others AS (UPDATE mail_signatures SET is_default = false WHERE account_id = $1 AND is_default AND id NOT IN (SELECT id FROM old)),
-          kept AS (UPDATE mail_signatures SET user_id = $2, html_content = $3, is_default = true, updated_at = LOCALTIMESTAMP(0) WHERE id IN (SELECT id FROM old) RETURNING id)
-     INSERT INTO mail_signatures (account_id, name, html_content, is_default, user_id) SELECT $1, 'PSIPROD', $3, true, $2 WHERE NOT EXISTS (SELECT 1 FROM old)`,
-    [box.id, userId, html],
-  );
   return sendJson(res, 200, { html });
 }

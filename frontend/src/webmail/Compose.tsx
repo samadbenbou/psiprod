@@ -112,6 +112,20 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
     touch();
   };
 
+  // The PSIPROD signature was made while this message was already open: added when nothing is written yet.
+  const waiting = useRef(!preset && !draft.signed);
+  useEffect(() => {
+    const made = signatures.find((s) => s.is_default);
+    if (!waiting.current || !made) return;
+    waiting.current = false;
+    if (html.current !== body.html) return;
+    const next = withSignature(html.current || "<div><br></div>", made.html_content);
+    html.current = next;
+    setSignature(made.id);
+    setHasBody(!isEmptyHtml(next));
+    setBody((b) => ({ key: b.key + 1, html: next }));
+  }, [signatures, body.html]);
+
   /** Meetings made here whose link is not in the message in the end are removed from the calendar. */
   const dropMeetings = (sent: string) => {
     for (const m of meetings.current) if (!sent.includes(m.url)) void call(`calendar/events/${m.id}`, { method: "DELETE" }).catch(() => {});

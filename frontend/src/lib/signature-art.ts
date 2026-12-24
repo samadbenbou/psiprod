@@ -1,8 +1,11 @@
+import { api } from "./api";
+
 /**
  * Pictures of an e-mail signature, drawn in the browser. The text is part of the pictures: mail programs change the
  * colours of real text in dark mode, and Outlook shows no background picture. Each piece keeps its own link.
  * The sizes match signatureHtml() in api/_lib/mail-signature.js; the icons and the website are the same for everyone.
  */
+export const SIGNATURE_PIECES = ["photo", "name", "phone", "email", "address"] as const;
 export type SignaturePieces = { photo: string; name: string; phone: string; email: string; address: string };
 export type SignaturePerson = { name: string; title: string; phone: string; email: string; address: string; photo: string };
 
@@ -18,14 +21,14 @@ const PIECES: Record<keyof SignaturePieces, [number, number, number, number]> = 
   address: [80, 58, 220, 14],
 };
 
-async function picture(src: string) {
+async function picture(src: string, again = true): Promise<HTMLImageElement | null> {
   if (!src) return null;
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.src = src;
   return img.decode().then(
     () => img,
-    () => null,
+    () => (again ? picture(src, false) : null),
   );
 }
 
@@ -104,4 +107,17 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
     return c.toDataURL("image/jpeg", 0.92);
   };
   return { photo: cut(PIECES.photo), name: cut(PIECES.name), phone: cut(PIECES.phone), email: cut(PIECES.email), address: cut(PIECES.address) };
+}
+
+/** Draws the pieces and sends each one with `path`, an address of the API that answers { url }. */
+export async function uploadSignature(p: SignaturePerson, path: string): Promise<SignaturePieces> {
+  const drawn = await signaturePieces(p);
+  const urls = await Promise.all(
+    SIGNATURE_PIECES.map(async (k) => {
+      const body = await (await fetch(drawn[k])).blob();
+      const r = await api<{ url: string }>(path, { method: "POST", body, headers: { "Content-Type": "image/jpeg", "X-File-Name": `signature-${k}.jpg` } });
+      return [k, r.url];
+    }),
+  );
+  return Object.fromEntries(urls) as SignaturePieces;
 }
