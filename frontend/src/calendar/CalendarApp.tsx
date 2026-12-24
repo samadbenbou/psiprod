@@ -243,7 +243,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
   const simple = inApp && view === "tasks";
   const views = VIEWS.filter(([v]) => !inApp || v !== "tasks").map(([v, label]) => [v, t(label)] as const);
-  const [mine, setMine] = useState(() => taskPrefs().mine);
+  const boss = !!me.user.boss;
+  // The others only receive their own tasks: there is nothing to choose.
+  const [mine, setMine] = useState(() => boss && taskPrefs().mine);
   const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
   const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
   const openDay = (d: number) => {
@@ -251,7 +253,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     setView("day");
   };
 
-  const newEvent = (a?: number, b?: number, allDay = false, kind: EventKind = view === "tasks" ? "task" : "event") => {
+  const newEvent = (a?: number, b?: number, allDay = false, kind: EventKind = view === "tasks" ? "task" : "event", team = false) => {
     let start = a;
     if (start === undefined) {
       // Next half hour today, or the start of the working day of the period shown.
@@ -263,7 +265,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     // A task lasts a day unless a time was picked on the grid.
     if (kind === "task" && a === undefined) allDay = true;
     // For whole days the form shows the last day included.
-    setDialog({ type: "new", prefill: { kind, video_url: kind === "meeting" ? s.video_link || "auto" : "", start: wallText(start), end: wallText(!allDay ? end : a === undefined ? start : end - DAY), all_day: allDay } });
+    setDialog({ type: "new", prefill: { kind, team, video_url: kind === "meeting" ? s.video_link || "auto" : "", start: wallText(start), end: wallText(!allDay ? end : a === undefined ? start : end - DAY), all_day: allDay } });
   };
 
   const saved = (r?: { mail?: MailResult; text?: string }) => {
@@ -364,13 +366,24 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            cta={simple ? { label: t("New task"), icon: "plus", onClick: () => newEvent() } : {
+            cta={simple ? {
+              label: t("New task"),
+              icon: "plus",
+              ...(boss
+                ? {
+                    menu: [
+                      { label: t("Task for me"), hint: t("Only you see it"), icon: "user", onClick: () => newEvent() },
+                      { label: t("Task for the team"), hint: t("For everyone or for the people you choose"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "task", true) },
+                    ],
+                  }
+                : { onClick: () => newEvent() }),
+            } : {
               label: t("Create"),
               icon: "plus",
               menu: [
                 { label: t("Event"), hint: t("On your calendar"), icon: "calendar", onClick: () => newEvent(undefined, undefined, false, "event") },
                 { label: t("Meeting"), hint: t(me.google.connected ? "With guests and a Google Meet link" : "With guests and a video link"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "meeting") },
-                { label: t("Task"), hint: t("Action plan with a checklist for the team"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
+                { label: t("Task"), hint: t(boss ? "For you or for the team, with a checklist" : "To do, with a checklist"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
               ],
             }}
             title={<h1 className="truncate">{view === "tasks" ? t("Tasks") : wide ? period : t("Calendar")}</h1>}
@@ -383,7 +396,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               )
             }
             tabs={
-              simple ? (
+              simple ? boss && (
                 <HeaderTabs label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => setMine(v === "mine")} />
               ) : (
                 <HeaderTabs label={t("View")} tabs={views} value={view} onChange={setView} />
@@ -439,7 +452,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             </div>
           )}
           {view === "tasks" ? (
-            <TasksView mine={mine} onMine={simple && !wide ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={simple ? undefined : () => newEvent()} onChanged={refresh} />
+            <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={simple ? undefined : () => newEvent()} onChanged={refresh} />
           ) : view === "month" ? (
             <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
           ) : view === "agenda" ? (
@@ -464,7 +477,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 
       {dialog?.type === "new" && dialog.prefill.kind === "task" && <TaskModal me={me} prefill={dialog.prefill} onClose={close} onSaved={(r) => saved({ ...r, text: t("Task saved") })} />}
       {dialog?.type === "new" && dialog.prefill.kind !== "task" && <EventModal me={me} prefill={dialog.prefill} onClose={close} onTask={(prefill) => setDialog({ type: "new", prefill })} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
-      {dialog?.type === "open" && <EventDetails e={dialog.e} calendar={me.calendars.find((c) => c.id === dialog.e.calendar_id)} mail={me.mail} onClose={close} onEdit={() => edit(dialog.e)} onChanged={saved} onUpdate={updated} />}
+      {dialog?.type === "open" && <EventDetails e={dialog.e} people={me.people} calendar={me.calendars.find((c) => c.id === dialog.e.calendar_id)} mail={me.mail} onClose={close} onEdit={() => edit(dialog.e)} onChanged={saved} onUpdate={updated} />}
       {dialog?.type === "scope" && <ScopeDialog title={t("Which events do you want to edit?")} onClose={close} onPick={(scope) => setDialog({ type: "edit", e: dialog.e, scope })} />}
       {dialog?.type === "edit" && dialog.e.kind === "task" && <TaskModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Task saved") })} />}
       {dialog?.type === "edit" && dialog.e.kind !== "task" && <EventModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}

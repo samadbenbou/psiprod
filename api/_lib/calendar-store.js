@@ -12,7 +12,7 @@ import { buildIcs, downloadIcs, parseIcs } from './calendar-ics.js';
 import { meetReady, syncGoogle, syncGoogleEvents, useMeet } from './google.js';
 import { calendarMailReady, deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 
-/** @typedef {{ id: number, email: string, display_name: string, role: string }} Account */
+/** @typedef {{ id: number, email: string, display_name: string, role: string, boss?: boolean }} Account */
 /** @typedef {'owner' | 'write' | 'read' | 'freebusy'} Access */
 
 export const newToken = () => crypto.randomBytes(24).toString('base64url');
@@ -147,6 +147,19 @@ export async function withDetails(list) {
   return list;
 }
 
+/** Whether a team task (row `e`) is for the mailbox of parameter $n: chosen for it, for everyone, or created by it. */
+export const FOR_ME = (/** @type {number} */ n) => `(cardinality(e.people) = 0 OR $${n} = ANY(e.people) OR e.account_id = $${n})`;
+
+/**
+ * What an account may do with an event. Only administrators (`boss`) change team tasks; the others see those that are for them and tick them.
+ * @param {any} r @param {Account} me @param {Access | undefined} access that of its calendar @returns {Access | undefined} undefined: not for this account
+ */
+export function accessTo(r, me, access) {
+  if (r.kind !== 'task' || !r.team) return access;
+  if (me.boss) return access === 'owner' ? 'owner' : 'write';
+  return !r.people.length || r.people.includes(me.id) || r.account_id === me.id ? 'read' : undefined;
+}
+
 /** Everyone ticks the steps of a team task; other tasks belong to the people who can change them. @param {any} r @param {Access} access */
 export const canCheck = (r, access) => r.kind === 'task' && (r.team || access === 'owner' || access === 'write');
 
@@ -166,7 +179,7 @@ export function toItem(r, o, access, myEmail) {
     attendees: r.attendees.map((/** @type {any} */ a) => ({ email: a.email, name: a.name, status: a.status, comment: a.comment })),
     resources: r.resources.map((/** @type {any} */ x) => ({ id: x.id, name: x.name, kind: x.kind })),
     checklist: r.checklist.map((/** @type {any} */ x) => ({ id: x.id, text: x.text, done: x.done, done_by: x.done_by, assignee_id: x.assignee_id, assignee: x.assignee })),
-    team: r.team, can_check: canCheck(r, access), my_status: myEmail ? r.attendees.find((/** @type {any} */ a) => a.email === myEmail)?.status ?? null : null, can_edit: access === 'owner' || access === 'write',
+    team: r.team, people: r.people, can_check: canCheck(r, access), my_status: myEmail ? r.attendees.find((/** @type {any} */ a) => a.email === myEmail)?.status ?? null : null, can_edit: access === 'owner' || access === 'write',
   };
 }
 
@@ -226,7 +239,8 @@ export async function listEvents(me, from, to, lang) {
     const invited = r.attendees.some((/** @type {any} */ a) => a.email === me.email);
     let a = access.get(r.calendar_id);
     const calendar = a ? r.calendar_id : home;
-    if ((invited || r.team) && (!a || a === 'freebusy')) a = 'read';
+    if (invited && (!a || a === 'freebusy')) a = 'read';
+    a = accessTo(r, me, a);
     if (!a) continue;
     for (const o of expand(seriesOf(r), from, to)) out.push({ ...toItem(r, o, a, me.email), calendar_id: calendar });
   }
@@ -282,7 +296,7 @@ export async function listTasks(me) {
   for (const r of list) {
     let a = access.get(r.calendar_id);
     const calendar = a ? r.calendar_id : home;
-    if (r.team && (!a || a === 'freebusy')) a = 'read';
+    a = accessTo(r, me, a);
     if (!a) continue;
     const o = r.rrule ? expand(seriesOf(r), Date.now(), Date.now() + 366 * DAY, 1)[0] : { original: r.start_wall, start: wallMs(r.start_at), end: wallMs(r.end_at) };
     const item = o && toItem(r, o, a, me.email);
@@ -454,6 +468,7 @@ export function eventColumns(input, base) {
   if (has('rrule') && input.rrule && !rrule) bad.rrule = 'invalid';
   const kind = has('kind') && KINDS.includes(str(input.kind)) ? str(input.kind) : base?.kind || 'event';
   const is_private = has('is_private') ? !!input.is_private : !!base?.is_private;
+  const team = kind === 'task' && !is_private && (has('team') ? !!input.team : !!base?.team);
   const color = has('color') ? (COLOR.test(str(input.color)) ? str(input.color) : '') : base?.color || '';
   if (Object.keys(bad).length) fail(422, 'validation', { fields: bad });
   const s = /** @type {string} */ (start);
@@ -469,7 +484,8 @@ export function eventColumns(input, base) {
     done: has('done') ? !!input.done : !!base?.done,
     busy: has('busy') ? !!input.busy : base ? base.busy : kind !== 'task' && !all_day,
     is_private,
-    team: kind === 'task' && !is_private && (has('team') ? !!input.team : !!base?.team),
+    team,
+    people: !team ? [] : has('people') ? ids(input.people).sort((a, b) => a - b) : base?.people ?? [],
     reminders: has('reminders') ? JSON.stringify(cleanReminders(input.reminders)) : base?.reminders ?? '[]',
     client_id: has('client_id') ? Number(input.client_id) || null : base?.client_id ?? null,
   };
@@ -525,7 +541,7 @@ function checkSteps(columns, steps) {
 async function setChecklist(event, steps) {
   const wanted = event.kind === 'task' ? steps : [];
   const now = await rows('SELECT id, text, assignee_id FROM cal_checklist WHERE event_id = $1', [event.id]);
-  const team = new Set(event.team && wanted.length ? (await rows('SELECT id FROM mail_accounts WHERE is_active')).map((a) => a.id) : []);
+  const team = new Set(event.team && wanted.length ? (await rows('SELECT id FROM mail_accounts WHERE is_active AND (cardinality($1::int[]) = 0 OR id = ANY($1))', [event.people])).map((a) => a.id) : []);
   const gone = now.filter((x) => !wanted.some((s) => s.id === x.id)).map((x) => x.id);
   let changed = gone.length > 0;
   if (gone.length) await query('DELETE FROM cal_checklist WHERE id = ANY($1)', [gone]);
@@ -698,7 +714,7 @@ export async function changeEvent(row, input, calendarId) {
 }
 
 /** @param {any} before @param {any} after */
-const differs = (before, after) => ['title', 'start_wall', 'end_wall', 'all_day', 'timezone', 'rrule', 'location', 'video_url'].some((k) => (before[k] ?? '') !== (after[k] ?? ''));
+const differs = (before, after) => ['title', 'start_wall', 'end_wall', 'all_day', 'timezone', 'rrule', 'location', 'video_url'].some((k) => (before[k] ?? '') !== (after[k] ?? '')) || String(before.people ?? '') !== String(after.people ?? '');
 
 /** Ends a series before an occurrence. @param {any} row @param {string} original */
 async function cutSeries(row, original) {

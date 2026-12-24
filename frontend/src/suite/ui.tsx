@@ -184,7 +184,7 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
     };
   }, []);
   return (
-    <div ref={root} className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
+    <div ref={root} data-fit="" className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
       <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <div ref={panel} data-move="up" data-dialog="" tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface text-fg shadow-2xl outline-none sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-fg/[0.06] py-3.5 pe-4 ps-5">

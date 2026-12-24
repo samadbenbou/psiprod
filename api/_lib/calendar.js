@@ -26,6 +26,7 @@ import { waitUntil } from '@vercel/functions';
 import { one, query, rateLimit, rows } from './db.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { requireAccount } from './webmail.js';
+import { currentUser } from './auth.js';
 import { logActivity } from './activity.js';
 import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, expand, isTimeZone, isoWall, parseWall, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, calendarUrl, parseIcs } from './calendar-ics.js';
@@ -34,7 +35,7 @@ import { announce, announceRemoval, markSeen, noticesOf } from './team-notices.j
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
-  COLOR, busyTimes, calendarsOf, canCheck, changeEvent, checkTask, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, listTasks, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
+  COLOR, accessTo, busyTimes, calendarsOf, canCheck, changeEvent, checkTask, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, listTasks, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
   teamCalendar, toItem, videoUrl, withDetails,
 } from './calendar-store.js';
 
@@ -63,6 +64,8 @@ export async function calendarRoute(req, res, seg, method) {
   }
   if (method !== 'GET' && header(req, 'x-requested-with') !== 'psiprod') fail(403, 'csrf_check_failed');
   const me = /** @type {Account} */ (await requireAccount(req, res));
+  // Team tasks belong to administrators: of the mailboxes, or signed in to /admin on the same device.
+  me.boss = me.role === 'admin' || (await currentUser(req, res))?.role === 'admin';
   waitUntil(runReminders().catch((e) => console.error('PSIPROD reminders failed:', e?.message)));
 
   switch (part) {
@@ -118,7 +121,14 @@ async function meRoute(res, me) {
     settingsOf(me.id),
     calendarsOf(me),
     rows('SELECT id, name, kind, capacity, location FROM cal_resources WHERE active ORDER BY sort, id'),
-    rows('SELECT id, email, display_name FROM mail_accounts WHERE is_active ORDER BY email'),
+    // The photo is that of the admin user or team member with the same address, or else the same name.
+    rows(`SELECT a.id, a.email, a.display_name, COALESCE(p.photo, '') AS photo FROM mail_accounts a LEFT JOIN LATERAL (
+            SELECT x.photo FROM (
+              SELECT COALESCE(NULLIF(u.avatar, ''), t.photo) AS photo, CASE WHEN lower(u.email) = lower(a.email) THEN 0 ELSE 1 END AS rank FROM users u LEFT JOIN team t ON t.id = u.team_id
+               WHERE lower(u.email) = lower(a.email) OR lower(trim(u.name)) = lower(trim(a.display_name))
+              UNION ALL SELECT t.photo, 2 FROM team t WHERE lower(trim(t.name)) = lower(trim(a.display_name))
+            ) x WHERE x.photo <> '' ORDER BY x.rank LIMIT 1) p ON true
+           WHERE a.is_active ORDER BY a.email`),
     googleAccount(),
   ]);
   // Everyone may know that Meet links are on; the account itself is for administrators.
@@ -196,7 +206,7 @@ async function openEvent(me, id) {
   const calendars = await calendarsOf(me);
   const k = calendars.find((x) => x.id === row.calendar_id);
   const invited = row.attendees.some((/** @type {any} */ a) => a.email === me.email);
-  const access = /** @type {import('./calendar-store.js').Access} */ (k && k.access !== 'freebusy' ? k.access : invited || row.team ? 'read' : k?.access);
+  const access = /** @type {import('./calendar-store.js').Access} */ (accessTo(row, me, k && k.access !== 'freebusy' ? k.access : invited ? 'read' : k?.access));
   if (!access) fail(404, 'not_found');
   return { row, access, calendars };
 }
@@ -209,6 +219,13 @@ function writable(calendars, id) {
   const k = calendars.find((x) => x.id === Number(id));
   if (!k || !k.editable) fail(403, 'calendar_read_only');
   return /** @type {NonNullable<typeof k>} */ (k);
+}
+
+/** Only administrators give tasks to the team; the task of anyone else is their own. @param {Record<string, any>} input @param {Account} me */
+function ownTask(input, me) {
+  if (me.boss) return;
+  delete input.people;
+  if (input.team !== undefined) input.team = false;
 }
 
 /** @param {Req} req @param {Res} res @param {Account} me @param {string[]} seg @param {string} method */
@@ -226,6 +243,7 @@ async function eventsRoute(req, res, me, seg, method) {
     const input = await jsonBody(req);
     const calendars = await calendarsOf(me);
     const calendar = input.calendar_id ? writable(calendars, input.calendar_id) : calendars.find((k) => k.is_default);
+    ownTask(input, me);
     if (input.client_id !== undefined) delete input.client_id; // clients are linked from /admin
     if (input.source_message_id && !(await one('SELECT id FROM mail_messages WHERE id = $1 AND account_id = $2', [Number(input.source_message_id) || 0, me.id]))) delete input.source_message_id;
     const event = await createEvent({ accountId: me.id, calendarId: /** @type {any} */ (calendar).id, input, source: input.source === 'mail' ? 'mail' : 'manual' });
@@ -266,6 +284,9 @@ async function eventsRoute(req, res, me, seg, method) {
   if (method === 'PATCH' && !seg[3]) {
     const input = await jsonBody(req);
     delete input.client_id;
+    ownTask(input, me);
+    // The list shows a colleague's task in the default calendar: saving it does not move it there.
+    if (row.team && !calendars.some((k) => k.id === row.calendar_id) && calendars.find((k) => k.is_default)?.id === Number(input.calendar_id)) delete input.calendar_id;
     const target = input.calendar_id !== undefined && Number(input.calendar_id) !== row.calendar_id ? writable(calendars, input.calendar_id).id : undefined;
     const { event, removed, changed } = await changeEvent(row, input, target);
     if (changed) announce(event.id, { accountId: me.id, name: me.display_name || me.email }, 'changed');
@@ -325,8 +346,9 @@ async function searchRoute(req, res, me) {
       [calendars.map((k) => k.id), like, me.email],
     ),
   );
-  const items = list.map((r) => {
-    const access = calendars.find((k) => k.id === r.calendar_id)?.access || 'read';
+  const items = list.flatMap((r) => {
+    const access = accessTo(r, me, /** @type {import('./calendar-store.js').Access} */ (calendars.find((k) => k.id === r.calendar_id)?.access || 'read'));
+    if (!access) return [];
     // A series is shown at its next occurrence.
     const next = r.rrule ? expand(seriesOf(r), Date.now(), Date.now() + 366 * DAY, 1)[0] : null;
     return next ? toItem(r, next, access, me.email) : itemOf(r, me, access);
@@ -524,7 +546,7 @@ async function feedRoute(req, res, file) {
     if (!(await rateLimit('cal_feed', clientIp(req), 60, 3600))) fail(429, 'too_many_requests');
     return fail(404, 'not_found');
   }
-  const list = await withDetails(await rows(`SELECT * FROM cal_events WHERE calendar_id = $1 AND status <> 'cancelled' AND (rrule IS NOT NULL OR end_at > (now() AT TIME ZONE 'utc') - INTERVAL '1 year') ORDER BY start_at LIMIT 5000`, [k.id]));
+  const list = await withDetails(await rows(`SELECT * FROM cal_events WHERE calendar_id = $1 AND cardinality(people) = 0 AND status <> 'cancelled' AND (rrule IS NOT NULL OR end_at > (now() AT TIME ZONE 'utc') - INTERVAL '1 year') ORDER BY start_at LIMIT 5000`, [k.id]));
   const events = list.map((r) => {
     const e = icsOf(r);
     // A changed occurrence is published as RECURRENCE-ID, not as a skipped date.

@@ -295,7 +295,7 @@ function ModalBox({ onClose, title, children, footer, size = "md" }: ModalProps)
   }, [onClose]);
 
   return (
-    <div ref={root} className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6">
+    <div ref={root} data-fit="" className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <div
         data-move="up"

@@ -2,10 +2,11 @@ import { useState, type FormEvent } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
-import { Button, Field, Input, Modal, Notice, Toggle } from "../suite/ui";
+import { Button, Field, Input, Modal, Notice } from "../suite/ui";
 import { ChecklistInput, newStep } from "./Checklist";
 import type { Scope } from "./EventModal";
 import { Check, Group, ReminderList, Select, Swatches, Textarea, errorText } from "./form";
+import { PeoplePicker } from "./People";
 import { RepeatFields, RepeatSelect, useRepeat } from "./Repeat";
 import { useT } from "./strings";
 import { DAY, MINUTE, dateText, parseWall, startOfDay, toWall, wallText, zoneName } from "./time";
@@ -29,7 +30,8 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
   const [begin, setBegin] = useState(initial.begin);
   const [time, setTime] = useState(initial.time);
   const [steps, setSteps] = useState(() => (event?.checklist?.length ? event.checklist.map(newStep) : [newStep()]));
-  const [team, setTeam] = useState(event ? !!event.team : true);
+  const [team, setTeam] = useState(event ? !!event.team : !!prefill?.team && !!me.user.boss);
+  const [people, setPeople] = useState(() => (event?.people ?? []).filter((id) => me.people.some((p) => p.id === id)));
   const [description, setDescription] = useState(event?.description ?? prefill?.description ?? "");
   const [calendar, setCalendar] = useState(event?.calendar_id ?? prefill?.calendar_id ?? me.calendars.find((c) => c.is_default)?.id ?? 0);
   const [color, setColor] = useState(event?.color ?? "");
@@ -45,6 +47,8 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
   // A checklist is ticked once: such a task does not repeat.
   const repeats = scope !== "this" && !listed.length;
   const shared = team && !secret;
+  // A step can only be given to someone who sees the task.
+  const doers = people.length ? me.people.filter((p) => people.includes(p.id)) : me.people;
   const today = startOfDay(toWall(Date.now(), s.timezone));
 
   const changeDue = (v: string) => {
@@ -62,9 +66,9 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
     setSaving(true);
     setError("");
     const json = {
-      title, kind: "task", timezone: tz, all_day: !time, description, color, reminders, is_private: secret, calendar_id: calendar, team: shared,
+      title, kind: "task", timezone: tz, all_day: !time, description, color, reminders, is_private: secret, calendar_id: calendar, team: shared, people: shared ? people : [],
       start_time: time ? `${due}T${time}` : begin, end_time: time ? wallText(first + initial.length) : due,
-      checklist: listed.map(({ id, text, assignee_id }) => ({ id, text, assignee_id: shared ? assignee_id : null })),
+      checklist: listed.map(({ id, text, assignee_id }) => ({ id, text, assignee_id: shared && doers.some((p) => p.id === assignee_id) ? assignee_id : null })),
       // What an event that became a task may still have.
       ...(event && event.kind !== "task" ? { location: "", video_url: "", attendees: [], resources: [] } : {}),
       ...(event ? { scope: event.recurring ? scope : "all", original_start: event.original_start } : { busy: false }),
@@ -103,6 +107,25 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
         {error && <Notice>{error}</Notice>}
         <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Add a title")} aria-label={t("Title")} maxLength={255} autoFocus className="!h-12 !text-base font-semibold" />
 
+        {me.user.boss && (
+          <Group label={t("Who is it for?")}>
+            <div role="group" aria-label={t("Who is it for?")} className="grid grid-cols-2 gap-1 rounded-xl bg-fg/[0.06] p-1">
+              {[false, true].map((v) => (
+                <button key={String(v)} type="button" aria-pressed={shared === v} onClick={() => (setTeam(v), v && setSecret(false))} className={cn("flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold", shared === v ? "bg-surface text-fg shadow-sm dark:bg-fg/[0.14]" : "text-fg/65 hover:text-fg")}>
+                  <I n={v ? "users" : "user"} className={cn("h-4 w-4", shared === v && "text-brand-600")} />
+                  {t(v ? "For the team" : "Just for me")}
+                </button>
+              ))}
+            </div>
+            {shared && (
+              <div className="mt-3">
+                <PeoplePicker people={me.people} value={people} onChange={setPeople} />
+              </div>
+            )}
+            <p className="mt-2 text-xs text-fg/60">{t(!shared ? "Just for you: the team is not notified." : people.length ? "Only the chosen people see it. They are notified." : "Everyone sees it, is notified and can tick the steps.")}</p>
+          </Group>
+        )}
+
         <Group label={t("Due date")}>
           <div className="flex gap-2">
             <Input type="date" value={due} onChange={(e) => changeDue(e.target.value)} aria-label={t("Due date")} required className="!w-auto min-w-0 flex-1" />
@@ -119,17 +142,8 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
         </Group>
 
         <Group label={listed.length ? `${t("Checklist")} (${listed.length})` : t("Checklist")}>
-          <ChecklistInput value={steps} onChange={setSteps} people={shared ? me.people : null} />
+          <ChecklistInput value={steps} onChange={setSteps} people={shared && doers.length > 1 ? doers : null} />
         </Group>
-
-        <div className={cn("flex items-center gap-3 rounded-xl border border-fg/10 px-3.5 py-3", secret && "opacity-60")}>
-          <I n="users" className="h-5 w-5 text-fg/60" />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">{t("Team task")}</p>
-            <p className="text-xs text-fg/60">{t(shared ? "Everyone sees it, is notified and can tick the steps." : "Just for you: the team is not notified.")}</p>
-          </div>
-          <Toggle checked={shared} onChange={setTeam} disabled={secret} label={t("Team task")} />
-        </div>
 
         <Field label={t("Notes")}>
           <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={8000} rows={2} />
@@ -183,9 +197,11 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
             <Group label={t("Colour")}>
               <Swatches value={color} onChange={setColor} allowNone />
             </Group>
-            <Check checked={secret} onChange={setSecret}>
-              {t("Private: others only see “Busy”")}
-            </Check>
+            {!shared && (
+              <Check checked={secret} onChange={setSecret}>
+                {t("Private: others only see “Busy”")}
+              </Check>
+            )}
           </>
         )}
         {event?.recurring && scope !== "all" && <p className="text-xs text-fg/60">{scope === "this" ? t("Only this occurrence changes.") : t("This and the following occurrences change.")}</p>}

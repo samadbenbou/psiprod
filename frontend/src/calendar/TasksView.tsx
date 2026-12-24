@@ -7,17 +7,18 @@ import { Button, Modal, Notice, Spinner } from "../suite/ui";
 import { ChecklistView } from "./Checklist";
 import { errorText } from "./form";
 import { CalIcon } from "./icons";
+import { PeopleLine } from "./People";
 import { place, type Placed } from "./layout";
 import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, fmt, hm, startOfDay } from "./time";
 import { taskPrefs } from "./task-prefs";
-import type { CalItem, Calendar, Step } from "./types";
+import type { CalItem, Calendar, Person, Step } from "./types";
 
 const dueDay = (e: Placed) => (e.all_day ? e.to - DAY : startOfDay(e.from));
 
 /** Every task on one page, like the Tasks page of Google Calendar: late, today, later, done, with the checklists to tick. */
-export function TasksView({ mine, onMine, calendars, tz, now, version, onOpen, onCreate, onChanged }: { mine: boolean; /** Without it the choice between all tasks and mine is shown elsewhere. */ onMine?: (mine: boolean) => void; calendars: Calendar[]; tz: string; now: number; version: number; onOpen: (e: Placed) => void; /** Without it the page has no "New task" button of its own. */ onCreate?: () => void; onChanged: () => void }) {
+export function TasksView({ mine, onMine, people, calendars, tz, now, version, boss, onOpen, onCreate, onChanged }: { mine: boolean; /** Without it the choice between all tasks and mine is shown elsewhere. */ onMine?: (mine: boolean) => void; people: Person[]; calendars: Calendar[]; tz: string; now: number; version: number; boss: boolean; onOpen: (e: Placed) => void; /** Without it the page has no "New task" button of its own. */ onCreate?: () => void; onChanged: () => void }) {
   const t = useT();
   const { call, toast, user } = useSuite();
   const [items, setItems] = useState<CalItem[] | null>(null);
@@ -61,7 +62,7 @@ export function TasksView({ mine, onMine, calendars, tz, now, version, onOpen, o
 
   const groups = useMemo(() => {
     // A hidden calendar hides its events, not what is left to do.
-    const all = place(items ?? [], calendars.map((c) => ({ ...c, visible: true })), tz).filter((e) => !mine || (e.team ? e.checklist?.some((s) => s.assignee_id === user.id) : e.organizer?.id === user.id));
+    const all = place(items ?? [], calendars.map((c) => ({ ...c, visible: true })), tz).filter((e) => !mine || (e.team ? e.people?.includes(user.id) || e.checklist?.some((s) => s.assignee_id === user.id) : e.organizer?.id === user.id));
     const today = startOfDay(now);
     const open = all.filter((e) => !e.done).sort((a, b) => dueDay(a) - dueDay(b) || a.from - b.from);
     const late = (e: Placed) => !e.recurring && (e.all_day ? dueDay(e) < today : e.to < now);
@@ -124,7 +125,7 @@ export function TasksView({ mine, onMine, calendars, tz, now, version, onOpen, o
   }
 
   const none = !groups.late.length && !groups.today.length && !groups.later.length;
-  const card = (e: Placed, late = false) => <TaskCard key={e.key} e={e} now={now} late={late} me={user.id} busy={busy?.task === e.id ? busy.step : null} onOpen={() => onOpen(e)} onCheck={(s, done) => void check(e, s, done)} picked={picked ? picked.has(e.id!) : null} onPick={() => pick(e)} onDelete={() => setAsked([e])} />;
+  const card = (e: Placed, late = false) => <TaskCard key={e.key} e={e} people={people} now={now} late={late} me={user.id} busy={busy?.task === e.id ? busy.step : null} onOpen={() => onOpen(e)} onCheck={(s, done) => void check(e, s, done)} picked={picked ? picked.has(e.id!) : null} onPick={() => pick(e)} onDelete={() => setAsked([e])} />;
   const shown = [...groups.late, ...groups.today, ...groups.later, ...(showDone ? groups.done : [])];
   const mayDelete = shown.filter((e) => e.can_edit);
   // A task finished or removed meanwhile by a colleague is no longer part of the choice.
@@ -208,7 +209,7 @@ export function TasksView({ mine, onMine, calendars, tz, now, version, onOpen, o
           <div className="py-12 text-center">
             <CalIcon n="tasks" className="mx-auto h-8 w-8 text-fg/40" />
             <p className="mt-3 font-semibold">{t("Nothing left to do")}</p>
-            <p className="mt-1 text-sm text-fg/60">{t("Add a task with its checklist: the team is notified and ticks the steps.")}</p>
+            <p className="mt-1 text-sm text-fg/60">{t(boss ? "Add a task with its checklist: the team is notified and ticks the steps." : "The tasks given to you and your own are shown here.")}</p>
           </div>
         )}
         <div>
@@ -308,10 +309,11 @@ function useTouch({ off, onHold, onLeft, onRight }: { off: boolean; onHold: () =
   };
 }
 
-function TaskCard({ e, now, late, me, busy, picked, onPick, onDelete, onOpen, onCheck }: { e: Placed; now: number; late: boolean; me: number; busy: number | null; /** null outside of the selection. */ picked: boolean | null; onPick: () => void; onDelete: () => void; onOpen: () => void; onCheck: (s: Step | null, done: boolean) => void }) {
+function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, onOpen, onCheck }: { e: Placed; people: Person[]; now: number; late: boolean; me: number; busy: number | null; /** null outside of the selection. */ picked: boolean | null; onPick: () => void; onDelete: () => void; onOpen: () => void; onCheck: (s: Step | null, done: boolean) => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const steps = e.checklist ?? [];
+  const chosen = people.filter((p) => e.people?.includes(p.id));
   const [open, setOpen] = useState(!e.done);
   const day = dueDay(e);
   const today = startOfDay(now);
@@ -354,10 +356,14 @@ function TaskCard({ e, now, late, me, busy, picked, onPick, onDelete, onOpen, on
                 {!e.all_day && `, ${hm(e.from)}`}
               </span>
               {e.recurring && <span>{t("repeats")}</span>}
-              <span className="flex min-w-0 items-center gap-1">
-                <I n={e.team ? "users" : "user"} className="h-3 w-3" />
-                <span className="truncate">{e.team ? (e.organizer && e.organizer.id !== me ? e.organizer.name : t("Team")) : t("Personal")}</span>
-              </span>
+              {chosen.length > 0 ? (
+                <PeopleLine people={chosen} />
+              ) : (
+                <span className="flex min-w-0 items-center gap-1">
+                  <I n={e.team ? "users" : "user"} className="h-3 w-3" />
+                  <span className="truncate">{t(e.team ? "Team" : "Personal")}</span>
+                </span>
+              )}
             </span>
           </button>
           {steps.length > 0 && (
@@ -368,7 +374,7 @@ function TaskCard({ e, now, late, me, busy, picked, onPick, onDelete, onOpen, on
         </div>
         {steps.length > 0 && open && (
           <div className="mt-3 text-sm">
-            <ChecklistView steps={steps} canCheck={!!e.can_check} busy={busy} me={me} onCheck={(s) => onCheck(s, !s.done)} />
+            <ChecklistView people={people} steps={steps} canCheck={!!e.can_check} busy={busy} me={me} onCheck={(s) => onCheck(s, !s.done)} />
           </div>
         )}
       </article>
