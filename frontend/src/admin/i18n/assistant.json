@@ -24,76 +24,6 @@
   "en": "Voice dictation stopped. Please try again.",
   "ar": "توقف الإملاء الصوتي. أعد المحاولة."
  },
- "Créer un devis…": {
-  "fr": "Créer un devis…",
-  "en": "Create a quote…",
-  "ar": "إنشاء عرض سعر…"
- },
- "Crée un devis pour ": {
-  "fr": "Crée un devis pour ",
-  "en": "Create a quote for ",
-  "ar": "أنشئ عرض سعر لـ "
- },
- "Créer une facture…": {
-  "fr": "Créer une facture…",
-  "en": "Create an invoice…",
-  "ar": "إنشاء فاتورة…"
- },
- "Crée une facture pour ": {
-  "fr": "Crée une facture pour ",
-  "en": "Create an invoice for ",
-  "ar": "أنشئ فاتورة لـ "
- },
- "Ajouter un client…": {
-  "fr": "Ajouter un client…",
-  "en": "Add a client…",
-  "ar": "إضافة عميل…"
- },
- "Ajoute le client ": {
-  "fr": "Ajoute le client ",
-  "en": "Add the client ",
-  "ar": "أضف العميل "
- },
- "Scanner une CIN…": {
-  "fr": "Scanner une CIN…",
-  "en": "Scan an ID card…",
-  "ar": "مسح بطاقة تعريف…"
- },
- "Ajouter un employé…": {
-  "fr": "Ajouter un employé…",
-  "en": "Add an employee…",
-  "ar": "إضافة موظف…"
- },
- "Ajoute l’employé ": {
-  "fr": "Ajoute l’employé ",
-  "en": "Add the employee ",
-  "ar": "أضف الموظف "
- },
- "Retrouver un document…": {
-  "fr": "Retrouver un document…",
-  "en": "Find a document…",
-  "ar": "البحث عن مستند…"
- },
- "Cherche les factures de ": {
-  "fr": "Cherche les factures de ",
-  "en": "Find the invoices of ",
-  "ar": "ابحث عن فواتير "
- },
- "Ouvrir une page…": {
-  "fr": "Ouvrir une page…",
-  "en": "Open a page…",
-  "ar": "فتح صفحة…"
- },
- "Ouvre ": {
-  "fr": "Ouvre ",
-  "en": "Open ",
-  "ar": "افتح "
- },
- "Ouvrir l’assistant IA ({key})": {
-  "fr": "Ouvrir l’assistant IA ({key})",
-  "en": "Open the AI assistant ({key})",
-  "ar": "فتح المساعد الذكي ({key})"
- },
  "Deux photos maximum par message (par exemple recto et verso).": {
   "fr": "Deux photos maximum par message (par exemple recto et verso).",
   "en": "Two photos at most per message (for example front and back).",
@@ -139,21 +69,6 @@
   "en": "Assistant turned off. Turn it back on in My account or with {key}.",
   "ar": "تم إيقاف المساعد. أعد تفعيله من «حسابي» أو بـ {key}."
  },
- "Non configuré": {
-  "fr": "Non configuré",
-  "en": "Not configured",
-  "ar": "غير مُعدّ"
- },
- "Réfléchit…": {
-  "fr": "Réfléchit…",
-  "en": "Thinking…",
-  "ar": "يفكّر…"
- },
- "Prêt · texte, voix ou photo": {
-  "fr": "Prêt · texte, voix ou photo",
-  "en": "Ready · text, voice or photo",
-  "ar": "جاهز · نص أو صوت أو صورة"
- },
  "Nouvelle conversation": {
   "fr": "Nouvelle conversation",
   "en": "New conversation",
@@ -168,16 +83,6 @@
   "fr": "Conversation avec l’assistant",
   "en": "Conversation with the assistant",
   "ar": "المحادثة مع المساعد"
- },
- "Bonjour {name}, que voulez-vous faire ?": {
-  "fr": "Bonjour {name}, que voulez-vous faire ?",
-  "en": "Hello {name}, what would you like to do?",
-  "ar": "مرحبًا {name}، ماذا تريد أن تفعل؟"
- },
- "Bonjour, que voulez-vous faire ?": {
-  "fr": "Bonjour, que voulez-vous faire ?",
-  "en": "Hello, what would you like to do?",
-  "ar": "مرحبًا، ماذا تريد أن تفعل؟"
  },
  "Déposez la photo ici": {
   "fr": "Déposez la photo ici",
@@ -248,11 +153,6 @@
   "fr": "Scanner une carte d’identité",
   "en": "Scan an ID card",
   "ar": "مسح بطاقة تعريف"
- },
- "L’assistant IA n’est pas encore configuré": {
-  "fr": "L’assistant IA n’est pas encore configuré",
-  "en": "The AI assistant is not set up yet",
-  "ar": "المساعد الذكي غير مُعدّ بعد"
  },
  "Redéployez le site.": {
   "fr": "Redéployez le site.",
@@ -889,11 +789,6 @@
   "en": "IBAN",
   "ar": "IBAN"
  },
- "Un devis, une facture, un client…": {
-  "fr": "Un devis, une facture, un client…",
-  "en": "A quote, an invoice, a client…",
-  "ar": "عرض سعر، فاتورة، عميل…"
- },
  "Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.": {
   "fr": "Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.",
   "en": "Nothing is saved without your confirmation. AI can make mistakes: always check.",
@@ -914,40 +809,15 @@
   "en": "To fill this form from the ID card:",
   "ar": "لملء الاستمارة من بطاقة التعريف:"
  },
- "Écrire un e-mail…": {
-  "fr": "Écrire un e-mail…",
-  "en": "Write an email…",
-  "ar": "كتابة رسالة بريد…"
- },
- "Écris un e-mail à ": {
-  "fr": "Écris un e-mail à ",
-  "en": "Write an email to ",
-  "ar": "اكتب رسالة بريد إلى "
- },
  "Les photos ne sont pas lues par l’IA gratuite. Décrivez votre demande.": {
   "fr": "Les photos ne sont pas lues par l’IA gratuite. Décrivez votre demande.",
   "en": "The free AI does not read photos. Describe your request instead.",
   "ar": "الذكاء الاصطناعي المجاني لا يقرأ الصور. صِف طلبك."
  },
- "Prêt · texte ou voix": {
-  "fr": "Prêt · texte ou voix",
-  "en": "Ready · text or voice",
-  "ar": "جاهز · نص أو صوت"
- },
  "J’écris ce que vous avez dit…": {
   "fr": "J’écris ce que vous avez dit…",
   "en": "Writing down what you said…",
   "ar": "أكتب ما قلته…"
- },
- "Je parle en": {
-  "fr": "Je parle en",
-  "en": "I speak",
-  "ar": "أتحدث بـ"
- },
- "Entrée : envoyer": {
-  "fr": "Entrée : envoyer",
-  "en": "Enter: send",
-  "ar": "Enter: إرسال"
  },
  "Choisissez le client.": {
   "fr": "Choisissez le client.",
@@ -1058,11 +928,6 @@
   "fr": "Tout voir",
   "en": "See all",
   "ar": "عرض الكل"
- },
- "Assistant IA ({key}) · glissez pour le déplacer": {
-  "fr": "Assistant IA ({key}) · glissez pour le déplacer",
-  "en": "AI assistant ({key}) · drag to move it",
-  "ar": "المساعد الذكي ({key}) · اسحبه لنقله"
  },
  "Le bouton cache quelque chose ? Glissez-le ailleurs avec le doigt ou la souris.": {
   "fr": "Le bouton cache quelque chose ? Glissez-le ailleurs avec le doigt ou la souris.",
@@ -1219,11 +1084,6 @@
   "en": "Tap and speak",
   "ar": "اضغط وتكلّم"
  },
- "Parlez en darija, français, arabe ou anglais. Je prépare tout, vous vérifiez puis confirmez.": {
-  "fr": "Parlez en darija, français, arabe ou anglais. Je prépare tout, vous vérifiez puis confirmez.",
-  "en": "Speak in Darija, French, Arabic or English. I prepare everything, you check and confirm.",
-  "ar": "تكلّم بالدارجة أو الفرنسية أو العربية أو الإنجليزية. أحضّر كل شيء، وأنت تراجع ثم تؤكد."
- },
  "Mettre sur le côté": {
   "fr": "Mettre sur le côté",
   "en": "Move to the side",
@@ -1283,5 +1143,45 @@
   "fr": "Bénéfice (HT)",
   "en": "Profit (excl. VAT)",
   "ar": "الربح (دون ضريبة)"
+ },
+ "Ouvrir PSI Assistant ({key})": {
+  "fr": "Ouvrir PSI Assistant ({key})",
+  "en": "Open PSI Assistant ({key})",
+  "ar": "فتح PSI Assistant ({key})"
+ },
+ "PSI Assistant ({key}) · glissez pour le déplacer": {
+  "fr": "PSI Assistant ({key}) · glissez pour le déplacer",
+  "en": "PSI Assistant ({key}) · drag to move it",
+  "ar": "PSI Assistant ({key}) · اسحبه لنقله"
+ },
+ "PSI Assistant n’est pas encore configuré": {
+  "fr": "PSI Assistant n’est pas encore configuré",
+  "en": "PSI Assistant is not set up yet",
+  "ar": "PSI Assistant غير مُعدّ بعد"
+ },
+ "PSI Assistant": {
+  "fr": "PSI Assistant",
+  "en": "PSI Assistant",
+  "ar": "PSI Assistant"
+ },
+ "Bonjour {name}": {
+  "fr": "Bonjour {name}",
+  "en": "Hello {name}",
+  "ar": "مرحبًا {name}"
+ },
+ "Bonjour": {
+  "fr": "Bonjour",
+  "en": "Hello",
+  "ar": "مرحبًا"
+ },
+ "Votre message…": {
+  "fr": "Votre message…",
+  "en": "Your message…",
+  "ar": "رسالتك…"
+ },
+ "Scanner une CIN": {
+  "fr": "Scanner une CIN",
+  "en": "Scan an ID card",
+  "ar": "مسح بطاقة الهوية"
  }
 }

@@ -50,32 +50,11 @@ const phoneSpeech = () =>
 
 const canRecord = () => typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
-export type VoiceLang = "darija" | "fr" | "ar" | "en";
-export const VOICE_LANGS: [VoiceLang, string][] = [
-  ["darija", "الدارجة · Darija"],
-  ["fr", "Français"],
-  ["ar", "العربية"],
-  ["en", "English"],
-];
-const LOCALES: Record<VoiceLang, string[]> = { darija: ["ar-MA", "ar-DZ", "ar-SA"], ar: ["ar-MA", "ar-SA"], fr: ["fr-FR"], en: ["en-US"] };
-
-const LANG_KEY = "psi_assistant_voice";
-export function readVoiceLang(): VoiceLang {
-  try {
-    const v = localStorage.getItem(LANG_KEY);
-    if (VOICE_LANGS.some(([k]) => k === v)) return v as VoiceLang;
-  } catch {
-    /* private mode */
-  }
-  return "darija";
-}
-export function saveVoiceLang(v: VoiceLang) {
-  try {
-    localStorage.setItem(LANG_KEY, v);
-  } catch {
-    /* private mode */
-  }
-}
+/**
+ * The recognition of browsers and phones needs one language, and nobody chooses it here: Moroccan Arabic, which hears
+ * Darija best. French and English words come out in Arabic letters, and the AI reads them by their sound.
+ */
+const LOCALES = ["ar-MA", "ar-DZ", "ar-SA"];
 
 export type SpeechError = "not-allowed" | "no-speech" | "network" | "unsupported" | "failed";
 
@@ -170,7 +149,7 @@ type Handlers = {
 };
 
 /** @param record  the server can write down recordings */
-export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) {
+export function useSpeech(record: boolean, handlers: Handlers) {
   const [state, setState] = useState<"idle" | "listening" | "writing">("idle");
   const [error, setError] = useState<SpeechError | null>(null);
   const cb = useRef(handlers);
@@ -228,7 +207,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       end.current = () => (cancelled = true);
       try {
         const audio = await toWav(new Blob(chunks, { type: rec.mimeType }));
-        const text = audio ? (await api<{ text: string }>("admin/assistant/transcribe", { method: "POST", json: { audio, lang } })).text : "";
+        const text = audio ? (await api<{ text: string }>("admin/assistant/transcribe", { method: "POST", json: { audio } })).text : "";
         if (cancelled) return;
         if (text) cb.current.onDone(text, []);
         else setError("no-speech");
@@ -249,12 +228,12 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       if (rec.state !== "inactive") rec.stop();
     };
     rec.start();
-  }, [lang]);
+  }, []);
 
   const startBrowser = useCallback(
     (C: RecCtor, localeIndex = 0) => {
       const r = new C();
-      r.lang = LOCALES[lang][localeIndex];
+      r.lang = LOCALES[localeIndex];
       r.interimResults = true;
       r.continuous = true;
       r.maxAlternatives = VERSIONS;
@@ -302,7 +281,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       };
       r.onerror = (e) => {
         if (dropped || closed || e.error === "aborted") return;
-        const next = e.error === "language-not-supported" && localeIndex + 1 < LOCALES[lang].length;
+        const next = e.error === "language-not-supported" && localeIndex + 1 < LOCALES.length;
         const useServer = !next && record && canRecord() && ["language-not-supported", "service-not-allowed", "network", "audio-capture"].includes(e.error);
         if (next || useServer) {
           dropped = true;
@@ -337,7 +316,7 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
         setError("failed");
       }
     },
-    [lang, record, startRecording],
+    [record, startRecording],
   );
 
   const startPhone = useCallback(async () => {
@@ -406,14 +385,14 @@ export function useSpeech(lang: VoiceLang, record: boolean, handlers: Handlers) 
       );
       if (closed) return listeners.forEach((l) => void l.remove());
       timer = window.setTimeout(finish, PATIENCE);
-      await plugin.start({ language: LOCALES[lang][0], maxResults: VERSIONS, partialResults: true, popup: false });
+      await plugin.start({ language: LOCALES[0], maxResults: VERSIONS, partialResults: true, popup: false });
     } catch {
       if (closed) return;
       if (text) return finish();
       clean();
       instead();
     }
-  }, [lang, record, startRecording]);
+  }, [record, startRecording]);
 
   const start = useCallback(() => {
     end.current?.(false);

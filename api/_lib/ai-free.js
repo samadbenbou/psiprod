@@ -173,19 +173,22 @@ export async function postFreeTools({ system, messages, tools, maxTokens }) {
   throw new HttpError(502, 'ai_failed');
 }
 
-/** Words the recordings are likely to hold, written the way they should come out (Whisper keeps 224 tokens at most). */
-const VOICE_HINT = /** @type {Record<string, string>} */ ({
-  darija: 'صاوب ليا facture، دير ليا devis، صيفط email لل client، زيد client جديد، وري ليا les factures اللي ما خلصوش، montage، tournage، logo، خمسة آلاف درهم.',
-  fr: 'Facture, devis, client, e-mail, montage, tournage, logo, TTC, HT, dirhams.',
-});
+/** Words a recording in Darija is likely to hold, written the way they should come out (Whisper keeps 224 tokens at most). */
+const VOICE_HINT = 'صاوب ليا facture، دير ليا devis، صيفط email لل client، زيد client جديد، وري ليا les factures اللي ما خلصوش، montage، tournage، logo، خمسة آلاف درهم.';
 
 /**
- * Speech to text. The models have no Darija of their own: Arabic, with French words, is the closest.
- * @param {Buffer} wav @param {'darija' | 'fr' | 'ar' | 'en'} lang @param {number} [timeout]
+ * Speech to text, in the language that is spoken. French and English are kept when the model is sure of them; anything
+ * else is read as Arabic with French words, the closest to Darija, which the model does not know.
+ * @param {Buffer} wav @param {number} [timeout]
  */
-export async function freeTranscribe(wav, lang, timeout = 30_000) {
-  const data = await request(`/run/${voiceModel()}`, { audio: wav.toString('base64'), language: lang === 'darija' ? 'ar' : lang, ...(VOICE_HINT[lang] ? { initial_prompt: VOICE_HINT[lang] } : {}) }, { timeout });
-  return str(data?.result?.text).replace(/\s+/g, ' ').trim();
+export async function freeTranscribe(wav, timeout = 30_000) {
+  const audio = wav.toString('base64');
+  const read = async (/** @type {Record<string, any>} */ o) => (await request(`/run/${voiceModel()}`, { audio, ...o }, { timeout }))?.result;
+  const text = (/** @type {any} */ r) => str(r?.text).replace(/\s+/g, ' ').trim();
+  const heard = await read({});
+  const info = heard?.transcription_info;
+  if (['fr', 'en'].includes(str(info?.language)) && Number(info?.language_probability) >= 0.8) return text(heard);
+  return text(await read({ language: 'ar', initial_prompt: VOICE_HINT }));
 }
 
 /**
@@ -249,7 +252,7 @@ export async function freeCheck() {
   const [text, photo, voice] = await Promise.all([
     code(postFree({ max_tokens: 600, messages: [{ role: 'user', content: 'Correct the spelling of this French word and answer in JSON: "bonjoure"' }], output_config: { format: { schema } } }, { timeout: 20_000 }).then((a) => JSON.parse(a.content[0].text))),
     code(postFreeVision({ text: 'Name the main colour of this image, in JSON.', images: [{ type: 'image/png', data: TEST_IMAGE }], schema, maxTokens: 200, timeout: 20_000 })),
-    code(freeTranscribe(silence(), 'fr', 20_000)),
+    code(freeTranscribe(silence(), 20_000)),
   ]);
   return { text, photo, voice };
 }
