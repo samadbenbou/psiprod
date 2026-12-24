@@ -18,8 +18,9 @@ import { FILTERS, MessageList } from "./MessageList";
 import { MessageView } from "./MessageView";
 import { ScheduleModal } from "./ScheduleModal";
 import { SettingsPage } from "./SettingsPage";
+import { SubscriptionsPage } from "./SubscriptionsPage";
 import { useT } from "./strings";
-import { EMPTY_SEARCH, type ComposeDraft, type ContactList, type EmailFull, type EmailRow, type Filter, type Folder, type FolderState, type ListState, type MailAction, type MailFolder, type Place, type Search, type Signature } from "./types";
+import { EMPTY_SEARCH, type Category, type ComposeDraft, type ContactList, type EmailFull, type EmailRow, type Filter, type Folder, type FolderState, type ListState, type MailAction, type MailFolder, type Place, type Search, type Signature } from "./types";
 
 const FOLDERS: { id: Exclude<MailFolder, "custom">; label: string; icon: string }[] = [
   { id: "inbox", label: "Inbox", icon: "inbox" },
@@ -40,6 +41,9 @@ const DONE: Partial<Record<MailAction, string>> = {
   spam: "Moved to spam. Next messages from this sender will go there too.",
   not_spam: "Moved to inbox. This sender is no longer treated as spam.",
   move: "Moved",
+  primary: "Moved to Primary. The next messages from this sender go there too.",
+  promotions: "Moved to Promotions. The next messages from this sender go there too.",
+  social: "Moved to Social. The next messages from this sender go there too.",
 };
 /** Asked before an action on every message of a list, and always before deleting for good: button, question. */
 const CONFIRM: Partial<Record<MailAction, [string, string]>> = {
@@ -56,18 +60,19 @@ export function Mailbox() {
   const navigate = useNavigate();
   // /mail, /mail/contacts and /mail/settings/<section>; on mail.psiprod.com the /mail prefix is optional.
   const path = useLocation().pathname.replace(/^\/(mail|webmail)(?=\/|$)/, "").split("/").filter(Boolean);
-  const page = path[0] === "contacts" || path[0] === "settings" ? path[0] : "mail";
+  const page = path[0] === "contacts" || path[0] === "settings" || path[0] === "subscriptions" ? path[0] : "mail";
 
   const wide = useWide();
 
   const [place, setPlace] = useState<Place>({ folder: "inbox" });
+  const [tab, setTab] = useState<Category>("primary");
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<"desc" | "asc">("desc");
   const [pageNo, setPageNo] = useState(1);
   const [search, setSearch] = useState<Search>(EMPTY_SEARCH);
   const [words, setWords] = useState("");
   const [data, setData] = useState<ListState | null>(null);
-  const [folders, setFolders] = useState<FolderState>({ counts: { inbox: 0, spam: 0, drafts: 0, scheduled: 0 }, folders: [] });
+  const [folders, setFolders] = useState<FolderState>({ counts: { inbox: 0, promotions: 0, social: 0, spam: 0, drafts: 0, scheduled: 0 }, folders: [] });
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [checked, setChecked] = useState<Set<number>>(new Set());
@@ -87,6 +92,8 @@ export function Mailbox() {
   const threads = settings.conversation_view;
   const column = settings.layout === "column";
   const searching = Object.values(search).some(Boolean);
+  /** A search looks in the three tabs of the inbox. */
+  const category = place.folder === "inbox" && !searching ? tab : undefined;
   const seq = useRef(0);
   const openSeq = useRef(0);
 
@@ -95,10 +102,11 @@ export function Mailbox() {
   const listQuery = useCallback(() => {
     const qs = new URLSearchParams({ folder: place.folder, filter, sort, page: String(pageNo) });
     if (place.id) qs.set("folder_id", String(place.id));
+    if (category) qs.set("category", category);
     if (threads) qs.set("threads", "1");
     for (const [k, v] of Object.entries(search)) if (v) qs.set(k, v);
     return qs;
-  }, [place, filter, sort, pageNo, search, threads]);
+  }, [place, category, filter, sort, pageNo, search, threads]);
   const load = useCallback(
     async (quiet = false) => {
       const n = ++seq.current;
@@ -122,7 +130,7 @@ export function Mailbox() {
   useEffect(() => {
     setEverything(null);
     void loadRef.current();
-  }, [place, filter, sort, pageNo, search, threads]);
+  }, [place, category, filter, sort, pageNo, search, threads]);
   useEffect(() => {
     const tick = () => document.visibilityState === "visible" && void loadRef.current(true);
     const timer = window.setInterval(tick, 45_000);
@@ -161,6 +169,7 @@ export function Mailbox() {
   };
   const go = (p: Place) => {
     setPlace(p);
+    setTab("primary");
     setFilter("all");
     setPageNo(1);
     setChecked(new Set());
@@ -329,6 +338,7 @@ export function Mailbox() {
             onView={(v) => {
               if (v === "calendar") return false;
               close();
+              setContactQuery("");
               goTo(v === "mail" ? "/mail" : "/mail/contacts");
               return true;
             }}
@@ -363,6 +373,7 @@ export function Mailbox() {
                   )}
                 </SidebarItem>
               ))}
+              <SidebarItem icon="newsletter" color="text-teal-600 dark:text-teal-400" label={t("Subscriptions")} active={page === "subscriptions"} onClick={() => (close(), setContactQuery(""), goTo("/mail/subscriptions"))} />
               <SidebarTitle action={<IconButton icon="plus" label={t("New folder")} onClick={() => setFolderForm("new")} className="h-7 w-7" />}>{t("Folders")}</SidebarTitle>
               {folders.folders.map((f) => (
                 <SidebarItem key={f.id} icon="folder" color={labelColor(f.id)} label={f.name} active={page === "mail" && place.id === f.id} count={f.unread} onClick={() => (close(), go({ folder: "custom", id: f.id }))}>
@@ -376,7 +387,7 @@ export function Mailbox() {
         )}
         header={(openMenu) => page === "settings" && !wide ? <SettingsBar inSection={!!path[1]} /> : (
           <SuiteHeader
-            title={page === "contacts" ? t("Contacts") : page === "settings" ? t("Settings") : label}
+            title={page === "contacts" ? t("Contacts") : page === "subscriptions" ? t("Subscriptions") : page === "settings" ? t("Settings") : label}
             onMenu={openMenu}
             cta={{ label: t("New message"), icon: "pencil", onClick: () => startCompose({}) }}
             reading={page === "mail" && !!open}
@@ -419,10 +430,10 @@ export function Mailbox() {
             }}
           >
             {page === "mail" && <SearchBar words={words} search={search} onWords={setWords} onSearch={(s) => (closeMessage(), setSearch(s), setWords(s.q), setPageNo(1))} />}
-            {page === "contacts" && (
+            {(page === "contacts" || page === "subscriptions") && (
               <div className="relative w-full">
                 <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/50" />
-                <input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t("Search contacts")} aria-label={t("Search contacts")} className={cn(searchCls, "pe-3.5")} />
+                <input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} aria-label={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} className={cn(searchCls, "pe-3.5")} />
               </div>
             )}
           </SuiteHeader>
@@ -430,6 +441,8 @@ export function Mailbox() {
       >
         {page === "contacts" ? (
           <ContactsPage data={contacts} query={contactQuery} onReload={() => (loadContacts(), void loadRef.current(true))} onWrite={(email) => startCompose({ to: email })} />
+        ) : page === "subscriptions" ? (
+          <SubscriptionsPage query={contactQuery} onChanged={() => void loadRef.current(true)} />
         ) : page === "settings" ? (
           <SettingsPage section={path[1]} onSection={(s) => navigate(`/mail/settings/${s}`)} signatures={signatures} onSignatures={loadSignatures} />
         ) : (
@@ -437,7 +450,7 @@ export function Mailbox() {
             {showList && (
               <section aria-label={t("Messages")} className={cn("min-w-0 flex-col", column ? "w-full border-fg/[0.06] md:flex md:w-[340px] md:shrink-0 xl:w-[380px] md:border-e" : "flex flex-1", column && (open ? "hidden" : "flex"))}>
                 <MessageList
-                  data={data} place={place} error={error} compact={column} selectedId={open?.row.id ?? null} checked={checked} filter={filter} sort={sort} searching={searching}
+                  data={data} place={place} category={category} onCategory={(c) => (closeMessage(), check(new Set()), setTab(c), setPageNo(1))} error={error} compact={column} selectedId={open?.row.id ?? null} checked={checked} filter={filter} sort={sort} searching={searching}
                   onFilter={(f) => (setFilter(f), setPageNo(1))}
                   onSort={() => (setSort(sort === "desc" ? "asc" : "desc"), setPageNo(1))}
                   onPage={setPageNo}
@@ -471,6 +484,7 @@ export function Mailbox() {
                     onReply={reply}
                     onAction={(a, id) => void act([open.row], a, id)}
                     onStar={(m) => void star(m)}
+                    onUnsubscribe={(m) => (setContactQuery(m.from_address), goTo("/mail/subscriptions"))}
                     onCancelSchedule={() => open.email && void cancelSchedule(open.email)}
                     onReschedule={() => setRescheduling(true)}
                   />

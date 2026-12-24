@@ -31,7 +31,7 @@ const THRESHOLD = 5;
 export async function isSpamFor(accountId, m) {
   const r = await one(
     `SELECT (SELECT is_spam FROM mail_spam_rules WHERE account_id = $1 AND address = $2) AS own,
-            EXISTS (SELECT 1 FROM mail_spam_rules WHERE address = $2 AND is_spam) AND $2 NOT LIKE '%@psiprod.com'
+            EXISTS (SELECT 1 FROM mail_spam_rules WHERE address = $2 AND is_spam AND NOT personal) AND $2 NOT LIKE '%@psiprod.com'
               AND NOT EXISTS (SELECT 1 FROM mail_messages WHERE account_id = $1 AND direction = 'outbound' AND position($2 IN lower(to_addresses)) > 0) AS reported`,
     [accountId, m.from.toLowerCase()],
   );

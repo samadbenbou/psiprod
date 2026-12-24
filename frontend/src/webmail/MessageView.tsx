@@ -10,10 +10,10 @@ import { HtmlBody, TextBody } from "./MessageBody";
 import { ActionButtons, MoveSelect, actionsFor } from "./MessageList";
 import { useT } from "./strings";
 import { TranslateBar, type Translation } from "./TranslateBar";
-import type { EmailFull, Folder, MailAction, Place } from "./types";
+import type { Category, EmailFull, Folder, MailAction, Place } from "./types";
 
 export function MessageView({
-  email, thread, place, folders, showBack, onBack, onReply, onAction, onStar, onCancelSchedule, onReschedule,
+  email, thread, place, folders, showBack, onBack, onReply, onAction, onStar, onUnsubscribe, onCancelSchedule, onReschedule,
 }: {
   email: EmailFull;
   thread: EmailFull[];
@@ -24,6 +24,7 @@ export function MessageView({
   onReply: (m: EmailFull, all: boolean) => void;
   onAction: (a: MailAction, folderId?: number) => void;
   onStar: (m: EmailFull) => void;
+  onUnsubscribe: (m: EmailFull) => void;
   onCancelSchedule: () => void;
   onReschedule: () => void;
 }) {
@@ -40,7 +41,7 @@ export function MessageView({
       <div className="flex shrink-0 flex-wrap items-center border-b border-fg/[0.06] px-2 py-1.5 md:px-4">
         <IconButton icon="back" label={t("Back to messages")} onClick={onBack} className={showBack ? undefined : "md:hidden"} />
         <ActionButtons actions={actionsFor(place).filter(([a]) => a !== "read")} onAction={onAction} />
-        {movable && <MoveSelect folders={folders.filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
+        {movable && <MoveSelect folders={folders.filter((f) => f.id !== place.id)} category={place.folder === "inbox" && email.direction === "inbound" ? ((email.category || "primary") as Category) : undefined} onMove={(id) => onAction("move", id)} onCategory={onAction} />}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
@@ -56,7 +57,7 @@ export function MessageView({
           )}
           {thread.map((m) =>
             m.id === email.id || m.id === last.id || opened.has(m.id) ? (
-              <Message key={m.id} m={m} onStar={() => onStar(m)} onDate={(found) => setEvent({ email: m, found })} />
+              <Message key={m.id} m={m} onStar={() => onStar(m)} onUnsubscribe={() => onUnsubscribe(m)} onDate={(found) => setEvent({ email: m, found })} />
             ) : (
               <button key={m.id} type="button" onClick={() => setOpened(new Set(opened).add(m.id))} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-fg/[0.1] px-4 py-3 text-start text-sm hover:bg-fg/[0.04]">
                 <Avatar email={m.from_address} className="h-7 w-7 text-xs" />
@@ -79,7 +80,7 @@ export function MessageView({
   );
 }
 
-function Message({ m, onStar, onDate }: { m: EmailFull; onStar: () => void; onDate: (d: FoundDate) => void }) {
+function Message({ m, onStar, onDate, onUnsubscribe }: { m: EmailFull; onStar: () => void; onUnsubscribe: () => void; onDate: (d: FoundDate) => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const base = useMemo(() => utcDate(m.created_at), [m.created_at]);
@@ -97,6 +98,7 @@ function Message({ m, onStar, onDate }: { m: EmailFull; onStar: () => void; onDa
             <span className="font-semibold">{m.from_name || m.from_address}</span>
             {m.from_name && <span className="ms-2 text-xs text-fg/60" dir="ltr">{m.from_address}</span>}
           </p>
+          {m.can_unsubscribe && incoming && <button type="button" onClick={onUnsubscribe} className="mt-0.5 font-medium text-brand-600 hover:underline">{t("Unsubscribe")}</button>}
           <p className="mt-0.5 break-words">{t("To: {name}", { name: m.to_addresses })}</p>
           {m.cc_addresses && <p className="break-words">{t("Cc")}: {m.cc_addresses}</p>}
           {m.bcc_addresses && <p className="break-words">{t("Bcc")}: {m.bcc_addresses}</p>}

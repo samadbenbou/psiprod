@@ -10,6 +10,7 @@ const TEXT: Record<string, string> = {
   schedule_too_soon: "Choose a time at least one minute from now.",
   schedule_too_far: "Messages can be scheduled up to 30 days ahead.",
   already_sent: "This message has already been sent.",
+  unsubscribe_failed: "The sender did not accept the request. Try again later, or block it.",
   folder_exists: "A folder with this name already exists.",
   too_many_folders: "You cannot create more folders.",
   contact_exists: "This address is already in your contacts.",
