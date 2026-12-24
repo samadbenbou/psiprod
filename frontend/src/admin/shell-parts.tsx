@@ -168,9 +168,10 @@ export function CreateMenu({ floating }: { floating?: boolean }) {
           close();
           navigate(c.to);
         }}
-        className={cn("flex w-full items-center gap-3 px-3 py-2 text-start text-sm", floating && "py-2.5", menuLine())}
+        role="menuitem"
+        className={cn("flex w-full items-center text-start", floating ? "h-[50px] gap-3.5 px-4 text-[17px] font-medium" : "gap-3 px-3 py-2 text-sm", menuLine(), floating && "text-fg")}
       >
-        <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
+        <Icon name={c.icon} className={floating ? "h-[22px] w-[22px] text-brand-600" : "h-4 w-4 text-fg/50"} /> {tr(c.label)}
       </button>
     ));
   if (floating) return <CreateButton icon={<Icon name="plus" className="h-5 w-5" />} label={tr("Créer")} menu={list} />;

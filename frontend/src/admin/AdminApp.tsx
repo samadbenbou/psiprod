@@ -12,6 +12,7 @@ import { useSplash } from "../lib/splash";
 import { setMyAdmin } from "../lib/my-admin";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
+import { useMove } from "../lib/motion";
 import { cn, menuLine } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
@@ -370,6 +371,24 @@ function AccountBar() {
   );
 }
 
+/** Phones: "new invoice", "new project"... come up from the bottom, and go back down when they are closed. The name of the sheet, or "". */
+function useSheet(path: string) {
+  const last = useRef("");
+  const phone = window.matchMedia("(max-width: 1023px)").matches;
+  // What was just created keeps its page, so that nothing on it is lost.
+  const saved = last.current && path.startsWith(last.current) && /^\d+$/.test(path.slice(last.current.length));
+  if (!saved) last.current = phone && path.endsWith("/new") ? path.slice(0, -3) : "";
+  return last.current;
+}
+
+function Sheet({ up, children }: { up: boolean; children: ReactNode }) {
+  return (
+    <div ref={useMove<HTMLDivElement>(up)} data-move={up ? "up" : undefined} className={up ? "z-[29] min-h-[70dvh] bg-canvas" : undefined}>
+      {children}
+    </div>
+  );
+}
+
 function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: AdminUser | null) => void; features: string[] }) {
   const fb = useFeedback();
   const location = useLocation();
@@ -379,6 +398,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   }, [location]);
   // "Create" on phones: not over a form being filled in, nor over the reply field of the live chat.
   const creating = !account && !/\/(new|\d+)(\/|$)|^\/admin\/chat/.test(location.pathname);
+  const sheet = useSheet(location.pathname);
   const theme = useTheme();
   const [unread, setUnread] = useState(0);
   const [menu, setMenu] = useState(false);
@@ -506,59 +526,61 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
           <TopBar onSearch={() => setPalette(true)} theme={theme} />
           {/* In the app, the title is at the same height as in Mail, Calendar and Tasks. */}
           <div className={cn("mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10", creating && "max-lg:pb-24", inApp && !account && "max-lg:pt-4")} onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
-            <Suspense fallback={<Loading />}>
-              <Routes key={round}>
-                <Route index element={<Dashboard />} />
-                {Object.values(RESOURCES).map((def) => (
+            <Sheet key={sheet} up={!!sheet}>
+              <Suspense fallback={<Loading />}>
+                <Routes key={round}>
+                  <Route index element={<Dashboard />} />
+                  {Object.values(RESOURCES).map((def) => (
+                    <Route
+                      key={def.key}
+                      path={def.key}
+                      element={
+                        <Guard section={RESOURCE_SECTION[def.key] ?? "content"} feature={def.feature}>
+                          <ResourceList key={def.key} def={def} />
+                        </Guard>
+                      }
+                    />
+                  ))}
+                  {Object.values(RESOURCES).map((def) => (
+                    <Route
+                      key={`${def.key}-edit`}
+                      path={`${def.key}/:id`}
+                      element={
+                        <Guard section={RESOURCE_SECTION[def.key] ?? "content"} feature={def.feature}>
+                          <ResourceEditor key={def.key} def={def} />
+                        </Guard>
+                      }
+                    />
+                  ))}
+                  {MODULE_ROUTES.map((r) => (
+                    <Route
+                      key={r.path}
+                      path={r.path}
+                      element={
+                        <Guard section={r.section} feature={r.feature}>
+                          {r.element}
+                        </Guard>
+                      }
+                    />
+                  ))}
+                  <Route path="texts" element={<Guard section="website"><TextsPage /></Guard>} />
+                  <Route path="settings" element={<Guard section="website"><SettingsPage /></Guard>} />
+                  <Route path="messages" element={<Guard section="inbox"><MessagesPage /></Guard>} />
+                  <Route path="media" element={<Guard section="media"><MediaPage /></Guard>} />
+                  <Route path="users" element={<Guard section="users"><UsersPage /></Guard>} />
                   <Route
-                    key={def.key}
-                    path={def.key}
+                    path="mail-accounts"
                     element={
-                      <Guard section={RESOURCE_SECTION[def.key] ?? "content"} feature={def.feature}>
-                        <ResourceList key={def.key} def={def} />
+                      <Guard section="users" feature="mail">
+                        <MailAccountsPage />
                       </Guard>
                     }
                   />
-                ))}
-                {Object.values(RESOURCES).map((def) => (
-                  <Route
-                    key={`${def.key}-edit`}
-                    path={`${def.key}/:id`}
-                    element={
-                      <Guard section={RESOURCE_SECTION[def.key] ?? "content"} feature={def.feature}>
-                        <ResourceEditor key={def.key} def={def} />
-                      </Guard>
-                    }
-                  />
-                ))}
-                {MODULE_ROUTES.map((r) => (
-                  <Route
-                    key={r.path}
-                    path={r.path}
-                    element={
-                      <Guard section={r.section} feature={r.feature}>
-                        {r.element}
-                      </Guard>
-                    }
-                  />
-                ))}
-                <Route path="texts" element={<Guard section="website"><TextsPage /></Guard>} />
-                <Route path="settings" element={<Guard section="website"><SettingsPage /></Guard>} />
-                <Route path="messages" element={<Guard section="inbox"><MessagesPage /></Guard>} />
-                <Route path="media" element={<Guard section="media"><MediaPage /></Guard>} />
-                <Route path="users" element={<Guard section="users"><UsersPage /></Guard>} />
-                <Route
-                  path="mail-accounts"
-                  element={
-                    <Guard section="users" feature="mail">
-                      <MailAccountsPage />
-                    </Guard>
-                  }
-                />
-                <Route path="account" element={<AccountPage />} />
-                <Route path="*" element={<Navigate to="/admin" replace />} />
-              </Routes>
-            </Suspense>
+                  <Route path="account" element={<AccountPage />} />
+                  <Route path="*" element={<Navigate to="/admin" replace />} />
+                </Routes>
+              </Suspense>
+            </Sheet>
           </div>
         </main>
       </div>

@@ -28,6 +28,8 @@ html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs);
 }
 html.admin-dark .app-tabs { --color-selected: #ff6b6d; }
 html.app-typing .app-tabs { display: none; }
+.app-tabs ion-tab-button > * { transition: scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.app-tabs ion-tab-button:active > * { scale: 0.86; }
 /* The admin scrolls under its header, inside its own frame: when the whole page scrolls, iPhones pull the header down with it. */
 html.in-app .app-shell { display: flex; flex-direction: column; height: calc(100dvh - var(--app-top) - var(--app-tabs)); min-height: 0; }
 html.in-app .app-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; }

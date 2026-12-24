@@ -6,6 +6,7 @@ import { useMyPhoto } from "../lib/my-admin";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { CreateButton } from "../components/CreateButton";
+import { useMove } from "../lib/motion";
 import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
 import { Photo, initialsOf } from "../components/Photo";
@@ -46,7 +47,6 @@ const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void; /** 
  * `sidebar` and `header` are usually <SuiteSidebar> and <SuiteHeader>; on phones the sidebar slides in.
  */
 export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () => void) => ReactNode; header: (openMenu: () => void) => ReactNode; children: ReactNode }) {
-  const t = useSuiteT();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_suite_sidebar_collapsed", false);
   const location = useLocation();
@@ -66,19 +66,29 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
         </SidebarCtx.Provider>
       </aside>
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" aria-label={t("Close")} className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">
-            <SidebarCtx.Provider value={{ collapsed: false, close: () => setOpen(false) }}>
-              <div className={frame}>{sidebar(() => setOpen(false))}</div>
-            </SidebarCtx.Provider>
-          </aside>
-        </div>
+        <Drawer onClose={() => setOpen(false)}>
+          <SidebarCtx.Provider value={{ collapsed: false, close: () => setOpen(false) }}>
+            <div className={frame}>{sidebar(() => setOpen(false))}</div>
+          </SidebarCtx.Provider>
+        </Drawer>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {header(() => setOpen(true))}
         {children}
       </div>
+    </div>
+  );
+}
+
+/** Phones: the menu, over the page. */
+function Drawer({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const t = useSuiteT();
+  return (
+    <div ref={useMove<HTMLDivElement>()} className="fixed inset-0 z-50 lg:hidden">
+      <button type="button" data-move="fade" aria-label={t("Close")} className="absolute inset-0 bg-ink/50" onClick={onClose} />
+      <aside data-move="side" className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">
+        {children}
+      </aside>
     </div>
   );
 }
@@ -418,8 +428,8 @@ function CtaMenu({ menu, close }: { menu: NonNullable<Cta["menu"]>; close: () =>
         <I n={m.icon} />
       </span>
       <span className="min-w-0">
-        <span className="block text-sm font-medium">{m.label}</span>
-        {m.hint && <span className="block text-xs text-fg/60">{m.hint}</span>}
+        <span className="block text-[17px] font-medium lg:text-sm">{m.label}</span>
+        {m.hint && <span className="block text-[13px] leading-snug text-fg/60 lg:text-xs">{m.hint}</span>}
       </span>
     </button>
   ));
@@ -460,7 +470,7 @@ function Menu({ label, title, button, className, children }: { label: string; ti
   );
 }
 
-const panelCls = "z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
+const panelCls = "pop-in z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
 
 function Choice({ on, onClick, lead, children }: { on: boolean; onClick: () => void; lead: ReactNode; children: ReactNode }) {
   return (

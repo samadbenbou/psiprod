@@ -15,6 +15,7 @@ import {
 import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
 import type { Lang } from "../lib/types";
+import { useMove } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
 import { Spokes } from "../components/Spokes";
@@ -274,9 +275,15 @@ export function LangTabs<T extends string = Lang>({ value, onChange, missing, ex
 
 /* ------------------------------------------------------------------ modal */
 
-export function Modal({ open, onClose, title, children, footer, size = "md" }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl" }) {
+type ModalProps = { onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl" };
+
+export function Modal({ open, ...p }: ModalProps & { open: boolean }) {
+  return open ? <ModalBox {...p} /> : null;
+}
+
+function ModalBox({ onClose, title, children, footer, size = "md" }: ModalProps) {
+  const root = useMove<HTMLDivElement>();
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -285,38 +292,32 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }: {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
+  }, [onClose]);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            initial={{ y: 24, opacity: 0, scale: 0.98 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 24, opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className={cn(
-              "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl",
-              size === "sm" && "sm:max-w-md",
-              size === "md" && "sm:max-w-xl",
-              size === "lg" && "sm:max-w-3xl",
-              size === "xl" && "sm:max-w-6xl",
-            )}
-          >
-            <header className="flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4">
-              <h3 className="font-semibold">{trNode(title)}</h3>
-              <IconButton icon="x" label={tr("Close")} onClick={onClose} />
-            </header>
-            <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-5">{children}</div>
-            {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div ref={root} className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6">
+      <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div
+        data-move="up"
+        data-dialog=""
+        role="dialog"
+        aria-modal="true"
+        className={cn(
+          "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl",
+          size === "sm" && "sm:max-w-md",
+          size === "md" && "sm:max-w-xl",
+          size === "lg" && "sm:max-w-3xl",
+          size === "xl" && "sm:max-w-6xl",
+        )}
+      >
+        <header className="flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4">
+          <h3 className="font-semibold">{trNode(title)}</h3>
+          <IconButton icon="x" label={tr("Close")} onClick={onClose} />
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-5">{children}</div>
+        {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
+      </div>
+    </div>
   );
 }
 
