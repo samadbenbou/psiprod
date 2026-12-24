@@ -1,1 +1,0 @@
-import{a as e}from"./rolldown-runtime-Dd404Og2.js";import{x as t}from"./motion-CGh-9ngL.js";var n=e(t(),1),r=new Set;function i(e){let t=n.useRef(e);t.current=e,n.useEffect(()=>{let e=()=>t.current();return r.add(e),()=>void r.delete(e)},[])}var a=()=>r.size>0,o=()=>Promise.allSettled([...r].map(async e=>e()));export{o as n,i as r,a as t};

@@ -31,7 +31,7 @@
     </script>
     <title>PSIPROD — Media Production & Creative Agency</title>
     <!--psi-head-->
-    <script type="module" crossorigin src="/assets/index-CG6kJfwl.js"></script>
+    <script type="module" crossorigin src="/assets/index-BHf5fz0g.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-Dd404Og2.js">
     <link rel="modulepreload" crossorigin href="/assets/motion-CGh-9ngL.js">
     <link rel="modulepreload" crossorigin href="/assets/react-Kj0zOsL2.js">
@@ -41,10 +41,32 @@
     <link rel="modulepreload" crossorigin href="/assets/i18n-CJDDU3ne.js">
     <link rel="modulepreload" crossorigin href="/assets/Logo-CF8q5K2B.js">
     <link rel="modulepreload" crossorigin href="/assets/Icons-Def58PRR.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CY0DGuWF.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-CWSde0vJ.css">
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Mobile app: the logo while it opens (taken away by src/lib/splash.ts, or after 8 s).
+      try {
+        if (
+          /^\/(app|admin|mail|webmail|calendar)(\/|$)/.test(location.pathname) &&
+          !/^\/app\/download/.test(location.pathname) &&
+          !/^app\./.test(location.hostname) &&
+          (/^\/app(\/|$)/.test(location.pathname) || (window.Capacitor && Capacitor.isNativePlatform()) || navigator.standalone || matchMedia("(display-mode: standalone)").matches)
+        ) {
+          var theme = localStorage.getItem("psi_admin_theme");
+          var splash = document.createElement("div");
+          splash.id = "psi-splash";
+          if (theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) splash.className = "dark";
+          splash.setAttribute("aria-hidden", "true");
+          splash.innerHTML =
+            "<style>#psi-splash{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:28px;background:#f4f4f5;transition:opacity .3s}#psi-splash.dark{background:#0e0f11}#psi-splash.gone{opacity:0;pointer-events:none}#psi-splash svg{width:112px;height:112px}#psi-splash i{display:block;width:96px;height:3px;border-radius:3px;overflow:hidden;background:rgba(128,128,128,.25)}#psi-splash i:after{content:'';display:block;width:40%;height:100%;border-radius:3px;background:#ed2123}@media(prefers-reduced-motion:no-preference){#psi-splash svg{animation:psi-in .5s cubic-bezier(.16,1,.3,1)}#psi-splash rect{transform-box:fill-box;transform-origin:center;animation:psi-bar .9s ease-in-out infinite alternate}#psi-splash rect:nth-of-type(2){animation-delay:-.6s}#psi-splash rect:nth-of-type(3){animation-delay:-.3s}#psi-splash i:after{animation:psi-run 1.1s ease-in-out infinite}}@keyframes psi-in{from{opacity:0;transform:scale(.8)}}@keyframes psi-bar{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}@keyframes psi-run{from{transform:translateX(-100%)}to{transform:translateX(250%)}}</style>" +
+            '<svg viewBox="-100 -100 200 200"><defs><linearGradient id="ps1" x1="0" y1=".75" x2="1" y2=".35"><stop offset="0" stop-color="#ED2123"/><stop offset=".38" stop-color="#E2302B"/><stop offset=".72" stop-color="#4A2C6B"/><stop offset="1" stop-color="#233C84"/></linearGradient><radialGradient id="ps2" cx=".32" cy=".05" r=".6"><stop offset="0" stop-color="#F58220" stop-opacity=".95"/><stop offset="1" stop-color="#F58220" stop-opacity="0"/></radialGradient></defs><circle r="100" fill="url(#ps1)"/><circle r="100" fill="url(#ps2)"/><circle r="68.5" fill="none" stroke="#fff" stroke-width="9"/><rect x="-4.35" y="-28.8" width="8.7" height="66" rx="4.35" fill="#fff"/><rect x="-31.45" y="-28.8" width="8.7" height="35.1" rx="4.35" fill="#fff"/><rect x="22.75" y="-28.8" width="8.7" height="35.1" rx="4.35" fill="#fff"/></svg><i></i>';
+          document.body.appendChild(splash);
+          setTimeout(function () { splash.remove(); }, 8000);
+        }
+      } catch (e) {}
+    </script>
     <noscript>PSIPROD — Media Production &amp; Creative Agency, Casablanca. Please enable JavaScript to view this website.</noscript>
   </body>
 </html>
