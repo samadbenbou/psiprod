@@ -123,8 +123,10 @@ function SidebarResults({ entries, index, onNavigate }: { entries: (NavItem & { 
   );
 }
 
-function Sidebar({ user, collapsed, onToggle, onSearch, onLogout, onNavigate }: { user: AdminUser; collapsed: boolean; onToggle?: () => void; onSearch?: () => void; onLogout: () => void; onNavigate?: () => void }) {
-  const groups = useVisibleNav();
+function Sidebar({ collapsed, onToggle, onSearch, onLogout, onNavigate }: { collapsed: boolean; onToggle?: () => void; onSearch?: () => void; onLogout?: () => void; onNavigate?: () => void }) {
+  const nav = useVisibleNav();
+  // On computers the account is in the top bar's menu only (the searches still find it).
+  const groups = onToggle ? nav.map((g) => ({ ...g, items: g.items.filter((it) => it.to !== "/admin/account") })).filter((g) => g.items.length) : nav;
   const location = useLocation();
   const [closed, setClosed] = useStoredState<string[]>("psi_admin_nav_closed", []);
   const count = useNavBadges();
@@ -225,36 +227,21 @@ function Sidebar({ user, collapsed, onToggle, onSearch, onLogout, onNavigate }: 
           );
         })}
       </nav>
-      <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "space-y-1 p-2" : "p-3")}>
-        {collapsed ? (
-          <>
-            {onToggle && (
-              <button type="button" onClick={onToggle} className="mx-auto grid h-10 w-10 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg" title={tr("Agrandir le menu")} aria-label={tr("Agrandir le menu")}>
-                <Icon name="expand" className="h-[18px] w-[18px]" />
-              </button>
-            )}
-            <Link to="/admin/account" onClick={onNavigate} title={user.name} aria-label={tr("Mon compte")} className="mx-auto grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]">
-              <Avatar name={user.name} src={user.avatar} size={28} />
-            </Link>
-            <button type="button" onClick={onLogout} title={tr("Se déconnecter")} aria-label={tr("Se déconnecter")} className="mx-auto grid h-10 w-10 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg">
-              <Icon name="logout" className="h-4 w-4" />
-            </button>
-          </>
-        ) : (
-          <div className="flex items-center gap-1 rounded-lg">
-            <Link to="/admin/account" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 hover:bg-fg/[0.04]" title={tr("Mon compte")}>
-              <Avatar name={user.name} src={user.avatar} size={34} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{user.name}</span>
-                <span className="block truncate text-xs text-fg/45">{tr(roleLabel(user.role))}</span>
-              </span>
-            </Link>
-            <button type="button" onClick={onLogout} title={tr("Se déconnecter")} aria-label={tr("Se déconnecter")} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-fg/45 hover:bg-fg/[0.06] hover:text-fg">
-              <Icon name="logout" className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-      </div>
+      {/* The profile is in the top bar's menu. Phones have no top bar: "My account" stays in the list, with this button. */}
+      {!onToggle && (
+        <div className="shrink-0 border-t border-fg/[0.07] p-3">
+          <button type="button" onClick={onLogout} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/60 hover:bg-fg/[0.04] hover:text-fg">
+            <Icon name="logout" className="h-[18px] w-[18px]" /> {tr("Se déconnecter")}
+          </button>
+        </div>
+      )}
+      {onToggle && collapsed && (
+        <div className="shrink-0 border-t border-fg/[0.07] p-2">
+          <button type="button" onClick={onToggle} className="mx-auto grid h-10 w-10 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg" title={tr("Agrandir le menu")} aria-label={tr("Agrandir le menu")}>
+            <Icon name="expand" className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -594,7 +581,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
       <NotificationsProvider>
       <div className="min-h-screen">
         <aside className={cn("fixed inset-y-0 start-0 z-30 hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
-          <Sidebar user={user} collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} onLogout={() => void logout()} />
+          <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} />
         </aside>
 
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
@@ -626,7 +613,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="absolute inset-0 bg-ink/50" onClick={() => setMenu(false)} />
               <motion.div className="absolute inset-y-0 start-0 w-72 max-w-[85vw]" initial={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} animate={{ x: 0 }} exit={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
-                <Sidebar user={user} collapsed={false} onLogout={() => void logout()} onNavigate={() => setMenu(false)} />
+                <Sidebar collapsed={false} onLogout={() => void logout()} onNavigate={() => setMenu(false)} />
               </motion.div>
             </motion.div>
           )}
