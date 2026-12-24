@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { cn, menuLine } from "../lib/utils";
-import { FOLDER_COLOR } from "./colors";
+import { CATEGORIES, FOLDER_COLOR } from "./colors";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { Button, IconButton, Spinner } from "../suite/ui";
 import { formatFull, formatTime } from "./format";
 import { useT } from "./strings";
-import type { EmailRow, Filter, Folder, ListState, MailAction, Place } from "./types";
+import type { Category, EmailRow, Filter, Folder, ListState, MailAction, Place } from "./types";
 
 export const FILTERS: [Filter, string][] = [["all", "All mail"], ["unread", "Unread"], ["read", "Read"], ["starred", "Starred"]];
 export const unreadOf = (m: EmailRow) => m.thread_unread ?? !m.is_read;
@@ -38,14 +38,17 @@ export function ActionButtons({ actions, onAction, named = ["spam", "not_spam"] 
   );
 }
 
-export function MoveSelect({ folders, onMove }: { folders: Folder[]; onMove: (id: number) => void }) {
+/** Moves to a folder or, in the inbox, to another tab. */
+export function MoveSelect({ folders, category, onMove, onCategory }: { folders: Folder[]; category?: Category; onMove: (id: number) => void; onCategory: (c: Category) => void }) {
   const t = useT();
-  if (!folders.length) return null;
+  const tabs = category ? CATEGORIES.filter((c) => c.id !== category) : [];
+  if (!folders.length && !tabs.length) return null;
   return (
     <span className="relative grid h-9 w-9 place-items-center rounded-full text-fg/65 hover:bg-brand/10 hover:text-fg" title={t("Move to folder")}>
       <I n="folder" />
-      <select aria-label={t("Move to folder")} value="" onChange={(e) => e.target.value && onMove(Number(e.target.value))} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
+      <select aria-label={t("Move to folder")} value="" onChange={(e) => (Number(e.target.value) ? onMove(Number(e.target.value)) : e.target.value && onCategory(e.target.value as Category))} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
         <option value="">{t("Move to folder")}</option>
+        {tabs.map((c) => <option key={c.id} value={c.id}>{t(c.label)}</option>)}
         {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
       </select>
     </span>
@@ -53,11 +56,14 @@ export function MoveSelect({ folders, onMove }: { folders: Folder[]; onMove: (id
 }
 
 export function MessageList({
-  data, place, error, compact, selectedId, checked, filter, sort, searching,
+  data, place, category, onCategory, error, compact, selectedId, checked, filter, sort, searching,
   everything, onEverything, onFilter, onSort, onPage, onCheck, onOpen, onStar, onAction, onSwipe, onRetry, onEmptyTrash,
 }: {
   data: ListState | null;
   place: Place;
+  /** Tab on screen, in the inbox only. */
+  category?: Category;
+  onCategory: (c: Category) => void;
   error: string;
   /** Column layout: narrow list next to the message. */
   compact: boolean;
@@ -94,8 +100,29 @@ export function MessageList({
   };
   const reading = !["drafts", "scheduled"].includes(place.folder);
 
+  const counts = data?.counts;
   return (
     <>
+      {category && (
+        <div role="group" aria-label={t("Inbox")} className="flex shrink-0 gap-1 border-b border-fg/[0.06] p-1.5">
+          {CATEGORIES.map((c) => {
+            const n = !counts ? 0 : c.id === "primary" ? counts.inbox - counts.promotions - counts.social : counts[c.id];
+            return (
+              <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => onCategory(c.id)} className={cn("flex h-10 min-w-0 flex-auto items-center justify-center gap-1.5 px-1.5 text-[13px] font-medium", !compact && "md:max-w-52", menuLine(category === c.id))}>
+                <I n={c.icon} className={cn("h-[18px] w-[18px] shrink-0", compact && "md:max-xl:hidden", c.color)} />
+                <span className="truncate">{t(c.label)}</span>
+                {n > 0 && <span className={cn("shrink-0 text-xs font-bold tabular-nums", c.color)}>{n > 99 ? "99+" : n}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {place.folder === "trash" && messages.length > 0 && !some && (
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-fg/[0.06] bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
+          <span className="text-fg/75">{t("Messages stay in the trash until you delete them.")}</span>
+          <button type="button" className="h-8 rounded-full px-3 font-semibold text-brand-600 hover:bg-brand/10" onClick={onEmptyTrash}>{t("Empty trash now")}</button>
+        </div>
+      )}
       <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-fg/[0.06] px-3 py-2 md:px-5">
         <span className="flex items-center">
           <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
@@ -112,17 +139,16 @@ export function MessageList({
           <div className={cn("order-last flex min-w-0 flex-1 basis-full flex-wrap items-center", !compact && "md:order-none md:basis-0")}>
             <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: everything ?? checked.size })}</span>
             <ActionButtons actions={actionsFor(place)} onAction={onAction} named={["spam", "not_spam", "trash", "delete"]} />
-            {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} onMove={(id) => onAction("move", id)} />}
+            {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} category={category} onMove={(id) => onAction("move", id)} onCategory={onAction} />}
           </div>
         ) : (
-          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact ? "order-last basis-full" : "order-last basis-full md:order-none md:basis-0", place.folder !== "trash" && "max-lg:hidden")}>
+          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact ? "order-last basis-full" : "order-last basis-full md:order-none md:basis-0", "max-lg:hidden")}>
             {/* On phones they are under the title of the page. */}
             {reading && <div className="inline-flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1 max-lg:hidden">{FILTERS.map(([id, label]) => (
               <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-7 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium", menuLine(filter === id))}>
                 {t(label)}
               </button>
             ))}</div>}
-            {place.folder === "trash" && messages.length > 0 && <Button variant="danger" className="h-8 px-2.5 text-[13px]" onClick={onEmptyTrash}>{t("Empty trash")}</Button>}
           </div>
         )}
         <div className="ms-auto flex shrink-0 items-center">
@@ -154,7 +180,7 @@ export function MessageList({
         ) : !messages.length ? (
           <div className="px-5 py-16 text-center">
             <p className="text-sm font-semibold">{t(searching || filter !== "all" ? "No messages match" : "Nothing here yet")}</p>
-            <p className="mt-1 text-sm text-fg/60">{t(searching || filter !== "all" ? "Try other words or remove a filter." : EMPTY[place.folder] || "Messages you move here will appear in this folder.")}</p>
+            <p className="mt-1 text-sm text-fg/60">{t(searching || filter !== "all" ? "Try other words or remove a filter." : EMPTY[category && category !== "primary" ? category : place.folder] || "Messages you move here will appear in this folder.")}</p>
           </div>
         ) : (
           <ul>
@@ -175,6 +201,8 @@ export function MessageList({
 }
 
 const EMPTY: Record<string, string> = {
+  promotions: "Newsletters and offers will appear here.",
+  social: "Messages from social networks will appear here.",
   inbox: "Messages sent to your address will appear here.",
   starred: "Click the star on a message to find it here.",
   sent: "Messages you send will be saved here.",

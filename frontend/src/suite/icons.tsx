@@ -11,6 +11,7 @@ const PATHS: Record<string, string> = {
   calendarPlus: "M8 2v4M16 2v4M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M3 10h18M19 16v6M16 19h6",
   contrast: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM12 18a6 6 0 0 0 0-12v12z",
   spam: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM12 7v6M12 16.5h.01",
+  newsletter: "M4 4h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2ZM17 9h4v9a2 2 0 0 1-4 0M8 8h5M8 12h5M8 16h3",
   archive: "M2 4h20v5H2zM4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M10 13h4",
   folder: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
   sort: "M3 8l4-4 4 4M7 4v16M21 16l-4 4-4-4M17 20V4",

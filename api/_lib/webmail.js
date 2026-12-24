@@ -11,7 +11,7 @@
  *   GET  /api/mail/me                 signed-in account
  *   /api/mail/messages|folders|drafts|send|scheduled   webmail-messages.js
  *   /api/mail/settings|2fa|signatures|uploads          preferences, security, signatures and their images
- *   /api/mail/contacts|push|ai        webmail-contacts.js, webmail-push.js, webmail-ai.js
+ *   /api/mail/contacts|subscriptions|push|ai   webmail-contacts.js, webmail-subscriptions.js, webmail-push.js, webmail-ai.js
  *   /api/admin/mail-accounts          account management from /admin (existing admin session)
  *
  * The session is shared by the apps on *.psiprod.com (mail, calendar): use requireAccount() in their routes.
@@ -23,7 +23,9 @@ import { getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar }
 import { clientIp, cookies, fail, header, isEmail, isHttps, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { apiUpload } from './media.js';
 import { mailAiRoute } from './webmail-ai.js';
+import { categoryOf, unsubscribeOf } from './webmail-category.js';
 import { contactsRoute } from './webmail-contacts.js';
+import { subscriptionsRoute } from './webmail-subscriptions.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
 import { attachmentRoute, receivedMessage, receivingRoute } from './webmail-receiving.js';
@@ -66,6 +68,12 @@ function addressOf(/** @type {unknown} */ v) {
 
 /* ============================================================ inbound webhook */
 
+/** A header as text, also when the service gives a list or a parsed value. @param {Record<string, unknown>} headers @param {string} name */
+function headerText(headers, name) {
+  const v = Object.entries(headers).find(([k]) => k.toLowerCase() === name)?.[1];
+  return typeof v === 'string' ? v : v ? JSON.stringify(v) : '';
+}
+
 /**
  * Accepts the shapes used by forwarding/parsing services and by Resend (`email.received`):
  *   { from, to, cc, subject, html, text, message_id, in_reply_to, attachments }
@@ -106,8 +114,11 @@ function inboundFields(input) {
   const messageId = str(pick('message_id', 'messageId')) || h('message-id');
   const inReplyTo = str(pick('in_reply_to', 'inReplyTo')) || h('in-reply-to');
   const authResults = h('authentication-results');
+  const listUnsubscribe = headerText(hdr, 'list-unsubscribe');
+  const listUnsubscribePost = headerText(hdr, 'list-unsubscribe-post');
+  const precedence = h('precedence');
   const attachments = Array.isArray(p.attachments) ? /** @type {unknown[]} */ (p.attachments) : [];
-  return { from, fromName, to, cc, subject, html, text, messageId: clip(messageId.trim(), 500), inReplyTo: clip(inReplyTo.trim(), 500), authResults, attachments };
+  return { from, fromName, to, cc, subject, html, text, messageId: clip(messageId.trim(), 500), inReplyTo: clip(inReplyTo.trim(), 500), authResults, listUnsubscribe, listUnsubscribePost, precedence, attachments };
 }
 
 /**
@@ -165,9 +176,18 @@ async function storeInMailbox(account, f, receivedId) {
 
   const isSpam = await isSpamFor(account.id, { from: f.from, subject: f.subject, text, html, authResults: f.authResults });
 
+  const unsub = unsubscribeOf({ ...f, text, html });
+  // The tab this mailbox chose for the sender wins, and people it writes to are always in Primary.
+  const known = await one(
+    `SELECT (SELECT category FROM mail_category_rules WHERE account_id = $1 AND address = $2) AS own,
+            EXISTS (SELECT 1 FROM mail_messages WHERE account_id = $1 AND direction = 'outbound' AND position($2 IN lower(to_addresses)) > 0) AS written`,
+    [account.id, f.from.toLowerCase()],
+  );
+  const category = known.own ?? (known.written ? '' : categoryOf({ ...f, listed: !!(unsub.url || unsub.mail) }));
+
   const row = await one(
-    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam, from_name, resend_id)
-     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
+    `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, subject, body_text, body_html, message_id, in_reply_to, folder, is_spam, from_name, resend_id, category, unsub_url, unsub_mail, unsub_post)
+     VALUES ($1, 'inbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING id`,
     [
       account.id,
       clip(f.from, 320),
@@ -182,6 +202,10 @@ async function storeInMailbox(account, f, receivedId) {
       isSpam,
       f.fromName,
       receivedId || null,
+      category,
+      unsub.url,
+      unsub.mail,
+      unsub.post,
     ],
   );
 
@@ -397,6 +421,7 @@ export async function mailRoute(req, res, seg, method) {
   if (action === 'folders') return foldersRoute(req, res, account, seg, method);
   if (action === 'drafts') return draftsRoute(req, res, account, method);
   if (action === 'scheduled') return scheduledRoute(req, res, account, seg, method);
+  if (action === 'subscriptions') return subscriptionsRoute(req, res, account, method);
   if (action === 'contacts') return contactsRoute(req, res, account, seg, method);
   if (action === 'push') return pushLatestRoute(res, account, seg, method);
   if (action === 'ai') return mailAiRoute(req, res, account, method);
