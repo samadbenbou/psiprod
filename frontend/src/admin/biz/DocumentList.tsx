@@ -1,10 +1,10 @@
 /** Lists of Devis, Factures, Avoirs, Bons de livraison, Bons de commande. */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
-import { Button, Card, Empty, Icon, IconButton, PageHeader, useFeedback } from "../ui";
+import { Button, Card, Empty, Icon, IconButton, PageHeader, Select, useFeedback } from "../ui";
 import { CONVERSIONS, DOC_META, METHODS, dateFr, downloadCsv, money, money0, round2, statusLabel } from "./calc";
 import {
   DocLink,
@@ -32,6 +32,8 @@ import {
 import type { BizDoc, DocType } from "./types";
 import { tr, trn, trNode } from "../i18n";
 import { useRowSelect } from "../select";
+import { useMedia } from "../../lib/media";
+import { scrollToTop } from "../../lib/scroll";
 
 type TabId = "all" | "grouped" | "report" | "open" | "to_invoice" | "won" | "lost" | "to_pay" | "received";
 
@@ -229,6 +231,17 @@ export function DocumentList({ type }: { type: DocType }) {
       sorted.map((d) => [d.number, d.party_name, d.date, d.due_date, d.subject, d.currency, d.total_ht, d.total_tax, d.total, round2(d.paid + d.credited), d.remaining, statusLabel(d.effective_status, type)]),
     );
 
+  const sumMad = (f: (d: BizDoc) => number) => round2(sorted.reduce((a, d) => a + f(d) * d.fx_rate, 0));
+  const checkbox = (d: BizDoc, className?: string) => (
+    <input
+      type="checkbox"
+      disabled={!!d.invoice_id || d.status === "cancelled"}
+      aria-label={`Sélectionner ${d.number}`}
+      checked={selected.includes(d.id)}
+      onChange={(e) => setSelected((s) => (e.target.checked ? [...s, d.id] : s.filter((x) => x !== d.id)))}
+      className={cn("h-4 w-4 accent-[var(--color-brand)] disabled:opacity-30", className)}
+    />
+  );
   const showPay = type === "invoice" || type === "purchase";
   const selectable = type === "delivery";
   const tabsWithCount = TABS[type].map((t) => ({
@@ -236,7 +249,15 @@ export function DocumentList({ type }: { type: DocType }) {
     count: t.id === "to_invoice" ? kpi.toInvoice.length : t.id === "grouped" ? (rows || []).filter((d) => d.source_ids?.length).length : undefined,
   }));
 
-  const sel = useRowSelect({ rows: tab === "report" ? [] : sorted, path: (r) => `admin/biz/documents/${r.id}`, onStart: () => setSelected([]), onDeleted: () => void load() });
+  /** The figures are under the list: go back up to see what they filter. */
+  const showList = (filter: () => void) => {
+    filter();
+    scrollToTop("smooth");
+  };
+
+  // Phones: one card per document, with its menu always on screen, instead of a table wider than the screen.
+  const phone = useMedia("(max-width: 767px)");
+  const sel = useRowSelect({ swipe: phone, rows: tab === "report" ? [] : sorted, path: (r) => `admin/biz/documents/${r.id}`, onStart: () => setSelected([]), onDeleted: () => void load() });
 
   return (
     <div>
@@ -261,50 +282,6 @@ export function DocumentList({ type }: { type: DocType }) {
         }
       />
 
-      {/* KPIs */}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {type === "invoice" && (
-          <>
-            <StatTile label={tr("Total facturé")} value={money0(kpi.total)} icon="invoice" sub={trn(kpi.count, "{n} facture · TTC, en MAD", "{n} factures · TTC, en MAD")} />
-            <StatTile label={tr("Total encaissé")} value={money0(kpi.paid)} icon="wallet" tone="success" sub={kpi.total ? tr("{n} % du facturé", { n: Math.round((kpi.paid / kpi.total) * 100) }) : undefined} />
-            <StatTile label={tr("Reste à recouvrer")} value={money0(kpi.remaining)} icon="coins" tone="warning" sub={trn(kpi.partial, "{n} paiement partiel", "{n} paiements partiels")} onClick={() => setStatus("")} />
-            <StatTile label={tr("En retard")} value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={trn(kpi.overdue.length, "{n} facture échue", "{n} factures échues")} onClick={() => setStatus("overdue")} />
-          </>
-        )}
-        {type === "quote" && (
-          <>
-            <StatTile label={tr("Montant des devis")} value={money0(kpi.total)} icon="quote" sub={tr("{n} devis", { n: kpi.count })} />
-            <StatTile label={tr("En cours")} value={String(kpi.open.length)} icon="clock" tone="warning" sub={money0(kpi.open.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => setTab("open")} />
-            <StatTile label={tr("Acceptés / facturés")} value={String(kpi.won)} icon="check" tone="success" onClick={() => setTab("won")} />
-            <StatTile label={tr("Taux de transformation")} value={`${kpi.count ? Math.round((kpi.won / kpi.count) * 100) : 0} %`} icon="percent" />
-          </>
-        )}
-        {type === "delivery" && (
-          <>
-            <StatTile label={tr("Bons de livraison")} value={String(kpi.count)} icon="truck" />
-            <StatTile label={tr("À facturer")} value={String(kpi.toInvoice.length)} icon="invoice" tone="warning" sub={money0(kpi.toInvoice.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => setTab("to_invoice")} />
-            <StatTile label={tr("Livrés")} value={String((rows || []).filter((d) => d.status === "delivered").length)} icon="check" tone="success" />
-            <StatTile label={tr("Facturés")} value={String((rows || []).filter((d) => d.status === "invoiced").length)} icon="layers" />
-          </>
-        )}
-        {type === "credit" && (
-          <>
-            <StatTile label={tr("Total des avoirs")} value={money0(kpi.total)} icon="credit" sub={trn(kpi.count, "{n} avoir", "{n} avoirs")} />
-            <StatTile label={tr("Validés")} value={String((rows || []).filter((d) => d.status === "validated").length)} icon="check" tone="success" />
-            <StatTile label={tr("Rattachés à une facture")} value={String((rows || []).filter((d) => d.invoice_id).length)} icon="link" />
-            <StatTile label={tr("Brouillons")} value={String((rows || []).filter((d) => d.status === "draft").length)} icon="edit" />
-          </>
-        )}
-        {type === "purchase" && (
-          <>
-            <StatTile label={tr("Total commandé")} value={money0(kpi.total)} icon="cart" sub={trn(kpi.count, "{n} commande", "{n} commandes")} />
-            <StatTile label={tr("Réglé")} value={money0(kpi.paid)} icon="wallet" tone="success" />
-            <StatTile label={tr("Reste à régler")} value={money0(kpi.remaining)} icon="coins" tone="warning" onClick={() => setTab("to_pay")} />
-            <StatTile label={tr("Échu")} value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={trn(kpi.overdue.length, "{n} commande", "{n} commandes")} />
-          </>
-        )}
-      </div>
-
       <Tabs tabs={tabsWithCount} value={tab} onChange={(t) => { setTab(t); setSelected([]); }} className="mb-4" />
 
       <Toolbar>
@@ -312,26 +289,23 @@ export function DocumentList({ type }: { type: DocType }) {
         <div className="w-full sm:w-64">
           <PartySelect kind={type === "purchase" ? "suppliers" : "clients"} value={partyId} onChange={(id) => setPartyId(id)} allowEmpty={type === "purchase" ? "Tous les fournisseurs" : "Tous les clients"} placeholder={type === "purchase" ? tr("Tous les fournisseurs") : tr("Tous les clients")} />
         </div>
-        <PeriodSelect value={period.key} onChange={setPeriod} />
+        <PeriodSelect value={period.key} onChange={setPeriod} className="max-sm:flex-1" />
+        {tab !== "report" && (
+          <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto min-w-[170px] max-sm:flex-1" aria-label={tr("Statut")}>
+            <option value="">{tr("All statuses")}</option>
+            {STATUS_FILTERS[type].map((s) => (
+              <option key={s} value={s}>
+                {tr(statusLabel(s, type))}
+              </option>
+            ))}
+          </Select>
+        )}
         {(period.key !== "all" || partyId || status || q) && (
           <Button variant="ghost" size="sm" icon="x" onClick={() => { setQ(""); setStatus(""); setPartyId(null); setPeriod(periodOf("all")); }}>
             {tr("Réinitialiser")}
           </Button>
         )}
       </Toolbar>
-
-      {tab !== "report" && (
-        <div className="mb-4 flex flex-wrap gap-1.5">
-          <Chip active={!status} onClick={() => setStatus("")}>
-            {tr("Tous")}
-          </Chip>
-          {STATUS_FILTERS[type].map((s) => (
-            <Chip key={s} active={status === s} onClick={() => setStatus(status === s ? "" : s)}>
-              {statusLabel(s, type)}
-            </Chip>
-          ))}
-        </div>
-      )}
 
       {tab === "report" ? (
         <Report rows={filtered} type={type} />
@@ -350,112 +324,156 @@ export function DocumentList({ type }: { type: DocType }) {
         />
       ) : (
         <>
-          <TableWrap minWidth={selectable ? 960 : 900}>
-            <thead>
-              <tr>
-                {selectable && (
-                  <Th className="w-10">
-                    <input
-                      type="checkbox"
-                      aria-label={tr("Tout sélectionner")}
-                      checked={selected.length > 0 && sorted.filter((d) => !d.invoice_id && d.status !== "cancelled").every((d) => selected.includes(d.id))}
-                      onChange={(e) => setSelected(e.target.checked ? sorted.filter((d) => !d.invoice_id && d.status !== "cancelled").map((d) => d.id) : [])}
-                      className="h-4 w-4 accent-[var(--color-brand)]"
-                    />
-                  </Th>
-                )}
-                <Th {...by("number")}>N°</Th>
-                <Th {...by("party")}>{m.partyLabel}</Th>
-                <Th {...by("date")}>{tr("Date")}</Th>
-                {type !== "credit" && type !== "delivery" && <Th {...by("due")}>{type === "quote" ? tr("Validité") : tr("Échéance")}</Th>}
-                <Th align="right" {...by("total")}>
-                  {tr("Montant")}
-                </Th>
-                {showPay && (
-                  <Th align="right" {...by("remaining")}>
-                    {tr("Reste à payer")}
-                  </Th>
-                )}
-                <Th {...by("status")}>{tr("Statut")}</Th>
-                <Th align="right" className="w-[132px]">
-                  {tr("Actions")}
-                </Th>
-              </tr>
-            </thead>
-            {rows === null ? (
-              <SkeletonRows cols={selectable ? 8 : showPay ? 8 : 7} />
-            ) : (
-              <tbody>
-                {sorted.map((d) => {
-                  const canSelect = selectable && !d.invoice_id && d.status !== "cancelled";
-                  return (
-                    <tr key={d.id} {...sel.row(d)} className={cn("group transition-colors hover:bg-fg/[0.015]", selected.includes(d.id) && "bg-brand/[0.03]")}>
-                      {selectable && (
-                        <Td>
-                          <input
-                            type="checkbox"
-                            disabled={!canSelect}
-                            aria-label={`Sélectionner ${d.number}`}
-                            checked={selected.includes(d.id)}
-                            onChange={(e) => setSelected((s) => (e.target.checked ? [...s, d.id] : s.filter((x) => x !== d.id)))}
-                            className="h-4 w-4 accent-[var(--color-brand)] disabled:opacity-30"
-                          />
-                        </Td>
-                      )}
-                      <Td>
-                        <DocLink d={d} />
-                        {d.source_ids?.length > 0 && <span className="mt-0.5 block text-[11px] text-fg/45">{d.source_ids.length} {tr("BL groupés")}</span>}
-                      </Td>
-                      <Td className="max-w-[240px]">
-                        <span className="block truncate font-medium">{d.party_name || "—"}</span>
-                        {d.subject && <span className="block truncate text-xs text-fg/45">{d.subject}</span>}
-                      </Td>
-                      <Td className="whitespace-nowrap text-fg/70">{dateFr(d.date)}</Td>
-                      {type !== "credit" && type !== "delivery" && (
-                        <Td>
-                          <DueCell d={d} />
-                        </Td>
-                      )}
-                      <Td align="right" className="whitespace-nowrap font-semibold">
-                        {money(d.total, d.currency)}
-                      </Td>
-                      {showPay && (
-                        <Td align="right" className={cn("whitespace-nowrap", d.remaining > 0.005 ? "font-semibold text-brand-600" : "text-fg/35")}>
-                          {["draft", "cancelled"].includes(d.status) ? "—" : money(d.remaining, d.currency)}
-                        </Td>
-                      )}
-                      <Td>
-                        <div className="flex flex-col items-start gap-1">
+          {phone ? (
+            <ul className="overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface">
+              {rows === null
+                ? Array.from({ length: 5 }, (_, i) => <li key={i} className="h-24 animate-pulse border-b border-fg/[0.05] bg-fg/[0.02] last:border-0" />)
+                : sorted.map((d) => (
+                    <li key={d.id} {...sel.row(d)} className={cn("flex items-start gap-3 border-b border-fg/[0.05] bg-surface py-3.5 pe-2 ps-4 last:border-0", selected.includes(d.id) && "bg-brand/[0.03]")}>
+                      {selectable && checkbox(d, "mt-0.5 shrink-0")}
+                      <Link to={`${m.path}/${d.id}`} className="min-w-0 flex-1 space-y-1.5">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="min-w-0 truncate font-semibold">{d.party_name || "—"}</span>
+                          <span className="shrink-0 font-semibold tabular-nums">{money(d.total, d.currency)}</span>
+                        </span>
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px] text-fg/55">
+                          <span>
+                            {d.number} · {dateFr(d.date)}
+                          </span>
+                          {showPay && d.remaining > 0.005 && !["draft", "cancelled"].includes(d.status) && (
+                            <span className="tabular-nums text-brand-600">
+                              {tr("Reste")} {money(d.remaining, d.currency)}
+                            </span>
+                          )}
+                        </span>
+                        {d.subject && <span className="block truncate text-[13px] text-fg/45">{d.subject}</span>}
+                        <span className="flex flex-wrap items-center gap-1.5">
                           <StatusPill status={d.effective_status} type={type} />
                           {type === "purchase" && d.pay_status && <PayPill status={d.pay_status} />}
-                        </div>
-                      </Td>
-                      <Td align="right">
-                        <div className="flex items-center justify-end gap-0.5">
-                          <IconButton icon="eye" label={tr("Voir")} onClick={() => nav(`${m.path}/${d.id}`)} />
-                          <IconButton icon="edit" label={tr("Éditer")} onClick={() => nav(`${m.path}/${d.id}/edit`)} />
-                          <IconButton icon="share" label={tr("Partager")} onClick={() => nav(`${m.path}/${d.id}?share=1`)} />
-                          <Menu items={rowMenu(d)} />
-                        </div>
-                      </Td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            )}
-            {rows !== null && sorted.length > 1 && (
-              <tfoot>
-                <tr className="bg-fg/[0.02] text-sm font-semibold">
-                  <Td colSpan={(selectable ? 1 : 0) + (type !== "credit" && type !== "delivery" ? 4 : 3)} className="text-fg/55">
-                    {trn(sorted.length, "{n} document · totaux convertis en MAD", "{n} documents · totaux convertis en MAD")}
-                  </Td>
-                  <Td align="right" className="whitespace-nowrap">{money(round2(sorted.reduce((a, d) => a + d.total * d.fx_rate, 0)))}</Td>
-                  {showPay && <Td align="right" className="whitespace-nowrap">{money(round2(sorted.reduce((a, d) => a + d.remaining * d.fx_rate, 0)))}</Td>}
-                  <Td colSpan={2} />
+                          {d.days_overdue > 0 && (
+                            <span className="text-xs text-brand-600">
+                              +{d.days_overdue} {tr("j de retard")}
+                            </span>
+                          )}
+                        </span>
+                      </Link>
+                      <Menu items={rowMenu(d)} />
+                    </li>
+                  ))}
+              {rows !== null && sorted.length > 1 && (
+                <li className="space-y-1 bg-fg/[0.02] px-4 py-3 text-[13px] text-fg/55">
+                  <span className="block">{trn(sorted.length, "{n} document · totaux convertis en MAD", "{n} documents · totaux convertis en MAD")}</span>
+                  <span className="flex flex-wrap justify-between gap-x-3 font-semibold tabular-nums text-fg">
+                    <span>{money(sumMad((d) => d.total))}</span>
+                    {showPay && (
+                      <span>
+                        {tr("Reste")} {money(sumMad((d) => d.remaining))}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              )}
+            </ul>
+          ) : (
+            <TableWrap minWidth={selectable ? 960 : 900}>
+              <thead>
+                <tr>
+                  {selectable && (
+                    <Th className="w-10">
+                      <input
+                        type="checkbox"
+                        aria-label={tr("Tout sélectionner")}
+                        checked={selected.length > 0 && sorted.filter((d) => !d.invoice_id && d.status !== "cancelled").every((d) => selected.includes(d.id))}
+                        onChange={(e) => setSelected(e.target.checked ? sorted.filter((d) => !d.invoice_id && d.status !== "cancelled").map((d) => d.id) : [])}
+                        className="h-4 w-4 accent-[var(--color-brand)]"
+                      />
+                    </Th>
+                  )}
+                  <Th {...by("number")}>N°</Th>
+                  <Th {...by("party")}>{m.partyLabel}</Th>
+                  <Th {...by("date")}>{tr("Date")}</Th>
+                  {type !== "credit" && type !== "delivery" && <Th {...by("due")}>{type === "quote" ? tr("Validité") : tr("Échéance")}</Th>}
+                  <Th align="right" {...by("total")}>
+                    {tr("Montant")}
+                  </Th>
+                  {showPay && (
+                    <Th align="right" {...by("remaining")}>
+                      {tr("Reste à payer")}
+                    </Th>
+                  )}
+                  <Th {...by("status")}>{tr("Statut")}</Th>
+                  <Th align="right" className="w-[132px]">
+                    {tr("Actions")}
+                  </Th>
                 </tr>
-              </tfoot>
-            )}
-          </TableWrap>
+              </thead>
+              {rows === null ? (
+                <SkeletonRows cols={selectable ? 8 : showPay ? 8 : 7} />
+              ) : (
+                <tbody>
+                  {sorted.map((d) => {
+                    return (
+                      <tr key={d.id} {...sel.row(d)} className={cn("group transition-colors hover:bg-fg/[0.015]", selected.includes(d.id) && "bg-brand/[0.03]")}>
+                        {selectable && (
+                          <Td>
+                            {checkbox(d)}
+                          </Td>
+                        )}
+                        <Td>
+                          <DocLink d={d} />
+                          {d.source_ids?.length > 0 && <span className="mt-0.5 block text-[11px] text-fg/45">{d.source_ids.length} {tr("BL groupés")}</span>}
+                        </Td>
+                        <Td className="max-w-[240px]">
+                          <span className="block truncate font-medium">{d.party_name || "—"}</span>
+                          {d.subject && <span className="block truncate text-xs text-fg/45">{d.subject}</span>}
+                        </Td>
+                        <Td className="whitespace-nowrap text-fg/70">{dateFr(d.date)}</Td>
+                        {type !== "credit" && type !== "delivery" && (
+                          <Td>
+                            <DueCell d={d} />
+                          </Td>
+                        )}
+                        <Td align="right" className="whitespace-nowrap font-semibold">
+                          {money(d.total, d.currency)}
+                        </Td>
+                        {showPay && (
+                          <Td align="right" className={cn("whitespace-nowrap", d.remaining > 0.005 ? "font-semibold text-brand-600" : "text-fg/35")}>
+                            {["draft", "cancelled"].includes(d.status) ? "—" : money(d.remaining, d.currency)}
+                          </Td>
+                        )}
+                        <Td>
+                          <div className="flex flex-col items-start gap-1">
+                            <StatusPill status={d.effective_status} type={type} />
+                            {type === "purchase" && d.pay_status && <PayPill status={d.pay_status} />}
+                          </div>
+                        </Td>
+                        <Td align="right">
+                          <div className="flex items-center justify-end gap-0.5">
+                            <IconButton icon="eye" label={tr("Voir")} onClick={() => nav(`${m.path}/${d.id}`)} />
+                            <IconButton icon="edit" label={tr("Éditer")} onClick={() => nav(`${m.path}/${d.id}/edit`)} />
+                            <IconButton icon="share" label={tr("Partager")} onClick={() => nav(`${m.path}/${d.id}?share=1`)} />
+                            <Menu items={rowMenu(d)} />
+                          </div>
+                        </Td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              )}
+              {rows !== null && sorted.length > 1 && (
+                <tfoot>
+                  <tr className="bg-fg/[0.02] text-sm font-semibold">
+                    <Td colSpan={(selectable ? 1 : 0) + (type !== "credit" && type !== "delivery" ? 4 : 3)} className="text-fg/55">
+                      {trn(sorted.length, "{n} document · totaux convertis en MAD", "{n} documents · totaux convertis en MAD")}
+                    </Td>
+                    <Td align="right" className="whitespace-nowrap">{money(sumMad((d) => d.total))}</Td>
+                    {showPay && <Td align="right" className="whitespace-nowrap">{money(sumMad((d) => d.remaining))}</Td>}
+                    <Td colSpan={2} />
+                  </tr>
+                </tfoot>
+              )}
+            </TableWrap>
+          )}
           {selectable && (
             <SelectionBar count={selected.length} onClear={() => setSelected([])}>
               <Button variant="primary" icon="invoice" className="h-9" onClick={groupSelected}>
@@ -465,6 +483,50 @@ export function DocumentList({ type }: { type: DocType }) {
           )}
         </>
       )}
+
+      {/* KPIs, under the list */}
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {type === "invoice" && (
+          <>
+            <StatTile label={tr("Total facturé")} value={money0(kpi.total)} icon="invoice" sub={trn(kpi.count, "{n} facture · TTC, en MAD", "{n} factures · TTC, en MAD")} />
+            <StatTile label={tr("Total encaissé")} value={money0(kpi.paid)} icon="wallet" tone="success" sub={kpi.total ? tr("{n} % du facturé", { n: Math.round((kpi.paid / kpi.total) * 100) }) : undefined} />
+            <StatTile label={tr("Reste à recouvrer")} value={money0(kpi.remaining)} icon="coins" tone="warning" sub={trn(kpi.partial, "{n} paiement partiel", "{n} paiements partiels")} onClick={() => showList(() => setStatus(""))} />
+            <StatTile label={tr("En retard")} value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={trn(kpi.overdue.length, "{n} facture échue", "{n} factures échues")} onClick={() => showList(() => setStatus("overdue"))} />
+          </>
+        )}
+        {type === "quote" && (
+          <>
+            <StatTile label={tr("Montant des devis")} value={money0(kpi.total)} icon="quote" sub={tr("{n} devis", { n: kpi.count })} />
+            <StatTile label={tr("En cours")} value={String(kpi.open.length)} icon="clock" tone="warning" sub={money0(kpi.open.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => showList(() => setTab("open"))} />
+            <StatTile label={tr("Acceptés / facturés")} value={String(kpi.won)} icon="check" tone="success" onClick={() => showList(() => setTab("won"))} />
+            <StatTile label={tr("Taux de transformation")} value={`${kpi.count ? Math.round((kpi.won / kpi.count) * 100) : 0} %`} icon="percent" />
+          </>
+        )}
+        {type === "delivery" && (
+          <>
+            <StatTile label={tr("Bons de livraison")} value={String(kpi.count)} icon="truck" />
+            <StatTile label={tr("À facturer")} value={String(kpi.toInvoice.length)} icon="invoice" tone="warning" sub={money0(kpi.toInvoice.reduce((a, d) => a + d.total * d.fx_rate, 0))} onClick={() => showList(() => setTab("to_invoice"))} />
+            <StatTile label={tr("Livrés")} value={String((rows || []).filter((d) => d.status === "delivered").length)} icon="check" tone="success" />
+            <StatTile label={tr("Facturés")} value={String((rows || []).filter((d) => d.status === "invoiced").length)} icon="layers" />
+          </>
+        )}
+        {type === "credit" && (
+          <>
+            <StatTile label={tr("Total des avoirs")} value={money0(kpi.total)} icon="credit" sub={trn(kpi.count, "{n} avoir", "{n} avoirs")} />
+            <StatTile label={tr("Validés")} value={String((rows || []).filter((d) => d.status === "validated").length)} icon="check" tone="success" />
+            <StatTile label={tr("Rattachés à une facture")} value={String((rows || []).filter((d) => d.invoice_id).length)} icon="link" />
+            <StatTile label={tr("Brouillons")} value={String((rows || []).filter((d) => d.status === "draft").length)} icon="edit" />
+          </>
+        )}
+        {type === "purchase" && (
+          <>
+            <StatTile label={tr("Total commandé")} value={money0(kpi.total)} icon="cart" sub={trn(kpi.count, "{n} commande", "{n} commandes")} />
+            <StatTile label={tr("Réglé")} value={money0(kpi.paid)} icon="wallet" tone="success" />
+            <StatTile label={tr("Reste à régler")} value={money0(kpi.remaining)} icon="coins" tone="warning" onClick={() => showList(() => setTab("to_pay"))} />
+            <StatTile label={tr("Échu")} value={money0(kpi.overdueAmount)} icon="alert" tone="danger" sub={trn(kpi.overdue.length, "{n} commande", "{n} commandes")} />
+          </>
+        )}
+      </div>
 
       <PaymentModal
         open={!!payDoc}
@@ -477,19 +539,6 @@ export function DocumentList({ type }: { type: DocType }) {
         }}
       />
     </div>
-  );
-}
-
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn("h-8 rounded-full border px-3 text-[13px] font-medium transition-colors", active ? "border-fg bg-fg text-surface" : "border-fg/10 text-fg/60 hover:border-fg/25 hover:text-fg")}
-    >
-      {trNode(children)}
-    </button>
   );
 }
 

@@ -189,7 +189,7 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
           <h2 className="truncate font-semibold">{title}</h2>
           <IconButton icon="x" label={t("Close")} onClick={onClose} />
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-5">{children}</div>
         {footer && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
       </div>
     </div>
