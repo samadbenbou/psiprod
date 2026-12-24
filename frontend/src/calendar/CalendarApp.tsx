@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { inApp } from "../lib/app-mode";
 import { useRefresh } from "../lib/refresh";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
@@ -235,6 +236,8 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   }, [google]);
 
   const setView = (v: View) => setViewState(v);
+  // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
+  const simple = inApp && view === "tasks";
   const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
   const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
   const openDay = (d: number) => {
@@ -355,7 +358,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            cta={{
+            cta={simple ? { label: t("New task"), icon: "plus", onClick: () => newEvent() } : {
               label: t("Create"),
               icon: "plus",
               menu: [
@@ -368,7 +371,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             actions={
               <>
                 {view !== "tasks" && <Steps onStep={step} onToday={today} />}
-                <ViewTabs view={view} onChange={setView} className="max-sm:hidden" />
+                {!simple && <ViewTabs view={view} onChange={setView} className="max-sm:hidden" />}
               </>
             }
             settings={{
@@ -401,9 +404,11 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       >
         <main className={MAIN} aria-busy={state === "loading"}>
           <section className={cn(cardCls, CARD, "flex flex-col")}>
-          <div className="shrink-0 border-b border-fg/[0.07] p-2 sm:hidden">
-            <ViewTabs view={view} onChange={setView} />
-          </div>
+          {!simple && (
+            <div className="shrink-0 border-b border-fg/[0.07] p-2 sm:hidden">
+              <ViewTabs view={view} onChange={setView} />
+            </div>
+          )}
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -416,7 +421,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           )}
           {state === "loading" && <span className="absolute inset-x-0 top-0 z-20 h-0.5 animate-pulse bg-brand" />}
           {view === "tasks" ? (
-            <TasksView calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} onChanged={refresh} />
+            <TasksView calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={simple ? undefined : () => newEvent()} onChanged={refresh} />
           ) : view === "month" ? (
             <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
           ) : view === "agenda" ? (

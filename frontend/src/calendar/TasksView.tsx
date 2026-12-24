@@ -16,7 +16,7 @@ import type { CalItem, Calendar, Step } from "./types";
 const dueDay = (e: Placed) => (e.all_day ? e.to - DAY : startOfDay(e.from));
 
 /** Every task on one page, like the Tasks page of Google Calendar: late, today, later, done, with the checklists to tick. */
-export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onChanged }: { calendars: Calendar[]; tz: string; now: number; version: number; onOpen: (e: Placed) => void; onCreate: () => void; onChanged: () => void }) {
+export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onChanged }: { calendars: Calendar[]; tz: string; now: number; version: number; onOpen: (e: Placed) => void; /** Without it the page has no "New task" button of its own. */ onCreate?: () => void; onChanged: () => void }) {
   const t = useT();
   const { call, toast, user } = useSuite();
   const [items, setItems] = useState<CalItem[] | null>(null);
@@ -154,13 +154,15 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
             {t("Select")}
           </Button>
         )}
-        <Button onClick={onCreate} className={cn(mayDelete.length > 0 && !picked ? "max-sm:ms-auto" : "ms-auto")}>
-          <I n="plus" />
-          {t("New task")}
-        </Button>
+        {onCreate && (
+          <Button onClick={onCreate} className={cn(mayDelete.length > 0 && !picked ? "max-sm:ms-auto" : "ms-auto")}>
+            <I n="plus" />
+            {t("New task")}
+          </Button>
+        )}
       </div>
       {picked && (
-        <div role="toolbar" aria-label={t("Select")} className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] z-[60] mx-auto flex max-w-xl items-center gap-1 rounded-2xl bg-ink p-2 text-white shadow-2xl ring-1 ring-white/10">
+        <div role="toolbar" aria-label={t("Select")} className="fixed inset-x-3 bottom-[calc(var(--app-tabs,env(safe-area-inset-bottom,0px))+12px)] z-[60] mx-auto flex max-w-xl items-center gap-1 rounded-2xl bg-ink p-2 text-white shadow-2xl ring-1 ring-white/10">
           <button type="button" onClick={() => setPicked(null)} aria-label={t("Cancel")} title={t("Cancel")} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white">
             <I n="x" className="h-5 w-5" />
           </button>
