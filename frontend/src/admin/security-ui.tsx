@@ -19,7 +19,7 @@ export function Avatar({ name, src, size = 32, className, rounded = "full" }: { 
   const style = { width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.38)) };
   const radius = rounded === "full" ? "rounded-full" : "rounded-lg";
   if (src && broken !== src) {
-    return <img src={src} alt="" loading="lazy" style={style} onError={() => setBroken(src)} className={cn("shrink-0 bg-fg/[0.06] object-cover", radius, className)} />;
+    return <img src={src} alt="" loading="lazy" style={style} onError={() => setBroken(src)} className={cn("max-w-none shrink-0 bg-fg/[0.06] object-cover", radius, className)} />;
   }
   return (
     <span aria-hidden="true" style={style} className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", radius, className)}>

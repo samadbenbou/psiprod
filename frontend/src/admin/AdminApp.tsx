@@ -30,8 +30,8 @@ import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
 import { useStoredState, useTheme, type ThemePref } from "./theme";
 import { Button, FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
-import { applyUiLang, setUiLang, setUiLangGuard, tr, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
-import { LangMenu } from "./LangSwitch";
+import { applyUiLang, setUiLangGuard, tr, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
+import { LangMenu, LangSwitch } from "./LangSwitch";
 
 const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
@@ -124,10 +124,10 @@ function SidebarResults({ entries, index, onNavigate }: { entries: (NavItem & { 
   );
 }
 
-function Sidebar({ collapsed, onToggle, onSearch, onLogout, onNavigate }: { collapsed: boolean; onToggle?: () => void; onSearch?: () => void; onLogout?: () => void; onNavigate?: () => void }) {
+function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boolean; onToggle?: () => void; onSearch?: () => void; onNavigate?: () => void }) {
   const nav = useVisibleNav();
-  // On computers the account is in the top bar's menu only (the searches still find it).
-  const groups = onToggle ? nav.map((g) => ({ ...g, items: g.items.filter((it) => it.to !== "/admin/account") })).filter((g) => g.items.length) : nav;
+  // The account is in the top bar's menu only (the searches still find it).
+  const groups = nav.map((g) => ({ ...g, items: g.items.filter((it) => it.to !== "/admin/account") })).filter((g) => g.items.length);
   const location = useLocation();
   const [closed, setClosed] = useStoredState<string[]>("psi_admin_nav_closed", []);
   const count = useNavBadges();
@@ -228,14 +228,6 @@ function Sidebar({ collapsed, onToggle, onSearch, onLogout, onNavigate }: { coll
           );
         })}
       </nav>
-      {/* The profile is in the top bar's menu. Phones have no top bar: "My account" stays in the list, with this button. */}
-      {!onToggle && (
-        <div className="shrink-0 border-t border-fg/[0.07] p-3">
-          <button type="button" onClick={onLogout} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/60 hover:bg-fg/[0.04] hover:text-fg">
-            <Icon name="logout" className="h-[18px] w-[18px]" /> {tr("Se déconnecter")}
-          </button>
-        </div>
-      )}
       {onToggle && collapsed && (
         <div className="shrink-0 border-t border-fg/[0.07] p-2">
           <button type="button" onClick={onToggle} className="mx-auto grid h-10 w-10 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg" title={tr("Agrandir le menu")} aria-label={tr("Agrandir le menu")}>
@@ -376,10 +368,100 @@ const THEMES: { value: ThemePref; label: string; icon: string }[] = [
   { value: "system", label: "Système", icon: "monitor" },
 ];
 
-function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<typeof useTheme> }) {
-  const { user, can, has, logout } = useAdmin();
+/** "+ Nouveau": what the signed-in user can create. `compact`: a round button, for the phone's top bar. */
+function CreateMenu({ compact }: { compact?: boolean }) {
+  const { can, has } = useAdmin();
   const navigate = useNavigate();
   const creates = QUICK_CREATE.filter((a) => can(a.section) && has(a.feature));
+  if (!creates.length) return null;
+  return (
+    <Dropdown
+      button={(open, toggle) =>
+        compact ? (
+          <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center" aria-label={tr("Nouveau")} aria-expanded={open}>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-brand text-white">
+              <Icon name="plus" className="h-[18px] w-[18px]" />
+            </span>
+          </button>
+        ) : (
+          <Button variant="primary" icon="plus" onClick={toggle} aria-expanded={open}>
+            {tr("Nouveau")}
+          </Button>
+        )
+      }
+    >
+      {(close) =>
+        creates.map((c) => (
+          <button
+            key={c.to}
+            type="button"
+            onClick={() => {
+              close();
+              navigate(c.to);
+            }}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm text-fg/80 hover:bg-fg/[0.05] hover:text-fg"
+          >
+            <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
+          </button>
+        ))
+      }
+    </Dropdown>
+  );
+}
+
+/** The signed-in user. `phone`: only the picture, and a menu that also holds the language and the theme. */
+function AccountMenu({ phone }: { phone?: ReturnType<typeof useTheme> }) {
+  const { user, logout } = useAdmin();
+  const navigate = useNavigate();
+  return (
+    <Dropdown
+      button={(open, toggle) =>
+        phone ? (
+          <button type="button" onClick={toggle} className="-me-1 grid h-10 w-10 place-items-center rounded-full" aria-label={tr("Compte")} aria-expanded={open}>
+            <Avatar name={user?.name ?? ""} src={user?.avatar} size={32} />
+          </button>
+        ) : (
+          <button type="button" onClick={toggle} className="flex h-10 items-center gap-2 rounded-xl border border-fg/10 bg-surface pe-3 ps-1.5" aria-label={tr("Compte")} aria-expanded={open}>
+            <Avatar name={user?.name ?? ""} src={user?.avatar} size={28} />
+            <span className="max-w-[140px] truncate text-sm font-medium">{user?.name.split(" ")[0]}</span>
+            <Icon name="down" className="h-3.5 w-3.5 text-fg/40" />
+          </button>
+        )
+      }
+    >
+      {(close) => (
+        <>
+          <div className="flex items-center gap-3 border-b border-fg/[0.06] px-3 pb-2.5 pt-1.5">
+            <Avatar name={user?.name ?? ""} src={user?.avatar} size={40} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{user?.name}</p>
+              <p className="truncate text-xs text-fg/45">{user?.email}</p>
+              <p className="mt-1.5 inline-flex rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11px] font-semibold text-fg/60">{tr(roleLabel(user?.role))}</p>
+            </div>
+          </div>
+          {phone && (
+            <div className="flex items-center justify-between gap-3 border-b border-fg/[0.06] px-3 py-2">
+              <LangSwitch />
+              <button type="button" onClick={() => phone.setPref(phone.dark ? "light" : "dark")} className="grid h-9 w-9 place-items-center rounded-lg bg-fg/[0.05] text-fg/65" aria-label={tr("Changer de thème")}>
+                <Icon name={phone.dark ? "sun" : "moon"} className="h-[18px] w-[18px]" />
+              </button>
+            </div>
+          )}
+          <div className="pt-1.5">
+            <button type="button" onClick={() => (close(), navigate("/admin/account"))} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
+              <Icon name="account" className="h-4 w-4" /> {tr("Mon compte")}
+            </button>
+            <button type="button" onClick={() => (close(), void logout())} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
+              <Icon name="logout" className="h-4 w-4" /> {tr("Se déconnecter")}
+            </button>
+          </div>
+        </>
+      )}
+    </Dropdown>
+  );
+}
+
+function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<typeof useTheme> }) {
   const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
@@ -390,31 +472,7 @@ function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<t
         <kbd className="rounded border border-fg/15 px-1.5 py-0.5 text-[10px] font-medium">{isMac ? "⌘" : tr("Ctrl")} K</kbd>
       </button>
       <div className="ms-auto flex items-center gap-2">
-        {creates.length > 0 && (
-          <Dropdown
-            button={(open, toggle) => (
-              <Button variant="primary" icon="plus" onClick={toggle} aria-expanded={open}>
-                {tr("Nouveau")}
-              </Button>
-            )}
-          >
-            {(close) =>
-              creates.map((c) => (
-                <button
-                  key={c.to}
-                  type="button"
-                  onClick={() => {
-                    close();
-                    navigate(c.to);
-                  }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm text-fg/80 hover:bg-fg/[0.05] hover:text-fg"
-                >
-                  <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
-                </button>
-              ))
-            }
-          </Dropdown>
-        )}
+        <CreateMenu />
         <NotificationBell />
         <Dropdown
           button={(_open, toggle) => (
@@ -456,36 +514,7 @@ function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<t
         <a href="/" target="_blank" rel="noreferrer" className="grid h-10 w-10 place-items-center rounded-xl border border-fg/10 bg-surface text-fg/65 hover:text-fg" title={tr("Voir le site")} aria-label={tr("Voir le site")}>
           <Icon name="globe" className="h-[18px] w-[18px]" />
         </a>
-        <Dropdown
-          button={(_open, toggle) => (
-            <button type="button" onClick={toggle} className="flex h-10 items-center gap-2 rounded-xl border border-fg/10 bg-surface pe-3 ps-1.5" aria-label={tr("Compte")}>
-              <Avatar name={user?.name ?? ""} src={user?.avatar} size={28} rounded="lg" />
-              <span className="max-w-[140px] truncate text-sm font-medium">{user?.name.split(" ")[0]}</span>
-              <Icon name="down" className="h-3.5 w-3.5 text-fg/40" />
-            </button>
-          )}
-        >
-          {(close) => (
-            <>
-              <div className="flex items-center gap-3 border-b border-fg/[0.06] px-3 pb-2.5 pt-1.5">
-                <Avatar name={user?.name ?? ""} src={user?.avatar} size={40} />
-                <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{user?.name}</p>
-                <p className="truncate text-xs text-fg/45">{user?.email}</p>
-                <p className="mt-1.5 inline-flex rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11px] font-semibold text-fg/60">{tr(roleLabel(user?.role))}</p>
-                </div>
-              </div>
-              <div className="pt-1.5">
-                <button type="button" onClick={() => (close(), navigate("/admin/account"))} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
-                  <Icon name="account" className="h-4 w-4" /> {tr("Mon compte")}
-                </button>
-                <button type="button" onClick={() => (close(), void logout())} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
-                  <Icon name="logout" className="h-4 w-4" /> {tr("Se déconnecter")}
-                </button>
-              </div>
-            </>
-          )}
-        </Dropdown>
+        <AccountMenu />
       </div>
     </div>
   );
@@ -609,16 +638,9 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             </Link>
           </div>
           <div className="flex items-center gap-1">
-            <button type="button" onClick={() => setPalette(true)} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Rechercher")}>
-              <Icon name="search" />
-            </button>
+            <CreateMenu compact />
             <NotificationBell compact />
-            <button type="button" onClick={() => setUiLang(UI_LANGS[(UI_LANGS.findIndex((l) => l.code === uiLang()) + 1) % UI_LANGS.length].code)} className="grid h-10 min-w-10 place-items-center rounded-lg px-1 text-xs font-bold hover:bg-fg/[0.06]" aria-label={tr("Langue de l'interface")} title={tr("Langue de l'interface")}>
-              {UI_LANGS.find((l) => l.code === uiLang())?.short}
-            </button>
-            <button type="button" onClick={() => theme.setPref(theme.dark ? "light" : "dark")} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Changer de thème")}>
-              <Icon name={theme.dark ? "sun" : "moon"} />
-            </button>
+            <AccountMenu phone={theme} />
           </div>
         </header>
         <AnimatePresence>
@@ -626,7 +648,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="absolute inset-0 bg-ink/50" onClick={() => setMenu(false)} />
               <motion.div className="absolute inset-y-0 start-0 w-72 max-w-[85vw]" initial={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} animate={{ x: 0 }} exit={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
-                <Sidebar collapsed={false} onLogout={() => void logout()} onNavigate={() => setMenu(false)} />
+                <Sidebar collapsed={false} onNavigate={() => setMenu(false)} />
               </motion.div>
             </motion.div>
           )}
