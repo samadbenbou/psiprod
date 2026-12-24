@@ -34,7 +34,7 @@ export function AvatarField({ name, value, onChange }: { name: string; value: st
   const [open, setOpen] = useState(false);
   return (
     <div className="flex items-center gap-4">
-      <button type="button" onClick={() => setOpen(true)} className="group relative rounded-full" aria-label={tr("Changer la photo")}>
+      <button type="button" onClick={() => setOpen(true)} className="group relative shrink-0 rounded-full" aria-label={tr("Changer la photo")}>
         <Avatar name={name || "?"} src={value} size={76} />
         <span className="absolute inset-0 grid place-items-center rounded-full bg-ink/0 text-white opacity-0 transition group-hover:bg-ink/45 group-hover:opacity-100">
           <Icon name="upload" className="h-5 w-5" />
