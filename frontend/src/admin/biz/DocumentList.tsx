@@ -332,21 +332,21 @@ export function DocumentList({ type }: { type: DocType }) {
                     <li key={d.id} {...sel.row(d)} className={cn("flex items-start gap-3 border-b border-fg/[0.05] bg-surface py-3.5 pe-2 ps-4 last:border-0", selected.includes(d.id) && "bg-brand/[0.03]")}>
                       {selectable && checkbox(d, "mt-0.5 shrink-0")}
                       <Link to={`${m.path}/${d.id}`} className="min-w-0 flex-1 space-y-1.5">
-                        <span className="flex items-baseline justify-between gap-3">
-                          <span className="min-w-0 truncate font-semibold">{d.party_name || "—"}</span>
-                          <span className="shrink-0 font-semibold tabular-nums">{money(d.total, d.currency)}</span>
+                        {/* The title and the client are never cut: long ones go on to the next line. */}
+                        <span className="block text-[13px] text-fg/55">{d.subject ? `${d.number} · ${dateFr(d.date)}` : dateFr(d.date)}</span>
+                        <span className="block break-words font-semibold leading-snug">{d.subject || d.number}</span>
+                        <span className="flex items-start gap-1.5 text-sm text-fg/75">
+                          <Icon name="clients" className="mt-0.5 h-4 w-4 shrink-0 text-fg/45" />
+                          <span className="min-w-0 break-words">{d.party_name || "—"}</span>
                         </span>
-                        <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px] text-fg/55">
-                          <span>
-                            {d.number} · {dateFr(d.date)}
-                          </span>
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <span className="font-semibold tabular-nums">{money(d.total, d.currency)}</span>
                           {showPay && d.remaining > 0.005 && !["draft", "cancelled"].includes(d.status) && (
-                            <span className="tabular-nums text-brand-600">
+                            <span className="text-[13px] tabular-nums text-brand-600">
                               {tr("Reste")} {money(d.remaining, d.currency)}
                             </span>
                           )}
                         </span>
-                        {d.subject && <span className="block truncate text-[13px] text-fg/45">{d.subject}</span>}
                         <span className="flex flex-wrap items-center gap-1.5">
                           <StatusPill status={d.effective_status} type={type} />
                           {type === "purchase" && d.pay_status && <PayPill status={d.pay_status} />}
