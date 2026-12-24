@@ -247,10 +247,12 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 }
 
 /** Language tabs used by every translated form. `missing` shows how many fields are empty per language. */
-export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: (l: Lang) => void; missing?: Partial<Record<Lang, number>> }) {
+/** `extra`: languages the website does not have (Darija, for the chat assistant). */
+export function LangTabs<T extends string = Lang>({ value, onChange, missing, extra = [] }: { value: T; onChange: (l: T) => void; missing?: Partial<Record<T, number>>; extra?: { code: T; label: string }[] }) {
+  const tabs = [...(ADMIN_LANGS as unknown as { code: T; label: string }[]), ...extra];
   return (
     <div className="inline-flex rounded-xl bg-fg/[0.05] p-1" role="tablist">
-      {ADMIN_LANGS.map((l) => (
+      {tabs.map((l) => (
         <button
           key={l.code}
           type="button"
@@ -262,7 +264,7 @@ export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: 
             value === l.code ? "bg-surface text-fg shadow-sm" : "text-fg/55 hover:text-fg",
           )}
         >
-          <span className={l.code === "ar" ? "font-arabic" : ""}>{l.label}</span>
+          <span className={/^ar/.test(l.code) ? "font-arabic" : ""}>{l.label}</span>
           {!!missing?.[l.code] && (
             <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-amber-400/25 px-1 text-[10px] font-bold text-amber-800" title={tr("{n} empty field(s)", { n: missing[l.code] ?? 0 })}>
               {missing[l.code]}

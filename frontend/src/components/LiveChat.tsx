@@ -3,10 +3,10 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, typ
 import { Link, useLocation } from "react-router";
 import defaultTexts from "../content/texts.json";
 import { ApiError, api } from "../lib/api";
-import { isLang, useI18n } from "../lib/i18n";
+import { useI18n } from "../lib/i18n";
 import { isPhone } from "../lib/phone";
 import { useSiteData } from "../lib/site";
-import { LANGS, LANG_LABELS, LANG_NAMES, type Lang } from "../lib/types";
+import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
 import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../lib/voice";
 import { SocialIcon } from "./Icons";
@@ -20,8 +20,8 @@ import { useLenis } from "./SmoothScroll";
  * (matching runs on the server, see api/_lib/chat.js); visitors can hand over to the team, who reply from
  * /admin/chat. The conversation token is kept in localStorage; new messages are polled (4 s while the panel
  * is open, 20 s when closed, paused while the tab is hidden).
- * The chat has its own language switch (EN / FR / AR): it starts in the page language; a language the visitor
- * picks is kept for the conversation (localStorage) and sent with each message, so the assistant answers in it.
+ * No language to choose: the chat starts in the page language, then follows the language the visitor writes in, which
+ * the server works out from each message (api/_lib/chat-lang.js), Moroccan Darija included ("ary").
  */
 
 type Suggestion = { id: number; question: string };
@@ -36,7 +36,7 @@ const K_TOKEN = "psi_chat_token";
 const K_MSGS = "psi_chat_messages";
 const K_SEEN = "psi_chat_seen";
 const K_TEASER = "psi_chat_teaser";
-/** Language the visitor picked in the chat (cleared with the conversation). */
+/** Language of the conversation (cleared with it). */
 const K_LANG = "psi_chat_lang";
 const TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
 const EMPTY_STATE: ChatState = { status: "open", bot_paused: false, handoff: false, needs_reply: false, has_contact: false, name: "" };
@@ -63,7 +63,9 @@ const store = {
 const CHAT_TEXTS: Record<string, Record<Lang, string>> = Object.fromEntries(
   (defaultTexts as Array<{ key: string } & Record<Lang, string>>).filter((x) => x.key.startsWith("chat.")).map((x) => [x.key, { en: x.en, fr: x.fr, ar: x.ar }]),
 );
-const LANG_GROUP: Record<Lang, string> = { en: "Chat language", fr: "Langue du chat", ar: "لغة المحادثة" };
+/** Darija is only a chat language: buttons and links use the Arabic of the website. */
+type ChatLang = Lang | "ary";
+const isChatLang = (v: unknown): v is ChatLang => v === "en" || v === "fr" || v === "ar" || v === "ary";
 
 function cachedMessages(): Msg[] {
   try {
@@ -205,19 +207,20 @@ export default function LiveChat() {
   const [formOpen, setFormOpen] = useState(false);
   /** Id of the "leave your details" message whose form the visitor closed with "Not now". */
   const [formDismissed, setFormDismissed] = useState(0);
-  /** Language picked in the chat's switch; null = follow the page. */
-  const [picked, setPicked] = useState<Lang | null>(() => {
-    const v = store.get(K_LANG) ?? undefined;
-    return isLang(v) ? v : null;
+  /** Language the visitor writes in, told by the server; null before the first message: the page language. */
+  const [spoken, setSpoken] = useState<ChatLang | null>(() => {
+    const v = store.get(K_TOKEN) ? store.get(K_LANG) : null;
+    return isChatLang(v) ? v : null;
   });
-  const chatLang: Lang = picked ?? lang;
-  const chatDir = chatLang === "ar" ? "rtl" : "ltr";
+  const chatLang: ChatLang = spoken ?? lang;
+  const textLang: Lang = chatLang === "ary" ? "ar" : chatLang;
+  const chatDir = textLang === "ar" ? "rtl" : "ltr";
   /** Texts of the panel, in the chat language (edited texts first, like t()). */
   const tc = useCallback(
-    (key: string) => texts[key]?.[chatLang] || CHAT_TEXTS[key]?.[chatLang] || texts[key]?.en || CHAT_TEXTS[key]?.en || "",
-    [texts, chatLang],
+    (key: string) => texts[key]?.[textLang] || CHAT_TEXTS[key]?.[textLang] || texts[key]?.en || CHAT_TEXTS[key]?.en || "",
+    [texts, textLang],
   );
-  const chatPath = (p: string) => `/${chatLang}/${p.replace(/^\/+/, "")}`;
+  const chatPath = (p: string) => `/${textLang}/${p.replace(/^\/+/, "")}`;
 
   const panelRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -244,6 +247,13 @@ export default function LiveChat() {
     };
   }, [chatLang]);
 
+  // ---- the texts follow the language of the visitor's last message
+  useEffect(() => {
+    if (!token || !isChatLang(state.lang)) return;
+    setSpoken(state.lang);
+    store.set(K_LANG, state.lang);
+  }, [token, state.lang]);
+
   // ---- open from a link: ?chat=open or ?chat=<token> (e-mailed replies)
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -254,7 +264,7 @@ export default function LiveChat() {
       store.set(K_MSGS, null);
       store.set(K_LANG, null);
       setMessages([]);
-      setPicked(null);
+      setSpoken(null);
       setToken(v);
     }
     setOpen(true);
@@ -323,7 +333,7 @@ export default function LiveChat() {
     setState(EMPTY_STATE);
     setFormOpen(false);
     setError("");
-    setPicked(null);
+    setSpoken(null);
     store.set(K_LANG, null);
   }, []);
 
@@ -521,7 +531,7 @@ export default function LiveChat() {
     setBusy(true);
     setTyping(true);
     try {
-      const r = await withDelay(api<{ messages: Msg[]; state: ChatState; need_contact: boolean }>("chat/handoff", { method: "POST", json: { lang: chatLang }, headers: { "X-Chat-Token": token } }));
+      const r = await withDelay(api<{ messages: Msg[]; state: ChatState; need_contact: boolean }>("chat/handoff", { method: "POST", json: {}, headers: { "X-Chat-Token": token } }));
       merge(r.messages);
       setState(r.state);
       setFormOpen(r.need_contact);
@@ -537,33 +547,13 @@ export default function LiveChat() {
     if (!token || busy) return;
     setBusy(true);
     try {
-      const r = await api<{ messages: Msg[]; state: ChatState }>("chat/assistant", { method: "POST", json: { lang: chatLang }, headers: { "X-Chat-Token": token } });
+      const r = await api<{ messages: Msg[]; state: ChatState }>("chat/assistant", { method: "POST", json: {}, headers: { "X-Chat-Token": token } });
       merge(r.messages);
       setState(r.state);
     } catch {
       setError(tc("chat.error"));
     } finally {
       setBusy(false);
-    }
-  };
-
-  /** The visitor picked another chat language: texts, greeting and suggestions follow; in a conversation the assistant greets them in it. */
-  const pickLang = async (l: Lang) => {
-    if (l === chatLang) return;
-    setPicked(l);
-    store.set(K_LANG, l);
-    setError("");
-    if (!token) return;
-    const bot = !state.bot_paused;
-    if (bot) setTyping(true);
-    try {
-      const r = await withDelay(api<{ messages: Msg[]; state: ChatState }>("chat/lang", { method: "POST", json: { lang: l }, headers: { "X-Chat-Token": token } }));
-      merge(r.messages);
-      setState(r.state);
-    } catch {
-      /* the next message carries the language anyway */
-    } finally {
-      if (bot) setTyping(false);
     }
   };
 
@@ -581,7 +571,7 @@ export default function LiveChat() {
   // ---- derived
   const unread = useMemo(() => messages.filter((m) => m.id > seen && (m.sender === "agent" || m.sender === "system")).length, [messages, seen]);
   const agent = state.agent ?? null;
-  const agentTitle = agent ? agent.title[chatLang] || agent.title.fr || agent.title.en : "";
+  const agentTitle = agent ? agent.title[textLang] || agent.title.fr || agent.title.en : "";
   const lastAgent = useMemo(() => [...messages].reverse().find((m) => m.sender === "agent")?.agent_name || "", [messages]);
   const lastHandoffIndex = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) if (messages[i].meta?.kind === "handoff") return i;
@@ -591,7 +581,7 @@ export default function LiveChat() {
     !state.has_contact &&
     (formOpen || (lastHandoffIndex >= 0 && lastHandoffIndex === messages.length - 1 && !messages[lastHandoffIndex].pending && messages[lastHandoffIndex].id !== formDismissed));
   const whatsappHref = config?.whatsapp ? `https://wa.me/${config.whatsapp.replace(/[^\d]/g, "")}` : "";
-  const fmtTime = useMemo(() => new Intl.DateTimeFormat(chatLang === "ar" ? "ar-MA" : chatLang, { hour: "2-digit", minute: "2-digit" }), [chatLang]);
+  const fmtTime = useMemo(() => new Intl.DateTimeFormat(textLang === "ar" ? "ar-MA" : textLang, { hour: "2-digit", minute: "2-digit" }), [textLang]);
 
   if (!config?.enabled) return null;
 
@@ -621,7 +611,7 @@ export default function LiveChat() {
               "fixed z-[85] flex flex-col overflow-hidden bg-[#121214] text-white shadow-[0_30px_80px_rgba(0,0,0,0.55)]",
               "inset-0 sm:inset-auto sm:bottom-[calc(env(safe-area-inset-bottom)+96px)] sm:h-[min(640px,calc(100dvh-128px))] sm:w-[390px] sm:rounded-[24px] sm:border sm:border-white/10",
               dir === "rtl" ? "sm:left-6" : "sm:right-6",
-              chatLang === "ar" ? "font-arabic" : "font-sans",
+              textLang === "ar" ? "font-arabic" : "font-sans",
             )}
           >
             {/* header */}
@@ -638,25 +628,6 @@ export default function LiveChat() {
                   <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-emerald-400">{agentTitle || tc("chat.online")}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <div role="group" aria-label={LANG_GROUP[chatLang]} dir="ltr" className="me-1 flex items-center gap-0.5 rounded-full border border-white/15 p-0.5">
-                    {LANGS.map((l) => (
-                      <button
-                        key={l}
-                        type="button"
-                        lang={l}
-                        onClick={() => void pickLang(l)}
-                        aria-pressed={l === chatLang}
-                        aria-label={LANG_NAMES[l]}
-                        title={LANG_NAMES[l]}
-                        className={cn(
-                          "grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-[11px] font-semibold transition-colors",
-                          l === chatLang ? "bg-white text-ink" : "text-white/65 hover:bg-white/10 hover:text-white",
-                        )}
-                      >
-                        {LANG_LABELS[l]}
-                      </button>
-                    ))}
-                  </div>
                   {token && (
                     <button type="button" onClick={reset} title={tc("chat.restart")} aria-label={tc("chat.restart")} className="grid h-9 w-9 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white">
                       <SvgIcon d={ICON.refresh} className="h-[17px] w-[17px]" />
@@ -781,7 +752,7 @@ export default function LiveChat() {
               {showForm && (
                 <ContactForm
                   token={token}
-                  lang={chatLang}
+                  lang={textLang}
                   t={tc}
                   onDone={(msgs, st) => {
                     merge(msgs);
@@ -1034,7 +1005,7 @@ function ContactForm({ token, lang, t, onDone, onCancel }: { token: string | nul
     try {
       const r = await api<{ messages: Msg[]; state: ChatState }>("chat/contact", {
         method: "POST",
-        json: { name: name.trim(), email: email.trim(), phone: phone.trim(), website: hp, lang },
+        json: { name: name.trim(), email: email.trim(), phone: phone.trim(), website: hp },
         headers: { "X-Chat-Token": token },
       });
       onDone(r.messages, r.state);

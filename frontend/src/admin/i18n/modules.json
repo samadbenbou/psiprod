@@ -439,11 +439,6 @@
   "en": "All questions were answered",
   "ar": "تمت الإجابة عن جميع الأسئلة"
  },
- "Answer language": {
-  "fr": "Langue de la réponse",
-  "en": "Answer language",
-  "ar": "لغة الجواب"
- },
  "Answer threshold": {
   "fr": "Seuil de réponse",
   "en": "Answer threshold",
@@ -1034,11 +1029,6 @@
   "en": "Search the FAQ",
   "ar": "البحث في الأسئلة الشائعة"
  },
- ". Visitors who chat in that language get the answer in another one (French → English; Arabic → French, then English).": {
-  "fr": ". Les visiteurs qui discutent dans cette langue reçoivent la réponse dans une autre (français → anglais ; arabe → français, puis anglais).",
-  "en": ". Visitors who chat in that language get the answer in another one (French → English; Arabic → French, then English).",
-  "ar": ". الزوار الذين يتحدثون بهذه اللغة يتلقون الجواب بلغة أخرى (الفرنسية → الإنجليزية؛ العربية → الفرنسية، ثم الإنجليزية)."
- },
  "AR": {
   "fr": "AR",
   "en": "AR",
@@ -1108,11 +1098,6 @@
   "fr": "Rechercher dans toutes les langues…",
   "en": "Search in all languages…",
   "ar": "البحث في كل اللغات…"
- },
- "The assistant answers in the visitor's chat language. Click a language to write its question and answer.": {
-  "fr": "L'assistant répond dans la langue de chat du visiteur. Cliquez sur une langue pour rédiger sa question et sa réponse.",
-  "en": "The assistant answers in the visitor's chat language. Click a language to write its question and answer.",
-  "ar": "يجيب المساعد بلغة الدردشة التي يستخدمها الزائر. انقر على لغة لكتابة السؤال والجواب بها."
  },
  " Activez la double authentification.": {
   "fr": " Activez la double authentification.",
@@ -2208,5 +2193,35 @@
   "fr": "Elle n’a pas été envoyée.",
   "en": "It has not been sent.",
   "ar": "لم يتم إرساله."
+ },
+ "Question in Darija": {
+  "fr": "Question en darija",
+  "en": "Question in Darija",
+  "ar": "السؤال بالدارجة"
+ },
+ "Answer in Darija": {
+  "fr": "Réponse en darija",
+  "en": "Answer in Darija",
+  "ar": "الجواب بالدارجة"
+ },
+ "Darija": {
+  "fr": "Darija",
+  "en": "Darija",
+  "ar": "الدارجة"
+ },
+ "Used when the visitor writes in Darija. If empty, the assistant answers in Arabic.": {
+  "fr": "Utilisé quand le visiteur écrit en darija. Si c'est vide, l'assistant répond en arabe.",
+  "en": "Used when the visitor writes in Darija. If empty, the assistant answers in Arabic.",
+  "ar": "يُستخدم عندما يكتب الزائر بالدارجة. إذا كان فارغاً، يجيب المساعد بالعربية."
+ },
+ "The assistant answers in the language the visitor writes in. Click a language to write its question and answer.": {
+  "fr": "L'assistant répond dans la langue dans laquelle le visiteur écrit. Cliquez sur une langue pour rédiger sa question et sa réponse.",
+  "en": "The assistant answers in the language the visitor writes in. Click a language to write its question and answer.",
+  "ar": "يجيب المساعد باللغة التي يكتب بها الزائر. انقر على لغة لكتابة السؤال والجواب بها."
+ },
+ ". Visitors who write in that language get the answer in another one (French → English; Arabic → French, then English).": {
+  "fr": ". Les visiteurs qui écrivent dans cette langue reçoivent la réponse dans une autre (français → anglais ; arabe → français, puis anglais).",
+  "en": ". Visitors who write in that language get the answer in another one (French → English; Arabic → French, then English).",
+  "ar": ". الزوار الذين يكتبون بهذه اللغة يتلقون الجواب بلغة أخرى (الفرنسية → الإنجليزية؛ العربية → الفرنسية، ثم الإنجليزية)."
  }
 }

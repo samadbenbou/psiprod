@@ -508,6 +508,8 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: {
       question: { label: "Question", type: "text", tr: true, required: true },
       answer: { label: "Answer", type: "textarea", tr: true, rows: 6, hint: "Plain text. E-mail addresses, phone numbers and links become clickable in the chat." },
+      question_ary: { label: "Question in Darija", type: "text" },
+      answer_ary: { label: "Answer in Darija", type: "textarea", rows: 5, hint: "Used when the visitor writes in Darija. If empty, the assistant answers in Arabic." },
       category: { label: "Category", type: "text", placeholder: "Services, Quotes & pricing, Process…" },
       keywords: {
         label: "Keywords",
@@ -518,12 +520,15 @@ export const RESOURCES: Record<string, ResourceDef> = {
       link: { label: "“Learn more” link", type: "text", placeholder: "/services", hint: "Optional page shown under the answer, e.g. /contact or /services/branding (the language is added automatically)." },
       active: { label: "Active", type: "toggle", hint: "Inactive questions are never used by the assistant." },
     },
-    main: [{ title: "Question & answer", fields: ["question", "answer"], translated: true }],
+    main: [
+      { title: "Question & answer", fields: ["question", "answer"], translated: true },
+      { title: "Darija", fields: ["question_ary", "answer_ary"] },
+    ],
     side: [
       { title: "Publishing", fields: ["active", "category"] },
       { title: "Matching", description: "Test how the assistant answers in Live chat → Settings.", fields: ["keywords", "link"] },
     ],
-    defaults: { category: "", keywords: "", link: "", active: true, ...trDefaults("question", "answer") },
+    defaults: { category: "", keywords: "", link: "", active: true, question_ary: "", answer_ary: "", ...trDefaults("question", "answer") },
     title: (r) => String(r.question_en || r.question_fr || r.question_ar || "Untitled"),
     subtitle: (r) => [faqLangSummary(r), r.category, Number(r.hits) ? `answered ${r.hits}×` : "", String(r.answer_en || "").slice(0, 80)].filter(Boolean).join(" · "),
     // EN / FR / AR translation status in the thumbnail slot, and a "to translate" counter in the header.
@@ -978,7 +983,8 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
     const f = def.fields[name];
     const key = f.tr && translated ? `${name}_${lang}` : name;
     const value = form[key];
-    const isAr = f.tr && translated && lang === "ar";
+    const darija = name.endsWith("_ary");
+    const isAr = darija || (f.tr && translated && lang === "ar");
     const err = errors[key];
     const label = (
       <>
@@ -988,8 +994,8 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
     );
     const required = f.required && (!f.tr || lang === "en");
     const errCls = err ? "!border-brand" : "";
-    // Writing help on translated texts and long texts (not on names, URLs or codes).
-    const ai = (f.type === "text" || f.type === "textarea") && (f.tr || f.type === "textarea") ? aiFor(name, f, key, !!(f.tr && translated)) : undefined;
+    // Writing help on translated texts and long texts (not on names, URLs or codes; the writer has no Darija).
+    const ai = !darija && (f.type === "text" || f.type === "textarea") && (f.tr || f.type === "textarea") ? aiFor(name, f, key, !!(f.tr && translated)) : undefined;
     switch (f.type) {
       case "text":
       case "url":
