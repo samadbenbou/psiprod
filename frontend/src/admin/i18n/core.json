@@ -2678,5 +2678,15 @@
   "fr": "Partager ma carte",
   "en": "Share my card",
   "ar": "مشاركة بطاقتي"
+ },
+ "Le client vise ce code avec l'appareil photo de son téléphone, puis touche « Ajouter aux contacts ».": {
+  "fr": "Le client vise ce code avec l'appareil photo de son téléphone, puis touche « Ajouter aux contacts ».",
+  "en": "The client points their phone camera at this code, then taps “Add to contacts”.",
+  "ar": "يوجّه العميل كاميرا هاتفه نحو هذا الرمز ثم يضغط على «إضافة إلى جهات الاتصال»."
+ },
+ "Carte ouverte {n} fois": {
+  "fr": "Carte ouverte {n} fois",
+  "en": "Card opened: {n}",
+  "ar": "عدد مرات فتح البطاقة: {n}"
  }
 }
