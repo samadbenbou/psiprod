@@ -354,7 +354,7 @@ export function SuiteHeader({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-4 lg:px-10 lg:pb-4 lg:pt-6">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-2xl font-bold tracking-tight sm:text-[28px] sm:leading-9">{title}</div>
+          <div className="truncate text-[32px] font-bold leading-10 tracking-tight lg:text-[28px] lg:leading-9">{title}</div>
           {description && <p className="mt-1 text-sm text-fg/60">{description}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">{actions}</div>

@@ -6,6 +6,7 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { api } from "../lib/api";
+import { inApp } from "../lib/app-mode";
 import { scrollToTop } from "../lib/scroll";
 import { cn } from "../lib/utils";
 import { DOC_META, dateFr, docPath, money, money0 } from "./biz/calc";
@@ -132,15 +133,15 @@ export function Dashboard() {
 
   return (
     <>
-      <PageHeader
-        title={tr("{hello}, {name}", { hello, name: user?.name?.split(" ")[0] || "" })}
-        description={tr("{date} — voici l’essentiel de PSIPROD.", { date: new Date().toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) })}
-        actions={
-          <a href="/" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">
-            <Icon name="external" className="h-4 w-4" /> {tr("Voir le site")}
-          </a>
-        }
-      />
+      {/* In the app the greeting is on the home page. */}
+      {inApp ? (
+        <h1 className="mb-8 text-[32px] font-bold leading-10 tracking-tight">{tr("Admin")}</h1>
+      ) : (
+        <PageHeader
+          title={tr("{hello}, {name}", { hello, name: user?.name?.split(" ")[0] || "" })}
+          description={tr("{date} — voici l’essentiel de PSIPROD.", { date: new Date().toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) })}
+        />
+      )}
 
       {quick.length > 0 && (
         <nav aria-label={tr("Actions rapides")} className="-mt-2 mb-6 flex gap-2 overflow-x-auto pb-1">
