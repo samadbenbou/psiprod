@@ -2653,5 +2653,80 @@
   "fr": "Vos dernières connexions",
   "en": "Your latest sign-ins",
   "ar": "آخر عمليات تسجيل الدخول"
+ },
+ "QR code à montrer au client": {
+  "fr": "QR code à montrer au client",
+  "en": "QR code to show to a client",
+  "ar": "رمز QR لعرضه على العميل"
+ },
+ "Cartes de l'équipe": {
+  "fr": "Cartes de l'équipe",
+  "en": "Team cards",
+  "ar": "بطاقات الفريق"
+ },
+ "Touchez un nom pour montrer sa carte au client.": {
+  "fr": "Touchez un nom pour montrer sa carte au client.",
+  "en": "Tap a name to show that card to a client.",
+  "ar": "اضغط على اسم لعرض بطاقته على العميل."
+ },
+ "Carte à compléter": {
+  "fr": "Carte à compléter",
+  "en": "Card to fill in",
+  "ar": "بطاقة تحتاج إلى إكمال"
+ },
+ "QR code du contact de {name}": {
+  "fr": "QR code du contact de {name}",
+  "en": "Contact QR code of {name}",
+  "ar": "رمز QR لجهة اتصال {name}"
+ },
+ "Le client vise ce code avec l'appareil photo de son téléphone, puis enregistre le contact.": {
+  "fr": "Le client vise ce code avec l'appareil photo de son téléphone, puis enregistre le contact.",
+  "en": "The client points their phone camera at this code, then saves the contact.",
+  "ar": "يوجّه العميل كاميرا هاتفه نحو هذا الرمز ثم يحفظ جهة الاتصال."
+ },
+ "Partager le lien": {
+  "fr": "Partager le lien",
+  "en": "Share the link",
+  "ar": "مشاركة الرابط"
+ },
+ "Carte enregistrée": {
+  "fr": "Carte enregistrée",
+  "en": "Card saved",
+  "ar": "تم حفظ البطاقة"
+ },
+ "Carte supprimée": {
+  "fr": "Carte supprimée",
+  "en": "Card deleted",
+  "ar": "تم حذف البطاقة"
+ },
+ "Supprimer cette carte ?": {
+  "fr": "Supprimer cette carte ?",
+  "en": "Delete this card?",
+  "ar": "حذف هذه البطاقة؟"
+ },
+ "Le lien déjà partagé ne s'ouvrira plus. Les contacts déjà enregistrés par les clients restent dans leur téléphone.": {
+  "fr": "Le lien déjà partagé ne s'ouvrira plus. Les contacts déjà enregistrés par les clients restent dans leur téléphone.",
+  "en": "The link already shared will stop opening. Contacts already saved by clients stay on their phones.",
+  "ar": "لن يفتح الرابط الذي تمت مشاركته بعد الآن. تبقى جهات الاتصال التي حفظها العملاء في هواتفهم."
+ },
+ "Votre carte de visite": {
+  "fr": "Votre carte de visite",
+  "en": "Your contact card",
+  "ar": "بطاقتك"
+ },
+ "Carte de {name}": {
+  "fr": "Carte de {name}",
+  "en": "{name}'s card",
+  "ar": "بطاقة {name}"
+ },
+ "Vérifiez ces informations : le client reçoit exactement ce qui est écrit ici.": {
+  "fr": "Vérifiez ces informations : le client reçoit exactement ce qui est écrit ici.",
+  "en": "Check these details: the client receives exactly what is written here.",
+  "ar": "تحقق من هذه المعلومات: يستلم العميل بالضبط ما هو مكتوب هنا."
+ },
+ "Un nom et au moins un téléphone ou un e-mail sont nécessaires. Une fois enregistrée, la carte peut être montrée par toute l'équipe et ouverte par toute personne qui reçoit son lien.": {
+  "fr": "Un nom et au moins un téléphone ou un e-mail sont nécessaires. Une fois enregistrée, la carte peut être montrée par toute l'équipe et ouverte par toute personne qui reçoit son lien.",
+  "en": "A name and at least one phone number or e-mail are required. Once saved, the card can be shown by the whole team and opened by anyone who receives its link.",
+  "ar": "يلزم اسم ورقم هاتف واحد أو بريد إلكتروني على الأقل. بعد الحفظ، يمكن لكل الفريق عرض البطاقة، ويمكن لأي شخص يستلم رابطها فتحها."
  }
 }

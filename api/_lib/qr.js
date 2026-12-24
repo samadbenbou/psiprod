@@ -356,7 +356,7 @@ function readInput(input, existing) {
 }
 
 /** Insert with a fresh unique code (retries on the rare collision). */
-async function insertCode(/** @type {ReturnType<typeof readInput>} */ f, /** @type {{ id: number }} */ me, ref = '') {
+export async function insertCode(/** @type {ReturnType<typeof readInput>} */ f, /** @type {{ id: number }} */ me, ref = '') {
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
       return await one(
@@ -575,7 +575,7 @@ export async function qrPublicPage(req, res, segments) {
     return true;
   }
   const row = await one(
-    'SELECT id, code, name, type, dynamic, content, active, (expires_at IS NOT NULL AND expires_at < LOCALTIMESTAMP) AS expired FROM qr_codes WHERE code = $1',
+    'SELECT id, code, name, type, dynamic, content, active, ref, (expires_at IS NOT NULL AND expires_at < LOCALTIMESTAMP) AS expired FROM qr_codes WHERE code = $1',
     [code],
   );
   if (!row || !row.dynamic) {
@@ -584,6 +584,11 @@ export async function qrPublicPage(req, res, segments) {
   }
   /** @type {Record<string, any>} */
   const c = row.content || {};
+  // Card of a team member (team-card.js): always the current photo of the Team page or the account.
+  if (/^user:\d+$/.test(row.ref)) {
+    const who = await one(`SELECT COALESCE(NULLIF(t.photo, ''), u.avatar, '') AS photo FROM users u LEFT JOIN team t ON t.id = u.team_id WHERE u.id = $1`, [Number(row.ref.slice(5))]);
+    c.photo = who?.photo || '';
+  }
   const lang = pageLang(req, c);
   if (!row.active) {
     sendHtml(res, 410, statePage(lang, 'disabled', origin, nonce), nonce);
