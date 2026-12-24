@@ -103,6 +103,7 @@ export const useT = translator({
   "Reminders, repetition and more": ["Rappels, répétition et plus", "التذكيرات والتكرار والمزيد"],
 
   // Tasks page
+  "Language, theme and notifications": ["Langue, thème et notifications", "اللغة والمظهر والإشعارات"],
   Tasks: ["Tâches", "المهام"],
   "All tasks": ["Toutes", "الكل"],
   "For me": ["Pour moi", "مهامي"],

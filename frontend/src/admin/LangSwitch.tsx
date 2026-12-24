@@ -1,4 +1,4 @@
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { setUiLang, tr, UI_LANGS, useUiLang } from "./i18n";
 import { Icon } from "./ui";
 
@@ -44,7 +44,7 @@ export function LangMenu({ onPick }: { onPick?: () => void }) {
             onPick?.();
             setUiLang(l.code);
           }}
-          className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm", lang === l.code ? "bg-brand/10 font-medium text-fg" : "text-fg/70 hover:bg-fg/[0.05]")}
+          className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine(lang === l.code))}
         >
           <span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{l.short}</span>
           <span className={cn("flex-1 text-start", l.code === "ar" && "font-arabic")}>{l.label}</span>

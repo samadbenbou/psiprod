@@ -30,10 +30,10 @@ import { UsersPage } from "./UsersPage";
 import { RESOURCES, ResourceEditor, ResourceList } from "./resources";
 import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
-import { useStoredState, useTheme, type ThemePref } from "./theme";
+import { THEMES, useStoredState, useTheme } from "./theme";
 import { Button, FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
 import { applyUiLang, setUiLangGuard, tr, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
-import { LangMenu, LangSwitch } from "./LangSwitch";
+import { LangMenu } from "./LangSwitch";
 
 const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
@@ -362,12 +362,6 @@ function Dropdown({ button, children, align = "end" }: { button: (open: boolean,
   );
 }
 
-const THEMES: { value: ThemePref; label: string; icon: string }[] = [
-  { value: "light", label: "Clair", icon: "sun" },
-  { value: "dark", label: "Sombre", icon: "moon" },
-  { value: "system", label: "Système", icon: "monitor" },
-];
-
 /** "+ Nouveau": what the signed-in user can create. `compact`: a round button, for the phone's top bar. */
 function CreateMenu({ compact }: { compact?: boolean }) {
   const { can, has } = useAdmin();
@@ -399,7 +393,7 @@ function CreateMenu({ compact }: { compact?: boolean }) {
               close();
               navigate(c.to);
             }}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm text-fg/80 hover:bg-fg/[0.05] hover:text-fg"
+            className={cn("flex w-full items-center gap-3 px-3 py-2 text-start text-sm", menuLine())}
           >
             <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
           </button>
@@ -409,8 +403,8 @@ function CreateMenu({ compact }: { compact?: boolean }) {
   );
 }
 
-/** The signed-in user. `phone`: only the picture, and a menu that also holds the language and the theme. */
-function AccountMenu({ phone }: { phone?: ReturnType<typeof useTheme> }) {
+/** The signed-in user. `phone`: only the picture. */
+function AccountMenu({ phone }: { phone?: boolean }) {
   const { user, logout } = useAdmin();
   const navigate = useNavigate();
   return (
@@ -439,19 +433,11 @@ function AccountMenu({ phone }: { phone?: ReturnType<typeof useTheme> }) {
               <p className="mt-1.5 inline-flex rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11px] font-semibold text-fg/60">{tr(roleLabel(user?.role))}</p>
             </div>
           </div>
-          {phone && (
-            <div className="flex items-center justify-between gap-3 border-b border-fg/[0.06] px-3 py-2">
-              <LangSwitch />
-              <button type="button" onClick={() => phone.setPref(phone.dark ? "light" : "dark")} className="grid h-9 w-9 place-items-center rounded-lg bg-fg/[0.05] text-fg/65" aria-label={tr("Changer de thème")}>
-                <Icon name={phone.dark ? "sun" : "moon"} className="h-[18px] w-[18px]" />
-              </button>
-            </div>
-          )}
           <div className="pt-1.5">
-            <button type="button" onClick={() => (close(), navigate("/admin/account"))} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
+            <button type="button" onClick={() => (close(), navigate("/admin/account"))} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine())}>
               <Icon name="account" className="h-4 w-4" /> {tr("Mon compte")}
             </button>
-            <button type="button" onClick={() => (close(), void logout())} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-fg/75 hover:bg-fg/[0.05]">
+            <button type="button" onClick={() => (close(), void logout())} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine())}>
               <Icon name="logout" className="h-4 w-4" /> {tr("Se déconnecter")}
             </button>
           </div>
@@ -474,43 +460,48 @@ function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<t
       <div className="ms-auto flex items-center gap-2">
         <CreateMenu />
         <NotificationBell />
-        <Dropdown
-          button={(_open, toggle) => (
-            <button type="button" onClick={toggle} className="flex h-10 items-center gap-1.5 rounded-xl border border-fg/10 bg-surface px-2.5 text-fg/65 hover:text-fg" title={tr("Langue de l'interface")} aria-label={tr("Langue de l'interface")}>
-              <Icon name="languages" className="h-[18px] w-[18px]" />
-              <span className="text-xs font-bold">{UI_LANGS.find((l) => l.code === uiLang())?.short}</span>
-            </button>
-          )}
-        >
-          {(close) => <LangMenu onPick={close} />}
-        </Dropdown>
-        <Dropdown
-          button={(_open, toggle) => (
-            <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center rounded-xl border border-fg/10 bg-surface text-fg/65 hover:text-fg" title={tr("Thème")} aria-label={tr("Thème")}>
-              <Icon name={theme.dark ? "moon" : "sun"} className="h-[18px] w-[18px]" />
-            </button>
-          )}
-        >
-          {(close) => (
-            <div className="p-1">
-              <p className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-fg/40">{tr("Apparence")}</p>
-              {THEMES.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  onClick={() => {
-                    theme.setPref(t.value);
-                    close();
-                  }}
-                  className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm", theme.pref === t.value ? "bg-brand/10 font-medium text-fg" : "text-fg/70 hover:bg-fg/[0.05]")}
-                >
-                  <Icon name={t.icon} className="h-4 w-4" /> <span className="flex-1 text-start">{tr(t.label)}</span>
-                  {theme.pref === t.value && <Icon name="check" className="h-4 w-4 text-brand" />}
+        {/* In the app: only in Mon compte. */}
+        {!inApp && (
+          <>
+            <Dropdown
+              button={(_open, toggle) => (
+                <button type="button" onClick={toggle} className="flex h-10 items-center gap-1.5 rounded-xl border border-fg/10 bg-surface px-2.5 text-fg/65 hover:text-fg" title={tr("Langue de l'interface")} aria-label={tr("Langue de l'interface")}>
+                  <Icon name="languages" className="h-[18px] w-[18px]" />
+                  <span className="text-xs font-bold">{UI_LANGS.find((l) => l.code === uiLang())?.short}</span>
                 </button>
-              ))}
-            </div>
-          )}
-        </Dropdown>
+              )}
+            >
+              {(close) => <LangMenu onPick={close} />}
+            </Dropdown>
+            <Dropdown
+              button={(_open, toggle) => (
+                <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center rounded-xl border border-fg/10 bg-surface text-fg/65 hover:text-fg" title={tr("Thème")} aria-label={tr("Thème")}>
+                  <Icon name={theme.dark ? "moon" : "sun"} className="h-[18px] w-[18px]" />
+                </button>
+              )}
+            >
+              {(close) => (
+                <div className="p-1">
+                  <p className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-fg/40">{tr("Apparence")}</p>
+                  {THEMES.map((t) => (
+                    <button
+                      key={t.value}
+                      type="button"
+                      onClick={() => {
+                        theme.setPref(t.value);
+                        close();
+                      }}
+                      className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine(theme.pref === t.value))}
+                    >
+                      <Icon name={t.icon} className="h-4 w-4" /> <span className="flex-1 text-start">{tr(t.label)}</span>
+                      {theme.pref === t.value && <Icon name="check" className="h-4 w-4 text-brand" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </Dropdown>
+          </>
+        )}
         <a href="/" target="_blank" rel="noreferrer" className="grid h-10 w-10 place-items-center rounded-xl border border-fg/10 bg-surface text-fg/65 hover:text-fg" title={tr("Voir le site")} aria-label={tr("Voir le site")}>
           <Icon name="globe" className="h-[18px] w-[18px]" />
         </a>
@@ -553,6 +544,14 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   const [menu, setMenu] = useState(false);
   const [palette, setPalette] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_admin_sidebar_collapsed", false);
+  const navigate = useNavigate();
+  // The search button on the home page of the app.
+  const find = new URLSearchParams(location.search).has("find");
+  useEffect(() => {
+    if (!find) return;
+    setPalette(true);
+    void navigate("/admin", { replace: true });
+  }, [find, navigate]);
 
   const refreshStats = useCallback(() => {
     api<{ unread: number }>("admin/stats")
@@ -629,18 +628,22 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
         <header className="app-bar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
           {/* The menu button is on the side the menu opens from: left, or right in Arabic. */}
           <div className="flex items-center gap-1.5">
-            <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Ouvrir le menu")}>
+            <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Ouvrir le menu")}>
               <Icon name="menu" />
               <MenuDot />
             </button>
             <Link to="/admin">
-              <Logo className="h-8 w-auto text-fg" />
+              <Logo className="h-8 w-auto text-fg max-[359px]:hidden" />
+              <LogoMark className="h-8 w-8 min-[360px]:hidden" />
             </Link>
           </div>
           <div className="flex items-center gap-1">
+            <button type="button" onClick={() => setPalette(true)} className="grid h-10 w-10 place-items-center rounded-full hover:bg-brand/10" aria-label={tr("Rechercher…")}>
+              <Icon name="search" />
+            </button>
             <CreateMenu compact />
             <NotificationBell compact />
-            <AccountMenu phone={theme} />
+            <AccountMenu phone />
           </div>
         </header>
         <AnimatePresence>
