@@ -114,6 +114,8 @@ export const TEAM_DDL = [
 /* ------------------------------------------------------------ website live chat (FAQ assistant + team inbox) */
 export const CHAT_DDL = [
   `CREATE TABLE IF NOT EXISTS faqs (id SERIAL PRIMARY KEY, category ${V(80)}, keywords TEXT, link ${V(255)}, ${tr('question', V(255))}, ${tr('answer', 'TEXT')}, hits INT NOT NULL DEFAULT 0, sort INT NOT NULL DEFAULT 0, active BOOLEAN NOT NULL DEFAULT true, created_at ${TS}, updated_at ${TS})`,
+  // Moroccan Darija, for the chat assistant only (chat-lang.js); empty: the Arabic text is used.
+  ...addCols('faqs', [`question_ary ${V(255)}`, 'answer_ary TEXT']),
   `CREATE TABLE IF NOT EXISTS chat_conversations (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, status VARCHAR(12) NOT NULL DEFAULT 'open', name ${V(120)}, email ${V(190)}, phone ${V(60)}, lang VARCHAR(5) NOT NULL DEFAULT 'en', page ${V(300)}, country ${V(2)}, device ${V(10)}, needs_reply BOOLEAN NOT NULL DEFAULT false, handoff BOOLEAN NOT NULL DEFAULT false, bot_paused BOOLEAN NOT NULL DEFAULT false, unread_admin INT NOT NULL DEFAULT 0, last_message_at ${TS}, last_visitor_at ${TS}, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_chat_conv_last ON chat_conversations (last_message_at)`,
   `CREATE TABLE IF NOT EXISTS chat_messages (id SERIAL PRIMARY KEY, conversation_id INT NOT NULL, sender VARCHAR(10) NOT NULL, agent_name ${V(120)}, body TEXT NOT NULL, faq_id INT NULL, matched BOOLEAN NULL, meta TEXT, created_at ${TS})`,
@@ -593,6 +595,16 @@ export const DATA_MIGRATIONS = [
            WHERE NOT EXISTS (SELECT 1 FROM team WHERE LOWER(name) = LOWER($1::text))`,
           [name],
         );
+      }
+    },
+  },
+  {
+    // Darija version of the shipped chat questions, unless the team wrote one.
+    id: 'faqs_darija',
+    run: async (c) => {
+      const { FAQ_DARIJA } = await import('./chat-darija.js');
+      for (const [en, [question, answer]] of Object.entries(FAQ_DARIJA)) {
+        await c.query(`UPDATE faqs SET question_ary = $1, answer_ary = $2 WHERE question_en = $3 AND question_ary = '' AND COALESCE(answer_ary, '') = ''`, [question, answer, en]);
       }
     },
   },

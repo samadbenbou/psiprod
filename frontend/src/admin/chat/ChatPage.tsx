@@ -60,11 +60,16 @@ type Msg = {
 
 type ListData = { items: Conv[]; counts: Record<Status, number> };
 type Detail = { item: Conv; messages: Msg[] };
-type FaqRow = { id: number; category: string; hits: number; active: boolean } & Record<`question_${Lang}` | `answer_${Lang}`, string>;
+type FaqRow = { id: number; category: string; hits: number; active: boolean } & Record<`question_${ChatLang}` | `answer_${ChatLang}`, string>;
 
-const LANGS: Lang[] = ["en", "fr", "ar"];
-const LANG_NAMES: Record<string, string> = { en: "English", fr: "Français", ar: "العربية" };
-const asLang = (l?: string | null): Lang => (l === "fr" || l === "ar" ? l : "en");
+/** Languages the assistant answers in: those of the website and Moroccan Darija ("ary"). */
+type ChatLang = Lang | "ary";
+const LANGS: ChatLang[] = ["en", "fr", "ar", "ary"];
+const LANG_NAMES: Record<string, string> = { en: "English", fr: "Français", ar: "العربية", ary: "الدارجة" };
+const langName = (l: string) => LANG_NAMES[l] || l.toUpperCase();
+const asLang = (l?: string | null): ChatLang => (l === "fr" || l === "ar" || l === "ary" ? l : "en");
+/** Written from right to left. */
+const isRtl = (l: string) => l === "ar" || l === "ary";
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -143,7 +148,7 @@ function linkify(text: string, linkClass: string): ReactNode[] {
 }
 
 /** New FAQ entry with the question prefilled in the language it was asked in (the editor opens on that language). */
-const newFaqUrl = (text: string, lang?: string | null) => `/admin/faqs/new?question_${asLang(lang)}=${encodeURIComponent(text.trim().slice(0, 250))}&lang=${asLang(lang)}`;
+const newFaqUrl = (text: string, lang?: string | null) => `/admin/faqs/new?question_${asLang(lang)}=${encodeURIComponent(text.trim().slice(0, 250))}&lang=${lang === "ary" ? "ar" : asLang(lang)}`;
 
 /** setInterval that pauses while the tab is hidden and fires again when it becomes visible. */
 function usePoll(fn: () => void, ms: number | null) {
@@ -415,7 +420,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
                     ) : (
                       c.bot_paused && c.status === "open" && <Badge tone="green">{tr("With team")}</Badge>
                     )}
-                    <span className="text-[11px] uppercase text-fg/35">{c.lang}</span>
+                    <span className="text-[11px] text-fg/35">{langName(c.lang)}</span>
                   </span>
                 </span>
                 {c.unread_admin > 0 && (
@@ -704,7 +709,7 @@ function TransferModal({ conv, onClose, onDone, onRefused }: { conv: Conv; onClo
   const { data } = useLoad<{ items: Colleague[] }>("admin/chat/agents");
   const [busy, setBusy] = useState(0);
   const list = data?.items.filter((a) => a.id !== conv.agent_id && a.id !== user?.id) ?? [];
-  const lang = asLang(uiLocale().slice(0, 2));
+  const lang = asLang(uiLocale().slice(0, 2)) as Lang;
 
   const transfer = async (to: number) => {
     setBusy(to);
@@ -781,7 +786,7 @@ function FaqLink({ id, className, children }: { id: number; className: string; c
   );
 }
 
-function Bubble({ m, lang, conv }: { m: Msg; lang: Lang; conv: number }) {
+function Bubble({ m, lang, conv }: { m: Msg; lang: ChatLang; conv: number }) {
   const { can } = useAdmin();
   if (m.sender === "system") {
     return (
@@ -852,8 +857,8 @@ function Bubble({ m, lang, conv }: { m: Msg; lang: Lang; conv: number }) {
           {clock(m.created_at)}
         </span>
         {m.sender === "visitor" && m.lang && m.lang !== lang && (
-          <span className="rounded bg-fg/[0.06] px-1.5 py-px text-[10px] font-semibold uppercase text-fg/55" title={`Written in ${LANG_NAMES[m.lang] || m.lang}`}>
-            {m.lang}
+          <span className="rounded bg-fg/[0.06] px-1.5 py-px text-[10px] font-semibold text-fg/55" title={`Written in ${langName(m.lang)}`}>
+            {langName(m.lang)}
           </span>
         )}
         {m.sender === "visitor" && m.matched === false && (
@@ -1057,7 +1062,7 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
   };
 
   return (
-    <div className="relative border-t border-fg/[0.06] bg-surface p-3 sm:p-4">
+    <div className="@container relative border-t border-fg/[0.06] bg-surface p-3 sm:p-4">
       {conv.status === "closed" && <p className="mb-2 text-xs text-fg/45">{tr("Cette conversation est archivée. Envoyer une réponse la remet dans les conversations ouvertes.")}</p>}
       {picker && <FaqPicker lang={asLang(conv.lang)} onPick={insert} onClose={() => setPicker(false)} />}
       {recorder.status !== "idle" && (
@@ -1073,12 +1078,12 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
           </Button>
         </div>
       )}
-      <div className={cn(recorder.status !== "idle" && "hidden", "flex items-end gap-2 rounded-xl border border-fg/[0.12] bg-surface p-1.5 transition-[border-color,box-shadow] focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]")}>
+      <div className={cn(recorder.status !== "idle" && "hidden", "flex flex-wrap items-end gap-2 rounded-xl border border-fg/[0.12] bg-surface p-1.5 transition-[border-color,box-shadow] focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]")}>
         <IconButton icon="texts" label={tr("Insert an FAQ answer")} onClick={() => setPicker((v) => !v)} className={cn("h-9 w-9 shrink-0", picker && "bg-fg/5 text-fg")} aria-expanded={picker} />
         <AiAssist
           field="chat_reply"
           label={tr("Réponse au visiteur")}
-          lang={asLang(conv.lang)}
+          lang={conv.lang === "ary" ? "ar" : (asLang(conv.lang) as Lang)}
           value={text}
           resource="live_chat"
           personal
@@ -1102,10 +1107,11 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
           maxLength={4000}
           placeholder={tr("Reply to {visitor} as {name}…", { visitor: displayName(conv), name: user?.name || "PSIPROD" })}
           aria-label={tr("Reply")}
-          className="max-h-[200px] min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-sm leading-relaxed text-fg outline-none placeholder:text-fg/35"
+          // Narrow column: the text gets its own line above the buttons.
+          className="max-h-[200px] min-h-9 min-w-0 flex-1 resize-none bg-transparent @max-lg:order-first @max-lg:basis-full px-1.5 py-2 text-sm leading-relaxed text-fg outline-none placeholder:text-fg/35"
         />
-        {!text.trim() && canRecord() && <IconButton icon="mic" label={tr("Record a voice message")} onClick={() => void recorder.start()} disabled={sending} className="h-9 w-9 shrink-0" />}
-        <Button variant="primary" size="sm" icon="reply" loading={sending} disabled={!text.trim()} onClick={() => void send()} className="h-9 shrink-0">
+        {!text.trim() && canRecord() && <IconButton icon="mic" label={tr("Record a voice message")} onClick={() => void recorder.start()} disabled={sending} className="h-9 w-9 shrink-0 @max-lg:ms-auto" />}
+        <Button variant="primary" size="sm" icon="reply" loading={sending} disabled={!text.trim()} onClick={() => void send()} className={cn("h-9 shrink-0", (text.trim() || !canRecord()) && "@max-lg:ms-auto")}>
           {tr("Send")}
         </Button>
       </div>
@@ -1117,10 +1123,10 @@ function Composer({ conv, msgs, onSent, onRefused }: { conv: Conv; msgs: Msg[]; 
   );
 }
 
-function FaqPicker({ lang, onPick, onClose }: { lang: Lang; onPick: (s: string) => void; onClose: () => void }) {
+function FaqPicker({ lang, onPick, onClose }: { lang: ChatLang; onPick: (s: string) => void; onClose: () => void }) {
   const { data, loading } = useLoad<{ items: FaqRow[] }>("admin/chat/faqs");
   const [q, setQ] = useState("");
-  const [l, setL] = useState<Lang>(lang);
+  const [l, setL] = useState<ChatLang>(lang);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1150,8 +1156,8 @@ function FaqPicker({ lang, onPick, onClose }: { lang: Lang; onPick: (s: string) 
         </div>
         <div className="flex rounded-lg bg-fg/[0.05] p-0.5">
           {LANGS.map((x) => (
-            <button key={x} type="button" onClick={() => setL(x)} aria-pressed={l === x} className={cn("rounded-md px-2 py-1 text-[11px] font-semibold uppercase", l === x ? "bg-surface text-fg shadow-sm" : "text-fg/45")}>
-              {x}
+            <button key={x} type="button" onClick={() => setL(x)} aria-pressed={l === x} className={cn("rounded-md px-2 py-1 text-[11px] font-semibold", l === x ? "bg-surface text-fg shadow-sm" : "text-fg/45")}>
+              {x === "ary" ? LANG_NAMES.ary : x.toUpperCase()}
             </button>
           ))}
         </div>
@@ -1164,10 +1170,10 @@ function FaqPicker({ lang, onPick, onClose }: { lang: Lang; onPick: (s: string) 
           </li>
         )}
         {list.map((f) => {
-          const answer = f[`answer_${l}`] || f.answer_en;
+          const answer = f[`answer_${l}`] || (l === "ary" && f.answer_ar) || f.answer_en;
           return (
             <li key={f.id}>
-              <button type="button" onClick={() => onPick(answer)} className="w-full rounded-xl px-3 py-2.5 text-start hover:bg-fg/[0.04]" dir={l === "ar" ? "rtl" : "ltr"}>
+              <button type="button" onClick={() => onPick(answer)} className="w-full rounded-xl px-3 py-2.5 text-start hover:bg-fg/[0.04]" dir={isRtl(l) ? "rtl" : "ltr"}>
                 <span className="flex items-center gap-2 text-[13px] font-semibold">
                   <span className={cn("truncate", l === "ar" && "font-arabic")}>{f[`question_${l}`] || f.question_en}</span>
                   {!f.active && <Badge>{tr("Inactive")}</Badge>}
@@ -1242,12 +1248,12 @@ function Unanswered({ onChange }: { onChange: () => void }) {
               {items.map((r) => (
                 <tr key={r.ids[0]} className="border-b border-fg/[0.05] last:border-0 hover:bg-fg/[0.015]">
                   <td className="max-w-[460px] px-5 py-3">
-                    <p className={cn("line-clamp-2", r.lang === "ar" && "font-arabic")} dir="auto">
+                    <p className={cn("line-clamp-2", isRtl(r.lang) && "font-arabic")} dir="auto">
                       {r.text}
                     </p>
                   </td>
                   <td className="px-3 py-3 text-end font-semibold tabular-nums">{r.count}×</td>
-                  <td className="px-3 py-3 text-xs uppercase text-fg/55">{r.lang}</td>
+                  <td className="px-3 py-3 text-xs text-fg/55">{langName(r.lang)}</td>
                   <td className="whitespace-nowrap px-3 py-3 text-xs text-fg/50">{ago(r.last_at)}</td>
                   <td className="px-5 py-3">
                     <div className="flex items-center justify-end gap-1">
@@ -1277,7 +1283,6 @@ type SettingsRes = { settings: ChatSettingsData; defaults: ChatSettingsData; sit
 
 const TEXT_FIELDS: { key: string; label: string; hint?: string; rows?: number }[] = [
   { key: "greeting", label: "Greeting", hint: "First message shown when the chat opens.", rows: 3 },
-  { key: "reply_time", label: "Reply time", hint: "Shown under the name in the chat header. Leave empty to hide.", rows: 1 },
   { key: "hours", label: "Opening hours", hint: "Optional, e.g. “Mon–Fri, 9:00–18:00 (GMT+1)”.", rows: 1 },
   { key: "fallback", label: "No answer found", hint: "When no FAQ matches. The visitor then gets buttons to talk to the team, WhatsApp and the contact page.", rows: 2 },
   { key: "suggest", label: "Suggestions intro", hint: "Shown above up to three “Did you mean” questions.", rows: 2 },
@@ -1293,7 +1298,7 @@ function ChatSettings() {
   const [form, setForm] = useState<ChatSettingsData | null>(null);
   const [saved, setSaved] = useState("");
   const [saving, setSaving] = useState(false);
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useState<ChatLang>("en");
 
   useEffect(() => {
     if (data) {
@@ -1306,9 +1311,9 @@ function ChatSettings() {
   useUnsavedWarning(dirty);
 
   const missing = useMemo(() => {
-    const out: Partial<Record<Lang, number>> = {};
+    const out: Partial<Record<ChatLang, number>> = {};
     if (!form) return out;
-    for (const l of LANGS) out[l] = TEXT_FIELDS.filter((f) => f.key !== "hours" && f.key !== "reply_time" && !String(form[`${f.key}_${l}`] || "").trim()).length;
+    for (const l of LANGS) out[l] = TEXT_FIELDS.filter((f) => f.key !== "hours" && !String(form[`${f.key}_${l}`] || "").trim()).length;
     return out;
   }, [form]);
 
@@ -1331,7 +1336,7 @@ function ChatSettings() {
     }
   };
 
-  const rtl = lang === "ar";
+  const rtl = isRtl(lang);
 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
@@ -1368,7 +1373,7 @@ function ChatSettings() {
           </div>
         </Card>
 
-        <Card title={tr("Assistant messages")} description={tr("Texts of the automatic replies, in each language. Answers to questions come from the FAQ.")} actions={<LangTabs value={lang} onChange={setLang} missing={missing} />}>
+        <Card title={tr("Assistant messages")} description={tr("Texts of the automatic replies, in each language. Answers to questions come from the FAQ.")} actions={<LangTabs<ChatLang> value={lang} onChange={setLang} missing={missing} extra={[{ code: "ary", label: LANG_NAMES.ary }]} />}>
           <div className="space-y-5">
             {TEXT_FIELDS.map((f) => {
               const k = `${f.key}_${lang}`;
@@ -1417,6 +1422,8 @@ function ChatSettings() {
 }
 
 type TestResult = {
+  /** Language the question was recognised in: the assistant answers in it. */
+  lang: string;
   intent: string;
   tokens: string[];
   result: string;
@@ -1439,7 +1446,6 @@ const RESULT_LABEL: Record<string, [string, "green" | "amber" | "red" | "neutral
 function TestBox() {
   const fb = useFeedback();
   const [q, setQ] = useState("");
-  const [lang, setLang] = useState<Lang>("en");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<TestResult | null>(null);
 
@@ -1447,7 +1453,7 @@ function TestBox() {
     if (!q.trim()) return;
     setBusy(true);
     try {
-      setRes(await api<TestResult>(`admin/chat/test?lang=${lang}&q=${encodeURIComponent(q.trim())}`));
+      setRes(await api<TestResult>(`admin/chat/test?q=${encodeURIComponent(q.trim())}`));
     } catch (e) {
       fb.error(e);
     } finally {
@@ -1474,13 +1480,6 @@ function TestBox() {
           }
         }} />
         <div className="flex gap-2">
-          <Select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="w-auto" aria-label={tr("Answer language")}>
-            {LANGS.map((l) => (
-              <option key={l} value={l}>
-                {LANG_NAMES[l]}
-              </option>
-            ))}
-          </Select>
           <Button type="submit" variant="dark" icon="search" loading={busy} disabled={!q.trim()} className="flex-1">
             {tr("Test")}
           </Button>
@@ -1491,13 +1490,14 @@ function TestBox() {
         <div className="mt-5 space-y-4 border-t border-fg/[0.06] pt-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={label[1]}>{label[0]}</Badge>
+            <Badge>{langName(res.lang)}</Badge>
             {res.faq_id && (
               <Link to={`/admin/faqs/${res.faq_id}`} className="text-[13px] font-medium text-brand hover:underline">
                 {tr("Edit this answer")}
               </Link>
             )}
             {res.result === "fallback" && (
-              <Link to={newFaqUrl(q, lang)} className="text-[13px] font-medium text-brand hover:underline">
+              <Link to={newFaqUrl(q, res.lang)} className="text-[13px] font-medium text-brand hover:underline">
                 {tr("Create an FAQ for it")}
               </Link>
             )}
@@ -1512,7 +1512,7 @@ function TestBox() {
                     <li key={t.id}>
                       <Link to={`/admin/faqs/${t.id}`} className="group block">
                         <span className={cn("flex items-baseline justify-between gap-3 text-[13px]", chosen ? "font-semibold" : "text-fg/65")} dir="auto">
-                          <span className={cn("truncate group-hover:text-brand", lang === "ar" && "font-arabic")}>{t.question}</span>
+                          <span className={cn("truncate group-hover:text-brand", isRtl(res.lang) && "font-arabic")}>{t.question}</span>
                           <span className="shrink-0 text-[11px] tabular-nums text-fg/45">{t.score.toFixed(1)}</span>
                         </span>
                         <span className="relative mt-1 block h-1.5 overflow-hidden rounded-full bg-fg/[0.06]">
