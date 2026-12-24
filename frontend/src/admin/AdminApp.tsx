@@ -9,7 +9,7 @@ import { leavePush, syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
 import { useSplash } from "../lib/splash";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
 import { CAREERS_ROUTES } from "./careers/routes";
@@ -86,14 +86,12 @@ function NavRow({ it, collapsed, picked, onNavigate }: { it: NavItem; collapsed:
       aria-current={isActive ? "page" : undefined}
       title={collapsed ? [tr(it.label), waiting].filter(Boolean).join(" · ") : waiting}
       className={cn(
-        "group relative flex items-center rounded-lg text-sm transition-colors",
-        collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3 py-[7px]",
-        isActive ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg",
-        picked && "bg-brand/10 text-fg",
+        "group relative flex items-center text-sm",
+        collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-3 px-3.5 py-[7px]",
+        menuLine(isActive || picked),
       )}
     >
-      {isActive && <motion.span layoutId="nav-dot" className={cn("absolute w-[3px] rounded-full bg-brand", collapsed ? "inset-y-2.5 -start-2" : "inset-y-2 start-0")} />}
-      <Icon name={it.icon} className="h-[18px] w-[18px] shrink-0" />
+      <Icon name={it.icon} className={cn("h-[18px] w-[18px] shrink-0", isActive && "text-brand-600")} />
       {!collapsed && <span className="flex-1 truncate">{tr(it.label)}</span>}
       {count > 0 &&
         (collapsed ? (

@@ -1,4 +1,4 @@
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
 import { SidebarTitle } from "../suite/SuiteShell";
@@ -29,8 +29,8 @@ export function SidebarContent({ me, setCalendars, open }: { me: Me; setCalendar
   const mine = me.calendars.filter((c) => c.access === "owner" && c.kind === "personal");
   const other = me.calendars.filter((c) => !mine.includes(c));
   const layer = (c: Calendar) => (
-    <li key={c.id} className="group flex h-9 items-center rounded-lg hover:bg-fg/[0.04]">
-      <label className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-3 ps-3 text-sm">
+    <li key={c.id} className="group flex h-9 items-center rounded-full transition-colors hover:bg-brand/10 dark:hover:bg-brand/20">
+      <label className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-3 ps-3.5 text-sm">
         <input type="checkbox" checked={c.visible} onChange={() => void toggle(c)} className="peer sr-only" />
         <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand" style={{ borderColor: c.color, background: c.visible ? c.color : "transparent", color: inkOn(c.color) }}>
           {c.visible && <I n="check" className="h-3 w-3" />}
@@ -39,13 +39,13 @@ export function SidebarContent({ me, setCalendars, open }: { me: Me; setCalendar
         {c.owner && <span className="truncate text-xs text-fg/55">{c.owner.name || c.owner.email.split("@")[0]}</span>}
         {c.ics_error && <I n="alert" className="h-[18px] w-[18px] shrink-0 text-danger" />}
       </label>
-      <button type="button" onClick={() => open({ type: "layer", calendar: c })} aria-label={t("Options of {name}", { name: calendarName(c, t) })} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-fg/60 opacity-100 hover:text-fg focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100">
+      <button type="button" onClick={() => open({ type: "layer", calendar: c })} aria-label={t("Options of {name}", { name: calendarName(c, t) })} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-fg/60 opacity-100 hover:text-fg focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100">
         <CalIcon n="more" className="h-4 w-4" />
       </button>
     </li>
   );
   const action = (icon: React.ReactNode, label: string, d: Dialog) => (
-    <button type="button" onClick={() => open(d)} className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-start text-sm text-fg/60 transition-colors hover:bg-fg/[0.04] hover:text-fg">
+    <button type="button" onClick={() => open(d)} className={cn("flex h-9 w-full items-center gap-3 px-3.5 text-start text-sm", menuLine())}>
       {icon}
       <span className="truncate">{label}</span>
     </button>
