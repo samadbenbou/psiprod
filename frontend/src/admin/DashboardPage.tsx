@@ -120,17 +120,6 @@ export function Dashboard() {
     </>
   );
 
-  const quick = [
-    showBiz && { label: "Nouvelle facture", to: "/admin/sales/invoices/new", icon: "invoice" },
-    showBiz && { label: "Nouveau devis", to: "/admin/sales/quotes/new", icon: "quote" },
-    showBiz && { label: "Encaissement", to: "/admin/sales/payments?new=1", icon: "wallet" },
-    showBiz && { label: "Dépense", to: "/admin/purchases/expenses?new=1", icon: "receipt" },
-    showContent && { label: "Nouveau projet", to: "/admin/projects/new", icon: "projects" },
-    can("blog") && { label: "Nouvel article", to: "/admin/posts/new", icon: "texts" },
-    showCareers && { label: "Nouvelle offre", to: "/admin/jobs/new", icon: "briefcase" },
-    can("media") && { label: "Médias", to: "/admin/media", icon: "upload" },
-  ].filter(Boolean) as { label: string; to: string; icon: string }[];
-
   return (
     <>
       {/* In the app the greeting is on the home page. */}
@@ -141,18 +130,6 @@ export function Dashboard() {
           title={tr("{hello}, {name}", { hello, name: user?.name?.split(" ")[0] || "" })}
           description={tr("{date} — voici l’essentiel de PSIPROD.", { date: new Date().toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) })}
         />
-      )}
-
-      {/* On phones they are all in "Create". */}
-      {quick.length > 0 && (
-        <nav aria-label={tr("Actions rapides")} className="-mt-2 mb-6 flex gap-2 overflow-x-auto pb-1 max-lg:hidden">
-          {quick.map((q) => (
-            <Link key={q.to} to={q.to} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-fg/10 bg-surface px-3.5 text-[13px] font-medium hover:border-fg/25 hover:shadow-sm">
-              <Icon name={q.icon} className="h-4 w-4 text-brand-600" />
-              {trNode(q.label)}
-            </Link>
-          ))}
-        </nav>
       )}
 
       {/* ---------------------------------------------------------------- alerts */}

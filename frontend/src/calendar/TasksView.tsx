@@ -18,7 +18,7 @@ import type { CalItem, Calendar, Person, Step } from "./types";
 const dueDay = (e: Placed) => (e.all_day ? e.to - DAY : startOfDay(e.from));
 
 /** Every task on one page, like the Tasks page of Google Calendar: late, today, later, done, with the checklists to tick. */
-export function TasksView({ mine, onMine, people, calendars, tz, now, version, boss, onOpen, onCreate, onChanged }: { mine: boolean; /** Without it the choice between all tasks and mine is shown elsewhere. */ onMine?: (mine: boolean) => void; people: Person[]; calendars: Calendar[]; tz: string; now: number; version: number; boss: boolean; onOpen: (e: Placed) => void; /** Without it the page has no "New task" button of its own. */ onCreate?: () => void; onChanged: () => void }) {
+export function TasksView({ mine, onMine, people, calendars, tz, now, version, boss, onOpen, onChanged }: { mine: boolean; /** Without it the choice between all tasks and mine is shown elsewhere. */ onMine?: (mine: boolean) => void; people: Person[]; calendars: Calendar[]; tz: string; now: number; version: number; boss: boolean; onOpen: (e: Placed) => void; onChanged: () => void }) {
   const t = useT();
   const { call, toast, user } = useSuite();
   const [items, setItems] = useState<CalItem[] | null>(null);
@@ -142,7 +142,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className={cn("flex shrink-0 flex-wrap items-center gap-2 border-b border-fg/[0.07] p-3 md:px-6", !onMine && !onCreate && (mayDelete.length > 0 && !picked ? "max-sm:hidden" : "hidden"))}>
+      <div className={cn("flex shrink-0 flex-wrap items-center gap-2 border-b border-fg/[0.07] p-3 md:px-6", !onMine && (mayDelete.length > 0 && !picked ? "max-sm:hidden" : "hidden"))}>
         {onMine && (
           <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 p-1">
             {[false, true].map((m) => (
@@ -155,12 +155,6 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
         {mayDelete.length > 0 && !picked && (
           <Button variant="ghost" onClick={() => setPicked(new Set())} className="ms-auto max-sm:hidden">
             {t("Select")}
-          </Button>
-        )}
-        {onCreate && (
-          <Button onClick={onCreate} className={cn(mayDelete.length > 0 && !picked ? "max-sm:ms-auto" : "ms-auto")}>
-            <I n="plus" />
-            {t("New task")}
           </Button>
         )}
       </div>

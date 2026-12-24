@@ -44,7 +44,7 @@ export function MessageView({
         {movable && <MoveSelect folders={folders.filter((f) => f.id !== place.id)} category={place.folder === "inbox" && email.direction === "inbound" ? ((email.category || "primary") as Category) : undefined} onMove={(id) => onAction("move", id)} onCategory={onAction} />}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-5 md:px-6 lg:pb-24">
         <div className="mx-auto max-w-4xl">
           <h1 className="text-xl font-bold tracking-tight" dir="auto">{email.subject || t("(no subject)")}</h1>
           {email.folder === "scheduled" && email.scheduled_send_at && (

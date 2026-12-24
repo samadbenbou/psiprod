@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { setAssistantOpen, useAssistant } from "../admin/assistant/store";
+import { setAssistantOpen, shortcutLabel, useAssistant } from "../admin/assistant/store";
+import { cn } from "../lib/utils";
 import { Sparkles } from "./Sparkles";
 
 /** Class of the top bar on phones: the color of the page, so that only the search stands out. */
@@ -29,13 +30,13 @@ export function PhoneBar({ start, search, onSearch, account, bell, assistant }: 
   );
 }
 
-/** Opens PSI Assistant. On phones it takes the place of the round button that floats over the page. */
-export function AssistantButton() {
+/** Opens PSI Assistant. `bar`: in the top bar of computers, a square like the buttons beside it. */
+export function AssistantButton({ bar }: { bar?: boolean }) {
   const { enabled } = useAssistant();
   if (!enabled) return null;
   return (
-    <button type="button" onClick={() => setAssistantOpen(true)} aria-label="PSI Assistant" title="PSI Assistant" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-brand-600 active:bg-brand/10">
-      <Sparkles still className="h-7 w-7" />
+    <button type="button" onClick={() => setAssistantOpen(true)} aria-label="PSI Assistant" title={bar ? `PSI Assistant (${shortcutLabel()})` : "PSI Assistant"} data-assistant-button="" className={cn("grid h-10 w-10 shrink-0 place-items-center text-brand-600", bar ? "rounded-xl border border-fg/10 bg-surface hover:border-fg/20" : "rounded-full active:bg-brand/10")}>
+      <Sparkles still className={bar ? "h-6 w-6" : "h-7 w-7"} />
     </button>
   );
 }

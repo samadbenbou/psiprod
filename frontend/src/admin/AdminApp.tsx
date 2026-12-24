@@ -37,10 +37,9 @@ import { UsersPage } from "./UsersPage";
 import { RESOURCES, ResourceEditor, ResourceList } from "./resources";
 import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
-import { THEMES, useStoredState, useTheme } from "./theme";
+import { useStoredState, useTheme } from "./theme";
 import { FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
-import { applyUiLang, setUiLangGuard, tr, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
-import { LangMenu } from "./LangSwitch";
+import { applyUiLang, setUiLangGuard, tr, uiDir, useUiLang } from "./i18n";
 
 const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...ACCOUNTING_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
@@ -271,7 +270,9 @@ function AccountMenu({ phone }: { phone?: boolean }) {
   );
 }
 
-function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<typeof useTheme> }) {
+/** Computers. Language and appearance are in Mon compte. */
+function TopBar({ onSearch }: { onSearch: () => void }) {
+  const { has } = useAdmin();
   const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
@@ -282,53 +283,8 @@ function TopBar({ onSearch, theme }: { onSearch: () => void; theme: ReturnType<t
         <kbd className="rounded border border-fg/15 px-1.5 py-0.5 text-[10px] font-medium">{isMac ? "⌘" : tr("Ctrl")} K</kbd>
       </button>
       <div className="ms-auto flex items-center gap-2">
-        <CreateMenu />
         <NotificationBell />
-        {/* In the app: only in Mon compte. */}
-        {!inApp && (
-          <>
-            <Dropdown
-              button={(_open, toggle) => (
-                <button type="button" onClick={toggle} className="flex h-10 items-center gap-1.5 rounded-xl border border-fg/10 bg-surface px-2.5 text-fg/65 hover:text-fg" title={tr("Langue de l'interface")} aria-label={tr("Langue de l'interface")}>
-                  <Icon name="languages" className="h-[18px] w-[18px]" />
-                  <span className="text-xs font-bold">{UI_LANGS.find((l) => l.code === uiLang())?.short}</span>
-                </button>
-              )}
-            >
-              {(close) => <LangMenu onPick={close} />}
-            </Dropdown>
-            <Dropdown
-              button={(_open, toggle) => (
-                <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center rounded-xl border border-fg/10 bg-surface text-fg/65 hover:text-fg" title={tr("Thème")} aria-label={tr("Thème")}>
-                  <Icon name={theme.dark ? "moon" : "sun"} className="h-[18px] w-[18px]" />
-                </button>
-              )}
-            >
-              {(close) => (
-                <div className="p-1">
-                  <p className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-fg/40">{tr("Apparence")}</p>
-                  {THEMES.map((t) => (
-                    <button
-                      key={t.value}
-                      type="button"
-                      onClick={() => {
-                        theme.setPref(t.value);
-                        close();
-                      }}
-                      className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine(theme.pref === t.value))}
-                    >
-                      <Icon name={t.icon} className="h-4 w-4" /> <span className="flex-1 text-start">{tr(t.label)}</span>
-                      {theme.pref === t.value && <Icon name="check" className="h-4 w-4 text-brand" />}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </Dropdown>
-          </>
-        )}
-        <a href="/" target="_blank" rel="noreferrer" className="grid h-10 w-10 place-items-center rounded-xl border border-fg/10 bg-surface text-fg/65 hover:text-fg" title={tr("Voir le site")} aria-label={tr("Voir le site")}>
-          <Icon name="globe" className="h-[18px] w-[18px]" />
-        </a>
+        {has("assistant") && <AssistantButton bar />}
         <AccountMenu />
       </div>
     </div>
@@ -398,10 +354,10 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   useEffect(() => {
     keepPage(location);
   }, [location]);
-  // "Create" on phones: not over a form being filled in, nor over the reply field of the live chat.
+  // "Create": not over a form being filled in, nor over the reply field of the live chat.
   const creating = !account && !/\/(new|\d+)(\/|$)|^\/admin\/chat/.test(location.pathname);
   const sheet = useSheet(location.pathname);
-  const theme = useTheme();
+  useTheme();
   const [unread, setUnread] = useState(0);
   const [menu, setMenu] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -510,7 +466,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
           )}
         </AnimatePresence>
         <CommandPalette open={palette} onClose={() => setPalette(false)} />
-        {creating && <CreateMenu floating />}
+        {creating && <CreateMenu />}
         {/* The app has its own, on every tab (mobile/AppAssistant.tsx). */}
         {!inApp && features.includes("assistant") && (
           <Suspense fallback={null}>
@@ -521,9 +477,9 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
         )}
 
         <main className={cn("app-scroll transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", collapsed ? "lg:ps-[76px]" : "lg:ps-64")}>
-          <TopBar onSearch={() => setPalette(true)} theme={theme} />
+          <TopBar onSearch={() => setPalette(true)} />
           {/* In the app, the title is at the same height as in Mail, Calendar and Tasks. */}
-          <div className={cn("mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10", creating && "max-lg:pb-24", inApp && !account && "max-lg:pt-4")} onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
+          <div className={cn("mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10", creating && "pb-24 lg:pb-28", inApp && !account && "max-lg:pt-4")} onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
             <Sheet key={sheet} up={!!sheet}>
               <Suspense fallback={<Loading />}>
                 <Routes key={round}>

@@ -75,7 +75,7 @@ export function SubscriptionsPage({ query, onChanged }: { query: string; onChang
   const list = items.filter((s) => !q || `${s.name} ${s.address}`.toLowerCase().includes(q));
   const day = (d: string) => utcDate(d).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 lg:px-10 lg:pb-8">
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 lg:px-10">
       <p className="mb-4 max-w-2xl text-sm text-fg/65">{t("Newsletters and platforms that write to this address. Unsubscribe, or block a sender to send its next messages to spam.")}</p>
       {list.length === 0 && <p className="rounded-2xl border border-dashed border-fg/[0.15] p-8 text-center text-sm text-fg/65">{t(q ? "No subscriptions match" : "No subscriptions yet. They appear here when a newsletter or a platform writes to you.")}</p>}
       <ul className={cn(list.length > 0 && cardCls)}>

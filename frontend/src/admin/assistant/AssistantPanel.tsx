@@ -1,15 +1,13 @@
 /**
- * PSI Assistant, the floating AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
- * - Round button at the bottom end of the screen (raised above sticky save bars and dialog footers). It can be dragged
- *   anywhere, or moved with the arrow keys; the place is remembered on this device. Dropped on the cross that shows in the
- *   middle while it is dragged, it is hidden until the next visit.
+ * PSI Assistant, the AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
+ * - Opened from the top bar (AssistantButton in components/PhoneBar.tsx), beside the bell.
  * - Large window on desktop (or a panel on the side, beside the open form or page), full screen on phones. Ctrl/Cmd + J toggles it.
  * - Voice: a screen of its own (Orb.tsx, VoiceStage) while the user speaks and the answer is prepared.
  * - "Désactiver l’assistant" hides everything (remembered in this browser); turn it back on in Mon compte or with
  *   Ctrl/Cmd + J. Every action stays available manually.
  */
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../../lib/api";
 import { Sparkles } from "../../components/Sparkles";
@@ -23,7 +21,7 @@ import { AIcon } from "./icons";
 import { Orb, VoiceStage } from "./Orb";
 import { downscale, type Shot } from "./image";
 import { useSpeech, type SpeechError } from "./speech";
-import { hideButton, loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, setAssistantWide, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
+import { loadAiStatus, openForm, setAssistantEnabled, setAssistantOpen, setAssistantWide, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
 
 type Img = { url: string; base64?: string; blob?: Blob };
 type Retry = { text: string; images: Img[]; heard?: string[] };
@@ -78,173 +76,6 @@ function useMobile() {
   return m;
 }
 
-/** How much to raise the round button so it never covers "Create", a sticky save bar or a dialog footer. `at`: where the user put it; only "Create" is avoided there. */
-function useLift(active: boolean, mobile: boolean, at?: { left: number; top: number } | null) {
-  const [lift, setLift] = useState(0);
-  const left = at?.left;
-  const top = at?.top;
-  const placed = at !== null && at !== undefined;
-  useEffect(() => {
-    if (!active) return;
-    let raf = 0;
-    let later = 0;
-    const measure = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      const vw = window.innerWidth;
-      const size = mobile ? 48 : 56;
-      const gap = mobile ? 16 : 24;
-      const rtl = document.documentElement.dir === "rtl";
-      const x1 = left ?? (rtl ? gap : vw - gap - size);
-      const x2 = x1 + size;
-      const base = top === undefined ? vh - gap : top + size;
-      let bottom = base;
-      // From the bottom up: the button climbs over one, then over the next.
-      [...document.querySelectorAll<HTMLElement>(placed ? ".create-button" : ".create-button, .sticky.bottom-4, [role=dialog] footer, [data-assistant-avoid]")]
-        .filter((el) => !el.closest("[data-assistant-panel]"))
-        .map((el) => el.getBoundingClientRect())
-        .filter((r) => r.width && r.height && r.right >= x1 - 8 && r.left <= x2 + 8)
-        .sort((a, b) => b.bottom - a.bottom)
-        .forEach((r) => {
-          if (r.top < bottom + 4 && r.bottom > bottom - size - 8) bottom = r.top - 12;
-        });
-      const need = base - bottom;
-      setLift((v) => (Math.abs(v - need) > 1 ? Math.max(0, Math.round(need)) : v));
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(measure);
-      window.clearTimeout(later);
-      later = window.setTimeout(measure, 350); // after dialog / bar animations
-    };
-    schedule();
-    const mo = new MutationObserver(schedule);
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
-    window.addEventListener("scroll", schedule, { capture: true, passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      mo.disconnect();
-      window.removeEventListener("scroll", schedule, { capture: true });
-      window.removeEventListener("resize", schedule);
-      cancelAnimationFrame(raf);
-      window.clearTimeout(later);
-    };
-  }, [active, mobile, left, top, placed]);
-  return lift;
-}
-
-const EDGE = 8;
-const clamp = (v: number, min: number, max: number) => Math.min(Math.max(min, max), Math.max(min, v));
-
-/** The area where the round button can go: below the status bar and above the tab bar of the app. */
-function buttonArea(size: number) {
-  const top = (parseFloat(getComputedStyle(document.body).paddingTop) || 0) + EDGE;
-  const bar = document.querySelector("[data-assistant-avoid]")?.getBoundingClientRect();
-  const bottom = bar?.height ? bar.top : window.innerHeight;
-  return { left: EDGE, top, width: Math.max(1, document.documentElement.clientWidth - size - 2 * EDGE), height: Math.max(1, bottom - size - EDGE - top) };
-}
-
-/** Where the button is when it is on the cross: in the middle, at the bottom of its area. */
-function crossPlace(size: number) {
-  const a = buttonArea(size);
-  return { left: (document.documentElement.clientWidth - size) / 2, top: a.top + a.height - 44 };
-}
-
-/** Dragging of the round button. `at` is its position once the user has moved it. */
-function useDrag(mobile: boolean, active: boolean) {
-  const { places } = useAssistant();
-  const key = mobile ? "phone" : "desktop";
-  const place = places[key];
-  const size = mobile ? 48 : 56;
-  const [live, setLive] = useState<{ left: number; top: number } | null>(null);
-  const [onCross, setOnCross] = useState(false);
-  const [, redraw] = useState(0);
-  const from = useRef<{ id: number; x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
-  const dragged = useRef(false);
-
-  useEffect(() => {
-    if (!active || !place) return;
-    const h = () => redraw((n) => n + 1);
-    // Once more after the first paint: the tab bar of the app may be drawn after the button.
-    const t = window.setTimeout(h, 400);
-    window.addEventListener("resize", h);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener("resize", h);
-    };
-  }, [active, place]);
-
-  const within = (left: number, top: number) => {
-    const a = buttonArea(size);
-    return { left: clamp(left, a.left, a.left + a.width), top: clamp(top, a.top, a.top + a.height) };
-  };
-  const save = (p: { left: number; top: number }) => {
-    const a = buttonArea(size);
-    placeButton(key, { x: clamp((p.left - a.left) / a.width, 0, 1), y: clamp((p.top - a.top) / a.height, 0, 1) });
-  };
-
-  let at = live;
-  if (!at && place) {
-    const a = buttonArea(size);
-    at = { left: a.left + place.x * a.width, top: a.top + place.y * a.height };
-  }
-
-  const finish = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    const f = from.current;
-    if (!f || f.id !== e.pointerId) return;
-    from.current = null;
-    if (onCross && e.type === "pointerup") hideButton();
-    else if (f.moved && live && !onCross) save(live);
-    setLive(null);
-    setOnCross(false);
-  };
-
-  return {
-    at,
-    dragging: !!live,
-    onCross,
-    /** True once after a drag: the click that ends it must not open the panel. */
-    wasDragged: () => {
-      const v = dragged.current;
-      dragged.current = false;
-      return v;
-    },
-    handlers: {
-      onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
-        dragged.current = false;
-        if (e.button !== 0 || from.current) return;
-        const b = e.currentTarget;
-        const r = b.getBoundingClientRect();
-        // From the centre: the button may be scaled at this moment.
-        from.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left + r.width / 2 - size / 2, top: r.top + r.height / 2 - size / 2, moved: false };
-        b.setPointerCapture(e.pointerId);
-      },
-      onPointerMove: (e: ReactPointerEvent<HTMLButtonElement>) => {
-        const f = from.current;
-        if (!f || f.id !== e.pointerId) return;
-        const dx = e.clientX - f.x;
-        const dy = e.clientY - f.y;
-        if (!f.moved && Math.hypot(dx, dy) < 8) return;
-        f.moved = true;
-        dragged.current = true;
-        const p = within(f.left + dx, f.top + dy);
-        const c = crossPlace(size);
-        const near = Math.hypot(p.left - c.left, p.top - c.top) < 64;
-        setOnCross(near);
-        setLive(near ? c : p);
-      },
-      onPointerUp: finish,
-      onPointerCancel: finish,
-      onKeyDown: (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-        const step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
-        if (!step || e.ctrlKey || e.metaKey || e.altKey) return;
-        e.preventDefault();
-        const r = e.currentTarget.getBoundingClientRect();
-        save(within(r.left + r.width / 2 - size / 2 + step[0], r.top + r.height / 2 - size / 2 + step[1]));
-      },
-    },
-  };
-}
-
 const SPEECH_ERRORS: Record<SpeechError, string> = {
   unsupported: "La dictée vocale n’est pas disponible dans ce navigateur. Utilisez Chrome, Edge ou Safari, ou le micro du clavier de votre téléphone.",
   "not-allowed": "Accès au micro refusé. Autorisez le micro pour ce site dans les réglages du navigateur.",
@@ -263,10 +94,8 @@ const SHORTCUTS: { to: string; icon: string; label: string; need: "biz" | "staff
 /* ------------------------------------------------------------------ main */
 
 export default function AssistantPanel() {
-  const { enabled, hidden, open } = useAssistant();
-  const fb = useFeedback();
+  const { enabled, open } = useAssistant();
   const mobile = useMobile();
-  const fabRef = useRef<HTMLButtonElement>(null);
 
   // Ctrl/Cmd + J: open / close (and turn the assistant back on when it was switched off).
   useEffect(() => {
@@ -282,80 +111,13 @@ export default function AssistantPanel() {
     return () => window.removeEventListener("keydown", h);
   }, [enabled, open]);
 
-  const shown = enabled && !open && !hidden;
-  const drag = useDrag(mobile, shown);
-  const lift = useLift(shown && !drag.dragging, mobile, drag.at);
-  const at = drag.at && { left: drag.at.left, top: drag.at.top - (drag.dragging ? 0 : lift) };
-
-  // Dropped on the cross.
-  const was = useRef(hidden);
-  useEffect(() => {
-    if (hidden && !was.current) fb.success(tr("Assistant fermé. Il revient à la prochaine ouverture, ou dans Mon compte."));
-    was.current = hidden;
-  }, [hidden, fb]);
-
   const close = useCallback(() => {
     setAssistantOpen(false);
-    window.setTimeout(() => fabRef.current?.focus(), 50);
+    window.setTimeout(() => [...document.querySelectorAll<HTMLElement>("[data-assistant-button]")].find((b) => b.offsetWidth)?.focus(), 50);
   }, []);
 
   if (!enabled) return null;
-  return (
-    <>
-      <AnimatePresence>
-        {drag.dragging && <Cross key="cross" size={mobile ? 48 : 56} on={drag.onCross} />}
-      </AnimatePresence>
-      <AnimatePresence>
-        {shown && (
-          <motion.button
-            ref={fabRef}
-            type="button"
-            key="fab"
-            initial={{ opacity: 0, scale: 0.7 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.7 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            onClick={() => !drag.wasDragged() && setAssistantOpen(true)}
-            {...drag.handlers}
-            // Phones may skip the click of the first tap after a drag, so a finger opens the panel itself (and no click follows).
-            onTouchEnd={(e) => {
-              e.preventDefault();
-              if (!drag.wasDragged()) setAssistantOpen(true);
-            }}
-            style={at ?? { bottom: `max(calc(env(safe-area-inset-bottom, 0px) + ${mobile ? 16 : 24}px), ${(mobile ? 16 : 24) + lift}px)` }}
-            className={cn(
-              // On phones the assistant opens from the top bar (components/PhoneBar.tsx).
-              "psi-fab group fixed max-lg:hidden z-[105] grid touch-none select-none place-items-center rounded-full text-white shadow-[0_12px_30px_-8px_rgba(237,33,35,0.65)] transition-[bottom,transform] duration-300",
-              !drag.at && "end-4 sm:end-6",
-              drag.dragging ? cn("cursor-grabbing", drag.onCross ? "invisible" : "scale-110") : "hover:scale-105 active:scale-95",
-              mobile ? "h-12 w-12" : "h-14 w-14",
-            )}
-            aria-label={tr("Ouvrir PSI Assistant ({key})", { key: shortcutLabel() })}
-            title={tr("PSI Assistant ({key}) · glissez pour le déplacer", { key: shortcutLabel() })}
-          >
-            <span className="psi-fab-ping" aria-hidden="true" />
-            <span className="psi-fab-ring" aria-hidden="true" />
-            <span className="psi-fab-face" aria-hidden="true" />
-            <Sparkles className={cn("relative", mobile ? "h-6 w-6" : "h-7 w-7")} />
-          </motion.button>
-        )}
-      </AnimatePresence>
-      <AnimatePresence>{open && <Panel key="panel" mobile={mobile} onClose={close} />}</AnimatePresence>
-    </>
-  );
-}
-
-/** The cross shown while the button is dragged: dropping the button there closes it. */
-function Cross({ size, on }: { size: number; on: boolean }) {
-  const { left, top } = crossPlace(size);
-  return (
-    <motion.div className="pointer-events-none fixed inset-0 z-[104]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} aria-hidden="true">
-      <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-ink/70 to-transparent" />
-      <div style={{ left: left + size / 2, top: top + size / 2 }} className={cn("absolute grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-white shadow-xl transition-[scale,background-color] duration-200", on ? "scale-125 border-white bg-brand" : "border-white/70 bg-ink/80")}>
-        <Icon name="x" className="h-7 w-7" />
-      </div>
-    </motion.div>
-  );
+  return <AnimatePresence>{open && <Panel key="panel" mobile={mobile} onClose={close} />}</AnimatePresence>;
 }
 
 /* ------------------------------------------------------------------ panel */
@@ -411,8 +173,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   useEffect(() => saveChat(msgs), [msgs]);
   useEffect(() => {
     // On phones the keyboard would cover the microphone and the suggestions.
-    if (!mobile) taRef.current?.focus();
-    else rootRef.current?.focus();
+    ((!mobile && taRef.current) || rootRef.current)?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Keep the latest message in view.

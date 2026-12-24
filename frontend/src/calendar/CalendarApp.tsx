@@ -366,7 +366,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            cta={simple ? {
+            cta={view === "tasks" ? {
               label: t("New task"),
               icon: "plus",
               ...(boss
@@ -407,7 +407,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               onConnect: () => setDialog({ type: "sync" }),
               children: (
                 <>
-                  {inApp && <QuickLink icon="language" label={t("Language, theme and notifications")} onClick={() => void navigate("/mail/settings")} />}
+                  <QuickLink icon="language" label={t("Language, theme and notifications")} onClick={() => void navigate("/mail/settings")} />
                   <QuickRow icon="calendar" label={t("Week starts on")}>
                     <select aria-label={t("Week starts on")} value={s.week_start} onChange={(e) => void saveSettings({ week_start: Number(e.target.value) as 0 | 1 | 6 })} className="h-8 cursor-pointer rounded-lg bg-raised px-1 text-sm font-medium text-brand-600 outline-none">
                       {[1, 0, 6].map((d) => (
@@ -433,7 +433,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className={cn(MAIN, view === "month" && "max-lg:pb-20")} aria-busy={state === "loading"}>
+        <main className={cn(MAIN, view === "month" && "pb-20 lg:pb-24")} aria-busy={state === "loading"}>
           <section className={cn(cardCls, CARD, "flex flex-col")}>
           {!wide && view !== "tasks" && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">
@@ -452,7 +452,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             </div>
           )}
           {view === "tasks" ? (
-            <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={simple ? undefined : () => newEvent()} onChanged={refresh} />
+            <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onChanged={refresh} />
           ) : view === "month" ? (
             <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
           ) : view === "agenda" ? (

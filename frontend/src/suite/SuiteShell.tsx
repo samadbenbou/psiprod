@@ -1,10 +1,11 @@
-import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Children, createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { inApp } from "../lib/app-mode";
 import { useMyAdmin, useMyPhoto } from "../lib/my-admin";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
+import { OptionalPart } from "../components/PageError";
 import { CreateButton } from "../components/CreateButton";
 import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { useMove } from "../lib/motion";
@@ -13,11 +14,11 @@ import { Logo, LogoMark } from "../components/Logo";
 import { Photo, initialsOf } from "../components/Photo";
 import { I } from "./icons";
 import { NoticeBell } from "./NoticeBell";
-import { LANG_LABELS, type Lang } from "./lang";
 import { useSuite, type SuiteApp } from "./session";
 import { useSuiteT } from "./strings";
-import type { Theme } from "./theme";
-import { Button, IconButton, Toggle, useDismiss } from "./ui";
+import { IconButton, Toggle, useDismiss } from "./ui";
+
+const AppAssistant = lazy(() => import("../mobile/AppAssistant").then((m) => ({ default: m.AppAssistant })));
 
 export type SuiteView = SuiteApp | "contacts";
 const HREF: Record<SuiteView, string> = { mail: "/mail", calendar: "/calendar", contacts: "/mail/contacts" };
@@ -50,6 +51,8 @@ const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void; /** 
 export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () => void) => ReactNode; header: (openMenu: () => void) => ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_suite_sidebar_collapsed", false);
+  const { settings: prefs } = useSuite();
+  const assistant = !!useMyAdmin()?.features.includes("assistant");
   const location = useLocation();
   useEffect(() => keepPage(location), [location]);
   useEffect(() => {
@@ -77,6 +80,14 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
         {header(() => setOpen(true))}
         {children}
       </div>
+      {/* The app has its own, on every tab (mobile/MobileShell.tsx). */}
+      {!inApp && assistant && (
+        <Suspense fallback={null}>
+          <OptionalPart>
+            <AppAssistant lang={prefs.language} />
+          </OptionalPart>
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -259,15 +270,15 @@ export function SidebarItem({ icon, color, label, active, count, highlight, onCl
 
 const barBtn = "h-10 shrink-0 items-center rounded-xl border border-fg/10 bg-surface text-fg/65 transition-colors hover:text-fg";
 
-/** Main button of the top bar: one action, or a menu of what can be created. */
+/** Main button of the page: one action, or a menu of what can be created. */
 export type Cta = { label: string; icon: string } & ({ onClick: () => void; menu?: undefined } | { menu: { label: string; hint?: string; icon: string; onClick: () => void }[]; onClick?: undefined });
 
 /**
- * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
+ * Top bar of the admin: search (`children`), notifications, assistant, settings and account.
  * Under it, the page title with its own buttons (`actions`).
  * On phones the bar is one long search, as in the admin (components/PhoneBar.tsx), that opens the field over it;
- * the main button is at the bottom of the screen, the views of the page (`tabs`) are under the title, and the settings are in the side menu.
- * In the app, language and theme are only in the settings.
+ * the views of the page (`tabs`) are under the title, and the settings are in the side menu.
+ * The main button (`cta`) is at the bottom of the screen; language and theme are only in the settings.
  */
 export function SuiteHeader({
   title,
@@ -296,10 +307,10 @@ export function SuiteHeader({
   settings: QuickSettingsProps;
 }) {
   const t = useSuiteT();
-  const { user, settings: prefs, saveSettings, toast } = useSuite();
-  const save = (patch: Parameters<typeof saveSettings>[0]) => void saveSettings(patch).catch(() => toast(t("Network error. Check your connection and try again."), "err"));
+  const { user } = useSuite();
   const wide = useWide();
-  const admin = useMyAdmin();
+  // The assistant follows the admin account signed in on this device (mobile/AppAssistant.tsx).
+  const assistant = !!useMyAdmin()?.features.includes("assistant");
   // The home page of the app opens the search of Mail this way.
   const [searching, setSearching] = useState(!!(useLocation().state as { search?: boolean } | null)?.search);
   const search = useRef<HTMLDivElement>(null);
@@ -313,7 +324,6 @@ export function SuiteHeader({
     setSearching(false);
     onSearchClose?.();
   };
-  const dark = document.documentElement.classList.contains("admin-dark");
   return (
     <header className="app-bar-space shrink-0">
       <div className={wide ? "flex h-16 items-center gap-2 border-b border-fg/[0.07] bg-canvas px-10" : phoneBarCls}>
@@ -334,40 +344,14 @@ export function SuiteHeader({
               </Link>
             }
             bell={<NoticeBell />}
-            /* The assistant follows the admin account in the app only (mobile/AppAssistant.tsx). */
-            assistant={inApp && admin?.features.includes("assistant") && <AssistantButton />}
+            assistant={assistant && <AssistantButton />}
           />
         ) : (
           <>
             <div className="flex min-w-0 max-w-md flex-1">{children}</div>
             <div className="ms-auto flex items-center gap-2">
-              {cta && (
-                /* One width for "New message" and "Create", so nothing moves between Mail and Calendar. */
-                <CtaButton cta={cta} className="min-w-[200px]" />
-              )}
               <NoticeBell />
-              {!inApp && (
-                <>
-                  <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
-                    {(close) =>
-                      (Object.entries(LANG_LABELS) as [Lang, string][]).map(([v, l]) => (
-                        <Choice key={v} on={prefs.language === v} onClick={() => (close(), save({ language: v }))} lead={<span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{SHORT[v]}</span>}>
-                          {l}
-                        </Choice>
-                      ))
-                    }
-                  </Menu>
-                  <Menu label={t("Theme")} title={t("Theme")} className={cn(barBtn, "hidden w-10 justify-center sm:flex")} button={<I n={dark ? "moon" : "sun"} />}>
-                    {(close) =>
-                      THEMES.map(([v, l, icon]) => (
-                        <Choice key={v} on={prefs.theme === v} onClick={() => (close(), save({ theme: v }))} lead={<I n={icon} className="h-4 w-4" />}>
-                          {t(l)}
-                        </Choice>
-                      ))
-                    }
-                  </Menu>
-                </>
-              )}
+              {assistant && <AssistantButton bar />}
               <QuickSettings {...settings} />
               <ProfileMenu onSettings={settings.onAllSettings} />
             </div>
@@ -382,7 +366,7 @@ export function SuiteHeader({
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
         {!wide && tabs}
       </div>
-      {!wide && cta && !reading && <PhoneCreate cta={cta} />}
+      {cta && (wide || !reading) && <Create cta={cta} />}
     </header>
   );
 }
@@ -402,26 +386,7 @@ export function HeaderTabs<T extends string>({ label, tabs, value, onChange, cla
   );
 }
 
-function CtaButton({ cta, className }: { cta: Cta; className: string }) {
-  const [open, setOpen] = useState(false);
-  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
-  return (
-    <div ref={ref} className="relative shrink-0">
-      <Button variant="primary" onClick={cta.onClick ?? (() => setOpen(!open))} aria-expanded={cta.menu && open} aria-haspopup={cta.menu && "menu"} className={className}>
-        <I n={cta.icon} />
-        {cta.label}
-        {cta.menu && <I n="chevronDown" className="h-4 w-4" />}
-      </Button>
-      {open && !!cta.menu?.length && (
-        <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)]")}>
-          <CtaMenu menu={cta.menu} close={() => setOpen(false)} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function PhoneCreate({ cta }: { cta: Cta }) {
+function Create({ cta }: { cta: Cta }) {
   const t = useSuiteT();
   const { menu } = cta;
   return <CreateButton icon={<I n={cta.icon} className="h-5 w-5" />} label={t("Create")} title={cta.label} onClick={cta.onClick} menu={!cta.onClick && menu ? (close) => <CtaMenu menu={menu} close={close} /> : undefined} />;
@@ -434,8 +399,8 @@ function CtaMenu({ menu, close }: { menu: NonNullable<Cta["menu"]>; close: () =>
         <I n={m.icon} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[17px] font-medium lg:text-sm">{m.label}</span>
-        {m.hint && <span className="block text-[13px] leading-snug text-fg/60 lg:text-xs">{m.hint}</span>}
+        <span className="block text-[17px] font-medium">{m.label}</span>
+        {m.hint && <span className="block text-[13px] leading-snug text-fg/60">{m.hint}</span>}
       </span>
     </button>
   ));
@@ -454,39 +419,7 @@ export function useWide() {
   return wide;
 }
 
-const SHORT: Record<Lang, string> = { en: "EN", fr: "FR", ar: "ع" };
-const THEMES: [Theme, string, string][] = [["light", "Light", "sun"], ["dark", "Dark", "moon"], ["system", "System", "monitor"]];
-
-/** Button of the top bar that opens a small menu. */
-function Menu({ label, title, button, className, children }: { label: string; title: string; button: ReactNode; className: string; children: (close: () => void) => ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
-  return (
-    <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-label={label} title={title} aria-expanded={open} className={className}>
-        {button}
-      </button>
-      {open && (
-        <div className={cn(panelCls, "absolute end-0 top-full mt-2 min-w-[230px]")}>
-          <p className="px-3 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{title}</p>
-          {children(() => setOpen(false))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 const panelCls = "pop-in z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
-
-function Choice({ on, onClick, lead, children }: { on: boolean; onClick: () => void; lead: ReactNode; children: ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} aria-pressed={on} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine(on))}>
-      {lead}
-      <span className="flex-1 text-start">{children}</span>
-      {on && <I n="check" className="h-4 w-4 text-brand" />}
-    </button>
-  );
-}
 
 export function UserAvatar({ name, className }: { name: string; className: string }) {
   return (
@@ -511,10 +444,8 @@ export type QuickSettingsProps = {
 
 export function QuickSettings({ onAllSettings, onConnect, children }: QuickSettingsProps) {
   const t = useSuiteT();
-  const { settings, saveSettings, toast } = useSuite();
   const [open, setOpen] = useState(false);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
-  const save = (patch: Parameters<typeof saveSettings>[0]) => saveSettings(patch).catch(() => toast(t("Network error. Check your connection and try again."), "err"));
   const go = (fn: () => void) => () => {
     setOpen(false);
     fn();
@@ -529,17 +460,6 @@ export function QuickSettings({ onAllSettings, onConnect, children }: QuickSetti
           {children && (
             <>
               {children}
-              <Divider />
-            </>
-          )}
-          {!inApp && (
-            <>
-              <QuickRow icon="contrast" label={t("Theme")}>
-                <QuickSelect label={t("Theme")} value={settings.theme} onChange={(v) => void save({ theme: v as Theme })} options={[["system", t("System")], ["dark", t("Dark")], ["light", t("Light")]]} />
-              </QuickRow>
-              <QuickRow icon="language" label={t("Language")}>
-                <QuickSelect label={t("Language")} value={settings.language} onChange={(v) => void save({ language: v as Lang })} options={Object.entries(LANG_LABELS)} />
-              </QuickRow>
               <Divider />
             </>
           )}
@@ -567,18 +487,6 @@ export function QuickToggle({ icon, label, checked, onChange }: { icon: string; 
     <QuickRow icon={icon} label={label}>
       <Toggle checked={checked} onChange={onChange} label={label} />
     </QuickRow>
-  );
-}
-
-function QuickSelect({ label, value, options, onChange }: { label: string; value: string; options: string[][]; onChange: (v: string) => void }) {
-  return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 cursor-pointer rounded-lg bg-surface px-1 text-sm font-medium text-brand-600 outline-none focus-visible:ring-2 focus-visible:ring-brand">
-      {options.map(([v, l]) => (
-        <option key={v} value={v}>
-          {l}
-        </option>
-      ))}
-    </select>
   );
 }
 

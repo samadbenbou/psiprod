@@ -122,11 +122,9 @@
   html.admin-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
   html.admin-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
   html.admin-mode ::-webkit-scrollbar-track { background: transparent; }
-  /* Rows of buttons that slide sideways: no scroll bar under them on phones. Tables are not flex and keep theirs. */
-  @media (max-width: 1023px) {
-    html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto { scrollbar-width: none; }
-    html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto::-webkit-scrollbar { display: none; }
-  }
+  /* Rows of buttons that slide sideways: no scroll bar under them. Tables are not flex and keep theirs. */
+  html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto { scrollbar-width: none; }
+  html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto::-webkit-scrollbar { display: none; }
   /* Solid colors behind text-white/N, text-ink/N and text-fg/N in Arabic (see solidArabicText in vite.config.ts). */
   [dir="rtl"] { --text-over-white: var(--color-ink); --text-over-ink: #fff; --text-over-fg: var(--color-surface); }
   [dir="rtl"] .bg-brand { --text-over-white: var(--color-brand); --text-over-ink: var(--color-brand); }
@@ -348,7 +346,7 @@ ul:has(> [data-picking]), main:has([data-picking]) { padding-bottom: 88px; }
 html:is(.admin-mode, .webmail-mode) :is(button, a[href]):not([class*="transition-["], [class*="transition-transform"], [class*="transition-all"]) {
   transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-html:is(.admin-mode, .webmail-mode) button:active:not(:disabled, .w-full, .psi-fab) { scale: 0.93; }
+html:is(.admin-mode, .webmail-mode) button:active:not(:disabled, .w-full) { scale: 0.93; }
 html:is(.admin-mode, .webmail-mode) :is(a[href], button.w-full):active:not(:disabled) { scale: 0.98; }
 
 /* The line of "Create" under the finger. */
@@ -359,11 +357,7 @@ html:is(.admin-mode, .webmail-mode) :is(a[href], button.w-full):active:not(:disa
 .pop-in { animation: pop-in 0.18s cubic-bezier(0.32, 0.72, 0, 1); transform-origin: top; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
 
-/* The assistant's round button is not over the introduction, nor over the page while something is typed in the app. */
-html.app-typing .psi-fab,
-body:has(.onboarding) .psi-fab { display: none; }
-
-/* The "Create" button of phones leaves the place to a save bar, to the actions on selected lines and to the keyboard. */
+/* The "Create" button leaves the place to a save bar, to the actions on selected lines and to the keyboard. */
 html.app-typing .create-button,
 body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-button { display: none; }
 

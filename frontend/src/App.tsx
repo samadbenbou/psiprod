@@ -49,6 +49,15 @@ function Suite() {
   return calendar ? <CalendarApp /> : <WebmailApp />;
 }
 
+/** Mail and Calendar, to a page of the admin (links of the assistant): the admin has its own router, so the page is loaded again. */
+function ToAdmin() {
+  const admin = surfaceOf(window.location.hostname, window.location.pathname) === "admin";
+  useEffect(() => {
+    if (admin) window.location.reload();
+  }, [admin]);
+  return admin ? <div className="min-h-screen" /> : <Suite />;
+}
+
 /** Every router shows our own error page, never the developer screen of React Router. */
 const routerOf = (routes: RouteObject[]) => createBrowserRouter([{ errorElement: <PageError />, children: routes }]);
 
@@ -68,7 +77,10 @@ const createRouter = () =>
         },
       ])
     : surface === "calendar" || surface === "mail"
-    ? routerOf([{ path: "/*", element: lazyPage(<Suite />) }])
+    ? routerOf([
+        { path: "/admin/*", element: lazyPage(<ToAdmin />) },
+        { path: "/*", element: lazyPage(<Suite />) },
+      ])
     : surface === "download"
     ? routerOf([{ path: "*", element: lazyPage(<DownloadPage />) }])
     : surface === "booking"
