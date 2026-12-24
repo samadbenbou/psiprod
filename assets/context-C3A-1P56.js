@@ -1,1 +1,0 @@
-import{a as e}from"./rolldown-runtime-Dd404Og2.js";import{x as t}from"./motion-CGh-9ngL.js";var n=e(t(),1),r=n.createContext(null);function i(){let e=n.useContext(r);if(!e)throw Error(`AdminCtx missing`);return e}export{i as n,r as t};

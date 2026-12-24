@@ -1,1 +1,0 @@
-var e=e=>/^(\/(mail|webmail))?\/settings(\/|$)/.test(e)||/^\/admin\/account\/?$/.test(e);export{e as t};

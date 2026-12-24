@@ -1,7 +1,7 @@
 // PSIPROD Mail, Calendar and mobile app: shows a notification when the app is closed.
 // The text arrives encrypted for this device. Browsers subscribed before that receive an empty push: the news is then
 // read from the API with the user's own session.
-const ICON = "/media/brand/app-icon-192.png";
+const ICON = "/media/brand/app-icon-192.png?v=2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
