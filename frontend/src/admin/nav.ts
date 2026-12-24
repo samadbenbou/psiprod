@@ -51,8 +51,8 @@ export const NAV: NavGroup[] = [
     id: "stock",
     title: "Stock & Catalogue",
     items: [
-      { to: "/admin/catalog", label: "Produits & Services", icon: "tag", section: "biz", feature: "biz", keywords: "products services catalog prices" },
-      { to: "/admin/stock", label: "Stock", icon: "box", section: "biz", feature: "biz", keywords: "inventory stock", badge: "stock" },
+      { to: "/admin/catalog", label: "Produits & Services", icon: "tag", section: "stock", feature: "biz", keywords: "products services catalog prices" },
+      { to: "/admin/stock", label: "Stock", icon: "box", section: "stock", feature: "biz", keywords: "inventory stock", badge: "stock" },
     ],
   },
   {
@@ -121,7 +121,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/admin/messages", label: "Messages", icon: "messages", section: "inbox", badge: "messages" },
       { to: "/admin/chat", label: "Live chat", icon: "chat", section: "inbox", feature: "chat", keywords: "live chat conversations visitors", badge: "chat" },
-      { to: "/admin/tickets", label: "Complaints & support", icon: "alert", section: "inbox", feature: "tickets", keywords: "tickets complaints support réclamations شكايات", badge: "tickets" },
+      { to: "/admin/tickets", label: "Complaints & support", icon: "alert", section: "tickets", feature: "tickets", keywords: "tickets complaints support réclamations شكايات", badge: "tickets" },
       { to: "/admin/mail-accounts", label: "Comptes mail", icon: "mail", section: "users", feature: "mail", keywords: "webmail mailboxes email accounts boîtes mail psiprod mail.psiprod.com" },
     ],
   },

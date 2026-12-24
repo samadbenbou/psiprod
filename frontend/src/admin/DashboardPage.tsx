@@ -27,7 +27,7 @@ type Overview = {
   quotes: { count: number; amount: number };
   purchases_due: number;
   expenses_due: number;
-  stock: { out: number; critical: number; alerts: { id: number; name: string; ref: string; stock: number; stock_min: number; unit: string }[] };
+  stock?: { out: number; critical: number; alerts: { id: number; name: string; ref: string; stock: number; stock_min: number; unit: string }[] };
   series: { month: string; revenue: number; collected: number; expenses: number }[];
   recent: DocSlim[];
 };

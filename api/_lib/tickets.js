@@ -49,7 +49,7 @@ async function mailClient(req, t, kind, body = '') {
 /** Phones and mailbox of the team: a client wrote. @param {import('node:http').IncomingMessage} req @param {any} t @param {string} text */
 function tellTeam(req, t, text) {
   const url = `/admin/tickets?id=${t.id}`;
-  pushToAdmins('inbox', 'ticket', { name: t.name, text: `${refOf(t.id)} · ${t.subject}\n${text}`, url, tag: `ticket-${t.id}` });
+  pushToAdmins('tickets', 'ticket', { name: t.name, text: `${refOf(t.id)} · ${t.subject}\n${text}`, url, tag: `ticket-${t.id}` });
   const mail = async () => {
     const s = await settingsAll();
     const to = str(s.notify_email || s.contact_email);
@@ -138,7 +138,7 @@ export async function ticketsAdminRoute(req, res, me, seg, method) {
 
   const ticket = /^\d{1,9}$/.test(seg[2]) ? await one('SELECT * FROM tickets WHERE id = $1', [Number(seg[2])]) : null;
   if (!ticket) fail(404, 'not_found');
-  const detail = async () => sendJson(res, 200, { item: adminTicket(await one('SELECT * FROM tickets WHERE id = $1', [ticket.id])), messages: await messagesOf(ticket.id), agents: await inboxAgents() });
+  const detail = async () => sendJson(res, 200, { item: adminTicket(await one('SELECT * FROM tickets WHERE id = $1', [ticket.id])), messages: await messagesOf(ticket.id), agents: await inboxAgents('tickets') });
 
   if (!seg[3] && method === 'GET') return detail();
 
@@ -154,7 +154,7 @@ export async function ticketsAdminRoute(req, res, me, seg, method) {
       [ticket.id, me.id, agent],
     );
     const sent = await mailClient(req, ticket, 'reply', body);
-    const out = { item: adminTicket(await one('SELECT * FROM tickets WHERE id = $1', [ticket.id])), messages: await messagesOf(ticket.id), agents: await inboxAgents(), emailed: !!sent };
+    const out = { item: adminTicket(await one('SELECT * FROM tickets WHERE id = $1', [ticket.id])), messages: await messagesOf(ticket.id), agents: await inboxAgents('tickets'), emailed: !!sent };
     return sendJson(res, 200, out);
   }
 
@@ -162,10 +162,10 @@ export async function ticketsAdminRoute(req, res, me, seg, method) {
     const input = await jsonBody(req);
     if (input.assigned_to !== undefined) {
       const to = Number(input.assigned_to) || null;
-      const agent = to ? (await inboxAgents()).find((a) => a.id === to) : null;
+      const agent = to ? (await inboxAgents('tickets')).find((a) => a.id === to) : null;
       if (to && !agent) fail(422, 'validation', { field: 'assigned_to' });
       await query('UPDATE tickets SET assigned_to = $2, assigned_name = $3 WHERE id = $1', [ticket.id, to, agent?.name || '']);
-      if (to && to !== Number(me.id) && to !== Number(ticket.assigned_to)) pushToAdmins('inbox', 'ticket', { name: ticket.name, text: `${refOf(ticket.id)} · ${ticket.subject}`, url: `/admin/tickets?id=${ticket.id}`, tag: `ticket-${ticket.id}`, only: to });
+      if (to && to !== Number(me.id) && to !== Number(ticket.assigned_to)) pushToAdmins('tickets', 'ticket', { name: ticket.name, text: `${refOf(ticket.id)} · ${ticket.subject}`, url: `/admin/tickets?id=${ticket.id}`, tag: `ticket-${ticket.id}`, only: to });
     }
     if (input.status !== undefined) {
       const status = str(input.status);

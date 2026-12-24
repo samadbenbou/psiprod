@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../lib/api";
 import { Button, Card, Icon, IconButton, useFeedback } from "../ui";
+import { useAdmin } from "../context";
 import { tr, uiLocale } from "../i18n";
 import { QrSvg, showsAuthQr, verifyUrl } from "./AuthQr";
 import { Pill } from "./components";
@@ -45,6 +46,7 @@ export function AuthPanel({
   issueLabel?: string;
   onIssue?: () => void;
 }) {
+  const { can } = useAdmin();
   const fb = useFeedback();
   const [busy, setBusy] = useState<string | null>(null);
   const state = verify?.state ?? "unavailable";
@@ -174,9 +176,11 @@ export function AuthPanel({
               <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 {tr("Le QR n’est pas imprimé sur ce type de document.")}{" "}
-                <Link to="/admin/business-settings#verify" className="font-medium underline">
-                  {tr("Paramètres")}
-                </Link>
+                {can("bizsettings") && (
+                  <Link to="/admin/business-settings#verify" className="font-medium underline">
+                    {tr("Paramètres")}
+                  </Link>
+                )}
               </span>
             </p>
           )}
