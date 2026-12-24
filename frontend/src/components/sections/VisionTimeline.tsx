@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useI18n } from "../../lib/i18n";
 import { useSiteData } from "../../lib/site";
 import { SectionLabel } from "../Common";
+import { Glow } from "../Glow";
 import { RevealText, FadeUp } from "../Reveal";
 import { Star } from "../Icons";
 import { HistoryIcon } from "./HistoryIcons";
@@ -42,24 +43,29 @@ export function Timeline() {
   const { milestones } = useSiteData();
   if (!milestones.length) return null;
   return (
-    <section id="history" className="bg-paper pb-28 text-ink sm:pb-36">
-      <div className="container-x">
-        <div className="grid gap-14 border-t border-ink/15 pt-20 lg:grid-cols-2 lg:gap-20">
+    <section id="history" className="relative bg-ink py-28 sm:py-36">
+      {/* Clipped here and not on the section, where it would stop the title from staying in place. Both lights end inside it. */}
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <Glow className="-end-[350px] top-0 h-[900px] w-[900px] [--glow:0.42] lg:-end-[300px] lg:h-[1200px] lg:w-[1200px]" />
+        <Glow className="-start-[450px] bottom-0 h-[900px] w-[900px] [--glow:0.32] lg:-start-[400px] lg:h-[1100px] lg:w-[1100px]" />
+      </div>
+      <div className="container-x relative">
+        <div className="grid gap-14 lg:grid-cols-2 lg:gap-20">
           <div className="self-start lg:sticky lg:top-32">
-            <SectionLabel dark>{t("history.label")}</SectionLabel>
+            <SectionLabel>{t("history.label")}</SectionLabel>
             <RevealText as="h2" text={t("history.title")} className="display mt-6 max-w-[14ch] text-[clamp(2.2rem,4vw,4rem)]" />
           </div>
           <ol>
             {milestones.map((m) => (
               <FadeUp as="li" key={m.id} className="group relative flex gap-6 pb-12 last:pb-0 sm:gap-8">
-                <span className="absolute bottom-0 start-6 top-12 w-px bg-ink/15 group-last:hidden" aria-hidden="true" />
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink/15">
+                <span className="absolute bottom-0 start-6 top-12 w-px bg-white/20 group-last:hidden" aria-hidden="true" />
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/20">
                   <HistoryIcon name={m.icon} className="h-6 w-6" />
                 </span>
                 <div>
                   <p className="text-4xl font-semibold leading-12 tabular-nums">{m.year}</p>
-                  <p className="mt-1 text-sm font-semibold text-brand">{tf(m, "place")}</p>
-                  <p className="mt-2 max-w-md text-base leading-relaxed text-ink/70 sm:text-lg">{tf(m, "text")}</p>
+                  <p className="mt-1 text-sm font-semibold text-brand-300">{tf(m, "place")}</p>
+                  <p className="mt-2 max-w-md text-base leading-relaxed text-white/70 sm:text-lg">{tf(m, "text")}</p>
                 </div>
               </FadeUp>
             ))}
