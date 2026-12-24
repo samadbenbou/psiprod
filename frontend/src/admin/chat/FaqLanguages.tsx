@@ -99,7 +99,7 @@ export function FaqLanguagesButton() {
       {label}
     </>
   );
-  return can("inbox") ? (
+  return can("chatbot") ? (
     <Link to={`/admin/chat?tab=languages${gaps ? `&missing=${fr >= ar ? "fr" : "ar"}` : ""}`} className={cls} title={tr("FAQ languages in Live chat")}>
       {body}
     </Link>

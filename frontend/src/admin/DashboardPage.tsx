@@ -3,36 +3,31 @@
  * user can open (billing, analytics, careers, inbox/live chat, content), so a finance user, an HR
  * recruiter and a content writer each get a dashboard that fits their job.
  */
-import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation } from "react-router";
 import { api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { DOC_META, dateFr, docPath, money, money0 } from "./biz/calc";
 import type { DocType } from "./biz/types";
 import { docLabel } from "./biz/components";
-import { ChartCard, ColumnChart, Legend, LineChart, SERIES, StatTile, pctChange } from "./charts";
+import { ChartCard, LineChart, SERIES, pctChange } from "./charts";
 import { useAdmin } from "./context";
 import type { Section } from "./roles";
 import { Badge, Card, Empty, Icon, PageHeader, formatDate } from "./ui";
 import { tr, trn, trNode, uiLocale } from "./i18n";
 import { useRowSelect } from "./select";
 
+const Statistics = lazy(() => import("./biz/Statistics").then((m) => ({ default: m.Statistics })));
+
 type DocSlim = { id: number; type: DocType; number: string; party_name: string; date: string; due_date: string | null; total: number; currency: string; remaining: number; days_overdue: number; effective_status: string };
 type Overview = {
-  revenue: number;
-  revenue_ht: number;
-  expenses: number;
-  profit: number;
-  collected: number;
   unpaid: { count: number; amount: number };
-  remaining: number;
-  partial_remaining: number;
   overdue: { count: number; amount: number; items: DocSlim[] };
   due_soon: DocSlim[];
   quotes: { count: number; amount: number };
   purchases_due: number;
   expenses_due: number;
-  stock: { out: number; critical: number; alerts: { id: number; name: string; ref: string; stock: number; stock_min: number; unit: string }[] };
+  stock?: { out: number; critical: number; alerts: { id: number; name: string; ref: string; stock: number; stock_min: number; unit: string }[] };
   series: { month: string; revenue: number; collected: number; expenses: number }[];
   recent: DocSlim[];
 };
@@ -64,6 +59,8 @@ export function Dashboard() {
   const { user, can, has, refreshStats } = useAdmin();
   const allow = (s: Section, feature?: string) => can(s) && has(feature);
   const showBiz = allow("biz", "biz");
+  const showReports = allow("reports", "biz");
+  const showStock = allow("stock", "biz");
   const showTraffic = allow("analytics", "analytics");
   const showCareers = allow("careers", "careers");
   const showChat = allow("inbox", "chat");
@@ -100,8 +97,26 @@ export function Dashboard() {
 
   const hour = new Date().getHours();
   const hello = tr(hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir");
-  const year = new Date().getFullYear();
-  const months = (biz.data?.series || []).map((s) => new Date(`${s.month}-01T12:00:00`).toLocaleDateString(uiLocale(), { month: "short" }));
+
+  // "/admin#statistics" (sidebar, old /admin/statistics links) opens on the statistics; the block above it can
+  // still grow while the commercial data arrives. The frame lets the shell scroll to the top of a new page first.
+  const { hash, key } = useLocation();
+  const bizReady = !!biz.data;
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (hash === "#statistics") document.getElementById("statistics")?.scrollIntoView();
+      else if (!hash) window.scrollTo(0, 0);
+    });
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hash, key, hash ? bizReady : false]);
+
+  const dueLists = (
+    <>
+      <DocListCard title={tr("Factures en retard")} empty={tr("Aucune facture en retard. 👌")} items={biz.data?.overdue.items} loading={biz.loading} to="/admin/sales/payments?tab=open" overdue />
+      <DocListCard title={tr("Échéances à venir (15 j)")} empty={tr("Rien à encaisser dans les 15 prochains jours.")} items={biz.data?.due_soon} loading={biz.loading} to="/admin/sales/payments?tab=open" />
+    </>
+  );
 
   const quick = [
     showBiz && { label: "Nouvelle facture", to: "/admin/sales/invoices/new", icon: "invoice" },
@@ -143,7 +158,7 @@ export function Dashboard() {
           <AlertRow tone="red" icon="alert" to="/admin/sales/payments?tab=open" text={trn(biz.data.overdue.count, "{n} facture en retard de paiement", "{n} factures en retard de paiement")} value={money0(biz.data.overdue.amount)} />
         )}
         {chat.data && chat.data.needs_reply > 0 && <AlertRow tone="blue" icon="messages" to="/admin/chat" text={trn(chat.data.needs_reply, "{n} conversation de live chat attend une réponse", "{n} conversations de live chat attendent une réponse")} />}
-        {biz.data && biz.data.stock.out + biz.data.stock.critical > 0 && (
+        {showStock && biz.data?.stock && biz.data.stock.out + biz.data.stock.critical > 0 && (
           <AlertRow tone="amber" icon="box" to="/admin/stock?tab=critical" text={tr("Stock : {out} en rupture · {critical} en stock critique", { out: biz.data.stock.out, critical: biz.data.stock.critical })} />
         )}
         {careers.data && careers.data.new > 0 && <AlertRow tone="green" icon="userCheck" to="/admin/applications?status=new" text={trn(careers.data.new, "{n} nouvelle candidature à examiner", "{n} nouvelles candidatures à examiner")} />}
@@ -152,56 +167,20 @@ export function Dashboard() {
       {/* ---------------------------------------------------------------- billing */}
       {showBiz && (
         <section aria-labelledby="dash-biz" className="mt-6">
-          <SectionTitle id="dash-biz" title={tr("Activité commerciale {year}", { year })} to="/admin/statistics" link={tr("Statistiques")} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <StatTile label={tr("Revenu total (TTC)")} value={biz.data ? money0(biz.data.revenue) : "…"} icon="trendUp" tone="brand" trend={biz.data?.series.map((s) => s.revenue)} sub={biz.data ? tr("{amount} HT", { amount: money0(biz.data.revenue_ht) }) : undefined} to="/admin/sales/invoices" />
-            <StatTile label={tr("Dépenses")} value={biz.data ? money0(biz.data.expenses) : "…"} icon="receipt" sub={biz.data ? tr("Résultat HT : {amount}", { amount: money0(biz.data.profit) }) : undefined} to="/admin/purchases/expenses" />
-            <StatTile label={tr("Factures impayées")} value={biz.data ? String(biz.data.unpaid.count) : "…"} icon="invoice" tone="warning" sub={biz.data ? money0(biz.data.unpaid.amount) : undefined} to="/admin/sales/payments?tab=open" />
-            <StatTile label={tr("Total encaissé")} value={biz.data ? money0(biz.data.collected) : "…"} icon="wallet" tone="success" trend={biz.data?.series.map((s) => s.collected)} to="/admin/sales/payments" />
-            <StatTile label={tr("Reste à recouvrer")} value={biz.data ? money0(biz.data.remaining) : "…"} icon="coins" tone={biz.data && biz.data.overdue.count ? "danger" : "default"} sub={biz.data ? tr("dont partiel : {amount}", { amount: money0(biz.data.partial_remaining) }) : undefined} to="/admin/sales/payments?tab=open" />
-          </div>
-
-          <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-            <ChartCard
-              title={tr("12 derniers mois")}
-              description={tr("Facturé (avoirs déduits), encaissé et dépensé — en MAD TTC.")}
-              legend={
-                <Legend
-                  items={[
-                    { name: "Facturé", color: SERIES[0] },
-                    { name: "Encaissé", color: SERIES[2] },
-                    { name: "Dépenses", color: SERIES[1] },
-                  ]}
-                />
-              }
-              table={biz.data ? { head: ["Mois", "Facturé", "Encaissé", "Dépenses"], rows: biz.data.series.map((s, i) => [months[i], money0(s.revenue), money0(s.collected), money0(s.expenses)]) } : undefined}
-            >
-              {biz.data ? (
-                <ColumnChart
-                  labels={months}
-                  format={money0}
-                  series={[
-                    { name: "Facturé", values: biz.data.series.map((s) => s.revenue), color: SERIES[0] },
-                    { name: "Encaissé", values: biz.data.series.map((s) => s.collected), color: SERIES[2] },
-                    { name: "Dépenses", values: biz.data.series.map((s) => s.expenses), color: SERIES[1] },
-                  ]}
-                />
-              ) : (
-                <div className="h-[260px] animate-pulse rounded-xl bg-fg/[0.04]" />
-              )}
-            </ChartCard>
-            <div className="grid grid-cols-1 content-start gap-6">
-              <DocListCard title={tr("Factures en retard")} empty={tr("Aucune facture en retard. 👌")} items={biz.data?.overdue.items} loading={biz.loading} to="/admin/sales/payments?tab=open" overdue />
-              <DocListCard title={tr("Échéances à venir (15 j)")} empty={tr("Rien à encaisser dans les 15 prochains jours.")} items={biz.data?.due_soon} loading={biz.loading} to="/admin/sales/payments?tab=open" />
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <SectionTitle id="dash-biz" title={tr("À suivre")} to="/admin/sales/payments" link={tr("Suivi paiements")} />
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <MiniStat icon="coins" label={tr("Factures impayées")} value={biz.data ? String(biz.data.unpaid.count) : "…"} sub={biz.data ? money0(biz.data.unpaid.amount) : ""} to="/admin/sales/payments?tab=open" />
             <MiniStat icon="quote" label={tr("Devis en attente")} value={biz.data ? String(biz.data.quotes.count) : "…"} sub={biz.data ? money0(biz.data.quotes.amount) : ""} to="/admin/sales/quotes?tab=open" />
             <MiniStat icon="cart" label={tr("Fournisseurs à payer")} value={biz.data ? money0(biz.data.purchases_due) : "…"} sub={tr("Bons de commande ouverts")} to="/admin/purchases/suppliers?tab=credit" />
             <MiniStat icon="receipt" label={tr("Dépenses à payer")} value={biz.data ? money0(biz.data.expenses_due) : "…"} sub={tr("Charges non soldées")} to="/admin/purchases/expenses" />
           </div>
+          {!showReports && <div className="mt-6 grid gap-6 lg:grid-cols-2">{dueLists}</div>}
         </section>
+      )}
+      {showReports && (
+        <Suspense fallback={<div id="statistics" className="mt-6 h-[520px] animate-pulse scroll-mt-24 rounded-2xl bg-fg/[0.04]" />}>
+          <Statistics last12={biz.failed ? [] : biz.data?.series} aside={showBiz ? dueLists : undefined} />
+        </Suspense>
       )}
 
       {/* ---------------------------------------------------------------- website + people */}

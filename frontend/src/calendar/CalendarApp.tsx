@@ -107,10 +107,15 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const tz = s.timezone;
   const [params, setParams] = useSearchParams();
   const [now, setNow] = useState(() => toWall(Date.now(), tz));
-  const [view, setViewState] = useState<View>(() => {
-    const v = params.get("view") as View;
-    return VIEWS.some(([x]) => x === v) ? v : window.innerWidth < 640 && s.default_view === "week" ? "day" : s.default_view;
-  });
+  const asked = params.get("view");
+  const viewOf = (v: string | null): View => VIEWS.find(([x]) => x === v)?.[0] ?? (window.innerWidth < 640 && s.default_view === "week" ? "day" : s.default_view);
+  const [view, setViewState] = useState<View>(() => viewOf(asked));
+  // The Calendar and Tasks buttons of the mobile app change the address while this page stays open.
+  const [seen, setSeen] = useState(asked);
+  if (asked !== seen) {
+    setSeen(asked);
+    if (asked || view === "tasks") setViewState(viewOf(asked));
+  }
   const [anchor, setAnchor] = useState(() => parseWall(params.get("date") || "") || startOfDay(toWall(Date.now(), tz)));
   const [items, setItems] = useState<CalItem[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");

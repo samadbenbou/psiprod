@@ -63,6 +63,9 @@ export function tr(s: string, vars?: Record<string, string | number>): string {
   return out;
 }
 
+/** The string in every interface language, so a search finds it whichever language is typed. */
+export const trAll = (s: string) => [s, ...Object.values(DICT[s] ?? DICT[s.trim()] ?? {})].join(" ");
+
 /** Translate only when given a string (component props typed as ReactNode). */
 export function trNode<T>(v: T): T | string {
   return typeof v === "string" ? tr(v) : v;

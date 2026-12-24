@@ -242,9 +242,9 @@ async function route(req, res) {
         /** @type {Record<string, string>} */
         const sectionOfEntity = {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
-          client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
+          client: 'biz', supplier: 'biz', item: 'stock', stock: 'stock', biz_settings: 'bizsettings', email: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
           contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz',
-          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'inbox',
+          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'tickets',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });

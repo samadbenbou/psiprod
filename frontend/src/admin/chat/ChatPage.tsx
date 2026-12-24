@@ -181,7 +181,9 @@ const TABS = [
 
 export default function ChatPage() {
   const [params, setParams] = useSearchParams();
-  const tab = (TABS.find((t) => t.id === params.get("tab"))?.id ?? "inbox") as (typeof TABS)[number]["id"];
+  const { can } = useAdmin();
+  const tabs = TABS.filter((t) => t.id === "inbox" || can("chatbot"));
+  const tab = (tabs.find((t) => t.id === params.get("tab"))?.id ?? "inbox") as (typeof TABS)[number]["id"];
   const [summary, setSummary] = useState<{ open: number; needs_reply: number; today: number; unanswered_7d: number } | null>(null);
 
   const loadSummary = useCallback(() => {
@@ -211,16 +213,18 @@ export default function ChatPage() {
             <a href="/en?chat=open" target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">
               <Icon name="external" className="h-4 w-4" /> {tr("Open on website")}
             </a>
-            <Link to="/admin/faqs" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600">
-              <Icon name="messages" className="h-4 w-4" /> {tr("Manage FAQ")}
-            </Link>
+            {can("website") && (
+              <Link to="/admin/faqs" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600">
+                <Icon name="messages" className="h-4 w-4" /> {tr("Manage FAQ")}
+              </Link>
+            )}
           </>
         }
       />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-fg/[0.05] p-1" role="tablist" aria-label={tr("Live chat")}>
-          {TABS.map((t) => {
+          {tabs.map((t) => {
             const n = t.id === "inbox" ? summary?.needs_reply : t.id === "unanswered" ? summary?.unanswered_7d : 0;
             return (
               <button
@@ -770,7 +774,20 @@ const KIND_NOTE: Record<string, string> = {
   lang: "Visitor switched language",
 };
 
+/** Link to a FAQ answer; plain text for roles that cannot open the FAQ. */
+function FaqLink({ id, className, children }: { id: number; className: string; children: ReactNode }) {
+  const { can } = useAdmin();
+  return can("website") ? (
+    <Link to={`/admin/faqs/${id}`} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <span className={className.replace(/ ?hover:\S+/g, "")}>{children}</span>
+  );
+}
+
 function Bubble({ m, lang, conv }: { m: Msg; lang: ChatLang; conv: number }) {
+  const { can } = useAdmin();
   if (m.sender === "system") {
     return (
       <div className="flex items-center gap-3 py-1 text-[11.5px] text-fg/40">
@@ -813,9 +830,9 @@ function Bubble({ m, lang, conv }: { m: Msg; lang: ChatLang; conv: number }) {
         {m.sender === "bot" && !!m.meta?.suggestions?.length && (
           <span className="mt-2 flex flex-wrap gap-1.5">
             {m.meta.suggestions.map((s) => (
-              <Link key={s.id} to={`/admin/faqs/${s.id}`} className="rounded-full border border-fg/10 bg-surface px-2.5 py-1 text-[12px] text-fg/70 hover:border-brand/40 hover:text-brand">
+              <FaqLink key={s.id} id={s.id} className="rounded-full border border-fg/10 bg-surface px-2.5 py-1 text-[12px] text-fg/70 hover:border-brand/40 hover:text-brand">
                 {s.question}
-              </Link>
+              </FaqLink>
             ))}
           </span>
         )}
@@ -828,9 +845,9 @@ function Bubble({ m, lang, conv }: { m: Msg; lang: ChatLang; conv: number }) {
             {m.faq_id && (
               <>
                 {" · "}
-                <Link to={`/admin/faqs/${m.faq_id}`} className="text-fg/55 underline-offset-2 hover:text-brand hover:underline">
+                <FaqLink id={m.faq_id} className="text-fg/55 underline-offset-2 hover:text-brand hover:underline">
                   {m.meta?.question || `FAQ #${m.faq_id}`}
-                </Link>
+                </FaqLink>
               </>
             )}
           </span>
@@ -849,9 +866,11 @@ function Bubble({ m, lang, conv }: { m: Msg; lang: ChatLang; conv: number }) {
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
               <Icon name="alert" className="h-3 w-3" /> {tr("Not in the FAQ")}
             </span>
-            <Link to={newFaqUrl(m.body, m.lang || lang)} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
-              <Icon name="plus" className="h-3 w-3" /> {tr("Create FAQ")}
-            </Link>
+            {can("website") && (
+              <Link to={newFaqUrl(m.body, m.lang || lang)} className="inline-flex items-center gap-1 font-medium text-brand hover:underline">
+                <Icon name="plus" className="h-3 w-3" /> {tr("Create FAQ")}
+              </Link>
+            )}
           </>
         )}
       </div>

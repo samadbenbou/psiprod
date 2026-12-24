@@ -1824,10 +1824,20 @@
   "en": "Everything, including users and roles.",
   "ar": "كل شيء، بما في ذلك المستخدمون والأدوار."
  },
- "Finance / Commercial": {
-  "fr": "Finance / Commercial",
-  "en": "Finance / Commercial",
-  "ar": "المالية / التجارة"
+ "Finance / Accounting": {
+  "fr": "Finance / Comptabilité",
+  "en": "Finance / Accounting",
+  "ar": "المالية / المحاسبة"
+ },
+ "Commercial": {
+  "fr": "Commercial",
+  "en": "Sales",
+  "ar": "تجاري"
+ },
+ "Only sales, purchases, website messages and live chat.": {
+  "fr": "Uniquement les ventes, les achats, les messages du site et le live chat.",
+  "en": "Only sales, purchases, website messages and live chat.",
+  "ar": "فقط المبيعات والمشتريات ورسائل الموقع والدردشة المباشرة."
  },
  "HR / Recruitment": {
   "fr": "RH / Recrutement",
@@ -2598,5 +2608,25 @@
   "fr": "Aucun message ici.",
   "en": "No messages here.",
   "ar": "لا توجد رسائل هنا."
+ },
+ "À suivre": {
+  "fr": "À suivre",
+  "en": "To follow up",
+  "ar": "للمتابعة"
+ },
+ "{n} à traiter": {
+  "fr": "{n} à traiter",
+  "en": "{n} to deal with",
+  "ar": "{n} في انتظار المعالجة"
+ },
+ "Rechercher dans le menu": {
+  "fr": "Rechercher dans le menu",
+  "en": "Search the menu",
+  "ar": "البحث في القائمة"
+ },
+ "Effacer": {
+  "fr": "Effacer",
+  "en": "Clear",
+  "ar": "مسح"
  }
 }
