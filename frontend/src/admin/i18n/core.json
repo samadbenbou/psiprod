@@ -2628,5 +2628,30 @@
   "fr": "Effacer",
   "en": "Clear",
   "ar": "مسح"
+ },
+ "Photo, nom et e-mail": {
+  "fr": "Photo, nom et e-mail",
+  "en": "Photo, name and e-mail",
+  "ar": "الصورة والاسم والبريد الإلكتروني"
+ },
+ "Afficher ou masquer le bouton": {
+  "fr": "Afficher ou masquer le bouton",
+  "en": "Show or hide the button",
+  "ar": "إظهار الزر أو إخفاؤه"
+ },
+ "Vérifier qu'elle répond": {
+  "fr": "Vérifier qu'elle répond",
+  "en": "Check that it answers",
+  "ar": "التحقق من أنه يستجيب"
+ },
+ "Code, Face ID et appareils": {
+  "fr": "Code, Face ID et appareils",
+  "en": "Code, Face ID and devices",
+  "ar": "الرمز وFace ID والأجهزة"
+ },
+ "Vos dernières connexions": {
+  "fr": "Vos dernières connexions",
+  "en": "Your latest sign-ins",
+  "ar": "آخر عمليات تسجيل الدخول"
  }
 }
