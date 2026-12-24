@@ -3,6 +3,7 @@
  * PSIPROD REST API (Vercel function). vercel.json rewrites /api/* here with ?__route=...
  *
  * Public:  GET  /api/site           all website content (3 languages)
+ *          GET  /api/socials        links to PSIPROD's social networks
  *          POST /api/contact        contact form
  *          POST /api/track          first-party analytics beacon
  *          POST /api/newsletter     newsletter sign-up
@@ -101,6 +102,13 @@ async function route(req, res) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.end(json);
     return;
+  }
+
+  // The site's social networks alone, for the settings of the app (the whole site is much heavier).
+  if (path === 'socials' && method === 'GET') {
+    const { socials } = await settingsAll();
+    const links = { socials: Object.fromEntries(Object.entries(socials && typeof socials === 'object' ? socials : {}).filter(([, url]) => /^https?:\/\//i.test(String(url)))) };
+    return sendJson(res, 200, links, { 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600' });
   }
 
   // Lets the installed iPhone app use the passkeys of psiprod.com (Apple reads /.well-known/apple-app-site-association).

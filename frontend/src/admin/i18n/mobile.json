@@ -388,5 +388,10 @@
   "fr": "Cet appareil ne peut pas recevoir de notifications.",
   "en": "This device cannot receive notifications.",
   "ar": "لا يمكن لهذا الجهاز تلقي الإشعارات."
+ },
+ "Réseaux sociaux de PSIPROD": {
+  "fr": "Réseaux sociaux de PSIPROD",
+  "en": "PSIPROD's social networks",
+  "ar": "حسابات PSIPROD على مواقع التواصل"
  }
 }
