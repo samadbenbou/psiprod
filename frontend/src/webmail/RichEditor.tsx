@@ -132,10 +132,10 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
             latest.current = sanitizeHtml(e.target.value);
             onChange(latest.current);
           }}
-          className="min-h-40 flex-1 resize-none bg-surface p-4 font-mono text-xs leading-relaxed outline-none"
+          className="editor-text min-h-40 flex-1 resize-none bg-surface p-4 font-mono text-xs leading-relaxed outline-none"
         />
       ) : (
-        <div className="relative min-h-40 flex-1 overflow-y-auto">
+        <div className="editor-text relative min-h-40 flex-1 overflow-y-auto">
           {empty && <p className="pointer-events-none absolute inset-x-4 top-4 text-sm text-fg/60">{placeholder}</p>}
           <div
             ref={box}
@@ -192,7 +192,7 @@ export function RichEditor({ initial, onChange, placeholder, label, className, a
           )}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-0.5 border-t border-fg/10 px-2 py-1.5" role="toolbar" data-assistant-avoid aria-label={t("Formatting")}>
+      <div className="editor-tools flex flex-wrap items-center gap-0.5 border-t border-fg/10 px-2 py-1.5" role="toolbar" data-assistant-avoid aria-label={t("Formatting")}>
         <select aria-label={t("Font")} disabled={off} defaultValue={FONTS[0][1]} onChange={(e) => run("fontName", e.target.value)} className={selectCls}>
           {FONTS.map(([n, v]) => <option key={n} value={v}>{n}</option>)}
         </select>

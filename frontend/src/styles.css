@@ -366,3 +366,18 @@ body:has(.onboarding) .psi-fab { display: none; }
 /* The "Create" button of phones leaves the place to a save bar, to the actions on selected lines and to the keyboard. */
 html.app-typing .create-button,
 body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-button { display: none; }
+
+/* While typing on a phone, windows marked data-fit take exactly the part left by the keyboard (lib/keyboard.ts): title on top, buttons just above the keys. */
+@media (max-width: 639px) {
+  html.keyboard .fixed.inset-0[data-fit] {
+    top: calc(var(--view-top) + var(--app-top, 0px));
+    bottom: auto;
+    height: calc(var(--view-height) - var(--app-top, 0px));
+    border-bottom-width: 0;
+  }
+  html.keyboard .fixed.inset-0[data-fit] > [role="dialog"] { max-height: 100%; }
+  html.keyboard .app-status { top: var(--view-top); }
+  html:is(.keyboard, .app-typing) [data-fit] .editor-text { min-height: 4rem; }
+  html:is(.keyboard, .app-typing) [data-fit] .editor-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html:is(.keyboard, .app-typing) [data-fit] .editor-tools > * { flex-shrink: 0; }
+}
