@@ -2,7 +2,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { SERVICE_ICON_NAMES, ServiceIcon } from "../components/Icons";
-import { HISTORY_ICON_NAMES, HistoryIcon } from "../components/sections/StoryIcons";
+import { HISTORY_ICON_NAMES, HistoryIcon } from "../components/sections/HistoryIcons";
 import { api } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";

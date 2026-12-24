@@ -8,7 +8,7 @@ import { SectionLabel } from "../Common";
 import { TopGlow } from "../Glow";
 import { ArrowRight } from "../Icons";
 import { useLenis } from "../SmoothScroll";
-import { HistoryIcon } from "./StoryIcons";
+import { HistoryIcon } from "./HistoryIcons";
 
 /** Angle between two years on the wheel, in degrees. */
 const STEP = 24;
