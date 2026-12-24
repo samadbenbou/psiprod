@@ -158,7 +158,7 @@ const fold = (s: string) =>
     .replace(/ة/g, "ه")
     .replace(/ى/g, "ي");
 
-/** Entries matching every typed word, in any interface language; names starting with the search come first. */
+/** Entries matching every typed word, in any interface language; names starting with the search come first, then the shortest. */
 export function searchNav<T extends NavItem & { group: string }>(entries: T[], query: string): T[] {
   const q = fold(query).trim();
   if (!q) return entries;
@@ -173,6 +173,6 @@ export function searchNav<T extends NavItem & { group: string }>(entries: T[], q
   return entries
     .map((e) => ({ e, r: rank(e) }))
     .filter((x) => x.r < 3)
-    .sort((a, b) => a.r - b.r)
+    .sort((a, b) => a.r - b.r || tr(a.e.label).split(" ").length - tr(b.e.label).split(" ").length)
     .map((x) => x.e);
 }
