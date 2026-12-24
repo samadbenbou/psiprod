@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-QFmoBhmb.js","assets/dist-CTCp6ge8.js"])))=>i.map(i=>d[i]);
+import{registerPlugin as e}from"./dist-CTCp6ge8.js";import{r as t}from"./motion-CGh-9ngL.js";var n=e(`Share`,{web:()=>t(()=>import(`./web-QFmoBhmb.js`).then(e=>new e.ShareWeb),__vite__mapDeps([0,1]))});export{n as Share};
