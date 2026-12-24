@@ -7,6 +7,7 @@ import { isNative } from "../lib/app-mode";
 import { surfaceOf } from "../lib/surface";
 import "./ionic";
 import "./mobile.css";
+import { PullToRefresh } from "./PullToRefresh";
 import { UpdatePopup } from "./UpdatePopup";
 
 const TABS = [
@@ -61,6 +62,7 @@ export default function MobileShell() {
     <>
       <div className="app-status" aria-hidden="true" />
       <Outlet />
+      <PullToRefresh />
       <ion-tab-bar selectedTab={current} class="app-tabs" data-assistant-avoid="">
         {TABS.map((t) => (
           <ion-tab-button key={t.id} tab={t.id} onClick={() => void navigate(t.id === current ? t.root : (last.current[t.id] ?? t.root))}>
