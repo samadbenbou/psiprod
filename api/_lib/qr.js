@@ -11,8 +11,6 @@
  *   POST   /api/admin/qr/:id/duplicate        copy with a new short code
  *   GET    /api/admin/qr/analytics            report: ?from=YYYY-MM-DD&to=YYYY-MM-DD&qr=<id>&folder=&unit=day|week|month&tz=
  *   GET    /api/admin/qr/analytics/export     raw scans as CSV (no IP hash)
- *   GET    /api/admin/qr/people               badge sources: website team (+ staff when the role has "staff")
- *   POST   /api/admin/qr/badge                create or reuse the dynamic vCard code of a person { ref, name, content }
  * Public (api/render.js): /q/<code> (redirect or landing page, counted), /q/<code>/vcf, /q/<code>/ics.
  *
  * Privacy: no raw IP is stored. ip_hash = sha256(secret | UTC day | IP | user agent), so a scanner is
@@ -23,7 +21,7 @@ import { waitUntil } from '@vercel/functions';
 import { logActivity } from './activity.js';
 import { getSessionSecret, one, query, rows } from './db.js';
 import { clientIp, cookies, fail, header, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
-import { can } from './roles.js';
+import { cardContent } from './team-card.js';
 import {
   LINK_KINDS,
   abs,
@@ -584,11 +582,8 @@ export async function qrPublicPage(req, res, segments) {
   }
   /** @type {Record<string, any>} */
   const c = row.content || {};
-  // Card of a team member (team-card.js): always the current photo of the Team page or the account.
-  if (/^user:\d+$/.test(row.ref)) {
-    const who = await one(`SELECT COALESCE(NULLIF(t.photo, ''), u.avatar, '') AS photo FROM users u LEFT JOIN team t ON t.id = u.team_id WHERE u.id = $1`, [Number(row.ref.slice(5))]);
-    c.photo = who?.photo || '';
-  }
+  // Card of a team member: always the current profile.
+  if (/^user:\d+$/.test(row.ref)) Object.assign(c, await cardContent(Number(row.ref.slice(5)), pageLang(req, c)));
   const lang = pageLang(req, c);
   if (!row.active) {
     sendHtml(res, 410, statePage(lang, 'disabled', origin, nonce), nonce);
@@ -944,46 +939,6 @@ export async function qrAdminRoute(req, res, me, seg, method) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.end(`\uFEFF${lines.join('\r\n')}\r\n`);
     return;
-  }
-
-  // ---- badge sources
-  if (sub === 'people' && method === 'GET') {
-    const team = can(me.role, 'content')
-      ? (await rows(`SELECT id, name, role_fr, role_en, role_ar, department, photo FROM team WHERE active = true ORDER BY sort ASC, id ASC`)).map((r) => ({
-          id: r.id,
-          name: r.name,
-          role: { fr: r.role_fr, en: r.role_en, ar: r.role_ar },
-          department: r.department,
-          photo: r.photo,
-        }))
-      : [];
-    let staff = null;
-    if (can(me.role, 'staff')) {
-      staff = (
-        await rows(`SELECT id, name, role, department, photo, phone, email, matricule, status FROM biz_staff WHERE status <> 'left' ORDER BY name ASC`).catch(() => [])
-      ).map((r) => ({ id: r.id, name: r.name, role: r.role, department: r.department, photo: r.photo, phone: r.phone, email: r.email, matricule: r.matricule, status: r.status }));
-    }
-    const codes = await rows(`SELECT id, code, ref, name FROM qr_codes WHERE ref <> ''`);
-    return sendJson(res, 200, { team, staff, codes: codes.map((r) => ({ id: r.id, code: r.code, ref: r.ref })) });
-  }
-
-  // ---- badge vCard code (create or update by person)
-  if (sub === 'badge' && method === 'POST') {
-    const input = await jsonBody(req);
-    const ref = str(input.ref);
-    if (!/^(staff|team|custom):[A-Za-z0-9_-]{1,40}$/.test(ref)) bad('ref');
-    if (ref.startsWith('staff:') && !can(me.role, 'staff')) fail(403, 'forbidden');
-    const existing = await one('SELECT * FROM qr_codes WHERE ref = $1 ORDER BY id LIMIT 1', [ref]);
-    if (existing) {
-      const f = readInput({ ...input, type: 'vcard', dynamic: true, folder: existing.folder, style: existing.style }, existing);
-      const r = await one(`UPDATE qr_codes SET name = $1, content = $2, updated_at = LOCALTIMESTAMP(0) WHERE id = $3 RETURNING *`, [f.name, JSON.stringify(f.content), existing.id]);
-      return sendJson(res, 200, { item: item(r) });
-    }
-    const f = readInput({ ...input, type: 'vcard', dynamic: true, folder: clip(input.folder, 120) || 'Badges' }, null);
-    const r = await insertCode(f, me, ref);
-    if (!r) fail(500, 'server_error');
-    await logActivity(me, 'created', 'qr', r.id, `${r.name} — /q/${r.code} (badge)`);
-    return sendJson(res, 201, { item: item(r) });
   }
 
   if (!id) return fail(404, 'not_found');

@@ -9,7 +9,7 @@ import { MediaPicker } from "./media";
 import { qrSvgPath } from "./qr";
 import { roleLabel } from "./roles";
 import { Avatar, CodeInput, LOGIN_METHOD, PasswordStrength, readLastAccount, writeLastAccount } from "./security-ui";
-import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, PasswordInput, formatDate, useFeedback, useLoad } from "./ui";
+import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, PasswordInput, PhoneField, formatDate, useFeedback, useLoad } from "./ui";
 import { addPasskey as registerPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported, platformAuthenticator } from "./webauthn";
 import { UI_LANGS, tr, uiLang } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
@@ -19,7 +19,7 @@ import { AboutApp } from "../mobile/AboutApp";
 import { NotificationsCard } from "../mobile/NotificationsCard";
 import { AiCheckCard } from "./assistant/AiCheckCard";
 import { AssistantPrefs } from "./assistant/AssistantPrefs";
-import { TeamCards } from "./TeamCards";
+import { MyCard, type CardContent } from "./MyCard";
 
 type Passkey = { id: number; name: string; created_at: string; last_used_at: string | null };
 type LoginEvent = { id: number; method: string; success: boolean; ip: string; device: string; created_at: string };
@@ -393,9 +393,14 @@ export function AccountPage() {
   const [newCodes, setNewCodes] = useState<string[] | null>(null);
   const [addingKey, setAddingKey] = useState(false);
   const [hasPlatform, setHasPlatform] = useState<boolean | null>(null);
+  // Phone and job title are part of the profile and of the contact card. undefined: not changed in the form.
+  const cardLoad = useLoad<{ card: CardContent }>(`admin/account/card?lang=${uiLang()}`);
+  const card = cardLoad.data?.card;
+  const [phone, setPhone] = useState<string>();
+  const [jobTitle, setJobTitle] = useState<string>();
   const sec = data?.security;
   const emailChanged = profile.email.trim().toLowerCase() !== (user?.email ?? "").toLowerCase();
-  const profileDirty = profile.name !== (user?.name ?? "") || emailChanged || profile.avatar !== (user?.avatar ?? "");
+  const profileDirty = profile.name !== (user?.name ?? "") || emailChanged || profile.avatar !== (user?.avatar ?? "") || (phone !== undefined && phone !== card?.mobile) || (jobTitle !== undefined && jobTitle !== card?.title);
   const mismatch = !!pw.confirm && pw.next !== pw.confirm;
 
   useEffect(() => {
@@ -413,8 +418,14 @@ export function AccountPage() {
   const saveProfile = async () => {
     setSavingProfile(true);
     try {
-      const r = await api<{ user: AdminUser }>("admin/account", { method: "PUT", json: { name: profile.name, email: profile.email, avatar: profile.avatar, current_password: emailPassword } });
+      const r = await api<{ user: AdminUser; card: CardContent }>("admin/account", {
+        method: "PUT",
+        json: { name: profile.name, email: profile.email, avatar: profile.avatar, phone, job_title: jobTitle, lang: uiLang(), current_password: emailPassword },
+      });
       syncUser(r.user);
+      cardLoad.setData({ card: r.card });
+      setPhone(undefined);
+      setJobTitle(undefined);
       setEmailPassword("");
       fb.success("Profil enregistré");
     } catch (e) {
@@ -490,7 +501,7 @@ export function AccountPage() {
 
   const now = (label: string) => ({ hint: label, value: label });
   const sections: Section[] = [
-    { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et e-mail"), group: 1 },
+    { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et contact"), group: 1 },
     { key: "card", icon: "qr", title: "Carte de visite", hint: tr("QR code à montrer au client"), group: 1 },
     { key: "language", icon: "globe", title: "Langue de l'interface", ...now(UI_LANGS.find((l) => l.code === uiLang())!.label), group: 2 },
     { key: "theme", icon: theme.dark ? "moon" : "sun", title: "Apparence", ...now(tr(THEMES.find((x) => x.value === theme.pref)!.label)), group: 2 },
@@ -542,6 +553,12 @@ export function AccountPage() {
                   <Field label={tr("E-mail de connexion")}>
                     <Input type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} autoComplete="email" />
                   </Field>
+                  <Field label={tr("Téléphone")}>
+                    <PhoneField value={phone ?? card?.mobile ?? ""} onChange={setPhone} aria-label={tr("Téléphone")} />
+                  </Field>
+                  <Field label={tr("Fonction")}>
+                    <Input value={jobTitle ?? card?.title ?? ""} onChange={(e) => setJobTitle(e.target.value)} disabled={!card} maxLength={120} dir="auto" autoComplete="organization-title" />
+                  </Field>
                 </div>
                 {emailChanged && (
                   <Field label={tr("Mot de passe actuel")} hint={tr("Nécessaire pour changer l'e-mail de connexion.")}>
@@ -560,7 +577,7 @@ export function AccountPage() {
             </Card>
           )}
 
-          {section === "card" && <TeamCards />}
+          {section === "card" && (card ? <MyCard card={card} /> : cardLoad.loading ? <Loading /> : <Button icon="refresh" onClick={() => void cardLoad.reload()}>{tr("Réessayer")}</Button>)}
 
           {/* ---------------- language, assistant */}
           {section === "language" && (

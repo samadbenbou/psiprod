@@ -117,14 +117,11 @@ export default function LibraryPage() {
       {sel.bar}
       <PageHeader
         title="QR codes"
-        description="Créez des QR codes pour les clients, les projets, les festivals et les badges de l'équipe, puis suivez leurs scans."
+        description="Créez des QR codes pour les clients, les projets et les festivals, puis suivez leurs scans."
         actions={
           <>
             <Link to="/admin/qr/analytics" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">
               <QIcon name="chart" className="h-[18px] w-[18px]" /> {tr("Statistiques")}
-            </Link>
-            <Link to="/admin/qr/badges" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 bg-surface px-4 text-sm font-medium hover:bg-fg/[0.03]">
-              <QIcon name="idcard" className="h-[18px] w-[18px]" /> {tr("Badges")}
             </Link>
             <Link to="/admin/qr/new" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600">
               <QIcon name="plus" className="h-[18px] w-[18px]" /> {tr("Créer un QR code")}

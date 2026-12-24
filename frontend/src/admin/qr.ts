@@ -2,7 +2,7 @@
  * Dependency-free QR code encoder (ISO/IEC 18004, model 2): versions 1–40, error correction L / M / Q / H,
  * numeric / alphanumeric / byte (UTF-8) modes chosen automatically, all 8 masks scored with the four
  * standard penalty rules. Used by the two-step login setup (the secret never leaves the browser), the
- * QR code studio (styled codes, badges) and the document authenticity codes.
+ * QR code studio (styled codes) and the document authenticity codes.
  *
  * Defaults are unchanged: `qrMatrix(text)` = level M, smallest version that fits.
  */

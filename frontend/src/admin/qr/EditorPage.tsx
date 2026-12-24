@@ -251,7 +251,7 @@ export default function EditorPage() {
                     <Field label="Nom du QR code" htmlFor="qr-name" className="sm:col-span-2" hint="Visible uniquement dans l'administration.">
                       <Input id="qr-name" value={draft.name} maxLength={190} onChange={(e) => set({ name: e.target.value })} placeholder={suggestName(draft)} />
                     </Field>
-                    <Field label="Dossier" htmlFor="qr-folder" hint="Ex. : Festival 2027, Badges, Clients…">
+                    <Field label="Dossier" htmlFor="qr-folder" hint="Ex. : Festival 2027, Clients…">
                       <Input id="qr-folder" value={draft.folder} maxLength={120} list="qr-folders" onChange={(e) => set({ folder: e.target.value })} />
                       <datalist id="qr-folders">
                         {folders.map((f) => (
