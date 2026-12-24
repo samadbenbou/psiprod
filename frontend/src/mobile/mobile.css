@@ -46,7 +46,7 @@ html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
   /* Settings and Mon compte: no tab bar. */
   html.in-app.app-full:not(.app-typing) { --app-tabs: var(--app-bottom); }
   html.app-full .app-tabs { display: none; }
-  html.in-app .app-bar-space { padding-top: 3.5rem; }
+  html.in-app .app-bar-space { padding-top: 4rem; }
   /* Mon compte: the bar has the color of the page, up to the top of the screen. */
   html.in-app .app-bar-plain { background: var(--color-canvas); }
   html.in-app:has(.app-bar-plain) .app-status { background: var(--color-canvas); }

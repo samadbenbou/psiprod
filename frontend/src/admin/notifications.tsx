@@ -458,7 +458,7 @@ export function NotificationBell({ compact = false }: { compact?: boolean }) {
           <Icon name="bell" className="h-[18px] w-[18px]" />
         </motion.span>
         {unseen > 0 && (
-          <span className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-canvas bg-brand px-1 text-[10px] font-bold leading-none text-white">
+          <span className={cn("absolute grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-canvas bg-brand px-1 text-[10px] font-bold leading-none text-white", compact ? "end-0.5 top-0.5" : "-end-1 -top-1")}>
             {unseen > 9 ? "9+" : unseen}
           </span>
         )}

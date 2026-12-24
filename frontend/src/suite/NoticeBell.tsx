@@ -140,7 +140,7 @@ export function NoticeBell() {
   return (
     <div ref={ref} className="relative">
       <IconButton icon="bell" label={t("Notifications")} aria-expanded={open} onClick={toggle} className={cn("h-10 w-10 lg:rounded-xl lg:border lg:border-fg/10 lg:bg-surface", open && "text-fg")} />
-      {feed.unseen > 0 && <span className="pointer-events-none absolute -end-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-white">{feed.unseen}</span>}
+      {feed.unseen > 0 && <span className="pointer-events-none absolute end-0 top-0 grid lg:-end-0.5 lg:-top-0.5 h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-white">{feed.unseen}</span>}
       {open && (
         <div className="pop-in fixed inset-x-3 top-16 z-50 flex max-h-[min(32rem,calc(100dvh-5rem))] flex-col rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96">
           <p className="px-3 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{t("Notifications")}</p>

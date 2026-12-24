@@ -2,10 +2,11 @@ import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef
 import { Link, useLocation, useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { inApp } from "../lib/app-mode";
-import { useMyPhoto } from "../lib/my-admin";
+import { useMyAdmin, useMyPhoto } from "../lib/my-admin";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { CreateButton } from "../components/CreateButton";
+import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { useMove } from "../lib/motion";
 import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
@@ -31,7 +32,7 @@ export function SettingsBar({ inSection }: { inSection: boolean }) {
   const t = useSuiteT();
   return (
     <header className="app-bar-space shrink-0">
-      <div className="app-bar app-bar-plain flex h-14 items-center bg-canvas px-4">
+      <div className="app-bar app-bar-plain flex h-16 items-center bg-canvas px-4">
         <Link to={inSection ? "/mail/settings" : pageBefore(HREF.mail)} aria-label={t("Back")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
           <I n="back" className="h-6 w-6" /> {inSection && t("Settings")}
         </Link>
@@ -264,8 +265,8 @@ export type Cta = { label: string; icon: string } & ({ onClick: () => void; menu
 /**
  * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
  * Under it, the page title with its own buttons (`actions`).
- * On phones the main button is at the bottom of the screen, the search is a button that opens the field over the bar, the views of the page (`tabs`) are under the
- * title, and the settings are in the side menu.
+ * On phones the bar is one long search, as in the admin (components/PhoneBar.tsx), that opens the field over it;
+ * the main button is at the bottom of the screen, the views of the page (`tabs`) are under the title, and the settings are in the side menu.
  * In the app, language and theme are only in the settings.
  */
 export function SuiteHeader({
@@ -298,6 +299,7 @@ export function SuiteHeader({
   const { user, settings: prefs, saveSettings, toast } = useSuite();
   const save = (patch: Parameters<typeof saveSettings>[0]) => void saveSettings(patch).catch(() => toast(t("Network error. Check your connection and try again."), "err"));
   const wide = useWide();
+  const admin = useMyAdmin();
   // The home page of the app opens the search of Mail this way.
   const [searching, setSearching] = useState(!!(useLocation().state as { search?: boolean } | null)?.search);
   const search = useRef<HTMLDivElement>(null);
@@ -314,32 +316,36 @@ export function SuiteHeader({
   const dark = document.documentElement.classList.contains("admin-dark");
   return (
     <header className="app-bar-space shrink-0">
-      <div className="app-bar flex h-14 items-center gap-1 border-b border-fg/[0.07] bg-surface px-4 lg:h-16 lg:gap-2 lg:bg-canvas lg:px-10">
+      <div className={wide ? "flex h-16 items-center gap-2 border-b border-fg/[0.07] bg-canvas px-10" : phoneBarCls}>
         {searchOpen ? (
           <div ref={search} role="search" onKeyDown={(e) => e.key === "Escape" && closeSearch()} className="flex min-w-0 flex-1 items-center gap-1">
             <IconButton icon="back" label={t("Close search")} onClick={closeSearch} className="-ms-2 h-10 w-10" />
             <div className="flex min-w-0 flex-1">{children}</div>
           </div>
+        ) : !wide ? (
+          <PhoneBar
+            /* On the side the menu opens from: left, or right in Arabic. */
+            start={<IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="h-10 w-10" />}
+            search={t("Search")}
+            onSearch={canSearch ? () => setSearching(true) : undefined}
+            account={
+              <Link to="/mail/settings" aria-label={t("Account")} title={t("Account")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full">
+                <UserAvatar name={user.display_name || user.email.split("@")[0]} className="h-8 w-8 rounded-full text-xs" />
+              </Link>
+            }
+            bell={<NoticeBell />}
+            /* The assistant follows the admin account in the app only (mobile/AppAssistant.tsx). */
+            assistant={inApp && admin?.features.includes("assistant") && <AssistantButton />}
+          />
         ) : (
           <>
-            {/* On the side the menu opens from: left, or right in Arabic. */}
-            <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="-ms-2 h-10 w-10 lg:hidden" />
-            <a href={HREF.mail} aria-label="PSIPROD" className="lg:hidden">
-              <Logo className="h-8 w-auto text-fg" />
-            </a>
-            {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
-            <div className="ms-auto flex items-center gap-1 lg:gap-2">
-              {wide && cta && (
+            <div className="flex min-w-0 max-w-md flex-1">{children}</div>
+            <div className="ms-auto flex items-center gap-2">
+              {cta && (
                 /* One width for "New message" and "Create", so nothing moves between Mail and Calendar. */
                 <CtaButton cta={cta} className="min-w-[200px]" />
               )}
-              {!wide && canSearch && <IconButton icon="search" label={t("Search")} onClick={() => setSearching(true)} className="h-10 w-10" />}
               <NoticeBell />
-              {!wide && (
-                <Link to="/mail/settings" aria-label={t("Account")} title={t("Account")} className="-me-1 grid h-10 w-10 shrink-0 place-items-center rounded-full">
-                  <UserAvatar name={user.display_name || user.email.split("@")[0]} className="h-8 w-8 rounded-full text-xs" />
-                </Link>
-              )}
               {!inApp && (
                 <>
                   <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
@@ -362,8 +368,8 @@ export function SuiteHeader({
                   </Menu>
                 </>
               )}
-              {wide && <QuickSettings {...settings} />}
-              {wide && <ProfileMenu onSettings={settings.onAllSettings} />}
+              <QuickSettings {...settings} />
+              <ProfileMenu onSettings={settings.onAllSettings} />
             </div>
           </>
         )}
