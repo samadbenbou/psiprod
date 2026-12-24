@@ -623,12 +623,12 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   return (
     <AdminCtx.Provider value={ctx}>
       <NotificationsProvider>
-      <div className="app-shell min-h-screen">
+      <div className="app-shell app-bar-space min-h-screen">
         <aside className={cn("fixed inset-y-0 start-0 z-30 hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} />
         </aside>
 
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
+        <header className="app-bar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-fg/[0.07] bg-surface/95 px-4 text-fg backdrop-blur-md lg:hidden">
           {/* The menu button is on the side the menu opens from: left, or right in Arabic. */}
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => setMenu(true)} className="relative -ms-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Ouvrir le menu")}>

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "../admin/icons";
 import { tr } from "../admin/i18n";
+import { Spokes } from "../components/Spokes";
 import { canRefresh, refreshAll } from "../lib/refresh";
 
-/** Distance of the circle that starts the refresh, and the furthest it goes. The page follows the finger at this pace. */
+/** Distance of the loading icon that starts the refresh, and the furthest it goes. The page follows the finger at this pace. */
 const TRIGGER = 52;
 const MAX = 90;
 const PACE = 0.6;
 /** Finger movement before the page follows. */
 const SLACK = 8;
-/** Shortest time the circle turns, so that a fast answer is still seen. */
+/** Shortest time the icon turns, so that a fast answer is still seen. */
 const MIN_MS = 700;
 
 /** What scrolls under the finger, or null where nothing can be pulled: a dialog, a drawer or something being dragged. */
@@ -20,7 +20,7 @@ function scrollersOf(target: EventTarget | null) {
   const list: Element[] = [];
   for (let el: Element | null = target; el && el !== document.body; el = el.parentElement) {
     const css = getComputedStyle(el);
-    if (css.position === "fixed" || css.touchAction === "none") return null;
+    if ((css.position === "fixed" && !el.matches(".app-bar")) || css.touchAction === "none") return null;
     if (/auto|scroll/.test(css.overflowY)) list.push(el);
   }
   return list;
@@ -28,7 +28,7 @@ function scrollersOf(target: EventTarget | null) {
 
 /** Pull the page down to load it again, in Mail, Calendar, Tasks and the admin. The header and the tab bar do not move. */
 export function PullToRefresh() {
-  const circle = useRef<HTMLDivElement>(null);
+  const mark = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -41,12 +41,14 @@ export function PullToRefresh() {
     let page: HTMLElement | null = null;
 
     const show = (y: number, animate: boolean) => {
-      const el = circle.current;
+      const el = mark.current;
       shown = y;
       if (!el) return;
       el.style.transition = animate ? "transform 0.25s, opacity 0.25s" : "none";
-      el.style.transform = `translate(-50%, ${y}px) rotate(${Math.round(y * 3)}deg)`;
-      el.style.opacity = String(Math.min(1, Math.max(0, y - 16) / 30));
+      el.style.transform = `translate(-50%, ${y}px)`;
+      el.style.opacity = y ? "1" : "0";
+      // The lines appear one by one, all of them where letting go starts the refresh.
+      if (y) el.querySelectorAll("line").forEach((l, i) => (l.style.visibility = i < Math.floor((y / TRIGGER) * 8) ? "visible" : "hidden"));
       if (!page) return;
       page.style.transition = animate ? "transform 0.25s" : "none";
       page.style.transform = y ? `translateY(${y}px)` : "";
@@ -92,8 +94,8 @@ export function PullToRefresh() {
       if (!list) return;
       page = document.querySelector("main");
       scrollers = page ? [page, ...list] : list;
-      // The circle comes down into the space opened above the page: 12 px from its top while it turns.
-      if (page && circle.current) circle.current.style.top = `${page.getBoundingClientRect().top + 12 - TRIGGER}px`;
+      // The icon comes down into the space opened above the page: 12 px from its top while it turns.
+      if (page && mark.current) mark.current.style.top = `${page.getBoundingClientRect().top + 12 - TRIGGER}px`;
       from = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     };
     const up = () => from && end(false);
@@ -113,8 +115,8 @@ export function PullToRefresh() {
 
   return (
     <>
-      <div ref={circle} className="app-pull grid place-items-center rounded-full border border-fg/10 bg-surface text-brand-600 shadow-lg" aria-hidden="true">
-        <Icon name="refresh" className={busy ? "h-5 w-5 animate-spin" : "h-5 w-5"} />
+      <div ref={mark} className="app-pull text-fg/50" aria-hidden="true">
+        <Spokes still={!busy} className="h-7 w-7" />
       </div>
       <span role="status" className="sr-only">
         {busy && tr("Actualisation…")}

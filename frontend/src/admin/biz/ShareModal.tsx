@@ -4,7 +4,7 @@ import { api } from "../../lib/api";
 import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
 import { AiAssist } from "../ai";
-import { Button, Field, Icon, Input, PhoneField, Modal, Textarea, Toggle, useFeedback } from "../ui";
+import { Button, Field, Icon, Input, PhoneField, Modal, Spinner, Textarea, Toggle, useFeedback } from "../ui";
 import { DOC_META, dateFr, money, plain } from "./calc";
 import { countryCode } from "./company-ids";
 import type { DocVariant } from "./DocumentView";
@@ -355,7 +355,7 @@ function ActionTile({ icon, title, text, onClick, loading }: { icon: string; tit
       className="flex items-center gap-3 rounded-xl border border-fg/[0.08] px-4 py-3 text-start transition-colors hover:border-fg/20 hover:bg-fg/[0.02] disabled:opacity-60"
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-fg/[0.05]">
-        {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-fg/20 border-t-fg" /> : <Icon name={icon} className="h-5 w-5" />}
+        {loading ? <Spinner className="h-4 w-4" /> : <Icon name={icon} className="h-5 w-5" />}
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold">{title}</span>
