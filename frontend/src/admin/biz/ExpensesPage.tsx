@@ -24,7 +24,9 @@ export function ExpensesPage() {
   const fb = useFeedback();
   const [sp, setSp] = useSearchParams();
   const [rows, setRows] = useState<Expense[] | null>(null);
-  const [period, setPeriod] = useState<Period>(periodOf("year"));
+  // ?id=: opened from the accounting pages, whatever its date.
+  const [openId, setOpenId] = useState(() => Number(sp.get("id")) || 0);
+  const [period, setPeriod] = useState<Period>(() => periodOf(sp.get("id") ? "all" : "year"));
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [tab, setTab] = useState<"all" | "unpaid" | "overdue">("all");
@@ -56,6 +58,15 @@ export function ExpensesPage() {
     setRows(null);
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!openId || !rows) return;
+    const e = rows.find((x) => x.id === openId);
+    if (e) setEdit(e);
+    setOpenId(0);
+    setSp({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, openId]);
 
   const cats = useMemo(() => [...new Set((rows || []).map((e) => e.category).filter(Boolean))].sort(), [rows]);
   const filtered = useMemo(() => {
@@ -214,7 +225,7 @@ export function ExpensesPage() {
                             items={[
                               ...(e.remaining > 0 ? [{ label: "Marquer comme payée", icon: "check", onClick: () => markPaid(e) }] : []),
                               ...(e.attachment ? [{ label: "Voir le justificatif", icon: "file", onClick: () => window.open(e.attachment, "_blank", "noopener") }] : []),
-                              { label: "Dupliquer", icon: "duplicate", onClick: () => setEdit({ ...e, id: undefined, date: today(), paid_amount: 0 }) },
+                              { label: "Dupliquer", icon: "duplicate", onClick: () => setEdit({ ...e, id: undefined, date: today(), paid_on: undefined, paid_amount: 0 }) },
                               { label: "", divider: true },
                               { label: "Supprimer", icon: "trash", danger: true, onClick: () => remove(e) },
                             ]}
@@ -254,11 +265,18 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
   const [paidMode, setPaidMode] = useState<"paid" | "partial" | "unpaid">("paid");
   useEffect(() => {
     if (!expense) return;
-    const init: Partial<Expense> = { date: today(), category: "", description: "", reference: "", amount: 0, tax_rate: biz?.tax_rate ?? 20, currency: "MAD", fx_rate: 1, payment_method: "transfer", paid_amount: 0, due_date: null, attachment: "", notes: "", supplier_id: null, ...expense };
+    const init: Partial<Expense> = { date: today(), category: "", description: "", reference: "", amount: 0, tax_rate: biz?.tax_rate ?? 20, currency: "MAD", fx_rate: 1, payment_method: "transfer", paid_amount: 0, due_date: null, attachment: "", notes: "", supplier_id: null, ...expense, paid_on: expense.id ? expense.paid_on || expense.date : expense.date || today() };
     setF(init);
     setPaidMode(!expense.id ? "paid" : (init.paid_amount || 0) >= (init.amount || 0) ? "paid" : (init.paid_amount || 0) > 0 ? "partial" : "unpaid");
   }, [expense, biz]);
   const set = <K extends keyof Expense>(k: K, v: Expense[K]) => setF((x) => ({ ...x, [k]: v }));
+  // Money added to a saved expense left today, unless another date is typed.
+  const setMode = (m: typeof paidMode) => {
+    setPaidMode(m);
+    if (f.id && m !== "unpaid" && m !== paidMode) set("paid_on", today());
+  };
+  /** An expense is paid on its own date until someone says otherwise. */
+  const setDate = (date: string) => setF((x) => ({ ...x, date, ...(x.paid_on === x.date ? { paid_on: date } : {}) }));
   const save = async () => {
     if (!(Number(f.amount) > 0)) {
       fb.error(new Error("Saisissez un montant."));
@@ -297,7 +315,7 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={tr("Date")} required>
-          <Input type="date" value={f.date || ""} onChange={(e) => set("date", e.target.value)} />
+          <Input type="date" value={f.date || ""} onChange={(e) => setDate(e.target.value)} />
         </Field>
         <Field label={tr("Catégorie")}>
           <Select value={f.category || ""} onChange={(e) => set("category", e.target.value)}>
@@ -347,7 +365,7 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
                 ["unpaid", "À payer"],
               ] as const
             ).map(([k, l]) => (
-              <button key={k} type="button" onClick={() => setPaidMode(k)} className={cn("h-8 rounded-md text-sm font-medium", paidMode === k ? "bg-surface shadow-sm" : "text-fg/55")}>
+              <button key={k} type="button" onClick={() => setMode(k)} className={cn("h-8 rounded-md text-sm font-medium", paidMode === k ? "bg-surface shadow-sm" : "text-fg/55")}>
                 {l}
               </button>
             ))}
@@ -355,7 +373,7 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
         </Field>
         {paidMode === "partial" && (
           <Field label={tr("Montant déjà payé")}>
-            <Input type="number" step="0.01" min={0} max={f.amount} value={f.paid_amount ?? 0} onChange={(e) => set("paid_amount", Number(e.target.value))} />
+            <Input type="number" step="0.01" min={0} max={f.amount} value={f.paid_amount ?? 0} onChange={(e) => setF((x) => ({ ...x, paid_amount: Number(e.target.value), ...(x.id ? { paid_on: today() } : {}) }))} />
           </Field>
         )}
         {paidMode !== "unpaid" && (
@@ -367,6 +385,11 @@ function ExpenseModal({ expense, onClose, onSaved }: { expense: Partial<Expense>
                 </option>
               ))}
             </Select>
+          </Field>
+        )}
+        {paidMode !== "unpaid" && (
+          <Field label={tr("Date du paiement")} hint={paidMode === "partial" ? tr("Du dernier paiement.") : undefined}>
+            <Input type="date" value={f.paid_on || ""} onChange={(e) => set("paid_on", e.target.value)} />
           </Field>
         )}
         {paidMode !== "paid" && (

@@ -703,6 +703,11 @@ export function PartyModal({
             </Field>
           );
         })}
+        {!isClient && isMoroccan(f.country) && (
+          <Field label={tr("Identifiant fiscal (IF)")} hint={tr("Demandé dans le relevé de déductions de TVA.")}>
+            <Input value={f.if_number || ""} dir="ltr" onChange={(e) => set("if_number", e.target.value)} />
+          </Field>
+        )}
         {isClient && (
           <>
             {company &&

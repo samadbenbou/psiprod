@@ -379,7 +379,24 @@ export const CLIENT_FILES_DDL = [
   `CREATE TABLE IF NOT EXISTS biz_client_forms (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, client_id INT NULL REFERENCES biz_clients (id) ON DELETE CASCADE, label ${V(190)}, lang VARCHAR(5) NOT NULL DEFAULT 'fr', status VARCHAR(12) NOT NULL DEFAULT 'open', data TEXT, created_by INT NULL, created_at ${TS}, expires_at TIMESTAMP(0) NOT NULL, submitted_at TIMESTAMP(0) NULL)`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL];
+/* ------------------------------------------------------------ accounting (accounting.js) */
+export const ACCOUNTING_DDL = [
+  // Settings of the books (one row). Kept out of "settings": that table is open to the website roles.
+  `CREATE TABLE IF NOT EXISTS acc_state (id INT PRIMARY KEY, data TEXT)`,
+  // posted: closed for good, numbered. draft: typed by the accountant in a month still open. src = document behind the entry ('' = by hand).
+  `CREATE TABLE IF NOT EXISTS acc_entries (id SERIAL PRIMARY KEY, journal VARCHAR(4) NOT NULL, date DATE NOT NULL, number VARCHAR(30) NULL UNIQUE, ref ${V(120)}, label ${V(255)}, src ${V(80)}, link ${V(255)}, lines TEXT NOT NULL, status VARCHAR(8) NOT NULL DEFAULT 'draft', created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_acc_entries_date ON acc_entries (date)`,
+  // Accountant's choices for one expense or document (key: exp:<id> | doc:<id>).
+  `CREATE TABLE IF NOT EXISTS acc_overrides ("key" VARCHAR(40) PRIMARY KEY, account ${V(12)}, vat BOOLEAN NULL, updated_at ${TS})`,
+  // VAT returns already declared, with the lines they were made of.
+  `CREATE TABLE IF NOT EXISTS acc_vat_returns (id SERIAL PRIMARY KEY, period VARCHAR(7) NOT NULL UNIQUE, data TEXT NOT NULL, due ${MONEY}, credit ${MONEY}, entry_id INT NULL, payment_id INT NULL, created_by INT NULL, created_at ${TS})`,
+  // When and how an expense was paid. biz_expenses.paid_amount stays the total; what it holds above these rows was paid on the expense's date.
+  `CREATE TABLE IF NOT EXISTS biz_expense_payments (id SERIAL PRIMARY KEY, expense_id INT NOT NULL REFERENCES biz_expenses (id) ON DELETE CASCADE, date DATE NOT NULL, amount ${MONEY}, method ${V(30)}, created_by INT NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_biz_expense_payments ON biz_expense_payments (expense_id)`,
+  ...addCols('biz_suppliers', [`if_number ${V(40)}`]), // tax number, asked for in the VAT deduction statement
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {

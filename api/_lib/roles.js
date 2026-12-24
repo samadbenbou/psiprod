@@ -4,7 +4,8 @@
  * Keep in sync with frontend/src/admin/roles.ts.
  *
  *   admin      everything, including users
- *   finance    commercial module (sales, purchases, stock, payments, statistics, settings), staff
+ *   finance    commercial module (sales, purchases, stock, payments, statistics, settings), accounting, staff
+ *   accountant accounting, sales, purchases, statistics, staff and payslips; no stock, company settings or bookings
  *   commercial salesperson: sales, purchases, website messages and live chat, nothing else
  *   hr         recruitment (job openings, applications), staff, inbox
  *   editor     content writer: website content, blog, pages, texts
@@ -18,12 +19,13 @@
  */
 import { HttpError } from './http.js';
 
-export const ROLES = /** @type {const} */ (['admin', 'finance', 'commercial', 'hr', 'editor', 'marketing']);
+export const ROLES = /** @type {const} */ (['admin', 'finance', 'accountant', 'commercial', 'hr', 'editor', 'marketing']);
 
 /** @type {Record<string, string[]>} */
 export const ROLE_SECTIONS = {
   admin: ['*'],
-  finance: ['biz', 'stock', 'reports', 'bizsettings', 'orders', 'staff', 'media'],
+  finance: ['accounting', 'biz', 'stock', 'reports', 'bizsettings', 'orders', 'staff', 'media'],
+  accountant: ['accounting', 'biz', 'reports', 'staff', 'media'],
   commercial: ['biz', 'inbox'],
   hr: ['careers', 'staff', 'inbox', 'tickets', 'chatbot', 'media'],
   editor: ['content', 'blog', 'website', 'media'],
@@ -52,6 +54,7 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   messages: 'inbox',
   users: 'users',
   biz: 'biz',
+  accounting: 'accounting',
   calendar: 'biz',
   jobs: 'careers',
   applications: 'careers',
@@ -112,4 +115,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers', 'tickets'];
+export const FEATURES = ['roles', 'biz', 'accounting', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers', 'tickets'];

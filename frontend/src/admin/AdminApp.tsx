@@ -15,6 +15,7 @@ import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { useMove } from "../lib/motion";
 import { cn, menuLine } from "../lib/utils";
+import { ACCOUNTING_ROUTES } from "./accounting/routes";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
 import { CAREERS_ROUTES } from "./careers/routes";
@@ -41,7 +42,7 @@ import { FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedbac
 import { applyUiLang, setUiLangGuard, tr, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
 import { LangMenu } from "./LangSwitch";
 
-const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
+const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...ACCOUNTING_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
 const MailAccountsPage = lazy(() => import("./mail/MailAccountsPage"));
 

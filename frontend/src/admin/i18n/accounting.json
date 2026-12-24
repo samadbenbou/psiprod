@@ -1,0 +1,1387 @@
+{
+ "Caisse": {
+  "fr": "Caisse",
+  "en": "Cash",
+  "ar": "الصندوق"
+ },
+ "Opérations diverses": {
+  "fr": "Opérations diverses",
+  "en": "Miscellaneous",
+  "ar": "عمليات مختلفة"
+ },
+ "À-nouveaux": {
+  "fr": "À-nouveaux",
+  "en": "Opening balances",
+  "ar": "أرصدة افتتاحية"
+ },
+ "T{n} {year}": {
+  "fr": "T{n} {year}",
+  "en": "Q{n} {year}",
+  "ar": "الربع {n} من {year}"
+ },
+ "Choisir un compte…": {
+  "fr": "Choisir un compte…",
+  "en": "Choose an account…",
+  "ar": "اختر حسابًا…"
+ },
+ "Écriture reclassée.": {
+  "fr": "Écriture reclassée.",
+  "en": "Entry moved to the new account.",
+  "ar": "تم نقل القيد إلى الحساب الجديد."
+ },
+ "Changer le compte": {
+  "fr": "Changer le compte",
+  "en": "Change the account",
+  "ar": "تغيير الحساب"
+ },
+ "Revenir au compte par défaut": {
+  "fr": "Revenir au compte par défaut",
+  "en": "Back to the default account",
+  "ar": "العودة إلى الحساب الافتراضي"
+ },
+ "TVA de cette dépense": {
+  "fr": "TVA de cette dépense",
+  "en": "VAT of this expense",
+  "ar": "ضريبة القيمة المضافة لهذا المصروف"
+ },
+ "Automatique : déduite si elle est payée, sauf en espèces à partir de 5 000 MAD.": {
+  "fr": "Automatique : déduite si elle est payée, sauf en espèces à partir de 5 000 MAD.",
+  "en": "Automatic: deducted once paid, except in cash from 5,000 MAD.",
+  "ar": "تلقائي: تُخصم بعد الأداء، إلا إذا دُفعت نقدًا ابتداءً من 5000 درهم."
+ },
+ "Ne pas changer": {
+  "fr": "Ne pas changer",
+  "en": "Do not change",
+  "ar": "دون تغيير"
+ },
+ "Déductible": {
+  "fr": "Déductible",
+  "en": "Deductible",
+  "ar": "قابلة للخصم"
+ },
+ "Non déductible": {
+  "fr": "Non déductible",
+  "en": "Not deductible",
+  "ar": "غير قابلة للخصم"
+ },
+ "Réglages enregistrés.": {
+  "fr": "Réglages enregistrés.",
+  "en": "Settings saved.",
+  "ar": "تم حفظ الإعدادات."
+ },
+ "Réglages comptables": {
+  "fr": "Réglages comptables",
+  "en": "Accounting settings",
+  "ar": "إعدادات المحاسبة"
+ },
+ "À vérifier une fois avec le comptable avant de commencer.": {
+  "fr": "À vérifier une fois avec le comptable avant de commencer.",
+  "en": "Check these once with the accountant before you start.",
+  "ar": "راجعها مرة واحدة مع المحاسب قبل البدء."
+ },
+ "Régime": {
+  "fr": "Régime",
+  "en": "Scheme",
+  "ar": "النظام"
+ },
+ "Bloqué : une déclaration a déjà été faite ici.": {
+  "fr": "Bloqué : une déclaration a déjà été faite ici.",
+  "en": "Locked: a return was already recorded here.",
+  "ar": "مقفل: سبق تسجيل تصريح هنا."
+ },
+ "L’encaissement est le régime normal. Les débits demandent une option auprès de la DGI.": {
+  "fr": "L’encaissement est le régime normal. Les débits demandent une option auprès de la DGI.",
+  "en": "Cash basis is the normal scheme. Invoice basis needs an option filed with the tax office (DGI).",
+  "ar": "نظام التحصيل هو النظام العادي. نظام الفوترة يتطلب اختيارًا لدى المديرية العامة للضرائب."
+ },
+ "Encaissement (quand le client paie)": {
+  "fr": "Encaissement (quand le client paie)",
+  "en": "Cash basis (when the client pays)",
+  "ar": "التحصيل (عند أداء العميل)"
+ },
+ "Débits (à la date de la facture)": {
+  "fr": "Débits (à la date de la facture)",
+  "en": "Invoice basis (on the invoice date)",
+  "ar": "الفوترة (في تاريخ الفاتورة)"
+ },
+ "Déclaration": {
+  "fr": "Déclaration",
+  "en": "Return",
+  "ar": "التصريح"
+ },
+ "Chaque mois à partir de 1 000 000 MAD de chiffre d’affaires par an.": {
+  "fr": "Chaque mois à partir de 1 000 000 MAD de chiffre d’affaires par an.",
+  "en": "Every month from 1,000,000 MAD of turnover a year.",
+  "ar": "كل شهر ابتداءً من 1000000 درهم من رقم المعاملات سنويًا."
+ },
+ "Mensuelle": {
+  "fr": "Mensuelle",
+  "en": "Monthly",
+  "ar": "شهري"
+ },
+ "Trimestrielle": {
+  "fr": "Trimestrielle",
+  "en": "Quarterly",
+  "ar": "ربع سنوي"
+ },
+ "Première période déclarée ici": {
+  "fr": "Première période déclarée ici",
+  "en": "First period declared here",
+  "ar": "أول فترة يُصرَّح بها هنا"
+ },
+ "Les périodes d’avant sont considérées comme déjà déclarées.": {
+  "fr": "Les périodes d’avant sont considérées comme déjà déclarées.",
+  "en": "Earlier periods count as already declared.",
+  "ar": "تُعتبر الفترات السابقة مُصرَّحًا بها."
+ },
+ "Crédit de TVA au départ (MAD)": {
+  "fr": "Crédit de TVA au départ (MAD)",
+  "en": "Starting VAT credit (MAD)",
+  "ar": "رصيد الضريبة عند البداية (درهم)"
+ },
+ "Le crédit reporté de la dernière déclaration faite ailleurs.": {
+  "fr": "Le crédit reporté de la dernière déclaration faite ailleurs.",
+  "en": "The credit carried over from the last return filed elsewhere.",
+  "ar": "الرصيد المرحّل من آخر تصريح أُنجز خارج هذا النظام."
+ },
+ "Démarrage et trésorerie": {
+  "fr": "Démarrage et trésorerie",
+  "en": "Start and cash",
+  "ar": "البداية والخزينة"
+ },
+ "Début de la comptabilité": {
+  "fr": "Début de la comptabilité",
+  "en": "Start of the books",
+  "ar": "بداية المحاسبة"
+ },
+ "Les soldes d’avant se saisissent en une écriture, journal À-nouveaux.": {
+  "fr": "Les soldes d’avant se saisissent en une écriture, journal À-nouveaux.",
+  "en": "Enter earlier balances as one entry, journal Opening balances.",
+  "ar": "تُدخل الأرصدة السابقة في قيد واحد ضمن يومية الأرصدة الافتتاحية."
+ },
+ "Compte bancaire": {
+  "fr": "Compte bancaire",
+  "en": "Bank account",
+  "ar": "الحساب البنكي"
+ },
+ "Compte de caisse (espèces)": {
+  "fr": "Compte de caisse (espèces)",
+  "en": "Cash account",
+  "ar": "حساب الصندوق (نقدًا)"
+ },
+ "Comptabiliser les bulletins de paie": {
+  "fr": "Comptabiliser les bulletins de paie",
+  "en": "Book the payslips",
+  "ar": "تسجيل بيانات الأجور في المحاسبة"
+ },
+ "Les bulletins des Documents RH créent les écritures de paie. Les dépenses « {category} » servent alors au paiement des salaires, pas une deuxième fois en charge.": {
+  "fr": "Les bulletins des Documents RH créent les écritures de paie. Les dépenses « {category} » servent alors au paiement des salaires, pas une deuxième fois en charge.",
+  "en": "Payslips from HR documents create the payroll entries. Expenses in “{category}” then count as paying the salaries, not as a second cost.",
+  "ar": "تنشئ بيانات الأجور في وثائق الموارد البشرية قيود الأجور. وتُحتسب مصاريف «{category}» حينها كأداء للأجور، لا كتكلفة ثانية."
+ },
+ "Compte de chaque catégorie de dépense": {
+  "fr": "Compte de chaque catégorie de dépense",
+  "en": "Account of each expense category",
+  "ar": "حساب كل فئة من المصاريف"
+ },
+ "Une catégorie sans compte attend dans « À vérifier ». Un changement s’applique aussi aux dépenses déjà enregistrées.": {
+  "fr": "Une catégorie sans compte attend dans « À vérifier ». Un changement s’applique aussi aux dépenses déjà enregistrées.",
+  "en": "A category without an account waits in “Check”. A change also applies to the expenses already saved.",
+  "ar": "الفئة التي ليس لها حساب تنتظر في «للمراجعة». يُطبَّق التغيير أيضًا على المصاريف المسجلة سابقًا."
+ },
+ "À choisir à chaque fois": {
+  "fr": "À choisir à chaque fois",
+  "en": "Choose each time",
+  "ar": "يُختار في كل مرة"
+ },
+ "Comptes de vente et d’achat": {
+  "fr": "Comptes de vente et d’achat",
+  "en": "Sales and purchase accounts",
+  "ar": "حسابات البيع والشراء"
+ },
+ "Services vendus au Maroc": {
+  "fr": "Services vendus au Maroc",
+  "en": "Services sold in Morocco",
+  "ar": "خدمات مباعة في المغرب"
+ },
+ "Services vendus à l’étranger": {
+  "fr": "Services vendus à l’étranger",
+  "en": "Services sold abroad",
+  "ar": "خدمات مباعة في الخارج"
+ },
+ "Produits vendus au Maroc": {
+  "fr": "Produits vendus au Maroc",
+  "en": "Products sold in Morocco",
+  "ar": "منتجات مباعة في المغرب"
+ },
+ "Produits vendus à l’étranger": {
+  "fr": "Produits vendus à l’étranger",
+  "en": "Products sold abroad",
+  "ar": "منتجات مباعة في الخارج"
+ },
+ "Bons de commande : services": {
+  "fr": "Bons de commande : services",
+  "en": "Purchase orders: services",
+  "ar": "طلبات الشراء: خدمات"
+ },
+ "Bons de commande : produits": {
+  "fr": "Bons de commande : produits",
+  "en": "Purchase orders: products",
+  "ar": "طلبات الشراء: منتجات"
+ },
+ "Amortissements": {
+  "fr": "Amortissements",
+  "en": "Depreciation",
+  "ar": "الاستهلاكات"
+ },
+ "Taux par an, en ligne droite, à partir du mois d’achat. 0 : pas d’amortissement.": {
+  "fr": "Taux par an, en ligne droite, à partir du mois d’achat. 0 : pas d’amortissement.",
+  "en": "Straight-line rate per year, from the month of purchase. 0: no depreciation.",
+  "ar": "نسبة سنوية ثابتة ابتداءً من شهر الشراء. 0: بدون استهلاك."
+ },
+ "Plan comptable": {
+  "fr": "Plan comptable",
+  "en": "Chart of accounts",
+  "ar": "دليل الحسابات"
+ },
+ "{n} compte": {
+  "fr": "{n} compte",
+  "en": "{n} account",
+  "ar": "{n} حساب"
+ },
+ "{n} comptes": {
+  "fr": "{n} comptes",
+  "en": "{n} accounts",
+  "ar": "{n} حسابات"
+ },
+ "Ex. 51411": {
+  "fr": "Ex. 51411",
+  "en": "E.g. 51411",
+  "ar": "مثال: 51411"
+ },
+ "Numéro du compte": {
+  "fr": "Numéro du compte",
+  "en": "Account number",
+  "ar": "رقم الحساب"
+ },
+ "Ex. Attijariwafa bank": {
+  "fr": "Ex. Attijariwafa bank",
+  "en": "E.g. Attijariwafa bank",
+  "ar": "مثال: Attijariwafa bank"
+ },
+ "Nom du compte": {
+  "fr": "Nom du compte",
+  "en": "Account name",
+  "ar": "اسم الحساب"
+ },
+ "Pièce": {
+  "fr": "Pièce",
+  "en": "Document",
+  "ar": "الوثيقة"
+ },
+ "Dotation de l’année": {
+  "fr": "Dotation de l’année",
+  "en": "This year’s depreciation",
+  "ar": "استهلاك السنة"
+ },
+ "Amortissements cumulés": {
+  "fr": "Amortissements cumulés",
+  "en": "Accumulated depreciation",
+  "ar": "الاستهلاك المتراكم"
+ },
+ "Valeur nette": {
+  "fr": "Valeur nette",
+  "en": "Net value",
+  "ar": "القيمة الصافية"
+ },
+ "Produits d’exploitation": {
+  "fr": "Produits d’exploitation",
+  "en": "Operating income",
+  "ar": "إيرادات الاستغلال"
+ },
+ "Charges d’exploitation": {
+  "fr": "Charges d’exploitation",
+  "en": "Operating costs",
+  "ar": "تكاليف الاستغلال"
+ },
+ "Résultat d’exploitation": {
+  "fr": "Résultat d’exploitation",
+  "en": "Operating result",
+  "ar": "نتيجة الاستغلال"
+ },
+ "Produits financiers": {
+  "fr": "Produits financiers",
+  "en": "Financial income",
+  "ar": "إيرادات مالية"
+ },
+ "Charges financières": {
+  "fr": "Charges financières",
+  "en": "Financial costs",
+  "ar": "تكاليف مالية"
+ },
+ "Résultat financier": {
+  "fr": "Résultat financier",
+  "en": "Financial result",
+  "ar": "النتيجة المالية"
+ },
+ "Produits non courants": {
+  "fr": "Produits non courants",
+  "en": "Exceptional income",
+  "ar": "إيرادات غير جارية"
+ },
+ "Charges non courantes": {
+  "fr": "Charges non courantes",
+  "en": "Exceptional costs",
+  "ar": "تكاليف غير جارية"
+ },
+ "Résultat non courant": {
+  "fr": "Résultat non courant",
+  "en": "Exceptional result",
+  "ar": "النتيجة غير الجارية"
+ },
+ "Résultat avant impôts": {
+  "fr": "Résultat avant impôts",
+  "en": "Result before tax",
+  "ar": "النتيجة قبل الضرائب"
+ },
+ "Impôts sur les résultats": {
+  "fr": "Impôts sur les résultats",
+  "en": "Income tax",
+  "ar": "الضرائب على النتائج"
+ },
+ "Résultat net": {
+  "fr": "Résultat net",
+  "en": "Net result",
+  "ar": "النتيجة الصافية"
+ },
+ "Actif immobilisé": {
+  "fr": "Actif immobilisé",
+  "en": "Fixed assets",
+  "ar": "الأصول الثابتة"
+ },
+ "Actif circulant": {
+  "fr": "Actif circulant",
+  "en": "Current assets",
+  "ar": "الأصول المتداولة"
+ },
+ "Trésorerie actif": {
+  "fr": "Trésorerie actif",
+  "en": "Cash and bank",
+  "ar": "الخزينة (أصول)"
+ },
+ "Total actif": {
+  "fr": "Total actif",
+  "en": "Total assets",
+  "ar": "مجموع الأصول"
+ },
+ "Financement permanent": {
+  "fr": "Financement permanent",
+  "en": "Equity and long-term debt",
+  "ar": "التمويل الدائم"
+ },
+ "Passif circulant": {
+  "fr": "Passif circulant",
+  "en": "Current liabilities",
+  "ar": "الخصوم المتداولة"
+ },
+ "Trésorerie passif": {
+  "fr": "Trésorerie passif",
+  "en": "Bank overdraft",
+  "ar": "الخزينة (خصوم)"
+ },
+ "Total passif": {
+  "fr": "Total passif",
+  "en": "Total liabilities",
+  "ar": "مجموع الخصوم"
+ },
+ "États financiers": {
+  "fr": "États financiers",
+  "en": "Financial statements",
+  "ar": "القوائم المالية"
+ },
+ "Résultat et bilan calculés à la date choisie. À faire valider par un expert-comptable avant dépôt.": {
+  "fr": "Résultat et bilan calculés à la date choisie. À faire valider par un expert-comptable avant dépôt.",
+  "en": "Result and balance sheet on the chosen date. Have a chartered accountant approve them before filing.",
+  "ar": "النتيجة والميزانية في التاريخ المختار. يجب أن يصادق عليها خبير محاسب قبل الإيداع."
+ },
+ "Produits et charges": {
+  "fr": "Produits et charges",
+  "en": "Income and costs",
+  "ar": "الإيرادات والتكاليف"
+ },
+ "Revenus": {
+  "fr": "Revenus",
+  "en": "Income",
+  "ar": "الإيرادات"
+ },
+ "Revenus et charges": {
+  "fr": "Revenus et charges",
+  "en": "Income and costs",
+  "ar": "الإيرادات والتكاليف"
+ },
+ "Bilan": {
+  "fr": "Bilan",
+  "en": "Balance sheet",
+  "ar": "الميزانية"
+ },
+ "Immobilisations": {
+  "fr": "Immobilisations",
+  "en": "Fixed assets",
+  "ar": "الأصول الثابتة"
+ },
+ "Exercice": {
+  "fr": "Exercice",
+  "en": "Financial year",
+  "ar": "السنة المالية"
+ },
+ "Autre date": {
+  "fr": "Autre date",
+  "en": "Other date",
+  "ar": "تاريخ آخر"
+ },
+ "À ce jour": {
+  "fr": "À ce jour",
+  "en": "To date",
+  "ar": "حتى اليوم"
+ },
+ "Fin {year}": {
+  "fr": "Fin {year}",
+  "en": "End of {year}",
+  "ar": "نهاية {year}"
+ },
+ "Compte de produits et charges": {
+  "fr": "Compte de produits et charges",
+  "en": "Income statement",
+  "ar": "حساب العائدات والتكاليف"
+ },
+ "Total des produits d’exploitation": {
+  "fr": "Total des produits d’exploitation",
+  "en": "Total operating income",
+  "ar": "مجموع إيرادات الاستغلال"
+ },
+ "Total des charges d’exploitation": {
+  "fr": "Total des charges d’exploitation",
+  "en": "Total operating costs",
+  "ar": "مجموع تكاليف الاستغلال"
+ },
+ "Total des produits financiers": {
+  "fr": "Total des produits financiers",
+  "en": "Total financial income",
+  "ar": "مجموع الإيرادات المالية"
+ },
+ "Total des charges financières": {
+  "fr": "Total des charges financières",
+  "en": "Total financial costs",
+  "ar": "مجموع التكاليف المالية"
+ },
+ "Total des produits non courants": {
+  "fr": "Total des produits non courants",
+  "en": "Total exceptional income",
+  "ar": "مجموع الإيرادات غير الجارية"
+ },
+ "Total des charges non courantes": {
+  "fr": "Total des charges non courantes",
+  "en": "Total exceptional costs",
+  "ar": "مجموع التكاليف غير الجارية"
+ },
+ "Total des impôts": {
+  "fr": "Total des impôts",
+  "en": "Total tax",
+  "ar": "مجموع الضرائب"
+ },
+ "Résultat": {
+  "fr": "Résultat",
+  "en": "Result",
+  "ar": "النتيجة"
+ },
+ "Impôt comptabilisé": {
+  "fr": "Impôt comptabilisé",
+  "en": "Tax booked",
+  "ar": "الضريبة المسجلة"
+ },
+ "Estimé à {v}, à saisir en fin d’année": {
+  "fr": "Estimé à {v}, à saisir en fin d’année",
+  "en": "Estimated at {v}, to enter at year end",
+  "ar": "تقدير: {v}، تُسجَّل في نهاية السنة"
+ },
+ "Exercice {year}": {
+  "fr": "Exercice {year}",
+  "en": "Financial year {year}",
+  "ar": "السنة المالية {year}"
+ },
+ "Actif du bilan": {
+  "fr": "Actif du bilan",
+  "en": "Assets",
+  "ar": "الأصول"
+ },
+ "Passif du bilan": {
+  "fr": "Passif du bilan",
+  "en": "Liabilities",
+  "ar": "الخصوم"
+ },
+ "Ce que l’entreprise possède.": {
+  "fr": "Ce que l’entreprise possède.",
+  "en": "What the company owns.",
+  "ar": "ما تملكه الشركة."
+ },
+ "Brut {a}, amorti {b}": {
+  "fr": "Brut {a}, amorti {b}",
+  "en": "Cost {a}, depreciated {b}",
+  "ar": "القيمة الأصلية {a}، المستهلك {b}"
+ },
+ "Total de l’actif immobilisé": {
+  "fr": "Total de l’actif immobilisé",
+  "en": "Total fixed assets",
+  "ar": "مجموع الأصول الثابتة"
+ },
+ "Total de l’actif circulant": {
+  "fr": "Total de l’actif circulant",
+  "en": "Total current assets",
+  "ar": "مجموع الأصول المتداولة"
+ },
+ "Total de la trésorerie actif": {
+  "fr": "Total de la trésorerie actif",
+  "en": "Total cash and bank",
+  "ar": "مجموع الخزينة (أصول)"
+ },
+ "D’où vient l’argent et ce qui est dû.": {
+  "fr": "D’où vient l’argent et ce qui est dû.",
+  "en": "Where the money comes from and what is owed.",
+  "ar": "مصدر الأموال وما هو مستحق على الشركة."
+ },
+ "Total du financement permanent": {
+  "fr": "Total du financement permanent",
+  "en": "Total equity and long-term debt",
+  "ar": "مجموع التمويل الدائم"
+ },
+ "Total du passif circulant": {
+  "fr": "Total du passif circulant",
+  "en": "Total current liabilities",
+  "ar": "مجموع الخصوم المتداولة"
+ },
+ "Total de la trésorerie passif": {
+  "fr": "Total de la trésorerie passif",
+  "en": "Total bank overdraft",
+  "ar": "مجموع الخزينة (خصوم)"
+ },
+ "Aucune immobilisation": {
+  "fr": "Aucune immobilisation",
+  "en": "No fixed assets",
+  "ar": "لا توجد أصول ثابتة"
+ },
+ "Une dépense classée dans un compte 21 à 23 (caméra, ordinateur, mobilier) apparaît ici et s’amortit chaque année.": {
+  "fr": "Une dépense classée dans un compte 21 à 23 (caméra, ordinateur, mobilier) apparaît ici et s’amortit chaque année.",
+  "en": "An expense in an account from 21 to 23 (camera, computer, furniture) appears here and depreciates every year.",
+  "ar": "يظهر هنا كل مصروف مسجل في حساب من 21 إلى 23 (كاميرا، حاسوب، أثاث) ويُستهلك كل سنة."
+ },
+ "{rate} par an": {
+  "fr": "{rate} par an",
+  "en": "{rate} a year",
+  "ar": "{rate} سنويًا"
+ },
+ "valeur nette {v}": {
+  "fr": "valeur nette {v}",
+  "en": "net value {v}",
+  "ar": "القيمة الصافية {v}"
+ },
+ "Bien": {
+  "fr": "Bien",
+  "en": "Asset",
+  "ar": "الأصل"
+ },
+ "Déclarée, à payer": {
+  "fr": "Déclarée, à payer",
+  "en": "Declared, to pay",
+  "ar": "مُصرَّح بها، في انتظار الأداء"
+ },
+ "Déclarée et payée": {
+  "fr": "Déclarée et payée",
+  "en": "Declared and paid",
+  "ar": "مُصرَّح بها ومدفوعة"
+ },
+ "Déclarée": {
+  "fr": "Déclarée",
+  "en": "Declared",
+  "ar": "مُصرَّح بها"
+ },
+ "Crédit {v}": {
+  "fr": "Crédit {v}",
+  "en": "Credit {v}",
+  "ar": "رصيد دائن {v}"
+ },
+ "TVA due à la date des factures (option débits).": {
+  "fr": "TVA due à la date des factures (option débits).",
+  "en": "VAT is due on the invoice date (invoice basis).",
+  "ar": "الضريبة مستحقة في تاريخ الفاتورة (نظام الفوترة)."
+ },
+ "TVA due quand le client paie (régime de l’encaissement).": {
+  "fr": "TVA due quand le client paie (régime de l’encaissement).",
+  "en": "VAT is due when the client pays (cash basis).",
+  "ar": "الضريبة مستحقة عند أداء العميل (نظام التحصيل)."
+ },
+ "Réglages": {
+  "fr": "Réglages",
+  "en": "Settings",
+  "ar": "الإعدادات"
+ },
+ "avant le {date}": {
+  "fr": "avant le {date}",
+  "en": "before {date}",
+  "ar": "قبل {date}"
+ },
+ "À déclarer": {
+  "fr": "À déclarer",
+  "en": "To declare",
+  "ar": "في انتظار التصريح"
+ },
+ "TVA facturée": {
+  "fr": "TVA facturée",
+  "en": "VAT charged",
+  "ar": "الضريبة المفوترة"
+ },
+ "Date limite": {
+  "fr": "Date limite",
+  "en": "Deadline",
+  "ar": "آخر أجل"
+ },
+ "Les mois précédents encore ouverts seront clôturés aussi.": {
+  "fr": "Les mois précédents encore ouverts seront clôturés aussi.",
+  "en": "Earlier months still open will be closed too.",
+  "ar": "ستُقفل أيضًا الأشهر السابقة التي ما زالت مفتوحة."
+ },
+ "Des dépenses attendent encore un compte.": {
+  "fr": "Des dépenses attendent encore un compte.",
+  "en": "Some expenses still need an account.",
+  "ar": "ما زالت بعض المصاريف تحتاج إلى حساب."
+ },
+ "Les écritures reçoivent leur numéro et ne changent plus. Une facture modifiée ensuite crée une régularisation dans le mois ouvert.": {
+  "fr": "Les écritures reçoivent leur numéro et ne changent plus. Une facture modifiée ensuite crée une régularisation dans le mois ouvert.",
+  "en": "Entries get their number and no longer change. An invoice edited later creates a correction in the open month.",
+  "ar": "تحصل القيود على أرقامها ولا تتغير بعد ذلك. أي فاتورة تُعدَّل لاحقًا تنشئ قيد تسوية في الشهر المفتوح."
+ },
+ "Clôturer {month} ?": {
+  "fr": "Clôturer {month} ?",
+  "en": "Close {month}?",
+  "ar": "إقفال {month}؟"
+ },
+ "Clôturer": {
+  "fr": "Clôturer",
+  "en": "Close",
+  "ar": "إقفال"
+ },
+ "Mois clôturé.": {
+  "fr": "Mois clôturé.",
+  "en": "Month closed.",
+  "ar": "تم إقفال الشهر."
+ },
+ "Rouvrir {month} ?": {
+  "fr": "Rouvrir {month} ?",
+  "en": "Reopen {month}?",
+  "ar": "إعادة فتح {month}؟"
+ },
+ "Ce mois et les suivants redeviennent modifiables et leurs écritures perdent leur numéro.": {
+  "fr": "Ce mois et les suivants redeviennent modifiables et leurs écritures perdent leur numéro.",
+  "en": "This month and the following ones can change again and their entries lose their numbers.",
+  "ar": "يصبح هذا الشهر وما بعده قابلًا للتعديل وتفقد القيود أرقامها."
+ },
+ "Rouvrir": {
+  "fr": "Rouvrir",
+  "en": "Reopen",
+  "ar": "إعادة الفتح"
+ },
+ "Mois rouvert.": {
+  "fr": "Mois rouvert.",
+  "en": "Month reopened.",
+  "ar": "أُعيد فتح الشهر."
+ },
+ "Clôtures": {
+  "fr": "Clôtures",
+  "en": "Month closing",
+  "ar": "إقفال الأشهر"
+ },
+ "Clôturez un mois quand il est vérifié : ses écritures deviennent définitives.": {
+  "fr": "Clôturez un mois quand il est vérifié : ses écritures deviennent définitives.",
+  "en": "Close a month once it is checked: its entries become final.",
+  "ar": "أقفل الشهر بعد مراجعته: تصبح قيوده نهائية."
+ },
+ "{n} écriture": {
+  "fr": "{n} écriture",
+  "en": "{n} entry",
+  "ar": "{n} قيد"
+ },
+ "{n} écritures": {
+  "fr": "{n} écritures",
+  "en": "{n} entries",
+  "ar": "{n} قيود"
+ },
+ "{n} compte à choisir": {
+  "fr": "{n} compte à choisir",
+  "en": "{n} account to choose",
+  "ar": "{n} حساب للاختيار"
+ },
+ "{n} comptes à choisir": {
+  "fr": "{n} comptes à choisir",
+  "en": "{n} accounts to choose",
+  "ar": "{n} حسابات للاختيار"
+ },
+ "Clôturé": {
+  "fr": "Clôturé",
+  "en": "Closed",
+  "ar": "مقفل"
+ },
+ "Ouvert": {
+  "fr": "Ouvert",
+  "en": "Open",
+  "ar": "مفتوح"
+ },
+ "Clôturé jusqu’au {date}.": {
+  "fr": "Clôturé jusqu’au {date}.",
+  "en": "Closed until {date}.",
+  "ar": "مقفل حتى {date}."
+ },
+ "Compte à choisir": {
+  "fr": "Compte à choisir",
+  "en": "Account to choose",
+  "ar": "حساب للاختيار"
+ },
+ "Justificatif manquant": {
+  "fr": "Justificatif manquant",
+  "en": "Receipt missing",
+  "ar": "الوثيقة المبررة ناقصة"
+ },
+ "ICE du fournisseur manquant": {
+  "fr": "ICE du fournisseur manquant",
+  "en": "Supplier’s ICE missing",
+  "ar": "رقم ICE للمورد ناقص"
+ },
+ "Espèces ≥ 5 000 MAD : TVA non déduite": {
+  "fr": "Espèces ≥ 5 000 MAD : TVA non déduite",
+  "en": "Cash ≥ 5,000 MAD: VAT not deducted",
+  "ar": "نقدًا ≥ 5000 درهم: الضريبة غير مخصومة"
+ },
+ "TVA {period}": {
+  "fr": "TVA {period}",
+  "en": "VAT {period}",
+  "ar": "ضريبة القيمة المضافة {period}"
+ },
+ "Déclaration de l’impôt sur les sociétés {year}": {
+  "fr": "Déclaration de l’impôt sur les sociétés {year}",
+  "en": "Corporate tax return {year}",
+  "ar": "التصريح بالضريبة على الشركات {year}"
+ },
+ "Acompte n° {n} de l’impôt sur les sociétés": {
+  "fr": "Acompte n° {n} de l’impôt sur les sociétés",
+  "en": "Corporate tax instalment no. {n}",
+  "ar": "الدفعة رقم {n} من الضريبة على الشركات"
+ },
+ "Déclaration et paiement CNSS": {
+  "fr": "Déclaration et paiement CNSS",
+  "en": "CNSS return and payment",
+  "ar": "التصريح والأداء للضمان الاجتماعي CNSS"
+ },
+ "Impôt sur les salaires (IR)": {
+  "fr": "Impôt sur les salaires (IR)",
+  "en": "Income tax on salaries (IR)",
+  "ar": "الضريبة على الأجور (IR)"
+ },
+ "Comptabilité": {
+  "fr": "Comptabilité",
+  "en": "Accounting",
+  "ar": "المحاسبة"
+ },
+ "Les écritures se font toutes seules à partir des factures, des dépenses et des paiements.": {
+  "fr": "Les écritures se font toutes seules à partir des factures, des dépenses et des paiements.",
+  "en": "Entries are made automatically from invoices, expenses and payments.",
+  "ar": "تُنشأ القيود تلقائيًا من الفواتير والمصاريف والمدفوعات."
+ },
+ "Nouvelle écriture": {
+  "fr": "Nouvelle écriture",
+  "en": "New entry",
+  "ar": "قيد جديد"
+ },
+ "Chiffre d’affaires HT": {
+  "fr": "Chiffre d’affaires HT",
+  "en": "Turnover excl. VAT",
+  "ar": "رقم المعاملات دون ضريبة"
+ },
+ "Résultat avant impôt": {
+  "fr": "Résultat avant impôt",
+  "en": "Result before tax",
+  "ar": "النتيجة قبل الضريبة"
+ },
+ "Avant les amortissements de l’année": {
+  "fr": "Avant les amortissements de l’année",
+  "en": "Before this year’s depreciation",
+  "ar": "قبل استهلاكات السنة"
+ },
+ "Caisse : {v}": {
+  "fr": "Caisse : {v}",
+  "en": "Cash: {v}",
+  "ar": "الصندوق: {v}"
+ },
+ "À payer avant le {date}": {
+  "fr": "À payer avant le {date}",
+  "en": "To pay before {date}",
+  "ar": "للأداء قبل {date}"
+ },
+ "Tout est déclaré": {
+  "fr": "Tout est déclaré",
+  "en": "Everything is declared",
+  "ar": "تم التصريح بكل شيء"
+ },
+ "Hors taxes, par mois, en MAD.": {
+  "fr": "Hors taxes, par mois, en MAD.",
+  "en": "Excluding VAT, per month, in MAD.",
+  "ar": "دون ضريبة، شهريًا، بالدرهم."
+ },
+ "Charges": {
+  "fr": "Charges",
+  "en": "Costs",
+  "ar": "التكاليف"
+ },
+ "Dépenses qui demandent une décision ou une pièce.": {
+  "fr": "Dépenses qui demandent une décision ou une pièce.",
+  "en": "Expenses that need a decision or a document.",
+  "ar": "مصاريف تحتاج إلى قرار أو وثيقة."
+ },
+ "Rien à vérifier": {
+  "fr": "Rien à vérifier",
+  "en": "Nothing to check",
+  "ar": "لا شيء للتحقق"
+ },
+ "Compte {code}": {
+  "fr": "Compte {code}",
+  "en": "Account {code}",
+  "ar": "الحساب {code}"
+ },
+ "Tout afficher": {
+  "fr": "Tout afficher",
+  "en": "Show all",
+  "ar": "عرض الكل"
+ },
+ "Prochaines échéances": {
+  "fr": "Prochaines échéances",
+  "en": "Next deadlines",
+  "ar": "الآجال القادمة"
+ },
+ "{n} jour de retard": {
+  "fr": "{n} jour de retard",
+  "en": "{n} day late",
+  "ar": "متأخر بـ {n} يوم"
+ },
+ "{n} jours de retard": {
+  "fr": "{n} jours de retard",
+  "en": "{n} days late",
+  "ar": "متأخر بـ {n} أيام"
+ },
+ "aujourd’hui": {
+  "fr": "aujourd’hui",
+  "en": "today",
+  "ar": "اليوم"
+ },
+ "dans {n} jour": {
+  "fr": "dans {n} jour",
+  "en": "in {n} day",
+  "ar": "بعد {n} يوم"
+ },
+ "dans {n} jours": {
+  "fr": "dans {n} jours",
+  "en": "in {n} days",
+  "ar": "بعد {n} أيام"
+ },
+ "Impôt sur les sociétés": {
+  "fr": "Impôt sur les sociétés",
+  "en": "Corporate tax",
+  "ar": "الضريبة على الشركات"
+ },
+ "Estimation sur le résultat à ce jour.": {
+  "fr": "Estimation sur le résultat à ce jour.",
+  "en": "Estimate on the result to date.",
+  "ar": "تقدير بناءً على النتيجة حتى اليوم."
+ },
+ "Impôt au taux de {rate} %": {
+  "fr": "Impôt au taux de {rate} %",
+  "en": "Tax at {rate}%",
+  "ar": "الضريبة بنسبة {rate}%"
+ },
+ "Cotisation minimale (0,25 % du chiffre d’affaires)": {
+  "fr": "Cotisation minimale (0,25 % du chiffre d’affaires)",
+  "en": "Minimum contribution (0.25% of turnover)",
+  "ar": "الحد الأدنى للضريبة (0.25% من رقم المعاملات)"
+ },
+ "Impôt estimé": {
+  "fr": "Impôt estimé",
+  "en": "Estimated tax",
+  "ar": "الضريبة المقدرة"
+ },
+ "Tiers": {
+  "fr": "Tiers",
+  "en": "Clients and suppliers",
+  "ar": "العملاء والموردون"
+ },
+ "Dû par les clients": {
+  "fr": "Dû par les clients",
+  "en": "Owed by clients",
+  "ar": "مستحق على العملاء"
+ },
+ "Dû aux fournisseurs": {
+  "fr": "Dû aux fournisseurs",
+  "en": "Owed to suppliers",
+  "ar": "مستحق للموردين"
+ },
+ "D": {
+  "fr": "D",
+  "en": "D",
+  "ar": "م"
+ },
+ "C": {
+  "fr": "C",
+  "en": "C",
+  "ar": "د"
+ },
+ "Grand livre et balance": {
+  "fr": "Grand livre et balance",
+  "en": "Ledger and trial balance",
+  "ar": "دفتر الأستاذ وميزان المراجعة"
+ },
+ "Touchez un compte pour voir ses mouvements.": {
+  "fr": "Touchez un compte pour voir ses mouvements.",
+  "en": "Tap an account to see its movements.",
+  "ar": "المس حسابًا لرؤية حركاته."
+ },
+ "Débit": {
+  "fr": "Débit",
+  "en": "Debit",
+  "ar": "مدين"
+ },
+ "Crédit": {
+  "fr": "Crédit",
+  "en": "Credit",
+  "ar": "دائن"
+ },
+ "Numéro ou nom du compte…": {
+  "fr": "Numéro ou nom du compte…",
+  "en": "Account number or name…",
+  "ar": "رقم الحساب أو اسمه…"
+ },
+ "Aucun mouvement": {
+  "fr": "Aucun mouvement",
+  "en": "No movements",
+  "ar": "لا توجد حركات"
+ },
+ "Tous les comptes": {
+  "fr": "Tous les comptes",
+  "en": "All accounts",
+  "ar": "كل الحسابات"
+ },
+ "Journal": {
+  "fr": "Journal",
+  "en": "Journal",
+  "ar": "اليومية"
+ },
+ "Tous les tiers": {
+  "fr": "Tous les tiers",
+  "en": "All clients and suppliers",
+  "ar": "كل العملاء والموردين"
+ },
+ "Ouverture": {
+  "fr": "Ouverture",
+  "en": "Opening",
+  "ar": "الرصيد الافتتاحي"
+ },
+ "Une caisse ne peut pas être négative : il manque un retrait ou un apport de {v}.": {
+  "fr": "Une caisse ne peut pas être négative : il manque un retrait ou un apport de {v}.",
+  "en": "Cash cannot be negative: a withdrawal or a contribution of {v} is missing.",
+  "ar": "لا يمكن أن يكون الصندوق سالبًا: ينقص سحب أو مساهمة بقيمة {v}."
+ },
+ "Supprimer cette écriture ?": {
+  "fr": "Supprimer cette écriture ?",
+  "en": "Delete this entry?",
+  "ar": "حذف هذا القيد؟"
+ },
+ "Écriture supprimée.": {
+  "fr": "Écriture supprimée.",
+  "en": "Entry deleted.",
+  "ar": "تم حذف القيد."
+ },
+ "Ouvrir le document": {
+  "fr": "Ouvrir le document",
+  "en": "Open the document",
+  "ar": "فتح الوثيقة"
+ },
+ "Écritures": {
+  "fr": "Écritures",
+  "en": "Entries",
+  "ar": "القيود"
+ },
+ "Journal des ventes, des achats, de la banque et de la caisse.": {
+  "fr": "Journal des ventes, des achats, de la banque et de la caisse.",
+  "en": "Journal of sales, purchases, bank and cash.",
+  "ar": "يومية المبيعات والمشتريات والبنك والصندوق."
+ },
+ "Libellé, compte, tiers, montant…": {
+  "fr": "Libellé, compte, tiers, montant…",
+  "en": "Label, account, client, amount…",
+  "ar": "البيان، الحساب، العميل، المبلغ…"
+ },
+ "Tous les journaux": {
+  "fr": "Tous les journaux",
+  "en": "All journals",
+  "ar": "كل اليوميات"
+ },
+ "Aucune écriture": {
+  "fr": "Aucune écriture",
+  "en": "No entries",
+  "ar": "لا توجد قيود"
+ },
+ "Créez une facture ou une dépense : son écriture apparaît ici.": {
+  "fr": "Créez une facture ou une dépense : son écriture apparaît ici.",
+  "en": "Create an invoice or an expense: its entry appears here.",
+  "ar": "أنشئ فاتورة أو مصروفًا: يظهر قيده هنا."
+ },
+ "clôturé jusqu’au {date}": {
+  "fr": "clôturé jusqu’au {date}",
+  "en": "closed until {date}",
+  "ar": "مقفل حتى {date}"
+ },
+ "Afficher plus": {
+  "fr": "Afficher plus",
+  "en": "Show more",
+  "ar": "عرض المزيد"
+ },
+ "Écriture enregistrée.": {
+  "fr": "Écriture enregistrée.",
+  "en": "Entry saved.",
+  "ar": "تم حفظ القيد."
+ },
+ "Modifier l’écriture": {
+  "fr": "Modifier l’écriture",
+  "en": "Edit the entry",
+  "ar": "تعديل القيد"
+ },
+ "Après le {date} : les mois précédents sont clôturés.": {
+  "fr": "Après le {date} : les mois précédents sont clôturés.",
+  "en": "After {date}: earlier months are closed.",
+  "ar": "بعد {date}: الأشهر السابقة مقفلة."
+ },
+ "Pour les soldes d’ouverture repris de l’ancienne comptabilité.": {
+  "fr": "Pour les soldes d’ouverture repris de l’ancienne comptabilité.",
+  "en": "For opening balances taken from the previous books.",
+  "ar": "للأرصدة الافتتاحية المأخوذة من المحاسبة السابقة."
+ },
+ "Ex. Capital versé en banque": {
+  "fr": "Ex. Capital versé en banque",
+  "en": "E.g. Capital paid into the bank",
+  "ar": "مثال: رأس المال المودع في البنك"
+ },
+ "Ajouter une ligne": {
+  "fr": "Ajouter une ligne",
+  "en": "Add a line",
+  "ar": "إضافة سطر"
+ },
+ "Il manque {v} au {side}.": {
+  "fr": "Il manque {v} au {side}.",
+  "en": "{v} is missing on the {side} side.",
+  "ar": "ينقص {v} في جانب {side}."
+ },
+ "crédit": {
+  "fr": "crédit",
+  "en": "credit",
+  "ar": "الدائن"
+ },
+ "débit": {
+  "fr": "débit",
+  "en": "debit",
+  "ar": "المدين"
+ },
+ "Équilibrée : {v}": {
+  "fr": "Équilibrée : {v}",
+  "en": "Balanced: {v}",
+  "ar": "متوازن: {v}"
+ },
+ "Clôturée": {
+  "fr": "Clôturée",
+  "en": "Closed",
+  "ar": "مقفل"
+ },
+ "Manuelle": {
+  "fr": "Manuelle",
+  "en": "Manual",
+  "ar": "يدوي"
+ },
+ "Régularisation": {
+  "fr": "Régularisation",
+  "en": "Correction",
+  "ar": "تسوية"
+ },
+ "Ajoutée après clôture": {
+  "fr": "Ajoutée après clôture",
+  "en": "Added after closing",
+  "ar": "أُضيف بعد الإقفال"
+ },
+ "Marquer la TVA de {period} comme déclarée ?": {
+  "fr": "Marquer la TVA de {period} comme déclarée ?",
+  "en": "Mark the VAT of {period} as declared?",
+  "ar": "تسجيل ضريبة {period} كمُصرَّح بها؟"
+ },
+ "Faites d’abord la déclaration sur SIMPL-TVA. Les montants seront figés ici ; une facture modifiée ensuite passera dans la prochaine déclaration.": {
+  "fr": "Faites d’abord la déclaration sur SIMPL-TVA. Les montants seront figés ici ; une facture modifiée ensuite passera dans la prochaine déclaration.",
+  "en": "File the return on SIMPL-TVA first. The amounts are then fixed here; an invoice edited later goes into the next return.",
+  "ar": "أنجز التصريح أولًا على SIMPL-TVA. تُثبَّت المبالغ هنا بعد ذلك، وأي فاتورة تُعدَّل لاحقًا تدخل في التصريح التالي."
+ },
+ "Marquer comme déclarée": {
+  "fr": "Marquer comme déclarée",
+  "en": "Mark as declared",
+  "ar": "تسجيل كمُصرَّح بها"
+ },
+ "Déclaration enregistrée.": {
+  "fr": "Déclaration enregistrée.",
+  "en": "Return recorded.",
+  "ar": "تم تسجيل التصريح."
+ },
+ "Annuler cette déclaration ?": {
+  "fr": "Annuler cette déclaration ?",
+  "en": "Cancel this return?",
+  "ar": "إلغاء هذا التصريح؟"
+ },
+ "Elle est seulement retirée d’ici, pas de SIMPL-TVA.": {
+  "fr": "Elle est seulement retirée d’ici, pas de SIMPL-TVA.",
+  "en": "It is only removed here, not from SIMPL-TVA.",
+  "ar": "يُحذف من هنا فقط، وليس من SIMPL-TVA."
+ },
+ "Annuler la déclaration": {
+  "fr": "Annuler la déclaration",
+  "en": "Cancel the return",
+  "ar": "إلغاء التصريح"
+ },
+ "Déclaration annulée.": {
+  "fr": "Déclaration annulée.",
+  "en": "Return cancelled.",
+  "ar": "تم إلغاء التصريح."
+ },
+ "Du {from} au {to}. À déclarer et payer avant le {date}.": {
+  "fr": "Du {from} au {to}. À déclarer et payer avant le {date}.",
+  "en": "From {from} to {to}. Declare and pay before {date}.",
+  "ar": "من {from} إلى {to}. التصريح والأداء قبل {date}."
+ },
+ "Enregistrer le paiement": {
+  "fr": "Enregistrer le paiement",
+  "en": "Record the payment",
+  "ar": "تسجيل الأداء"
+ },
+ "Enregistrée le {date}. Les montants sont figés.": {
+  "fr": "Enregistrée le {date}. Les montants sont figés.",
+  "en": "Recorded on {date}. The amounts are fixed.",
+  "ar": "سُجِّل بتاريخ {date}. المبالغ مثبتة."
+ },
+ "Période en cours": {
+  "fr": "Période en cours",
+  "en": "Current period",
+  "ar": "الفترة الحالية"
+ },
+ "Les montants changent encore à chaque paiement.": {
+  "fr": "Les montants changent encore à chaque paiement.",
+  "en": "The amounts still change with each payment.",
+  "ar": "ما زالت المبالغ تتغير مع كل أداء."
+ },
+ "Déclarez d’abord {period}": {
+  "fr": "Déclarez d’abord {period}",
+  "en": "Declare {period} first",
+  "ar": "صرّح أولًا بـ {period}"
+ },
+ "Aucun encaissement sur la période.": {
+  "fr": "Aucun encaissement sur la période.",
+  "en": "No money received in this period.",
+  "ar": "لا توجد تحصيلات في هذه الفترة."
+ },
+ "Taux {rate}": {
+  "fr": "Taux {rate}",
+  "en": "Rate {rate}",
+  "ar": "النسبة {rate}"
+ },
+ "Sans TVA ou exonéré": {
+  "fr": "Sans TVA ou exonéré",
+  "en": "No VAT or exempt",
+  "ar": "بدون ضريبة أو معفى"
+ },
+ "Base HT {v}": {
+  "fr": "Base HT {v}",
+  "en": "Base excl. VAT {v}",
+  "ar": "الأساس دون ضريبة {v}"
+ },
+ "TVA déductible sur les charges": {
+  "fr": "TVA déductible sur les charges",
+  "en": "Deductible VAT on costs",
+  "ar": "الضريبة القابلة للخصم على التكاليف"
+ },
+ "TVA déductible sur les immobilisations": {
+  "fr": "TVA déductible sur les immobilisations",
+  "en": "Deductible VAT on fixed assets",
+  "ar": "الضريبة القابلة للخصم على الأصول الثابتة"
+ },
+ "Crédit de la période précédente": {
+  "fr": "Crédit de la période précédente",
+  "en": "Credit from the previous period",
+  "ar": "رصيد الفترة السابقة"
+ },
+ "Crédit à reporter": {
+  "fr": "Crédit à reporter",
+  "en": "Credit to carry forward",
+  "ar": "رصيد للترحيل"
+ },
+ "Encaissements": {
+  "fr": "Encaissements",
+  "en": "Money received",
+  "ar": "التحصيلات"
+ },
+ "Déductions": {
+  "fr": "Déductions",
+  "en": "Deductions",
+  "ar": "الخصومات"
+ },
+ "Relevé de déductions (CSV)": {
+  "fr": "Relevé de déductions (CSV)",
+  "en": "Deduction statement (CSV)",
+  "ar": "بيان الخصومات (CSV)"
+ },
+ "Rien sur cette période": {
+  "fr": "Rien sur cette période",
+  "en": "Nothing in this period",
+  "ar": "لا شيء في هذه الفترة"
+ },
+ "ICE manquant": {
+  "fr": "ICE manquant",
+  "en": "ICE missing",
+  "ar": "رقم ICE ناقص"
+ },
+ "Paiement enregistré.": {
+  "fr": "Paiement enregistré.",
+  "en": "Payment recorded.",
+  "ar": "تم تسجيل الأداء."
+ },
+ "{v} payés à la DGI depuis la banque. L’écriture se fait toute seule.": {
+  "fr": "{v} payés à la DGI depuis la banque. L’écriture se fait toute seule.",
+  "en": "{v} paid to the tax office (DGI) from the bank. The entry is made automatically.",
+  "ar": "{v} مدفوعة للمديرية العامة للضرائب من البنك. يُنشأ القيد تلقائيًا."
+ },
+ "Changement après déclaration": {
+  "fr": "Changement après déclaration",
+  "en": "Changed after the return",
+  "ar": "تغيير بعد التصريح"
+ },
+ "Payé le": {
+  "fr": "Payé le",
+  "en": "Paid on",
+  "ar": "تاريخ الأداء"
+ },
+ "Base HT": {
+  "fr": "Base HT",
+  "en": "Base excl. VAT",
+  "ar": "الأساس دون ضريبة"
+ },
+ "Cette date est avant le début de la comptabilité.": {
+  "fr": "Cette date est avant le début de la comptabilité.",
+  "en": "This date is before the start of the books.",
+  "ar": "هذا التاريخ قبل بداية المحاسبة."
+ },
+ "Ce mois est clôturé. Choisissez une date dans un mois ouvert.": {
+  "fr": "Ce mois est clôturé. Choisissez une date dans un mois ouvert.",
+  "en": "This month is closed. Choose a date in an open month.",
+  "ar": "هذا الشهر مقفل. اختر تاريخًا في شهر مفتوح."
+ },
+ "Ce compte n’est pas dans le plan comptable.": {
+  "fr": "Ce compte n’est pas dans le plan comptable.",
+  "en": "This account is not in the chart of accounts.",
+  "ar": "هذا الحساب غير موجود في دليل الحسابات."
+ },
+ "Une écriture a au moins deux lignes.": {
+  "fr": "Une écriture a au moins deux lignes.",
+  "en": "An entry has at least two lines.",
+  "ar": "يحتوي القيد على سطرين على الأقل."
+ },
+ "Le total des débits doit être égal au total des crédits.": {
+  "fr": "Le total des débits doit être égal au total des crédits.",
+  "en": "Total debits must equal total credits.",
+  "ar": "يجب أن يساوي مجموع المدين مجموع الدائن."
+ },
+ "Cette écriture vient d’une déclaration de TVA : annulez la déclaration.": {
+  "fr": "Cette écriture vient d’une déclaration de TVA : annulez la déclaration.",
+  "en": "This entry comes from a VAT return: cancel the return.",
+  "ar": "هذا القيد ناتج عن تصريح ضريبي: ألغِ التصريح."
+ },
+ "Dates invalides.": {
+  "fr": "Dates invalides.",
+  "en": "Invalid dates.",
+  "ar": "تواريخ غير صالحة."
+ },
+ "Déclarez les périodes dans l’ordre.": {
+  "fr": "Déclarez les périodes dans l’ordre.",
+  "en": "Declare the periods in order.",
+  "ar": "صرّح بالفترات حسب الترتيب."
+ },
+ "Cette période n’est pas terminée.": {
+  "fr": "Cette période n’est pas terminée.",
+  "en": "This period is not over.",
+  "ar": "هذه الفترة لم تنته بعد."
+ },
+ "Les montants ont changé entre-temps. Vérifiez-les, puis recommencez.": {
+  "fr": "Les montants ont changé entre-temps. Vérifiez-les, puis recommencez.",
+  "en": "The amounts changed in the meantime. Check them, then try again.",
+  "ar": "تغيرت المبالغ في هذه الأثناء. راجعها ثم أعد المحاولة."
+ },
+ "Il n’y a rien à payer pour cette déclaration.": {
+  "fr": "Il n’y a rien à payer pour cette déclaration.",
+  "en": "There is nothing to pay for this return.",
+  "ar": "لا يوجد ما يُدفع لهذا التصريح."
+ },
+ "Seule la dernière déclaration peut être annulée.": {
+  "fr": "Seule la dernière déclaration peut être annulée.",
+  "en": "Only the last return can be cancelled.",
+  "ar": "يمكن إلغاء آخر تصريح فقط."
+ },
+ "Ce mois n’est pas terminé ou pas clôturé.": {
+  "fr": "Ce mois n’est pas terminé ou pas clôturé.",
+  "en": "This month is not over or not closed.",
+  "ar": "هذا الشهر لم ينته أو غير مقفل."
+ },
+ "Vue comptable": {
+  "fr": "Vue comptable",
+  "en": "Accounting overview",
+  "ar": "نظرة عامة على المحاسبة"
+ },
+ "Du dernier paiement.": {
+  "fr": "Du dernier paiement.",
+  "en": "Of the last payment.",
+  "ar": "تاريخ آخر أداء."
+ },
+ "Identifiant fiscal (IF)": {
+  "fr": "Identifiant fiscal (IF)",
+  "en": "Tax number (IF)",
+  "ar": "رقم التعريف الضريبي (IF)"
+ },
+ "Demandé dans le relevé de déductions de TVA.": {
+  "fr": "Demandé dans le relevé de déductions de TVA.",
+  "en": "Asked for in the VAT deduction statement.",
+  "ar": "مطلوب في بيان خصومات ضريبة القيمة المضافة."
+ },
+ "Accountant": {
+  "fr": "Comptable",
+  "en": "Accountant",
+  "ar": "محاسب"
+ },
+ "Accounting, VAT, invoices, expenses, payments, statistics and payslips.": {
+  "fr": "Comptabilité, TVA, factures, dépenses, paiements, statistiques et bulletins de paie.",
+  "en": "Accounting, VAT, invoices, expenses, payments, statistics and payslips.",
+  "ar": "المحاسبة وضريبة القيمة المضافة والفواتير والمصاريف والمدفوعات والإحصائيات وبيانات الأجور."
+ },
+ "Accounting, sales, purchases, stock, payments, online bookings, statistics and staff.": {
+  "fr": "Comptabilité, ventes, achats, stock, paiements, réservations en ligne, statistiques et personnel.",
+  "en": "Accounting, sales, purchases, stock, payments, online bookings, statistics and staff.",
+  "ar": "المحاسبة والمبيعات والمشتريات والمخزون والمدفوعات والحجوزات عبر الإنترنت والإحصائيات والموظفون."
+ },
+ "Mois en cours": {
+  "fr": "Mois en cours",
+  "en": "Current month",
+  "ar": "الشهر الحالي"
+ }
+}

@@ -51,6 +51,19 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
+    id: "accounting",
+    title: "Comptabilité",
+    items: [
+      { to: "/admin/accounting", label: "Vue comptable", icon: "coins", section: "accounting", feature: "accounting", end: true, keywords: "accounting accountant comptable comptabilité محاسبة échéances deadlines" },
+      { to: "/admin/accounting/entries", label: "Écritures", icon: "table", section: "accounting", feature: "accounting", keywords: "journal entries bookkeeping écritures" },
+      { to: "/admin/accounting/ledger", label: "Grand livre et balance", icon: "columns", section: "accounting", feature: "accounting", keywords: "general ledger trial balance accounts comptes" },
+      { to: "/admin/accounting/vat", label: "TVA", icon: "percent", section: "accounting", feature: "accounting", keywords: "vat tax return déclaration simpl dgi ضريبة" },
+      { to: "/admin/accounting/statements", label: "États financiers", icon: "chart", section: "accounting", feature: "accounting", keywords: "cpc bilan balance sheet income statement profit immobilisations amortissement" },
+      { to: "/admin/accounting/closings", label: "Clôtures", icon: "lock", section: "accounting", feature: "accounting", keywords: "close month clôture" },
+      { to: "/admin/accounting/settings", label: "Réglages comptables", icon: "settings", section: "accounting", feature: "accounting", keywords: "chart of accounts plan comptable cgnc" },
+    ],
+  },
+  {
     id: "stock",
     title: "Stock & Catalogue",
     items: [
