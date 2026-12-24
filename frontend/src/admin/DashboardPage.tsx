@@ -6,6 +6,7 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { api } from "../lib/api";
+import { scrollToTop } from "../lib/scroll";
 import { cn } from "../lib/utils";
 import { DOC_META, dateFr, docPath, money, money0 } from "./biz/calc";
 import type { DocType } from "./biz/types";
@@ -105,7 +106,7 @@ export function Dashboard() {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       if (hash === "#statistics") document.getElementById("statistics")?.scrollIntoView();
-      else if (!hash) window.scrollTo(0, 0);
+      else if (!hash) scrollToTop();
     });
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps

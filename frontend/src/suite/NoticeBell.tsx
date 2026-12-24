@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { setNotices } from "../lib/badges";
 import { cn } from "../lib/utils";
 import { enablePush, pushEnabled, pushSupported } from "../lib/push";
 import { I } from "./icons";
@@ -8,7 +9,7 @@ import { useSuite } from "./session";
 import { useSuiteT } from "./strings";
 import { Button, IconButton, useDismiss } from "./ui";
 
-type Notice = { id: number; change: "added" | "changed" | "done"; label: string; title: string; note?: string; by: string; when: string; age: number; unseen: boolean; url: string };
+type Notice = { id: number; kind: string; change: "added" | "changed" | "done"; label: string; title: string; note?: string; by: string; when: string; age: number; unseen: boolean; url: string };
 type Feed = { items: Notice[]; unseen: number };
 
 const EVERY = 60_000;
@@ -66,6 +67,7 @@ export function NoticeBell() {
         .then((r) => {
           if (!alive || opened.current) return;
           setFeed(r);
+          setNotices(r.items);
           const fresh = claim(user.id, r.items);
           if (!fresh.length) return;
           const show = (x: Notice[]) => [...fresh, ...x.filter((n) => !fresh.some((f) => f.id === n.id))].slice(0, POPUPS);
@@ -100,6 +102,7 @@ export function NoticeBell() {
     if (pushSupported() && Notification.permission !== "denied") pushEnabled().then((on) => setOffer(!on), () => {});
     if (!feed.unseen) return;
     setFeed({ ...feed, unseen: 0 });
+    setNotices(feed.items.map((n) => ({ ...n, unseen: false })));
     seen(feed.items[0].id);
   };
 

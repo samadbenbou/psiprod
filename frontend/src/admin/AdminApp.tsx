@@ -7,6 +7,8 @@ import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { leavePush, syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
+import { scrollToTop } from "../lib/scroll";
+import { useSplash } from "../lib/splash";
 import { cn } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
@@ -568,7 +570,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
       .filter((k) => k && (rest === k || rest.startsWith(`${k}/`)))
       .sort((a, b) => b.length - a.length)[0];
     document.title = `${tr((key ? TITLES[key] : rest ? "Admin" : "Tableau de bord") ?? "Admin")} · PSIPROD Admin`;
-    window.scrollTo(0, 0);
+    scrollToTop();
   }, [location.pathname, refreshStats]);
 
   useEffect(() => {
@@ -621,7 +623,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   return (
     <AdminCtx.Provider value={ctx}>
       <NotificationsProvider>
-      <div className="min-h-screen">
+      <div className="app-shell min-h-screen">
         <aside className={cn("fixed inset-y-0 start-0 z-30 hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} />
         </aside>
@@ -662,7 +664,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
           </Suspense>
         )}
 
-        <main className={cn("transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", collapsed ? "lg:ps-[76px]" : "lg:ps-64")}>
+        <main className={cn("app-scroll transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", collapsed ? "lg:ps-[76px]" : "lg:ps-64")}>
           <TopBar onSearch={() => setPalette(true)} theme={theme} />
           <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10" onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
             <Suspense fallback={<Loading />}>
@@ -757,6 +759,8 @@ export default function AdminApp() {
   useEffect(() => {
     if (signedIn && inApp) void syncPush().catch(() => {});
   }, [signedIn]);
+
+  useSplash(user !== undefined);
 
   if (user === undefined) {
     return (

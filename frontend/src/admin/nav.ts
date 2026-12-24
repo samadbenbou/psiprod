@@ -10,6 +10,9 @@ export type NavBadge = "messages" | "chat" | "tickets" | "applications" | "order
 /** Someone is waiting for the team (red badge). The other counts are reminders and stay quiet. */
 export const URGENT_BADGES: readonly NavBadge[] = ["messages", "chat", "tickets", "applications", "orders", "client_forms"];
 
+/** How many people are waiting for the team: the red circle on Admin in the mobile app. */
+export const waiting = (counts: Partial<Record<NavBadge, number>>) => URGENT_BADGES.reduce((n, b) => n + (counts[b] ?? 0), 0);
+
 export type NavItem = { to: string; label: string; icon: string; section: Section; end?: boolean; feature?: string; keywords?: string; badge?: NavBadge };
 export type NavGroup = { id: string; title?: string; items: NavItem[] };
 

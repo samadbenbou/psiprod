@@ -3,6 +3,7 @@ import { readThemePref } from "../admin/theme";
 import { ApiError, api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { syncPush } from "../lib/push";
+import { useSplash } from "../lib/splash";
 import { cn } from "../lib/utils";
 import { LogoMark } from "../components/Logo";
 import { I } from "./icons";
@@ -95,6 +96,7 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
     [setTheme],
   );
   useEffect(() => void load(), [load]);
+  useSplash(account !== undefined);
 
   const signedIn = account?.user.id;
   useEffect(() => {

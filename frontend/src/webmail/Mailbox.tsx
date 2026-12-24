@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ApiError } from "../lib/api";
+import { setBadge } from "../lib/badges";
 import { useRefresh } from "../lib/refresh";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
@@ -136,7 +137,8 @@ export function Mailbox() {
   }, [words, search.q]);
   useEffect(() => {
     document.title = `${folders.counts.inbox ? `(${folders.counts.inbox}) ` : ""}PSIPROD Mail`;
-  }, [folders.counts.inbox]);
+    if (data) setBadge("mail", folders.counts.inbox);
+  }, [folders.counts.inbox, data]);
 
   /* ------------------------------------------------------------ data used by several screens */
 
