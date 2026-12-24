@@ -153,5 +153,100 @@
   "fr": "Chaque boîte reçoit sa signature toute seule quand son titulaire ouvre le webmail, faite avec son profil (Mon compte). Ici, vous pouvez choisir une autre personne et l'installer tout de suite. Les signatures personnelles sont gardées.",
   "en": "Each mailbox gets its signature by itself when its owner opens the webmail, made from their profile (My account). Here you can choose another person and install it right away. Personal signatures are kept.",
   "ar": "يحصل كل صندوق بريد على توقيعه تلقائيًا عندما يفتح صاحبه البريد، انطلاقًا من ملفه (حسابي). هنا يمكنك اختيار شخص آخر وتثبيت التوقيع فورًا. تبقى التوقيعات الشخصية محفوظة."
+ },
+ "Impossible : ce compte est le dernier administrateur actif.": {
+  "fr": "Impossible : ce compte est le dernier administrateur actif.",
+  "en": "Not possible: this is the last active administrator account.",
+  "ar": "غير ممكن: هذا آخر حساب مدير نشط."
+ },
+ "Impossible : contact@psiprod.com reçoit les messages du site et ceux des adresses qui n'ont pas de boîte.": {
+  "fr": "Impossible : contact@psiprod.com reçoit les messages du site et ceux des adresses qui n'ont pas de boîte.",
+  "en": "Not possible: contact@psiprod.com receives the messages of the website and of the addresses without a mailbox.",
+  "ar": "غير ممكن: contact@psiprod.com يستقبل رسائل الموقع ورسائل العناوين التي ليس لها صندوق."
+ },
+ "Première boîte du domaine : elle devient automatiquement administrateur.": {
+  "fr": "Première boîte du domaine : elle devient automatiquement administrateur.",
+  "en": "First mailbox of the domain: it becomes an administrator automatically.",
+  "ar": "أول صندوق في النطاق: يصبح مديرًا تلقائيًا."
+ },
+ "Un administrateur actif doit toujours exister. Les messages adressés à une adresse sans boîte vont à contact@psiprod.com.": {
+  "fr": "Un administrateur actif doit toujours exister. Les messages adressés à une adresse sans boîte vont à contact@psiprod.com.",
+  "en": "There must always be an active administrator. Messages for an address without a mailbox go to contact@psiprod.com.",
+  "ar": "يجب أن يوجد دائمًا مدير نشط. الرسائل الموجهة إلى عنوان بلا صندوق تذهب إلى contact@psiprod.com."
+ },
+ "Adresse refusée": {
+  "fr": "Adresse refusée",
+  "en": "Address refused",
+  "ar": "العنوان مرفوض"
+ },
+ "Échec de l'envoi": {
+  "fr": "Échec de l'envoi",
+  "en": "Sending failed",
+  "ar": "فشل الإرسال"
+ },
+ "Adresse bloquée": {
+  "fr": "Adresse bloquée",
+  "en": "Address blocked",
+  "ar": "العنوان محظور"
+ },
+ "Signalé comme spam": {
+  "fr": "Signalé comme spam",
+  "en": "Reported as spam",
+  "ar": "تم التبليغ عنه كبريد مزعج"
+ },
+ "{n} message(s) remis dans les boîtes": {
+  "fr": "{n} message(s) remis dans les boîtes",
+  "en": "{n} message(s) put back in the mailboxes",
+  "ar": "أُعيدت {n} رسالة إلى الصناديق"
+ },
+ "Contrôle des e-mails": {
+  "fr": "Contrôle des e-mails",
+  "en": "E-mail check",
+  "ar": "فحص البريد"
+ },
+ "Les 100 derniers e-mails reçus et envoyés, comparés avec les boîtes.": {
+  "fr": "Les 100 derniers e-mails reçus et envoyés, comparés avec les boîtes.",
+  "en": "The last 100 e-mails received and sent, compared with the mailboxes.",
+  "ar": "آخر 100 رسالة مستلمة ومرسلة، مقارنة بالصناديق."
+ },
+ "Tout est arrivé": {
+  "fr": "Tout est arrivé",
+  "en": "Everything arrived",
+  "ar": "وصل كل شيء"
+ },
+ "Aujourd'hui : {used} sur {limit} e-mails.": {
+  "fr": "Aujourd'hui : {used} sur {limit} e-mails.",
+  "en": "Today: {used} of {limit} e-mails.",
+  "ar": "اليوم: {used} من {limit} رسالة."
+ },
+ "Ce mois : {used} sur {limit}.": {
+  "fr": "Ce mois : {used} sur {limit}.",
+  "en": "This month: {used} of {limit}.",
+  "ar": "هذا الشهر: {used} من {limit}."
+ },
+ "La limite de Resend est atteinte : les e-mails sont bloqués jusqu'à ce qu'elle soit remise à zéro.": {
+  "fr": "La limite de Resend est atteinte : les e-mails sont bloqués jusqu'à ce qu'elle soit remise à zéro.",
+  "en": "The Resend limit is reached: e-mails are blocked until it is reset.",
+  "ar": "تم بلوغ حد Resend: الرسائل متوقفة حتى تتم إعادة ضبطه."
+ },
+ "Reçus, mais dans aucune boîte": {
+  "fr": "Reçus, mais dans aucune boîte",
+  "en": "Received, but in no mailbox",
+  "ar": "مستلمة، لكنها ليست في أي صندوق"
+ },
+ "Remettre dans les boîtes": {
+  "fr": "Remettre dans les boîtes",
+  "en": "Put back in the mailboxes",
+  "ar": "إعادتها إلى الصناديق"
+ },
+ "Perdus en route, ou supprimés définitivement par leur destinataire avant la mise en place de ce contrôle.": {
+  "fr": "Perdus en route, ou supprimés définitivement par leur destinataire avant la mise en place de ce contrôle.",
+  "en": "Lost on the way, or permanently deleted by their recipient before this check existed.",
+  "ar": "ضاعت في الطريق، أو حذفها المستلم نهائيًا قبل إضافة هذا الفحص."
+ },
+ "Envoyés, mais non remis": {
+  "fr": "Envoyés, mais non remis",
+  "en": "Sent, but not delivered",
+  "ar": "مرسلة، لكنها لم تُسلَّم"
  }
 }

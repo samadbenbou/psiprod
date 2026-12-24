@@ -3,6 +3,7 @@ import { ApiError, api } from "../../lib/api";
 import { tr } from "../i18n";
 import { Avatar, PasswordStrength, generatePassword } from "../security-ui";
 import { Badge, Button, Field, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { CheckCard } from "./CheckCard";
 import { ReceivingCard } from "./ReceivingCard";
 import { TeamSignatures } from "./TeamSignatures";
 
@@ -23,7 +24,10 @@ type Mailbox = {
 
 const USERNAME_RE = /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/;
 const EMPTY = { username: "", display_name: "", password: "", role: "user" as MailRole, is_active: true };
-const LAST_ADMIN_MESSAGE = "Impossible : ce compte est le dernier administrateur actif. Il reçoit aussi les messages dont le destinataire n'existe pas dans la liste des boîtes.";
+const LAST_ADMIN_MESSAGE = "Impossible : ce compte est le dernier administrateur actif.";
+const SHARED_MESSAGE = "Impossible : contact@psiprod.com reçoit les messages du site et ceux des adresses qui n'ont pas de boîte.";
+/** Refusals the server explains with a code. */
+const refusal = (e: unknown) => (e instanceof ApiError ? { last_admin: LAST_ADMIN_MESSAGE, shared_mailbox: SHARED_MESSAGE }[String(e.data?.error)] : undefined);
 
 /** Mailboxes @psiprod.com: the accounts people use to sign in at mail.psiprod.com. */
 export default function MailAccountsPage() {
@@ -73,8 +77,8 @@ export default function MailAccountsPage() {
       setEditing(null);
       void reload();
     } catch (e) {
-      if (e instanceof ApiError && e.data?.error === "last_admin") fb.error(tr(LAST_ADMIN_MESSAGE));
-      else fb.error(e);
+      const why = refusal(e);
+      fb.error(why ? tr(why) : e);
     } finally {
       setSaving(false);
     }
@@ -86,8 +90,8 @@ export default function MailAccountsPage() {
       fb.success(m.is_active ? tr("Compte {email} désactivé : il ne reçoit plus de messages.", { email: m.email }) : tr("Compte {email} activé", { email: m.email }));
       void reload();
     } catch (e) {
-      if (e instanceof ApiError && e.data?.error === "last_admin") fb.error(tr(LAST_ADMIN_MESSAGE));
-      else fb.error(e);
+      const why = refusal(e);
+      fb.error(why ? tr(why) : e);
     }
   };
 
@@ -122,8 +126,8 @@ export default function MailAccountsPage() {
       fb.success(tr("Compte mail supprimé"));
       void reload();
     } catch (e) {
-      if (e instanceof ApiError && e.data?.error === "last_admin") fb.error(tr(LAST_ADMIN_MESSAGE));
-      else fb.error(e);
+      const why = refusal(e);
+      fb.error(why ? tr(why) : e);
     }
   };
 
@@ -212,6 +216,7 @@ export default function MailAccountsPage() {
         </div>
       )}
       {data && <ReceivingCard mailboxes={items.filter((m) => m.is_active).length} />}
+      {data && <CheckCard onRecovered={() => void reload()} />}
 
       {signatures && <TeamSignatures onClose={() => setSignatures(false)} />}
 
@@ -263,8 +268,8 @@ export default function MailAccountsPage() {
             label={tr("Rôle")}
             hint={
               isNew && items.length === 0
-                ? tr("Première boîte du domaine : elle devient automatiquement administrateur et reçoit les messages dont le destinataire n'existe pas dans la liste.")
-                : tr("Les administrateurs reçoivent les messages adressés à une boîte inconnue (catch-all). Un administrateur actif doit toujours exister.")
+                ? tr("Première boîte du domaine : elle devient automatiquement administrateur.")
+                : tr("Un administrateur actif doit toujours exister. Les messages adressés à une adresse sans boîte vont à contact@psiprod.com.")
             }
           >
             <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as MailRole })}>
