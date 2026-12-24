@@ -23,9 +23,11 @@ import {
   taxValue,
   today,
 } from "./calc";
+import { AiLinesBox, useDocLang, writeLines, type AiLine } from "./DocumentAi";
 import { PartySelect, Pill, docLabel } from "./components";
 import { useBiz } from "./store";
 import type { BizDoc, Currency, DocOptions, DocType, Item, Line, Party, Staff, TaxMode } from "./types";
+import { useAiEnabled } from "../ai";
 import { useAdmin } from "../context";
 import { tr, trn, trNode } from "../i18n";
 import { usePrefill, type DocPrefill } from "../assistant/store";
@@ -97,7 +99,8 @@ export function DocumentForm({ type }: { type: DocType }) {
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const fb = useFeedback();
-  const { can } = useAdmin();
+  const { can, has } = useAdmin();
+  const ai = useAiEnabled() === true && has("ai");
   const { biz, meta } = useBiz();
   const m = DOC_META[type];
   const isPurchase = type === "purchase";
@@ -115,6 +118,11 @@ export function DocumentForm({ type }: { type: DocType }) {
   const [invoices, setInvoices] = useState<BizDoc[]>([]);
   const [party, setParty] = useState<Party | null>(null);
   const [existing, setExisting] = useState<BizDoc | null>(null);
+
+  // lines written by the AI: the line being written, and what each line held before
+  const [aiLang, setAiLang] = useDocLang();
+  const [writing, setWriting] = useState<string | null>(null);
+  const [before, setBefore] = useState<Record<string, Line>>({});
 
   // initial load
   useEffect(() => {
@@ -255,6 +263,54 @@ export function DocumentForm({ type }: { type: DocType }) {
     const base = isPurchase && it.cost > 0 ? it.cost : it.price;
     const price = form?.tax_mode === "ttc" ? round2(base * (1 + rate / 100)) : base;
     return { kind: "item", item_id: it.id, ref: it.ref, name: it.name, description: it.description || "", qty: 1, unit: it.unit, price, discount: 0, tax_rate: rate, exempt: it.tax_exempt };
+  };
+
+  /** The price is the one that was typed in the title, otherwise 0. */
+  const fromAi = (a: AiLine): Line => ({ ...emptyLine(biz?.tax_rate ?? 20), ...a });
+  const noPrice = (lines: Line[]) => (type === "delivery" ? 0 : lines.filter((l) => !l.price).length);
+
+  /** The whole document from one title. */
+  const fillAll = async (text: string) => {
+    try {
+      const r = await writeLines(text, "document", aiLang);
+      const lines = r.lines.map(fromAi);
+      lines.forEach(addLine);
+      setForm((f) => (f && !f.subject.trim() ? { ...f, subject: r.subject } : f));
+      const left = noPrice(lines);
+      fb.success(tr("Lignes ajoutées : {n}.", { n: lines.length }) + (left ? ` ${tr("Prix à compléter : {n}.", { n: left })}` : ""));
+      return true;
+    } catch (e) {
+      fb.error(e);
+      return false;
+    }
+  };
+
+  /** One line from the title typed in its designation. What the user already filled in (price, quantity) is kept. */
+  const fillLine = async (l: Line) => {
+    const key = l._k;
+    if (!key || writing || !l.name.trim()) return;
+    setWriting(key);
+    try {
+      const n = fromAi((await writeLines(l.name, "line", aiLang)).lines[0]);
+      setForm((f) =>
+        f
+          ? {
+              ...f,
+              lines: f.lines.map((x) => (x._k === key ? { ...x, name: n.name, description: n.description, qty: x.qty && x.qty !== 1 ? x.qty : n.qty, unit: x.unit || n.unit, price: x.price || n.price } : x)),
+            }
+          : f,
+      );
+      setBefore((b) => ({ ...b, [key]: l }));
+    } catch (e) {
+      fb.error(e);
+    } finally {
+      setWriting(null);
+    }
+  };
+  const undoLine = (key: string) => {
+    const { name, description } = before[key];
+    setForm((f) => (f ? { ...f, lines: f.lines.map((x) => (x._k === key ? { ...x, name, description } : x)) } : f));
+    setBefore(({ [key]: _, ...rest }) => rest);
   };
 
   const totals = useMemo(() => (form ? computeTotals(form.lines, form.tax_mode, form.discount_type, form.discount_value) : null), [form]);
@@ -540,6 +596,7 @@ export function DocumentForm({ type }: { type: DocType }) {
             }
             padded={false}
           >
+            {ai && <AiLinesBox lang={aiLang} onLang={setAiLang} onFill={fillAll} />}
             <ol className="divide-y divide-fg/[0.06] border-t border-fg/[0.06]">
               {form.lines.map((l, i) => {
                 const it = l.item_id ? itemById.get(l.item_id) : undefined;
@@ -563,8 +620,24 @@ export function DocumentForm({ type }: { type: DocType }) {
                   <li key={l._k || i} className="flex gap-2 px-3 py-3.5 sm:px-4">
                     <Mover i={i} n={form.lines.length} move={moveLine} />
                     <div className="min-w-0 flex-1">
-                      <Input value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder={tr("Désignation de l’article ou de la prestation")} className={cn("h-10 font-medium", nameMissing && "border-brand")} aria-label={tr("Désignation")} aria-invalid={nameMissing || undefined} />
-                      <Textarea rows={1} value={l.description || ""} onChange={(e) => setLine(i, { description: e.target.value })} placeholder={tr("Description / remarque de ligne (facultatif)")} className="mt-1.5 min-h-[36px] text-[13px]" aria-label={tr("Description de la ligne")} />
+                      <div className="flex items-center gap-1.5">
+                        <Input value={l.name} onChange={(e) => setLine(i, { name: e.target.value })} placeholder={tr("Désignation de l’article ou de la prestation")} className={cn("h-10 min-w-0 flex-1 font-medium", nameMissing && "border-brand")} dir="auto" onKeyDown={(e) => {
+                          if (!ai || e.key !== "Enter" || e.nativeEvent.isComposing || l.description?.trim()) return;
+                          e.preventDefault();
+                          void fillLine(l);
+                        }} aria-label={tr("Désignation")} aria-invalid={nameMissing || undefined} />
+                        {ai && (
+                          <Button className="shrink-0 !px-3 text-brand" icon="sparkles" loading={!!l._k && writing === l._k} disabled={!l.name.trim() || !!writing} onClick={() => void fillLine(l)} title={tr("Écrire la désignation avec l’IA")} aria-label={tr("Écrire la désignation avec l’IA")}>
+                            <span className="hidden sm:inline">{tr("IA")}</span>
+                          </Button>
+                        )}
+                      </div>
+                      <Textarea rows={Math.min(6, Math.ceil((l.description || "").length / 60) || 1)} value={l.description || ""} onChange={(e) => setLine(i, { description: e.target.value })} placeholder={tr("Description / remarque de ligne (facultatif)")} className="mt-1.5 min-h-[36px] text-[13px] [field-sizing:content]" aria-label={tr("Description de la ligne")} />
+                      {l._k && before[l._k] && (
+                        <button type="button" onClick={() => undoLine(l._k!)} className="mt-1 inline-flex items-center gap-1.5 py-1 text-xs font-medium text-fg/55 hover:text-fg">
+                          <Icon name="refresh" className="h-3.5 w-3.5" /> {tr("Remettre mon texte")}
+                        </button>
+                      )}
                       {(l.ref || it?.track_stock) && (
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-fg/45">
                           {l.ref && <span className="font-mono">{l.ref}</span>}
@@ -576,7 +649,7 @@ export function DocumentForm({ type }: { type: DocType }) {
                           )}
                         </div>
                       )}
-                      <div className={cn("mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3", !hidePrices && "lg:grid-cols-[90px_110px_minmax(110px,1fr)_90px_120px_minmax(110px,1fr)]")}>
+                      <div className={cn("mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3", !hidePrices && "2xl:grid-cols-[90px_110px_minmax(110px,1fr)_90px_120px_minmax(110px,1fr)]")}>
                         <label className="block">
                           <span className={lbl}>{tr("Qté")}</span>
                           <Input type="number" step="any" min={0} value={l.qty ?? 0} onChange={(e) => setLine(i, { qty: Number(e.target.value) })} className="h-9 text-end tabular-nums" />
