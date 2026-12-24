@@ -281,6 +281,8 @@ export const MAIL_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_mail_signatures_account ON mail_signatures (account_id)`,
   // Signature made in /admin from the profile of a user (0: the company). NULL: written by the owner of the mailbox.
   ...addCols('mail_signatures', ['user_id INT NULL']),
+  // What the signature of the mailbox was last made from (mail-signature.js); it is made again when that changes.
+  ...addCols('mail_accounts', [`signature_key ${V(64)}`]),
   // Calendar events: title, description, start/end time, timezone, all-day flag.
   `CREATE TABLE IF NOT EXISTS mail_calendar_events (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, title VARCHAR(255) NOT NULL, description TEXT, start_time TIMESTAMP(0) NOT NULL, end_time TIMESTAMP(0) NOT NULL, timezone VARCHAR(60) NOT NULL DEFAULT 'Africa/Casablanca', all_day BOOLEAN NOT NULL DEFAULT false, created_at ${TS}, updated_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_mail_calendar_events_account ON mail_calendar_events (account_id, start_time)`,

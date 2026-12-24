@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ApiError } from "../lib/api";
+import { uploadSignature, type SignaturePerson } from "../lib/signature-art";
 import { setBadge } from "../lib/badges";
 import { useRefresh } from "../lib/refresh";
 import { cn } from "../lib/utils";
@@ -157,7 +158,16 @@ export function Mailbox() {
   const loadSignatures = useCallback(() => call<{ items: Signature[] }>("mail/signatures").then((r) => setSignatures(r.items)).catch(() => {}), [call]);
   useEffect(() => {
     loadContacts();
-    void loadSignatures();
+    // The PSIPROD signature is made from the profile, without anything to press.
+    void loadSignatures()
+      .then(async () => {
+        const s = await call<{ due: boolean; key: string; person: SignaturePerson }>("mail/signatures/team");
+        if (!s.due) return;
+        const pieces = await uploadSignature(s.person, "mail/uploads");
+        await call("mail/signatures/team", { method: "POST", json: { key: s.key, pieces } });
+        await loadSignatures();
+      })
+      .catch(() => {});
     call<{ enabled: boolean }>("mail/ai").then((r) => setAiEnabled(r.enabled)).catch(() => {});
   }, [call, loadContacts, loadSignatures]);
 

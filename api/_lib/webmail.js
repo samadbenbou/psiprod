@@ -22,7 +22,7 @@ import { waitUntil } from '@vercel/functions';
 import { getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar } from './db.js';
 import { clientIp, cookies, fail, header, isEmail, isHttps, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { apiUpload } from './media.js';
-import { teamSignaturesRoute } from './mail-signature.js';
+import { mySignatureRoute, teamSignaturesRoute } from './mail-signature.js';
 import { mailAiRoute } from './webmail-ai.js';
 import { categoryOf, unsubscribeOf } from './webmail-category.js';
 import { contactsRoute } from './webmail-contacts.js';
@@ -571,6 +571,7 @@ async function twoFactorRoute(req, res, account, step) {
  * @param {string} method
  */
 async function signaturesRoute(req, res, account, seg, method) {
+  if (seg[2] === 'team') return mySignatureRoute(req, res, /** @type {any} */ (account), method);
   const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
 
   if (method === 'GET' && id === null) {

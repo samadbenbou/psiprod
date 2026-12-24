@@ -112,6 +112,20 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
     touch();
   };
 
+  // The default signature changed while this message was open (the PSIPROD one was just made): used when nothing is written yet.
+  const first = useRef(preset?.id ?? 0);
+  useEffect(() => {
+    const made = signatures.find((s) => s.is_default);
+    if (draft.signed || !made || made.id === first.current) return;
+    first.current = made.id;
+    if (html.current !== body.html) return;
+    const next = withSignature(html.current || "<div><br></div>", made.html_content);
+    html.current = next;
+    setSignature(made.id);
+    setHasBody(!isEmptyHtml(next));
+    setBody((b) => ({ key: b.key + 1, html: next }));
+  }, [signatures, body.html, draft.signed]);
+
   /** Meetings made here whose link is not in the message in the end are removed from the calendar. */
   const dropMeetings = (sent: string) => {
     for (const m of meetings.current) if (!sent.includes(m.url)) void call(`calendar/events/${m.id}`, { method: "DELETE" }).catch(() => {});
