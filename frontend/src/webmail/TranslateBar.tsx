@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
 import { Spinner } from "../suite/ui";
@@ -34,7 +34,7 @@ export function TranslateBar({ id, shown, onShow }: { id: number; shown: Transla
       setBusy(null);
     }
   };
-  const chip = (on: boolean) => cn("inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors disabled:cursor-wait", on ? "bg-surface text-fg shadow-sm" : "text-fg/60 hover:text-fg");
+  const chip = (on: boolean) => cn("inline-flex h-7 items-center gap-1.5 px-3 text-[13px] font-medium disabled:cursor-wait", menuLine(on));
 
   return (
     <div className="mt-4 text-xs text-fg/60">

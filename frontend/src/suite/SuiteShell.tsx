@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
 import { I } from "./icons";
 import { NoticeBell } from "./NoticeBell";
@@ -108,7 +108,7 @@ export function SuiteSidebar({
     "aria-current": view === v.id ? ("page" as const) : undefined,
     onClick: (e: MouseEvent) => open(e, v.id),
   });
-  const small = "grid shrink-0 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg";
+  const small = "grid shrink-0 place-items-center rounded-full text-fg/55 hover:bg-brand/10 hover:text-fg";
   return (
     <>
       <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center px-2" : "justify-between px-5")}>
@@ -122,7 +122,7 @@ export function SuiteSidebar({
         )}
       </div>
       <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-3", collapsed ? "px-2" : "px-3")}>
-        <nav aria-label={t("Applications")} className={collapsed ? "space-y-0.5" : "mb-4 mt-1 grid grid-cols-2 rounded-xl bg-fg/[0.05] p-1"}>
+        <nav aria-label={t("Applications")} className={collapsed ? "space-y-0.5" : "mb-4 mt-1 grid grid-cols-2 gap-1 rounded-full bg-fg/[0.05] p-1"}>
           {APPS.map((v) => (
             <a
               key={v.id}
@@ -130,10 +130,10 @@ export function SuiteSidebar({
               className={
                 collapsed
                   ? rowCls(view === v.id, true)
-                  : cn("flex h-8 items-center justify-center gap-2 rounded-lg text-[13px] font-medium transition-colors", view === v.id ? "bg-surface text-fg shadow-sm" : "text-fg/60 hover:text-fg")
+                  : cn("flex h-8 items-center justify-center gap-2 text-[13px] font-medium", menuLine(view === v.id))
               }
             >
-              <I n={v.icon} className={collapsed ? undefined : cn("h-4 w-4", view === v.id && "text-brand")} />
+              <I n={v.icon} className={collapsed ? undefined : cn("h-4 w-4", view === v.id && "text-brand-600")} />
               {!collapsed && t(v.label)}
             </a>
           ))}
@@ -143,9 +143,8 @@ export function SuiteSidebar({
       </div>
       {footer && !collapsed && <div className="shrink-0 px-3 pb-3">{footer}</div>}
       <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "p-2" : "p-3")}>
-        <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3")}>
-          {view === "contacts" && <ActiveBar collapsed={collapsed} />}
-          <I n={CONTACTS.icon} />
+        <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3.5")}>
+          <I n={CONTACTS.icon} className={cn("h-[18px] w-[18px]", view === "contacts" && "text-brand-600")} />
           {!collapsed && <span className="flex-1 truncate">{t(CONTACTS.label)}</span>}
         </a>
       </div>
@@ -159,7 +158,7 @@ export function SuiteSidebar({
           )
         : /* Phones: the account menu of the top bar is not shown there. */ (
             <div className="flex shrink-0 items-center gap-1 border-t border-fg/[0.07] p-3">
-              <a href="/mail/settings" title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 hover:bg-fg/[0.04]">
+              <a href="/mail/settings" title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-full px-2 py-2 hover:bg-brand/10">
                 <UserAvatar name={name} className="h-[34px] w-[34px] rounded-full text-[13px]" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{name}</span>
@@ -177,29 +176,26 @@ export function SuiteSidebar({
 
 const rowCls = (active: boolean | undefined, collapsed: boolean) =>
   cn(
-    "group relative flex items-center rounded-lg text-sm transition-colors",
+    "group relative flex items-center text-sm",
     collapsed ? "mx-auto h-10 w-10 justify-center" : "h-9",
-    active ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/65 hover:bg-fg/[0.04] hover:text-fg",
+    menuLine(active),
   );
 
-const ActiveBar = ({ collapsed }: { collapsed: boolean }) => <span className={cn("absolute w-[3px] rounded-full bg-brand", collapsed ? "inset-y-2.5 -start-2" : "inset-y-2 start-0")} />;
-
 /** One line of the sidebar (folder, calendar…). */
-export function SidebarItem({ icon, label, active, count, highlight, onClick, children }: { icon: string; label: string; active?: boolean; count?: number; highlight?: boolean; onClick: () => void; children?: ReactNode }) {
+export function SidebarItem({ icon, color, label, active, count, highlight, onClick, children }: { icon: string; /** Text colour of the icon. */ color?: string; label: string; active?: boolean; count?: number; highlight?: boolean; onClick: () => void; children?: ReactNode }) {
   const { collapsed } = useContext(SidebarCtx);
+  const iconCls = cn("h-[18px] w-[18px]", color ?? (active && "text-brand-600"));
   if (collapsed)
     return (
       <button type="button" onClick={onClick} title={label} aria-label={label} aria-current={active ? "page" : undefined} className={rowCls(active, true)}>
-        {active && <ActiveBar collapsed />}
-        <I n={icon} />
+        <I n={icon} className={iconCls} />
         {!!count && highlight && <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-brand" />}
       </button>
     );
   return (
     <div className={rowCls(active, false)}>
-      {active && <ActiveBar collapsed={false} />}
-      <button type="button" onClick={onClick} aria-current={active ? "page" : undefined} className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-lg ps-3">
-        <I n={icon} />
+      <button type="button" onClick={onClick} aria-current={active ? "page" : undefined} className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full ps-3.5">
+        <I n={icon} className={iconCls} />
         <span className="flex-1 truncate text-start">{label}</span>
         {!!count && (
           <span className={cn("me-2 tabular-nums", highlight ? "grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white" : "text-xs font-semibold text-fg/55")}>{count > 999 ? "999+" : count}</span>
@@ -308,7 +304,7 @@ function CtaButton({ cta, className, small }: { cta: Cta; className: string; sma
       {open && !!cta.menu?.length && (
         <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)]")}>
           {cta.menu.map((m) => (
-            <button key={m.label} type="button" role="menuitem" onClick={() => (setOpen(false), m.onClick())} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start hover:bg-fg/[0.05]">
+            <button key={m.label} type="button" role="menuitem" onClick={() => (setOpen(false), m.onClick())} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start hover:bg-brand/10">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-600">
                 <I n={m.icon} />
               </span>

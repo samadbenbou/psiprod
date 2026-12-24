@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
+import { FOLDER_COLOR, labelColor } from "./colors";
 import { QuickRow, QuickToggle, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { Compose } from "./Compose";
@@ -20,7 +21,7 @@ import { SettingsPage } from "./SettingsPage";
 import { useT } from "./strings";
 import { EMPTY_SEARCH, type ComposeDraft, type ContactList, type EmailFull, type EmailRow, type Filter, type Folder, type FolderState, type ListState, type MailAction, type MailFolder, type Place, type Search, type Signature } from "./types";
 
-const FOLDERS: { id: MailFolder; label: string; icon: string }[] = [
+const FOLDERS: { id: Exclude<MailFolder, "custom">; label: string; icon: string }[] = [
   { id: "inbox", label: "Inbox", icon: "inbox" },
   { id: "starred", label: "Starred", icon: "star" },
   { id: "drafts", label: "Drafts", icon: "file" },
@@ -336,6 +337,7 @@ export function Mailbox() {
                 <SidebarItem
                   key={f.id}
                   icon={f.icon}
+                  color={FOLDER_COLOR[f.id]}
                   label={t(f.label)}
                   active={page === "mail" && place.folder === f.id}
                   count={folders.counts[f.id as keyof FolderState["counts"]]}
@@ -352,7 +354,7 @@ export function Mailbox() {
                         await loadRef.current(true);
                         setRefreshing(false);
                       }}
-                      className="me-1.5 grid h-7 w-7 place-items-center rounded-md text-fg/60 hover:bg-fg/[0.08] hover:text-fg"
+                      className="me-1.5 grid h-7 w-7 place-items-center rounded-full text-fg/60 hover:bg-brand/15 hover:text-fg"
                     >
                       <I n="refresh" className={cn("h-4 w-4", refreshing && "animate-spin")} />
                     </button>
@@ -361,8 +363,8 @@ export function Mailbox() {
               ))}
               <SidebarTitle action={<IconButton icon="plus" label={t("New folder")} onClick={() => setFolderForm("new")} className="h-7 w-7" />}>{t("Folders")}</SidebarTitle>
               {folders.folders.map((f) => (
-                <SidebarItem key={f.id} icon="folder" label={f.name} active={page === "mail" && place.id === f.id} count={f.unread} onClick={() => (close(), go({ folder: "custom", id: f.id }))}>
-                  <button type="button" onClick={() => setFolderForm(f)} aria-label={t("Edit folder {name}", { name: f.name })} title={t("Edit folder {name}", { name: f.name })} className="me-1.5 grid h-7 w-7 place-items-center rounded-md text-fg/60 opacity-0 hover:bg-fg/[0.08] hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                <SidebarItem key={f.id} icon="folder" color={labelColor(f.id)} label={f.name} active={page === "mail" && place.id === f.id} count={f.unread} onClick={() => (close(), go({ folder: "custom", id: f.id }))}>
+                  <button type="button" onClick={() => setFolderForm(f)} aria-label={t("Edit folder {name}", { name: f.name })} title={t("Edit folder {name}", { name: f.name })} className="me-1.5 grid h-7 w-7 place-items-center rounded-full text-fg/60 opacity-0 hover:bg-brand/15 hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
                     <I n="pencil" className="h-3.5 w-3.5" />
                   </button>
                 </SidebarItem>

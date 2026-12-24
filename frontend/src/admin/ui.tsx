@@ -55,8 +55,8 @@ export function Button({
         size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
         variant === "primary" && "bg-brand text-white hover:bg-brand-600",
         variant === "dark" && "bg-ink text-white hover:bg-ink-4",
-        variant === "secondary" && "border border-fg/10 bg-surface text-fg hover:bg-fg/[0.03]",
-        variant === "ghost" && "text-fg/70 hover:bg-fg/5 hover:text-fg",
+        variant === "secondary" && "border border-fg/10 bg-surface text-fg hover:border-brand/30 hover:bg-brand/10",
+        variant === "ghost" && "text-fg/70 hover:bg-brand/10 hover:text-fg",
         variant === "danger" && "border border-brand/20 bg-surface text-brand-600 hover:bg-brand hover:text-white",
         className,
       )}
@@ -74,7 +74,7 @@ export function IconButton({ icon, label, className, ...rest }: ButtonHTMLAttrib
       title={tr(label)}
       aria-label={tr(label)}
       {...rest}
-      className={cn("grid h-8 w-8 place-items-center rounded-lg text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-30", className)}
+      className={cn("grid h-8 w-8 place-items-center rounded-full text-fg/55 transition-colors hover:bg-brand/10 hover:text-fg disabled:opacity-30", className)}
     >
       <Icon name={icon} className="h-4 w-4" />
     </button>

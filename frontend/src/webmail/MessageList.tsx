@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { cn } from "../lib/utils";
+import { cn, menuLine } from "../lib/utils";
+import { FOLDER_COLOR } from "./colors";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { Button, IconButton, Spinner } from "../suite/ui";
@@ -22,14 +23,17 @@ export function actionsFor(place: Place): [MailAction, string, string][] {
   return [...base, f === "archive" || f === "custom" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
 }
 
+/** An action has the colour of the folder where it puts the message. */
+const ACTION_COLOR: Partial<Record<MailAction, string>> = { archive: FOLDER_COLOR.archive, spam: FOLDER_COLOR.spam, trash: FOLDER_COLOR.trash, delete: FOLDER_COLOR.trash, inbox: FOLDER_COLOR.inbox };
+
 /** The actions as icons. Those in `named` are also written out, so that they are easy to find. */
 export function ActionButtons({ actions, onAction, named = ["spam", "not_spam"] }: { actions: [MailAction, string, string][]; onAction: (a: MailAction) => void; named?: MailAction[] }) {
   const t = useT();
   return actions.map(([a, icon, label]) =>
     named.includes(a) ? (
-      <Button key={a} variant="ghost" className="h-9 gap-1.5 px-2.5 text-[13px]" onClick={() => onAction(a)}><I n={icon} />{t(a === "trash" && label === "Move to trash" ? "Delete" : label)}</Button>
+      <Button key={a} variant="ghost" className="h-9 gap-1.5 px-2.5 text-[13px]" onClick={() => onAction(a)}><I n={icon} className={cn("h-[18px] w-[18px]", ACTION_COLOR[a])} />{t(a === "trash" && label === "Move to trash" ? "Delete" : label)}</Button>
     ) : (
-      <IconButton key={a} icon={icon} label={t(label)} onClick={() => onAction(a)} />
+      <IconButton key={a} icon={icon} label={t(label)} className={ACTION_COLOR[a]} onClick={() => onAction(a)} />
     ),
   );
 }
@@ -38,7 +42,7 @@ export function MoveSelect({ folders, onMove }: { folders: Folder[]; onMove: (id
   const t = useT();
   if (!folders.length) return null;
   return (
-    <span className="relative grid h-9 w-9 place-items-center rounded-lg text-fg/65 hover:bg-fg/[0.07] hover:text-fg" title={t("Move to folder")}>
+    <span className="relative grid h-9 w-9 place-items-center rounded-full text-fg/65 hover:bg-brand/10 hover:text-fg" title={t("Move to folder")}>
       <I n="folder" />
       <select aria-label={t("Move to folder")} value="" onChange={(e) => e.target.value && onMove(Number(e.target.value))} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
         <option value="">{t("Move to folder")}</option>
@@ -112,8 +116,8 @@ export function MessageList({
           </div>
         ) : (
           <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact ? "order-last basis-full" : "order-last basis-full md:order-none md:basis-0")}>
-            {reading && <div className="inline-flex shrink-0 rounded-xl bg-fg/[0.05] p-1">{FILTERS.map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-7 shrink-0 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors", filter === id ? "bg-surface text-fg shadow-sm" : "text-fg/60 hover:text-fg")}>
+            {reading && <div className="inline-flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1">{FILTERS.map(([id, label]) => (
+              <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-7 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium", menuLine(filter === id))}>
                 {t(label)}
               </button>
             ))}</div>}
