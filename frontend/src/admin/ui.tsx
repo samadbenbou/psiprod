@@ -17,6 +17,7 @@ import { api, ApiError } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
 import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
+import { Spokes } from "../components/Spokes";
 import { tr, trNode, uiLang, uiLocale } from "./i18n";
 import { Icon } from "./icons";
 
@@ -81,12 +82,7 @@ export function IconButton({ icon, label, className, ...rest }: ButtonHTMLAttrib
 }
 
 export function Spinner({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={cn("animate-spin", className)} aria-hidden="true">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="3" />
-      <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
+  return <Spokes className={className} />;
 }
 
 export function Loading({ label = "Loading…" }: { label?: string }) {

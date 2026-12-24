@@ -242,8 +242,10 @@ export function SuiteHeader({
   const wide = useWide();
   const dark = document.documentElement.classList.contains("admin-dark");
   return (
-    <header className="shrink-0">
-      <div className="flex h-14 items-center gap-1 border-b border-fg/[0.07] bg-surface px-4 lg:h-16 lg:gap-2 lg:bg-canvas lg:px-10">
+    <header className="app-bar-space shrink-0">
+      <div className="app-bar flex h-14 items-center gap-1 border-b border-fg/[0.07] bg-surface px-4 lg:h-16 lg:gap-2 lg:bg-canvas lg:px-10">
+        {/* On the side the menu opens from: left, or right in Arabic. */}
+        <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="-ms-2 h-10 w-10 lg:hidden" />
         <a href={HREF.mail} aria-label="PSIPROD" className="lg:hidden">
           <Logo className="h-8 w-auto text-fg" />
         </a>
@@ -274,7 +276,6 @@ export function SuiteHeader({
           </Menu>
           <QuickSettings {...settings} />
           <ProfileMenu onSettings={settings.onAllSettings} />
-          <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="h-10 w-10 lg:hidden" />
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-4 lg:px-10 lg:pb-4 lg:pt-6">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
+import { Spokes } from "../components/Spokes";
 import { cn } from "../lib/utils";
 import { I } from "./icons";
 import { useLang } from "./lang";
@@ -97,7 +98,11 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info"; 
 
 export function Spinner({ className }: { className?: string }) {
   const t = useSuiteT();
-  return <span className={merge("h-6 w-6 animate-spin rounded-full border-2 border-fg/15 border-t-brand", className)} role="status" aria-label={t("Loading")} />;
+  return (
+    <span className={merge("inline-block h-6 w-6 text-fg/50", className)} role="status" aria-label={t("Loading")}>
+      <Spokes className="h-full w-full" />
+    </span>
+  );
 }
 
 const AVATAR_COLORS = ["bg-[#c8161a]", "bg-[#257de0]", "bg-[#0c8574]", "bg-[#b45309]", "bg-[#8a4a9e]", "bg-[#3a57b0]"];
