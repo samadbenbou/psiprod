@@ -9,6 +9,8 @@ import { leavePush, syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
 import { useSplash } from "../lib/splash";
+import { setMyPhoto } from "../lib/my-photo";
+import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { cn, menuLine } from "../lib/utils";
 import { BIZ_ROUTES } from "./biz/routes";
@@ -20,7 +22,8 @@ import { MARKETING_ROUTES } from "./marketing/routes";
 import { OFFERS_ROUTES } from "./offers/routes";
 import { CHAT_ROUTES } from "./chat/routes";
 import { QR_ROUTES } from "./qr/routes";
-import { NAV, QUICK_CREATE, searchNav, URGENT_BADGES, type NavItem } from "./nav";
+import { NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
+import { CommandPalette, CreateMenu, Dropdown, useSearchEntries, useVisibleNav } from "./shell-parts";
 import { Dashboard } from "./DashboardPage";
 import { LoginPage } from "./LoginPage";
 import { Avatar } from "./security-ui";
@@ -32,7 +35,7 @@ import { RESOURCES, ResourceEditor, ResourceList } from "./resources";
 import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
 import { THEMES, useStoredState, useTheme } from "./theme";
-import { Button, FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
+import { FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
 import { applyUiLang, setUiLangGuard, tr, UI_LANGS, uiDir, uiLang, useUiLang } from "./i18n";
 import { LangMenu } from "./LangSwitch";
 
@@ -44,28 +47,6 @@ const MailAccountsPage = lazy(() => import("./mail/MailAccountsPage"));
 const RESOURCE_SECTION: Record<string, Section> = { posts: "blog", pages: "website", jobs: "careers", faqs: "website" };
 
 /* ============================================================== sidebar */
-
-/** Nav groups filtered by role and by the modules the API implements. */
-function useVisibleNav() {
-  const { can, has } = useAdmin();
-  return useMemo(
-    () => NAV.map((g) => ({ ...g, items: g.items.filter((it) => can(it.section) && has(it.feature)) })).filter((g) => g.items.length > 0),
-    [can, has],
-  );
-}
-
-/** Every page and "+ New" action the signed-in user can open, for the searches. `group` is a source string. */
-function useSearchEntries() {
-  const groups = useVisibleNav();
-  const { can, has } = useAdmin();
-  return useMemo(
-    () => ({
-      pages: groups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.title || "Général" }))),
-      actions: QUICK_CREATE.filter((a) => can(a.section) && has(a.feature)).map((a) => ({ ...a, group: "Créer" })),
-    }),
-    [groups, can, has],
-  );
-}
 
 /** Whether a nav item is the page on screen. An item can be a part of a page ("/admin#statistics"). */
 function isCurrent(it: NavItem, loc: { pathname: string; hash: string }) {
@@ -241,169 +222,7 @@ function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boo
   );
 }
 
-/* ====================================================== command palette */
-
-function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { pages, actions } = useSearchEntries();
-  const navigate = useNavigate();
-  const [q, setQ] = useState("");
-  const [index, setIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const entries = useMemo(() => searchNav([...actions, ...pages], q), [actions, pages, q]);
-
-  useEffect(() => {
-    if (open) {
-      setQ("");
-      setIndex(0);
-      window.setTimeout(() => inputRef.current?.focus(), 30);
-    }
-  }, [open]);
-  useEffect(() => setIndex(0), [q]);
-
-  const go = (to: string) => {
-    onClose();
-    navigate(to);
-  };
-
-  return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className="fixed inset-0 z-[150] flex items-start justify-center px-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" onClick={onClose} />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={tr("Search the admin")}
-            initial={{ y: -12, scale: 0.98 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: -12, scale: 0.98 }}
-            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-fg/10 bg-surface shadow-2xl"
-          >
-            <div className="flex items-center gap-3 border-b border-fg/[0.08] px-4">
-              <Icon name="search" className="h-4 w-4 text-fg/40" />
-              <input
-                ref={inputRef}
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown") {
-                    e.preventDefault();
-                    setIndex((i) => Math.min(entries.length - 1, i + 1));
-                  } else if (e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setIndex((i) => Math.max(0, i - 1));
-                  } else if (e.key === "Enter" && entries[index]) {
-                    go(entries[index].to);
-                  } else if (e.key === "Escape") onClose();
-                }}
-                placeholder={tr("Rechercher une page ou une action… (factures, SEO, candidatures)")}
-                className="h-14 w-full bg-transparent text-[15px] outline-none placeholder:text-fg/35"
-              />
-              <kbd className="rounded border border-fg/15 px-1.5 py-0.5 text-[10px] text-fg/45">{tr("ESC")}</kbd>
-            </div>
-            <ul className="max-h-[50vh] overflow-y-auto p-2">
-              {entries.length === 0 && <li className="px-3 py-8 text-center text-sm text-fg/45">{tr("Aucun résultat.")}</li>}
-              {entries.map((e, i) => (
-                <li key={`${e.group}-${e.to}`}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => setIndex(i)}
-                    onClick={() => go(e.to)}
-                    className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm", i === index ? "bg-brand/10 text-fg" : "text-fg/75")}
-                  >
-                    <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg", i === index ? "bg-brand text-white" : "bg-fg/[0.05] text-fg/55")}>
-                      <Icon name={e.icon} className="h-4 w-4" />
-                    </span>
-                    <span className="flex-1 truncate font-medium">{tr(e.label)}</span>
-                    <span className="text-xs text-fg/40">{tr(e.group)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
 /* ================================================================ top bar */
-
-function Dropdown({ button, children, align = "end" }: { button: (open: boolean, toggle: () => void) => ReactNode; children: (close: () => void) => ReactNode; align?: "start" | "end" }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", h);
-    document.addEventListener("keydown", k);
-    return () => {
-      document.removeEventListener("mousedown", h);
-      document.removeEventListener("keydown", k);
-    };
-  }, [open]);
-  return (
-    <div ref={ref} className="relative">
-      {button(open, () => setOpen((o) => !o))}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.15 }}
-            className={cn("absolute top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl", align === "end" ? "end-0" : "start-0")}
-          >
-            {children(() => setOpen(false))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/** "+ Nouveau": what the signed-in user can create. `compact`: a round button, for the phone's top bar. */
-function CreateMenu({ compact }: { compact?: boolean }) {
-  const { can, has } = useAdmin();
-  const navigate = useNavigate();
-  const creates = QUICK_CREATE.filter((a) => can(a.section) && has(a.feature));
-  if (!creates.length) return null;
-  return (
-    <Dropdown
-      button={(open, toggle) =>
-        compact ? (
-          <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center" aria-label={tr("Nouveau")} aria-expanded={open}>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-brand text-white">
-              <Icon name="plus" className="h-[18px] w-[18px]" />
-            </span>
-          </button>
-        ) : (
-          <Button variant="primary" icon="plus" onClick={toggle} aria-expanded={open}>
-            {tr("Nouveau")}
-          </Button>
-        )
-      }
-    >
-      {(close) =>
-        creates.map((c) => (
-          <button
-            key={c.to}
-            type="button"
-            onClick={() => {
-              close();
-              navigate(c.to);
-            }}
-            className={cn("flex w-full items-center gap-3 px-3 py-2 text-start text-sm", menuLine())}
-          >
-            <Icon name={c.icon} className="h-4 w-4 text-fg/50" /> {tr(c.label)}
-          </button>
-        ))
-      }
-    </Dropdown>
-  );
-}
 
 /** The signed-in user. `phone`: only the picture. */
 function AccountMenu({ phone }: { phone?: boolean }) {
@@ -538,15 +357,13 @@ function Guard({ section, feature, children }: { section: Section; feature?: str
 
 const TITLES: Record<string, string> = Object.fromEntries(NAV.flatMap((g) => g.items.map((it) => [it.to.replace(/^\/admin\/?/, ""), it.label])));
 
-/** The page to go back to from Mon compte. */
-let beforeAccount = "/admin";
 
 /** Phones, in Mon compte: only the way back, in place of the menu bar. */
 function AccountBar() {
   const inSection = new URLSearchParams(useLocation().search).has("s");
   return (
     <header className="app-bar app-bar-plain sticky top-0 z-30 flex h-14 items-center bg-canvas px-4 text-fg lg:hidden">
-      <Link to={inSection ? "/admin/account" : beforeAccount} aria-label={tr("Retour")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
+      <Link to={inSection ? "/admin/account" : pageBefore("/admin")} aria-label={tr("Retour")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
         <Icon name="back" className="h-6 w-6" /> {inSection && tr("Mon compte")}
       </Link>
     </header>
@@ -558,8 +375,11 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   const location = useLocation();
   const account = location.pathname.replace(/\/$/, "") === "/admin/account";
   useEffect(() => {
-    if (!account) beforeAccount = location.pathname + location.search;
-  }, [account, location]);
+    keepPage(location);
+  }, [location]);
+  useEffect(() => setMyPhoto(user.avatar), [user.avatar]);
+  // "Create" on phones: not over a form being filled in, nor over the reply field of the live chat.
+  const creating = !account && !/\/(new|\d+)(\/|$)|^\/admin\/chat/.test(location.pathname);
   const theme = useTheme();
   const [unread, setUnread] = useState(0);
   const [menu, setMenu] = useState(false);
@@ -654,7 +474,9 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
               </Link>
             </div>
             <div className="flex items-center gap-1">
-              <CreateMenu compact />
+              <button type="button" onClick={() => setPalette(true)} aria-label={tr("Rechercher")} title={tr("Rechercher")} className="grid h-10 w-10 place-items-center rounded-full text-fg/65 hover:bg-brand/10 hover:text-fg">
+                <Icon name="search" className="h-[18px] w-[18px]" />
+              </button>
               <NotificationBell compact />
               <AccountMenu phone />
             </div>
@@ -671,6 +493,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
           )}
         </AnimatePresence>
         <CommandPalette open={palette} onClose={() => setPalette(false)} />
+        {creating && <CreateMenu floating />}
         {features.includes("assistant") && (
           <Suspense fallback={null}>
             <OptionalPart>
@@ -681,7 +504,8 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
 
         <main className={cn("app-scroll transition-[padding] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]", collapsed ? "lg:ps-[76px]" : "lg:ps-64")}>
           <TopBar onSearch={() => setPalette(true)} theme={theme} />
-          <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10" onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
+          {/* In the app, the title is at the same height as in Mail, Calendar and Tasks. */}
+          <div className={cn("mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10", creating && "max-lg:pb-24", inApp && !account && "max-lg:pt-4")} onInput={(e) => (e.target as HTMLInputElement).type !== "search" && (typed.current = true)}>
             <Suspense fallback={<Loading />}>
               <Routes key={round}>
                 <Route index element={<Dashboard />} />

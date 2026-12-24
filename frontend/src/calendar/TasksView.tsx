@@ -17,12 +17,11 @@ import type { CalItem, Calendar, Step } from "./types";
 const dueDay = (e: Placed) => (e.all_day ? e.to - DAY : startOfDay(e.from));
 
 /** Every task on one page, like the Tasks page of Google Calendar: late, today, later, done, with the checklists to tick. */
-export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onChanged }: { calendars: Calendar[]; tz: string; now: number; version: number; onOpen: (e: Placed) => void; /** Without it the page has no "New task" button of its own. */ onCreate?: () => void; onChanged: () => void }) {
+export function TasksView({ mine, onMine, calendars, tz, now, version, onOpen, onCreate, onChanged }: { mine: boolean; /** Without it the choice between all tasks and mine is shown elsewhere. */ onMine?: (mine: boolean) => void; calendars: Calendar[]; tz: string; now: number; version: number; onOpen: (e: Placed) => void; /** Without it the page has no "New task" button of its own. */ onCreate?: () => void; onChanged: () => void }) {
   const t = useT();
   const { call, toast, user } = useSuite();
   const [items, setItems] = useState<CalItem[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [mine, setMine] = useState(() => taskPrefs().mine);
   const [showDone, setShowDone] = useState(() => taskPrefs().done);
   const [busy, setBusy] = useState<{ task: number; step: number } | null>(null);
   /** Ids ticked for deletion; null when nothing is being selected. */
@@ -142,14 +141,16 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-fg/[0.07] p-3 md:px-6">
-        <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 p-1">
-          {[false, true].map((m) => (
-            <button key={String(m)} type="button" aria-pressed={mine === m} onClick={() => setMine(m)} className={cn("h-full px-3 text-[13px] font-medium", menuLine(mine === m))}>
-              {t(m ? "For me" : "All tasks")}
-            </button>
-          ))}
-        </div>
+      <div className={cn("flex shrink-0 flex-wrap items-center gap-2 border-b border-fg/[0.07] p-3 md:px-6", !onMine && !onCreate && (mayDelete.length > 0 && !picked ? "max-sm:hidden" : "hidden"))}>
+        {onMine && (
+          <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 p-1">
+            {[false, true].map((m) => (
+              <button key={String(m)} type="button" aria-pressed={mine === m} onClick={() => onMine(m)} className={cn("h-full px-3 text-[13px] font-medium", menuLine(mine === m))}>
+                {t(m ? "For me" : "All tasks")}
+              </button>
+            ))}
+          </div>
+        )}
         {mayDelete.length > 0 && !picked && (
           <Button variant="ghost" onClick={() => setPicked(new Set())} className="ms-auto max-sm:hidden">
             {t("Select")}

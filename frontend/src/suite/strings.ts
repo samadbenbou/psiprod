@@ -54,6 +54,7 @@ export const useSuiteT = translator({
   Code: ["Code", "الرمز"],
   Verify: ["Vérifier", "تحقق"],
   Back: ["Retour", "رجوع"],
+  Create: ["Créer", "إنشاء"],
   "This code is not valid.": ["Ce code n'est pas valide.", "هذا الرمز غير صالح."],
   "The code has expired. Please sign in again.": ["Le délai est dépassé. Reconnectez-vous.", "انتهت المهلة. سجّل الدخول من جديد."],
   "Face ID or fingerprint": ["Face ID ou empreinte", "Face ID أو البصمة"],

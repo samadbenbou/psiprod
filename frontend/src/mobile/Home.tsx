@@ -1,16 +1,20 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router";
 import { money0 } from "../admin/biz/calc";
-import type { AdminUser } from "../admin/context";
+import { AdminCtx, type AdminCtxValue, type AdminUser } from "../admin/context";
 import { Icon } from "../admin/icons";
 import { applyUiLang, tr, trn, uiLocale } from "../admin/i18n";
 import { can, type Section } from "../admin/roles";
 import { passkeyCancelled, passkeyHere, passkeySignIn, passkeysSupported, type SignInTo } from "../admin/webauthn";
+import { NotificationBell, NotificationsProvider } from "../admin/notifications";
+import { Avatar } from "../admin/security-ui";
+import { CommandPalette, CreateMenu } from "../admin/shell-parts";
 import { Card } from "../admin/ui";
 import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, toWall } from "../calendar/time";
 import type { CalItem, Me } from "../calendar/types";
 import { Logo } from "../components/Logo";
 import { ApiError, api } from "../lib/api";
+import { setMyPhoto } from "../lib/my-photo";
 import { syncPush } from "../lib/push";
 import { useSplash } from "../lib/splash";
 import type { ListState } from "../webmail/types";
@@ -21,7 +25,7 @@ import { openUpdate, useUpdate } from "./update";
 
 type Overview = { unpaid: { count: number; amount: number }; overdue: { count: number; amount: number } };
 type Business = { user: AdminUser; features: string[]; overview: Overview | null; unread: number | null; chats: number | null; applications: number | null };
-type Office = { mail: ListState; events: CalItem[]; tz: string };
+type Office = { mail: ListState; events: CalItem[]; tz: string; name: string };
 /** `null`: signed out. `"error"`: the server could not be reached. */
 type Loaded<T> = T | null | "error" | undefined;
 
@@ -49,7 +53,7 @@ async function loadOffice(): Promise<Office> {
   const visible = new Set(me.calendars.filter((c) => c.visible).map((c) => c.id));
   const { items } = await api<{ items: CalItem[] }>(`calendar/events?${new URLSearchParams({ from: new Date(from).toISOString(), to: new Date(to).toISOString() })}`);
   const events = items.filter((e) => visible.has(e.calendar_id) && !e.done).sort((a, b) => startOf(a, tz) - startOf(b, tz));
-  return { mail, events, tz };
+  return { mail, events, tz, name: me.user.display_name || me.user.email };
 }
 
 /** Start in the time shown by the calendar; all-day events only have a date. */
@@ -87,6 +91,7 @@ export default function Home() {
 
   useSplash(intro || (business !== undefined && office !== undefined));
 
+  const navigate = useNavigate();
   const hour = new Date().getHours();
   const hello = tr(hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir");
   const admin = business && business !== "error" ? business : null;
@@ -102,16 +107,18 @@ export default function Home() {
 
   return (
     <div className="app-home flex flex-col bg-canvas text-fg">
-      <header className="flex h-14 shrink-0 items-center border-b border-fg/[0.07] bg-surface px-4">
-        <Logo className="h-8 w-auto text-fg" />
-      </header>
+      {admin ? (
+        <AdminFrame b={admin} />
+      ) : (
+        <Bar>{suite && <Shortcuts to="/mail/settings" name={suite.name} onSearch={() => void navigate("/mail", { state: { search: true } })} />}</Bar>
+      )}
       <ion-content class="flex-1">
         <ion-refresher slot="fixed" onionRefresh={(e) => void load().finally(() => e.detail.complete())}>
           <ion-refresher-content />
         </ion-refresher>
-        <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-6">
+        <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 pb-24 pt-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{name ? tr("{hello}, {name}", { hello, name }) : hello}</h1>
+            <h1 className="text-[32px] font-bold leading-10 tracking-tight">{name ? tr("{hello}, {name}", { hello, name }) : hello}</h1>
             <p className="mt-1 text-sm text-fg/55 first-letter:uppercase">{new Date().toLocaleDateString(uiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
           </div>
 
@@ -173,6 +180,62 @@ export default function Home() {
       </ion-content>
       {intro && <Onboarding onDone={() => setIntro(false)} />}
     </div>
+  );
+}
+
+function Bar({ children }: { children?: ReactNode }) {
+  return (
+    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-1 border-b border-fg/[0.07] bg-surface px-4">
+      <Logo className="h-8 w-auto text-fg" />
+      <div className="flex items-center gap-1">{children}</div>
+    </header>
+  );
+}
+
+/** Search, bell (`children`) and picture, in the same order as in Mail, Calendar and the admin. */
+function Shortcuts({ to, name, src, onSearch, children }: { to: string; name: string; src?: string; onSearch: () => void; children?: ReactNode }) {
+  return (
+    <>
+      <button type="button" onClick={onSearch} aria-label={tr("Rechercher")} className="grid h-10 w-10 place-items-center rounded-full text-fg/65 active:bg-brand/10">
+        <Icon name="search" className="h-[18px] w-[18px]" />
+      </button>
+      {children}
+      <Link to={to} aria-label={tr("Compte")} className="-me-1 grid h-10 w-10 place-items-center rounded-full">
+        <Avatar name={name} src={src} size={32} />
+      </Link>
+    </>
+  );
+}
+
+/** The search, the bell and "Create" of the admin, on the home page. */
+function AdminFrame({ b }: { b: Business }) {
+  const [searching, setSearching] = useState(false);
+  const ctx = useMemo<AdminCtxValue>(
+    () => ({
+      user: b.user,
+      setUser: () => {},
+      unread: b.unread ?? 0,
+      refreshStats: () => {},
+      logout: async () => {},
+      features: b.features,
+      can: (s) => can(b.user.role, s),
+      has: (f) => !f || b.features.includes(f),
+    }),
+    [b],
+  );
+  useEffect(() => setMyPhoto(b.user.avatar), [b.user.avatar]);
+  return (
+    <AdminCtx.Provider value={ctx}>
+      <NotificationsProvider>
+        <Bar>
+          <Shortcuts to="/admin/account" name={b.user.name} src={b.user.avatar} onSearch={() => setSearching(true)}>
+            <NotificationBell compact />
+          </Shortcuts>
+        </Bar>
+        <CommandPalette open={searching} onClose={() => setSearching(false)} />
+        <CreateMenu floating />
+      </NotificationsProvider>
+    </AdminCtx.Provider>
   );
 }
 

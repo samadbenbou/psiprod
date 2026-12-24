@@ -22,6 +22,7 @@ import { SidebarContent, SyncCard } from "./Sidebar";
 import { useT } from "./strings";
 import TaskModal from "./TaskModal";
 import { TasksView } from "./TasksView";
+import { taskPrefs } from "./task-prefs";
 import { TimeGrid, eventTitle, type Move } from "./TimeGrid";
 import { DAY, MINUTE, addMonths, dateText, fmt, fromWall, hm, parseWall, startOfDay, startOfMonth, startOfWeek, toWall, wallText } from "./time";
 import type { CalItem, CalSettings, Calendar, EventKind, MailResult, Me, Prefill, View } from "./types";
@@ -241,6 +242,8 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={() => today()} />;
   // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
   const simple = inApp && view === "tasks";
+  const views = VIEWS.filter(([v]) => !inApp || v !== "tasks").map(([v, label]) => [v, t(label)] as const);
+  const [mine, setMine] = useState(() => taskPrefs().mine);
   const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
   const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
   const openDay = (d: number) => {
@@ -375,11 +378,17 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               wide && (
                 <>
                   {view !== "tasks" && <Steps onStep={step} onToday={today} />}
-                  {!simple && <ViewTabs view={view} onChange={setView} />}
+                  {!simple && <ViewTabs views={views} view={view} onChange={setView} />}
                 </>
               )
             }
-            tabs={!simple && <HeaderTabs label={t("View")} tabs={VIEWS.map(([v, label]) => [v, t(label)] as const)} value={view} onChange={setView} />}
+            tabs={
+              simple ? (
+                <HeaderTabs label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => setMine(v === "mine")} />
+              ) : (
+                <HeaderTabs label={t("View")} tabs={views} value={view} onChange={setView} />
+              )
+            }
             settings={{
               onAllSettings: () => void navigate("/mail/settings/calendar"),
               onConnect: () => setDialog({ type: "sync" }),
@@ -411,7 +420,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className={MAIN} aria-busy={state === "loading"}>
+        <main className={cn(MAIN, view === "month" && "max-lg:pb-20")} aria-busy={state === "loading"}>
           <section className={cn(cardCls, CARD, "flex flex-col")}>
           {!wide && view !== "tasks" && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">
@@ -429,13 +438,12 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               </Notice>
             </div>
           )}
-          {state === "loading" && <span className="absolute inset-x-0 top-0 z-20 h-0.5 animate-pulse bg-brand" />}
           {view === "tasks" ? (
-            <TasksView calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={simple ? undefined : () => newEvent()} onChanged={refresh} />
+            <TasksView mine={mine} onMine={simple && !wide ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={simple ? undefined : () => newEvent()} onChanged={refresh} />
           ) : view === "month" ? (
             <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
           ) : view === "agenda" ? (
-            state === "loading" && !placed.length ? null : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
+            state === "loading" && !placed.length ? <div className="grid flex-1 place-items-center"><Spinner /></div> : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
           ) : (
             <TimeGrid
               key={view}
@@ -472,13 +480,13 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 }
 
 /** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
-function ViewTabs({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+function ViewTabs({ views, view, onChange }: { views: (readonly [View, string])[]; view: View; onChange: (v: View) => void }) {
   const t = useT();
   return (
     <div role="group" aria-label={t("View")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 bg-surface p-1">
-      {VIEWS.map(([v, label]) => (
+      {views.map(([v, label]) => (
         <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap px-3 text-[13px] font-medium max-xl:px-2.5", menuLine(view === v))}>
-          {t(label)}
+          {label}
         </button>
       ))}
     </div>

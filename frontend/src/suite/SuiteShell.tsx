@@ -2,10 +2,12 @@ import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef
 import { Link, useLocation, useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { inApp } from "../lib/app-mode";
-import { isPhoneSettings } from "../lib/phone-settings";
+import { useMyPhoto } from "../lib/my-photo";
+import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
-import { cn, menuLine } from "../lib/utils";
+import { cn, createPill, createPlace, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
+import { Photo, initialsOf } from "../components/Photo";
 import { I } from "./icons";
 import { NoticeBell } from "./NoticeBell";
 import { LANG_LABELS, type Lang } from "./lang";
@@ -22,16 +24,13 @@ const APPS: { id: SuiteView; label: string; icon: string }[] = [
 ];
 const CONTACTS: (typeof APPS)[number] = { id: "contacts", label: "Contacts", icon: "users" };
 
-/** The page to go back to from the settings, in Mail or in Calendar. */
-let beforeSettings = HREF.mail;
-
 /** Phones, in the settings: only the way back, in place of the top bar, as in "My account" of the admin. */
 export function SettingsBar({ inSection }: { inSection: boolean }) {
   const t = useSuiteT();
   return (
     <header className="app-bar-space shrink-0">
       <div className="app-bar app-bar-plain flex h-14 items-center bg-canvas px-4">
-        <Link to={inSection ? "/mail/settings" : beforeSettings} aria-label={t("Back")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
+        <Link to={inSection ? "/mail/settings" : pageBefore(HREF.mail)} aria-label={t("Back")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
           <I n="back" className="h-6 w-6" /> {inSection && t("Settings")}
         </Link>
       </div>
@@ -49,10 +48,8 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
   const t = useSuiteT();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_suite_sidebar_collapsed", false);
-  const { pathname, search } = useLocation();
-  useEffect(() => {
-    if (!isPhoneSettings(pathname)) beforeSettings = pathname + search;
-  }, [pathname, search]);
+  const location = useLocation();
+  useEffect(() => keepPage(location), [location]);
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -256,7 +253,7 @@ export type Cta = { label: string; icon: string } & ({ onClick: () => void; menu
 /**
  * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
  * Under it, the page title with its own buttons (`actions`).
- * On phones the search is a button that opens the field over the bar, the views of the page (`tabs`) are under the
+ * On phones the main button is at the bottom of the screen, the search is a button that opens the field over the bar, the views of the page (`tabs`) are under the
  * title, and the settings are in the side menu.
  * In the app, language and theme are only in the settings.
  */
@@ -265,6 +262,7 @@ export function SuiteHeader({
   description,
   onMenu,
   cta,
+  reading,
   children,
   onSearchClose,
   actions,
@@ -275,6 +273,8 @@ export function SuiteHeader({
   description?: ReactNode;
   onMenu: () => void;
   cta?: Cta;
+  /** Something is open to be read: on phones, the main button does not cover it. */
+  reading?: boolean;
   children?: ReactNode;
   /** The search was closed on a phone: clears what it was looking for. */
   onSearchClose?: () => void;
@@ -284,10 +284,11 @@ export function SuiteHeader({
   settings: QuickSettingsProps;
 }) {
   const t = useSuiteT();
-  const { settings: prefs, saveSettings, toast } = useSuite();
+  const { user, settings: prefs, saveSettings, toast } = useSuite();
   const save = (patch: Parameters<typeof saveSettings>[0]) => void saveSettings(patch).catch(() => toast(t("Network error. Check your connection and try again."), "err"));
   const wide = useWide();
-  const [searching, setSearching] = useState(false);
+  // The home page of the app opens the search of Mail this way.
+  const [searching, setSearching] = useState(!!(useLocation().state as { search?: boolean } | null)?.search);
   const search = useRef<HTMLDivElement>(null);
   const canSearch = Children.toArray(children).length > 0;
   const searchOpen = searching && !wide && canSearch;
@@ -323,7 +324,11 @@ export function SuiteHeader({
               )}
               {!wide && canSearch && <IconButton icon="search" label={t("Search")} onClick={() => setSearching(true)} className="h-10 w-10" />}
               <NoticeBell />
-              {!wide && cta && <CtaButton cta={cta} className="w-10 px-0" small />}
+              {!wide && (
+                <Link to="/mail/settings" aria-label={t("Account")} title={t("Account")} className="-me-1 grid h-10 w-10 shrink-0 place-items-center rounded-full">
+                  <UserAvatar name={user.display_name || user.email.split("@")[0]} className="h-8 w-8 rounded-full text-xs" />
+                </Link>
+              )}
               {!inApp && (
                 <>
                   <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
@@ -347,19 +352,20 @@ export function SuiteHeader({
                 </>
               )}
               {wide && <QuickSettings {...settings} />}
-              <ProfileMenu onSettings={settings.onAllSettings} />
+              {wide && <ProfileMenu onSettings={settings.onAllSettings} />}
             </div>
           </>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-4 lg:px-10 lg:pb-4 lg:pt-6">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-2xl font-bold tracking-tight sm:text-[28px] sm:leading-9">{title}</div>
+          <div className="truncate text-[32px] font-bold leading-10 tracking-tight lg:text-[28px] lg:leading-9">{title}</div>
           {description && <p className="mt-1 text-sm text-fg/60">{description}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
         {!wide && tabs}
       </div>
+      {!wide && cta && !reading && <CtaButton cta={cta} className={createPlace} floating />}
     </header>
   );
 }
@@ -379,18 +385,27 @@ export function HeaderTabs<T extends string>({ label, tabs, value, onChange, cla
   );
 }
 
-function CtaButton({ cta, className, small }: { cta: Cta; className: string; small?: boolean }) {
+function CtaButton({ cta, className, floating }: { cta: Cta; className: string; /** At the bottom of a phone's screen: its menu opens above it. */ floating?: boolean }) {
+  const t = useSuiteT();
   const [open, setOpen] = useState(false);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+  const action = { onClick: cta.onClick ?? (() => setOpen(!open)), "aria-expanded": cta.menu && open, "aria-haspopup": cta.menu && ("menu" as const) };
   return (
-    <div ref={ref} className="relative shrink-0">
-      <Button variant="primary" onClick={cta.onClick ?? (() => setOpen(!open))} aria-expanded={cta.menu && open} aria-haspopup={cta.menu && "menu"} aria-label={small ? cta.label : undefined} title={small ? cta.label : undefined} className={className}>
-        <I n={cta.icon} />
-        {!small && cta.label}
-        {!small && cta.menu && <I n="chevronDown" className="h-4 w-4" />}
-      </Button>
+    <div ref={ref} className={floating ? className : "relative shrink-0"}>
+      {floating ? (
+        <button type="button" {...action} title={cta.label} className={createPill}>
+          <I n={cta.icon} className="h-5 w-5" />
+          {t("Create")}
+        </button>
+      ) : (
+        <Button variant="primary" {...action} className={className}>
+          <I n={cta.icon} />
+          {cta.label}
+          {cta.menu && <I n="chevronDown" className="h-4 w-4" />}
+        </Button>
+      )}
       {open && !!cta.menu?.length && (
-        <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)]")}>
+        <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute w-72 max-w-[calc(100vw-2rem)]", floating ? "bottom-full start-1/2 mb-2 -ms-36" : "end-0 top-full mt-2")}>
           {cta.menu.map((m) => (
             <button key={m.label} type="button" role="menuitem" onClick={() => (setOpen(false), m.onClick())} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start hover:bg-brand/10">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-600">
@@ -456,11 +471,16 @@ function Choice({ on, onClick, lead, children }: { on: boolean; onClick: () => v
 }
 
 export function UserAvatar({ name, className }: { name: string; className: string }) {
-  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
   return (
-    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>
-      {initials || "?"}
-    </span>
+    <Photo
+      src={useMyPhoto()}
+      className={cn("shrink-0 bg-fg/[0.06] object-cover", className)}
+      fallback={
+        <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>
+          {initialsOf(name) || "?"}
+        </span>
+      }
+    />
   );
 }
 
@@ -561,7 +581,7 @@ function ProfileMenu({ onSettings }: { onSettings: () => void }) {
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-label={t("Account")} aria-expanded={open} className={cn(barBtn, "hidden gap-2 pe-3 ps-1.5 lg:flex")}>
+      <button type="button" onClick={() => setOpen(!open)} aria-label={t("Account")} aria-expanded={open} className={cn(barBtn, "flex gap-2 pe-3 ps-1.5")}>
         <UserAvatar name={name} className="h-7 w-7 rounded-lg text-[11px]" />
         <span className="max-w-[140px] truncate text-sm font-medium text-fg">{name.split(/[\s,;]/)[0]}</span>
         <I n="chevronDown" className="h-3.5 w-3.5 text-fg/50" />

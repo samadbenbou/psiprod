@@ -66,19 +66,19 @@ export default [
  },
  {
   "path": "/media/brand/app-icon-192.png",
-  "size": 21037
+  "size": 42840
  },
  {
   "path": "/media/brand/app-icon-512.png",
-  "size": 111269
+  "size": 264389
  },
  {
   "path": "/media/brand/app-icon-maskable.png",
-  "size": 82372
+  "size": 266875
  },
  {
   "path": "/media/brand/apple-touch-icon.png",
-  "size": 25629
+  "size": 37963
  },
  {
   "path": "/media/brand/founder.webp",

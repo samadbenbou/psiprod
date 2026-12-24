@@ -29,7 +29,7 @@ export function AgendaView({ from, items, now, onOpen, onCreate }: { from: numbe
     );
   }
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-8 md:px-6">
+    <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-24 md:px-6 lg:pb-8">
       {days.map(({ d, list }) => (
         <section key={d} className="flex gap-3 border-b border-fg/[0.08] py-3 sm:gap-6">
           <h2 className="w-14 shrink-0 text-center sm:w-20">
