@@ -111,7 +111,7 @@ export default function Home() {
   ].filter((q) => !!q);
 
   return (
-    <div className="app-home flex flex-col bg-canvas text-fg">
+    <div className="app-home app-bar-space flex flex-col bg-canvas text-fg">
       {admin ? (
         <AdminFrame b={admin} />
       ) : (
@@ -130,8 +130,9 @@ export default function Home() {
           <UpdateNotice />
           <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />
 
+          {/* On phones they are all in "Create". */}
           {quick.length > 0 && (
-            <nav aria-label={tr("Actions rapides")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            <nav aria-label={tr("Actions rapides")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 max-lg:hidden">
               {quick.map((q) => (
                 <Link key={q.to} to={q.to} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-fg/10 bg-surface px-3.5 text-[13px] font-medium">
                   <Icon name={q.icon} className="h-4 w-4 text-brand-600" /> {tr(q.label)}
@@ -190,7 +191,7 @@ export default function Home() {
 
 function Bar({ children }: { children?: ReactNode }) {
   return (
-    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between gap-1 border-b border-fg/[0.07] bg-surface px-4">
+    <header className="app-bar relative z-30 flex h-14 shrink-0 items-center justify-between gap-1 border-b border-fg/[0.07] bg-surface px-4">
       <Logo className="h-8 w-auto text-fg" />
       <div className="flex items-center gap-1">{children}</div>
     </header>

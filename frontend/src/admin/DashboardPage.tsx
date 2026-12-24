@@ -135,7 +135,7 @@ export function Dashboard() {
     <>
       {/* In the app the greeting is on the home page. */}
       {inApp ? (
-        <h1 className="mb-8 text-[32px] font-bold leading-10 tracking-tight">{tr("Admin")}</h1>
+        <h1 className="mb-5 text-[32px] font-bold leading-10 tracking-tight lg:mb-8">{tr("Admin")}</h1>
       ) : (
         <PageHeader
           title={tr("{hello}, {name}", { hello, name: user?.name?.split(" ")[0] || "" })}
@@ -143,8 +143,9 @@ export function Dashboard() {
         />
       )}
 
+      {/* On phones they are all in "Create". */}
       {quick.length > 0 && (
-        <nav aria-label={tr("Actions rapides")} className="-mt-2 mb-6 flex gap-2 overflow-x-auto pb-1">
+        <nav aria-label={tr("Actions rapides")} className="-mt-2 mb-6 flex gap-2 overflow-x-auto pb-1 max-lg:hidden">
           {quick.map((q) => (
             <Link key={q.to} to={q.to} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-fg/10 bg-surface px-3.5 text-[13px] font-medium hover:border-fg/25 hover:shadow-sm">
               <Icon name={q.icon} className="h-4 w-4 text-brand-600" />
