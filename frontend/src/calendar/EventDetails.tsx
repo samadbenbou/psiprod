@@ -60,21 +60,11 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
       onClose={onClose}
       footer={
         e.can_edit || canFinish ? (
-          <>
-            {e.can_edit && (
-              <Button variant="danger" onClick={() => setDeleting(true)} className="me-auto">
-                <I n="trash" />
-                {t("Delete")}
-              </Button>
-            )}
-            {canFinish && <Button disabled={ticking !== null} onClick={() => void check(null, !e.done)}>{e.done ? t("Not done yet") : t("Mark as done")}</Button>}
-            {e.can_edit && (
-              <Button variant="primary" onClick={onEdit}>
-                <I n="pencil" />
-                {t("Edit")}
-              </Button>
-            )}
-          </>
+          <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:w-auto">
+            {canFinish && <Action tone="green" icon={e.done ? "refresh" : "check"} label={e.done ? t("Not done yet") : t("Finish")} disabled={ticking !== null} onClick={() => void check(null, !e.done)} />}
+            {e.can_edit && <Action tone="grey" icon="pencil" label={t("Edit")} onClick={onEdit} />}
+            {e.can_edit && <Action tone="red" icon="trash" label={t("Delete")} onClick={() => setDeleting(true)} />}
+          </div>
         ) : undefined
       }
     >
@@ -166,6 +156,22 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
         )}
       </div>
     </Modal>
+  );
+}
+
+const TONES = {
+  green: "bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:bg-emerald-500/20 dark:text-emerald-400",
+  grey: "bg-fg/[0.08] text-fg hover:bg-fg/[0.14]",
+  red: "bg-brand/15 text-brand-600 hover:bg-brand/25 dark:bg-brand/25 dark:text-[#ff8a8b]",
+};
+
+/** Buttons of the same width, side by side: icon above the word on phones, before it on computers. */
+function Action({ tone, icon, label, ...p }: { tone: keyof typeof TONES; icon: string; label: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" {...p} className={cn("flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[13px] font-semibold leading-tight disabled:opacity-50 sm:min-h-10 sm:flex-row sm:gap-2 sm:px-5 sm:text-sm", TONES[tone])}>
+      <I n={icon} className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
+      {label}
+    </button>
   );
 }
 

@@ -328,7 +328,7 @@ function TaskCard({ e, now, late, me, busy, picked, onPick, onDelete, onOpen, on
           {t(touch.side === "left" ? "Delete" : "Finish")}
         </span>
       )}
-      <article ref={touch.card} {...touch.on} className={cn("relative touch-pan-y rounded-xl border border-fg/10 bg-surface p-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")} style={{ borderInlineStart: `3px solid ${e.tint}` }}>
+      <article ref={touch.card} {...touch.on} className={cn("relative touch-pan-y rounded-xl border border-fg/10 bg-surface p-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
         {/* While selecting, the whole card is one tick box. */}
         {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-xl" />}
         <div className="flex items-start gap-2.5">
