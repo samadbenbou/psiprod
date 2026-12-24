@@ -286,8 +286,9 @@ export const useT = translator({
   "Open in Google Calendar": ["Ouvrir dans Google Agenda", "فتح في تقويم Google"],
 
   // Settings and rooms
-  "Calendar settings": ["Paramètres du calendrier", "إعدادات التقويم"],
-  "Account and security": ["Compte et sécurité", "الحساب والأمان"],
+  "Open the page on": ["Ouvrir la page sur", "فتح الصفحة على"],
+  "Show finished tasks": ["Afficher les tâches terminées", "إظهار المهام المنجزة"],
+  "These choices are kept on this device.": ["Ces choix sont gardés sur cet appareil.", "تُحفظ هذه الاختيارات على هذا الجهاز."],
   "Opening view": ["Affichage à l’ouverture", "العرض عند الفتح"],
   "Usual length of an event": ["Durée habituelle d’un événement", "المدة المعتادة للحدث"],
   "Working day starts at": ["Début de la journée de travail", "بداية يوم العمل"],

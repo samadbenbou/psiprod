@@ -21,7 +21,7 @@ const APPS: { id: SuiteView; label: string; icon: string }[] = [
 ];
 const CONTACTS: (typeof APPS)[number] = { id: "contacts", label: "Contacts", icon: "users" };
 
-const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void }>({ collapsed: false });
+const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void; /** On phones: closes the menu. */ close?: () => void }>({ collapsed: false });
 
 /**
  * Page frame of Mail and Calendar, the same as /admin: a sidebar that can be reduced to icons, and a top bar.
@@ -49,7 +49,9 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
         <div className="fixed inset-0 z-50 lg:hidden">
           <button type="button" aria-label={t("Close")} className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">
-            <div className={frame}>{sidebar(() => setOpen(false))}</div>
+            <SidebarCtx.Provider value={{ collapsed: false, close: () => setOpen(false) }}>
+              <div className={frame}>{sidebar(() => setOpen(false))}</div>
+            </SidebarCtx.Provider>
           </aside>
         </div>
       )}
@@ -95,7 +97,7 @@ export function SuiteSidebar({
   const t = useSuiteT();
   const { user, logout } = useSuite();
   const navigate = useNavigate();
-  const { collapsed, toggle } = useContext(SidebarCtx);
+  const { collapsed, toggle, close } = useContext(SidebarCtx);
   const list = useKeptScroll<HTMLDivElement>(view === "calendar" ? "calendar" : "mail");
   const name = user.display_name || user.email.split("@")[0];
   // Mail and Calendar share one router (App.tsx), so the page stays in place when switching.
@@ -111,6 +113,15 @@ export function SuiteSidebar({
     "aria-current": view === v.id ? ("page" as const) : undefined,
     onClick: (e: MouseEvent) => open(e, v.id),
   });
+  const settings = {
+    href: "/mail/settings",
+    onClick: (e: MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      close?.();
+      void navigate("/mail/settings");
+    },
+  };
   const small = "grid shrink-0 place-items-center rounded-full text-fg/55 hover:bg-brand/10 hover:text-fg";
   return (
     <>
@@ -150,6 +161,12 @@ export function SuiteSidebar({
           <I n={CONTACTS.icon} className={cn("h-[18px] w-[18px]", view === "contacts" && "text-brand-600")} />
           {!collapsed && <span className="flex-1 truncate">{t(CONTACTS.label)}</span>}
         </a>
+        {!toggle && (
+          <a {...settings} className={cn(rowCls(false, false), "gap-3 px-3.5")}>
+            <I n="settings" className="h-[18px] w-[18px]" />
+            <span className="flex-1 truncate">{t("Settings")}</span>
+          </a>
+        )}
       </div>
       {toggle
         ? collapsed && (
@@ -161,7 +178,7 @@ export function SuiteSidebar({
           )
         : /* Phones: the account menu of the top bar is not shown there. */ (
             <div className="flex shrink-0 items-center gap-1 border-t border-fg/[0.07] p-3">
-              <a href="/mail/settings" title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-full px-2 py-2 hover:bg-brand/10">
+              <a {...settings} title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-full px-2 py-2 hover:bg-brand/10">
                 <UserAvatar name={name} className="h-[34px] w-[34px] rounded-full text-[13px]" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{name}</span>
@@ -217,7 +234,8 @@ export type Cta = { label: string; icon: string } & ({ onClick: () => void; menu
 /**
  * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
  * Under it, the page title with its own buttons (`actions`).
- * On phones the search is a button that opens the field over the bar, and the settings are beside the title.
+ * On phones the search is a button that opens the field over the bar, the views of the page (`tabs`) are under the
+ * title, and the settings are in the side menu.
  * In the app, language and theme are only in the settings.
  */
 export function SuiteHeader({
@@ -228,6 +246,7 @@ export function SuiteHeader({
   children,
   onSearchClose,
   actions,
+  tabs,
   settings,
 }: {
   title: ReactNode;
@@ -238,6 +257,8 @@ export function SuiteHeader({
   /** The search was closed on a phone: clears what it was looking for. */
   onSearchClose?: () => void;
   actions?: ReactNode;
+  /** <HeaderTabs>, shown on phones only. */
+  tabs?: ReactNode;
   settings: QuickSettingsProps;
 }) {
   const t = useSuiteT();
@@ -314,12 +335,25 @@ export function SuiteHeader({
           <div className="truncate text-2xl font-bold tracking-tight sm:text-[28px] sm:leading-9">{title}</div>
           {description && <p className="mt-1 text-sm text-fg/60">{description}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {actions}
-          {!wide && <QuickSettings {...settings} />}
-        </div>
+        <div className="flex shrink-0 items-center gap-2">{actions}</div>
+        {!wide && tabs}
       </div>
     </header>
+  );
+}
+
+/** Views or filters of a page, under its title on phones. */
+export function HeaderTabs<T extends string>({ label, tabs, value, onChange, className }: { label: string; tabs: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void; className?: string }) {
+  return (
+    <div className={cn("-mx-4 flex w-screen max-w-none overflow-x-auto px-4", className)}>
+      <div role="group" aria-label={label} className="flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1">
+        {tabs.map(([id, text]) => (
+          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={cn("h-8 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium", menuLine(value === id))}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -353,7 +387,7 @@ function CtaButton({ cta, className, small }: { cta: Cta; className: string; sma
 }
 
 /** Same limit as Tailwind's `lg`: the sidebar is visible and the search sits in the top bar. */
-function useWide() {
+export function useWide() {
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");

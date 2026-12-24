@@ -8,13 +8,13 @@ import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { FOLDER_COLOR, labelColor } from "./colors";
-import { QuickRow, QuickToggle, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
+import { HeaderTabs, QuickRow, QuickToggle, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { Compose } from "./Compose";
 import { ContactsPage } from "./ContactsPage";
 import { errorText } from "./errors";
 import { escapeHtml, formatFull, splitList, textToHtml, utcDate } from "./format";
-import { MessageList } from "./MessageList";
+import { FILTERS, MessageList } from "./MessageList";
 import { MessageView } from "./MessageView";
 import { ScheduleModal } from "./ScheduleModal";
 import { SettingsPage } from "./SettingsPage";
@@ -380,6 +380,11 @@ export function Mailbox() {
             actions={
               page === "mail" && (
                 <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden h-10 w-10 rounded-xl border border-fg/10 bg-surface md:grid" />
+              )
+            }
+            tabs={
+              page === "mail" && showList && !["drafts", "scheduled"].includes(place.folder) && (
+                <HeaderTabs label={t("Messages")} tabs={FILTERS.map(([id, l]) => [id, t(l)] as const)} value={filter} onChange={(f) => (setFilter(f), setPageNo(1))} className={cn(open && "max-md:hidden")} />
               )
             }
             settings={{

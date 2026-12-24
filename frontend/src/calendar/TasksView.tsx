@@ -11,6 +11,7 @@ import { place, type Placed } from "./layout";
 import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, fmt, hm, startOfDay } from "./time";
+import { taskPrefs } from "./task-prefs";
 import type { CalItem, Calendar, Step } from "./types";
 
 const dueDay = (e: Placed) => (e.all_day ? e.to - DAY : startOfDay(e.from));
@@ -21,8 +22,8 @@ export function TasksView({ calendars, tz, now, version, onOpen, onCreate, onCha
   const { call, toast, user } = useSuite();
   const [items, setItems] = useState<CalItem[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [mine, setMine] = useState(false);
-  const [showDone, setShowDone] = useState(false);
+  const [mine, setMine] = useState(() => taskPrefs().mine);
+  const [showDone, setShowDone] = useState(() => taskPrefs().done);
   const [busy, setBusy] = useState<{ task: number; step: number } | null>(null);
   /** Ids ticked for deletion; null when nothing is being selected. */
   const [picked, setPicked] = useState<Set<number> | null>(null);
