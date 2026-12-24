@@ -14,7 +14,7 @@ import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, t
 import type { CalItem, Me } from "../calendar/types";
 import { Logo } from "../components/Logo";
 import { ApiError, api } from "../lib/api";
-import { setMyPhoto } from "../lib/my-photo";
+import { setMyAdmin } from "../lib/my-admin";
 import { syncPush } from "../lib/push";
 import { useSplash } from "../lib/splash";
 import type { ListState } from "../webmail/types";
@@ -88,6 +88,11 @@ export default function Home() {
       document.removeEventListener("visibilitychange", again);
     };
   }, [load]);
+
+  useEffect(() => {
+    if (business === null) setMyAdmin(null);
+    else if (business && business !== "error") setMyAdmin(business);
+  }, [business]);
 
   useSplash(intro || (business !== undefined && office !== undefined));
 
@@ -223,7 +228,6 @@ function AdminFrame({ b }: { b: Business }) {
     }),
     [b],
   );
-  useEffect(() => setMyPhoto(b.user.avatar), [b.user.avatar]);
   return (
     <AdminCtx.Provider value={ctx}>
       <NotificationsProvider>

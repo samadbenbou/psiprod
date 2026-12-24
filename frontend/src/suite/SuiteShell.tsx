@@ -2,10 +2,11 @@ import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef
 import { Link, useLocation, useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { inApp } from "../lib/app-mode";
-import { useMyPhoto } from "../lib/my-photo";
+import { useMyPhoto } from "../lib/my-admin";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
-import { cn, createPill, createPlace, menuLine } from "../lib/utils";
+import { CreateButton } from "../components/CreateButton";
+import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
 import { Photo, initialsOf } from "../components/Photo";
 import { I } from "./icons";
@@ -365,7 +366,7 @@ export function SuiteHeader({
         <div className="flex shrink-0 items-center gap-2">{actions}</div>
         {!wide && tabs}
       </div>
-      {!wide && cta && !reading && <CtaButton cta={cta} className={createPlace} floating />}
+      {!wide && cta && !reading && <PhoneCreate cta={cta} />}
     </header>
   );
 }
@@ -385,42 +386,43 @@ export function HeaderTabs<T extends string>({ label, tabs, value, onChange, cla
   );
 }
 
-function CtaButton({ cta, className, floating }: { cta: Cta; className: string; /** At the bottom of a phone's screen: its menu opens above it. */ floating?: boolean }) {
-  const t = useSuiteT();
+function CtaButton({ cta, className }: { cta: Cta; className: string }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
-  const action = { onClick: cta.onClick ?? (() => setOpen(!open)), "aria-expanded": cta.menu && open, "aria-haspopup": cta.menu && ("menu" as const) };
   return (
-    <div ref={ref} className={floating ? className : "relative shrink-0"}>
-      {floating ? (
-        <button type="button" {...action} title={cta.label} className={createPill}>
-          <I n={cta.icon} className="h-5 w-5" />
-          {t("Create")}
-        </button>
-      ) : (
-        <Button variant="primary" {...action} className={className}>
-          <I n={cta.icon} />
-          {cta.label}
-          {cta.menu && <I n="chevronDown" className="h-4 w-4" />}
-        </Button>
-      )}
+    <div ref={ref} className="relative shrink-0">
+      <Button variant="primary" onClick={cta.onClick ?? (() => setOpen(!open))} aria-expanded={cta.menu && open} aria-haspopup={cta.menu && "menu"} className={className}>
+        <I n={cta.icon} />
+        {cta.label}
+        {cta.menu && <I n="chevronDown" className="h-4 w-4" />}
+      </Button>
       {open && !!cta.menu?.length && (
-        <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute w-72 max-w-[calc(100vw-2rem)]", floating ? "bottom-full start-1/2 mb-2 -ms-36" : "end-0 top-full mt-2")}>
-          {cta.menu.map((m) => (
-            <button key={m.label} type="button" role="menuitem" onClick={() => (setOpen(false), m.onClick())} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start hover:bg-brand/10">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-600">
-                <I n={m.icon} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-medium">{m.label}</span>
-                {m.hint && <span className="block text-xs text-fg/60">{m.hint}</span>}
-              </span>
-            </button>
-          ))}
+        <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)]")}>
+          <CtaMenu menu={cta.menu} close={() => setOpen(false)} />
         </div>
       )}
     </div>
   );
+}
+
+function PhoneCreate({ cta }: { cta: Cta }) {
+  const t = useSuiteT();
+  const { menu } = cta;
+  return <CreateButton icon={<I n={cta.icon} className="h-5 w-5" />} label={t("Create")} title={cta.label} onClick={cta.onClick} menu={!cta.onClick && menu ? (close) => <CtaMenu menu={menu} close={close} /> : undefined} />;
+}
+
+function CtaMenu({ menu, close }: { menu: NonNullable<Cta["menu"]>; close: () => void }) {
+  return menu.map((m) => (
+    <button key={m.label} type="button" role="menuitem" onClick={() => (close(), m.onClick())} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start hover:bg-brand/10">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-600">
+        <I n={m.icon} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-medium">{m.label}</span>
+        {m.hint && <span className="block text-xs text-fg/60">{m.hint}</span>}
+      </span>
+    </button>
+  ));
 }
 
 /** Same limit as Tailwind's `lg`: the sidebar is visible and the search sits in the top bar. */

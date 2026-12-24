@@ -9,6 +9,7 @@ import { isPhoneSettings, keepPage } from "../lib/phone-settings";
 import { surfaceOf } from "../lib/surface";
 import "./ionic";
 import "./mobile.css";
+import { AppAssistant } from "./AppAssistant";
 import { PullToRefresh } from "./PullToRefresh";
 import { useTabCounts } from "./tab-counts";
 import { UpdatePopup } from "./UpdatePopup";
@@ -86,6 +87,7 @@ export default function MobileShell() {
           </ion-tab-button>
         ))}
       </ion-tab-bar>
+      <AppAssistant />
       {isNative && <UpdatePopup />}
     </>
   );

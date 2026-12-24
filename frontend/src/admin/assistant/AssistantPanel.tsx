@@ -1,7 +1,8 @@
 /**
  * PSI Assistant, the floating AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
  * - Round button at the bottom end of the screen (raised above sticky save bars and dialog footers). It can be dragged
- *   anywhere, or moved with the arrow keys; the place is remembered on this device.
+ *   anywhere, or moved with the arrow keys; the place is remembered on this device. Dropped on the cross that shows in the
+ *   middle while it is dragged, it is hidden until the next visit.
  * - Large window on desktop (or a panel on the side, beside the open form or page), full screen on phones. Ctrl/Cmd + J toggles it.
  * - Voice: a screen of its own (Orb.tsx, VoiceStage) while the user speaks and the answer is prepared.
  * - "Désactiver l’assistant" hides everything (remembered in this browser); turn it back on in Mon compte or with
@@ -21,7 +22,7 @@ import { AIcon } from "./icons";
 import { Orb, Sparkles, VoiceStage } from "./Orb";
 import { downscale, type Shot } from "./image";
 import { useSpeech, type SpeechError } from "./speech";
-import { loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, setAssistantWide, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
+import { hideButton, loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, setAssistantWide, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
 
 type Img = { url: string; base64?: string; blob?: Blob };
 type Retry = { text: string; images: Img[]; heard?: string[] };
@@ -76,9 +77,12 @@ function useMobile() {
   return m;
 }
 
-/** How much to raise the round button so it never covers a sticky save bar or a dialog footer. */
-function useLift(active: boolean, mobile: boolean) {
+/** How much to raise the round button so it never covers "Create", a sticky save bar or a dialog footer. `at`: where the user put it; only "Create" is avoided there. */
+function useLift(active: boolean, mobile: boolean, at?: { left: number; top: number } | null) {
   const [lift, setLift] = useState(0);
+  const left = at?.left;
+  const top = at?.top;
+  const placed = at !== null && at !== undefined;
   useEffect(() => {
     if (!active) return;
     let raf = 0;
@@ -90,15 +94,20 @@ function useLift(active: boolean, mobile: boolean) {
       const size = mobile ? 48 : 56;
       const gap = mobile ? 16 : 24;
       const rtl = document.documentElement.dir === "rtl";
-      const x1 = rtl ? gap : vw - gap - size;
+      const x1 = left ?? (rtl ? gap : vw - gap - size);
       const x2 = x1 + size;
-      let need = 0;
-      document.querySelectorAll<HTMLElement>(".sticky.bottom-4, [role=dialog] footer, [data-assistant-avoid]").forEach((el) => {
-        if (el.closest("[data-assistant-panel]")) return;
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height || r.right < x1 - 8 || r.left > x2 + 8) return;
-        if (r.top < vh - gap + 4 && r.bottom > vh - gap - size - 8) need = Math.max(need, vh - r.top + 12 - gap);
-      });
+      const base = top === undefined ? vh - gap : top + size;
+      let bottom = base;
+      // From the bottom up: the button climbs over one, then over the next.
+      [...document.querySelectorAll<HTMLElement>(placed ? ".create-button" : ".create-button, .sticky.bottom-4, [role=dialog] footer, [data-assistant-avoid]")]
+        .filter((el) => !el.closest("[data-assistant-panel]"))
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width && r.height && r.right >= x1 - 8 && r.left <= x2 + 8)
+        .sort((a, b) => b.bottom - a.bottom)
+        .forEach((r) => {
+          if (r.top < bottom + 4 && r.bottom > bottom - size - 8) bottom = r.top - 12;
+        });
+      const need = base - bottom;
       setLift((v) => (Math.abs(v - need) > 1 ? Math.max(0, Math.round(need)) : v));
     };
     const schedule = () => {
@@ -118,7 +127,7 @@ function useLift(active: boolean, mobile: boolean) {
       cancelAnimationFrame(raf);
       window.clearTimeout(later);
     };
-  }, [active, mobile]);
+  }, [active, mobile, left, top, placed]);
   return lift;
 }
 
@@ -133,6 +142,12 @@ function buttonArea(size: number) {
   return { left: EDGE, top, width: Math.max(1, document.documentElement.clientWidth - size - 2 * EDGE), height: Math.max(1, bottom - size - EDGE - top) };
 }
 
+/** Where the button is when it is on the cross: in the middle, at the bottom of its area. */
+function crossPlace(size: number) {
+  const a = buttonArea(size);
+  return { left: (document.documentElement.clientWidth - size) / 2, top: a.top + a.height - 44 };
+}
+
 /** Dragging of the round button. `at` is its position once the user has moved it. */
 function useDrag(mobile: boolean, active: boolean) {
   const { places } = useAssistant();
@@ -140,6 +155,7 @@ function useDrag(mobile: boolean, active: boolean) {
   const place = places[key];
   const size = mobile ? 48 : 56;
   const [live, setLive] = useState<{ left: number; top: number } | null>(null);
+  const [onCross, setOnCross] = useState(false);
   const [, redraw] = useState(0);
   const from = useRef<{ id: number; x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
@@ -175,13 +191,16 @@ function useDrag(mobile: boolean, active: boolean) {
     const f = from.current;
     if (!f || f.id !== e.pointerId) return;
     from.current = null;
-    if (f.moved && live) save(live);
+    if (onCross && e.type === "pointerup") hideButton();
+    else if (f.moved && live && !onCross) save(live);
     setLive(null);
+    setOnCross(false);
   };
 
   return {
     at,
     dragging: !!live,
+    onCross,
     /** True once after a drag: the click that ends it must not open the panel. */
     wasDragged: () => {
       const v = dragged.current;
@@ -206,7 +225,11 @@ function useDrag(mobile: boolean, active: boolean) {
         if (!f.moved && Math.hypot(dx, dy) < 8) return;
         f.moved = true;
         dragged.current = true;
-        setLive(within(f.left + dx, f.top + dy));
+        const p = within(f.left + dx, f.top + dy);
+        const c = crossPlace(size);
+        const near = Math.hypot(p.left - c.left, p.top - c.top) < 64;
+        setOnCross(near);
+        setLive(near ? c : p);
       },
       onPointerUp: finish,
       onPointerCancel: finish,
@@ -239,7 +262,8 @@ const SHORTCUTS: { to: string; icon: string; label: string; need: "biz" | "staff
 /* ------------------------------------------------------------------ main */
 
 export default function AssistantPanel() {
-  const { enabled, open } = useAssistant();
+  const { enabled, hidden, open } = useAssistant();
+  const fb = useFeedback();
   const mobile = useMobile();
   const fabRef = useRef<HTMLButtonElement>(null);
 
@@ -257,8 +281,17 @@ export default function AssistantPanel() {
     return () => window.removeEventListener("keydown", h);
   }, [enabled, open]);
 
-  const drag = useDrag(mobile, enabled && !open);
-  const lift = useLift(enabled && !open && !drag.at, mobile);
+  const shown = enabled && !open && !hidden;
+  const drag = useDrag(mobile, shown);
+  const lift = useLift(shown && !drag.dragging, mobile, drag.at);
+  const at = drag.at && { left: drag.at.left, top: drag.at.top - (drag.dragging ? 0 : lift) };
+
+  // Dropped on the cross.
+  const was = useRef(hidden);
+  useEffect(() => {
+    if (hidden && !was.current) fb.success(tr("Assistant fermé. Il revient à la prochaine ouverture, ou dans Mon compte."));
+    was.current = hidden;
+  }, [hidden, fb]);
 
   const close = useCallback(() => {
     setAssistantOpen(false);
@@ -269,7 +302,10 @@ export default function AssistantPanel() {
   return (
     <>
       <AnimatePresence>
-        {!open && (
+        {drag.dragging && <Cross key="cross" size={mobile ? 48 : 56} on={drag.onCross} />}
+      </AnimatePresence>
+      <AnimatePresence>
+        {shown && (
           <motion.button
             ref={fabRef}
             type="button"
@@ -285,11 +321,11 @@ export default function AssistantPanel() {
               e.preventDefault();
               if (!drag.wasDragged()) setAssistantOpen(true);
             }}
-            style={drag.at ?? { bottom: `calc(env(safe-area-inset-bottom, 0px) + ${(mobile ? 16 : 24) + lift}px)` }}
+            style={at ?? { bottom: `max(calc(env(safe-area-inset-bottom, 0px) + ${mobile ? 16 : 24}px), ${(mobile ? 16 : 24) + lift}px)` }}
             className={cn(
-              "group fixed z-[105] grid touch-none select-none place-items-center rounded-full text-white shadow-[0_12px_30px_-8px_rgba(237,33,35,0.65)] transition-[bottom,transform] duration-300",
+              "psi-fab group fixed z-[105] grid touch-none select-none place-items-center rounded-full text-white shadow-[0_12px_30px_-8px_rgba(237,33,35,0.65)] transition-[bottom,transform] duration-300",
               !drag.at && "end-4 sm:end-6",
-              drag.dragging ? "scale-110 cursor-grabbing" : "hover:scale-105 active:scale-95",
+              drag.dragging ? cn("cursor-grabbing", drag.onCross ? "invisible" : "scale-110") : "hover:scale-105 active:scale-95",
               mobile ? "h-12 w-12" : "h-14 w-14",
             )}
             aria-label={tr("Ouvrir PSI Assistant ({key})", { key: shortcutLabel() })}
@@ -304,6 +340,19 @@ export default function AssistantPanel() {
       </AnimatePresence>
       <AnimatePresence>{open && <Panel key="panel" mobile={mobile} onClose={close} />}</AnimatePresence>
     </>
+  );
+}
+
+/** The cross shown while the button is dragged: dropping the button there closes it. */
+function Cross({ size, on }: { size: number; on: boolean }) {
+  const { left, top } = crossPlace(size);
+  return (
+    <motion.div className="pointer-events-none fixed inset-0 z-[104]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} aria-hidden="true">
+      <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-ink/70 to-transparent" />
+      <div style={{ left: left + size / 2, top: top + size / 2 }} className={cn("absolute grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 text-white shadow-xl transition-[scale,background-color] duration-200", on ? "scale-125 border-white bg-brand" : "border-white/70 bg-ink/80")}>
+        <Icon name="x" className="h-7 w-7" />
+      </div>
+    </motion.div>
   );
 }
 

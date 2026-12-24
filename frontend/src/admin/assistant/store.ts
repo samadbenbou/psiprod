@@ -16,9 +16,11 @@ export type ButtonPlace = { x: number; y: number };
 type Places = { phone?: ButtonPlace; desktop?: ButtonPlace };
 const PLACE_KEY = "psi_assistant_place";
 
+/** The button was dropped on the cross: hidden until the app or the tab is opened again. */
+const HIDDEN_KEY = "psi_assistant_hidden";
 const WIDE_KEY = "psi_assistant_wide";
 
-type State = { enabled: boolean; open: boolean; form: FormBridge | null; places: Places; /** computers: large window, or panel on the side */ wide: boolean };
+type State = { enabled: boolean; hidden: boolean; open: boolean; form: FormBridge | null; places: Places; /** computers: large window, or panel on the side */ wide: boolean };
 
 function readPlaces(): Places {
   const ok = (p?: ButtonPlace) => (p && [p.x, p.y].every((n) => typeof n === "number" && n >= 0 && n <= 1) ? p : undefined);
@@ -46,7 +48,15 @@ function readEnabled() {
   }
 }
 
-let state: State = { enabled: readEnabled(), open: false, form: null, places: readPlaces(), wide: readWide() };
+const readHidden = () => {
+  try {
+    return sessionStorage.getItem(HIDDEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+let state: State = { enabled: readEnabled(), hidden: readHidden(), open: false, form: null, places: readPlaces(), wide: readWide() };
 const subs = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -73,7 +83,18 @@ export function setAssistantEnabled(on: boolean) {
   } catch {
     /* private mode */
   }
+  if (on) hideButton(false);
   emit({ enabled: on, open: on ? state.open : false });
+}
+
+export function hideButton(hidden = true) {
+  try {
+    if (hidden) sessionStorage.setItem(HIDDEN_KEY, "1");
+    else sessionStorage.removeItem(HIDDEN_KEY);
+  } catch {
+    /* private mode */
+  }
+  if (state.hidden !== hidden) emit({ hidden });
 }
 
 export function setAssistantOpen(open: boolean) {
