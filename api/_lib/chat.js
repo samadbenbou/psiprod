@@ -511,13 +511,13 @@ export async function agentOf(userId, name) {
   };
 }
 
-/** Colleagues who can answer clients: users whose role opens the inbox. */
-export async function inboxAgents() {
+/** Colleagues who can answer clients: users whose role opens the chat (or the tickets). */
+export async function inboxAgents(section = 'inbox') {
   const list = await rows(
     `SELECT u.id, u.role, COALESCE(NULLIF(t.name, ''), u.name) AS name, COALESCE(NULLIF(t.photo, ''), u.avatar) AS photo, t.role_en, t.role_fr, t.role_ar
      FROM users u LEFT JOIN team t ON t.id = u.team_id ORDER BY 3`,
   );
-  return list.filter((u) => can(u.role, 'inbox')).map((u) => ({ id: Number(u.id), name: u.name, photo: str(u.photo), title: { en: str(u.role_en), fr: str(u.role_fr), ar: str(u.role_ar) } }));
+  return list.filter((u) => can(u.role, section)).map((u) => ({ id: Number(u.id), name: u.name, photo: str(u.photo), title: { en: str(u.role_en), fr: str(u.role_fr), ar: str(u.role_ar) } }));
 }
 
 /** @param {any} c */

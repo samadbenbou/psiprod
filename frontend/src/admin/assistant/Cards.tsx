@@ -7,7 +7,9 @@ import { Link, useNavigate } from "react-router";
 import { api } from "../../lib/api";
 import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
+import { useAdmin } from "../context";
 import { tr, trn } from "../i18n";
+import type { Section } from "../roles";
 import { Button, Icon, errorMessage, PhoneField } from "../ui";
 import { CONTRACTS, DOC_META, addDays, computeTotals, dateFr, money } from "../biz/calc";
 import { countryCode } from "../biz/company-ids";
@@ -687,12 +689,12 @@ export function EmailCard({ p, onChange }: CardProps<EmailProposal>) {
 
 /* ------------------------------------------------------------------ search results */
 
-const RESULTS: Record<ResultsProposal["what"], [string, string, string]> = {
-  invoices: ["Factures", "invoice", "/admin/sales/invoices"],
-  quotes: ["Devis", "quote", "/admin/sales/quotes"],
-  clients: ["Clients", "clients", "/admin/sales/clients"],
-  catalog: ["Produits & Services", "box", "/admin/catalog"],
-  staff: ["Personnel", "team", "/admin/staff"],
+const RESULTS: Record<ResultsProposal["what"], [string, string, string, Section]> = {
+  invoices: ["Factures", "invoice", "/admin/sales/invoices", "biz"],
+  quotes: ["Devis", "quote", "/admin/sales/quotes", "biz"],
+  clients: ["Clients", "clients", "/admin/sales/clients", "biz"],
+  catalog: ["Produits & Services", "box", "/admin/catalog", "stock"],
+  staff: ["Personnel", "team", "/admin/staff", "staff"],
 };
 
 const PERIODS: Record<SummaryProposal["period"], string> = { today: "Aujourd’hui", week: "Cette semaine", month: "Ce mois-ci", last_month: "Le mois dernier", year: "Cette année" };
@@ -731,7 +733,18 @@ export function SummaryCard({ p, onNavigate }: CardProps<SummaryProposal>) {
 }
 
 export function ResultsCard({ p, onNavigate }: CardProps<ResultsProposal>) {
-  const [label, icon, all] = RESULTS[p.what];
+  const { can } = useAdmin();
+  const [label, icon, all, section] = RESULTS[p.what];
+  const open = can(section);
+  const cls = "flex items-center gap-3 px-3 py-2 text-[13px]";
+  const row = (x: ResultsProposal["items"][number], body: ReactNode) =>
+    open ? (
+      <Link to={x.path} onClick={onNavigate} className={cn(cls, "hover:bg-fg/[0.03]")}>
+        {body}
+      </Link>
+    ) : (
+      <div className={cls}>{body}</div>
+    );
   return (
     <Shell icon={<Icon name={icon} className="h-4 w-4" />} title={p.query ? `${tr(label)} · ${p.query}` : tr(label)} sub={p.count ? trn(p.count, "{n} résultat", "{n} résultats", { n: p.count }) : tr("Aucun résultat")}>
       {!!p.remaining?.length && (
@@ -744,17 +757,17 @@ export function ResultsCard({ p, onNavigate }: CardProps<ResultsProposal>) {
       <ul className="divide-y divide-fg/[0.05]">
         {p.items.map((x, i) => (
           <li key={i}>
-            <Link to={x.path} onClick={onNavigate} className="flex items-center gap-3 px-3 py-2 text-[13px] hover:bg-fg/[0.03]">
+            {row(x, <>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{x.title}</span>
                 <span className="block truncate text-xs text-fg/50">{[x.date && dateFr(x.date), x.sub].filter(Boolean).join(" · ")}</span>
               </span>
               {x.amount !== undefined && <span className="shrink-0 font-semibold tabular-nums">{money(x.amount, x.currency || "MAD")}</span>}
-            </Link>
+            </>)}
           </li>
         ))}
       </ul>
-      {p.count > p.items.length && (
+      {open && p.count > p.items.length && (
         <Link to={all} onClick={onNavigate} className="block border-t border-fg/[0.06] px-3 py-2 text-[13px] font-medium text-brand-600 dark:text-red-400">
           {tr("Tout voir")}
         </Link>

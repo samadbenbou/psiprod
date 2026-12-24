@@ -16,6 +16,7 @@ import { calendarMailReady } from './calendar-mail.js';
 import { rows } from './db.js';
 import { postFreeTools } from './ai-free.js';
 import { isEmail, str } from './http.js';
+import { can } from './roles.js';
 
 /** @typedef {{ biz: boolean, staff: boolean, role: string }} Rights */
 
@@ -101,7 +102,7 @@ function toolsFor(r) {
   if (r.staff) {
     add('create_staff', 'Add an employee.', obj({ name: S(''), role: S('job title in French'), phone: S(''), cin: S(''), contract: { type: 'string', enum: ['cdi', 'cdd', 'freelance', 'intern', 'anapec', 'other'] }, start_date: S('YYYY-MM-DD'), base_salary: { type: 'number' }, replaces_card: REPLACES }, ['name']));
   }
-  if (r.biz) add('business_summary', 'Show the figures of the business: billed, received, expenses, profit, unpaid.', obj({ period: { type: 'string', enum: Object.keys(PERIODS) } }, ['period']));
+  if (can(r.role, 'reports')) add('business_summary', 'Show the figures of the business: billed, received, expenses, profit, unpaid.', obj({ period: { type: 'string', enum: Object.keys(PERIODS) } }, ['period']));
   add('suggest', 'Ask one short question with ready answers to tap, when the request is unclear or incomplete.', obj({
     question: S('in the language of the user'),
     choices: { type: 'array', items: S('a complete request, as the user would say it'), description: '2 to 4' },
@@ -355,7 +356,7 @@ async function runTool(name, input, r, form) {
     if (!s.data.name) throw new ToolInputError('name');
     return form === 'staff' ? { type: 'fill_form', form: 'staff', ...s } : { type: 'create_staff', ...s };
   }
-  if (name === 'business_summary' && r.biz) return summaryCard(input);
+  if (name === 'business_summary' && can(r.role, 'reports')) return summaryCard(input);
   if (name === 'find') return resultsCard(input, r);
   if (name === 'open_page') return navigateProposal(input, r);
   throw new ToolInputError('role');
