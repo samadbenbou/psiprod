@@ -435,7 +435,8 @@ export function AccountPage() {
 
   const sections: Section[] = [
     { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et e-mail") },
-    { key: "language", icon: "globe", title: "Langue et apparence", hint: `${UI_LANGS.find((l) => l.code === uiLang())!.label} · ${tr(THEMES.find((x) => x.value === theme.pref)!.label)}` },
+    { key: "language", icon: "globe", title: "Langue de l'interface", hint: UI_LANGS.find((l) => l.code === uiLang())!.label },
+    { key: "theme", icon: theme.dark ? "moon" : "sun", title: "Apparence", hint: tr(THEMES.find((x) => x.value === theme.pref)!.label) },
     ...(inApp ? [{ key: "notifications", icon: "bell", title: "Notifications", hint: tr("Sur ce téléphone") }] : []),
     ...(has("assistant") ? [{ key: "assistant", icon: "sparkles", title: "PSI Assistant", hint: tr("Afficher ou masquer le bouton") }] : []),
     ...(has("ai") && user?.role === "admin" ? [{ key: "ai", icon: "activity", title: "IA gratuite", hint: tr("Vérifier qu'elle répond") }] : []),
@@ -507,27 +508,28 @@ export function AccountPage() {
 
           {/* ---------------- language, assistant */}
           {section === "language" && (
-            <>
-              <Card title={tr("Langue de l'interface")} description={tr("La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.")}>
-                <LangSwitch />
-              </Card>
-              <Card title={tr("Apparence")}>
-                <div role="radiogroup" aria-label={tr("Apparence")} className="grid grid-cols-3 gap-2">
-                  {THEMES.map((x) => (
-                    <button
-                      key={x.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={theme.pref === x.value}
-                      onClick={() => theme.setPref(x.value)}
-                      className={cn("flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border text-sm font-medium", theme.pref === x.value ? "border-brand bg-brand/10 text-fg" : "border-fg/10 text-fg/65 hover:text-fg")}
-                    >
-                      <Icon name={x.icon} className="h-5 w-5" /> {tr(x.label)}
-                    </button>
-                  ))}
-                </div>
-              </Card>
-            </>
+            <Card title={tr("Langue de l'interface")} description={tr("La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.")}>
+              <LangSwitch />
+            </Card>
+          )}
+
+          {section === "theme" && (
+            <Card title={tr("Apparence")}>
+              <div role="radiogroup" aria-label={tr("Apparence")} className="grid grid-cols-3 gap-2">
+                {THEMES.map((x) => (
+                  <button
+                    key={x.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={theme.pref === x.value}
+                    onClick={() => theme.setPref(x.value)}
+                    className={cn("flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border text-sm font-medium", theme.pref === x.value ? "border-brand bg-brand/10 text-fg" : "border-fg/10 text-fg/65 hover:text-fg")}
+                  >
+                    <Icon name={x.icon} className="h-5 w-5" /> {tr(x.label)}
+                  </button>
+                ))}
+              </div>
+            </Card>
           )}
 
           {section === "notifications" && <NotificationsCard />}

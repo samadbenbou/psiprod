@@ -102,20 +102,8 @@ export default function Home() {
 
   return (
     <div className="app-home flex flex-col bg-canvas text-fg">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-fg/[0.07] bg-surface px-4">
+      <header className="flex h-14 shrink-0 items-center border-b border-fg/[0.07] bg-surface px-4">
         <Logo className="h-8 w-auto text-fg" />
-        <div className="flex items-center gap-1">
-          {admin && (
-            <Link to="/admin?find=1" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Rechercher…")}>
-              <Icon name="search" />
-            </Link>
-          )}
-          {(admin || suite) && (
-            <Link to={admin ? "/admin/account" : "/mail/settings"} className="-me-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Réglages")}>
-              <Icon name="settings" />
-            </Link>
-          )}
-        </div>
       </header>
       <ion-content class="flex-1">
         <ion-refresher slot="fixed" onionRefresh={(e) => void load().finally(() => e.detail.complete())}>

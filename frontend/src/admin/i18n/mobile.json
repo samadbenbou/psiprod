@@ -369,11 +369,6 @@
   "en": "Sign in once, then turn on notifications and Face ID or fingerprint in the settings.",
   "ar": "سجّل الدخول مرة واحدة، ثم فعّل الإشعارات وFace ID أو البصمة من الإعدادات."
  },
- "Langue et apparence": {
-  "fr": "Langue et apparence",
-  "en": "Language and appearance",
-  "ar": "اللغة والمظهر"
- },
  "Sur ce téléphone": {
   "fr": "Sur ce téléphone",
   "en": "On this phone",
@@ -393,10 +388,5 @@
   "fr": "Cet appareil ne peut pas recevoir de notifications.",
   "en": "This device cannot receive notifications.",
   "ar": "لا يمكن لهذا الجهاز تلقي الإشعارات."
- },
- "Réglages": {
-  "fr": "Réglages",
-  "en": "Settings",
-  "ar": "الإعدادات"
  }
 }

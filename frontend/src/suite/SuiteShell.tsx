@@ -2,6 +2,7 @@ import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef
 import { useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { inApp } from "../lib/app-mode";
+import { useKeptScroll } from "../lib/kept-scroll";
 import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
 import { I } from "./icons";
@@ -95,6 +96,7 @@ export function SuiteSidebar({
   const { user, logout } = useSuite();
   const navigate = useNavigate();
   const { collapsed, toggle } = useContext(SidebarCtx);
+  const list = useKeptScroll<HTMLDivElement>(view === "calendar" ? "calendar" : "mail");
   const name = user.display_name || user.email.split("@")[0];
   // Mail and Calendar share one router (App.tsx), so the page stays in place when switching.
   const open = (e: MouseEvent, v: SuiteView) => {
@@ -122,7 +124,7 @@ export function SuiteSidebar({
           </button>
         )}
       </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-3", collapsed ? "px-2" : "px-3")}>
+      <div ref={list} className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-3", collapsed ? "px-2" : "px-3")}>
         <nav aria-label={t("Applications")} className={collapsed ? "space-y-0.5" : "mb-4 mt-1 grid grid-cols-2 gap-1 rounded-full bg-fg/[0.05] p-1"}>
           {APPS.map((v) => (
             <a
