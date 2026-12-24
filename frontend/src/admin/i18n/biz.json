@@ -5938,5 +5938,50 @@
   "fr": "éch. {date}",
   "en": "due {date}",
   "ar": "الاستحقاق {date}"
+ },
+ "Écrire les lignes avec l’IA": {
+  "fr": "Écrire les lignes avec l’IA",
+  "en": "Write the lines with AI",
+  "ar": "كتابة البنود بالذكاء الاصطناعي"
+ },
+ "Un titre en darija, en anglais ou en français suffit.": {
+  "fr": "Un titre en darija, en anglais ou en français suffit.",
+  "en": "A title in Darija, English or French is enough.",
+  "ar": "يكفي عنوان بالدارجة أو الإنجليزية أو الفرنسية."
+ },
+ "Ex. tswira w montage dyal video l restaurant": {
+  "fr": "Ex. tswira w montage dyal video l restaurant",
+  "en": "E.g. tswira w montage dyal video l restaurant",
+  "ar": "مثال: تصوير ومونطاج ديال فيديو لمطعم"
+ },
+ "Remplir": {
+  "fr": "Remplir",
+  "en": "Fill in",
+  "ar": "املأ"
+ },
+ "Langue des désignations": {
+  "fr": "Langue des désignations",
+  "en": "Language of the designations",
+  "ar": "لغة البنود"
+ },
+ "Lignes ajoutées : {n}.": {
+  "fr": "Lignes ajoutées : {n}.",
+  "en": "Lines added: {n}.",
+  "ar": "البنود المضافة: {n}."
+ },
+ "Prix à compléter : {n}.": {
+  "fr": "Prix à compléter : {n}.",
+  "en": "Prices to fill in: {n}.",
+  "ar": "أسعار يجب إدخالها: {n}."
+ },
+ "Écrire la désignation avec l’IA": {
+  "fr": "Écrire la désignation avec l’IA",
+  "en": "Write the designation with AI",
+  "ar": "كتابة التسمية بالذكاء الاصطناعي"
+ },
+ "Remettre mon texte": {
+  "fr": "Remettre mon texte",
+  "en": "Restore my text",
+  "ar": "استرجاع نصي"
  }
 }

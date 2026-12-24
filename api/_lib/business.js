@@ -25,6 +25,7 @@ import { mailConfigured, sendMail } from './mail.js';
 import { can } from './roles.js';
 import { forgetVerifications, verificationAction, verificationFor } from './verify.js';
 import { staffBankIds } from './bank-ids.js';
+import { writeDesignations } from './designations.js';
 import { clientCardsRoute, closeForm, publicClient, submitClientForm } from './client-cards.js';
 
 // ------------------------------------------------------------------ constants
@@ -1436,6 +1437,11 @@ export async function bizRoute(req, res, me, seg, method) {
       }
       break;
     }
+
+    // ------------------------------------------------------------ lines written by the AI
+    case 'designations':
+      if (!idSeg && method === 'POST') return ok(await writeDesignations(me, input));
+      break;
 
     // ------------------------------------------------------------ catalogue & stock
     case 'items': {
