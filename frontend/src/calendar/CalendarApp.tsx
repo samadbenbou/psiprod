@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { useRefresh } from "../lib/refresh";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -173,6 +174,11 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       document.removeEventListener("visibilitychange", again);
     };
   }, [refresh]);
+
+  useRefresh(() => {
+    refresh();
+    return call<Me>("calendar/me").then((m) => setMe(() => m), () => toast(t("The events could not be loaded."), "err"));
+  });
 
   const placed = useMemo(() => place(items, me.calendars, tz), [items, me.calendars, tz]);
   const reminder = useReminders(me, version);

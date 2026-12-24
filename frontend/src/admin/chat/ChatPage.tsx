@@ -643,6 +643,7 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
             const el = e.currentTarget;
             stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
           }}
+          data-no-pull=""
           className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-canvas/50 px-4 py-5 sm:px-6"
           data-lenis-prevent
           aria-live="polite"
