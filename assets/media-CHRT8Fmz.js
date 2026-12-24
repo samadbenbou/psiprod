@@ -1,0 +1,1 @@
+import{a as e}from"./rolldown-runtime-Dd404Og2.js";import{x as t}from"./motion-CGh-9ngL.js";var n=e(t(),1);function r(e){let[t,r]=n.useState(()=>window.matchMedia(e).matches);return n.useEffect(()=>{let t=window.matchMedia(e),n=()=>r(t.matches);return n(),t.addEventListener(`change`,n),()=>t.removeEventListener(`change`,n)},[e]),t}export{r as t};
