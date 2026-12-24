@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Link, useSearchParams } from "react-router";
 import { api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { useAdmin, type AdminUser } from "./context";
@@ -8,7 +9,7 @@ import { roleLabel } from "./roles";
 import { Avatar, CodeInput, LOGIN_METHOD, PasswordStrength, readLastAccount, writeLastAccount } from "./security-ui";
 import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, PasswordInput, formatDate, useFeedback, useLoad } from "./ui";
 import { addPasskey as registerPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported, platformAuthenticator } from "./webauthn";
-import { tr } from "./i18n";
+import { UI_LANGS, tr, uiLang } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 import { AiCheckCard } from "./assistant/AiCheckCard";
 import { AssistantPrefs } from "./assistant/AssistantPrefs";
@@ -284,6 +285,38 @@ function PasswordConfirm({ open, title, text, label, danger, onClose, onConfirm 
   );
 }
 
+/* ------------------------------------------------------------ menu */
+
+type Section = { key: string; icon: string; title: string; hint: ReactNode };
+
+/** The sections of the page. On computers it stays beside the open section. */
+function SectionMenu({ sections, current, className }: { sections: Section[]; current: string; className?: string }) {
+  return (
+    <nav aria-label={tr("Mon compte")} className={cn("overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)] lg:sticky lg:top-24 lg:p-2", className)}>
+      <ul className="divide-y divide-fg/[0.06] lg:space-y-0.5 lg:divide-y-0">
+        {sections.map((s) => (
+          <li key={s.key}>
+            <Link
+              to={`/admin/account?s=${s.key}`}
+              aria-current={current === s.key ? "page" : undefined}
+              className={cn("flex items-center gap-3.5 px-4 py-3.5 transition-colors active:bg-fg/[0.05] lg:gap-3 lg:rounded-xl lg:px-3 lg:py-2.5 lg:hover:bg-fg/[0.04]", current === s.key && "lg:bg-fg/[0.06]")}
+            >
+              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/70 lg:h-9 lg:w-9", current === s.key && "lg:bg-brand lg:text-white")}>
+                <Icon name={s.icon} className="h-5 w-5 lg:h-[18px] lg:w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold lg:text-sm">{tr(s.title)}</span>
+                <span className="mt-0.5 block truncate text-[13px] text-fg/50 lg:text-xs">{s.hint}</span>
+              </span>
+              <Icon name="chevronRight" className="h-4 w-4 shrink-0 text-fg/30 lg:hidden" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /* ------------------------------------------------------------ page */
 
 export function AccountPage() {
@@ -395,84 +428,121 @@ export function AccountPage() {
 
   const passkeyOk = passkeysSupported();
 
+  const sections: Section[] = [
+    { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et e-mail") },
+    { key: "language", icon: "globe", title: "Langue de l'interface", hint: UI_LANGS.find((l) => l.code === uiLang())!.label },
+    ...(has("assistant") ? [{ key: "assistant", icon: "sparkles", title: "PSI Assistant", hint: tr("Afficher ou masquer le bouton") }] : []),
+    ...(has("ai") && user?.role === "admin" ? [{ key: "ai", icon: "activity", title: "IA gratuite", hint: tr("Vérifier qu'elle répond") }] : []),
+    { key: "password", icon: "key", title: "Mot de passe", hint: tr("Changer le mot de passe") },
+    ...(secure
+      ? [
+          { key: "security", icon: "shield", title: "Sécurité de connexion", hint: tr("Code, Face ID et appareils") },
+          { key: "activity", icon: "history", title: "Activité de connexion", hint: tr("Vos dernières connexions") },
+        ]
+      : []),
+  ];
+  // Phones open on the menu, then show one section at a time. Computers always show a section beside the menu.
+  const [params] = useSearchParams();
+  const picked = sections.find((s) => s.key === params.get("s"))?.key;
+  const section = picked ?? "profile";
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [picked]);
+
   return (
     <>
-      <PageHeader title={tr("Mon compte")} description={tr("Votre profil, votre mot de passe et la sécurité de votre connexion.")} />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-6">
+      <div className={cn(picked && "max-lg:hidden")}>
+        <PageHeader title={tr("Mon compte")} description={tr("Votre profil, votre mot de passe et la sécurité de votre connexion.")} />
+      </div>
+      {picked && (
+        <Link to="/admin/account" className="-ms-2 -mt-3 mb-3 inline-flex min-h-11 items-center gap-1.5 px-2 text-[15px] font-semibold text-fg/70 lg:hidden">
+          <Icon name="back" className="h-5 w-5" /> {tr("Mon compte")}
+        </Link>
+      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <SectionMenu sections={sections} current={section} className={cn(picked && "max-lg:hidden")} />
+        <div className={cn("min-w-0 max-w-3xl space-y-6", !picked && "max-lg:hidden")}>
           {/* ---------------- profile */}
-          <Card title={tr("Profil")} description={tr("Votre nom et votre photo apparaissent dans le menu, le journal d'activité et le chat.")}>
-            <form
-              className="space-y-5"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void saveProfile();
-              }}
-            >
-              <AvatarField name={profile.name} value={profile.avatar} onChange={(avatar) => setProfile({ ...profile, avatar })} />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={tr("Nom")}>
-                  <Input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} autoComplete="name" />
-                </Field>
-                <Field label={tr("E-mail de connexion")}>
-                  <Input type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} autoComplete="email" />
-                </Field>
-              </div>
-              {emailChanged && (
-                <Field label={tr("Mot de passe actuel")} hint={tr("Nécessaire pour changer l'e-mail de connexion.")}>
-                  <PasswordInput value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} autoComplete="current-password" />
-                </Field>
-              )}
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-fg/45">
-                  {tr("Rôle :")} <strong className="text-fg/70">{roleLabel(user?.role)}</strong>
-                </p>
-                <Button type="submit" variant="primary" icon="check" loading={savingProfile} disabled={!profileDirty || !profile.name.trim() || (emailChanged && !emailPassword)}>
-                  {tr("Enregistrer")}
-                </Button>
-              </div>
-            </form>
-          </Card>
+          {section === "profile" && (
+            <Card title={tr("Profil")} description={tr("Votre nom et votre photo apparaissent dans le menu, le journal d'activité et le chat.")}>
+              <form
+                className="space-y-5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void saveProfile();
+                }}
+              >
+                <AvatarField name={profile.name} value={profile.avatar} onChange={(avatar) => setProfile({ ...profile, avatar })} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={tr("Nom")}>
+                    <Input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} autoComplete="name" />
+                  </Field>
+                  <Field label={tr("E-mail de connexion")}>
+                    <Input type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} autoComplete="email" />
+                  </Field>
+                </div>
+                {emailChanged && (
+                  <Field label={tr("Mot de passe actuel")} hint={tr("Nécessaire pour changer l'e-mail de connexion.")}>
+                    <PasswordInput value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} autoComplete="current-password" />
+                  </Field>
+                )}
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs text-fg/45">
+                    {tr("Rôle :")} <strong className="text-fg/70">{roleLabel(user?.role)}</strong>
+                  </p>
+                  <Button type="submit" variant="primary" icon="check" loading={savingProfile} disabled={!profileDirty || !profile.name.trim() || (emailChanged && !emailPassword)}>
+                    {tr("Enregistrer")}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          )}
+
+          {/* ---------------- language, assistant */}
+          {section === "language" && (
+            <Card title={tr("Langue de l'interface")} description={tr("La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.")}>
+              <LangSwitch />
+            </Card>
+          )}
+
+          {section === "assistant" && <AssistantPrefs />}
+          {section === "ai" && <AiCheckCard />}
 
           {/* ---------------- password */}
-          <Card title={tr("Langue de l'interface")} description={tr("La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.")}>
-            <LangSwitch />
-          </Card>
-          {has("assistant") && <AssistantPrefs />}
-          {has("ai") && user?.role === "admin" && <AiCheckCard />}
-
-          <Card title={tr("Mot de passe")} description={sec?.password_changed_at ? tr("Dernière modification : {date}", { date: formatDate(sec.password_changed_at) }) : tr("Au moins 8 caractères. Une phrase de plusieurs mots est plus sûre et plus facile à retenir.")}>
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void savePassword();
-              }}
-            >
-              <input type="email" value={user?.email ?? ""} autoComplete="username" readOnly hidden />
-              <Field label={tr("Mot de passe actuel")}>
-                <PasswordInput value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
-              </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={tr("Nouveau mot de passe")}>
-                  <PasswordInput value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
-                  <PasswordStrength value={pw.next} />
+          {section === "password" && (
+            <Card title={tr("Mot de passe")} description={sec?.password_changed_at ? tr("Dernière modification : {date}", { date: formatDate(sec.password_changed_at) }) : tr("Au moins 8 caractères. Une phrase de plusieurs mots est plus sûre et plus facile à retenir.")}>
+              <form
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void savePassword();
+                }}
+              >
+                <input type="email" value={user?.email ?? ""} autoComplete="username" readOnly hidden />
+                <Field label={tr("Mot de passe actuel")}>
+                  <PasswordInput value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} autoComplete="current-password" />
                 </Field>
-                <Field label={tr("Confirmer")}>
-                  <PasswordInput value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
-                  {mismatch && <p className="mt-1 text-xs text-brand-600">{tr("Les mots de passe ne correspondent pas.")}</p>}
-                </Field>
-              </div>
-              <div className="flex justify-end">
-                <Button type="submit" variant="primary" icon="key" loading={savingPw} disabled={!pw.current || pw.next.length < 8 || pw.next !== pw.confirm}>
-                  {tr("Changer le mot de passe")}
-                </Button>
-              </div>
-            </form>
-          </Card>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={tr("Nouveau mot de passe")}>
+                    <PasswordInput value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} autoComplete="new-password" />
+                    <PasswordStrength value={pw.next} />
+                  </Field>
+                  <Field label={tr("Confirmer")}>
+                    <PasswordInput value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} autoComplete="new-password" />
+                    {mismatch && <p className="mt-1 text-xs text-brand-600">{tr("Les mots de passe ne correspondent pas.")}</p>}
+                  </Field>
+                </div>
+                <div className="flex justify-end">
+                  <Button type="submit" variant="primary" icon="key" loading={savingPw} disabled={!pw.current || pw.next.length < 8 || pw.next !== pw.confirm}>
+                    {tr("Changer le mot de passe")}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          )}
 
           {/* ---------------- security */}
-          {secure && (
+          {section === "security" && (
             <Card title={tr("Sécurité de connexion")} description={tr("Protégez votre compte même si votre mot de passe est découvert.")}>
               {loading && !sec ? (
                 <Loading />
@@ -562,57 +632,57 @@ export function AccountPage() {
               ) : null}
             </Card>
           )}
-        </div>
 
-        {/* ---------------- sign-in activity */}
-        {secure && (
-          <div className="space-y-6 xl:sticky xl:top-24">
-            <Card title={tr("Dernière connexion")}>
-              {sec?.previous_login ? (
-                <div className="flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/60">
-                    <Icon name="history" className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0 text-sm">
-                    <p className="font-semibold">{formatDate(sec.previous_login.created_at)}</p>
-                    <p className="text-fg/55">
-                      {sec.previous_login.device} · {LOGIN_METHOD[sec.previous_login.method] ?? sec.previous_login.method}
-                    </p>
-                    <p className="text-xs text-fg/40" dir="ltr">
-                      {tr("IP")} {sec.previous_login.ip}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm text-fg/50">{tr("C'est votre première connexion enregistrée.")}</p>
-              )}
-              {!!sec?.failed_30d && (
-                <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-800">
-                  <Icon name="alert" className="mt-px h-4 w-4 shrink-0" />
-                  {tr(sec.failed_30d > 1 ? "{n} tentatives de connexion échouées sur votre compte ces 30 derniers jours." : "{n} tentative de connexion échouée sur votre compte ces 30 derniers jours.", { n: sec.failed_30d })}
-                  {!sec.totp_enabled && tr(" Activez la double authentification.")}
-                </p>
-              )}
-            </Card>
-            <Card title={tr("Activité de connexion")} description={tr("Les 12 dernières connexions à votre compte.")} padded={false}>
-              <ul className="divide-y divide-fg/[0.05]">
-                {(sec?.logins ?? []).map((l) => (
-                  <li key={l.id} className="flex items-center gap-3 px-5 py-3">
-                    <span className={cn("h-2 w-2 shrink-0 rounded-full", l.success ? "bg-emerald-500" : "bg-brand")} />
-                    <span className="min-w-0 flex-1 text-sm">
-                      <span className="block truncate font-medium">{l.device}</span>
-                      <span className="block truncate text-xs text-fg/45">
-                        {l.success ? LOGIN_METHOD[l.method] ?? l.method : `Échec — ${LOGIN_METHOD[l.method] ?? l.method}`} · <span dir="ltr">{l.ip}</span>
-                      </span>
+          {/* ---------------- sign-in activity */}
+          {section === "activity" && (
+            <>
+              <Card title={tr("Dernière connexion")}>
+                {sec?.previous_login ? (
+                  <div className="flex items-start gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/60">
+                      <Icon name="history" className="h-5 w-5" />
                     </span>
-                    <span className="shrink-0 text-xs text-fg/45">{formatDate(l.created_at)}</span>
-                  </li>
-                ))}
-                {sec && !sec.logins.length && <li className="px-5 py-6 text-center text-sm text-fg/45">{tr("Aucune connexion enregistrée.")}</li>}
-              </ul>
-            </Card>
-          </div>
-        )}
+                    <div className="min-w-0 text-sm">
+                      <p className="font-semibold">{formatDate(sec.previous_login.created_at)}</p>
+                      <p className="text-fg/55">
+                        {sec.previous_login.device} · {LOGIN_METHOD[sec.previous_login.method] ?? sec.previous_login.method}
+                      </p>
+                      <p className="text-xs text-fg/40" dir="ltr">
+                        {tr("IP")} {sec.previous_login.ip}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-fg/50">{tr("C'est votre première connexion enregistrée.")}</p>
+                )}
+                {!!sec?.failed_30d && (
+                  <p className="mt-4 flex items-start gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-800">
+                    <Icon name="alert" className="mt-px h-4 w-4 shrink-0" />
+                    {tr(sec.failed_30d > 1 ? "{n} tentatives de connexion échouées sur votre compte ces 30 derniers jours." : "{n} tentative de connexion échouée sur votre compte ces 30 derniers jours.", { n: sec.failed_30d })}
+                    {!sec.totp_enabled && tr(" Activez la double authentification.")}
+                  </p>
+                )}
+              </Card>
+              <Card title={tr("Activité de connexion")} description={tr("Les 12 dernières connexions à votre compte.")} padded={false}>
+                <ul className="divide-y divide-fg/[0.05]">
+                  {(sec?.logins ?? []).map((l) => (
+                    <li key={l.id} className="flex items-center gap-3 px-5 py-3">
+                      <span className={cn("h-2 w-2 shrink-0 rounded-full", l.success ? "bg-emerald-500" : "bg-brand")} />
+                      <span className="min-w-0 flex-1 text-sm">
+                        <span className="block truncate font-medium">{l.device}</span>
+                        <span className="block truncate text-xs text-fg/45">
+                          {l.success ? LOGIN_METHOD[l.method] ?? l.method : `Échec — ${LOGIN_METHOD[l.method] ?? l.method}`} · <span dir="ltr">{l.ip}</span>
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-fg/45">{formatDate(l.created_at)}</span>
+                    </li>
+                  ))}
+                  {sec && !sec.logins.length && <li className="px-5 py-6 text-center text-sm text-fg/45">{tr("Aucune connexion enregistrée.")}</li>}
+                </ul>
+              </Card>
+            </>
+          )}
+        </div>
       </div>
 
       <TwoFactorSetup open={setupOpen} onClose={() => setSetupOpen(false)} onDone={setSecurity} />
