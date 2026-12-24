@@ -393,5 +393,20 @@
   "fr": "Réseaux sociaux de PSIPROD",
   "en": "PSIPROD's social networks",
   "ar": "حسابات PSIPROD على مواقع التواصل"
+ },
+ "Envoyer un test": {
+  "fr": "Envoyer un test",
+  "en": "Send a test",
+  "ar": "إرسال تجربة"
+ },
+ "Le test n'a pas pu être envoyé. Désactivez puis réactivez les notifications, et réessayez.": {
+  "fr": "Le test n'a pas pu être envoyé. Désactivez puis réactivez les notifications, et réessayez.",
+  "en": "The test could not be sent. Turn notifications off and on again, then retry.",
+  "ar": "تعذر إرسال التجربة. أوقف الإشعارات ثم فعّلها من جديد وأعد المحاولة."
+ },
+ "Test envoyé. Il doit apparaître dans quelques secondes. Sinon, autorisez PSIPROD dans les réglages de notifications du téléphone.": {
+  "fr": "Test envoyé. Il doit apparaître dans quelques secondes. Sinon, autorisez PSIPROD dans les réglages de notifications du téléphone.",
+  "en": "Test sent. It should appear within a few seconds. If not, allow PSIPROD in the phone's notification settings.",
+  "ar": "تم إرسال التجربة. ستظهر خلال ثوانٍ. وإلا فاسمح لتطبيق PSIPROD من إعدادات إشعارات الهاتف."
  }
 }

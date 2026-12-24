@@ -14,8 +14,8 @@ import crypto from 'node:crypto';
 import http2 from 'node:http2';
 import { waitUntil } from '@vercel/functions';
 import { getVercelOidcToken } from '@vercel/oidc';
-import { one, query, rows } from './db.js';
-import { fail, header, jsonBody, sendJson, str } from './http.js';
+import { one, query, rateLimit, rows } from './db.js';
+import { clientIp, fail, header, jsonBody, sendJson, str } from './http.js';
 import { can } from './roles.js';
 
 /**
@@ -77,7 +77,7 @@ export function encryptPush(text, to) {
 
 /**
  * @param {string} endpoint @param {Buffer} [body] encrypted note; without it the service worker reads the news itself
- * @returns {Promise<boolean>} false when the subscription no longer exists
+ * @returns {Promise<boolean | 'refused'>} false when the subscription no longer exists
  */
 export async function sendWebPush(endpoint, body) {
   if (!validEndpoint(endpoint)) return true;
@@ -92,7 +92,7 @@ export async function sendWebPush(endpoint, body) {
     signal: AbortSignal.timeout(TIMEOUT),
   });
   if (!r.ok && r.status !== 404 && r.status !== 410) console.error('PSIPROD web push refused:', r.status);
-  return r.status !== 404 && r.status !== 410;
+  return r.ok || (r.status !== 404 && r.status !== 410 && 'refused');
 }
 
 /* ============================================================ Firebase */
@@ -185,7 +185,7 @@ async function firebaseStatus() {
   }
 }
 
-/** @param {string} token @param {Note} note @returns {Promise<boolean>} false when the app was removed from the phone */
+/** @param {string} token @param {Note} note @returns {Promise<boolean | 'refused'>} false when the app was removed from the phone */
 async function sendFirebase(token, note) {
   const { project, token: bearer } = await firebase();
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(project)}/messages:send`, {
@@ -205,7 +205,7 @@ async function sendFirebase(token, note) {
   const error = await r.text();
   if (r.status === 404 && error.includes('UNREGISTERED')) return false;
   console.error('PSIPROD Firebase push refused:', r.status, error.slice(0, 300));
-  return true;
+  return 'refused';
 }
 
 /* ============================================================ Apple */
@@ -223,7 +223,7 @@ function appleKey() {
 /** @type {{ token: string, until: number } | null} Apple refuses a token renewed too often, or older than an hour. */
 let appleToken = null;
 
-/** @param {string} token @param {Note} note @returns {Promise<boolean>} false when the app was removed from the phone */
+/** @param {string} token @param {Note} note @returns {Promise<boolean | 'refused'>} false when the app was removed from the phone */
 async function sendApple(token, note) {
   const k = appleKey();
   if (!k) throw new Error('Apple push not configured');
@@ -267,25 +267,31 @@ async function sendApple(token, note) {
   if (r.status === 200) return true;
   if (r.status === 410 || r.text.includes('BadDeviceToken')) return false;
   console.error('PSIPROD Apple push refused:', r.status, r.text.slice(0, 200));
-  return true;
+  return 'refused';
 }
 
 /* ============================================================ sending */
 
-/** @param {Device[]} devices @param {(lang: Device['lang']) => Note} noteFor */
+const TEST = { fr: 'Les notifications arrivent bien sur cet appareil.', en: 'Notifications reach this device.', ar: 'الإشعارات تصل إلى هذا الجهاز.' };
+
+/** @param {Device[]} devices @param {(lang: Device['lang']) => Note} noteFor @returns {Promise<number>} how many the push services accepted */
 async function deliver(devices, noteFor) {
+  let sent = 0;
   await Promise.all(
     devices.map(async (d) => {
       const raw = noteFor(d.lang);
       const note = { ...raw, title: clip(raw.title, 120), body: raw.body.split('\n').map((l) => clip(l, 180)).filter(Boolean).slice(0, 4).join('\n') };
       try {
         const exists = d.kind === 'fcm' ? await sendFirebase(d.address, note) : d.kind === 'apn' ? await sendApple(d.address, note) : await sendWebPush(d.address, encryptPush(JSON.stringify({ ...note, app: d.in_app }), d));
-        if (!exists) await query('DELETE FROM push_devices WHERE id = $1', [d.id]);
+        if (exists === 'refused') return;
+        if (exists) sent++;
+        else await query('DELETE FROM push_devices WHERE id = $1', [d.id]);
       } catch (e) {
         console.error('PSIPROD push failed:', /** @type {Error} */ (e)?.message);
       }
     }),
   );
+  return sent;
 }
 
 /**
@@ -304,6 +310,8 @@ export async function pushToMailbox(accountId, note, section) {
 }
 
 const LABEL = {
+  answer: { fr: 'Un client a répondu par e-mail', en: 'A client answered by e-mail', ar: 'عميل رد عبر البريد الإلكتروني' },
+  mail: { fr: 'E-mail reçu à contact@psiprod.com', en: 'E-mail received at contact@psiprod.com', ar: 'بريد جديد في contact@psiprod.com' },
   message: { fr: 'Nouveau message du site', en: 'New website message', ar: 'رسالة جديدة من الموقع' },
   quote: { fr: 'Nouvelle demande de devis', en: 'New quote request', ar: 'طلب عرض سعر جديد' },
   order: { fr: 'Nouvelle réservation', en: 'New booking', ar: 'حجز جديد' },
@@ -322,7 +330,7 @@ const LABEL = {
 export function pushToAdmins(section, kind, { name, text, url, tag, only }) {
   const run = async () => {
     const devices = await rows(`SELECT d.*, u.role FROM push_devices d JOIN users u ON u.id = d.user_id WHERE d.user_key = ${USER_KEY('u')} ORDER BY d.id DESC LIMIT 200`);
-    await deliver(devices.filter((d) => can(d.role, section) && (!only || Number(d.user_id) === Number(only))), (lang) => ({ title: LABEL[kind][lang], body: [name, text].filter(Boolean).join('\n'), url, tag, channel: kind === 'chat' || kind === 'visitor' || kind === 'transfer' ? 'chat' : 'site' }));
+    await deliver(devices.filter((d) => can(d.role, section) && (!only || Number(d.user_id) === Number(only))), (lang) => ({ title: LABEL[kind][lang], body: [name, text].filter(Boolean).join('\n'), url, tag, channel: kind === 'chat' || kind === 'visitor' || kind === 'transfer' ? 'chat' : kind === 'mail' || kind === 'answer' ? 'mail' : 'site' }));
   };
   waitUntil(run().catch((e) => console.error('PSIPROD push failed:', e?.message)));
 }
@@ -337,6 +345,7 @@ const USER_KEY = (/** @type {string} */ t) => `md5(${t}.password_hash || ':' || 
  * POST /api/push           { endpoint, p256dh, auth } or { token, platform }, + { lang, app }: this device receives notifications for the sessions open on it
  * POST /api/push/leave     { address, from: 'mail' | 'admin' }: before signing out of one of them
  * POST /api/push/remove    { address }
+ * POST /api/push/test      { address }: sends one notification to this device; { sent: false } when it could not leave
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
  * @param {string[]} seg @param {string} method
  * @param {() => Promise<{ account: { id: number } | null, user: { id: number } | null }>} sessions
@@ -357,9 +366,16 @@ export async function pushRoute(req, res, seg, method, sessions) {
     await query(`UPDATE push_devices SET ${input.from === 'admin' ? 'user_id' : 'account_id'} = NULL WHERE address = $1`, [str(input.address)]);
     return sendJson(res, 200, { ok: true });
   }
-  if (seg[1]) fail(404, 'not_found');
+  if (seg[1] && seg[1] !== 'test') fail(404, 'not_found');
 
   const { account, user } = await sessions();
+  if (seg[1] === 'test') {
+    const device = await one('SELECT * FROM push_devices WHERE address = $1 AND (account_id = $2 OR user_id = $3)', [str(input.address), account?.id ?? 0, user?.id ?? 0]);
+    if (!device) fail(404, 'not_found');
+    if (!(await rateLimit('push_test', clientIp(req), 10, 600))) fail(429, 'too_many_requests');
+    const sent = await deliver([device], (lang) => ({ title: 'PSIPROD', body: TEST[lang], url: '/app', tag: 'test', channel: 'site' }));
+    return sendJson(res, 200, { sent: sent === 1 });
+  }
   const admin = input.app === true ? user : null;
   if (!account && !admin) fail(401, 'unauthorized');
   const kind = !input.token ? 'web' : input.platform === 'ios' ? 'apn' : 'fcm';

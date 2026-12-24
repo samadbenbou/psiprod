@@ -117,6 +117,12 @@ export async function disablePush() {
   } else await (await subscription())?.unsubscribe();
 }
 
+/** Sends one notification to this device. False when it could not leave the server. */
+export async function testPush() {
+  await syncPush();
+  return (await api<{ sent: boolean }>("push/test", { method: "POST", json: { address: await addressOf() } })).sent;
+}
+
 const addressOf = async () => (isNative ? nativeToken() : pushSupported() ? (await subscription())?.endpoint : null);
 
 /** After a sign-in, and each time the app opens: the device follows the sessions open on it. */
