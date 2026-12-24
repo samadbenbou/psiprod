@@ -98,19 +98,19 @@ export default [
  },
  {
   "path": "/media/brand/signature/banner.jpg",
-  "size": 8522
+  "size": 8421
  },
  {
   "path": "/media/brand/signature/facebook.jpg",
-  "size": 1947
+  "size": 1537
  },
  {
   "path": "/media/brand/signature/instagram.jpg",
-  "size": 2023
+  "size": 1650
  },
  {
   "path": "/media/brand/signature/linkedin.jpg",
-  "size": 2145
+  "size": 1769
  },
  {
   "path": "/media/brand/signature/mark.png",
@@ -118,15 +118,15 @@ export default [
  },
  {
   "path": "/media/brand/signature/site.jpg",
-  "size": 6738
+  "size": 7824
  },
  {
   "path": "/media/brand/signature/tiktok.jpg",
-  "size": 2237
+  "size": 1751
  },
  {
   "path": "/media/brand/signature/youtube.jpg",
-  "size": 2253
+  "size": 1795
  },
  {
   "path": "/media/clients/auto-hall.png",

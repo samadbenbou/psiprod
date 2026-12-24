@@ -3,18 +3,19 @@
  * colours of real text in dark mode, and Outlook shows no background picture. Each piece keeps its own link.
  * The sizes match signatureHtml() in api/_lib/mail-signature.js; the icons and the website are the same for everyone.
  */
-export type SignaturePieces = { photo: string; name: string; phone: string; email: string };
-export type SignaturePerson = { name: string; title: string; phone: string; email: string; photo: string };
+export type SignaturePieces = { photo: string; name: string; phone: string; email: string; address: string };
+export type SignaturePerson = { name: string; title: string; phone: string; email: string; address: string; photo: string };
 
 const ART = "/media/brand/signature";
 const SCALE = 3;
-const WIDTH = 310;
-const HEIGHT = 98;
+const WIDTH = 300;
+const HEIGHT = 100;
 const PIECES: Record<keyof SignaturePieces, [number, number, number, number]> = {
-  photo: [0, 0, 84, 98],
-  name: [84, 0, 226, 43],
-  phone: [84, 43, 98, 21],
-  email: [182, 43, 128, 21],
+  photo: [0, 0, 80, 100],
+  name: [80, 0, 220, 39],
+  phone: [80, 39, 86, 14],
+  email: [166, 39, 134, 14],
+  address: [80, 53, 220, 14],
 };
 
 async function picture(src: string) {
@@ -33,7 +34,7 @@ function line(g: CanvasRenderingContext2D, text: string, x: number, y: number, m
   for (let s = size; ; s -= 0.5) {
     g.font = `${weight} ${s}px "IBM Plex Sans", "IBM Plex Sans Arabic", Arial, sans-serif`;
     g.letterSpacing = `${spacing}px`;
-    if (s <= 8 || g.measureText(text).width <= max) break;
+    if (s <= 7 || g.measureText(text).width <= max) break;
   }
   g.fillText(text, x, y, max);
 }
@@ -43,7 +44,7 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
     picture(`${ART}/banner.jpg`),
     picture(p.photo),
     // A font that does not load is replaced by Arial.
-    ...[500, 700].map((w) => document.fonts.load(`${w} 16px "IBM Plex Sans"`, p.name).catch(() => [])),
+    ...[400, 500, 700].map((w) => document.fonts.load(`${w} 16px "IBM Plex Sans"`, p.name).catch(() => [])),
   ]) as [HTMLImageElement | null, HTMLImageElement | null];
   const face = photo ?? (await picture(`${ART}/mark.png`));
 
@@ -57,7 +58,7 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
   g.fillRect(0, 0, WIDTH, HEIGHT);
   if (art) g.drawImage(art, 0, 0, WIDTH, HEIGHT);
 
-  const [cx, cy, r] = [42, 49, 30];
+  const [cx, cy, r] = [40, 50, 28];
   if (face) {
     g.save();
     g.beginPath();
@@ -74,13 +75,14 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
   }
 
   g.fillStyle = "#fff";
-  line(g, p.name.toUpperCase(), 84, 25, 212, 16, 700, 0.3);
-  line(g, p.title, 84, 39, 212, 11, 500, 0.1);
+  line(g, p.name.toUpperCase(), 80, 22, 208, 14, 700, 0.3);
+  line(g, p.title, 80, 34, 208, 9.5, 500, 0.1);
   // Phone and e-mail on one line. Without a phone number, the e-mail starts at the left.
   const phone = p.phone.replace(/\(0\)\s*/, "");
-  const left = phone ? 186 : 84;
-  if (phone) line(g, phone, 84, 57, 94, 11, 500);
-  line(g, p.email, left, 57, 298 - left, 11, 500);
+  const left = phone ? 172 : 80;
+  if (phone) line(g, phone, 80, 49, 84, 9.5, 500);
+  line(g, p.email, left, 49, 288 - left, 9.5, 500);
+  line(g, p.address, 80, 62, 208, 9, 400);
 
   const cut = ([left, top, w, h]: [number, number, number, number]) => {
     const c = document.createElement("canvas");
@@ -89,5 +91,5 @@ export async function signaturePieces(p: SignaturePerson): Promise<SignaturePiec
     c.getContext("2d")!.drawImage(canvas, left * SCALE, top * SCALE, c.width, c.height, 0, 0, c.width, c.height);
     return c.toDataURL("image/jpeg", 0.92);
   };
-  return { photo: cut(PIECES.photo), name: cut(PIECES.name), phone: cut(PIECES.phone), email: cut(PIECES.email) };
+  return { photo: cut(PIECES.photo), name: cut(PIECES.name), phone: cut(PIECES.phone), email: cut(PIECES.email), address: cut(PIECES.address) };
 }

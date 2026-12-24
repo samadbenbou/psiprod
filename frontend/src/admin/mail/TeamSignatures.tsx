@@ -11,12 +11,12 @@ type Box = { id: number; email: string; owner: number | null; installed: number 
 
 /** Replaced in the preview by the pictures drawn in the browser, which are only uploaded when the signature is installed. */
 const PREVIEW = "https://psiprod.com/preview/";
-const KEYS = ["photo", "name", "phone", "email"] as const;
+const KEYS = ["photo", "name", "phone", "email", "address"] as const;
 
 /** Signatures made from the profiles, put in the mailboxes of the team. */
 export function TeamSignatures({ onClose }: { onClose: () => void }) {
   const fb = useFeedback();
-  const { data, loading, reload } = useLoad<{ people: Person[]; mailboxes: Box[] }>(`admin/mail-accounts/signatures?lang=${uiLang()}`);
+  const { data, loading, reload } = useLoad<{ people: Person[]; mailboxes: Box[]; address: string }>(`admin/mail-accounts/signatures?lang=${uiLang()}`);
   const [owners, setOwners] = useState<Record<number, number | null>>({});
   const [shown, setShown] = useState<number | null>(null);
   const [withPhoto, setWithPhoto] = useState(true);
@@ -32,7 +32,7 @@ export function TeamSignatures({ onClose }: { onClose: () => void }) {
   const person = current && personOf(current);
   const missing = person ? [!person.phone && tr("téléphone"), !person.title && tr("fonction")].filter(Boolean) : [];
 
-  const draw = (b: Box, p: Person) => signaturePieces({ ...p, photo: withPhoto ? p.photo : "", email: b.email });
+  const draw = (b: Box, p: Person) => signaturePieces({ ...p, photo: withPhoto ? p.photo : "", email: b.email, address: data?.address ?? "" });
   const make = (b: Box, pieces: SignaturePieces, preview: boolean) =>
     api<{ html: string }>("admin/mail-accounts/signatures", { method: "POST", json: { account_id: b.id, user_id: ownerOf(b), pieces, preview, lang: uiLang() } });
 

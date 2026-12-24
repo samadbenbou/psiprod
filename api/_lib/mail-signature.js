@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * E-mail signature of a team member: a small banner in the colours of PSIPROD, 310 px wide so it fits a phone.
+ * E-mail signature of a team member: a small banner in the colours of PSIPROD, 300 px wide so it fits a phone.
  *
  * It is cut into JPEG pieces in a table, each with its own link and a text for programs that block pictures. The pieces
  * of a person are drawn in the browser (frontend/src/admin/mail/signature-art.ts); the icons and the website are the same for all.
@@ -22,13 +22,14 @@ const LABELS = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'Linked
 const esc = (/** @type {unknown} */ s) => str(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const isWeb = (/** @type {string} */ url) => /^https?:\/\//i.test(url);
 
-const PIECES = /** @type {const} */ (['photo', 'name', 'phone', 'email']);
+const PIECES = /** @type {const} */ (['photo', 'name', 'phone', 'email', 'address']);
 
 /**
- * @param {{ name: string, title?: string, phone?: string, email: string, pieces: Record<string, string>, socials?: Record<string, string> }} p
- *   pieces: addresses of the four pictures of the person
+ * @param {{ name: string, title?: string, phone?: string, email: string, address?: string, pieces: Record<string, string>, socials?: Record<string, string> }} p
+ *   pieces: addresses of the five pictures of the person
  */
 export function signatureHtml(p) {
+  const address = str(p.address).trim();
   const phone = str(p.phone).trim();
   const tel = phone.replace(/\(0\)/g, '').replace(/[^\d+]/g, '');
   /** @param {string} src @param {number} w @param {number} h @param {string} alt @param {string} href @param {string} [corner] */
@@ -40,19 +41,23 @@ export function signatureHtml(p) {
   const cell = 'style="padding:0;font-size:12px;line-height:0"';
   const icons = SIGNATURE_SOCIALS.map((k) => {
     const url = str(p.socials?.[k]);
-    return `<td ${cell}>${img(`${PICTURES}/${k}.jpg`, 19, 34, LABELS[/** @type {keyof typeof LABELS} */ (k)], isWeb(url) ? url : SITE)}</td>`;
+    return `<td ${cell}>${img(`${PICTURES}/${k}.jpg`, 19, 33, LABELS[/** @type {keyof typeof LABELS} */ (k)], isWeb(url) ? url : SITE)}</td>`;
   }).join('');
-  const row = `<table ${table} width="226" style="border-collapse:collapse"><tr>`;
+  const row = `<table ${table} width="220" style="border-collapse:collapse"><tr>`;
   return (
-    `<table ${table} dir="ltr" width="310" bgcolor="#0a0a0b" style="border-collapse:separate;width:310px;background-color:#0a0a0b;color:#ffffff;border-radius:12px;font-family:Arial,Helvetica,sans-serif"><tr>` +
-    `<td valign="top" ${cell}>${img(p.pieces.photo, 84, 98, 'PSIPROD', SITE, 'border-radius:12px 0 0 12px')}</td>` +
-    `<td valign="top" ${cell}>${img(p.pieces.name, 226, 43, [p.name, p.title].filter(Boolean).join(', '), SITE, 'border-radius:0 12px 0 0')}` +
-    `${row}<td ${cell}>${img(p.pieces.phone, 98, 21, phone, tel ? `tel:${tel}` : `mailto:${p.email}`)}</td>` +
-    `<td ${cell}>${img(p.pieces.email, 128, 21, p.email, `mailto:${p.email}`)}</td></tr></table>` +
-    `${row}${icons}<td ${cell}>${img(`${PICTURES}/site.jpg`, 131, 34, 'psiprod.com', SITE, 'border-radius:0 0 12px 0')}</td></tr></table></td>` +
+    `<table ${table} dir="ltr" width="300" bgcolor="#0a0a0b" style="border-collapse:separate;width:300px;background-color:#0a0a0b;color:#ffffff;border-radius:12px;font-family:Arial,Helvetica,sans-serif"><tr>` +
+    `<td valign="top" ${cell}>${img(p.pieces.photo, 80, 100, 'PSIPROD', SITE, 'border-radius:12px 0 0 12px')}</td>` +
+    `<td valign="top" ${cell}>${img(p.pieces.name, 220, 39, [p.name, p.title].filter(Boolean).join(', '), SITE, 'border-radius:0 12px 0 0')}` +
+    `${row}<td ${cell}>${img(p.pieces.phone, 86, 14, phone, tel ? `tel:${tel}` : `mailto:${p.email}`)}</td>` +
+    `<td ${cell}>${img(p.pieces.email, 134, 14, p.email, `mailto:${p.email}`)}</td></tr></table>` +
+    `${img(p.pieces.address, 220, 14, address, address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`PSIPROD, ${address}`)}` : SITE)}` +
+    `${row}${icons}<td ${cell}>${img(`${PICTURES}/site.jpg`, 125, 33, 'psiprod.com', SITE, 'border-radius:0 0 12px 0')}</td></tr></table></td>` +
     `</tr></table>`
   );
 }
+
+/** Address of the company in the site settings. @param {Record<string, any>} settings @param {string} lang */
+const companyAddress = (settings, lang) => str(settings.address?.[lang] || settings.address?.fr).trim();
 
 /** Mailboxes of the company, not of a person: signed "PSIPROD" with the phone number of the website. */
 const COMPANY = /^(contact|info|hello|sales|commercial|devis|support)@/;
@@ -95,10 +100,10 @@ export async function teamSignaturesRoute(req, res, seg, method) {
         return { id: u.id, name: u.name, title: card?.title ?? '', phone: card?.mobile ?? '', photo: card?.photo ?? '' };
       }),
     );
-    const phones = (await settingsAll()).phones;
+    const settings = /** @type {Record<string, any>} */ (await settingsAll());
     // Id 0: the company. The picture of a mailbox without a person is the PSIPROD mark.
-    people.unshift({ id: 0, name: 'PSIPROD', title: 'Media Agency', phone: str(/** @type {any} */ (phones)?.[0]), photo: '' });
-    return sendJson(res, 200, { people, mailboxes: boxes.map((b) => ({ ...b, owner: b.installed ?? ownerOf(/** @type {any} */ (b), /** @type {any} */ (users)) })) });
+    people.unshift({ id: 0, name: 'PSIPROD', title: 'Media Agency', phone: str(settings.phones?.[0]), photo: '' });
+    return sendJson(res, 200, { people, address: companyAddress(settings, lang), mailboxes: boxes.map((b) => ({ ...b, owner: b.installed ?? ownerOf(/** @type {any} */ (b), /** @type {any} */ (users)) })) });
   }
   if (method !== 'POST') fail(405, 'method_not_allowed');
   if (seg[3] === 'piece') {
@@ -124,6 +129,7 @@ export async function teamSignaturesRoute(req, res, seg, method) {
     title: card ? card.title : 'Media Agency',
     phone: card ? card.mobile : str(settings.phones?.[0]),
     email: box.email,
+    address: companyAddress(settings, str(input.lang)),
     pieces,
     socials: settings.socials,
   });
