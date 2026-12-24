@@ -4,6 +4,7 @@ import { tr } from "../i18n";
 import { PasswordStrength, generatePassword } from "../security-ui";
 import { Badge, Button, Field, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { ReceivingCard } from "./ReceivingCard";
+import { TeamSignatures } from "./TeamSignatures";
 
 type MailRole = "admin" | "user";
 
@@ -30,6 +31,7 @@ export default function MailAccountsPage() {
   const [editing, setEditing] = useState<Mailbox | "new" | null>(null);
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [signatures, setSignatures] = useState(false);
 
   const isNew = editing === "new";
   const target = editing && editing !== "new" ? editing : null;
@@ -135,9 +137,16 @@ export default function MailAccountsPage() {
         title={tr("Comptes mail")}
         description={tr("Les boîtes @psiprod.com. Leurs titulaires se connectent sur mail.psiprod.com avec leur adresse et leur mot de passe.")}
         actions={
-          <Button variant="primary" icon="plus" onClick={() => open("new")}>
-            {tr("Nouveau compte")}
-          </Button>
+          <>
+            {items.length > 0 && (
+              <Button icon="edit" onClick={() => setSignatures(true)}>
+                {tr("Signatures")}
+              </Button>
+            )}
+            <Button variant="primary" icon="plus" onClick={() => open("new")}>
+              {tr("Nouveau compte")}
+            </Button>
+          </>
         }
       />
       {loading && !data ? (
@@ -199,6 +208,8 @@ export default function MailAccountsPage() {
         </div>
       )}
       {data && <ReceivingCard mailboxes={items.filter((m) => m.is_active).length} />}
+
+      {signatures && <TeamSignatures onClose={() => setSignatures(false)} />}
 
       <Modal
         open={!!editing}
