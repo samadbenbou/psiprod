@@ -73,5 +73,25 @@
   "fr": "L'enregistrement MX est visible. Resend le vérifie : cliquez sur « Vérifier » dans quelques minutes.",
   "en": "The MX record is visible. Resend is checking it: click \"Check\" in a few minutes.",
   "ar": "سجل MX ظاهر. يتحقق منه Resend: اضغط «تحقق» بعد بضع دقائق."
+ },
+ "Answered": {
+  "fr": "Répondu",
+  "en": "Answered",
+  "ar": "تم الرد"
+ },
+ "To": {
+  "fr": "À",
+  "en": "To",
+  "ar": "إلى"
+ },
+ "The mailbox contact@psiprod.com does not exist or is turned off. Create it in Mail accounts first.": {
+  "fr": "La boîte contact@psiprod.com n'existe pas ou est désactivée. Créez-la d'abord dans Comptes mail.",
+  "en": "The mailbox contact@psiprod.com does not exist or is turned off. Create it in Mail accounts first.",
+  "ar": "صندوق البريد contact@psiprod.com غير موجود أو معطّل. أنشئه أولًا في حسابات البريد."
+ },
+ "Budget": {
+  "fr": "Budget",
+  "en": "Budget",
+  "ar": "الميزانية"
  }
 }

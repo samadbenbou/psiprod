@@ -420,6 +420,7 @@ const ERRORS: Record<string, string> = {
   order_closed: "This booking is closed: its price and status cannot change any more.",
   offer_already_used: "This offer has already been used.",
   too_many_recipients: "Too many recipients at once.",
+  no_contact_mailbox: "The mailbox contact@psiprod.com does not exist or is turned off. Create it in Mail accounts first.",
   server_error: "Server error. Please try again.",
 };
 
