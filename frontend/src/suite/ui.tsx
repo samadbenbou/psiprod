@@ -108,12 +108,12 @@ export function Spinner({ className }: { className?: string }) {
 
 const AVATAR_COLORS = ["bg-[#c8161a]", "bg-[#257de0]", "bg-[#0c8574]", "bg-[#b45309]", "bg-[#8a4a9e]", "bg-[#3a57b0]"];
 
-export function Avatar({ email, className }: { email: string; className?: string }) {
+export function Avatar({ email, name, className }: { email: string; name?: string; className?: string }) {
   const key = (email || "?").trim().toLowerCase();
   const idx = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATAR_COLORS.length;
   return (
     <span className={cn("grid shrink-0 place-items-center rounded-full font-semibold text-white", AVATAR_COLORS[idx], className)} aria-hidden="true">
-      {(key[0] || "?").toUpperCase()}
+      {(name?.trim()[0] || key[0] || "?").toUpperCase()}
     </span>
   );
 }

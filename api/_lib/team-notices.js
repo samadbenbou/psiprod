@@ -12,6 +12,7 @@ import { waitUntil } from '@vercel/functions';
 import { one, query, rows } from './db.js';
 import { DEFAULT_TZ, isoWall, utcToWall, wallMs } from './calendar-time.js';
 import { FOR_ME, calendarsOf } from './calendar-store.js';
+import { colleagues } from './people.js';
 import { mailLang, whenText } from './calendar-mail.js';
 import { pushToMailbox } from './push.js';
 import { pushNewMail } from './webmail-push.js';
@@ -125,9 +126,9 @@ async function notifyTeam(eventId, { accountId = null, name }, change) {
  * @param {Account} me @param {number} [limit]
  */
 export async function noticesOf(me, limit = 30) {
-  const [list, seen, prefs, calendars] = await Promise.all([
+  const [list, seen, prefs, calendars, team] = await Promise.all([
     rows(
-      `SELECT n.id, n.kind AS change, n.actor_name, n.created_at, GREATEST(0, EXTRACT(EPOCH FROM LOCALTIMESTAMP - n.created_at))::int AS age, e.id AS event_id, e.title, e.kind, e.source, e.calendar_id, e.all_day, e.start_wall, e.end_wall, e.start_at, e.end_at, e.team, e.people,
+      `SELECT n.id, n.kind AS change, n.actor_id, n.actor_name, n.created_at, GREATEST(0, EXTRACT(EPOCH FROM LOCALTIMESTAMP - n.created_at))::int AS age, e.id AS event_id, e.title, e.kind, e.source, e.calendar_id, e.all_day, e.start_wall, e.end_wall, e.start_at, e.end_at, e.team, e.people,
               (SELECT string_agg(c.text, ', ' ORDER BY c.sort) FROM cal_checklist c WHERE c.event_id = e.id AND c.assignee_id = $1 AND NOT c.done) AS yours,
               EXISTS (SELECT 1 FROM cal_attendees t WHERE t.event_id = e.id AND t.email = $2) AS invited
          FROM team_notices n JOIN cal_events e ON e.id = n.event_id JOIN mail_accounts a ON a.id = $1
@@ -138,6 +139,7 @@ export async function noticesOf(me, limit = 30) {
     one('SELECT notice_id FROM team_notices_seen WHERE account_id = $1', [me.id]),
     one('SELECT (SELECT timezone FROM cal_settings WHERE account_id = $1) AS timezone, (SELECT language FROM mail_settings WHERE account_id = $1) AS language', [me.id]),
     calendarsOf(me),
+    colleagues(),
   ]);
   const last = seen?.notice_id || 0;
   const tz = prefs?.timezone || DEFAULT_TZ;
@@ -152,7 +154,7 @@ export async function noticesOf(me, limit = 30) {
       label,
       title: n.title,
       note: n.yours ? `${TEXT[lang].yours} ${n.yours}` : '',
-      by: n.actor_name,
+      by: team.get(n.actor_id)?.name || n.actor_name,
       when,
       age: n.age, // seconds
       created_at: n.created_at,

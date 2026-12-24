@@ -9,11 +9,11 @@ import type { Person } from "./types";
 
 export const nameOf = (p: Person) => p.display_name || p.email;
 
-/** Round photo of a colleague, or the first letter of the address. */
+/** Round photo of a colleague, or the first letter of the name. */
 export function PersonPhoto({ person, className }: { person: Person; className?: string }) {
   const { user } = useSuite();
   const mine = useMyPhoto();
-  return <Photo src={person.photo || (person.id === user.id ? mine : "")} className={cn("shrink-0 rounded-full bg-fg/[0.06] object-cover", className)} fallback={<Avatar email={person.email} className={className} />} />;
+  return <Photo src={person.photo || (person.id === user.id ? mine : "")} className={cn("shrink-0 rounded-full bg-fg/[0.06] object-cover", className)} fallback={<Avatar email={person.email} name={nameOf(person)} className={className} />} />;
 }
 
 /** Who a task is for: small photos, one over the other, and the names. */
