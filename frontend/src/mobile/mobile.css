@@ -8,6 +8,7 @@ html.in-app {
   --ion-text-color: var(--color-fg);
   --ion-color-primary: var(--color-brand);
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
 }
 html.in-app.app-typing { --app-tabs: 0px; }
 html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs); overscroll-behavior-y: none; }
@@ -27,6 +28,32 @@ html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs);
 }
 html.admin-dark .app-tabs { --color-selected: #ff6b6d; }
 html.app-typing .app-tabs { display: none; }
+.app-tabs ion-tab-button > * { transition: scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.app-tabs ion-tab-button:active > * { scale: 0.86; }
+/* The admin scrolls under its header, inside its own frame: when the whole page scrolls, iPhones pull the header down with it. */
+html.in-app .app-shell { display: flex; flex-direction: column; height: calc(100dvh - var(--app-top) - var(--app-tabs)); min-height: 0; }
+html.in-app .app-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; }
+html.in-app .app-scroll > .sticky.top-0 { top: 0; }
+html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
+
+/*
+ * iOS 26 and later blur the top of an app added to the home screen, header included, unless a fixed bar with a plain
+ * background touches the top edge: it then takes the color of that bar. So no transparency and no backdrop-filter here.
+ * Rules read in WebKit's code: https://github.com/rexdotsh/ios-pwa-top-blur
+ */
+@media (max-width: 1023px) {
+  html.in-app .app-bar { position: fixed; top: var(--app-top); left: 0; right: 0; z-index: 30; background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* Settings and Mon compte: no tab bar. */
+  html.in-app.app-full:not(.app-typing) { --app-tabs: var(--app-bottom); }
+  html.app-full .app-tabs { display: none; }
+  html.in-app .app-bar-space { padding-top: 3.5rem; }
+  /* Mon compte: the bar has the color of the page, up to the top of the screen. */
+  html.in-app .app-bar-plain { background: var(--color-canvas); }
+  html.in-app:has(.app-bar-plain) .app-status { background: var(--color-canvas); }
+}
+
+/* Loading icon that comes down when the page is pulled ; PullToRefresh.tsx sets its place above the page. */
+.app-pull { position: fixed; top: 0; left: 50%; z-index: 29; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
 .app-home { position: fixed; inset: var(--app-top) 0 var(--app-tabs); }
 
 /* Full-height screens end above the tab bar. */
@@ -42,7 +69,6 @@ html.in-app aside.fixed.inset-y-0 { top: var(--app-top); bottom: var(--app-tabs)
 html.in-app .fixed.inset-0 { top: var(--app-top); border-bottom: var(--app-bottom) solid var(--color-surface); }
 
 /* Save bars and messages float above the tab bar. */
-html.in-app .sticky.bottom-4 { bottom: calc(1rem + var(--app-tabs)); }
 html.in-app .fixed:is(.bottom-4, .bottom-5) { bottom: calc(1rem + var(--app-tabs)); }
 
 /* iPhones zoom into smaller fields when typing. */

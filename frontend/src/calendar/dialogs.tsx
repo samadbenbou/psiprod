@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError } from "../lib/api";
 import { I } from "../suite/icons";
-import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, Toggle } from "../suite/ui";
-import { isNative } from "../lib/app-mode";
-import { enablePush, pushEnabled, pushSupported } from "../lib/push";
-import { Check, Group, ReminderList, Select, Swatches, errorText, PALETTE } from "./form";
+import { Check, Group, Select, Swatches, errorText, PALETTE } from "./form";
 import { GoogleAccount } from "./GoogleAccount";
 import { calendarName } from "./Sidebar";
 import { useT } from "./strings";
-import { zoneList } from "./time";
-import type { CalSettings, Calendar, Me, Resource, View } from "./types";
+import type { Calendar, Me, Resource } from "./types";
 
 type Calendars = { calendars: Calendar[] };
 type LayerProps = { me: Me; onClose: () => void; setCalendars: (c: Calendar[]) => void };
@@ -365,119 +361,6 @@ export function SyncModal({ me, onClose, setCalendars, setGoogle }: LayerProps &
           </Button>
         </section>
       </div>
-    </Modal>
-  );
-}
-
-export function CalendarSettingsModal({ me, onClose, save, onRooms }: { me: Me; onClose: () => void; save: (p: Partial<CalSettings>) => Promise<boolean>; onRooms: () => void }) {
-  const t = useT();
-  const lang = useLang();
-  const { toast } = useSuite();
-  const [v, setV] = useState<CalSettings>(me.settings);
-  const [busy, setBusy] = useState(false);
-  const [perm, setPerm] = useState(() => ("Notification" in window ? Notification.permission : "denied"));
-  const [push, setPush] = useState(false);
-  useEffect(() => void pushEnabled().then(setPush, () => {}), []);
-  const allow = () =>
-    (pushSupported() ? enablePush().then(() => setPush(true)) : Notification.requestPermission())
-      .catch(() => {})
-      .finally(() => setPerm(Notification.permission));
-  const set = (p: Partial<CalSettings>) => setV((x) => ({ ...x, ...p }));
-  const bad = v.work_end <= v.work_start;
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (bad) return;
-    setBusy(true);
-    if (await save(v)) {
-      toast(t("Settings saved"));
-      onClose();
-    } else setBusy(false);
-  };
-  return (
-    <Modal
-      wide
-      title={t("Calendar settings")}
-      onClose={onClose}
-      footer={
-        <>
-          <a href="/mail/settings" className="me-auto text-sm font-semibold text-brand-600 hover:underline">
-            {t("Account and security")}
-          </a>
-          <Button variant="ghost" onClick={onClose}>
-            {t("Cancel")}
-          </Button>
-          <Button variant="primary" type="submit" form="cal-settings" disabled={busy || bad}>
-            {t("Save")}
-          </Button>
-        </>
-      }
-    >
-      <form id="cal-settings" onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
-        <Field label={t("Time zone")}>
-          <Select value={v.timezone} onChange={(e) => set({ timezone: e.target.value })}>
-            {zoneList(v.timezone).map((z) => (
-              <option key={z} value={z}>
-                {z === "Africa/Casablanca" ? "Casablanca" : z.replace(/_/g, " ")}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t("Week starts on")}>
-          <Select value={v.week_start} onChange={(e) => set({ week_start: Number(e.target.value) as 0 | 1 | 6 })}>
-            {[1, 0, 6].map((d) => (
-              <option key={d} value={d}>
-                {new Intl.DateTimeFormat(LOCALES[lang], { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + d))}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t("Opening view")}>
-          <Select value={v.default_view} onChange={(e) => set({ default_view: e.target.value as View })}>
-            <option value="day">{t("Day")}</option>
-            <option value="week">{t("Week")}</option>
-            <option value="month">{t("Month")}</option>
-            <option value="agenda">{t("Agenda")}</option>
-          </Select>
-        </Field>
-        <Field label={t("Usual length of an event")}>
-          <Select value={v.default_duration} onChange={(e) => set({ default_duration: Number(e.target.value) })}>
-            {[...new Set([15, 30, 45, 60, 90, 120, v.default_duration])].sort((a, b) => a - b).map((n) => (
-              <option key={n} value={n}>
-                {t("{n} min", { n })}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t("Working day starts at")}>
-          <Input type="time" value={v.work_start} onChange={(e) => set({ work_start: e.target.value })} required />
-        </Field>
-        <Field label={t("Working day ends at")} error={bad ? t("The end must be after the start.") : undefined}>
-          <Input type="time" value={v.work_end} onChange={(e) => set({ work_end: e.target.value })} required />
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label={t("My video call link")} hint={t("Your permanent Zoom, Meet or Teams link. Without it, a new link is created for each call.")}>
-            <Input value={v.video_link} onChange={(e) => set({ video_link: e.target.value })} placeholder="https://" dir="ltr" />
-          </Field>
-        </div>
-        <Group label={t("Reminders of new events")}>
-          <ReminderList value={v.reminders} onChange={(reminders) => set({ reminders })} />
-        </Group>
-        <div className="space-y-4">
-          {/* In the installed app: on its home page. */}
-          {!isNative && <Group label={t("Notifications on this device")}>
-            {perm === "granted" && (push || !pushSupported()) ? (
-              <p className="text-sm text-fg/70">
-                {push && t("On. You also hear about new events of the team when the app is closed.")} {t("Reminders appear while the calendar is open in a tab.")}
-              </p>
-            ) : perm === "denied" ? (
-              <p className="text-sm text-fg/70">{t("Blocked in the settings of this browser.")}</p>
-            ) : (
-              <Button onClick={() => void allow()}>{t("Allow notifications")}</Button>
-            )}
-          </Group>}
-          {me.user.role === "admin" && <Button onClick={onRooms}>{t("Rooms and equipment")}</Button>}
-        </div>
-      </form>
     </Modal>
   );
 }

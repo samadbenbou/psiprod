@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { api } from "../../lib/api";
 import { StatTile } from "../charts";
-import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, formatDate, useFeedback, useLoad } from "../ui";
+import { Badge, Button, Empty, Field, IconButton, Input, PhoneField, Loading, Modal, PageHeader, Select, Textarea, Toggle, formatDate, useFeedback, useLoad } from "../ui";
 import { tr } from "../i18n";
 import type { Coupon } from "./CouponsPage";
 import { Table, offLabel, useDebounced } from "./shared";
@@ -148,7 +148,7 @@ export default function LeadsPage() {
                   <a href={`mailto:${l.email}`} className="font-medium hover:text-brand">
                     {l.email}
                   </a>
-                  <span className="block text-xs text-fg/45">{[l.name, l.phone, l.lang.toUpperCase()].filter(Boolean).join(" · ")}</span>
+                  <span className="block text-xs text-fg/45">{l.name && `${l.name} · `}{l.phone && <><bdi dir="ltr">{l.phone}</bdi> · </>}{l.lang.toUpperCase()}</span>
                 </td>
                 <td className="text-fg/60">{tr(SOURCES[l.source] ?? l.source) || "—"}</td>
                 <td className="tabular-nums text-fg/60">{formatDate(l.created_at, false)}</td>
@@ -248,8 +248,8 @@ function AddLead({ open, onClose, onSaved }: { open: boolean; onClose: () => voi
         <Field label="Name">
           <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         </Field>
-        <Field label="Phone">
-          <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} dir="ltr" />
+        <Field label="Phone" htmlFor="lead-phone">
+          <PhoneField id="lead-phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} />
         </Field>
         <Field label="Language">
           <Select value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value })}>

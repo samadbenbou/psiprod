@@ -5,8 +5,8 @@
  *    (client uploads): this API only hands out short-lived upload tokens and records the uploaded file.
  *  - With an S3-compatible storage instead (e.g. Neon storage: AWS_ENDPOINT_URL_S3 + AWS_ACCESS_KEY_ID +
  *    AWS_SECRET_ACCESS_KEY), the browser PUTs the file to a short-lived signed URL (or through this API for
- *    files up to 4 MB when the storage refuses browser uploads), and files are served from /api/media/f/<key>,
- *    a redirect to a signed URL, so the bucket can stay private. See api/_lib/s3.js.
+ *    files up to 4 MB when the storage refuses browser uploads), and files are served from /api/media/f/<key>
+ *    (pictures directly, the rest by a redirect to a signed URL), so the bucket can stay private. See api/_lib/s3.js.
  *  - Locally (`npm run dev`), files are stored in .local-uploads/ and served from /uploads/.
  * Bundled site assets (/media/...) are listed read-only from a manifest generated at build time.
  */
@@ -133,9 +133,40 @@ export async function s3ProxyUpload(req, key) {
   return { ok: true, key, size: data.length };
 }
 
+/** Pictures sent by this API itself: any type but SVG, which stays on the storage's own address. */
+const PICTURE_TYPES = /** @type {Record<string, string>} */ ({ jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' });
+
 /**
- * Public file URL for S3 storage: /api/media/f/<key> -> redirect to a signed URL (valid 7 days, the same for a whole
- * hour so browsers and the CDN can cache it).
+ * A picture read from the storage, asked for a second time if it does not answer. null when it is too heavy for a
+ * Vercel response or cannot be read.
+ * @param {string} url
+ */
+async function readPicture(url) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (r.ok) {
+        if (Number(r.headers.get('content-length')) > PROXY_MAX) {
+          await r.body?.cancel();
+          return null;
+        }
+        const data = Buffer.from(await r.arrayBuffer());
+        return data.length && data.length <= PROXY_MAX ? data : null;
+      }
+      await r.body?.cancel();
+      if (r.status < 500 && r.status !== 429) return null;
+    } catch (e) {
+      console.error('PSIPROD picture not read from storage:', /** @type {any} */ (e)?.message || e);
+    }
+  }
+  return null;
+}
+
+/**
+ * Public file URL for S3 storage: /api/media/f/<key>.
+ * Pictures are sent from here and kept by Vercel's edge and the browser (a key is never reused), so a page does not
+ * depend on the storage answering each visitor. Videos, PDF, SVG and pictures over 4 MB are redirected to a signed URL
+ * (valid 7 days, the same for a whole hour so browsers and the CDN can cache it).
  * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {string} key
  */
 export async function s3FileRoute(req, res, key) {
@@ -149,8 +180,22 @@ export async function s3FileRoute(req, res, key) {
   const hour = new Date();
   hour.setUTCMinutes(0, 0, 0);
   const bucket = await s3Bucket(cfg);
+  const signed = presignUrl(cfg, { method: 'GET', bucket, key, expires: 7 * 24 * 3600, date: hour });
+  const type = PICTURE_TYPES[key.slice(key.lastIndexOf('.') + 1)];
+  if (type && req.method === 'GET') {
+    const data = await readPicture(signed);
+    if (data) {
+      res.statusCode = 200;
+      res.setHeader('Content-Type', type);
+      res.setHeader('Content-Length', String(data.length));
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=2592000');
+      res.end(data);
+      return;
+    }
+  }
   res.statusCode = 302;
-  res.setHeader('Location', presignUrl(cfg, { method: 'GET', bucket, key, expires: 7 * 24 * 3600, date: hour }));
+  res.setHeader('Location', signed);
   res.setHeader('Cache-Control', 'public, max-age=1800, s-maxage=3600');
   res.end();
 }

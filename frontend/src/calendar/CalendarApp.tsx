@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
-import { cn } from "../lib/utils";
+import { useNavigate, useSearchParams } from "react-router";
+import { inApp } from "../lib/app-mode";
+import { useRefresh } from "../lib/refresh";
+import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { SuiteGate, useSuite } from "../suite/session";
-import { QuickRow, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
+import { HeaderTabs, QuickLink, QuickRow, SuiteHeader, SuiteShell, SuiteSidebar, useWide } from "../suite/SuiteShell";
 import { Button, IconButton, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { AGENDA_DAYS, AgendaView } from "./AgendaView";
 import { BookingLinksModal } from "./BookingLinks";
-import { CalendarSettingsModal, HolidaysModal, LayerModal, RoomsModal, SyncModal } from "./dialogs";
+import { HolidaysModal, LayerModal, RoomsModal, SyncModal } from "./dialogs";
 import { EventDetails, ScopeDialog } from "./EventDetails";
 import EventModal, { type Scope } from "./EventModal";
 import { Check, errorText } from "./form";
@@ -20,6 +22,7 @@ import { SidebarContent, SyncCard } from "./Sidebar";
 import { useT } from "./strings";
 import TaskModal from "./TaskModal";
 import { TasksView } from "./TasksView";
+import { taskPrefs } from "./task-prefs";
 import { TimeGrid, eventTitle, type Move } from "./TimeGrid";
 import { DAY, MINUTE, addMonths, dateText, fmt, fromWall, hm, parseWall, startOfDay, startOfMonth, startOfWeek, toWall, wallText } from "./time";
 import type { CalItem, CalSettings, Calendar, EventKind, MailResult, Me, Prefill, View } from "./types";
@@ -44,7 +47,7 @@ export type Dialog =
   | { type: "edit"; e: Placed; scope: Scope }
   | { type: "move"; m: Move }
   | { type: "layer"; calendar?: Calendar }
-  | { type: "holidays" | "sync" | "booking" | "rooms" | "settings" }
+  | { type: "holidays" | "sync" | "booking" | "rooms" }
   | null;
 
 export default function CalendarApp() {
@@ -105,12 +108,18 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const { call, toast } = useSuite();
   const s = me.settings;
   const tz = s.timezone;
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [now, setNow] = useState(() => toWall(Date.now(), tz));
-  const [view, setViewState] = useState<View>(() => {
-    const v = params.get("view") as View;
-    return VIEWS.some(([x]) => x === v) ? v : window.innerWidth < 640 && s.default_view === "week" ? "day" : s.default_view;
-  });
+  const asked = params.get("view");
+  const viewOf = (v: string | null): View => VIEWS.find(([x]) => x === v)?.[0] ?? (window.innerWidth < 640 && s.default_view === "week" ? "day" : s.default_view);
+  const [view, setViewState] = useState<View>(() => viewOf(asked));
+  // The Calendar and Tasks buttons of the mobile app change the address while this page stays open.
+  const [seen, setSeen] = useState(asked);
+  if (asked !== seen) {
+    setSeen(asked);
+    if (asked || view === "tasks") setViewState(viewOf(asked));
+  }
   const [anchor, setAnchor] = useState(() => parseWall(params.get("date") || "") || startOfDay(toWall(Date.now(), tz)));
   const [items, setItems] = useState<CalItem[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -169,6 +178,11 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     };
   }, [refresh]);
 
+  useRefresh(() => {
+    refresh();
+    return call<Me>("calendar/me").then((m) => setMe(() => m), () => toast(t("The events could not be loaded."), "err"));
+  });
+
   const placed = useMemo(() => place(items, me.calendars, tz), [items, me.calendars, tz]);
   const reminder = useReminders(me, version);
 
@@ -224,6 +238,14 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   }, [google]);
 
   const setView = (v: View) => setViewState(v);
+  const wide = useWide();
+  const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={() => today()} />;
+  // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
+  const simple = inApp && view === "tasks";
+  const views = VIEWS.filter(([v]) => !inApp || v !== "tasks").map(([v, label]) => [v, t(label)] as const);
+  const boss = !!me.user.boss;
+  // The others only receive their own tasks: there is nothing to choose.
+  const [mine, setMine] = useState(() => boss && taskPrefs().mine);
   const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
   const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
   const openDay = (d: number) => {
@@ -231,7 +253,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     setView("day");
   };
 
-  const newEvent = (a?: number, b?: number, allDay = false, kind: EventKind = view === "tasks" ? "task" : "event") => {
+  const newEvent = (a?: number, b?: number, allDay = false, kind: EventKind = view === "tasks" ? "task" : "event", team = false) => {
     let start = a;
     if (start === undefined) {
       // Next half hour today, or the start of the working day of the period shown.
@@ -243,7 +265,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     // A task lasts a day unless a time was picked on the grid.
     if (kind === "task" && a === undefined) allDay = true;
     // For whole days the form shows the last day included.
-    setDialog({ type: "new", prefill: { kind, video_url: kind === "meeting" ? s.video_link || "auto" : "", start: wallText(start), end: wallText(!allDay ? end : a === undefined ? start : end - DAY), all_day: allDay } });
+    setDialog({ type: "new", prefill: { kind, team, video_url: kind === "meeting" ? s.video_link || "auto" : "", start: wallText(start), end: wallText(!allDay ? end : a === undefined ? start : end - DAY), all_day: allDay } });
   };
 
   const saved = (r?: { mail?: MailResult; text?: string }) => {
@@ -344,35 +366,58 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            cta={{
+            cta={simple ? {
+              label: t("New task"),
+              icon: "plus",
+              ...(boss
+                ? {
+                    menu: [
+                      { label: t("Task for me"), hint: t("Only you see it"), icon: "user", onClick: () => newEvent() },
+                      { label: t("Task for the team"), hint: t("For everyone or for the people you choose"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "task", true) },
+                    ],
+                  }
+                : { onClick: () => newEvent() }),
+            } : {
               label: t("Create"),
               icon: "plus",
               menu: [
                 { label: t("Event"), hint: t("On your calendar"), icon: "calendar", onClick: () => newEvent(undefined, undefined, false, "event") },
                 { label: t("Meeting"), hint: t(me.google.connected ? "With guests and a Google Meet link" : "With guests and a video link"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "meeting") },
-                { label: t("Task"), hint: t("Action plan with a checklist for the team"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
+                { label: t("Task"), hint: t(boss ? "For you or for the team, with a checklist" : "To do, with a checklist"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
               ],
             }}
-            title={view === "tasks" ? <h1 className="truncate">{t("Tasks")}</h1> : <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={today} />}
+            title={<h1 className="truncate">{view === "tasks" ? t("Tasks") : wide ? period : t("Calendar")}</h1>}
             actions={
-              <>
-                {view !== "tasks" && <Steps onStep={step} onToday={today} />}
-                <ViewTabs view={view} onChange={setView} className="max-sm:hidden" />
-              </>
+              wide && (
+                <>
+                  {view !== "tasks" && <Steps onStep={step} onToday={today} />}
+                  {!simple && <ViewTabs views={views} view={view} onChange={setView} />}
+                </>
+              )
+            }
+            tabs={
+              simple ? boss && (
+                <HeaderTabs label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => setMine(v === "mine")} />
+              ) : (
+                <HeaderTabs label={t("View")} tabs={views} value={view} onChange={setView} />
+              )
             }
             settings={{
-              onAllSettings: () => setDialog({ type: "settings" }),
+              onAllSettings: () => void navigate("/mail/settings/calendar"),
               onConnect: () => setDialog({ type: "sync" }),
               children: (
-                <QuickRow icon="calendar" label={t("Week starts on")}>
-                  <select aria-label={t("Week starts on")} value={s.week_start} onChange={(e) => void saveSettings({ week_start: Number(e.target.value) as 0 | 1 | 6 })} className="h-8 cursor-pointer rounded-lg bg-raised px-1 text-sm font-medium text-brand-600 outline-none">
-                    {[1, 0, 6].map((d) => (
-                      <option key={d} value={d}>
-                        {fmt(Date.UTC(2023, 0, 1 + d), locale, { weekday: "long" })}
-                      </option>
-                    ))}
-                  </select>
-                </QuickRow>
+                <>
+                  {inApp && <QuickLink icon="language" label={t("Language, theme and notifications")} onClick={() => void navigate("/mail/settings")} />}
+                  <QuickRow icon="calendar" label={t("Week starts on")}>
+                    <select aria-label={t("Week starts on")} value={s.week_start} onChange={(e) => void saveSettings({ week_start: Number(e.target.value) as 0 | 1 | 6 })} className="h-8 cursor-pointer rounded-lg bg-raised px-1 text-sm font-medium text-brand-600 outline-none">
+                      {[1, 0, 6].map((d) => (
+                        <option key={d} value={d}>
+                          {fmt(Date.UTC(2023, 0, 1 + d), locale, { weekday: "long" })}
+                        </option>
+                      ))}
+                    </select>
+                  </QuickRow>
+                </>
               ),
             }}
           >
@@ -388,11 +433,14 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className={MAIN} aria-busy={state === "loading"}>
+        <main className={cn(MAIN, view === "month" && "max-lg:pb-20")} aria-busy={state === "loading"}>
           <section className={cn(cardCls, CARD, "flex flex-col")}>
-          <div className="shrink-0 border-b border-fg/[0.07] p-2 sm:hidden">
-            <ViewTabs view={view} onChange={setView} />
-          </div>
+          {!wide && view !== "tasks" && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">
+              <div className="min-w-0">{period}</div>
+              <Steps onStep={step} onToday={today} />
+            </div>
+          )}
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -403,13 +451,12 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               </Notice>
             </div>
           )}
-          {state === "loading" && <span className="absolute inset-x-0 top-0 z-20 h-0.5 animate-pulse bg-brand" />}
           {view === "tasks" ? (
-            <TasksView calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} onChanged={refresh} />
+            <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onCreate={simple ? undefined : () => newEvent()} onChanged={refresh} />
           ) : view === "month" ? (
             <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
           ) : view === "agenda" ? (
-            state === "loading" && !placed.length ? null : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
+            state === "loading" && !placed.length ? <div className="grid flex-1 place-items-center"><Spinner /></div> : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
           ) : (
             <TimeGrid
               key={view}
@@ -417,7 +464,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               days={days}
               items={placed}
               now={now}
-              tz={tz}
               workStart={s.work_start}
               onCreate={newEvent}
               onOpen={(e) => setDialog({ type: "open", e })}
@@ -431,7 +477,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 
       {dialog?.type === "new" && dialog.prefill.kind === "task" && <TaskModal me={me} prefill={dialog.prefill} onClose={close} onSaved={(r) => saved({ ...r, text: t("Task saved") })} />}
       {dialog?.type === "new" && dialog.prefill.kind !== "task" && <EventModal me={me} prefill={dialog.prefill} onClose={close} onTask={(prefill) => setDialog({ type: "new", prefill })} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
-      {dialog?.type === "open" && <EventDetails e={dialog.e} calendar={me.calendars.find((c) => c.id === dialog.e.calendar_id)} mail={me.mail} onClose={close} onEdit={() => edit(dialog.e)} onChanged={saved} onUpdate={updated} />}
+      {dialog?.type === "open" && <EventDetails e={dialog.e} people={me.people} calendar={me.calendars.find((c) => c.id === dialog.e.calendar_id)} mail={me.mail} onClose={close} onEdit={() => edit(dialog.e)} onChanged={saved} onUpdate={updated} />}
       {dialog?.type === "scope" && <ScopeDialog title={t("Which events do you want to edit?")} onClose={close} onPick={(scope) => setDialog({ type: "edit", e: dialog.e, scope })} />}
       {dialog?.type === "edit" && dialog.e.kind === "task" && <TaskModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Task saved") })} />}
       {dialog?.type === "edit" && dialog.e.kind !== "task" && <EventModal me={me} event={dialog.e} scope={dialog.scope} onClose={close} onSaved={(r) => saved({ ...r, text: t("Event saved") })} />}
@@ -439,7 +485,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       {dialog?.type === "layer" && <LayerModal me={me} calendar={dialog.calendar} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "holidays" && <HolidaysModal me={me} onClose={close} setCalendars={setCalendars} />}
       {dialog?.type === "sync" && <SyncModal me={me} onClose={close} setCalendars={setCalendars} setGoogle={(google) => setMe((m) => m && { ...m, google })} />}
-      {dialog?.type === "settings" && <CalendarSettingsModal me={me} onClose={close} save={saveSettings} onRooms={() => setDialog({ type: "rooms" })} />}
       {dialog?.type === "rooms" && <RoomsModal onClose={close} onChange={(resources) => setMe((m) => m && { ...m, resources })} />}
       {dialog?.type === "booking" && <BookingLinksModal me={me} onClose={close} />}
       {reminder}
@@ -448,13 +493,13 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 }
 
 /** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
-function ViewTabs({ view, onChange, className }: { view: View; onChange: (v: View) => void; className?: string }) {
+function ViewTabs({ views, view, onChange }: { views: (readonly [View, string])[]; view: View; onChange: (v: View) => void }) {
   const t = useT();
   return (
-    <div role="group" aria-label={t("View")} className={cn("flex h-10 items-center rounded-lg border border-fg/10 bg-surface p-1", className)}>
-      {VIEWS.map(([v, label]) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors max-xl:px-2.5 max-sm:flex-1 max-sm:px-1", view === v ? "bg-brand text-white" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}>
-          {t(label)}
+    <div role="group" aria-label={t("View")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 bg-surface p-1">
+      {views.map(([v, label]) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onChange(v)} className={cn("h-full whitespace-nowrap px-3 text-[13px] font-medium max-xl:px-2.5", menuLine(view === v))}>
+          {label}
         </button>
       ))}
     </div>
@@ -478,6 +523,7 @@ function Steps({ onStep, onToday }: { onStep: (n: number) => void; onToday: () =
 function Period({ view, from, anchor, now, first, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onToday: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
+  const wide = useWide();
   const [open, setOpen] = useState(false);
   // The header clips what is longer than a line, so the month is placed on the window.
   const [at, setAt] = useState<{ top: number; insetInlineStart: number }>();
@@ -487,22 +533,30 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
   const label = view === "day" ? fmt(anchor, locale, { day: "numeric", month: "long", year: "numeric" }) : fmt(shown, locale, { month: "long", year: "numeric" });
   return (
     <div ref={ref}>
-      <h1>
-        <button
-          type="button"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
-            setOpen(!open);
-          }}
-          aria-expanded={open}
-          className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
-        >
-          <span className="truncate first-letter:uppercase max-xl:hidden">{label}</span>
-          <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
-          <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
-        </button>
-      </h1>
+      <button
+        type="button"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
+          setOpen(!open);
+        }}
+        aria-expanded={open}
+        className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
+      >
+        {view === "day" && !wide ? (
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span className="first-letter:uppercase">{fmt(anchor, locale, { weekday: "short" })}</span>
+            <span className={cn("grid h-7 min-w-7 place-items-center rounded-md px-1 tabular-nums", anchor === startOfDay(now) && "bg-brand text-white")}>{new Date(anchor).getUTCDate()}</span>
+            <span className="truncate max-[359px]:hidden">{fmt(anchor, locale, { month: "short" })}</span>
+          </span>
+        ) : (
+          <>
+            <span className="truncate first-letter:uppercase max-xl:hidden">{label}</span>
+            <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
+          </>
+        )}
+        <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
+      </button>
       {open && (
         <div style={at} className="fixed z-40 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm font-normal tracking-normal shadow-xl">
           <MiniMonth

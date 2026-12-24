@@ -1,6 +1,10 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
+import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
+import { Spokes } from "../components/Spokes";
+import { useMove } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { I } from "./icons";
+import { useLang } from "./lang";
 import { useSuiteT } from "./strings";
 
 export const fieldCls =
@@ -14,6 +18,11 @@ export function Input({ className, ...p }: InputHTMLAttributes<HTMLInputElement>
   return <input {...p} className={merge(fieldCls, className)} />;
 }
 
+/** Phone number with the country prefix. In a Field, give both the same `htmlFor` and `id`. */
+export function PhoneField(p: Omit<PhoneInputProps, "lang" | "className">) {
+  return <PhoneInput {...p} lang={useLang()} className={cn(fieldCls, "focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]")} />;
+}
+
 export function Button({ variant = "outline", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "outline" | "ghost" | "danger" }) {
   return (
     <button
@@ -23,8 +32,8 @@ export function Button({ variant = "outline", className, ...p }: ButtonHTMLAttri
         cn(
           "inline-flex h-10 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
           variant === "primary" && "bg-brand text-white hover:bg-brand-600",
-          variant === "outline" && "border border-fg/10 bg-surface text-fg hover:bg-fg/[0.03]",
-          variant === "ghost" && "text-fg/70 hover:bg-fg/5 hover:text-fg",
+          variant === "outline" && "border border-fg/10 bg-surface text-fg hover:border-brand/30 hover:bg-brand/10",
+          variant === "ghost" && "text-fg/70 hover:bg-brand/10 hover:text-fg",
           variant === "danger" && "border border-brand/20 bg-surface text-brand-600 hover:bg-brand hover:text-white",
         ),
         className,
@@ -41,7 +50,7 @@ export function IconButton({ icon, label, active, className, ...p }: ButtonHTMLA
       aria-label={label}
       {...p}
       className={merge(
-        cn("h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent", !/(^|\s)hidden(\s|$)/.test(className ?? "") && "grid", active ? "text-brand-600" : "text-fg/60"),
+        cn("h-9 w-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-brand/10 hover:text-fg disabled:opacity-30 disabled:hover:bg-transparent", !/(^|\s)hidden(\s|$)/.test(className ?? "") && "grid", active ? "text-brand-600" : !/(^|\s)text-/.test(className ?? "") && "text-fg/60"),
         className,
       )}
     >
@@ -66,13 +75,16 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
   );
 }
 
-export function Field({ label, hint, error, children }: { label: string; hint?: ReactNode; error?: string; children: ReactNode }) {
+/** The label wraps its field, or points to it with `htmlFor` when the field has several controls. */
+export function Field({ label, hint, error, htmlFor, children }: { label: string; hint?: ReactNode; error?: string; htmlFor?: string; children: ReactNode }) {
+  const Box = htmlFor ? "div" : "label";
+  const Title = htmlFor ? "label" : "span";
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-fg/75">{label}</span>
+    <Box className="block">
+      <Title htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-fg/75">{label}</Title>
       {children}
       {error ? <span className="mt-1.5 block text-xs text-danger">{error}</span> : hint ? <span className="mt-1.5 block text-xs text-fg/55">{hint}</span> : null}
-    </label>
+    </Box>
   );
 }
 
@@ -87,7 +99,11 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "info"; 
 
 export function Spinner({ className }: { className?: string }) {
   const t = useSuiteT();
-  return <span className={merge("h-6 w-6 animate-spin rounded-full border-2 border-fg/15 border-t-brand", className)} role="status" aria-label={t("Loading")} />;
+  return (
+    <span className={merge("inline-block h-6 w-6 text-fg/50", className)} role="status" aria-label={t("Loading")}>
+      <Spokes className="h-full w-full" />
+    </span>
+  );
 }
 
 const AVATAR_COLORS = ["bg-[#c8161a]", "bg-[#257de0]", "bg-[#0c8574]", "bg-[#b45309]", "bg-[#8a4a9e]", "bg-[#3a57b0]"];
@@ -144,6 +160,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 /** Dialog on large screens, bottom sheet on phones. */
 export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const t = useSuiteT();
+  const root = useMove<HTMLDivElement>();
   const panel = useRef<HTMLDivElement>(null);
   const cb = useRef(onClose);
   cb.current = onClose;
@@ -167,14 +184,14 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
     };
   }, []);
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface text-fg shadow-2xl outline-none sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
+    <div ref={root} data-fit="" className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
+      <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div ref={panel} data-move="up" data-dialog="" tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface text-fg shadow-2xl outline-none sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-fg/[0.06] py-3.5 pe-4 ps-5">
           <h2 className="truncate font-semibold">{title}</h2>
           <IconButton icon="x" label={t("Close")} onClick={onClose} />
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-5">{children}</div>
         {footer && <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
       </div>
     </div>

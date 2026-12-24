@@ -2,6 +2,10 @@ export function cn(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
 
+/** Look of a menu line in the admin, Mail and Calendar: a round red frame under the pointer, a stronger one when selected. */
+export const menuLine = (active?: boolean) =>
+  cn("rounded-full transition-colors", active ? "bg-brand/15 font-medium text-fg dark:bg-brand/30" : "text-fg/65 hover:bg-brand/10 hover:text-fg dark:hover:bg-brand/20");
+
 export function paragraphs(text: string | undefined | null): string[] {
   return (text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 }

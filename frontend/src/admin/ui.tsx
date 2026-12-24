@@ -15,8 +15,11 @@ import {
 import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
 import type { Lang } from "../lib/types";
+import { useMove } from "../lib/motion";
 import { cn } from "../lib/utils";
-import { tr, trNode, uiLocale } from "./i18n";
+import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
+import { Spokes } from "../components/Spokes";
+import { tr, trNode, uiLang, uiLocale } from "./i18n";
 import { Icon } from "./icons";
 
 export const ADMIN_LANGS: { code: Lang; label: string; short: string }[] = [
@@ -53,8 +56,8 @@ export function Button({
         size === "sm" ? "h-8 px-3 text-[13px]" : "h-10 px-4 text-sm",
         variant === "primary" && "bg-brand text-white hover:bg-brand-600",
         variant === "dark" && "bg-ink text-white hover:bg-ink-4",
-        variant === "secondary" && "border border-fg/10 bg-surface text-fg hover:bg-fg/[0.03]",
-        variant === "ghost" && "text-fg/70 hover:bg-fg/5 hover:text-fg",
+        variant === "secondary" && "border border-fg/10 bg-surface text-fg hover:border-brand/30 hover:bg-brand/10",
+        variant === "ghost" && "text-fg/70 hover:bg-brand/10 hover:text-fg",
         variant === "danger" && "border border-brand/20 bg-surface text-brand-600 hover:bg-brand hover:text-white",
         className,
       )}
@@ -72,7 +75,7 @@ export function IconButton({ icon, label, className, ...rest }: ButtonHTMLAttrib
       title={tr(label)}
       aria-label={tr(label)}
       {...rest}
-      className={cn("grid h-8 w-8 place-items-center rounded-lg text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-30", className)}
+      className={cn("grid h-8 w-8 place-items-center rounded-full text-fg/55 transition-colors hover:bg-brand/10 hover:text-fg disabled:opacity-30", className)}
     >
       <Icon name={icon} className="h-4 w-4" />
     </button>
@@ -80,12 +83,7 @@ export function IconButton({ icon, label, className, ...rest }: ButtonHTMLAttrib
 }
 
 export function Spinner({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={cn("animate-spin", className)} aria-hidden="true">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="3" />
-      <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
+  return <Spokes className={className} />;
 }
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
@@ -196,13 +194,18 @@ export function Input({ className, dir, ...rest }: InputHTMLAttributes<HTMLInput
   return <input {...rest} dir={dir} className={cn(sized(className), "h-10", dir === "rtl" && "font-arabic", className)} />;
 }
 
+/** Phone number with the country prefix. The country is Morocco until another one is picked. */
+export function PhoneField({ className, ...rest }: Omit<PhoneInputProps, "lang">) {
+  return <PhoneInput autoComplete="off" {...rest} lang={uiLang()} className={cn(inputBase, "h-10 focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]", className)} />;
+}
+
 export function Textarea({ className, dir, rows = 4, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea {...rest} dir={dir} rows={rows} className={cn(inputBase, "resize-y py-2.5 leading-relaxed", dir === "rtl" && "font-arabic", className)} />;
 }
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...rest} className={cn(sized(className), "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pe-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")" }}>
+    <select {...rest} className={cn(sized(className), "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pe-9 rtl:bg-[left_10px_center]", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")" }}>
       {children}
     </select>
   );
@@ -241,10 +244,12 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 }
 
 /** Language tabs used by every translated form. `missing` shows how many fields are empty per language. */
-export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: (l: Lang) => void; missing?: Partial<Record<Lang, number>> }) {
+/** `extra`: languages the website does not have (Darija, for the chat assistant). */
+export function LangTabs<T extends string = Lang>({ value, onChange, missing, extra = [] }: { value: T; onChange: (l: T) => void; missing?: Partial<Record<T, number>>; extra?: { code: T; label: string }[] }) {
+  const tabs = [...(ADMIN_LANGS as unknown as { code: T; label: string }[]), ...extra];
   return (
     <div className="inline-flex rounded-xl bg-fg/[0.05] p-1" role="tablist">
-      {ADMIN_LANGS.map((l) => (
+      {tabs.map((l) => (
         <button
           key={l.code}
           type="button"
@@ -256,7 +261,7 @@ export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: 
             value === l.code ? "bg-surface text-fg shadow-sm" : "text-fg/55 hover:text-fg",
           )}
         >
-          <span className={l.code === "ar" ? "font-arabic" : ""}>{l.label}</span>
+          <span className={/^ar/.test(l.code) ? "font-arabic" : ""}>{l.label}</span>
           {!!missing?.[l.code] && (
             <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-amber-400/25 px-1 text-[10px] font-bold text-amber-800" title={tr("{n} empty field(s)", { n: missing[l.code] ?? 0 })}>
               {missing[l.code]}
@@ -270,9 +275,15 @@ export function LangTabs({ value, onChange, missing }: { value: Lang; onChange: 
 
 /* ------------------------------------------------------------------ modal */
 
-export function Modal({ open, onClose, title, children, footer, size = "md" }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl" }) {
+type ModalProps = { onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl" };
+
+export function Modal({ open, ...p }: ModalProps & { open: boolean }) {
+  return open ? <ModalBox {...p} /> : null;
+}
+
+function ModalBox({ onClose, title, children, footer, size = "md" }: ModalProps) {
+  const root = useMove<HTMLDivElement>();
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -281,38 +292,32 @@ export function Modal({ open, onClose, title, children, footer, size = "md" }: {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
+  }, [onClose]);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            initial={{ y: 24, opacity: 0, scale: 0.98 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 24, opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className={cn(
-              "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl",
-              size === "sm" && "sm:max-w-md",
-              size === "md" && "sm:max-w-xl",
-              size === "lg" && "sm:max-w-3xl",
-              size === "xl" && "sm:max-w-6xl",
-            )}
-          >
-            <header className="flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4">
-              <h3 className="font-semibold">{trNode(title)}</h3>
-              <IconButton icon="x" label={tr("Close")} onClick={onClose} />
-            </header>
-            <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-            {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div ref={root} data-fit="" className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6">
+      <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div
+        data-move="up"
+        data-dialog=""
+        role="dialog"
+        aria-modal="true"
+        className={cn(
+          "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl",
+          size === "sm" && "sm:max-w-md",
+          size === "md" && "sm:max-w-xl",
+          size === "lg" && "sm:max-w-3xl",
+          size === "xl" && "sm:max-w-6xl",
+        )}
+      >
+        <header className="flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4">
+          <h3 className="font-semibold">{trNode(title)}</h3>
+          <IconButton icon="x" label={tr("Close")} onClick={onClose} />
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-5">{children}</div>
+        {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-fg/[0.06] bg-fg/[0.015] px-5 py-3">{footer}</footer>}
+      </div>
+    </div>
   );
 }
 
@@ -412,6 +417,7 @@ const ERRORS: Record<string, string> = {
   order_closed: "This booking is closed: its price and status cannot change any more.",
   offer_already_used: "This offer has already been used.",
   too_many_recipients: "Too many recipients at once.",
+  no_contact_mailbox: "The mailbox contact@psiprod.com does not exist or is turned off. Create it in Mail accounts first.",
   server_error: "Server error. Please try again.",
 };
 

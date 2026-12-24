@@ -4,24 +4,30 @@
  * Keep in sync with frontend/src/admin/roles.ts.
  *
  *   admin      everything, including users
- *   finance    commercial module (sales, purchases, stock, payments, statistics), staff
+ *   finance    commercial module (sales, purchases, stock, payments, statistics, settings), staff
+ *   commercial salesperson: sales, purchases, website messages and live chat, nothing else
  *   hr         recruitment (job openings, applications), staff, inbox
  *   editor     content writer: website content, blog, pages, texts
- *   marketing  blog, website texts & pages, SEO, marketing tools, offers, analytics, inbox
+ *   marketing  content, blog, website texts & pages, SEO, marketing tools, offers, analytics
+ *
+ * The commercial module has four sections: "biz" (sales and purchases), "stock" (catalogue and stock),
+ * "reports" (statistics, revenue and profit) and "bizsettings" (company settings and templates).
+ * The inbox has three: "inbox" (messages and live chat), "tickets" (complaints) and "chatbot" (chat assistant settings).
  *
  * Services booked online (orders) are open to finance and marketing.
  */
 import { HttpError } from './http.js';
 
-export const ROLES = /** @type {const} */ (['admin', 'finance', 'hr', 'editor', 'marketing']);
+export const ROLES = /** @type {const} */ (['admin', 'finance', 'commercial', 'hr', 'editor', 'marketing']);
 
 /** @type {Record<string, string[]>} */
 export const ROLE_SECTIONS = {
   admin: ['*'],
-  finance: ['biz', 'orders', 'staff', 'media'],
-  hr: ['careers', 'staff', 'inbox', 'media'],
+  finance: ['biz', 'stock', 'reports', 'bizsettings', 'orders', 'staff', 'media'],
+  commercial: ['biz', 'inbox'],
+  hr: ['careers', 'staff', 'inbox', 'tickets', 'chatbot', 'media'],
   editor: ['content', 'blog', 'website', 'media'],
-  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'orders', 'analytics', 'inbox'],
+  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'orders', 'analytics'],
 };
 
 /** Sections every signed-in user can use. */
@@ -59,7 +65,7 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   referrals: 'marketing',
   orders: 'orders',
   chat: 'inbox',
-  tickets: 'inbox',
+  tickets: 'tickets',
   faqs: 'website',
   qr: 'marketing',
   'staff-files': 'staff',
@@ -70,32 +76,38 @@ export const isRole = (/** @type {unknown} */ r) => typeof r === 'string' && /**
 
 /** @param {string | undefined | null} role @param {string} section */
 export function can(role, section) {
-  const list = ROLE_SECTIONS[role && isRole(role) ? role : 'admin'] || [];
+  // Accounts from before the roles have none: administrators. A role this version does not know opens nothing.
+  const list = ROLE_SECTIONS[role || 'admin'] || [];
   return list.includes('*') || list.includes(section);
 }
 
 /**
  * Section of an admin route, e.g. ['admin','biz','staff'] => 'staff'.
- * @param {string[]} seg
+ * @param {string[]} seg @param {string} [method]
  */
-export function sectionOf(seg) {
+export function sectionOf(seg, method = 'GET') {
   const first = seg[1] || '';
   if (OPEN.has(first)) return 'open';
   // Staff and HR documents (attestations, payslips) are open to finance and HR; contracts stay in "biz".
   if (first === 'biz' && (seg[2] === 'staff' || seg[2] === 'hr-documents')) return 'staff';
+  // Quotes and invoices read the catalogue and the settings: only the pages that change them are closed.
+  if (first === 'biz' && seg[2] === 'items' && (method !== 'GET' || seg[3])) return 'stock';
+  if (first === 'biz' && seg[2] === 'settings' && method !== 'GET') return 'bizsettings';
+  if (first === 'biz' && seg[2] === 'stats') return 'reports';
+  if (first === 'chat' && ['settings', 'unanswered', 'test'].includes(seg[2])) return 'chatbot';
   // Reading the media library is needed by every role that picks an image.
   return SECTION_OF[first] || 'admin';
 }
 
 /**
  * Throws 403 when the user's role cannot use this route.
- * GET media is open to every role (image pickers); staff is reachable from both finance and HR.
+ * GET media is open to every role (image pickers) and sales can add files (expense receipts); staff is reachable from both finance and HR.
  * @param {{ role?: string }} user @param {string[]} seg @param {string} method
  */
 export function requireSection(user, seg, method) {
-  const section = sectionOf(seg);
+  const section = sectionOf(seg, method);
   if (section === 'open') return;
-  if (section === 'media' && method === 'GET') return;
+  if (section === 'media' && (method === 'GET' || (method === 'POST' && can(user.role, 'biz')))) return;
   if (!can(user.role, section)) throw new HttpError(403, 'forbidden', { section });
 }
 

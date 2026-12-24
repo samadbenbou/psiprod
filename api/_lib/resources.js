@@ -84,7 +84,7 @@ export const RESOURCES = {
   },
   faqs: {
     // Questions answered by the website chat assistant (see chat.js); keywords help the matching.
-    fields: ['category', 'keywords', 'link', 'sort', 'active', ...tr('question', 'answer')],
+    fields: ['category', 'keywords', 'link', 'sort', 'active', ...tr('question', 'answer'), 'question_ary', 'answer_ary'],
     int: ['sort'], bool: ['active'], json: [], required: ['question_en'], order: 'sort ASC, id ASC', timestamps: true,
   },
   production_videos: {

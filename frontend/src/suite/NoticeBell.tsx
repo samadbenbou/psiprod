@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { setNotices } from "../lib/badges";
 import { cn } from "../lib/utils";
 import { enablePush, pushEnabled, pushSupported } from "../lib/push";
 import { I } from "./icons";
@@ -8,7 +9,7 @@ import { useSuite } from "./session";
 import { useSuiteT } from "./strings";
 import { Button, IconButton, useDismiss } from "./ui";
 
-type Notice = { id: number; change: "added" | "changed" | "done"; label: string; title: string; note?: string; by: string; when: string; age: number; unseen: boolean; url: string };
+type Notice = { id: number; kind: string; change: "added" | "changed" | "done"; label: string; title: string; note?: string; by: string; when: string; age: number; unseen: boolean; url: string };
 type Feed = { items: Notice[]; unseen: number };
 
 const EVERY = 60_000;
@@ -66,6 +67,7 @@ export function NoticeBell() {
         .then((r) => {
           if (!alive || opened.current) return;
           setFeed(r);
+          setNotices(r.items);
           const fresh = claim(user.id, r.items);
           if (!fresh.length) return;
           const show = (x: Notice[]) => [...fresh, ...x.filter((n) => !fresh.some((f) => f.id === n.id))].slice(0, POPUPS);
@@ -100,6 +102,7 @@ export function NoticeBell() {
     if (pushSupported() && Notification.permission !== "denied") pushEnabled().then((on) => setOffer(!on), () => {});
     if (!feed.unseen) return;
     setFeed({ ...feed, unseen: 0 });
+    setNotices(feed.items.map((n) => ({ ...n, unseen: false })));
     seen(feed.items[0].id);
   };
 
@@ -139,7 +142,7 @@ export function NoticeBell() {
       <IconButton icon="bell" label={t("Notifications")} aria-expanded={open} onClick={toggle} className={cn("h-10 w-10 lg:rounded-xl lg:border lg:border-fg/10 lg:bg-surface", open && "text-fg")} />
       {feed.unseen > 0 && <span className="pointer-events-none absolute -end-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-white">{feed.unseen}</span>}
       {open && (
-        <div className="fixed inset-x-3 top-16 z-50 flex max-h-[min(32rem,calc(100dvh-5rem))] flex-col rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96">
+        <div className="pop-in fixed inset-x-3 top-16 z-50 flex max-h-[min(32rem,calc(100dvh-5rem))] flex-col rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-96">
           <p className="px-3 pb-1.5 pt-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{t("Notifications")}</p>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {feed.items.map((n) => (

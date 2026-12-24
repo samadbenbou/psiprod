@@ -27,6 +27,9 @@ export type MailAttachment = { id: number; filename: string; mime_type: string; 
 
 export type EmailFull = Omit<EmailRow, "preview" | "has_attachments"> & {
   bcc_addresses: string;
+  category: string;
+  /** The sender announced a way to unsubscribe. */
+  can_unsubscribe: boolean;
   body_html: string | null;
   body_text: string | null;
   message_id: string | null;
@@ -35,14 +38,16 @@ export type EmailFull = Omit<EmailRow, "preview" | "has_attachments"> & {
 };
 
 export type Folder = { id: number; name: string; unread: number };
-export type FolderState = { counts: { inbox: number; spam: number; drafts: number; scheduled: number }; folders: Folder[] };
+export type FolderState = { counts: { inbox: number; promotions: number; social: number; spam: number; drafts: number; scheduled: number }; folders: Folder[] };
 export type ListState = FolderState & { messages: EmailRow[]; total: number; page: number; pages: number };
 
+/** Tabs of the inbox. */
+export type Category = "primary" | "promotions" | "social";
 export type Filter = "all" | "unread" | "read" | "starred";
 export type Search = { q: string; from: string; to: string; subject: string; after: string; before: string; has_attachment: string };
 export const EMPTY_SEARCH: Search = { q: "", from: "", to: "", subject: "", after: "", before: "", has_attachment: "" };
 
-export type MailAction = "read" | "unread" | "star" | "unstar" | "trash" | "delete" | "restore" | "inbox" | "archive" | "spam" | "not_spam" | "move";
+export type MailAction = "read" | "unread" | "star" | "unstar" | "trash" | "delete" | "restore" | "inbox" | "archive" | "spam" | "not_spam" | "move" | Category;
 
 export type Signature = { id: number; name: string; html_content: string; is_default: boolean };
 export type Contact = { id: number; name: string; email: string; phone: string; company: string; notes: string };

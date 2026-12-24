@@ -116,6 +116,8 @@ const LIST_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_a
 async function folderCounts(accountId) {
   const c = await one(
     `SELECT COUNT(*) FILTER (WHERE ${folderWhere('inbox')} AND is_read = false)::int AS inbox,
+            COUNT(*) FILTER (WHERE ${folderWhere('inbox')} AND is_read = false AND category = 'promotions')::int AS promotions,
+            COUNT(*) FILTER (WHERE ${folderWhere('inbox')} AND is_read = false AND category = 'social')::int AS social,
             COUNT(*) FILTER (WHERE ${folderWhere('spam')} AND is_read = false)::int AS spam,
             COUNT(*) FILTER (WHERE ${folderWhere('drafts')})::int AS drafts,
             COUNT(*) FILTER (WHERE ${folderWhere('scheduled')})::int AS scheduled
@@ -140,6 +142,8 @@ function listWhere(qs, accountId) {
   const where = ['account_id = $1'];
   if (folder === 'custom') where.push(`folder = 'custom' AND is_deleted = false AND folder_id = ${p(Number(qs.folder_id) || 0)}`);
   else where.push(folderWhere(folder));
+
+  if (folder === 'inbox' && qs.category !== undefined) where.push(`category = ${p(qs.category === 'primary' ? '' : str(qs.category))}`);
 
   const filter = str(qs.filter);
   if (filter === 'unread') where.push('is_read = false');
@@ -193,7 +197,7 @@ async function listMessages(req, res, account) {
 }
 
 const FULL_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_addresses, bcc_addresses, subject, body_html, body_text, is_read, is_starred, is_deleted, is_spam,
-  folder, folder_id, message_id, in_reply_to, resend_id, created_at, scheduled_send_at, send_error`;
+  folder, folder_id, category, (unsub_url <> '' OR unsub_mail <> '') AS can_unsubscribe, message_id, in_reply_to, resend_id, created_at, scheduled_send_at, send_error`;
 
 /**
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
@@ -272,10 +276,17 @@ async function applyAction(accountId, ids, action, folderId) {
     await query(
       `INSERT INTO mail_spam_rules (account_id, address, is_spam)
        SELECT DISTINCT account_id, lower(from_address), $3::boolean FROM mail_messages WHERE ${mine} AND direction = 'inbound'
-       ON CONFLICT (account_id, address) DO UPDATE SET is_spam = EXCLUDED.is_spam`,
+       ON CONFLICT (account_id, address) DO UPDATE SET is_spam = EXCLUDED.is_spam, personal = false`,
       [accountId, ids, spam],
     );
     return run(`UPDATE mail_messages SET folder = $3, is_spam = $4, is_archived = false, is_deleted = false, folder_id = NULL WHERE ${mine} AND direction = 'inbound'`, [spam ? 'spam' : 'inbox', spam]);
+  }
+  if (action === 'primary' || action === 'promotions' || action === 'social') {
+    // Remember the senders, and move their other messages with these ones.
+    const category = action === 'primary' ? '' : action;
+    const senders = (await rows(`SELECT DISTINCT lower(from_address) AS a FROM mail_messages WHERE ${mine} AND direction = 'inbound'`, [accountId, ids])).map((r) => r.a);
+    await query('INSERT INTO mail_category_rules (account_id, address, category) SELECT $1, unnest($2::text[]), $3 ON CONFLICT (account_id, address) DO UPDATE SET category = EXCLUDED.category', [accountId, senders, category]);
+    return (await query(`UPDATE mail_messages SET category = $3 WHERE account_id = $1 AND direction = 'inbound' AND lower(from_address) = ANY($2::text[])`, [accountId, senders, category])).rowCount || 0;
   }
   if (action === 'move') {
     if (!(await one('SELECT id FROM mail_folders WHERE id = $1 AND account_id = $2', [folderId, accountId]))) fail(404, 'folder_not_found');
@@ -420,9 +431,19 @@ export async function sendRoute(req, res, account) {
 
   const always = str(await scalar('SELECT always_bcc FROM mail_settings WHERE account_id = $1', [account.id]));
   if (always && ![...to, ...cc, ...bcc].includes(always)) bcc.push(always);
-  if (!(await rateLimit('mail_send', String(account.id), 60, 3600))) fail(429, 'too_many_requests');
-
   const inReplyTo = clip(str(input.in_reply_to).replace(/[\r\n]/g, '').trim(), 500);
+  const sent = await deliver(account, { to, cc, bcc, subject, text, html, inReplyTo, at });
+  if (Number(input.draft_id)) await query(`DELETE FROM mail_messages WHERE id = $1 AND account_id = $2 AND folder = 'drafts'`, [Number(input.draft_id), account.id]);
+  return sendJson(res, 201, { ok: true, id: sent.id, provider_id: sent.resendId, scheduled_at: at ? at.toISOString() : null });
+}
+
+/**
+ * Sends a message whose fields are already checked, and keeps it in the Sent (or Scheduled) folder of the mailbox.
+ * @param {{ id: number, email: string, display_name: string }} account
+ * @param {{ to: string[], cc?: string[], bcc?: string[], subject: string, text: string, html: string, inReplyTo: string, at?: Date | null }} m
+ */
+export async function deliver(account, { to, cc = [], bcc = [], subject, text, html, inReplyTo, at = null }) {
+  if (!(await rateLimit('mail_send', String(account.id), 60, 3600))) fail(429, 'too_many_requests');
   const data = await resend('POST', '', {
     from: fromHeader(account),
     to,
@@ -440,8 +461,7 @@ export async function sendRoute(req, res, account) {
      VALUES ($1, 'outbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, true, $11, $12) RETURNING id`,
     [account.id, account.email, to.join(', '), cc.join(', '), bcc.join(', '), subject, text, html || null, resendId, inReplyTo || null, at ? 'scheduled' : 'sent', at ? utc(at) : null],
   );
-  if (Number(input.draft_id)) await query(`DELETE FROM mail_messages WHERE id = $1 AND account_id = $2 AND folder = 'drafts'`, [Number(input.draft_id), account.id]);
-  return sendJson(res, 201, { ok: true, id: row.id, provider_id: resendId, scheduled_at: at ? at.toISOString() : null });
+  return { id: /** @type {number} */ (row.id), resendId };
 }
 
 /** Cancel at the mail service, then turn the message back into a draft. @param {number} accountId @param {{ id: number, resend_id: string }} m */

@@ -220,7 +220,7 @@ export function isPublicIp(ip) {
 }
 
 /** The address is checked at connection time, so a name cannot switch to a private address after the check. */
-const safeLookup = (/** @type {string} */ host, /** @type {any} */ options, /** @type {any} */ cb) => {
+export const safeLookup = (/** @type {string} */ host, /** @type {any} */ options, /** @type {any} */ cb) => {
   dns.lookup(host, { ...options, all: true }, (err, list) => {
     if (err) return cb(err);
     const ok = /** @type {dns.LookupAddress[]} */ (/** @type {unknown} */ (list)).filter((a) => isPublicIp(a.address));
@@ -229,13 +229,13 @@ const safeLookup = (/** @type {string} */ host, /** @type {any} */ options, /** 
   });
 };
 
-/** webcal:// and https:// links only. @param {string} link @returns {string | null} */
-export function calendarUrl(link) {
+/** webcal:// and https:// links only. @param {string} link @param {number} [max] @returns {string | null} */
+export function calendarUrl(link, max = 1000) {
   try {
     const u = new URL(link.trim().replace(/^webcals?:\/\//i, 'https://'));
     if (u.protocol !== 'https:' || u.username || u.password || (u.port && u.port !== '443')) return null;
     if (net.isIP(u.hostname.replace(/^\[|\]$/g, ''))) return null;
-    return u.toString().slice(0, 1000);
+    return u.toString().slice(0, max);
   } catch {
     return null;
   }

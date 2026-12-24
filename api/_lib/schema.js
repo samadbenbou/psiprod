@@ -115,6 +115,8 @@ export const TEAM_DDL = [
 /* ------------------------------------------------------------ website live chat (FAQ assistant + team inbox) */
 export const CHAT_DDL = [
   `CREATE TABLE IF NOT EXISTS faqs (id SERIAL PRIMARY KEY, category ${V(80)}, keywords TEXT, link ${V(255)}, ${tr('question', V(255))}, ${tr('answer', 'TEXT')}, hits INT NOT NULL DEFAULT 0, sort INT NOT NULL DEFAULT 0, active BOOLEAN NOT NULL DEFAULT true, created_at ${TS}, updated_at ${TS})`,
+  // Moroccan Darija, for the chat assistant only (chat-lang.js); empty: the Arabic text is used.
+  ...addCols('faqs', [`question_ary ${V(255)}`, 'answer_ary TEXT']),
   `CREATE TABLE IF NOT EXISTS chat_conversations (id SERIAL PRIMARY KEY, token VARCHAR(64) NOT NULL UNIQUE, status VARCHAR(12) NOT NULL DEFAULT 'open', name ${V(120)}, email ${V(190)}, phone ${V(60)}, lang VARCHAR(5) NOT NULL DEFAULT 'en', page ${V(300)}, country ${V(2)}, device ${V(10)}, needs_reply BOOLEAN NOT NULL DEFAULT false, handoff BOOLEAN NOT NULL DEFAULT false, bot_paused BOOLEAN NOT NULL DEFAULT false, unread_admin INT NOT NULL DEFAULT 0, last_message_at ${TS}, last_visitor_at ${TS}, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_chat_conv_last ON chat_conversations (last_message_at)`,
   `CREATE TABLE IF NOT EXISTS chat_messages (id SERIAL PRIMARY KEY, conversation_id INT NOT NULL, sender VARCHAR(10) NOT NULL, agent_name ${V(120)}, body TEXT NOT NULL, faq_id INT NULL, matched BOOLEAN NULL, meta TEXT, created_at ${TS})`,
@@ -153,6 +155,9 @@ export const SECURITY_DDL = [
     'recovery_codes TEXT NULL',
     `webauthn_handle ${V(64)}`,
     'password_changed_at TIMESTAMP(0) NULL',
+    // For the contact card (team-card.js). NULL: never saved by the user.
+    'phone VARCHAR(60) NULL',
+    'job_title VARCHAR(120) NULL',
   ]),
   `CREATE TABLE IF NOT EXISTS user_passkeys (id SERIAL PRIMARY KEY, user_id INT NOT NULL, credential_id VARCHAR(1400) NOT NULL UNIQUE, public_key TEXT NOT NULL, alg INT NOT NULL DEFAULT -7, sign_count BIGINT NOT NULL DEFAULT 0, transports ${V(120)}, name ${V(120)}, created_at ${TS}, last_used_at TIMESTAMP(0) NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_user_passkeys_user ON user_passkeys (user_id)`,
@@ -213,9 +218,9 @@ export const LANDING_DDL = addCols('pages', [
   `og_image ${V(500)}`, `canonical_url ${V(500)}`, 'noindex BOOLEAN NOT NULL DEFAULT false',
 ]);
 
-/* ------------------------------------------------------------ QR codes: generator, dynamic links, scan analytics, team badges */
+/* ------------------------------------------------------------ QR codes: generator, dynamic links, scan analytics, contact cards of the team */
 export const QR_DDL = [
-  // content / style: JSON objects (type-specific fields, design). ref links a badge code to a person ("staff:12", "team:3").
+  // content / style: JSON objects (type-specific fields, design). ref links a code to a person: "user:5" is the contact card of a user (team-card.js); "staff:12" and "team:3" are badges printed before 2027.
   `CREATE TABLE IF NOT EXISTS qr_codes (id SERIAL PRIMARY KEY, code VARCHAR(16) NOT NULL UNIQUE, name ${V(190)}, type VARCHAR(20) NOT NULL DEFAULT 'url', dynamic BOOLEAN NOT NULL DEFAULT true, content JSONB NOT NULL DEFAULT '{}'::jsonb, style JSONB NOT NULL DEFAULT '{}'::jsonb, folder ${V(120)}, client ${V(190)}, ref ${V(60)}, active BOOLEAN NOT NULL DEFAULT true, expires_at TIMESTAMP(0) NULL, created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_qr_codes_ref ON qr_codes (ref) WHERE ref <> ''`,
   // One row per scan, in UTC. No IP: ip_hash = sha256(secret, day, IP, user agent), unique_day = first scan of that scanner that day.
@@ -297,6 +302,11 @@ export const MAIL_DDL = [
   `CREATE TABLE IF NOT EXISTS mail_spam_rules (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, is_spam BOOLEAN NOT NULL, created_at ${TS}, PRIMARY KEY (account_id, address))`,
   `CREATE TABLE IF NOT EXISTS mail_contacts (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, name ${V(190)}, email VARCHAR(190) NOT NULL, phone ${V(60)}, company ${V(190)}, notes TEXT NOT NULL DEFAULT '', created_at ${TS})`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_mail_contacts_email ON mail_contacts (account_id, email)`,
+  // Webmail: tabs of the inbox (category: '' = Primary, promotions, social) and the way to unsubscribe. personal: blocked for this mailbox only.
+  ...addCols('mail_messages', [`category ${V(12)}`, `unsub_url ${V(2000)}`, `unsub_mail ${V(500)}`, 'unsub_post BOOLEAN NOT NULL DEFAULT false']),
+  ...addCols('mail_spam_rules', ['personal BOOLEAN NOT NULL DEFAULT false']),
+  `CREATE TABLE IF NOT EXISTS mail_category_rules (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, category ${V(12)}, created_at ${TS}, PRIMARY KEY (account_id, address))`,
+  `CREATE TABLE IF NOT EXISTS mail_unsubscribed (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, created_at ${TS}, PRIMARY KEY (account_id, address))`,
   `CREATE TABLE IF NOT EXISTS mail_push_subscriptions (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, created_at ${TS})`,
 ];
 
@@ -353,6 +363,8 @@ export const CALENDAR_DDL = [
   ...addCols('team_notices', [`kind VARCHAR(10) NOT NULL DEFAULT 'added'`]),
   // Tasks of the whole team, with a checklist: who does what (calendar-store.js).
   ...addCols('cal_events', ['team BOOLEAN NOT NULL DEFAULT false']),
+  // Mailboxes a team task is for; empty: everyone. Nobody else sees it, except administrators.
+  ...addCols('cal_events', [`people INT[] NOT NULL DEFAULT '{}'`]),
   `CREATE INDEX IF NOT EXISTS idx_cal_events_team ON cal_events (start_at) WHERE team`,
   `CREATE TABLE IF NOT EXISTS cal_checklist (id SERIAL PRIMARY KEY, event_id INT NOT NULL REFERENCES cal_events (id) ON DELETE CASCADE, text VARCHAR(300) NOT NULL, assignee_id INT NULL REFERENCES mail_accounts (id) ON DELETE SET NULL, done BOOLEAN NOT NULL DEFAULT false, done_by ${V(190)}, sort INT NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS idx_cal_checklist_event ON cal_checklist (event_id, sort)`,
@@ -602,6 +614,32 @@ export const DATA_MIGRATIONS = [
            WHERE NOT EXISTS (SELECT 1 FROM team WHERE LOWER(name) = LOWER($1::text))`,
           [name],
         );
+      }
+    },
+  },
+  {
+    // Darija version of the shipped chat questions, unless the team wrote one.
+    id: 'faqs_darija',
+    run: async (c) => {
+      const { FAQ_DARIJA } = await import('./chat-darija.js');
+      for (const [en, [question, answer]] of Object.entries(FAQ_DARIJA)) {
+        await c.query(`UPDATE faqs SET question_ary = $1, answer_ary = $2 WHERE question_en = $3 AND question_ary = '' AND COALESCE(answer_ary, '') = ''`, [question, answer, en]);
+      }
+    },
+  },
+  {
+    // Tabs of the inbox for the messages received before them. Their headers were not kept: the links in the text are used.
+    id: 'mail_categories',
+    run: async (c) => {
+      const { categoryOf, unsubscribeOf } = await import('./webmail-category.js');
+      const { rows: list } = await c.query(
+        `SELECT id, from_address, subject, in_reply_to, right(COALESCE(body_html, ''), 300000) AS html, right(COALESCE(body_text, ''), 20000) AS text
+           FROM mail_messages WHERE direction = 'inbound' AND COALESCE(message_id, '') NOT LIKE '<website-%' ORDER BY id DESC LIMIT 2000`,
+      );
+      for (const m of list) {
+        const { url } = unsubscribeOf(m);
+        const category = categoryOf({ from: m.from_address, subject: m.subject || '', inReplyTo: m.in_reply_to || '', listed: !!url });
+        if (url || category) await c.query('UPDATE mail_messages SET category = $2, unsub_url = $3 WHERE id = $1', [m.id, category, url]);
       }
     },
   },

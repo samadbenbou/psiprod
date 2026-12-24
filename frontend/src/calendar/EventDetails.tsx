@@ -7,18 +7,19 @@ import { Button, Modal } from "../suite/ui";
 import type { Scope } from "./EventModal";
 import { ChecklistView } from "./Checklist";
 import { Check, errorText, leadText } from "./form";
+import { PeopleLine } from "./People";
 import { CalIcon } from "./icons";
 import { isLong, type Placed } from "./layout";
 import { ruleText } from "./recurrence";
 import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, fmt, hm, parseWall, zoneName } from "./time";
-import type { CalItem, Calendar, GuestStatus, MailResult, Step } from "./types";
+import type { CalItem, Calendar, GuestStatus, MailResult, Person, Step } from "./types";
 
 export const STATUS: Record<GuestStatus, string> = { accepted: "Going", declined: "Not going", tentative: "Maybe", pending: "No answer yet" };
 const STATUS_ICON: Record<GuestStatus, string> = { accepted: "check", declined: "x", tentative: "clock", pending: "clock" };
 
-export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, onUpdate }: { e: Placed; calendar?: Calendar; mail: boolean; onClose: () => void; onEdit: () => void; /** New state of the task; the window stays open. */ onUpdate: (item: CalItem) => void; onChanged: (r?: { mail?: MailResult; text?: string }) => void }) {
+export function EventDetails({ e, people, calendar, mail, onClose, onEdit, onChanged, onUpdate }: { e: Placed; people: Person[]; calendar?: Calendar; mail: boolean; onClose: () => void; onEdit: () => void; /** New state of the task; the window stays open. */ onUpdate: (item: CalItem) => void; onChanged: (r?: { mail?: MailResult; text?: string }) => void }) {
   const t = useT();
   const lang = useLang();
   const { call, toast, user } = useSuite();
@@ -49,6 +50,7 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
     setTicking(null);
   };
   const steps = e.checklist ?? [];
+  const chosen = people.filter((p) => e.people?.includes(p.id));
   const canFinish = !!e.can_check && !e.recurring && !(e.done && steps.length > 0);
   const host = e.organizer && e.organizer.email !== user.email ? e.organizer : null;
 
@@ -60,21 +62,11 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
       onClose={onClose}
       footer={
         e.can_edit || canFinish ? (
-          <>
-            {e.can_edit && (
-              <Button variant="danger" onClick={() => setDeleting(true)} className="me-auto">
-                <I n="trash" />
-                {t("Delete")}
-              </Button>
-            )}
-            {canFinish && <Button disabled={ticking !== null} onClick={() => void check(null, !e.done)}>{e.done ? t("Not done yet") : t("Mark as done")}</Button>}
-            {e.can_edit && (
-              <Button variant="primary" onClick={onEdit}>
-                <I n="pencil" />
-                {t("Edit")}
-              </Button>
-            )}
-          </>
+          <div className="grid w-full auto-cols-fr grid-flow-col gap-2 sm:w-auto">
+            {canFinish && <Action tone="green" icon={e.done ? "refresh" : "check"} label={e.done ? t("Not done yet") : t("Finish")} disabled={ticking !== null} onClick={() => void check(null, !e.done)} />}
+            {e.can_edit && <Action tone="grey" icon="pencil" label={t("Edit")} onClick={onEdit} />}
+            {e.can_edit && <Action tone="red" icon="trash" label={t("Delete")} onClick={() => setDeleting(true)} />}
+          </div>
         ) : undefined
       }
     >
@@ -87,10 +79,10 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
         </Line>
         {steps.length > 0 && (
           <Line icon="tasks">
-            <ChecklistView steps={steps} canCheck={!!e.can_check} busy={ticking} me={user.id} onCheck={(s) => void check(s, !s.done)} />
+            <ChecklistView people={people} steps={steps} canCheck={!!e.can_check} busy={ticking} me={user.id} onCheck={(s) => void check(s, !s.done)} />
           </Line>
         )}
-        {e.team && <Line icon="users">{t("Team task")}</Line>}
+        {e.team && <Line icon="users">{chosen.length ? <PeopleLine people={chosen} size="h-7 w-7 text-xs" /> : t("Team task")}</Line>}
         {e.video_url && (
           <Line icon="video">
             <a href={e.video_url} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg bg-brand px-4 font-medium text-white hover:bg-brand-600">
@@ -166,6 +158,22 @@ export function EventDetails({ e, calendar, mail, onClose, onEdit, onChanged, on
         )}
       </div>
     </Modal>
+  );
+}
+
+const TONES = {
+  green: "bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 dark:bg-emerald-500/20 dark:text-emerald-400",
+  grey: "bg-fg/[0.08] text-fg hover:bg-fg/[0.14]",
+  red: "bg-brand/15 text-brand-600 hover:bg-brand/25 dark:bg-brand/25 dark:text-[#ff8a8b]",
+};
+
+/** Buttons of the same width, side by side: icon above the word on phones, before it on computers. */
+function Action({ tone, icon, label, ...p }: { tone: keyof typeof TONES; icon: string; label: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" {...p} className={cn("flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[13px] font-semibold leading-tight disabled:opacity-50 sm:min-h-10 sm:flex-row sm:gap-2 sm:px-5 sm:text-sm", TONES[tone])}>
+      <I n={icon} className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" />
+      {label}
+    </button>
   );
 }
 

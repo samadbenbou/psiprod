@@ -11,8 +11,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../lib/api";
+import { setBadge } from "../lib/badges";
 import { cn } from "../lib/utils";
 import { useAdmin } from "./context";
+import { URGENT_BADGES, waiting, type NavBadge } from "./nav";
 import { useStoredState } from "./theme";
 import { Icon } from "./ui";
 import { tr, trNode } from "./i18n";
@@ -32,7 +34,7 @@ export type AdminNotification = {
   to: string;
 };
 
-type Feed = { now: string; items: AdminNotification[]; counts: { messages: number; chat: number; applications: number; orders?: number; tickets?: number } };
+type Feed = { now: string; items: AdminNotification[]; counts: Partial<Record<NavBadge, number>> };
 
 /** Fired on window when new items arrive, so open pages (inbox, applications) can refresh quietly. */
 export const NOTIFY_EVENT = "psi-admin:notifications";
@@ -169,13 +171,28 @@ export function useNotifications() {
   return useContext(NotificationsCtx);
 }
 
+/** Number of things waiting behind a sidebar item, 0 when there is nothing (or no notifications on this API). */
+export function useNavBadges() {
+  const ctx = useNotifications();
+  const { unread } = useAdmin();
+  const counts = ctx?.feed?.counts;
+  return useCallback((b?: NavBadge) => (b ? (counts?.[b] ?? (b === "messages" ? unread : 0)) : 0), [counts, unread]);
+}
+
+/** Dot on the phone's menu button while someone is waiting behind one of the menu's items. */
+export function MenuDot() {
+  const count = useNavBadges();
+  if (!URGENT_BADGES.some((b) => count(b) > 0)) return null;
+  return <span className="absolute end-1.5 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-brand" />;
+}
+
 type Toast = AdminNotification & { tid: number };
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const { user, can, has, refreshStats } = useAdmin();
+  const { user, unread, can, has, refreshStats } = useAdmin();
   const navigate = useNavigate();
   const location = useLocation();
-  const enabled = can("inbox") || (can("careers") && has("careers"));
+  const enabled = can("inbox") || (can("careers") && has("careers")) || (can("biz") && has("biz")) || (can("orders") && has("offers"));
   const [feed, setFeed] = useState<Feed | null>(null);
   const [prefs, setPrefs] = useStoredState<Prefs>("psi_admin_notif_prefs", { sound: true, desktop: false, chat: "all" });
   const [seenAt, setSeenAt] = useStoredState<string>(`psi_admin_notif_seen_${user?.id ?? 0}`, "");
@@ -235,6 +252,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     try {
       const f = await api<Feed>("admin/notifications");
       setFeed(f);
+      setBadge("admin", waiting(f.counts));
       const keys = f.items.map((n) => n.key);
       if (known.current === null) {
         known.current = new Set(keys);
@@ -284,6 +302,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [enabled]);
+
+  // The sidebar counts follow what was just dealt with: a message read, or the page that was left.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else if (enabled) tick.current();
+  }, [enabled, unread, location.pathname]);
 
   const unseen = useMemo(() => (feed ? feed.items.filter((n) => n.unread && (!seenAt || n.at > seenAt)).length : 0), [feed, seenAt]);
 
@@ -381,6 +406,7 @@ function NotificationToast({ n, onOpen, onClose }: { n: Toast; onOpen: () => voi
 
 export function NotificationBell({ compact = false }: { compact?: boolean }) {
   const ctx = useNotifications();
+  const { can } = useAdmin();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
@@ -560,10 +586,10 @@ export function NotificationBell({ compact = false }: { compact?: boolean }) {
 
             {!showPrefs && feed && (
               <div className="grid grid-cols-2 gap-px border-t border-fg/[0.06] bg-fg/[0.06] text-center text-[11px]">
-                <Counter label={tr("Messages non lus")} value={feed.counts.messages} />
-                <Counter label={tr("Chats à répondre")} value={feed.counts.chat} />
-                <Counter label={tr("Candidatures")} value={feed.counts.applications} />
-                <Counter label={tr("Réservations")} value={feed.counts.orders ?? 0} />
+                {can("inbox") && <Counter label={tr("Messages non lus")} value={feed.counts.messages ?? 0} />}
+                {can("inbox") && <Counter label={tr("Chats à répondre")} value={feed.counts.chat ?? 0} />}
+                {can("careers") && <Counter label={tr("Candidatures")} value={feed.counts.applications ?? 0} />}
+                {can("orders") && <Counter label={tr("Réservations")} value={feed.counts.orders ?? 0} />}
               </div>
             )}
           </motion.div>

@@ -1,0 +1,66 @@
+import { Photo } from "../components/Photo";
+import { useMyPhoto } from "../lib/my-admin";
+import { cn } from "../lib/utils";
+import { I } from "../suite/icons";
+import { useSuite } from "../suite/session";
+import { Avatar } from "../suite/ui";
+import { useT } from "./strings";
+import type { Person } from "./types";
+
+export const nameOf = (p: Person) => p.display_name || p.email;
+
+/** Round photo of a colleague, or the first letter of the address. */
+export function PersonPhoto({ person, className }: { person: Person; className?: string }) {
+  const { user } = useSuite();
+  const mine = useMyPhoto();
+  return <Photo src={person.photo || (person.id === user.id ? mine : "")} className={cn("shrink-0 rounded-full bg-fg/[0.06] object-cover", className)} fallback={<Avatar email={person.email} className={className} />} />;
+}
+
+/** Who a task is for: small photos, one over the other, and the names. */
+export function PeopleLine({ people, size = "h-5 w-5 text-[10px]" }: { people: Person[]; size?: string }) {
+  const { user } = useSuite();
+  const t = useT();
+  const names = people.map((p) => (p.id === user.id ? t("You") : nameOf(p)));
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex shrink-0 -space-x-1.5 rtl:space-x-reverse">
+        {people.slice(0, 4).map((p) => (
+          <PersonPhoto key={p.id} person={p} className={cn("ring-2 ring-surface", size)} />
+        ))}
+      </span>
+      <span className="truncate" title={names.join(", ")}>{names.length > 2 ? `${names[0]} +${names.length - 1}` : names.join(", ")}</span>
+    </span>
+  );
+}
+
+/** Choice of the colleagues who get the task; nobody chosen means everyone. */
+export function PeoplePicker({ people, value, onChange }: { people: Person[]; value: number[]; onChange: (v: number[]) => void }) {
+  const t = useT();
+  const chip = (on: boolean) => cn("flex h-10 max-w-full items-center gap-2 rounded-full border pe-3.5 ps-1 text-[13px] font-medium", on ? "border-brand bg-brand/10 text-brand-600" : "border-fg/10 text-fg/75 hover:bg-fg/[0.04]");
+  return (
+    <div className="flex flex-wrap gap-2">
+      <button type="button" aria-pressed={!value.length} onClick={() => onChange([])} className={chip(!value.length)}>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fg/[0.08]">
+          <I n="users" className="h-4 w-4" />
+        </span>
+        {t("Everyone")}
+      </button>
+      {people.map((p) => {
+        const on = value.includes(p.id);
+        return (
+          <button key={p.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter((id) => id !== p.id) : [...value, p.id])} className={chip(on)}>
+            <span className="relative shrink-0">
+              <PersonPhoto person={p} className="h-8 w-8 text-[13px]" />
+              {on && (
+                <span className="absolute -bottom-0.5 -end-0.5 grid h-4 w-4 place-items-center rounded-full bg-brand text-white ring-2 ring-surface">
+                  <I n="check" className="h-2.5 w-2.5" />
+                </span>
+              )}
+            </span>
+            <span className="truncate">{nameOf(p)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

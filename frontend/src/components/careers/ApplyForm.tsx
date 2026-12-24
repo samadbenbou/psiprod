@@ -3,9 +3,11 @@ import { useEffect, useRef, useState, type DragEvent, type FormEvent, type React
 import { api, ApiError } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
 import type { Job } from "../../lib/types";
+import { isPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
 import { ArrowUpRight, Star } from "../Icons";
 import { Magnetic } from "../Magnetic";
+import { PHONE_FIELD, PhoneInput } from "../PhoneInput";
 import { DISCIPLINES } from "./studio";
 
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -192,6 +194,7 @@ function Chips({ legend, options, value, onChange }: { legend: ReactNode; option
 /** Job application form: CV (required) + optional cover-letter file and text. job = null for a spontaneous application. */
 export function ApplyForm({ job }: { job: Job | null }) {
   const { t, tf, lang } = useI18n();
+  const [phone, setPhone] = useState("");
   const [cv, setCv] = useState<Upload | null>(null);
   const [letter, setLetter] = useState<Upload | null>(null);
   const [experience, setExperience] = useState("");
@@ -241,7 +244,7 @@ export function ApplyForm({ job }: { job: Job | null }) {
     const invalid = t("careers.form.invalid");
     if ((data.name || "").trim().length < 2) errs.name = invalid;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((data.email || "").trim())) errs.email = invalid;
-    if ((data.phone || "").replace(/\D/g, "").length < 6) errs.phone = invalid;
+    if (!isPhone(phone)) errs.phone = invalid;
     if (!cv || cv.status === "error") errs.cv = t("careers.form.cv_required");
     if (!data.consent) errs.consent = t("careers.form.consent_required");
     setErrors(errs);
@@ -262,7 +265,7 @@ export function ApplyForm({ job }: { job: Job | null }) {
           job_id: job?.id ?? null,
           name: data.name,
           email: data.email,
-          phone: data.phone,
+          phone,
           city: data.city,
           linkedin: data.linkedin,
           portfolio: data.portfolio,
@@ -321,7 +324,14 @@ export function ApplyForm({ job }: { job: Job | null }) {
             <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
               <Input name="name" label={t("careers.form.name")} required error={errors.name} autoComplete="name" />
               <Input name="email" type="email" label={t("careers.form.email")} required error={errors.email} autoComplete="email" dir="ltr" />
-              <Input name="phone" type="tel" label={t("careers.form.phone")} required error={errors.phone} autoComplete="tel" dir="ltr" />
+              <div>
+                <label htmlFor="apply-phone" className="text-sm text-white/50">
+                  {t("careers.form.phone")}
+                  <Star className="ms-1 inline h-2 w-2 align-super text-brand" />
+                </label>
+                <PhoneInput id="apply-phone" country="auto" lang={lang} required value={phone} onChange={setPhone} invalid={!!errors.phone} className={cn(PHONE_FIELD, errors.phone && "field-error")} inputClassName="text-lg" />
+                {errors.phone && <span className="mt-2 block text-sm text-brand-300">{errors.phone}</span>}
+              </div>
               <Input name="city" label={t("careers.form.city")} autoComplete="address-level2" />
               <Input name="linkedin" type="url" label={t("careers.form.linkedin")} dir="ltr" />
               <Input name="portfolio" type="url" label={t("careers.form.portfolio")} dir="ltr" />

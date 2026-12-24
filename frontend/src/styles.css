@@ -122,6 +122,11 @@
   html.admin-mode ::-webkit-scrollbar { width: 10px; height: 10px; }
   html.admin-mode ::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-fg) 18%, transparent); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
   html.admin-mode ::-webkit-scrollbar-track { background: transparent; }
+  /* Rows of buttons that slide sideways: no scroll bar under them on phones. Tables are not flex and keep theirs. */
+  @media (max-width: 1023px) {
+    html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto { scrollbar-width: none; }
+    html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto::-webkit-scrollbar { display: none; }
+  }
   /* Solid colors behind text-white/N, text-ink/N and text-fg/N in Arabic (see solidArabicText in vite.config.ts). */
   [dir="rtl"] { --text-over-white: var(--color-ink); --text-over-ink: #fff; --text-over-fg: var(--color-surface); }
   [dir="rtl"] .bg-brand { --text-over-white: var(--color-brand); --text-over-ink: var(--color-brand); }
@@ -197,11 +202,6 @@
   /* Text and blocks that appear when they enter the screen (components/Reveal.tsx, ScrollRevealText.tsx). */
   .reveal-word { transform: translateY(110%) rotate(4deg); }
   .reveal-word.is-shown { transform: none; transition: transform 1s var(--ease-expo); }
-  /* History: the wheel of years (components/sections/History.tsx). Everything turns with the same curve. */
-  .wheel { transition: transform 0.9s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.4s, visibility 0.4s; }
-  .wheel-far { opacity: 0; visibility: hidden; }
-  .wheel-stop { transition: scale 0.9s cubic-bezier(0.65, 0, 0.2, 1), background-color 0.5s; }
-  .wheel-text { animation: fade-up 0.7s var(--ease-expo) 0.25s backwards; }
   .light-word { opacity: 0.14; }
   .light-word.is-shown { opacity: 1; transition: opacity 0.5s ease-out; }
   .fade-up { opacity: 0; translate: 0 40px; }
@@ -281,6 +281,16 @@ html.webmail-mode.admin-dark .text-brand-600 { color: #ff6b6d; }
   :is(input:not([type="checkbox"], [type="radio"]), select, textarea, [contenteditable="true"]):not(.field, .text-lg, .text-xl, .text-2xl) { font-size: 16px; }
 }
 
+/*
+ * iPhones draw date and time fields as native buttons that ignore box-sizing: with width 100%, they stick out of their
+ * container by their own padding and the form slides sideways. Without the native look they keep the width of the others.
+ * Only on iOS (touch-callout): elsewhere these fields are fine.
+ */
+@supports (-webkit-touch-callout: none) {
+  input:is([type="date"], [type="datetime-local"], [type="month"], [type="time"], [type="week"]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+  input::-webkit-date-and-time-value { min-height: 1.5em; text-align: start; }
+}
+
 /* Writing in dark mode: only the display is inverted, so the message is sent with its own colours. Pictures keep theirs. */
 html.admin-dark .rich-editor, html.admin-dark .rich-editor img { filter: invert(1) hue-rotate(180deg); }
 
@@ -333,3 +343,41 @@ tr[data-pick="on"] > td:first-child { padding-inline-start: 48px; }
 [data-swiping]:not([data-armed])::before, [data-swiping]:not([data-armed])::after { filter: saturate(0.55); }
 /* Room under the last rows for the selection bar. */
 ul:has(> [data-picking]), main:has([data-picking]) { padding-bottom: 88px; }
+
+/* Buttons of the admin, Mail, Calendar and the app give way under the finger; long lines a little less. */
+html:is(.admin-mode, .webmail-mode) :is(button, a[href]):not([class*="transition-["], [class*="transition-transform"], [class*="transition-all"]) {
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.15s, scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html:is(.admin-mode, .webmail-mode) button:active:not(:disabled, .w-full, .psi-fab) { scale: 0.93; }
+html:is(.admin-mode, .webmail-mode) :is(a[href], button.w-full):active:not(:disabled) { scale: 0.98; }
+
+/* The line of "Create" under the finger. */
+.create-menu [role="menuitem"] { color: var(--color-fg); border-radius: 14px; }
+.create-menu [role="menuitem"]:is([data-over], :hover, :focus-visible) { background: color-mix(in oklab, var(--color-fg) 12%, transparent); }
+
+/* Small menus of the top bar. */
+.pop-in { animation: pop-in 0.18s cubic-bezier(0.32, 0.72, 0, 1); transform-origin: top; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+
+/* The assistant's round button is not over the introduction, nor over the page while something is typed in the app. */
+html.app-typing .psi-fab,
+body:has(.onboarding) .psi-fab { display: none; }
+
+/* The "Create" button of phones leaves the place to a save bar, to the actions on selected lines and to the keyboard. */
+html.app-typing .create-button,
+body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-button { display: none; }
+
+/* While typing on a phone, windows marked data-fit take exactly the part left by the keyboard (lib/keyboard.ts): title on top, buttons just above the keys. */
+@media (max-width: 639px) {
+  html.keyboard .fixed.inset-0[data-fit] {
+    top: calc(var(--view-top) + var(--app-top, 0px));
+    bottom: auto;
+    height: calc(var(--view-height) - var(--app-top, 0px));
+    border-bottom-width: 0;
+  }
+  html.keyboard .fixed.inset-0[data-fit] > [role="dialog"] { max-height: 100%; }
+  html.keyboard .app-status { top: var(--view-top); }
+  html:is(.keyboard, .app-typing) [data-fit] .editor-text { min-height: 4rem; }
+  html:is(.keyboard, .app-typing) [data-fit] .editor-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html:is(.keyboard, .app-typing) [data-fit] .editor-tools > * { flex-shrink: 0; }
+}

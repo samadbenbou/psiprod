@@ -10,15 +10,17 @@
  * /admin/chat. The agent who accepts a conversation (or answers first) keeps it: the visitor sees their name, role
  * and photo, the team sees who has it, and a colleague must take it over to answer. Visitors poll for replies; when they are away, agent replies are also sent by e-mail.
  *
+ * The language is not chosen: each message is answered in the language it is written in (chat-lang.js), Moroccan
+ * Darija included.
+ *
  * Public:  GET  /api/chat/config?lang=          widget settings + popular questions
- *          POST /api/chat/message               { text | faq_id, lang, page } (creates the conversation)
+ *          POST /api/chat/message               { text | faq_id, lang, page } (creates the conversation; lang = page language)
  *          GET  /api/chat/messages?after=<id>   new messages            (header X-Chat-Token)
  *          POST /api/chat/audio                 { mime, data, seconds, lang, page }: voice message, for the team
  *          GET  /api/chat/audio/<id>            the recording          (header X-Chat-Token)
  *          POST /api/chat/handoff               ask for the team        (header X-Chat-Token)
  *          POST /api/chat/contact               { name, email, phone }  (header X-Chat-Token)
  *          POST /api/chat/assistant             back to the assistant after an agent joined
- *          POST /api/chat/lang                  { lang } the visitor switched language in the widget
  * Admin:   /api/admin/chat/{summary, conversations[/<id>[/accept|/transfer|/reply|/read|/audio/<id>]], agents, unanswered[/dismiss], settings, faqs, test}
  */
 import crypto from 'node:crypto';
@@ -29,8 +31,10 @@ import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson,
 import { one, query, rateLimit, rows, scalar, settingSet, settingsAll } from './db.js';
 import { mailConfigured, sendMail } from './mail.js';
 import { recordEvent } from './analytics.js';
+import { CHAT_LANGS, detectLang, siteLang } from './chat-lang.js';
+import { AUDIO_DARIJA, CHAT_DARIJA } from './chat-darija.js';
 
-const LANGS = ['en', 'fr', 'ar'];
+const LANGS = CHAT_LANGS;
 const MAX_TEXT = 1000;
 const MAX_MESSAGES = 300;
 const TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
@@ -47,9 +51,6 @@ export const CHAT_DEFAULTS = {
   greeting_en: 'Hello! I’m the PSIPROD assistant. Ask me about our services, quotes, filming or anything else — or talk directly to our team.',
   greeting_fr: 'Bonjour ! Je suis l’assistant PSIPROD. Posez-moi vos questions sur nos services, les devis, les tournages… ou parlez directement à notre équipe.',
   greeting_ar: 'مرحباً! أنا مساعد PSIPROD. اسألني عن خدماتنا أو عروض الأسعار أو التصوير أو أي شيء آخر، أو تحدث مباشرة مع فريقنا.',
-  reply_time_en: 'The team usually replies within a few hours',
-  reply_time_fr: 'L’équipe répond généralement en quelques heures',
-  reply_time_ar: 'يرد الفريق عادة خلال بضع ساعات',
   hours_en: '',
   hours_fr: '',
   hours_ar: '',
@@ -71,6 +72,7 @@ export const CHAT_DEFAULTS = {
   thanks_en: 'You’re welcome! Is there anything else I can help you with?',
   thanks_fr: 'Avec plaisir ! Puis-je vous aider pour autre chose ?',
   thanks_ar: 'على الرحب والسعة! هل هناك شيء آخر يمكنني مساعدتك فيه؟',
+  ...CHAT_DARIJA,
 };
 /** @typedef {typeof CHAT_DEFAULTS} ChatSettings */
 
@@ -96,7 +98,7 @@ async function loadSettings() {
 }
 
 /** Texts that may stay empty (the widget then hides them). */
-const OPTIONAL_TEXTS = new Set(['hours', 'reply_time']);
+const OPTIONAL_TEXTS = new Set(['hours']);
 /** Localised setting text; bot messages fall back to the built-in text when the admin left them empty. @param {Record<string, any>} s @param {string} name @param {string} lang */
 const txt = (s, name, lang) => {
   const own = String(s[`${name}_${lang}`] || '');
@@ -110,7 +112,7 @@ const txt = (s, name, lang) => {
 /** @param {unknown} v */
 const langOf = (v) => (LANGS.includes(str(v)) ? str(v) : 'en');
 /** Language used when a text is missing in the visitor's: French and Arabic readers in Morocco usually read French. */
-const FALLBACK = /** @type {Record<string, string[]>} */ ({ en: ['en', 'fr', 'ar'], fr: ['fr', 'en', 'ar'], ar: ['ar', 'fr', 'en'] });
+const FALLBACK = /** @type {Record<string, string[]>} */ ({ en: ['en', 'fr', 'ar'], fr: ['fr', 'en', 'ar'], ar: ['ar', 'fr', 'en'], ary: ['ary', 'ar', 'fr', 'en'] });
 
 // ------------------------------------------------------------------ text normalisation
 
@@ -144,7 +146,12 @@ const STOP = new Set(
     'pour par sur dans en avec sans plus tres bien pas ne n y se s mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs si oui non svp stp faire fait faites peux pouvez puis peut voudrais veux souhaite aimerais comment ' +
     'est-ce chez tout tous toute toutes autre autres aussi alors donc car comme quand combien besoin ' +
     // ar (normalised)
-    'في من الي الى علي على عن مع هل ما ماذا هذا هذه ذلك تلك هو هي هم انا نحن انت انتم انتي لي لك لكم لنا معك معكم معنا منك منكم عنك عنكم عليك عليكم اليك اليكم فيك فيكم و او ثم كل اي ان قد لا نعم كان يكون عند عندي عندكم لدي لديكم لديك يمكن يمكنني يمكنكم هناك اريد نريد ممكن كيف متي اذا لو'
+    'في من الي الى علي على عن مع هل ما ماذا هذا هذه ذلك تلك هو هي هم انا نحن انت انتم انتي لي لك لكم لنا معك معكم معنا منك منكم عنك عنكم عليك عليكم اليك اليكم فيك فيكم و او ثم كل اي ان قد لا نعم كان يكون عند عندي عندكم لدي لديكم لديك يمكن يمكنني يمكنكم هناك اريد نريد ممكن كيف متي اذا لو ' +
+    // Darija (normalised), in Arabic and Latin letters
+    'واش بغيت بغينا بغيتي شنو اشنو شنا اش شكون كيفاش علاش فاش فين منين امتا فوقاش ديال ديالي ديالك ديالكم ديالنا ديالو نتا نتي نتوما حنا هاد هادشي داكشي هادي هادو شي واحد وحده راه راني راكم غادي باش حيت بزاف شويه كاين كاينه كاينين ' +
+    'ماشي ايه مزيان ليا ليك ليكم لينا خاصني خصني خاصنا خاصك خاص نقدر نقدرو تقدر تقدرو عافاك عفاك عافاكم دابا معاكم معايا معاك كتديرو كديرو تديرو ندير نديرو دير ولا ولكن حتي واخا صافي تصاوبو صاوبو صاوب نصاوب كتصاوبو نشوف نعرف نسول سلام ' +
+    'wach wash bghit bghina bghiti chno chnou achno ach chkoun kifach kifash 3lach fin fine fayn mnin imta dyal dial dyali dyalk dyalkom dyalna andkom andek 3andkom 3andek endkom ntoma ntouma nta nti ana hna 7na hadchi dakchi chi wahed wa7ed rah rani rakom ghadi ' +
+    'bach hit 7it bzaf chwiya kayn kayna kaynin machi mzyan lia liya lik likom lina khasni khassni khasna khass khas n9der nqder t9dro tqdro t9der afak 3afak 3afakom daba m3a m3akom katdiro kadiro tdiro ndir dir diro wla walakin hta wakha safi salam nchof n3ref nswel tsawbo tsaybo saybo fi li bi men mn'
   ).split(/\s+/),
 );
 
@@ -160,12 +167,30 @@ const PHRASES = /** @type {Array<[RegExp, string]>} */ ([
   [/\bcinema 4d\b|\b3ds max\b|\b3d max\b/g, ' zz3d '],
   [/\bsocial media\b|\breseaux sociaux\b/g, ' zzmarketing '],
   [/\b(brand|visual) identity\b|\bidentite visuelle\b|\bcharte graphique\b/g, ' zzbrand '],
+  // Darija in Latin letters ("ch7al dyal lwe9t", "fin kaynin").
+  [/\b(ch7al|chhal|chehal)( dyal| dial| d)?( l| lw| al)? ?(we9t|wa9t|lwe9t|lwa9t|lw9t|lweqt|lwaqt|weqt|waqt|kay?akhod|katakhod|lyam)\b/g, ' zztime '],
+  [/\b(b ?)?(ch7al|chhal|chehal)\b/g, ' zzprice '],
+  [/\b(fin|fine|fayn|feen) (kaynin|kaynine|kayn|kayna|ja|jay|jaya|jayin|lmaktab|lmakteb|l?bureau|l?local)\b/g, ' zzlocation '],
+  [/\b(chno|chnou|achno|ach|chnahoma) (katdiro|kadiro|kat9admo|kat9edmo|tdiro)\b/g, ' zzservices '],
+  [/\b(kifach|kifash) (katkhdmo|kadkhdmo|tkhdmo|khdamin)\b/g, ' zzprocess '],
+  [/\b(chi|bghit|kan9elleb 3la|3la) (khdma|khedma)\b/g, ' zzjob '],
+  [/\b(nchof|nchouf|chof|chouf) (l ?)?(khdma dyalkom|khedma dyalkom|khdmtkom|khdemtkom|a3mal dyalkom|projet dyalkom|projets dyalkom)\b/g, ' realisations '],
+  [/\bbra (l ?)?(mghrib|maghrib|maroc)\b/g, ' zzinternational '],
   [/\bcombien de temps\b/g, ' zztime '],
   [/\bcombien (ca )?coute\b|\bquel prix\b|\bquel tarif\b/g, ' zzprice '],
   [/\bou etes vous\b|\bou se trouve\b|\bou se situe\b|\bou vous trouver\b/g, ' zzlocation '],
   [/\bcomment ca marche\b|\bcomment se deroule\b/g, ' zzprocess '],
   [/\bsite (web|internet)\b/g, ' zzweb '],
   // Arabic: \b does not work outside ASCII, so phrases are delimited by the spaces around them.
+  // Darija in Arabic letters.
+  [/(?<=\s)شحال (ديال )?(الوقت|الايام|المده|كياخد|كتاخد|كتاخدو|غادي ياخد)(?=\s)/g, ' zztime '],
+  [/(?<=\s)(بشحال|شحال)(?=\s)/g, ' zzprice '],
+  [/(?<=\s)(فين|فاين) (كاينين|كاين|كاينه|جايين|جاي|جا|المكتب|المحل)(?=\s)/g, ' zzlocation '],
+  [/(?<=\s)(شنو|اشنو|اش) (كتديرو|كديرو|كتقدمو)(?=\s)/g, ' zzservices '],
+  [/(?<=\s)كيفاش (كتخدمو|خدامين)(?=\s)/g, ' zzprocess '],
+  [/(?<=\s)(شي|علي) خدمه(?=\s)/g, ' zzjob '],
+  [/(?<=\s)(نشوف|نشوفو) (الخدمه ديالكم|خدمتكم|اعمالكم|المشاريع ديالكم)(?=\s)/g, ' realisations '],
+  [/(?<=\s)برا المغرب(?=\s)/g, ' zzinternational '],
   [/(?<=\s)(كم من الوقت|كم يستغرق|كم مده)(?=\s)/g, ' zztime '],
   [/(?<=\s)(كم سعر|كم ثمن|كم تكلفه|كم يكلف|بكم)(?=\s)/g, ' zzprice '],
   [/(?<=\s)(اين تقع|اين مكتبكم|اين انتم|اين يوجد)(?=\s)/g, ' zzlocation '],
@@ -175,23 +200,23 @@ const PHRASES = /** @type {Array<[RegExp, string]>} */ ([
 
 /** word -> concept (both sides of the match use it, so synonyms in any language meet). */
 const CONCEPTS = /** @type {Record<string, string>} */ ({
-  price: 'price prices pricing cost costs budget budgets quote quotes quotation quotations estimate estimates rate rates tarif tarifs prix cout couts devis estimation سعر اسعار ثمن تكلفه تكاليف ميزانيه',
-  time: 'timeline timelines duration deadline deadlines delay delays weeks week delai delais duree semaine semaines مده وقت موعد اسبوع',
-  payment: 'payment payments pay paid paying transfer cheque check invoice invoices deposit advance paiement paiements payer virement facture factures acompte avance دفع اداء تحويل شيك فاتوره تسبيق',
+  price: 'price prices pricing cost costs budget budgets quote quotes quotation quotations estimate estimates rate rates tarif tarifs prix cout couts devis estimation سعر اسعار ثمن تكلفه تكاليف ميزانيه taman tamane دوفي الدوفي اثمنه',
+  time: 'timeline timelines duration deadline deadlines delay delays weeks week delai delais duree semaine semaines مده وقت موعد اسبوع we9t wa9t lwe9t lwa9t',
+  payment: 'payment payments pay paid paying transfer cheque check invoice invoices deposit advance paiement paiements payer virement facture factures acompte avance دفع اداء تحويل شيك فاتوره تسبيق نخلص نخلصو خلاص khlass nkhless nkhelless nkhlso tsbi9',
   location: 'where located location address office offices visit map adresse bureau bureaux situe locaux عنوان اين مكتب مقر',
-  contact: 'contact call phone number email mail whatsapp reach joindre appeler telephone numero ecrire اتصال اتصل نتصل هاتف رقم بريد واتساب تواصل اتواصل نتواصل راسل مراسله',
-  video: 'video videos film films filming shoot shooting clip clips spot commercial documentary tournage tournages filmer فيديو فيديوهات تصوير فيلم افلام',
-  photo: 'photo photos photography photographer photographie photographe صور صوره فوتوغرافي',
+  contact: 'contact call phone number email mail whatsapp reach joindre appeler telephone numero ecrire اتصال اتصل نتصل هاتف رقم بريد واتساب تواصل اتواصل نتواصل راسل مراسله نعيط نمره تيليفون nmra nemra nmira n3ayet tilifoun telifoun',
+  video: 'video videos film films filming shoot shooting clip clips spot commercial documentary tournage tournages filmer فيديو فيديوهات تصوير فيلم افلام taswir teswir tswir nsewer nsawer نصور',
+  photo: 'photo photos photography photographer photographie photographe صور صوره فوتوغرافي تصاور tsawer tsawr tsawar',
   permit: 'authorization authorisation authorized authorised allowed permission permit permits license licence certificate certified ccm autorisation autorisations autorise permis certificat ترخيص رخصه شهاده اذن مرخص',
   '3d': '3d render rendering renders modeling modelling blender c4d cinema4d 3dsmax rendu rendus modelisation ثلاثي ابعاد مجسم',
   software: 'software softwares tools tool program programs adobe photoshop illustrator premiere logiciel logiciels outil outils برامج برنامج ادوات',
-  web: 'website websites web site sites app apps application applications mobile ecommerce shop store landing appli موقع مواقع تطبيق تطبيقات متجر',
-  brand: 'brand brands branding logo logos identity identite marque marques rebranding هويه شعار علامه',
+  web: 'website websites web site sites app apps application applications mobile ecommerce shop store landing appli موقع مواقع تطبيق تطبيقات متجر سيت mawqi3 maw9i3',
+  brand: 'brand brands branding logo logos identity identite marque marques rebranding هويه شعار علامه لوغو ماركه',
   event: 'event events stand stands booth booths exhibition exhibitions fair fairs conference evenement evenements evenementiel salon salons exposition فعاليه فعاليات معرض معارض جناح مؤتمر',
   marketing: 'marketing ads advertising advert campaign campaigns seo instagram tiktok facebook community publicite campagne campagnes تسويق اعلان اعلانات حمله حملات',
-  job: 'job jobs career careers hiring hire recruit recruiting recruitment internship intern cv resume apply vacancy vacancies emploi emplois recrutement recrutez stage stagiaire candidature postuler carriere وظيفه وظايف توظيف تدريب سيره',
-  revision: 'revision revisions change changes modify modification modifications edits edit corrections correction retouche retouches تعديل تعديلات تغيير',
-  urgent: 'urgent urgently rush asap fast quickly quick express rapide rapidement vite urgence عاجل سريع مستعجل',
+  job: 'job jobs career careers hiring hire recruit recruiting recruitment internship intern cv resume apply vacancy vacancies emploi emplois recrutement recrutez stage stagiaire candidature postuler carriere وظيفه وظايف توظيف تدريب سيره نخدم nkhdem nkhdm سطاج',
+  revision: 'revision revisions change changes modify modification modifications edits edit corrections correction retouche retouches تعديل تعديلات تغيير نبدل تبديل nbdel nbeddel',
+  urgent: 'urgent urgently rush asap fast quickly quick express rapide rapidement vite urgence عاجل سريع مستعجل مزروب مزروبه دغيا mzroub mzrob mezroub dghya',
   international: 'international abroad foreign remote remotely europe france gcc dubai etranger دولي خارج',
   format: 'format formats file files deliverable deliverables source sources rights ownership livrable livrables fichier fichiers droits صيغه صيغ ملف ملفات حقوق',
   process: 'process processes steps step methodology workflow etape etapes deroulement مراحل مرحله خطوات',
@@ -274,7 +299,9 @@ export function tokens(text, fuzzy = false) {
     if (!raw || STOP.has(raw)) continue;
     if (raw.length < 2 && !/\d/.test(raw)) continue;
     const st = stem(raw);
-    out.push(CONCEPT_OF.get(st) || (fuzzy && fuzzyConcept(st)) || st);
+    // Darija glues the article to the word: lvideo, lmarketing.
+    const bare = fuzzy && raw.length >= 5 && /^l[a-z]/.test(raw) ? CONCEPT_OF.get(stem(raw.slice(1))) : undefined;
+    out.push(CONCEPT_OF.get(st) || bare || (fuzzy && fuzzyConcept(st)) || st);
   }
   return out;
 }
@@ -284,11 +311,11 @@ export function tokens(text, fuzzy = false) {
 const INTENTS = /** @type {Array<[string, RegExp]>} */ ([
   [
     'human',
-    /\b(human|humain|agent|real person|someone|somebody|representative|conseiller|conseillere|operator|customer service|service client|talk to (the |your |a )?(team|person|someone)|speak (to|with)|parler (a|avec)|une personne|quelqu un)\b|موظف|شخص حقيقي|التحدث مع|اريد التحدث|خدمه العملاء|مع الفريق/,
+    /\b(human|humain|agent|real person|someone|somebody|representative|conseiller|conseillere|operator|customer service|service client|talk to (the |your |a )?(team|person|someone)|speak (to|with)|parler (a|avec)|une personne|quelqu un)\b|موظف|شخص حقيقي|التحدث مع|اريد التحدث|خدمه العملاء|مع الفريق|(نهضر|نهدر|نتكلم|تهضر) مع|\b(nhder|nahder|nehder|nhdar|ntkellem|ntkelem) (m3a|maa|ma3a|m3)\b/,
   ],
-  ['thanks', /^(thanks?( you)?( so much| a lot)?|thx|ty|merci( beaucoup| bien)?|super merci|parfait|great|perfect|cool|شكرا( لك| لكم| جزيلا)?|مشكور)( [a-z\u0600-\u06ff]+)?$/],
-  ['bye', /^(bye|goodbye|see you|au revoir|a bientot|bonne journee|مع السلامه|الي اللقاء)( [a-z\u0600-\u06ff]+)?$/],
-  ['hello', /^(hi|hello|hey|hola|good (morning|afternoon|evening)|salut|bonjour|bonsoir|coucou|salam( alaykoum| alikoum| aleykoum)?|slm|السلام عليكم|سلام|مرحبا|اهلا|صباح الخير|مساء الخير)(?=\s|$)/],
+  ['thanks', /^(thanks?( you)?( so much| a lot)?|thx|ty|merci( beaucoup| bien)?|super merci|parfait|great|perfect|cool|شكرا( لك| لكم| جزيلا)?|مشكور|chokran|choukran|chukran|لله يرحم الوالدين|تبارك الله عليك|بارك الله فيك)( [a-z\u0600-\u06ff]+)?$/],
+  ['bye', /^(bye|goodbye|see you|au revoir|a bientot|bonne journee|bslama|beslama|مع السلامه|بسلامه|الي اللقاء)( [a-z\u0600-\u06ff]+)?$/],
+  ['hello', /^(hi|hello|hey|hola|good (morning|afternoon|evening)|salut|bonjour|bonsoir|coucou|salam( alaykoum| alikoum| aleykoum)?|slm|labas|السلام عليكم|سلام|مرحبا|اهلا|صباح الخير|مساء الخير)(?=\s|$)/],
 ]);
 
 /** @param {string} text */
@@ -318,7 +345,8 @@ let INDEX = null;
 async function faqIndex() {
   const v = await one(
     `SELECT COUNT(*) AS n, MAX(updated_at) AS u, COALESCE(SUM(LENGTH(COALESCE(keywords,'')) + LENGTH(question_en) + LENGTH(question_fr) + LENGTH(question_ar)
-       + LENGTH(COALESCE(answer_en,'')) + LENGTH(COALESCE(answer_fr,'')) + LENGTH(COALESCE(answer_ar,'')) + sort + id), 0) AS h
+       + LENGTH(COALESCE(answer_en,'')) + LENGTH(COALESCE(answer_fr,'')) + LENGTH(COALESCE(answer_ar,''))
+       + LENGTH(COALESCE(question_ary,'')) + LENGTH(COALESCE(answer_ary,'')) + sort + id), 0) AS h
      FROM faqs WHERE active = true`,
   );
   const version = `${v?.n}|${v?.u}|${v?.h}`;
@@ -326,8 +354,8 @@ async function faqIndex() {
   const list = await rows('SELECT * FROM faqs WHERE active = true ORDER BY sort ASC, id ASC');
   /** @type {FaqEntry[]} */
   const faqs = list.map((f) => {
-    const q = { en: f.question_en || '', fr: f.question_fr || '', ar: f.question_ar || '' };
-    const a = { en: f.answer_en || '', fr: f.answer_fr || '', ar: f.answer_ar || '' };
+    const q = { en: f.question_en || '', fr: f.question_fr || '', ar: f.question_ar || '', ary: f.question_ary || '' };
+    const a = { en: f.answer_en || '', fr: f.answer_fr || '', ar: f.answer_ar || '', ary: f.answer_ary || '' };
     const kwList = tokens(String(f.keywords || '').replace(/[,;|]/g, ' '));
     const kw = new Set(kwList);
     // Main topic: the concept the keywords repeat most (e.g. "zzpermit" for the filming-authorisation entry).
@@ -335,9 +363,9 @@ async function faqIndex() {
     const tf = new Map();
     for (const t of kwList) if (t.startsWith('zz')) tf.set(t, (tf.get(t) || 0) + 1);
     const focus = [...tf.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] || '';
-    const qt = new Set(tokens(`${q.en} ${q.fr} ${q.ar}`));
+    const qt = new Set(tokens(`${q.en} ${q.fr} ${q.ar} ${q.ary}`));
     const ct = new Set(tokens(String(f.category || '')));
-    const at = new Set(tokens(`${a.en} ${a.fr} ${a.ar}`));
+    const at = new Set(tokens(`${a.en} ${a.fr} ${a.ar} ${a.ary}`));
     return { id: Number(f.id), category: f.category || '', link: f.link || '', sort: Number(f.sort), hits: Number(f.hits || 0), q, a, kw, qt, ct, at, vocab: [...new Set([...kw, ...qt])], focus };
   });
   /** @type {Map<string, number>} */
@@ -471,6 +499,7 @@ const AUDIO_TEXT = /** @type {Record<string, { ask: string, done: string }>} */ 
   en: { ask: 'Thank you for your voice message. The team will listen to it. Leave your name and an email or phone number so that they can reach you.', done: 'Thank you for your voice message. The team will listen to it and reply here.' },
   fr: { ask: 'Merci pour votre message vocal. L’équipe va l’écouter. Laissez votre nom et un e-mail ou un téléphone pour qu’elle puisse vous joindre.', done: 'Merci pour votre message vocal. L’équipe va l’écouter et vous répondre ici.' },
   ar: { ask: 'شكراً على رسالتك الصوتية. سيستمع إليها الفريق. اترك اسمك وبريدك الإلكتروني أو رقم هاتفك ليتمكن من التواصل معك.', done: 'شكراً على رسالتك الصوتية. سيستمع إليها الفريق ويرد عليك هنا.' },
+  ary: AUDIO_DARIJA,
 });
 
 /** The visitor's conversation, created on their first message. @param {import('node:http').IncomingMessage} req @param {any} input @param {string} ip @param {string} lang */
@@ -511,13 +540,13 @@ export async function agentOf(userId, name) {
   };
 }
 
-/** Colleagues who can answer clients: users whose role opens the inbox. */
-export async function inboxAgents() {
+/** Colleagues who can answer clients: users whose role opens the chat (or the tickets). */
+export async function inboxAgents(section = 'inbox') {
   const list = await rows(
     `SELECT u.id, u.role, COALESCE(NULLIF(t.name, ''), u.name) AS name, COALESCE(NULLIF(t.photo, ''), u.avatar) AS photo, t.role_en, t.role_fr, t.role_ar
      FROM users u LEFT JOIN team t ON t.id = u.team_id ORDER BY 3`,
   );
-  return list.filter((u) => can(u.role, 'inbox')).map((u) => ({ id: Number(u.id), name: u.name, photo: str(u.photo), title: { en: str(u.role_en), fr: str(u.role_fr), ar: str(u.role_ar) } }));
+  return list.filter((u) => can(u.role, section)).map((u) => ({ id: Number(u.id), name: u.name, photo: str(u.photo), title: { en: str(u.role_en), fr: str(u.role_fr), ar: str(u.role_ar) } }));
 }
 
 /** @param {any} c */
@@ -655,7 +684,6 @@ export async function chatPublicRoute(req, res, seg, method) {
         enabled: true,
         agent_name: chat.agent_name,
         greeting: txt(chat, 'greeting', lang),
-        reply_time: txt(chat, 'reply_time', lang),
         hours: txt(chat, 'hours', lang),
         whatsapp: chat.whatsapp || String(all.whatsapp || '').replace(/[^\d+]/g, ''),
         suggestions: await popular(lang, 4),
@@ -672,16 +700,17 @@ export async function chatPublicRoute(req, res, seg, method) {
     const input = await jsonBody(req);
     if (input.website) return sendJson(res, 200, { ok: true, messages: [] }); // honeypot
     if (!(await rateLimit('chat_msg', ip, 40, 600))) fail(429, 'too_many_requests');
-    const lang = langOf(input.lang);
     const faqId = Number.parseInt(str(input.faq_id), 10) || null;
     let text = str(input.text).replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
     const idx = await faqIndex();
     const picked = faqId ? idx.faqs.find((f) => f.id === faqId) : null;
     if (faqId && !picked) fail(404, 'not_found');
-    if (picked && !text) text = faqQuestion(picked, lang);
-    if (!text) fail(422, 'validation', { field: 'text' });
+    if (!picked && !text) fail(422, 'validation', { field: 'text' });
 
-    let conv = await openConversation(req, input, ip, lang);
+    let conv = await openConversation(req, input, ip, langOf(input.lang));
+    // The answer is in the language of the message; a picked question keeps the language it was shown in.
+    const lang = picked ? langOf(conv.lang) : detectLang(text, langOf(conv.lang));
+    if (picked && !text) text = faqQuestion(picked, lang);
 
     const { intent, text: cleanText } = picked ? { intent: 'question', text } : detectIntent(text);
     /** @type {any[]} */
@@ -756,8 +785,8 @@ export async function chatPublicRoute(req, res, seg, method) {
     if (!(await rateLimit('chat_audio', ip, 15, 600))) fail(429, 'too_many_requests');
     const input = await jsonBody(req);
     const audio = readAudio(input);
-    const lang = langOf(input.lang);
-    let conv = await setLang(await openConversation(req, input, ip, lang), lang);
+    let conv = await openConversation(req, input, ip, langOf(input.lang));
+    const lang = langOf(conv.lang);
     const out = [await addAudio(conv.id, 'visitor', audio, { lang })];
     if (!conv.handoff && !conv.bot_paused) {
       const known = !!(conv.email || conv.phone);
@@ -788,7 +817,6 @@ export async function chatPublicRoute(req, res, seg, method) {
   if (action === 'handoff' && method === 'POST') {
     let conv = await conversationOf(req);
     await guardAction(ip, conv);
-    conv = await setLang(conv, (await jsonBody(req)).lang);
     const lang = langOf(conv.lang);
     /** @type {any[]} */
     const out = [];
@@ -815,7 +843,6 @@ export async function chatPublicRoute(req, res, seg, method) {
     if (email && !isEmail(email)) fail(422, 'validation', { field: 'email' });
     if (phone && !/^\+?[\d\s().-]{6,24}$/.test(phone)) fail(422, 'validation', { field: 'phone' });
     if (!email && !phone) fail(422, 'validation', { field: 'email' });
-    conv = await setLang(conv, input.lang);
     conv = await one('UPDATE chat_conversations SET name = $2, email = $3, phone = $4 WHERE id = $1 RETURNING *', [conv.id, name, email, phone]);
     conv = await requestHuman(req, conv);
     const lang = langOf(conv.lang);
@@ -827,37 +854,13 @@ export async function chatPublicRoute(req, res, seg, method) {
   if (action === 'assistant' && method === 'POST') {
     let conv = await conversationOf(req);
     await guardAction(ip, conv);
-    conv = await setLang(conv, (await jsonBody(req)).lang);
     conv = await one('UPDATE chat_conversations SET bot_paused = false, agent_id = NULL, agent_name = \'\' WHERE id = $1 RETURNING *', [conv.id]);
     const lang = langOf(conv.lang);
     const msg = await addMessage(conv.id, 'bot', txt(chat, 'hello', lang), { meta: { kind: 'smalltalk', suggestions: await popular(lang, 4) } });
     return sendJson(res, 200, { messages: [msg], state: await stateOf(conv) });
   }
 
-  // ---- the visitor chose another language in the widget: the assistant greets them in it
-  if (action === 'lang' && method === 'POST') {
-    let conv = await conversationOf(req);
-    const input = await jsonBody(req);
-    if (!LANGS.includes(str(input.lang))) fail(422, 'validation', { field: 'lang' });
-    if (str(input.lang) === conv.lang) return sendJson(res, 200, { messages: [], state: await stateOf(conv) });
-    await guardAction(ip, conv);
-    conv = await setLang(conv, input.lang);
-    const lang = langOf(conv.lang);
-    /** @type {any[]} */
-    const out = [];
-    // An agent in the conversation answers themselves: no assistant message then.
-    if (!conv.bot_paused) out.push(await addMessage(conv.id, 'bot', txt(chat, 'hello', lang), { meta: { kind: 'lang', lang, suggestions: await popular(lang, 4) } }));
-    return sendJson(res, 200, { messages: out, state: await stateOf(conv) });
-  }
-
   fail(404, 'not_found');
-}
-
-/** Store the visitor's chat language when the widget sends a valid one. @param {any} conv @param {unknown} lang */
-async function setLang(conv, lang) {
-  const l = str(lang);
-  if (!LANGS.includes(l) || l === conv.lang) return conv;
-  return one('UPDATE chat_conversations SET lang = $2 WHERE id = $1 RETURNING *', [conv.id, l]);
 }
 
 // ------------------------------------------------------------------ admin routes
@@ -906,12 +909,11 @@ function withOnline(c) {
   return out;
 }
 
-/** Language a visitor message was written in: stored with it, else Arabic script, else the conversation's. @param {any} m */
+/** Language a visitor message was written in: stored with it, else worked out from the text. @param {any} m */
 function messageLang(m) {
   const meta = publicMessage({ id: 0, meta: m.meta }).meta;
   if (meta && LANGS.includes(meta.lang)) return meta.lang;
-  if (/[\u0600-\u06FF]/.test(String(m.body || ''))) return 'ar';
-  return langOf(m.lang);
+  return detectLang(String(m.body || ''), langOf(m.lang));
 }
 
 /** Unanswered visitor questions, grouped by normalised text. @param {number} days */
@@ -941,7 +943,7 @@ const VOICE = /** @type {Record<string, string>} */ ({ en: 'You have a new voice
 async function emailVisitor(req, conv, body, agent) {
   if (!mailConfigured() || !conv.email || !isEmail(conv.email)) return;
   const { site } = await loadSettings();
-  const lang = langOf(conv.lang);
+  const lang = siteLang(langOf(conv.lang));
   const subject = { en: `New reply from ${agent} — PSIPROD`, fr: `Nouvelle réponse de ${agent} — PSIPROD`, ar: `رد جديد من ${agent} — PSIPROD` }[lang];
   const intro = { en: `Hello ${conv.name || ''},`, fr: `Bonjour ${conv.name || ''},`, ar: `مرحباً ${conv.name || ''}،` }[lang];
   const cont = { en: 'Continue the conversation:', fr: 'Poursuivre la conversation :', ar: 'تابع المحادثة:' }[lang];
@@ -1048,7 +1050,7 @@ export async function chatAdminRoute(req, res, me, seg, method) {
         let emailed = false;
         if (chat.email_replies && away && conv.email && mailConfigured()) {
           emailed = true;
-          waitUntil(emailVisitor(req, conv, audio ? `${VOICE[langOf(conv.lang)]} (${body})` : body, agent).catch((e) => console.error('PSIPROD chat reply mail failed:', e?.message)));
+          waitUntil(emailVisitor(req, conv, audio ? `${VOICE[siteLang(langOf(conv.lang))]} (${body})` : body, agent).catch((e) => console.error('PSIPROD chat reply mail failed:', e?.message)));
         }
         return ok({ messages: out.map((m) => ({ ...m, matched: null })), item: withOnline(updated), emailed });
       }
@@ -1114,18 +1116,19 @@ export async function chatAdminRoute(req, res, me, seg, method) {
 
   // FAQ answers for the reply composer (inbox users may not have access to /admin/faqs).
   if (action === 'faqs' && method === 'GET') {
-    const list = await rows('SELECT id, category, question_en, question_fr, question_ar, answer_en, answer_fr, answer_ar, hits, active FROM faqs ORDER BY sort ASC, id ASC');
+    const list = await rows('SELECT id, category, question_en, question_fr, question_ar, question_ary, answer_en, answer_fr, answer_ar, answer_ary, hits, active FROM faqs ORDER BY sort ASC, id ASC');
     return ok({ items: list.map((f) => ({ ...f, id: Number(f.id), hits: Number(f.hits || 0) })) });
   }
 
   // "Test the assistant" box in Settings.
   if (action === 'test' && method === 'GET') {
     const text = str(q.q).slice(0, MAX_TEXT);
-    const lang = langOf(q.lang);
+    const lang = detectLang(text, 'fr');
     const intent = detectIntent(text);
     const m = await matchFaq(intent.text);
     const d = intent.intent === 'question' ? decide(m) : { kind: intent.intent };
     return ok({
+      lang,
       intent: intent.intent,
       tokens: m.tokens,
       result: d.kind,

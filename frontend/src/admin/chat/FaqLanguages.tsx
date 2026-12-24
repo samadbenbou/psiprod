@@ -99,7 +99,7 @@ export function FaqLanguagesButton() {
       {label}
     </>
   );
-  return can("inbox") ? (
+  return can("chatbot") ? (
     <Link to={`/admin/chat?tab=languages${gaps ? `&missing=${fr >= ar ? "fr" : "ar"}` : ""}`} className={cls} title={tr("FAQ languages in Live chat")}>
       {body}
     </Link>
@@ -173,7 +173,7 @@ export function FaqLanguages({ initialFilter }: { initialFilter?: string | null 
         <div className="flex flex-wrap items-center gap-3 rounded-xl bg-amber-500/10 p-3.5 text-[13px] text-amber-800 dark:text-amber-300">
           <Icon name="alert" className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1">
-            {[counts.fr ? trn(counts.fr, "{n} question without French", "{n} questions without French") : "", counts.ar ? tr("{n} without Arabic", { n: counts.ar }) : ""].filter(Boolean).join(` ${tr("and")} `)}{tr(". Visitors who chat in that language get the answer in another one (French → English; Arabic → French, then English).")}
+            {[counts.fr ? trn(counts.fr, "{n} question without French", "{n} questions without French") : "", counts.ar ? tr("{n} without Arabic", { n: counts.ar }) : ""].filter(Boolean).join(` ${tr("and")} `)}{tr(". Visitors who write in that language get the answer in another one (French → English; Arabic → French, then English).")}
           </span>
         </div>
       )}
@@ -181,7 +181,7 @@ export function FaqLanguages({ initialFilter }: { initialFilter?: string | null 
       <Card
         padded={false}
         title={tr("Questions by language")}
-        description={tr("The assistant answers in the visitor's chat language. Click a language to write its question and answer.")}
+        description={tr("The assistant answers in the language the visitor writes in. Click a language to write its question and answer.")}
         actions={
           <Link to="/admin/faqs/new" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13px] font-medium text-white hover:bg-brand-600">
             <Icon name="plus" className="h-4 w-4" /> {tr("New question")}

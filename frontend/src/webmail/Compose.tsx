@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMove } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
@@ -193,7 +194,7 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
 
   return (
     <>
-      <div role="dialog" aria-label={t("New message")} className={cn("fixed inset-0 z-40 flex flex-col border-fg/[0.14] bg-surface shadow-2xl sm:inset-auto sm:bottom-0 sm:end-6 sm:rounded-t-2xl sm:border", big ? "sm:h-[92dvh] sm:w-[min(960px,calc(100vw-3rem))]" : "sm:h-[min(640px,88dvh)] sm:w-[600px]")}>
+      <div ref={useMove<HTMLDivElement>()} data-move="up" data-fit="" role="dialog" aria-label={t("New message")} className={cn("fixed inset-0 z-40 flex flex-col border-fg/[0.14] bg-surface shadow-2xl sm:inset-auto sm:bottom-0 sm:end-6 sm:rounded-t-2xl sm:border", big ? "sm:h-[92dvh] sm:w-[min(960px,calc(100vw-3rem))]" : "sm:h-[min(640px,88dvh)] sm:w-[600px]")}>
         <header className="flex h-12 shrink-0 items-center gap-1 border-b border-fg/[0.08] pe-2 ps-4">
           <h2 className="flex-1 truncate text-sm font-semibold">{subject || t("New message")}</h2>
           <span className="me-2 text-xs text-fg/55" role="status">{saved && t(saved === "saving" ? "Saving…" : "Draft saved")}</span>

@@ -159,10 +159,10 @@
   "en": "Home hero background video",
   "ar": "فيديو خلفية واجهة الصفحة الرئيسية"
  },
- "International format, digits only, e.g. +212661488052. Leave empty to hide the WhatsApp button.": {
-  "fr": "Format international, chiffres uniquement, par ex. +212661488052. Laissez vide pour masquer le bouton WhatsApp.",
-  "en": "International format, digits only, e.g. +212661488052. Leave empty to hide the WhatsApp button.",
-  "ar": "بالصيغة الدولية، أرقام فقط، مثل +212661488052. اتركه فارغا لإخفاء زر WhatsApp."
+ "Leave empty to hide the WhatsApp button.": {
+  "fr": "Laissez vide pour masquer le bouton WhatsApp.",
+  "en": "Leave empty to hide the WhatsApp button.",
+  "ar": "اتركه فارغا لإخفاء زر WhatsApp."
  },
  "Leave a field empty to hide that network.": {
   "fr": "Laissez un champ vide pour masquer ce réseau.",

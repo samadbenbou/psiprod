@@ -2,6 +2,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { SERVICE_ICON_NAMES, ServiceIcon } from "../components/Icons";
+import { Photo } from "../components/Photo";
 import { HISTORY_ICON_NAMES, HistoryIcon } from "../components/sections/HistoryIcons";
 import { api } from "../lib/api";
 import type { Lang } from "../lib/types";
@@ -510,6 +511,8 @@ export const RESOURCES: Record<string, ResourceDef> = {
     fields: {
       question: { label: "Question", type: "text", tr: true, required: true },
       answer: { label: "Answer", type: "textarea", tr: true, rows: 6, hint: "Plain text. E-mail addresses, phone numbers and links become clickable in the chat." },
+      question_ary: { label: "Question in Darija", type: "text" },
+      answer_ary: { label: "Answer in Darija", type: "textarea", rows: 5, hint: "Used when the visitor writes in Darija. If empty, the assistant answers in Arabic." },
       category: { label: "Category", type: "text", placeholder: "Services, Quotes & pricing, Process…" },
       keywords: {
         label: "Keywords",
@@ -520,12 +523,15 @@ export const RESOURCES: Record<string, ResourceDef> = {
       link: { label: "“Learn more” link", type: "text", placeholder: "/services", hint: "Optional page shown under the answer, e.g. /contact or /services/branding (the language is added automatically)." },
       active: { label: "Active", type: "toggle", hint: "Inactive questions are never used by the assistant." },
     },
-    main: [{ title: "Question & answer", fields: ["question", "answer"], translated: true }],
+    main: [
+      { title: "Question & answer", fields: ["question", "answer"], translated: true },
+      { title: "Darija", fields: ["question_ary", "answer_ary"] },
+    ],
     side: [
       { title: "Publishing", fields: ["active", "category"] },
       { title: "Matching", description: "Test how the assistant answers in Live chat → Settings.", fields: ["keywords", "link"] },
     ],
-    defaults: { category: "", keywords: "", link: "", active: true, ...trDefaults("question", "answer") },
+    defaults: { category: "", keywords: "", link: "", active: true, question_ary: "", answer_ary: "", ...trDefaults("question", "answer") },
     title: (r) => String(r.question_en || r.question_fr || r.question_ar || "Untitled"),
     subtitle: (r) => [faqLangSummary(r), r.category, Number(r.hits) ? `answered ${r.hits}×` : "", String(r.answer_en || "").slice(0, 80)].filter(Boolean).join(" · "),
     // EN / FR / AR translation status in the thumbnail slot, and a "to translate" counter in the header.
@@ -558,7 +564,7 @@ function ListRow({ rowProps, def, row, services, refs = [], canDrag, onDragEnd, 
       )}
       {def.image && (
         <Link to={`/admin/${def.key}/${row.id}`} className={cn("block h-12 w-16 shrink-0 overflow-hidden rounded-lg", def.imageFit === "contain" ? "bg-ink p-1.5" : "bg-fg/5")}>
-          {def.thumb ? def.thumb(row) : img ? <img src={img} alt="" loading="lazy" className={cn("h-full w-full", def.imageFit === "contain" ? "object-contain" : "object-cover")} /> : <MediaThumb path="" className="h-full w-full" />}
+          {def.thumb ? def.thumb(row) : <Photo src={img} loading="lazy" className={cn("h-full w-full", def.imageFit === "contain" ? "object-contain" : "object-cover")} fallback={<MediaThumb path="" className="h-full w-full" />} />}
         </Link>
       )}
       {def.key === "services" && (
@@ -990,7 +996,8 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
     const f = def.fields[name];
     const key = f.tr && translated ? `${name}_${lang}` : name;
     const value = form[key];
-    const isAr = f.tr && translated && lang === "ar";
+    const darija = name.endsWith("_ary");
+    const isAr = darija || (f.tr && translated && lang === "ar");
     const err = errors[key];
     const label = (
       <>
@@ -1000,8 +1007,8 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
     );
     const required = f.required && (!f.tr || lang === "en");
     const errCls = err ? "!border-brand" : "";
-    // Writing help on translated texts and long texts (not on names, URLs or codes).
-    const ai = (f.type === "text" || f.type === "textarea") && (f.tr || f.type === "textarea") ? aiFor(name, f, key, !!(f.tr && translated)) : undefined;
+    // Writing help on translated texts and long texts (not on names, URLs or codes; the writer has no Darija).
+    const ai = !darija && (f.type === "text" || f.type === "textarea") && (f.tr || f.type === "textarea") ? aiFor(name, f, key, !!(f.tr && translated)) : undefined;
     switch (f.type) {
       case "text":
       case "url":

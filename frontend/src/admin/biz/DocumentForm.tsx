@@ -26,6 +26,7 @@ import {
 import { PartySelect, Pill, docLabel } from "./components";
 import { useBiz } from "./store";
 import type { BizDoc, Currency, DocOptions, DocType, Item, Line, Party, Staff, TaxMode } from "./types";
+import { useAdmin } from "../context";
 import { tr, trn, trNode } from "../i18n";
 import { usePrefill, type DocPrefill } from "../assistant/store";
 
@@ -96,6 +97,7 @@ export function DocumentForm({ type }: { type: DocType }) {
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const fb = useFeedback();
+  const { can } = useAdmin();
   const { biz, meta } = useBiz();
   const m = DOC_META[type];
   const isPurchase = type === "purchase";
@@ -122,7 +124,7 @@ export function DocumentForm({ type }: { type: DocType }) {
       try {
         const [it, st] = await Promise.all([
           api<{ items: Item[] }>("admin/biz/items").catch(() => ({ items: [] as Item[] })),
-          api<{ items: Staff[] }>("admin/biz/staff").catch(() => ({ items: [] as Staff[] })),
+          can("staff") ? api<{ items: Staff[] }>("admin/biz/staff").catch(() => ({ items: [] as Staff[] })) : { items: [] as Staff[] },
         ]);
         if (!alive) return;
         setItems(it.items);

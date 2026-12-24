@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { MediaField } from "../media";
-import { Button, Card, Field, Icon, IconButton, Input, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
+import { Button, Card, Field, Icon, IconButton, Input, PhoneField, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
 import { CURRENCY_LABEL, DOC_META, TAX_OPTIONS, computeTotals, formatNumber, today } from "./calc";
 import { Alert } from "./components";
 import { DocumentView, ScaledPaper } from "./DocumentView";
@@ -176,6 +176,11 @@ function CompanySection({ f, patch, set }: { f: BizSettings; patch: Patch; set: 
       <Input type={props.type || "text"} value={c[k]} placeholder={props.placeholder} onChange={(e) => patch("company", { [k]: e.target.value })} />
     </Field>
   );
+  const tel = (k: "phone" | "phone2", label: string) => (
+    <Field label={label} htmlFor={`biz-${k}`}>
+      <PhoneField id={`biz-${k}`} value={c[k] || ""} onChange={(v) => patch("company", { [k]: v })} />
+    </Field>
+  );
   return (
     <>
       <Card title={tr("Coordonnées de l’entreprise")} description={tr("Affichées dans l’en-tête de chaque document.")}>
@@ -191,8 +196,8 @@ function CompanySection({ f, patch, set }: { f: BizSettings; patch: Patch; set: 
       </Card>
       <Card title={tr("Contact")}>
         <div className="grid gap-4 sm:grid-cols-2">
-          {inp("phone", "Téléphone", { type: "tel" })}
-          {inp("phone2", "Téléphone 2 / WhatsApp", { type: "tel" })}
+          {tel("phone", "Téléphone")}
+          {tel("phone2", "Téléphone 2 / WhatsApp")}
           {inp("email", "E-mail", { type: "email" })}
           {inp("website", "Site web")}
         </div>

@@ -29,6 +29,7 @@ import { mailConfigured, sendMail } from './mail.js';
 import { parseUa } from './analytics.js';
 import { FEATURES, isRole } from './roles.js';
 import { logActivity } from './activity.js';
+import { cardContent, cleanCardFields, saveCardFields, syncCard, teamCardRoute } from './team-card.js';
 
 const DOMAIN = 'psiprod.com';
 /**
@@ -809,6 +810,7 @@ async function confirmPassword(me, password) {
  */
 export async function accountRoute(req, res, me, seg, method) {
   const sub = seg[2] || '';
+  if (sub === 'card') return teamCardRoute(req, res, me, method);
   const input = method === 'GET' || method === 'DELETE' ? {} : await jsonBody(req);
   const ip = clientIp(req);
 
@@ -824,6 +826,7 @@ export async function accountRoute(req, res, me, seg, method) {
     const avatar = input.avatar === undefined ? str(user.avatar) : cleanAvatar(input.avatar);
     const next = str(input.new_password);
     if (!name || !isEmail(email)) fail(422, 'validation');
+    cleanCardFields(input);
     // Changing the sign-in e-mail or the password needs the current password.
     if (email !== user.email || next !== '') {
       if (!(await rateLimit('account_pw', ip, 10, 900))) fail(429, 'too_many_attempts');
@@ -832,13 +835,15 @@ export async function accountRoute(req, res, me, seg, method) {
     if (email !== user.email && Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1 AND id <> $2', [email, me.id])) > 0) fail(409, 'email_taken');
     if (next !== '') checkPassword(next);
     await query('UPDATE users SET name = $1, email = $2, avatar = $3 WHERE id = $4', [name, email, avatar, me.id]);
+    await saveCardFields(Number(me.id), input);
+    await syncCard(Number(me.id));
     if (next !== '') {
       await query('UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0) WHERE id = $2', [await bcrypt.hash(next, 12), me.id]);
       await renewSession(req, res, Number(me.id)); // other browsers are signed out
       notifyPasswordChanged(req, { name, email }, 'depuis Mon compte');
     }
     const fresh = await one('SELECT id, name, email, role, avatar, last_login_at FROM users WHERE id = $1', [me.id]);
-    return sendJson(res, 200, { user: publicUser(fresh) });
+    return sendJson(res, 200, { user: publicUser(fresh), card: await cardContent(Number(me.id), str(input.lang)) });
   }
 
   // ---- two-step verification (authenticator app)
@@ -1031,6 +1036,7 @@ export async function usersRoute(req, res, me, seg, method) {
     await query('DELETE FROM users WHERE id = $1', [id]);
     await query('DELETE FROM user_passkeys WHERE user_id = $1', [id]);
     await query('DELETE FROM auth_tokens WHERE user_id = $1', [id]);
+    await query('DELETE FROM qr_codes WHERE ref = $1', [`user:${id}`]); // their contact card
     await logActivity(me, 'deleted', 'user', id, target.name);
     return sendJson(res, 200, { ok: true });
   }

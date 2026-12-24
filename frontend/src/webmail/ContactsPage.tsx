@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
-import { Avatar, Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls } from "../suite/ui";
+import { Avatar, Button, Field, IconButton, Input, Modal, Notice, PhoneField, Spinner, cardCls } from "../suite/ui";
 import { errorText } from "./errors";
 import { EMAIL_RE } from "./format";
 import { useT } from "./strings";
@@ -18,7 +18,7 @@ export function ContactsPage({ data, query, onReload, onWrite }: { data: Contact
   const items = data.items.filter((c) => !q || `${c.name} ${c.email} ${c.company} ${c.phone}`.toLowerCase().includes(q));
   const suggestions = data.suggestions.filter((s) => !q || s.email.includes(q)).slice(0, 30);
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8 lg:px-10">
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 lg:px-10 lg:pb-8">
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className="text-sm text-fg/65">{data.items.length === 1 ? t("1 contact") : t("{n} contacts", { n: data.items.length })}</p>
@@ -88,8 +88,12 @@ function ContactModal({ contact, onClose, onSaved }: { contact: Partial<Contact>
     >
       <div className="space-y-4">
         {([["name", "Name"], ["email", "Email address"], ["phone", "Phone"], ["company", "Company"], ["notes", "Notes"]] as const).map(([k, label], i) => (
-          <Field key={k} label={t(label)}>
-            <Input value={form[k]} autoFocus={i === 0} type={k === "email" ? "email" : k === "phone" ? "tel" : "text"} dir={k === "email" || k === "phone" ? "ltr" : "auto"} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+          <Field key={k} label={t(label)} htmlFor={k === "phone" ? "contact-phone" : undefined}>
+            {k === "phone" ? (
+              <PhoneField id="contact-phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} />
+            ) : (
+              <Input value={form[k]} autoFocus={i === 0} type={k === "email" ? "email" : "text"} dir={k === "email" ? "ltr" : "auto"} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+            )}
           </Field>
         ))}
         {error && <Notice>{error}</Notice>}

@@ -7,7 +7,9 @@ import { api, ApiError } from "../lib/api";
 import { PageHero, SectionLabel, useTitle } from "../components/Common";
 import { FadeUp } from "../components/Reveal";
 import { ArrowUpRight, SOCIAL_ORDER, SocialIcon, socialLabel, Star } from "../components/Icons";
+import { PHONE_FIELD, PhoneInput } from "../components/PhoneInput";
 import { Magnetic } from "../components/Magnetic";
+import { isPhone } from "../lib/phone";
 import { cn } from "../lib/utils";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -20,6 +22,7 @@ export default function Contact() {
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [service, setService] = useState("");
   const [budget, setBudget] = useState("");
+  const [phone, setPhone] = useState("");
   const budgets = t("contact.form.budget_options").split("|").map((b) => b.trim()).filter(Boolean);
   const socials = settings.socials || {};
 
@@ -30,15 +33,17 @@ export default function Contact() {
     const errs: Record<string, boolean> = {};
     if ((data.name || "").trim().length < 2) errs.name = true;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || "")) errs.email = true;
+    if (phone && !isPhone(phone)) errs.phone = true;
     if ((data.message || "").trim().length < 10) errs.message = true;
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setStatus("sending");
     try {
-      await api("contact", { method: "POST", json: { ...data, service, budget, lang } });
+      await api("contact", { method: "POST", json: { ...data, phone, service, budget, lang } });
       setStatus("sent");
       window.psiTrack?.("contact", { service });
       form.reset();
+      setPhone("");
       setService("");
       setBudget("");
     } catch (err) {
@@ -63,7 +68,13 @@ export default function Contact() {
             <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
               <Field name="name" label={t("contact.form.name")} error={errors.name ? t("contact.form.invalid") : ""} autoComplete="name" required />
               <Field name="email" type="email" label={t("contact.form.email")} error={errors.email ? t("contact.form.invalid") : ""} autoComplete="email" required />
-              <Field name="phone" type="tel" label={t("contact.form.phone")} autoComplete="tel" />
+              <div>
+                <label htmlFor="contact-phone" className="text-sm text-white/50">
+                  {t("contact.form.phone")}
+                </label>
+                <PhoneInput id="contact-phone" country="auto" lang={lang} value={phone} onChange={setPhone} invalid={errors.phone} className={cn(PHONE_FIELD, errors.phone && "field-error")} inputClassName="text-lg" />
+                {errors.phone && <span className="mt-2 block text-sm text-brand-300">{t("contact.form.invalid")}</span>}
+              </div>
               <Field name="company" label={t("contact.form.company")} autoComplete="organization" />
             </div>
 

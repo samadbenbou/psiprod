@@ -3,6 +3,7 @@
  * PSIPROD REST API (Vercel function). vercel.json rewrites /api/* here with ?__route=...
  *
  * Public:  GET  /api/site           all website content (3 languages)
+ *          GET  /api/socials        links to PSIPROD's social networks
  *          POST /api/contact        contact form
  *          POST /api/track          first-party analytics beacon
  *          POST /api/newsletter     newsletter sign-up
@@ -21,6 +22,7 @@ import { waitUntil } from '@vercel/functions';
 import { currentUser, endSession, requireAuth } from './_lib/auth.js';
 import { query, rateLimit, rows, scalar, settingSet, settingsAll } from './_lib/db.js';
 import { HttpError, LANGS, charLength, clientIp, escapeHtml, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './_lib/http.js';
+import { answeredMessages, websiteMessageId, websiteRepliesRoute, websiteSubject, wordsOf } from './_lib/website-replies.js';
 import { mailConfigured, sendMail } from './_lib/mail.js';
 import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, s3FileRoute, s3ProxyUpload, s3Slot, storageDiagnostics, uploadMode } from './_lib/media.js';
 import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
@@ -45,12 +47,6 @@ import { leadsAdminRoute, popupRoute, unsubscribeRoute } from './_lib/promo-lead
 import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
 import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
-
-const CONTACT_WORDS = {
-  en: { subject: 'Website enquiry', name: 'Name', email: 'Email', phone: 'Phone', company: 'Company', service: 'Service', budget: 'Budget' },
-  fr: { subject: 'Demande depuis le site', name: 'Nom', email: 'E-mail', phone: 'Téléphone', company: 'Société', service: 'Service', budget: 'Budget' },
-  ar: { subject: 'طلب من الموقع', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'الهاتف', company: 'الشركة', service: 'الخدمة', budget: 'الميزانية' },
-};
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -108,6 +104,13 @@ async function route(req, res) {
     return;
   }
 
+  // The site's social networks alone, for the settings of the app (the whole site is much heavier).
+  if (path === 'socials' && method === 'GET') {
+    const { socials } = await settingsAll();
+    const links = { socials: Object.fromEntries(Object.entries(socials && typeof socials === 'object' ? socials : {}).filter(([, url]) => /^https?:\/\//i.test(String(url)))) };
+    return sendJson(res, 200, links, { 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600' });
+  }
+
   // Lets the installed iPhone app use the passkeys of psiprod.com (Apple reads /.well-known/apple-app-site-association).
   if (path === 'apple-app' && method === 'GET') {
     const team = (process.env.APPLE_TEAM_ID || '').trim();
@@ -128,7 +131,7 @@ async function route(req, res) {
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
   if (seg[0] === 'calendar') return calendarRoute(req, res, seg, method);
-  // Uploaded files on S3-compatible storage: /api/media/f/<key> -> signed redirect.
+  // Uploaded files on S3-compatible storage: /api/media/f/<key> (pictures, or a signed redirect).
   if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));
 
   if (path === 'contact' && method === 'POST') {
@@ -155,12 +158,12 @@ async function route(req, res) {
     const id = saved.rows[0].id;
     pushToAdmins('inbox', row.service || row.budget ? 'quote' : 'message', { name, text: [[row.service, row.budget].filter(Boolean).join(' · '), message].filter(Boolean).join('\n'), url: `/admin/messages?id=${id}`, tag: `msg-${id}` });
     // In the inbox of contact@psiprod.com too. The words are in the client's language: they are quoted in the answer.
-    const messageId = `<website-${id}-${crypto.randomUUID()}@psiprod.com>`;
-    const words = CONTACT_WORDS[/** @type {keyof typeof CONTACT_WORDS} */ (lang)];
+    const messageId = websiteMessageId(id, crypto.randomUUID());
+    const words = wordsOf({ lang });
     const details = [[words.name, name], [words.email, email], [words.phone, row.phone], [words.company, row.company], [words.service, row.service], [words.budget, row.budget]];
     try {
       await receiveWebsiteMessage({
-        from: email, fromName: name, messageId, subject: [words.subject, row.service].filter(Boolean).join(' - '),
+        from: email, fromName: name, messageId, subject: websiteSubject({ lang, service: row.service }),
         text: `${message}\n\n--\n${details.filter(([, v]) => v).map((d) => d.join(': ')).join('\n')}\n`,
       });
     } catch (e) {
@@ -212,6 +215,7 @@ async function route(req, res) {
     if (res2 === 'referrals') return referralsAdminRoute(req, res, me, seg, method);
     if (res2 === 'orders') return ordersAdminRoute(req, res, me, seg, method);
     if (res2 === 'chat') return chatAdminRoute(req, res, me, seg, method);
+    if (res2 === 'messages' && id && seg[3] === 'replies') return websiteRepliesRoute(req, res, id, method);
     if (res2 === 'tickets') return ticketsAdminRoute(req, res, me, seg, method);
     if (res2 === 'account') return accountRoute(req, res, me, seg, method);
     if (res2 === 'users') return usersRoute(req, res, me, seg, method);
@@ -246,9 +250,9 @@ async function route(req, res) {
         /** @type {Record<string, string>} */
         const sectionOfEntity = {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
-          client: 'biz', supplier: 'biz', item: 'biz', stock: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
+          client: 'biz', supplier: 'biz', item: 'stock', stock: 'stock', biz_settings: 'bizsettings', email: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
           contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz',
-          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'inbox',
+          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'tickets',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });
@@ -292,6 +296,13 @@ async function route(req, res) {
           return sendJson(res, 200, { ok: true });
         }
         break;
+
+      case 'messages':
+        if (method === 'GET' && !seg[2]) {
+          const answered = await answeredMessages();
+          return sendJson(res, 200, { items: (await listRows('messages')).map((m) => ({ ...m, is_answered: answered.has(m.id) })) });
+        }
+      // falls through
 
       default: {
         const def = RESOURCES[res2];

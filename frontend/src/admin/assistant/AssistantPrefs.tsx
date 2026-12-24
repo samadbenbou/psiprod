@@ -1,14 +1,14 @@
-/** "Mon compte" card: turn the floating AI assistant on or off in this browser. */
+/** "Mon compte" card: turn PSI Assistant on or off in this browser. */
 import { tr } from "../i18n";
 import { Button, Card, Toggle } from "../ui";
 import { resetButton, setAssistantEnabled, setAssistantOpen, shortcutLabel, useAssistant } from "./store";
 
 export function AssistantPrefs() {
-  const { enabled, places } = useAssistant();
+  const { enabled, hidden, places } = useAssistant();
   return (
-    <Card title="Assistant IA" description="Créez devis, factures, clients et fiches employés à l’écrit, à la voix ou en photographiant une CIN.">
+    <Card title="PSI Assistant" description="Créez devis, factures, clients et fiches employés à l’écrit, à la voix ou en photographiant une CIN.">
       <Toggle
-        checked={enabled}
+        checked={enabled && !hidden}
         onChange={(on) => {
           setAssistantEnabled(on);
           if (on) setAssistantOpen(true);
@@ -26,6 +26,9 @@ export function AssistantPrefs() {
           )}
         </div>
       )}
+      <p className="mt-4 text-xs leading-relaxed text-fg/50">
+        {tr("Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.")} {tr("Votre demande passe par des services externes : Cloudflare (IA), et Google ou Apple pour la voix.")}
+      </p>
     </Card>
   );
 }

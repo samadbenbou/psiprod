@@ -1824,10 +1824,20 @@
   "en": "Everything, including users and roles.",
   "ar": "كل شيء، بما في ذلك المستخدمون والأدوار."
  },
- "Finance / Commercial": {
-  "fr": "Finance / Commercial",
-  "en": "Finance / Commercial",
-  "ar": "المالية / التجارة"
+ "Finance / Accounting": {
+  "fr": "Finance / Comptabilité",
+  "en": "Finance / Accounting",
+  "ar": "المالية / المحاسبة"
+ },
+ "Commercial": {
+  "fr": "Commercial",
+  "en": "Sales",
+  "ar": "تجاري"
+ },
+ "Only sales, purchases, website messages and live chat.": {
+  "fr": "Uniquement les ventes, les achats, les messages du site et le live chat.",
+  "en": "Only sales, purchases, website messages and live chat.",
+  "ar": "فقط المبيعات والمشتريات ورسائل الموقع والدردشة المباشرة."
  },
  "HR / Recruitment": {
   "fr": "RH / Recrutement",
@@ -2598,5 +2608,85 @@
   "fr": "Aucun message ici.",
   "en": "No messages here.",
   "ar": "لا توجد رسائل هنا."
+ },
+ "À suivre": {
+  "fr": "À suivre",
+  "en": "To follow up",
+  "ar": "للمتابعة"
+ },
+ "{n} à traiter": {
+  "fr": "{n} à traiter",
+  "en": "{n} to deal with",
+  "ar": "{n} في انتظار المعالجة"
+ },
+ "Rechercher dans le menu": {
+  "fr": "Rechercher dans le menu",
+  "en": "Search the menu",
+  "ar": "البحث في القائمة"
+ },
+ "Effacer": {
+  "fr": "Effacer",
+  "en": "Clear",
+  "ar": "مسح"
+ },
+ "Afficher ou masquer le bouton": {
+  "fr": "Afficher ou masquer le bouton",
+  "en": "Show or hide the button",
+  "ar": "إظهار الزر أو إخفاؤه"
+ },
+ "Vérifier qu'elle répond": {
+  "fr": "Vérifier qu'elle répond",
+  "en": "Check that it answers",
+  "ar": "التحقق من أنه يستجيب"
+ },
+ "Code, Face ID et appareils": {
+  "fr": "Code, Face ID et appareils",
+  "en": "Code, Face ID and devices",
+  "ar": "الرمز وFace ID والأجهزة"
+ },
+ "Vos dernières connexions": {
+  "fr": "Vos dernières connexions",
+  "en": "Your latest sign-ins",
+  "ar": "آخر عمليات تسجيل الدخول"
+ },
+ "QR code à montrer au client": {
+  "fr": "QR code à montrer au client",
+  "en": "QR code to show to a client",
+  "ar": "رمز QR لعرضه على العميل"
+ },
+ "QR code du contact de {name}": {
+  "fr": "QR code du contact de {name}",
+  "en": "Contact QR code of {name}",
+  "ar": "رمز QR لجهة اتصال {name}"
+ },
+ "Le client vise ce code avec l'appareil photo de son téléphone, puis enregistre le contact.": {
+  "fr": "Le client vise ce code avec l'appareil photo de son téléphone, puis enregistre le contact.",
+  "en": "The client points their phone camera at this code, then saves the contact.",
+  "ar": "يوجّه العميل كاميرا هاتفه نحو هذا الرمز ثم يحفظ جهة الاتصال."
+ },
+ "Photo, nom et contact": {
+  "fr": "Photo, nom et contact",
+  "en": "Photo, name and contact",
+  "ar": "الصورة والاسم وبيانات الاتصال"
+ },
+ "Ajoutez votre téléphone dans Profil": {
+  "fr": "Ajoutez votre téléphone dans Profil",
+  "en": "Add your phone in Profile",
+  "ar": "أضف رقم هاتفك في الملف الشخصي"
+ },
+ "Partager ma carte": {
+  "fr": "Partager ma carte",
+  "en": "Share my card",
+  "ar": "مشاركة بطاقتي"
+ },
+ "Le client vise ce code avec l'appareil photo de son téléphone, puis touche « Ajouter aux contacts ».": {
+  "fr": "Le client vise ce code avec l'appareil photo de son téléphone, puis touche « Ajouter aux contacts ».",
+  "en": "The client points their phone camera at this code, then taps “Add to contacts”.",
+  "ar": "يوجّه العميل كاميرا هاتفه نحو هذا الرمز ثم يضغط على «إضافة إلى جهات الاتصال»."
+ },
+ "Carte ouverte {n} fois": {
+  "fr": "Carte ouverte {n} fois",
+  "en": "Card opened: {n}",
+  "ar": "عدد مرات فتح البطاقة: {n}"
  }
 }

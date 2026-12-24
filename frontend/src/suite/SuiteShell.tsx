@@ -1,8 +1,15 @@
-import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
-import { cn } from "../lib/utils";
+import { inApp } from "../lib/app-mode";
+import { useMyPhoto } from "../lib/my-admin";
+import { keepPage, pageBefore } from "../lib/phone-settings";
+import { useKeptScroll } from "../lib/kept-scroll";
+import { CreateButton } from "../components/CreateButton";
+import { useMove } from "../lib/motion";
+import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
+import { Photo, initialsOf } from "../components/Photo";
 import { I } from "./icons";
 import { NoticeBell } from "./NoticeBell";
 import { LANG_LABELS, type Lang } from "./lang";
@@ -19,16 +26,31 @@ const APPS: { id: SuiteView; label: string; icon: string }[] = [
 ];
 const CONTACTS: (typeof APPS)[number] = { id: "contacts", label: "Contacts", icon: "users" };
 
-const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void }>({ collapsed: false });
+/** Phones, in the settings: only the way back, in place of the top bar, as in "My account" of the admin. */
+export function SettingsBar({ inSection }: { inSection: boolean }) {
+  const t = useSuiteT();
+  return (
+    <header className="app-bar-space shrink-0">
+      <div className="app-bar app-bar-plain flex h-14 items-center bg-canvas px-4">
+        <Link to={inSection ? "/mail/settings" : pageBefore(HREF.mail)} aria-label={t("Back")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
+          <I n="back" className="h-6 w-6" /> {inSection && t("Settings")}
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+const SidebarCtx = createContext<{ collapsed: boolean; toggle?: () => void; /** On phones: closes the menu. */ close?: () => void }>({ collapsed: false });
 
 /**
  * Page frame of Mail and Calendar, the same as /admin: a sidebar that can be reduced to icons, and a top bar.
  * `sidebar` and `header` are usually <SuiteSidebar> and <SuiteHeader>; on phones the sidebar slides in.
  */
 export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () => void) => ReactNode; header: (openMenu: () => void) => ReactNode; children: ReactNode }) {
-  const t = useSuiteT();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_suite_sidebar_collapsed", false);
+  const location = useLocation();
+  useEffect(() => keepPage(location), [location]);
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -44,17 +66,29 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
         </SidebarCtx.Provider>
       </aside>
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" aria-label={t("Close")} className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">
+        <Drawer onClose={() => setOpen(false)}>
+          <SidebarCtx.Provider value={{ collapsed: false, close: () => setOpen(false) }}>
             <div className={frame}>{sidebar(() => setOpen(false))}</div>
-          </aside>
-        </div>
+          </SidebarCtx.Provider>
+        </Drawer>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         {header(() => setOpen(true))}
         {children}
       </div>
+    </div>
+  );
+}
+
+/** Phones: the menu, over the page. */
+function Drawer({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const t = useSuiteT();
+  return (
+    <div ref={useMove<HTMLDivElement>()} className="fixed inset-0 z-50 lg:hidden">
+      <button type="button" data-move="fade" aria-label={t("Close")} className="absolute inset-0 bg-ink/50" onClick={onClose} />
+      <aside data-move="side" className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">
+        {children}
+      </aside>
     </div>
   );
 }
@@ -93,7 +127,8 @@ export function SuiteSidebar({
   const t = useSuiteT();
   const { user, logout } = useSuite();
   const navigate = useNavigate();
-  const { collapsed, toggle } = useContext(SidebarCtx);
+  const { collapsed, toggle, close } = useContext(SidebarCtx);
+  const list = useKeptScroll<HTMLDivElement>(view === "calendar" ? "calendar" : "mail");
   const name = user.display_name || user.email.split("@")[0];
   // Mail and Calendar share one router (App.tsx), so the page stays in place when switching.
   const open = (e: MouseEvent, v: SuiteView) => {
@@ -108,7 +143,16 @@ export function SuiteSidebar({
     "aria-current": view === v.id ? ("page" as const) : undefined,
     onClick: (e: MouseEvent) => open(e, v.id),
   });
-  const small = "grid shrink-0 place-items-center rounded-lg text-fg/55 hover:bg-fg/[0.06] hover:text-fg";
+  const settings = {
+    href: "/mail/settings",
+    onClick: (e: MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      close?.();
+      void navigate("/mail/settings");
+    },
+  };
+  const small = "grid shrink-0 place-items-center rounded-full text-fg/55 hover:bg-brand/10 hover:text-fg";
   return (
     <>
       <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center px-2" : "justify-between px-5")}>
@@ -121,8 +165,8 @@ export function SuiteSidebar({
           </button>
         )}
       </div>
-      <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-3", collapsed ? "px-2" : "px-3")}>
-        <nav aria-label={t("Applications")} className={collapsed ? "space-y-0.5" : "mb-4 mt-1 grid grid-cols-2 rounded-xl bg-fg/[0.05] p-1"}>
+      <div ref={list} className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-3", collapsed ? "px-2" : "px-3")}>
+        <nav aria-label={t("Applications")} className={collapsed ? "space-y-0.5" : "mb-4 mt-1 grid grid-cols-2 gap-1 rounded-full bg-fg/[0.05] p-1"}>
           {APPS.map((v) => (
             <a
               key={v.id}
@@ -130,10 +174,10 @@ export function SuiteSidebar({
               className={
                 collapsed
                   ? rowCls(view === v.id, true)
-                  : cn("flex h-8 items-center justify-center gap-2 rounded-lg text-[13px] font-medium transition-colors", view === v.id ? "bg-surface text-fg shadow-sm" : "text-fg/60 hover:text-fg")
+                  : cn("flex h-8 items-center justify-center gap-2 text-[13px] font-medium", menuLine(view === v.id))
               }
             >
-              <I n={v.icon} className={collapsed ? undefined : cn("h-4 w-4", view === v.id && "text-brand")} />
+              <I n={v.icon} className={collapsed ? undefined : cn("h-4 w-4", view === v.id && "text-brand-600")} />
               {!collapsed && t(v.label)}
             </a>
           ))}
@@ -143,11 +187,16 @@ export function SuiteSidebar({
       </div>
       {footer && !collapsed && <div className="shrink-0 px-3 pb-3">{footer}</div>}
       <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "p-2" : "p-3")}>
-        <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3")}>
-          {view === "contacts" && <ActiveBar collapsed={collapsed} />}
-          <I n={CONTACTS.icon} />
+        <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3.5")}>
+          <I n={CONTACTS.icon} className={cn("h-[18px] w-[18px]", view === "contacts" && "text-brand-600")} />
           {!collapsed && <span className="flex-1 truncate">{t(CONTACTS.label)}</span>}
         </a>
+        {!toggle && (
+          <a {...settings} className={cn(rowCls(false, false), "gap-3 px-3.5")}>
+            <I n="settings" className="h-[18px] w-[18px]" />
+            <span className="flex-1 truncate">{t("Settings")}</span>
+          </a>
+        )}
       </div>
       {toggle
         ? collapsed && (
@@ -159,7 +208,7 @@ export function SuiteSidebar({
           )
         : /* Phones: the account menu of the top bar is not shown there. */ (
             <div className="flex shrink-0 items-center gap-1 border-t border-fg/[0.07] p-3">
-              <a href="/mail/settings" title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 hover:bg-fg/[0.04]">
+              <a {...settings} title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-full px-2 py-2 hover:bg-brand/10">
                 <UserAvatar name={name} className="h-[34px] w-[34px] rounded-full text-[13px]" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{name}</span>
@@ -177,29 +226,26 @@ export function SuiteSidebar({
 
 const rowCls = (active: boolean | undefined, collapsed: boolean) =>
   cn(
-    "group relative flex items-center rounded-lg text-sm transition-colors",
+    "group relative flex items-center text-sm",
     collapsed ? "mx-auto h-10 w-10 justify-center" : "h-9",
-    active ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/65 hover:bg-fg/[0.04] hover:text-fg",
+    menuLine(active),
   );
 
-const ActiveBar = ({ collapsed }: { collapsed: boolean }) => <span className={cn("absolute w-[3px] rounded-full bg-brand", collapsed ? "inset-y-2.5 -start-2" : "inset-y-2 start-0")} />;
-
 /** One line of the sidebar (folder, calendar…). */
-export function SidebarItem({ icon, label, active, count, highlight, onClick, children }: { icon: string; label: string; active?: boolean; count?: number; highlight?: boolean; onClick: () => void; children?: ReactNode }) {
+export function SidebarItem({ icon, color, label, active, count, highlight, onClick, children }: { icon: string; /** Text colour of the icon. */ color?: string; label: string; active?: boolean; count?: number; highlight?: boolean; onClick: () => void; children?: ReactNode }) {
   const { collapsed } = useContext(SidebarCtx);
+  const iconCls = cn("h-[18px] w-[18px]", color ?? (active && "text-brand-600"));
   if (collapsed)
     return (
       <button type="button" onClick={onClick} title={label} aria-label={label} aria-current={active ? "page" : undefined} className={rowCls(active, true)}>
-        {active && <ActiveBar collapsed />}
-        <I n={icon} />
+        <I n={icon} className={iconCls} />
         {!!count && highlight && <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-brand" />}
       </button>
     );
   return (
     <div className={rowCls(active, false)}>
-      {active && <ActiveBar collapsed={false} />}
-      <button type="button" onClick={onClick} aria-current={active ? "page" : undefined} className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-lg ps-3">
-        <I n={icon} />
+      <button type="button" onClick={onClick} aria-current={active ? "page" : undefined} className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-full ps-3.5">
+        <I n={icon} className={iconCls} />
         <span className="flex-1 truncate text-start">{label}</span>
         {!!count && (
           <span className={cn("me-2 tabular-nums", highlight ? "grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white" : "text-xs font-semibold text-fg/55")}>{count > 999 ? "999+" : count}</span>
@@ -218,113 +264,179 @@ export type Cta = { label: string; icon: string } & ({ onClick: () => void; menu
 /**
  * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
  * Under it, the page title with its own buttons (`actions`).
+ * On phones the main button is at the bottom of the screen, the search is a button that opens the field over the bar, the views of the page (`tabs`) are under the
+ * title, and the settings are in the side menu.
+ * In the app, language and theme are only in the settings.
  */
 export function SuiteHeader({
   title,
   description,
   onMenu,
   cta,
+  reading,
   children,
+  onSearchClose,
   actions,
+  tabs,
   settings,
 }: {
   title: ReactNode;
   description?: ReactNode;
   onMenu: () => void;
   cta?: Cta;
+  /** Something is open to be read: on phones, the main button does not cover it. */
+  reading?: boolean;
   children?: ReactNode;
+  /** The search was closed on a phone: clears what it was looking for. */
+  onSearchClose?: () => void;
   actions?: ReactNode;
+  /** <HeaderTabs>, shown on phones only. */
+  tabs?: ReactNode;
   settings: QuickSettingsProps;
 }) {
   const t = useSuiteT();
-  const { settings: prefs, saveSettings, toast } = useSuite();
+  const { user, settings: prefs, saveSettings, toast } = useSuite();
   const save = (patch: Parameters<typeof saveSettings>[0]) => void saveSettings(patch).catch(() => toast(t("Network error. Check your connection and try again."), "err"));
   const wide = useWide();
+  // The home page of the app opens the search of Mail this way.
+  const [searching, setSearching] = useState(!!(useLocation().state as { search?: boolean } | null)?.search);
+  const search = useRef<HTMLDivElement>(null);
+  const canSearch = Children.toArray(children).length > 0;
+  const searchOpen = searching && !wide && canSearch;
+  // In the same tap: iPhones only open the keyboard then.
+  useLayoutEffect(() => {
+    if (searchOpen) search.current?.querySelector("input")?.focus();
+  }, [searchOpen]);
+  const closeSearch = () => {
+    setSearching(false);
+    onSearchClose?.();
+  };
   const dark = document.documentElement.classList.contains("admin-dark");
   return (
-    <header className="shrink-0">
-      <div className="flex h-14 items-center gap-1 border-b border-fg/[0.07] bg-surface px-4 lg:h-16 lg:gap-2 lg:bg-canvas lg:px-10">
-        <a href={HREF.mail} aria-label="PSIPROD" className="lg:hidden">
-          <Logo className="h-8 w-auto text-fg" />
-        </a>
-        {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
-        <div className="ms-auto flex items-center gap-1 lg:gap-2">
-          {wide && cta && (
-            /* One width for "New message" and "Create", so nothing moves between Mail and Calendar. */
-            <CtaButton cta={cta} className="min-w-[200px]" />
-          )}
-          <NoticeBell />
-          <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
-            {(close) =>
-              (Object.entries(LANG_LABELS) as [Lang, string][]).map(([v, l]) => (
-                <Choice key={v} on={prefs.language === v} onClick={() => (close(), save({ language: v }))} lead={<span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{SHORT[v]}</span>}>
-                  {l}
-                </Choice>
-              ))
-            }
-          </Menu>
-          <Menu label={t("Theme")} title={t("Theme")} className={cn(barBtn, "hidden w-10 justify-center sm:flex")} button={<I n={dark ? "moon" : "sun"} />}>
-            {(close) =>
-              THEMES.map(([v, l, icon]) => (
-                <Choice key={v} on={prefs.theme === v} onClick={() => (close(), save({ theme: v }))} lead={<I n={icon} className="h-4 w-4" />}>
-                  {t(l)}
-                </Choice>
-              ))
-            }
-          </Menu>
-          <QuickSettings {...settings} />
-          <ProfileMenu onSettings={settings.onAllSettings} />
-          <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="h-10 w-10 lg:hidden" />
-        </div>
+    <header className="app-bar-space shrink-0">
+      <div className="app-bar flex h-14 items-center gap-1 border-b border-fg/[0.07] bg-surface px-4 lg:h-16 lg:gap-2 lg:bg-canvas lg:px-10">
+        {searchOpen ? (
+          <div ref={search} role="search" onKeyDown={(e) => e.key === "Escape" && closeSearch()} className="flex min-w-0 flex-1 items-center gap-1">
+            <IconButton icon="back" label={t("Close search")} onClick={closeSearch} className="-ms-2 h-10 w-10" />
+            <div className="flex min-w-0 flex-1">{children}</div>
+          </div>
+        ) : (
+          <>
+            {/* On the side the menu opens from: left, or right in Arabic. */}
+            <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="-ms-2 h-10 w-10 lg:hidden" />
+            <a href={HREF.mail} aria-label="PSIPROD" className="lg:hidden">
+              <Logo className="h-8 w-auto text-fg" />
+            </a>
+            {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
+            <div className="ms-auto flex items-center gap-1 lg:gap-2">
+              {wide && cta && (
+                /* One width for "New message" and "Create", so nothing moves between Mail and Calendar. */
+                <CtaButton cta={cta} className="min-w-[200px]" />
+              )}
+              {!wide && canSearch && <IconButton icon="search" label={t("Search")} onClick={() => setSearching(true)} className="h-10 w-10" />}
+              <NoticeBell />
+              {!wide && (
+                <Link to="/mail/settings" aria-label={t("Account")} title={t("Account")} className="-me-1 grid h-10 w-10 shrink-0 place-items-center rounded-full">
+                  <UserAvatar name={user.display_name || user.email.split("@")[0]} className="h-8 w-8 rounded-full text-xs" />
+                </Link>
+              )}
+              {!inApp && (
+                <>
+                  <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
+                    {(close) =>
+                      (Object.entries(LANG_LABELS) as [Lang, string][]).map(([v, l]) => (
+                        <Choice key={v} on={prefs.language === v} onClick={() => (close(), save({ language: v }))} lead={<span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{SHORT[v]}</span>}>
+                          {l}
+                        </Choice>
+                      ))
+                    }
+                  </Menu>
+                  <Menu label={t("Theme")} title={t("Theme")} className={cn(barBtn, "hidden w-10 justify-center sm:flex")} button={<I n={dark ? "moon" : "sun"} />}>
+                    {(close) =>
+                      THEMES.map(([v, l, icon]) => (
+                        <Choice key={v} on={prefs.theme === v} onClick={() => (close(), save({ theme: v }))} lead={<I n={icon} className="h-4 w-4" />}>
+                          {t(l)}
+                        </Choice>
+                      ))
+                    }
+                  </Menu>
+                </>
+              )}
+              {wide && <QuickSettings {...settings} />}
+              {wide && <ProfileMenu onSettings={settings.onAllSettings} />}
+            </div>
+          </>
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-4 lg:px-10 lg:pb-4 lg:pt-6">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-2xl font-bold tracking-tight sm:text-[28px] sm:leading-9">{title}</div>
+          <div className="truncate text-[32px] font-bold leading-10 tracking-tight lg:text-[28px] lg:leading-9">{title}</div>
           {description && <p className="mt-1 text-sm text-fg/60">{description}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {actions}
-          {!wide && cta && (
-            <CtaButton cta={cta} className="w-10 px-0" small />
-          )}
-        </div>
-        {!wide && children && <div className="flex w-full min-w-0">{children}</div>}
+        <div className="flex shrink-0 items-center gap-2">{actions}</div>
+        {!wide && tabs}
       </div>
+      {!wide && cta && !reading && <PhoneCreate cta={cta} />}
     </header>
   );
 }
 
-function CtaButton({ cta, className, small }: { cta: Cta; className: string; small?: boolean }) {
+/** Views or filters of a page, under its title on phones. */
+export function HeaderTabs<T extends string>({ label, tabs, value, onChange, className }: { label: string; tabs: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void; className?: string }) {
+  return (
+    <div className={cn("-mx-4 flex w-screen max-w-none overflow-x-auto px-4", className)}>
+      <div role="group" aria-label={label} className="flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1">
+        {tabs.map(([id, text]) => (
+          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={cn("h-8 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium", menuLine(value === id))}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CtaButton({ cta, className }: { cta: Cta; className: string }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   return (
     <div ref={ref} className="relative shrink-0">
-      <Button variant="primary" onClick={cta.onClick ?? (() => setOpen(!open))} aria-expanded={cta.menu && open} aria-haspopup={cta.menu && "menu"} aria-label={small ? cta.label : undefined} title={small ? cta.label : undefined} className={className}>
+      <Button variant="primary" onClick={cta.onClick ?? (() => setOpen(!open))} aria-expanded={cta.menu && open} aria-haspopup={cta.menu && "menu"} className={className}>
         <I n={cta.icon} />
-        {!small && cta.label}
-        {!small && cta.menu && <I n="chevronDown" className="h-4 w-4" />}
+        {cta.label}
+        {cta.menu && <I n="chevronDown" className="h-4 w-4" />}
       </Button>
       {open && !!cta.menu?.length && (
         <div role="menu" aria-label={cta.label} className={cn(panelCls, "absolute end-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)]")}>
-          {cta.menu.map((m) => (
-            <button key={m.label} type="button" role="menuitem" onClick={() => (setOpen(false), m.onClick())} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start hover:bg-fg/[0.05]">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-600">
-                <I n={m.icon} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-medium">{m.label}</span>
-                {m.hint && <span className="block text-xs text-fg/60">{m.hint}</span>}
-              </span>
-            </button>
-          ))}
+          <CtaMenu menu={cta.menu} close={() => setOpen(false)} />
         </div>
       )}
     </div>
   );
 }
 
+function PhoneCreate({ cta }: { cta: Cta }) {
+  const t = useSuiteT();
+  const { menu } = cta;
+  return <CreateButton icon={<I n={cta.icon} className="h-5 w-5" />} label={t("Create")} title={cta.label} onClick={cta.onClick} menu={!cta.onClick && menu ? (close) => <CtaMenu menu={menu} close={close} /> : undefined} />;
+}
+
+function CtaMenu({ menu, close }: { menu: NonNullable<Cta["menu"]>; close: () => void }) {
+  return menu.map((m) => (
+    <button key={m.label} type="button" role="menuitem" onClick={() => (close(), m.onClick())} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start hover:bg-brand/10">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-600">
+        <I n={m.icon} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[17px] font-medium lg:text-sm">{m.label}</span>
+        {m.hint && <span className="block text-[13px] leading-snug text-fg/60 lg:text-xs">{m.hint}</span>}
+      </span>
+    </button>
+  ));
+}
+
 /** Same limit as Tailwind's `lg`: the sidebar is visible and the search sits in the top bar. */
-function useWide() {
+export function useWide() {
   const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -358,11 +470,11 @@ function Menu({ label, title, button, className, children }: { label: string; ti
   );
 }
 
-const panelCls = "z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
+const panelCls = "pop-in z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
 
 function Choice({ on, onClick, lead, children }: { on: boolean; onClick: () => void; lead: ReactNode; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm", on ? "bg-brand/10 font-medium text-fg" : "text-fg/70 hover:bg-fg/[0.05]")}>
+    <button type="button" onClick={onClick} aria-pressed={on} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine(on))}>
       {lead}
       <span className="flex-1 text-start">{children}</span>
       {on && <I n="check" className="h-4 w-4 text-brand" />}
@@ -370,12 +482,17 @@ function Choice({ on, onClick, lead, children }: { on: boolean; onClick: () => v
   );
 }
 
-function UserAvatar({ name, className }: { name: string; className: string }) {
-  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
+export function UserAvatar({ name, className }: { name: string; className: string }) {
   return (
-    <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>
-      {initials || "?"}
-    </span>
+    <Photo
+      src={useMyPhoto()}
+      className={cn("shrink-0 bg-fg/[0.06] object-cover", className)}
+      fallback={
+        <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>
+          {initialsOf(name) || "?"}
+        </span>
+      }
+    />
   );
 }
 
@@ -398,9 +515,9 @@ export function QuickSettings({ onAllSettings, onConnect, children }: QuickSetti
   };
   return (
     <div ref={ref} className="relative">
-      <IconButton icon="settings" label={t("Quick settings")} aria-expanded={open} onClick={() => setOpen(!open)} className={cn("h-10 w-10 lg:rounded-xl lg:border lg:border-fg/10 lg:bg-surface", open && "text-fg")} />
+      <IconButton icon="settings" label={t("Quick settings")} aria-expanded={open} onClick={() => setOpen(!open)} className={cn("h-10 w-10 rounded-xl border border-fg/10 bg-surface", open && "text-fg")} />
       {open && (
-        <div className={cn(panelCls, "fixed inset-x-3 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80")}>
+        <div className={cn(panelCls, "absolute end-0 top-full mt-2 max-h-[calc(100dvh-15rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto lg:max-h-[calc(100dvh-5rem)]")}>
           <QuickLink icon="settings" label={t("All settings")} onClick={go(onAllSettings)} />
           <Divider />
           {children && (
@@ -409,13 +526,17 @@ export function QuickSettings({ onAllSettings, onConnect, children }: QuickSetti
               <Divider />
             </>
           )}
-          <QuickRow icon="contrast" label={t("Theme")}>
-            <QuickSelect label={t("Theme")} value={settings.theme} onChange={(v) => void save({ theme: v as Theme })} options={[["system", t("System")], ["dark", t("Dark")], ["light", t("Light")]]} />
-          </QuickRow>
-          <QuickRow icon="language" label={t("Language")}>
-            <QuickSelect label={t("Language")} value={settings.language} onChange={(v) => void save({ language: v as Lang })} options={Object.entries(LANG_LABELS)} />
-          </QuickRow>
-          <Divider />
+          {!inApp && (
+            <>
+              <QuickRow icon="contrast" label={t("Theme")}>
+                <QuickSelect label={t("Theme")} value={settings.theme} onChange={(v) => void save({ theme: v as Theme })} options={[["system", t("System")], ["dark", t("Dark")], ["light", t("Light")]]} />
+              </QuickRow>
+              <QuickRow icon="language" label={t("Language")}>
+                <QuickSelect label={t("Language")} value={settings.language} onChange={(v) => void save({ language: v as Lang })} options={Object.entries(LANG_LABELS)} />
+              </QuickRow>
+              <Divider />
+            </>
+          )}
           <QuickLink icon="devices" label={t("Connect apps & devices")} onClick={go(onConnect)} />
         </div>
       )}
@@ -455,9 +576,9 @@ function QuickSelect({ label, value, options, onChange }: { label: string; value
   );
 }
 
-function QuickLink({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+export function QuickLink({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-start text-sm text-fg/80 hover:bg-fg/[0.05] hover:text-fg">
+    <button type="button" onClick={onClick} className={cn("flex h-10 w-full items-center gap-3 px-3 text-start text-sm", menuLine())}>
       <I n={icon} className="h-[18px] w-[18px] shrink-0 text-fg/60" />
       {label}
     </button>
@@ -472,7 +593,7 @@ function ProfileMenu({ onSettings }: { onSettings: () => void }) {
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   return (
     <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-label={t("Account")} aria-expanded={open} className={cn(barBtn, "hidden gap-2 pe-3 ps-1.5 lg:flex")}>
+      <button type="button" onClick={() => setOpen(!open)} aria-label={t("Account")} aria-expanded={open} className={cn(barBtn, "flex gap-2 pe-3 ps-1.5")}>
         <UserAvatar name={name} className="h-7 w-7 rounded-lg text-[11px]" />
         <span className="max-w-[140px] truncate text-sm font-medium text-fg">{name.split(/[\s,;]/)[0]}</span>
         <I n="chevronDown" className="h-3.5 w-3.5 text-fg/50" />

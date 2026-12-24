@@ -1,6 +1,6 @@
 /**
  * Styled QR code renderer (SVG markup string). One renderer for the live preview, the exports
- * (SVG / PNG / PDF / print) and the team badges, so what is previewed is exactly what is printed.
+ * (SVG / PNG / PDF / print) so what is previewed is exactly what is printed.
  *
  * Geometry is expressed in module units: the code occupies [margin, margin + n] in both axes,
  * the frame (caption) adds space around it. Finder patterns ("eyes") are drawn separately so they
@@ -200,7 +200,7 @@ export type RenderOptions = {
   height?: number | string;
   /** Accessible title. */
   title?: string;
-  /** Pre-computed code (badges render many codes with the same text). */
+  /** Pre-computed code (several renders of the same text). */
   code?: QrCode;
 };
 

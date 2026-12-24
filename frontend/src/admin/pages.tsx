@@ -8,6 +8,7 @@ import { useOnNotification } from "./notifications";
 import { Card, Empty, Icon, IconButton, Loading, PageHeader, formatDate, useFeedback, useLoad } from "./ui";
 import { tr } from "./i18n";
 import { useRowSelect } from "./select";
+import { MessageReplies } from "./MessageReplies";
 
 export type Message = {
   id: number;
@@ -22,6 +23,8 @@ export type Message = {
   ip: string | null;
   is_read: boolean;
   is_archived: boolean;
+  /** An answer was sent from contact@psiprod.com. Only in the list of messages. */
+  is_answered?: boolean;
   created_at: string;
 };
 
@@ -133,7 +136,14 @@ export function MessagesPage() {
                     <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", m.is_read ? "bg-transparent" : "bg-brand")} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className={cn("truncate text-sm", !m.is_read && "font-semibold")}>{m.name}</span>
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className={cn("truncate text-sm", !m.is_read && "font-semibold")}>{m.name}</span>
+                          {m.is_answered && (
+                            <span role="img" title={tr("Answered")} aria-label={tr("Answered")} className="shrink-0 text-emerald-600">
+                              <Icon name="reply" className="h-3.5 w-3.5" />
+                            </span>
+                          )}
+                        </span>
                         <span className="shrink-0 text-[11px] text-fg/40">{formatDate(m.created_at, false)}</span>
                       </span>
                       <span className="block truncate text-xs text-fg/50">{[m.company, m.service].filter(Boolean).join(" · ") || m.email}</span>
@@ -164,8 +174,8 @@ export function MessagesPage() {
                 <dl className="mt-6 grid gap-x-6 gap-y-4 rounded-xl bg-fg/[0.025] p-5 text-sm sm:grid-cols-2">
                   {(
                     [
-                      ["E-mail", <a href={`mailto:${active.email}`} className="text-brand hover:underline">{active.email}</a>],
-                      ["Phone", active.phone ? <a href={`tel:${active.phone}`} className="hover:underline">{active.phone}</a> : null],
+                      ["E-mail", <span dir="ltr" className="break-all select-all">{active.email}</span>],
+                      ["Phone", active.phone ? <a href={`tel:${active.phone.replace(/[^\d+]/g, "")}`} dir="ltr" className="hover:underline">{active.phone}</a> : null],
                       ["Company", active.company],
                       ["Service", active.service],
                       ["Budget", active.budget],
@@ -174,7 +184,7 @@ export function MessagesPage() {
                   ).map(([k, v]) =>
                     v ? (
                       <div key={k}>
-                        <dt className="text-xs text-fg/45">{k}</dt>
+                        <dt className="text-xs text-fg/45">{tr(k)}</dt>
                         <dd className="mt-0.5 font-medium">{v}</dd>
                       </div>
                     ) : null,
@@ -183,19 +193,14 @@ export function MessagesPage() {
                 <p className="mt-6 whitespace-pre-wrap text-[15px] leading-relaxed" dir="auto">
                   {active.message}
                 </p>
-                <div className="mt-8 flex flex-wrap gap-2">
-                  <a
-                    href={`mailto:${active.email}?subject=${encodeURIComponent("Re: your message to PSIPROD")}&body=${encodeURIComponent(`\n\n---\n${active.name} wrote:\n${active.message}`)}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600"
-                  >
-                    <Icon name="reply" className="h-4 w-4" /> {tr("Reply by e-mail")}
-                  </a>
-                  {active.phone && (
-                    <a href={`https://wa.me/${active.phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 px-4 text-sm font-medium hover:bg-fg/[0.03]">
-                      {tr("WhatsApp")}
-                    </a>
-                  )}
-                </div>
+                <MessageReplies
+                  key={active.id}
+                  message={active}
+                  onSent={() => {
+                    setData((d) => d && { items: d.items.map((x) => (x.id === active.id ? { ...x, is_read: true, is_answered: true } : x)) });
+                    refreshStats();
+                  }}
+                />
               </article>
             )}
           </div>

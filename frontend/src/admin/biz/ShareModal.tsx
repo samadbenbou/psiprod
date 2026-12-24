@@ -1,10 +1,12 @@
 /** Partager: PDF, impression, lien public, WhatsApp, e-mail (avec le PDF en pièce jointe). */
 import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
+import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
 import { AiAssist } from "../ai";
-import { Button, Field, Icon, Input, Modal, Textarea, Toggle, useFeedback } from "../ui";
+import { Button, Field, Icon, Input, PhoneField, Modal, Spinner, Textarea, Toggle, useFeedback } from "../ui";
 import { DOC_META, dateFr, money, plain } from "./calc";
+import { countryCode } from "./company-ids";
 import type { DocVariant } from "./DocumentView";
 import { blobToBase64, downloadBlob, pdfName, printStage } from "./pdf";
 import { useBiz } from "./store";
@@ -71,7 +73,7 @@ export function ShareModal({
   useEffect(() => {
     if (!open || !biz) return;
     setTab("share");
-    setPhone(party?.phone || "");
+    setPhone(intlPhone(party?.phone, countryCode(party?.country)));
     setTo(party?.email || "");
     setCc("");
     setSubject(fill(biz.email.subject, vars));
@@ -231,8 +233,8 @@ export function ShareModal({
 
       {tab === "whatsapp" && (
         <div className="space-y-4">
-          <Field label={tr("Numéro WhatsApp")} hint={tr("Format international ou marocain (06…, 07…). Laisser vide pour choisir le contact dans WhatsApp.")}>
-            <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212 6…" />
+          <Field label={tr("Numéro WhatsApp")} hint={tr("Laisser vide pour choisir le contact dans WhatsApp.")} htmlFor="share-phone">
+            <PhoneField id="share-phone" value={phone} country={countryCode(party?.country)} onChange={setPhone} />
           </Field>
           <Field label={tr("Message")}>
             <Textarea rows={7} value={waText} onChange={(e) => setWaText(e.target.value)} />
@@ -353,7 +355,7 @@ function ActionTile({ icon, title, text, onClick, loading }: { icon: string; tit
       className="flex items-center gap-3 rounded-xl border border-fg/[0.08] px-4 py-3 text-start transition-colors hover:border-fg/20 hover:bg-fg/[0.02] disabled:opacity-60"
     >
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-fg/[0.05]">
-        {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-fg/20 border-t-fg" /> : <Icon name={icon} className="h-5 w-5" />}
+        {loading ? <Spinner className="h-4 w-4" /> : <Icon name={icon} className="h-5 w-5" />}
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-semibold">{title}</span>

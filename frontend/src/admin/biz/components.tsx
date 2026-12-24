@@ -1,10 +1,12 @@
 /** Building blocks shared by the commercial module pages. */
 import { AnimatePresence, motion } from "motion/react";
-import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { api } from "../../lib/api";
+import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
-import { Button, Field, Icon, IconButton, Input, Modal, Select, Textarea, Toggle, useFeedback } from "../ui";
+import { Button, Field, Icon, IconButton, Input, PhoneField, Modal, Select, Textarea, Toggle, useFeedback } from "../ui";
 import { CURRENCY_LABEL, DOC_META, METHODS, PAY_STATUS, STATUS_META, dateFr, money, round2, statusLabel, today, type Tone } from "./calc";
 import { CountryOptions, checkId, countryCode, idFields, idHint, idLabel, isMoroccan, storedCountry } from "./company-ids";
 import { useBiz } from "./store";
@@ -177,20 +179,62 @@ export function useSort<T>(rows: T[], initial: { key: string; dir: "asc" | "desc
 
 export type MenuItem = { label: string; icon?: string; onClick?: () => void; to?: string; danger?: boolean; disabled?: boolean; divider?: boolean };
 
+/** Room kept between an open menu and the sides of the screen. */
+const EDGE = 8;
+
+/**
+ * Menu opened by a button. It is drawn on the page itself, above everything, so that a table or a card never cuts it:
+ * under the button when it fits, above it otherwise, and always clear of the mobile app's status and tab bars.
+ */
 export function Menu({ items, label = "Plus d’actions", trigger, align = "end" }: { items: MenuItem[]; label?: string; trigger?: ReactNode; align?: "start" | "end" }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<CSSProperties>({ visibility: "hidden" });
   const ref = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !ref.current || !panel.current) return;
+    const at = ref.current.getBoundingClientRect();
+    const { offsetWidth: w, scrollHeight: h } = panel.current;
+    const top = (document.querySelector(".app-status")?.getBoundingClientRect().bottom ?? 0) + EDGE;
+    const tabs = document.querySelector(".app-tabs")?.getBoundingClientRect();
+    const bottom = (tabs?.height ? tabs.top : window.innerHeight) - EDGE;
+    const below = bottom - at.bottom - 4;
+    const above = at.top - 4 - top;
+    const height = Math.min(h + 2, bottom - top);
+    const y = height <= below ? at.bottom + 4 : height <= above ? at.top - 4 - height : Math.max(top, bottom - height);
+    const toRight = (align === "end") === (document.documentElement.dir === "rtl");
+    const x = toRight ? at.left : at.right - w;
+    setPos({ top: y, left: Math.max(EDGE, Math.min(x, document.documentElement.clientWidth - w - EDGE)), maxHeight: bottom - top });
+  }, [open, align]);
+
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const inside = (t: EventTarget | null) => t instanceof Node && (ref.current?.contains(t) || panel.current?.contains(t));
+    const onDown = (e: MouseEvent) => !inside(e.target) && setOpen(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // The menu does not follow the page: it closes once its button has moved away.
+    const from = ref.current?.getBoundingClientRect();
+    const onScroll = () => {
+      const now = ref.current?.getBoundingClientRect();
+      if (!from || !now || Math.hypot(now.left - from.left, now.top - from.top) > 24) setOpen(false);
+    };
+    const onResize = () => setOpen(false);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", onResize);
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("resize", onResize);
     };
   }, [open]);
+
+  // React sends the menu's events to the row around the button too: a long press or a swipe there must not start from the menu.
+  const own = (e: SyntheticEvent) => e.stopPropagation();
+
   return (
     <div ref={ref} className="relative inline-block">
       {trigger ? (
@@ -198,44 +242,53 @@ export function Menu({ items, label = "Plus d’actions", trigger, align = "end"
       ) : (
         <IconButton icon="more" label={label} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" />
       )}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="menu"
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.12 }}
-            className={cn("absolute z-50 mt-1 min-w-[220px] overflow-hidden rounded-xl border border-fg/10 bg-surface p-1 text-start shadow-xl", align === "end" ? "end-0" : "start-0")}
-          >
-            {items.map((it, i) =>
-              it.divider ? (
-                <div key={i} className="my-1 h-px bg-fg/[0.07]" />
-              ) : it.to ? (
-                <Link key={i} role="menuitem" to={it.to} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-fg/5">
-                  {it.icon && <Icon name={it.icon} className="h-4 w-4 text-fg/50" />}
-                  {trNode(it.label)}
-                </Link>
-              ) : (
-                <button
-                  key={i}
-                  role="menuitem"
-                  type="button"
-                  disabled={it.disabled}
-                  onClick={() => {
-                    setOpen(false);
-                    it.onClick?.();
-                  }}
-                  className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm hover:bg-fg/5 disabled:opacity-40", it.danger && "text-brand-600")}
-                >
-                  {it.icon && <Icon name={it.icon} className={cn("h-4 w-4", it.danger ? "text-brand-600" : "text-fg/50")} />}
-                  {trNode(it.label)}
-                </button>
-              ),
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              ref={panel}
+              role="menu"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
+              style={pos}
+              onClick={own}
+              onPointerDown={own}
+              onPointerMove={own}
+              onPointerUp={own}
+              className="fixed z-[110] min-w-[220px] max-w-[calc(100vw-16px)] overflow-y-auto overscroll-contain rounded-xl border border-fg/10 bg-surface p-1 text-start text-fg shadow-xl"
+            >
+              {items.map((it, i) =>
+                it.divider ? (
+                  <div key={i} className="my-1 h-px bg-fg/[0.07]" />
+                ) : it.to ? (
+                  <Link key={i} role="menuitem" to={it.to} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-fg/5">
+                    {it.icon && <Icon name={it.icon} className="h-4 w-4 text-fg/50" />}
+                    {trNode(it.label)}
+                  </Link>
+                ) : (
+                  <button
+                    key={i}
+                    role="menuitem"
+                    type="button"
+                    disabled={it.disabled}
+                    onClick={() => {
+                      setOpen(false);
+                      it.onClick?.();
+                    }}
+                    className={cn("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm hover:bg-fg/5 disabled:opacity-40", it.danger && "text-brand-600")}
+                  >
+                    {it.icon && <Icon name={it.icon} className={cn("h-4 w-4", it.danger ? "text-brand-600" : "text-fg/50")} />}
+                    {trNode(it.label)}
+                  </button>
+                ),
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 }
@@ -527,7 +580,7 @@ export function PartyModal({
     if (!f.name?.trim()) return;
     setSaving(true);
     try {
-      const body = { ...f };
+      const body = { ...f, phone: intlPhone(f.phone, countryCode(f.country)) };
       const r = f.id
         ? await api<{ item: Party }>(`admin/biz/${kind}/${f.id}`, { method: "PUT", json: body })
         : await api<{ item: Party }>(`admin/biz/${kind}`, { method: "POST", json: body });
@@ -627,8 +680,8 @@ export function PartyModal({
         <Field label={tr("E-mail")}>
           <Input type="email" value={f.email || ""} className={mark("email")} onChange={(e) => set("email", e.target.value)} />
         </Field>
-        <Field label={tr("Téléphone / WhatsApp")}>
-          <Input type="tel" value={f.phone || ""} className={mark("phone")} onChange={(e) => set("phone", e.target.value)} placeholder="+212 6…" />
+        <Field label={tr("Téléphone / WhatsApp")} htmlFor="party-phone">
+          <PhoneField id="party-phone" value={f.phone || ""} country={countryCode(f.country)} className={mark("phone")} onChange={(v) => set("phone", v)} />
         </Field>
         {!isClient && (
           <Field label={tr("Catégorie")}>

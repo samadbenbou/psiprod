@@ -166,7 +166,9 @@ export async function s3Bucket(cfg) {
   const env = (process.env.S3_BUCKET || process.env.AWS_S3_BUCKET || process.env.BUCKET_NAME || '').trim();
   if (env) return env;
   if (bucketCache) return bucketCache;
-  const list = await s3Request(cfg, { method: 'GET' });
+  // Asked twice: without the name of the bucket no uploaded file can be shown.
+  let list = await s3Request(cfg, { method: 'GET' }).catch(() => null);
+  if (!list || list.status >= 500) list = await s3Request(cfg, { method: 'GET' });
   if (list.ok) {
     const names = [...list.text.matchAll(/<Bucket>[\s\S]*?<Name>([^<]+)<\/Name>/g)].map((m) => m[1]);
     const pick = names.find((n) => /psiprod|media|upload/i.test(n)) || names[0];
