@@ -7,7 +7,7 @@ import { cn, menuLine } from "../lib/utils";
 import { useAdmin } from "./context";
 import { tr } from "./i18n";
 import { NAV, QUICK_CREATE, searchNav } from "./nav";
-import { Button, Icon } from "./ui";
+import { Icon } from "./ui";
 
 /** Nav groups filtered by role and by the modules the API implements. */
 export function useVisibleNav() {
@@ -153,37 +153,32 @@ export function Dropdown({ button, children, align = "end" }: { button: (open: b
   );
 }
 
-/** "+ Nouveau": what the signed-in user can create. `floating`: the button at the bottom of the screen, on phones. */
-export function CreateMenu({ floating }: { floating?: boolean }) {
+/** "Create": what the signed-in user can create. */
+export function CreateMenu() {
   const { can, has } = useAdmin();
   const navigate = useNavigate();
   const creates = QUICK_CREATE.filter((a) => can(a.section) && has(a.feature));
   if (!creates.length) return null;
-  const list = (close: () => void) =>
-    creates.map((c) => (
-      <button
-        key={c.to}
-        type="button"
-        onClick={() => {
-          close();
-          navigate(c.to);
-        }}
-        role="menuitem"
-        className={cn("flex w-full items-center text-start", floating ? "h-[50px] gap-3.5 px-4 text-[17px] font-medium" : "gap-3 px-3 py-2 text-sm", menuLine(), floating && "text-fg")}
-      >
-        <Icon name={c.icon} className={floating ? "h-[22px] w-[22px] text-brand-600" : "h-4 w-4 text-fg/50"} /> {tr(c.label)}
-      </button>
-    ));
-  if (floating) return <CreateButton icon={<Icon name="plus" className="h-5 w-5" />} label={tr("Créer")} menu={list} />;
   return (
-    <Dropdown
-      button={(open, toggle) => (
-        <Button variant="primary" icon="plus" onClick={toggle} aria-expanded={open}>
-          {tr("Nouveau")}
-        </Button>
-      )}
-    >
-      {list}
-    </Dropdown>
+    <CreateButton
+      icon={<Icon name="plus" className="h-5 w-5" />}
+      label={tr("Créer")}
+      menu={(close) =>
+        creates.map((c) => (
+          <button
+            key={c.to}
+            type="button"
+            onClick={() => {
+              close();
+              navigate(c.to);
+            }}
+            role="menuitem"
+            className={cn("flex h-[50px] w-full items-center gap-3.5 px-4 text-start text-[17px] font-medium", menuLine(), "text-fg")}
+          >
+            <Icon name={c.icon} className="h-[22px] w-[22px] text-brand-600" /> {tr(c.label)}
+          </button>
+        ))
+      }
+    />
   );
 }

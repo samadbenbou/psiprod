@@ -189,10 +189,10 @@
   "en": "Show the assistant",
   "ar": "إظهار المساعد"
  },
- "Bouton rond en bas de l’écran. Raccourci : {key}. Le choix est mémorisé sur ce navigateur ; tout reste faisable à la main.": {
-  "fr": "Bouton rond en bas de l’écran. Raccourci : {key}. Le choix est mémorisé sur ce navigateur ; tout reste faisable à la main.",
-  "en": "Round button at the bottom of the screen. Shortcut: {key}. The choice is kept in this browser; everything can still be done by hand.",
-  "ar": "زر دائري أسفل الشاشة. الاختصار: {key}. يُحفظ الاختيار في هذا المتصفح، ويمكن إنجاز كل شيء يدويًا."
+ "Bouton en haut de l’écran, à côté des notifications. Raccourci : {key}. Le choix est mémorisé sur ce navigateur ; tout reste faisable à la main.": {
+  "fr": "Bouton en haut de l’écran, à côté des notifications. Raccourci : {key}. Le choix est mémorisé sur ce navigateur ; tout reste faisable à la main.",
+  "en": "Button at the top of the screen, beside the notifications. Shortcut: {key}. The choice is remembered in this browser; everything can still be done by hand.",
+  "ar": "زر في أعلى الشاشة بجانب الإشعارات. الاختصار: {key}. يُحفظ الاختيار في هذا المتصفح، ويبقى كل شيء ممكناً يدوياً."
  },
  "Ouvert dans le formulaire": {
   "fr": "Ouvert dans le formulaire",
@@ -929,16 +929,6 @@
   "en": "See all",
   "ar": "عرض الكل"
  },
- "Le bouton cache quelque chose ? Glissez-le ailleurs avec le doigt ou la souris.": {
-  "fr": "Le bouton cache quelque chose ? Glissez-le ailleurs avec le doigt ou la souris.",
-  "en": "Is the button hiding something? Drag it elsewhere with your finger or mouse.",
-  "ar": "هل يحجب الزر شيئًا؟ اسحبه إلى مكان آخر بإصبعك أو بالفأرة."
- },
- "Remettre le bouton à sa place": {
-  "fr": "Remettre le bouton à sa place",
-  "en": "Put the button back",
-  "ar": "إعادة الزر إلى مكانه"
- },
  "Tester l’IA": {
   "fr": "Tester l’IA",
   "en": "Test the AI",
@@ -1144,16 +1134,6 @@
   "en": "Profit (excl. VAT)",
   "ar": "الربح (دون ضريبة)"
  },
- "Ouvrir PSI Assistant ({key})": {
-  "fr": "Ouvrir PSI Assistant ({key})",
-  "en": "Open PSI Assistant ({key})",
-  "ar": "فتح PSI Assistant ({key})"
- },
- "PSI Assistant ({key}) · glissez pour le déplacer": {
-  "fr": "PSI Assistant ({key}) · glissez pour le déplacer",
-  "en": "PSI Assistant ({key}) · drag to move it",
-  "ar": "PSI Assistant ({key}) · اسحبه لنقله"
- },
  "PSI Assistant n’est pas encore configuré": {
   "fr": "PSI Assistant n’est pas encore configuré",
   "en": "PSI Assistant is not set up yet",
@@ -1183,10 +1163,5 @@
   "fr": "Scanner une CIN",
   "en": "Scan an ID card",
   "ar": "مسح بطاقة الهوية"
- },
- "Assistant fermé. Il revient à la prochaine ouverture, ou dans Mon compte.": {
-  "fr": "Assistant fermé. Il revient à la prochaine ouverture, ou dans Mon compte.",
-  "en": "Assistant closed. It comes back next time you open the app, or from My account.",
-  "ar": "تم إغلاق المساعد. سيعود عند الفتح القادم للتطبيق، أو من «حسابي»."
  }
 }

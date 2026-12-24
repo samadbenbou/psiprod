@@ -98,6 +98,13 @@ export function setUiLang(l: UiLang) {
   listeners.forEach((fn) => fn());
 }
 
+/** Texts of the admin shown inside Mail and Calendar: in the language of that page, without changing the choice kept for the admin. */
+export function borrowUiLang(l: UiLang) {
+  if (l === current) return;
+  current = l;
+  listeners.forEach((fn) => fn());
+}
+
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
   return () => {

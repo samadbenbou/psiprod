@@ -104,13 +104,6 @@ export default function Home() {
   const admin = business && business !== "error" ? business : null;
   const suite = office && office !== "error" ? office : null;
   const name = admin?.user.name.split(" ")[0];
-  const allow = (s: Section, feature?: string) => !!admin && can(admin.user.role, s) && (!feature || admin.features.includes(feature));
-  const quick = [
-    allow("biz", "calendar") && { to: "/admin/meetings?new=1", label: "Nouveau rendez-vous", icon: "calendar" },
-    allow("biz", "biz") && { to: "/admin/sales/invoices/new", label: "Nouvelle facture", icon: "invoice" },
-    allow("biz", "biz") && { to: "/admin/sales/quotes/new", label: "Nouveau devis", icon: "quote" },
-    allow("content") && { to: "/admin/projects/new", label: "Nouveau projet", icon: "projects" },
-  ].filter((q) => !!q);
 
   return (
     <div className="app-home app-bar-space flex flex-col bg-canvas text-fg">
@@ -131,17 +124,6 @@ export default function Home() {
 
           <UpdateNotice />
           <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />
-
-          {/* On phones they are all in "Create". */}
-          {quick.length > 0 && (
-            <nav aria-label={tr("Actions rapides")} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 max-lg:hidden">
-              {quick.map((q) => (
-                <Link key={q.to} to={q.to} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-fg/10 bg-surface px-3.5 text-[13px] font-medium">
-                  <Icon name={q.icon} className="h-4 w-4 text-brand-600" /> {tr(q.label)}
-                </Link>
-              ))}
-            </nav>
-          )}
 
           {(business === "error" || office === "error") && (
             <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-fg/[0.07] bg-surface p-4 text-sm">
@@ -240,7 +222,7 @@ function AdminFrame({ b }: { b: Business }) {
           <Shortcuts to="/admin/account" name={b.user.name} src={b.user.avatar} onSearch={() => setSearching(true)} bell={<NotificationBell compact />} assistant={b.features.includes("assistant") && <AssistantButton />} />
         </Bar>
         <CommandPalette open={searching} onClose={() => setSearching(false)} />
-        <CreateMenu floating />
+        <CreateMenu />
       </NotificationsProvider>
     </AdminCtx.Provider>
   );

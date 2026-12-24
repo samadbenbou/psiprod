@@ -169,7 +169,7 @@ export function MessageList({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto max-lg:pb-20">
+      <div className="min-h-0 flex-1 overflow-y-auto pb-20">
         {error ? (
           <div className="px-5 py-12 text-center text-sm text-fg/70">
             <p className="mb-3">{error}</p>

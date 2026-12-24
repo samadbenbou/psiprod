@@ -126,7 +126,7 @@ export function TimeGrid({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain max-lg:pb-20" tabIndex={-1}>
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-20" tabIndex={-1}>
         <div className="sticky top-0 z-20 bg-surface">
           {/* One day on phones: it is already written above, next to "Today". */}
           <div className={cn("flex border-b border-fg/[0.1]", days === 1 && "max-lg:hidden")}>

@@ -87,37 +87,6 @@
 .psi-bars > i:nth-child(3) { animation-delay: -0.2s; }
 .psi-bars > i:nth-child(4) { animation-delay: -0.7s; }
 
-/* Round button. */
-.psi-fab-ring {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 50%;
-}
-.psi-fab-ring::before {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  background: conic-gradient(from 0deg, #ed2123, #ffb066, #fff1ec, #ff5a5c, #b10f3a, #ed2123);
-  animation: psi-turn 3.2s linear 3;
-}
-.psi-fab-face {
-  position: absolute;
-  inset: 2.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 26%, #ff6a5e 0%, #ed2123 48%, #b80f14 100%);
-}
-.psi-fab-ping {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgb(237 33 35 / 0.55);
-  opacity: 0;
-  animation: psi-ping 1.6s ease-out 0.3s 2;
-}
-@media (hover: hover) and (pointer: fine) {
-  .psi-fab-ring::before { animation-duration: 6s; animation-iteration-count: infinite; }
-}
 .psi-star { transform-box: fill-box; transform-origin: center; animation: psi-star 1.8s ease-in-out 3; }
 .psi-star:nth-child(2) { animation-delay: 0.35s; }
 .psi-star:nth-child(3) { animation-delay: 0.7s; }
@@ -137,6 +106,5 @@ html.in-app .psi-assistant-full { padding-bottom: 0; }
 @keyframes psi-turn { to { transform: rotate(360deg); } }
 @keyframes psi-breathe { 50% { transform: scale(0.93); } }
 @keyframes psi-bar { to { transform: scaleY(1); } }
-@keyframes psi-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
 @keyframes psi-star { 50% { transform: scale(0.55) rotate(45deg); opacity: 0.6; } }
 @keyframes psi-rise { from { opacity: 0; transform: translateY(12px); } }

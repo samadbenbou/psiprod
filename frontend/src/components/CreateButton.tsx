@@ -4,7 +4,7 @@ import { useMove } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /**
- * "Create" on phones: bottom of the screen, on the right (on the left in Arabic), above the tab bar of the app.
+ * "Create", on phones and computers: bottom of the screen, on the right (on the left in Arabic), above the tab bar of the app.
  * With a `menu`, the page behind is blurred while it is open. Drawn in the body, so that the blur covers the headers too.
  * The finger can also slide from the button to the menu, or over the menu: the line under it is marked, and lifting the finger opens it.
  */
@@ -20,8 +20,8 @@ export function CreateButton({ icon, label, title, onClick, menu }: { icon: Reac
   const slide = useSlide(!!menu, open, () => setOpen(true));
   return createPortal(
     <>
-      {open && <Blur className="fixed inset-0 z-[106] bg-canvas/50 backdrop-blur-md lg:hidden" onClick={close} />}
-      <div {...slide} className={cn("create-button touch-none select-none [-webkit-touch-callout:none] fixed bottom-[calc(var(--app-tabs,env(safe-area-inset-bottom,0px))+14px)] end-4 lg:hidden", open ? "z-[107]" : "z-20")}>
+      {open && <Blur className="fixed inset-0 z-[106] bg-canvas/50 backdrop-blur-md" onClick={close} />}
+      <div {...slide} className={cn("create-button touch-none select-none [-webkit-touch-callout:none] fixed bottom-[calc(var(--app-tabs,env(safe-area-inset-bottom,0px))+14px)] end-4 lg:bottom-[calc(var(--app-tabs,0px)+24px)] lg:end-10", open ? "z-[107]" : "z-20")}>
         {open && (
           <Menu label={title ?? label} className="create-menu absolute bottom-full end-0 mb-3 origin-bottom-right rtl:origin-bottom-left max-h-[calc(100dvh-13rem)] w-[19rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-3xl border border-fg/10 bg-surface p-3 text-fg shadow-xl">
             {menu?.(close)}

@@ -11,26 +11,9 @@ const ENABLED_KEY = "psi_assistant_enabled";
 const PREFILL_KEY = "psi_assistant_prefill";
 const PREFILL_EVENT = "psi:assistant-prefill";
 
-/** Where the user dragged the round button: share of the free width and height (0 to 1). Phones and computers apart. */
-export type ButtonPlace = { x: number; y: number };
-type Places = { phone?: ButtonPlace; desktop?: ButtonPlace };
-const PLACE_KEY = "psi_assistant_place";
-
-/** The button was dropped on the cross: hidden until the app or the tab is opened again. */
-const HIDDEN_KEY = "psi_assistant_hidden";
 const WIDE_KEY = "psi_assistant_wide";
 
-type State = { enabled: boolean; hidden: boolean; open: boolean; form: FormBridge | null; places: Places; /** computers: large window, or panel on the side */ wide: boolean };
-
-function readPlaces(): Places {
-  const ok = (p?: ButtonPlace) => (p && [p.x, p.y].every((n) => typeof n === "number" && n >= 0 && n <= 1) ? p : undefined);
-  try {
-    const v = JSON.parse(localStorage.getItem(PLACE_KEY) || "{}") as Places;
-    return { phone: ok(v?.phone), desktop: ok(v?.desktop) };
-  } catch {
-    return {};
-  }
-}
+type State = { enabled: boolean; open: boolean; form: FormBridge | null; /** computers: large window, or panel on the side */ wide: boolean };
 
 const readWide = () => {
   try {
@@ -48,15 +31,7 @@ function readEnabled() {
   }
 }
 
-const readHidden = () => {
-  try {
-    return sessionStorage.getItem(HIDDEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-
-let state: State = { enabled: readEnabled(), hidden: readHidden(), open: false, form: null, places: readPlaces(), wide: readWide() };
+let state: State = { enabled: readEnabled(), open: false, form: null, wide: readWide() };
 const subs = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -76,25 +51,14 @@ export function useAssistant() {
   return useSyncExternalStore(subscribe, () => state, () => state);
 }
 
-/** Turn the assistant on or off (the floating button disappears when off). */
+/** Turn the assistant on or off (its button disappears when off). */
 export function setAssistantEnabled(on: boolean) {
   try {
     localStorage.setItem(ENABLED_KEY, on ? "1" : "0");
   } catch {
     /* private mode */
   }
-  if (on) hideButton(false);
   emit({ enabled: on, open: on ? state.open : false });
-}
-
-export function hideButton(hidden = true) {
-  try {
-    if (hidden) sessionStorage.setItem(HIDDEN_KEY, "1");
-    else sessionStorage.removeItem(HIDDEN_KEY);
-  } catch {
-    /* private mode */
-  }
-  if (state.hidden !== hidden) emit({ hidden });
 }
 
 export function setAssistantOpen(open: boolean) {
@@ -111,21 +75,6 @@ export function setAssistantWide(wide: boolean, keep = true) {
     }
   }
   emit({ wide });
-}
-
-/** Remember where the round button was dropped. */
-export function placeButton(on: keyof Places, place: ButtonPlace) {
-  setPlaces({ ...state.places, [on]: place });
-}
-/** Put the round button back in its corner. */
-export const resetButton = () => setPlaces({});
-function setPlaces(places: Places) {
-  try {
-    localStorage.setItem(PLACE_KEY, JSON.stringify(places));
-  } catch {
-    /* private mode */
-  }
-  emit({ places });
 }
 
 /* ------------------------------------------------------------------ server status */

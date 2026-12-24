@@ -1,6 +1,5 @@
-import { cn, menuLine } from "../lib/utils";
+import { cn } from "../lib/utils";
 import { setUiLang, tr, UI_LANGS, useUiLang } from "./i18n";
-import { Icon } from "./ui";
 
 /** FR · EN · ع segmented switch for the admin interface language (login screen, mobile menu, account page). */
 export function LangSwitch({ className }: { className?: string }) {
@@ -23,32 +22,6 @@ export function LangSwitch({ className }: { className?: string }) {
           )}
         >
           {l.short}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Menu entries for the language dropdown of the top bar. */
-export function LangMenu({ onPick }: { onPick?: () => void }) {
-  const lang = useUiLang();
-  return (
-    <div className="p-1">
-      <p className="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-fg/40">{tr("Langue de l'interface")}</p>
-      {UI_LANGS.map((l) => (
-        <button
-          key={l.code}
-          type="button"
-          lang={l.code}
-          onClick={() => {
-            onPick?.();
-            setUiLang(l.code);
-          }}
-          className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine(lang === l.code))}
-        >
-          <span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{l.short}</span>
-          <span className={cn("flex-1 text-start", l.code === "ar" && "font-arabic")}>{l.label}</span>
-          {lang === l.code && <Icon name="check" className="h-4 w-4 text-brand" />}
         </button>
       ))}
     </div>
