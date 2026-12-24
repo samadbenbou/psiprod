@@ -57,6 +57,7 @@ export const CHART = [
   ['4456', 'Etat, TVA due'],
   ['4457', 'Etat, impôts et taxes à payer'],
   ['4463', 'Comptes courants des associés créditeurs'],
+  ['4465', 'Associés, dividendes à payer'],
   ['4491', 'Produits constatés d’avance'],
   ['4497', 'Comptes transitoires ou d’attente créditeurs'],
   ['5141', 'Banques'],

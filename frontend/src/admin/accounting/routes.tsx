@@ -8,6 +8,9 @@ const VatPage = lazy(() => import("./VatPage"));
 const VatReturnPage = lazy(() => import("./VatReturnPage"));
 const StatementsPage = lazy(() => import("./StatementsPage"));
 const ClosingsPage = lazy(() => import("./ClosingsPage"));
+const LiassePage = lazy(() => import("./LiassePage"));
+const PayrollPage = lazy(() => import("./PayrollPage"));
+const BankPage = lazy(() => import("./BankPage"));
 const SettingsPage = lazy(() => import("./SettingsPage"));
 
 const page = (path: string, element: AdminRoute["element"]): AdminRoute => ({ path, element, section: "accounting", feature: "accounting" });
@@ -20,6 +23,9 @@ export const ACCOUNTING_ROUTES: AdminRoute[] = [
   page("accounting/vat", <VatPage />),
   page("accounting/vat/:period", <VatReturnPage />),
   page("accounting/statements", <StatementsPage />),
+  page("accounting/liasse", <LiassePage />),
+  page("accounting/payroll", <PayrollPage />),
+  page("accounting/bank", <BankPage />),
   page("accounting/closings", <ClosingsPage />),
   page("accounting/settings", <SettingsPage />),
 ];

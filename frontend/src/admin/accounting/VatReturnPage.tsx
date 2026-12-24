@@ -6,12 +6,22 @@ import { METHODS, dateFr, downloadCsv, money, pct, round2, today } from "../biz/
 import { Alert, Pill, TableWrap, Tabs, Td, Th } from "../biz/components";
 import { tr } from "../i18n";
 import { Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, useFeedback, useLoad } from "../ui";
+import { saveFile, type FileData } from "./filing";
 import { Row, periodLabel, usePhone } from "./shared";
 
 type Line = { key: string; date: string; side: "collected" | "deductible"; rate: number; base: number; vat: number; fixed: boolean; ref: string; label: string; party_name: string; ice: string; if_number: string; invoice_date: string; method: string; late?: boolean };
 type Data = {
   item: { period: string; from: string; to: string; deadline: string; lines: Line[]; rates: { rate: number; base: number; vat: number }[]; collected: number; deductible_fixed: number; deductible_costs: number; credit_before: number; due: number; credit: number };
   declared: boolean; declared_at: string | null; paid: boolean; can_declare: boolean; can_cancel: boolean; first_pending: string | null; over: boolean; company: { name: string; ice: string; if_number: string };
+};
+
+type Issue = { kind: "no_company_if" | "no_supplier_id" | "bad_ice" | "negative"; ref?: string; party?: string };
+type Statement = { count: number; issues: Issue[]; blocked: boolean; file: FileData | null };
+const ISSUES: Record<Issue["kind"], string> = {
+  no_company_if: "L’identifiant fiscal de l’entreprise manque dans Paramètres & Modèles.",
+  no_supplier_id: "Ni IF ni ICE pour ce fournisseur",
+  bad_ice: "L’ICE du fournisseur n’a pas 15 chiffres",
+  negative: "Montant négatif : à régulariser à la main sur le site",
 };
 
 export default function VatReturnPage() {
@@ -23,6 +33,7 @@ export default function VatReturnPage() {
   const [tab, setTab] = useState<"collected" | "deductible">("collected");
   const [busy, setBusy] = useState(false);
   const [pay, setPay] = useState<string | null>(null);
+  const [statement, setStatement] = useState<Statement | null>(null);
   if (!data) return <Loading />;
   const v = data.item;
   const name = periodLabel(v.period);
@@ -48,6 +59,18 @@ export default function VatReturnPage() {
   };
   const cancel = async () => {
     if (await fb.confirm({ title: tr("Annuler cette déclaration ?"), text: tr("Elle est seulement retirée d’ici, pas de SIMPL-TVA."), confirmLabel: tr("Annuler la déclaration"), danger: true })) await run("", "DELETE", null, "Déclaration annulée.");
+  };
+  const simpl = async () => {
+    setBusy(true);
+    try {
+      const r = await api<Statement>(`admin/accounting/vat/${v.period}/file`);
+      if (r.issues.length) setStatement(r);
+      else if (r.file) saveFile(r.file);
+    } catch (e) {
+      fb.error(e);
+    } finally {
+      setBusy(false);
+    }
   };
   const exportCsv = () =>
     tab === "deductible"
@@ -125,9 +148,14 @@ export default function VatReturnPage() {
             { id: "deductible", label: "Déductions", count: v.lines.filter((l) => l.side === "deductible").length },
           ]}
         />
-        <Button icon="download" disabled={!lines.length} onClick={exportCsv}>
-          {tr(tab === "deductible" ? "Relevé de déductions (CSV)" : "Export CSV")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button icon="download" disabled={!lines.length} onClick={exportCsv}>
+            {tr("Export CSV")}
+          </Button>
+          <Button icon="download" variant="primary" loading={busy} disabled={!v.lines.some((l) => l.side === "deductible")} onClick={simpl}>
+            {tr("Relevé pour SIMPL-TVA")}
+          </Button>
+        </div>
       </div>
       {!lines.length ? (
         <Empty icon="percent" title={tr("Rien sur cette période")} />
@@ -184,6 +212,34 @@ export default function VatReturnPage() {
           </tbody>
         </TableWrap>
       )}
+      <Modal
+        open={!!statement}
+        onClose={() => setStatement(null)}
+        title={tr(statement?.blocked ? "À corriger avant l’envoi" : "À vérifier avant l’envoi")}
+        footer={
+          statement?.file && (
+            <Button
+              variant="primary"
+              icon="download"
+              onClick={() => {
+                if (statement.file) saveFile(statement.file);
+                setStatement(null);
+              }}
+            >
+              {tr("Télécharger quand même")}
+            </Button>
+          )
+        }
+      >
+        <ul className="divide-y divide-fg/[0.06] text-sm">
+          {statement?.issues.map((x, i) => (
+            <li key={i} className="py-2.5">
+              <span className="block font-medium">{tr(ISSUES[x.kind])}</span>
+              {(x.party || x.ref) && <span className="block text-xs text-fg/45">{[x.party, x.ref].filter(Boolean).join(" · ")}</span>}
+            </li>
+          ))}
+        </ul>
+      </Modal>
       <Modal
         open={pay !== null}
         onClose={() => setPay(null)}

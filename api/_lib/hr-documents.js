@@ -51,7 +51,7 @@ export const HR_DEFAULTS = {
     fp_rate_low: 35,
     fp_rate_high: 25,
     fp_cap: 35000, // annual cap of frais professionnels
-    family_deduction: 41.67, // per dependant and per month (500 MAD a year)
+    family_deduction: 50, // per dependant and per month (600 MAD a year since the 2026 finance act)
     family_max: 6,
     overtime_day: 25,
     overtime_night: 50,

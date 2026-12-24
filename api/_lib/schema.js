@@ -393,6 +393,11 @@ export const ACCOUNTING_DDL = [
   // When and how an expense was paid. biz_expenses.paid_amount stays the total; what it holds above these rows was paid on the expense's date.
   `CREATE TABLE IF NOT EXISTS biz_expense_payments (id SERIAL PRIMARY KEY, expense_id INT NOT NULL REFERENCES biz_expenses (id) ON DELETE CASCADE, date DATE NOT NULL, amount ${MONEY}, method ${V(30)}, created_by INT NULL, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_biz_expense_payments ON biz_expense_payments (expense_id)`,
+  // What the accountant adds to a year or a month. kind: liasse (period = year), dts (yearly salary statement), bank (month: balance of the statement, entries found on it).
+  `CREATE TABLE IF NOT EXISTS acc_filings (kind VARCHAR(12) NOT NULL, period VARCHAR(7) NOT NULL, data TEXT NOT NULL, updated_at ${TS}, PRIMARY KEY (kind, period))`,
+  // Payments to the CNSS and the tax office. kind: cnss | ir (period = month of the salaries), is_advance | is (period = year).
+  `CREATE TABLE IF NOT EXISTS acc_state_payments (id SERIAL PRIMARY KEY, kind VARCHAR(12) NOT NULL, period VARCHAR(7) NOT NULL, date DATE NOT NULL, amount ${MONEY}, penalty ${MONEY}, reference ${V(80)}, entry_id INT NULL, created_by INT NULL, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_acc_state_payments ON acc_state_payments (kind, period)`,
   ...addCols('biz_suppliers', [`if_number ${V(40)}`]), // tax number, asked for in the VAT deduction statement
 ];
 

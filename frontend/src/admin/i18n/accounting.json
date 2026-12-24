@@ -1383,5 +1383,875 @@
   "fr": "Mois en cours",
   "en": "Current month",
   "ar": "الشهر الحالي"
+ },
+ "Montant (MAD)": {
+  "fr": "Montant (MAD)",
+  "en": "Amount (MAD)",
+  "ar": "المبلغ (درهم)"
+ },
+ "Pénalités et majorations": {
+  "fr": "Pénalités et majorations",
+  "en": "Penalties and surcharges",
+  "ar": "الغرامات والزيادات"
+ },
+ "N° de quittance": {
+  "fr": "N° de quittance",
+  "en": "Receipt number",
+  "ar": "رقم الوصل"
+ },
+ "Son écriture de banque est supprimée aussi.": {
+  "fr": "Son écriture de banque est supprimée aussi.",
+  "en": "Its bank entry is deleted too.",
+  "ar": "سيُحذف قيده البنكي أيضًا."
+ },
+ "Informations enregistrées.": {
+  "fr": "Informations enregistrées.",
+  "en": "Information saved.",
+  "ar": "تم حفظ المعلومات."
+ },
+ "Comptabiliser l’impôt de {year} ?": {
+  "fr": "Comptabiliser l’impôt de {year} ?",
+  "en": "Book the tax for {year}?",
+  "ar": "تسجيل ضريبة {year} محاسبيًا؟"
+ },
+ "Une écriture de {v} est ajoutée au 31 décembre. Faites-le avant de clôturer décembre.": {
+  "fr": "Une écriture de {v} est ajoutée au 31 décembre. Faites-le avant de clôturer décembre.",
+  "en": "An entry of {v} is added on 31 December. Do it before closing December.",
+  "ar": "يُضاف قيد بمبلغ {v} بتاريخ 31 دجنبر. قم بذلك قبل إقفال دجنبر."
+ },
+ "Comptabiliser": {
+  "fr": "Comptabiliser",
+  "en": "Book it",
+  "ar": "تسجيل"
+ },
+ "Impôt comptabilisé.": {
+  "fr": "Impôt comptabilisé.",
+  "en": "Tax booked.",
+  "ar": "تم تسجيل الضريبة."
+ },
+ "Liasse fiscale et IS": {
+  "fr": "Liasse fiscale et IS",
+  "en": "Tax package and corporate tax",
+  "ar": "الحزمة الضريبية والضريبة على الشركات"
+ },
+ "Les tableaux du bilan à déposer sur SIMPL-IS avant le {date}.": {
+  "fr": "Les tableaux du bilan à déposer sur SIMPL-IS avant le {date}.",
+  "en": "The balance sheet tables to file on SIMPL-IS before {date}.",
+  "ar": "جداول الحصيلة الواجب إيداعها على SIMPL-IS قبل {date}."
+ },
+ "Impôt": {
+  "fr": "Impôt",
+  "en": "Tax",
+  "ar": "الضريبة"
+ },
+ "Tableaux": {
+  "fr": "Tableaux",
+  "en": "Tables",
+  "ar": "الجداول"
+ },
+ "À renseigner": {
+  "fr": "À renseigner",
+  "en": "To fill in",
+  "ar": "معلومات للإدخال"
+ },
+ "Exercice en cours": {
+  "fr": "Exercice en cours",
+  "en": "Year in progress",
+  "ar": "السنة المالية الجارية"
+ },
+ "Chiffres provisoires au {date}, sans les amortissements de l’année.": {
+  "fr": "Chiffres provisoires au {date}, sans les amortissements de l’année.",
+  "en": "Provisional figures at {date}, without this year’s depreciation.",
+  "ar": "أرقام مؤقتة إلى غاية {date}، دون استهلاكات السنة."
+ },
+ "Le bilan n’est pas équilibré": {
+  "fr": "Le bilan n’est pas équilibré",
+  "en": "The balance sheet does not balance",
+  "ar": "الحصيلة غير متوازنة"
+ },
+ "Comptes sans place dans la liasse : {list}": {
+  "fr": "Comptes sans place dans la liasse : {list}",
+  "en": "Accounts with no place in the tax package: {list}",
+  "ar": "حسابات بلا مكان في الحزمة الضريبية: {list}"
+ },
+ "Actif {a}, passif {b}": {
+  "fr": "Actif {a}, passif {b}",
+  "en": "Assets {a}, liabilities {b}",
+  "ar": "الأصول {a}، الخصوم {b}"
+ },
+ "{n} dépense attend encore un compte": {
+  "fr": "{n} dépense attend encore un compte",
+  "en": "{n} expense still needs an account",
+  "ar": "{n} مصروف ما زال ينتظر حسابًا"
+ },
+ "{n} dépenses attendent encore un compte": {
+  "fr": "{n} dépenses attendent encore un compte",
+  "en": "{n} expenses still need an account",
+  "ar": "{n} مصاريف ما زالت تنتظر حسابًا"
+ },
+ "Résultat fiscal": {
+  "fr": "Résultat fiscal",
+  "en": "Taxable result",
+  "ar": "النتيجة الجبائية"
+ },
+ "Résultat net comptable": {
+  "fr": "Résultat net comptable",
+  "en": "Net accounting result",
+  "ar": "النتيجة المحاسبية الصافية"
+ },
+ "Réintégrations et déductions": {
+  "fr": "Réintégrations et déductions",
+  "en": "Add-backs and deductions",
+  "ar": "الإضافات والخصومات الجبائية"
+ },
+ "Déficits reportés utilisés": {
+  "fr": "Déficits reportés utilisés",
+  "en": "Carried-forward losses used",
+  "ar": "العجز المرحّل المستعمل"
+ },
+ "Résultat net fiscal": {
+  "fr": "Résultat net fiscal",
+  "en": "Net taxable result",
+  "ar": "النتيجة الجبائية الصافية"
+ },
+ "Impôt sur le résultat": {
+  "fr": "Impôt sur le résultat",
+  "en": "Tax on the result",
+  "ar": "الضريبة على النتيجة"
+ },
+ "Cotisation minimale": {
+  "fr": "Cotisation minimale",
+  "en": "Minimum tax",
+  "ar": "الحد الأدنى للضريبة"
+ },
+ "Impôt de l’année": {
+  "fr": "Impôt de l’année",
+  "en": "Tax for the year",
+  "ar": "ضريبة السنة"
+ },
+ "Comptabiliser l’impôt": {
+  "fr": "Comptabiliser l’impôt",
+  "en": "Book the tax",
+  "ar": "تسجيل الضريبة"
+ },
+ "Retirer l’écriture d’impôt": {
+  "fr": "Retirer l’écriture d’impôt",
+  "en": "Remove the tax entry",
+  "ar": "حذف قيد الضريبة"
+ },
+ "L’impôt comptabilisé est de {v} : retirez l’écriture, puis recommencez.": {
+  "fr": "L’impôt comptabilisé est de {v} : retirez l’écriture, puis recommencez.",
+  "en": "The tax booked is {v}: remove the entry, then book it again.",
+  "ar": "الضريبة المسجلة هي {v}: احذف القيد ثم أعد التسجيل."
+ },
+ "Paiements de l’IS": {
+  "fr": "Paiements de l’IS",
+  "en": "Corporate tax payments",
+  "ar": "أداءات الضريبة على الشركات"
+ },
+ "Acomptes payés": {
+  "fr": "Acomptes payés",
+  "en": "Advances paid",
+  "ar": "الأقساط المؤداة"
+ },
+ "Trop versé": {
+  "fr": "Trop versé",
+  "en": "Overpaid",
+  "ar": "مبلغ مؤدى زائد"
+ },
+ "Reste à payer avant le {date}": {
+  "fr": "Reste à payer avant le {date}",
+  "en": "Left to pay before {date}",
+  "ar": "الباقي للأداء قبل {date}"
+ },
+ "Chaque acompte de {year}": {
+  "fr": "Chaque acompte de {year}",
+  "en": "Each advance in {year}",
+  "ar": "كل قسط في {year}"
+ },
+ "31 mars, 30 juin, 30 septembre, 31 décembre": {
+  "fr": "31 mars, 30 juin, 30 septembre, 31 décembre",
+  "en": "31 March, 30 June, 30 September, 31 December",
+  "ar": "31 مارس، 30 يونيو، 30 شتنبر، 31 دجنبر"
+ },
+ "Acompte d’IS {year}": {
+  "fr": "Acompte d’IS {year}",
+  "en": "Corporate tax advance {year}",
+  "ar": "قسط الضريبة على الشركات {year}"
+ },
+ "Payer un acompte": {
+  "fr": "Payer un acompte",
+  "en": "Record an advance",
+  "ar": "تسجيل قسط"
+ },
+ "Solde de l’IS {year}": {
+  "fr": "Solde de l’IS {year}",
+  "en": "Corporate tax balance {year}",
+  "ar": "باقي الضريبة على الشركات {year}"
+ },
+ "Payer le solde": {
+  "fr": "Payer le solde",
+  "en": "Record the balance",
+  "ar": "تسجيل أداء الباقي"
+ },
+ "Tableau": {
+  "fr": "Tableau",
+  "en": "Table",
+  "ar": "الجدول"
+ },
+ "Afficher les lignes à zéro": {
+  "fr": "Afficher les lignes à zéro",
+  "en": "Show lines at zero",
+  "ar": "إظهار الأسطر الصفرية"
+ },
+ "Tableau vide": {
+  "fr": "Tableau vide",
+  "en": "Empty table",
+  "ar": "جدول فارغ"
+ },
+ "Rien à déclarer dans ce tableau pour l’instant.": {
+  "fr": "Rien à déclarer dans ce tableau pour l’instant.",
+  "en": "Nothing to declare in this table for now.",
+  "ar": "لا شيء للتصريح به في هذا الجدول حاليًا."
+ },
+ "Tableaux à remplir directement sur SIMPL-IS s’ils vous concernent : {list}.": {
+  "fr": "Tableaux à remplir directement sur SIMPL-IS s’ils vous concernent : {list}.",
+  "en": "Tables to fill in directly on SIMPL-IS if they apply to you: {list}.",
+  "ar": "جداول تُملأ مباشرة على SIMPL-IS إذا كانت تعنيكم: {list}."
+ },
+ "L’impôt comptabilisé et les pénalités (6583) sont déjà réintégrés.": {
+  "fr": "L’impôt comptabilisé et les pénalités (6583) sont déjà réintégrés.",
+  "en": "The tax booked and the penalties (6583) are already added back.",
+  "ar": "الضريبة المسجلة والغرامات (6583) مضافة تلقائيًا."
+ },
+ "À examiner : {v} de dépenses payées en espèces par montants de 5 000 MAD ou plus.": {
+  "fr": "À examiner : {v} de dépenses payées en espèces par montants de 5 000 MAD ou plus.",
+  "en": "To review: {v} of expenses paid in cash, 5,000 MAD or more each.",
+  "ar": "للمراجعة: {v} من المصاريف المؤداة نقدًا بمبالغ تبلغ 5000 درهم أو أكثر."
+ },
+ "Sens": {
+  "fr": "Sens",
+  "en": "Direction",
+  "ar": "الاتجاه"
+ },
+ "Réintégration": {
+  "fr": "Réintégration",
+  "en": "Add-back",
+  "ar": "إضافة"
+ },
+ "Déduction": {
+  "fr": "Déduction",
+  "en": "Deduction",
+  "ar": "خصم"
+ },
+ "Nature": {
+  "fr": "Nature",
+  "en": "Kind",
+  "ar": "النوع"
+ },
+ "Courante": {
+  "fr": "Courante",
+  "en": "Current",
+  "ar": "عادية"
+ },
+ "Non courante": {
+  "fr": "Non courante",
+  "en": "Non-current",
+  "ar": "غير عادية"
+ },
+ "Autres informations": {
+  "fr": "Autres informations",
+  "en": "Other information",
+  "ar": "معلومات أخرى"
+ },
+ "Déficits des années précédentes (MAD)": {
+  "fr": "Déficits des années précédentes (MAD)",
+  "en": "Losses of earlier years (MAD)",
+  "ar": "عجز السنوات السابقة (درهم)"
+ },
+ "Reportables quatre ans.": {
+  "fr": "Reportables quatre ans.",
+  "en": "Can be carried forward for four years.",
+  "ar": "قابلة للترحيل لمدة أربع سنوات."
+ },
+ "Bénéfices distribués dans l’année (MAD)": {
+  "fr": "Bénéfices distribués dans l’année (MAD)",
+  "en": "Profits distributed in the year (MAD)",
+  "ar": "الأرباح الموزعة خلال السنة (درهم)"
+ },
+ "Pas de cotisation minimale": {
+  "fr": "Pas de cotisation minimale",
+  "en": "No minimum tax",
+  "ar": "بدون حد أدنى للضريبة"
+ },
+ "Pendant les 36 premiers mois d’activité.": {
+  "fr": "Pendant les 36 premiers mois d’activité.",
+  "en": "During the first 36 months of activity.",
+  "ar": "خلال أول 36 شهرًا من النشاط."
+ },
+ "Associés": {
+  "fr": "Associés",
+  "en": "Shareholders",
+  "ar": "الشركاء"
+ },
+ "Pour le tableau de répartition du capital.": {
+  "fr": "Pour le tableau de répartition du capital.",
+  "en": "For the table of share capital.",
+  "ar": "لجدول توزيع رأس المال."
+ },
+ "CIN ou IF": {
+  "fr": "CIN ou IF",
+  "en": "ID card or tax number",
+  "ar": "رقم البطاقة الوطنية أو التعريف الضريبي"
+ },
+ "Nombre de parts": {
+  "fr": "Nombre de parts",
+  "en": "Number of shares",
+  "ar": "عدد الحصص"
+ },
+ "Valeur d’une part": {
+  "fr": "Valeur d’une part",
+  "en": "Value of one share",
+  "ar": "قيمة الحصة"
+ },
+ "Ajouter un associé": {
+  "fr": "Ajouter un associé",
+  "en": "Add a shareholder",
+  "ar": "إضافة شريك"
+ },
+ "Salaires et CNSS": {
+  "fr": "Salaires et CNSS",
+  "en": "Salaries and CNSS",
+  "ar": "الأجور والضمان الاجتماعي"
+ },
+ "Bulletins du mois, CNSS et impôt sur les salaires à déclarer et à payer.": {
+  "fr": "Bulletins du mois, CNSS et impôt sur les salaires à déclarer et à payer.",
+  "en": "Payslips of the month, CNSS and salary tax to declare and pay.",
+  "ar": "بيانات أجور الشهر، والضمان الاجتماعي والضريبة على الأجور للتصريح والأداء."
+ },
+ "État annuel 9421": {
+  "fr": "État annuel 9421",
+  "en": "Yearly statement 9421",
+  "ar": "البيان السنوي 9421"
+ },
+ "Créer {n} bulletin ?": {
+  "fr": "Créer {n} bulletin ?",
+  "en": "Create {n} payslip?",
+  "ar": "إنشاء {n} بيان أجر؟"
+ },
+ "Créer {n} bulletins ?": {
+  "fr": "Créer {n} bulletins ?",
+  "en": "Create {n} payslips?",
+  "ar": "إنشاء {n} بيانات أجور؟"
+ },
+ "Mois complet, sans prime ni absence. Vous pourrez modifier chaque bulletin ensuite.": {
+  "fr": "Mois complet, sans prime ni absence. Vous pourrez modifier chaque bulletin ensuite.",
+  "en": "Full month, no bonus or absence. You can edit each payslip afterwards.",
+  "ar": "شهر كامل دون منح أو غياب. يمكنك تعديل كل بيان بعد ذلك."
+ },
+ "Bulletins créés.": {
+  "fr": "Bulletins créés.",
+  "en": "Payslips created.",
+  "ar": "تم إنشاء بيانات الأجور."
+ },
+ "Fichier créé": {
+  "fr": "Fichier créé",
+  "en": "File created",
+  "ar": "تم إنشاء الملف"
+ },
+ "Déclarés comme sortis, car sans bulletin ce mois-ci : {list}. Corrigez sur Damancom si c’est une erreur.": {
+  "fr": "Déclarés comme sortis, car sans bulletin ce mois-ci : {list}. Corrigez sur Damancom si c’est une erreur.",
+  "en": "Declared as having left, because they have no payslip this month: {list}. Correct it on Damancom if this is a mistake.",
+  "ar": "صُرّح بمغادرتهم لعدم وجود بيان أجر هذا الشهر: {list}. صحّح ذلك على Damancom إن كان خطأ."
+ },
+ "Compris": {
+  "fr": "Compris",
+  "en": "Got it",
+  "ar": "فهمت"
+ },
+ "Fichier Damancom": {
+  "fr": "Fichier Damancom",
+  "en": "Damancom file",
+  "ar": "ملف Damancom"
+ },
+ "CNSS {period}": {
+  "fr": "CNSS {period}",
+  "en": "CNSS {period}",
+  "ar": "الضمان الاجتماعي {period}"
+ },
+ "IR sur salaires {period}": {
+  "fr": "IR sur salaires {period}",
+  "en": "Salary tax {period}",
+  "ar": "الضريبة على الأجور {period}"
+ },
+ "Les bulletins ne sont pas encore comptabilisés": {
+  "fr": "Les bulletins ne sont pas encore comptabilisés",
+  "en": "Payslips are not in the books yet",
+  "ar": "بيانات الأجور غير مسجلة محاسبيًا بعد"
+ },
+ "Activez « Comptabiliser les bulletins de paie » pour enregistrer les paiements CNSS et IR.": {
+  "fr": "Activez « Comptabiliser les bulletins de paie » pour enregistrer les paiements CNSS et IR.",
+  "en": "Turn on “Book the payslips” to record CNSS and salary tax payments.",
+  "ar": "فعّل «تسجيل بيانات الأجور في المحاسبة» لتسجيل أداءات الضمان الاجتماعي والضريبة."
+ },
+ "{n} salarié sans bulletin": {
+  "fr": "{n} salarié sans bulletin",
+  "en": "{n} employee without a payslip",
+  "ar": "{n} أجير بدون بيان أجر"
+ },
+ "{n} salariés sans bulletin": {
+  "fr": "{n} salariés sans bulletin",
+  "en": "{n} employees without a payslip",
+  "ar": "{n} أجراء بدون بيان أجر"
+ },
+ "Créer les bulletins": {
+  "fr": "Créer les bulletins",
+  "en": "Create the payslips",
+  "ar": "إنشاء بيانات الأجور"
+ },
+ "Aucun bulletin pour {period}": {
+  "fr": "Aucun bulletin pour {period}",
+  "en": "No payslip for {period}",
+  "ar": "لا يوجد بيان أجر لشهر {period}"
+ },
+ "Indiquez le salaire de base dans la fiche du personnel pour créer les bulletins d’ici.": {
+  "fr": "Indiquez le salaire de base dans la fiche du personnel pour créer les bulletins d’ici.",
+  "en": "Enter the base salary in the staff file to create payslips from here.",
+  "ar": "أدخل الأجر الأساسي في ملف الأجير لإنشاء بيانات الأجور من هنا."
+ },
+ "CNSS et AMO": {
+  "fr": "CNSS et AMO",
+  "en": "CNSS and AMO",
+  "ar": "الضمان الاجتماعي والتأمين الصحي"
+ },
+ "Part des salariés": {
+  "fr": "Part des salariés",
+  "en": "Employees’ share",
+  "ar": "حصة الأجراء"
+ },
+ "Part de l’entreprise": {
+  "fr": "Part de l’entreprise",
+  "en": "Company’s share",
+  "ar": "حصة الشركة"
+ },
+ "CNSS, allocations familiales, AMO, formation professionnelle": {
+  "fr": "CNSS, allocations familiales, AMO, formation professionnelle",
+  "en": "CNSS, family allowances, AMO, training tax",
+  "ar": "الضمان الاجتماعي، التعويضات العائلية، التأمين الصحي، التكوين المهني"
+ },
+ "Salaires bruts imposables": {
+  "fr": "Salaires bruts imposables",
+  "en": "Taxable gross salaries",
+  "ar": "الأجور الإجمالية الخاضعة للضريبة"
+ },
+ "Nets à payer aux salariés": {
+  "fr": "Nets à payer aux salariés",
+  "en": "Net pay due to employees",
+  "ar": "الأجور الصافية الواجب أداؤها"
+ },
+ "N° CNSS manquant": {
+  "fr": "N° CNSS manquant",
+  "en": "CNSS number missing",
+  "ar": "رقم الضمان الاجتماعي ناقص"
+ },
+ "Brut {v}": {
+  "fr": "Brut {v}",
+  "en": "Gross {v}",
+  "ar": "الإجمالي {v}"
+ },
+ "Choisir le fichier préétabli": {
+  "fr": "Choisir le fichier préétabli",
+  "en": "Choose the pre-filled file",
+  "ar": "اختيار الملف المُعدّ مسبقًا"
+ },
+ "Sur damancom.ma, téléchargez le fichier préétabli de {period}.": {
+  "fr": "Sur damancom.ma, téléchargez le fichier préétabli de {period}.",
+  "en": "On damancom.ma, download the pre-filled file (fichier préétabli) for {period}.",
+  "ar": "من damancom.ma، نزّل الملف المُعدّ مسبقًا لشهر {period}."
+ },
+ "Choisissez-le ici : les jours et les salaires des bulletins y sont ajoutés.": {
+  "fr": "Choisissez-le ici : les jours et les salaires des bulletins y sont ajoutés.",
+  "en": "Choose it here: the days and salaries of the payslips are added to it.",
+  "ar": "اختره هنا: تُضاف إليه أيام العمل والأجور من بيانات الأجور."
+ },
+ "Envoyez le nouveau fichier sur damancom.ma et vérifiez les totaux avant de valider.": {
+  "fr": "Envoyez le nouveau fichier sur damancom.ma et vérifiez les totaux avant de valider.",
+  "en": "Send the new file on damancom.ma and check the totals before you confirm.",
+  "ar": "أرسل الملف الجديد على damancom.ma وتحقق من المجاميع قبل التأكيد."
+ },
+ "Aucun bulletin en {year}": {
+  "fr": "Aucun bulletin en {year}",
+  "en": "No payslip in {year}",
+  "ar": "لا يوجد بيان أجر في {year}"
+ },
+ "À saisir sur SIMPL-IR au plus tard le {date}.": {
+  "fr": "À saisir sur SIMPL-IR au plus tard le {date}.",
+  "en": "To enter on SIMPL-IR by {date} at the latest.",
+  "ar": "يُدخل على SIMPL-IR في أجل أقصاه {date}."
+ },
+ "État 9421 (Excel)": {
+  "fr": "État 9421 (Excel)",
+  "en": "Statement 9421 (Excel)",
+  "ar": "البيان 9421 (Excel)"
+ },
+ "CIN manquante": {
+  "fr": "CIN manquante",
+  "en": "ID card number missing",
+  "ar": "رقم البطاقة الوطنية ناقص"
+ },
+ "{n} mois payé": {
+  "fr": "{n} mois payé",
+  "en": "{n} month paid",
+  "ar": "{n} شهر مؤدى"
+ },
+ "{n} mois payés": {
+  "fr": "{n} mois payés",
+  "en": "{n} months paid",
+  "ar": "{n} أشهر مؤداة"
+ },
+ "Brut imposable": {
+  "fr": "Brut imposable",
+  "en": "Taxable gross",
+  "ar": "الإجمالي الخاضع للضريبة"
+ },
+ "IR prélevé": {
+  "fr": "IR prélevé",
+  "en": "Tax withheld",
+  "ar": "الضريبة المقتطعة"
+ },
+ "Versements de l’IR": {
+  "fr": "Versements de l’IR",
+  "en": "Salary tax payments",
+  "ar": "أداءات الضريبة على الأجور"
+ },
+ "Payé : {a} sur {b}": {
+  "fr": "Payé : {a} sur {b}",
+  "en": "Paid: {a} of {b}",
+  "ar": "المؤدى: {a} من {b}"
+ },
+ "Jours": {
+  "fr": "Jours",
+  "en": "Days",
+  "ar": "الأيام"
+ },
+ "Brut": {
+  "fr": "Brut",
+  "en": "Gross",
+  "ar": "الإجمالي"
+ },
+ "IR": {
+  "fr": "IR",
+  "en": "Income tax",
+  "ar": "الضريبة على الدخل"
+ },
+ "Frais professionnels": {
+  "fr": "Frais professionnels",
+  "en": "Professional expenses",
+  "ar": "المصاريف المهنية"
+ },
+ "Cotisations": {
+  "fr": "Cotisations",
+  "en": "Contributions",
+  "ar": "الاشتراكات"
+ },
+ "Rapprochement enregistré.": {
+  "fr": "Rapprochement enregistré.",
+  "en": "Reconciliation saved.",
+  "ar": "تم حفظ المطابقة."
+ },
+ "Rapprochement bancaire": {
+  "fr": "Rapprochement bancaire",
+  "en": "Bank reconciliation",
+  "ar": "المطابقة البنكية"
+ },
+ "Cochez les mouvements présents sur le relevé de la banque.": {
+  "fr": "Cochez les mouvements présents sur le relevé de la banque.",
+  "en": "Tick the movements that are on the bank statement.",
+  "ar": "حدد العمليات الموجودة في الكشف البنكي."
+ },
+ "Solde du relevé en fin de mois (MAD)": {
+  "fr": "Solde du relevé en fin de mois (MAD)",
+  "en": "Statement balance at month end (MAD)",
+  "ar": "رصيد الكشف في نهاية الشهر (درهم)"
+ },
+ "Solde en comptabilité ({account})": {
+  "fr": "Solde en comptabilité ({account})",
+  "en": "Balance in the books ({account})",
+  "ar": "الرصيد المحاسبي ({account})"
+ },
+ "Mouvements absents du relevé": {
+  "fr": "Mouvements absents du relevé",
+  "en": "Movements not on the statement",
+  "ar": "عمليات غير موجودة في الكشف"
+ },
+ "Solde attendu à la banque": {
+  "fr": "Solde attendu à la banque",
+  "en": "Balance expected at the bank",
+  "ar": "الرصيد المتوقع في البنك"
+ },
+ "Écart de {v}": {
+  "fr": "Écart de {v}",
+  "en": "Difference of {v}",
+  "ar": "فرق بمبلغ {v}"
+ },
+ "Un mouvement du relevé manque peut-être en comptabilité : frais bancaires, dépense ou encaissement.": {
+  "fr": "Un mouvement du relevé manque peut-être en comptabilité : frais bancaires, dépense ou encaissement.",
+  "en": "A movement of the statement may be missing from the books: bank fees, an expense or a payment received.",
+  "ar": "قد تكون عملية من الكشف ناقصة في المحاسبة: مصاريف بنكية أو مصروف أو مبلغ محصّل."
+ },
+ "La banque et la comptabilité sont d’accord": {
+  "fr": "La banque et la comptabilité sont d’accord",
+  "en": "The bank and the books agree",
+  "ar": "البنك والمحاسبة متطابقان"
+ },
+ "Aucun mouvement à pointer": {
+  "fr": "Aucun mouvement à pointer",
+  "en": "No movement to tick",
+  "ar": "لا توجد عمليات للمطابقة"
+ },
+ "{n} sur {total} pointés": {
+  "fr": "{n} sur {total} pointés",
+  "en": "{n} of {total} ticked",
+  "ar": "تم تحديد {n} من {total}"
+ },
+ "Tout décocher": {
+  "fr": "Tout décocher",
+  "en": "Untick all",
+  "ar": "إلغاء تحديد الكل"
+ },
+ "Tout cocher": {
+  "fr": "Tout cocher",
+  "en": "Tick all",
+  "ar": "تحديد الكل"
+ },
+ "trouvé sur un relevé suivant": {
+  "fr": "trouvé sur un relevé suivant",
+  "en": "found on a later statement",
+  "ar": "وُجدت في كشف لاحق"
+ },
+ "L’identifiant fiscal de l’entreprise manque dans Paramètres & Modèles.": {
+  "fr": "L’identifiant fiscal de l’entreprise manque dans Paramètres & Modèles.",
+  "en": "The company’s tax number is missing in Settings & Templates.",
+  "ar": "رقم التعريف الضريبي للشركة ناقص في الإعدادات والنماذج."
+ },
+ "Ni IF ni ICE pour ce fournisseur": {
+  "fr": "Ni IF ni ICE pour ce fournisseur",
+  "en": "No tax number or ICE for this supplier",
+  "ar": "لا يوجد تعريف ضريبي ولا ICE لهذا المورد"
+ },
+ "L’ICE du fournisseur n’a pas 15 chiffres": {
+  "fr": "L’ICE du fournisseur n’a pas 15 chiffres",
+  "en": "The supplier’s ICE does not have 15 digits",
+  "ar": "رقم ICE للمورد لا يتكون من 15 رقمًا"
+ },
+ "Montant négatif : à régulariser à la main sur le site": {
+  "fr": "Montant négatif : à régulariser à la main sur le site",
+  "en": "Negative amount: correct it by hand on the site",
+  "ar": "مبلغ سالب: يُسوّى يدويًا على الموقع"
+ },
+ "Relevé pour SIMPL-TVA": {
+  "fr": "Relevé pour SIMPL-TVA",
+  "en": "Statement for SIMPL-TVA",
+  "ar": "بيان الخصوم لموقع SIMPL-TVA"
+ },
+ "À corriger avant l’envoi": {
+  "fr": "À corriger avant l’envoi",
+  "en": "To correct before sending",
+  "ar": "للتصحيح قبل الإرسال"
+ },
+ "À vérifier avant l’envoi": {
+  "fr": "À vérifier avant l’envoi",
+  "en": "To check before sending",
+  "ar": "للتحقق قبل الإرسال"
+ },
+ "Télécharger quand même": {
+  "fr": "Télécharger quand même",
+  "en": "Download anyway",
+  "ar": "تنزيل على أي حال"
+ },
+ "L’année n’est pas terminée.": {
+  "fr": "L’année n’est pas terminée.",
+  "en": "The year is not over.",
+  "ar": "السنة لم تنته بعد."
+ },
+ "Aucun impôt à comptabiliser.": {
+  "fr": "Aucun impôt à comptabiliser.",
+  "en": "No tax to book.",
+  "ar": "لا توجد ضريبة للتسجيل."
+ },
+ "Activez d’abord « Comptabiliser les bulletins de paie » dans les réglages comptables.": {
+  "fr": "Activez d’abord « Comptabiliser les bulletins de paie » dans les réglages comptables.",
+  "en": "First turn on “Book the payslips” in the accounting settings.",
+  "ar": "فعّل أولًا «تسجيل بيانات الأجور في المحاسبة» في إعدادات المحاسبة."
+ },
+ "Ce fichier n’est pas le fichier préétabli de Damancom.": {
+  "fr": "Ce fichier n’est pas le fichier préétabli de Damancom.",
+  "en": "This is not the pre-filled file from Damancom.",
+  "ar": "هذا ليس الملف المُعدّ مسبقًا من Damancom."
+ },
+ "Ce fichier préétabli concerne un autre mois.": {
+  "fr": "Ce fichier préétabli concerne un autre mois.",
+  "en": "This pre-filled file is for another month.",
+  "ar": "هذا الملف يخص شهرًا آخر."
+ },
+ "Ce fichier préétabli porte un autre numéro d’affiliation que celui de l’entreprise.": {
+  "fr": "Ce fichier préétabli porte un autre numéro d’affiliation que celui de l’entreprise.",
+  "en": "This pre-filled file has a different affiliation number from the company’s.",
+  "ar": "هذا الملف يحمل رقم انخراط مختلفًا عن رقم الشركة."
+ },
+ "Un salarié n’a pas de numéro CNSS à 9 chiffres sur son bulletin.": {
+  "fr": "Un salarié n’a pas de numéro CNSS à 9 chiffres sur son bulletin.",
+  "en": "An employee has no 9-digit CNSS number on the payslip.",
+  "ar": "أجير لا يتوفر على رقم ضمان اجتماعي من 9 أرقام في بيان الأجر."
+ },
+ "Affectation comptabilisée.": {
+  "fr": "Affectation comptabilisée.",
+  "en": "Allocation booked.",
+  "ar": "تم تسجيل تخصيص النتيجة."
+ },
+ "Dépôt au tribunal": {
+  "fr": "Dépôt au tribunal",
+  "en": "Court filing",
+  "ar": "الإيداع بالمحكمة"
+ },
+ "Approbation des comptes": {
+  "fr": "Approbation des comptes",
+  "en": "Approval of the accounts",
+  "ar": "المصادقة على الحسابات"
+ },
+ "Au plus tard le {date}, par les associés ou l’associé unique.": {
+  "fr": "Au plus tard le {date}, par les associés ou l’associé unique.",
+  "en": "By {date} at the latest, by the shareholders or the sole shareholder.",
+  "ar": "في أجل أقصاه {date}، من طرف الشركاء أو الشريك الوحيد."
+ },
+ "Date d’approbation": {
+  "fr": "Date d’approbation",
+  "en": "Approval date",
+  "ar": "تاريخ المصادقة"
+ },
+ "Heure": {
+  "fr": "Heure",
+  "en": "Time",
+  "ar": "الساعة"
+ },
+ "Président de séance": {
+  "fr": "Président de séance",
+  "en": "Chair of the meeting",
+  "ar": "رئيس الجلسة"
+ },
+ "Réserve légale (MAD)": {
+  "fr": "Réserve légale (MAD)",
+  "en": "Legal reserve (MAD)",
+  "ar": "الاحتياطي القانوني (درهم)"
+ },
+ "Calculée : {v}": {
+  "fr": "Calculée : {v}",
+  "en": "Calculated: {v}",
+  "ar": "المبلغ المحسوب: {v}"
+ },
+ "Dividendes (MAD)": {
+  "fr": "Dividendes (MAD)",
+  "en": "Dividends (MAD)",
+  "ar": "الأرباح الموزعة (درهم)"
+ },
+ "La retenue à la source se déclare à part.": {
+  "fr": "La retenue à la source se déclare à part.",
+  "en": "The withholding tax is declared separately.",
+  "ar": "يُصرَّح بالاقتطاع من المنبع على حدة."
+ },
+ "Ajoutez les associés dans « À renseigner » pour compléter le procès-verbal.": {
+  "fr": "Ajoutez les associés dans « À renseigner » pour compléter le procès-verbal.",
+  "en": "Add the shareholders under “To fill in” to complete the minutes.",
+  "ar": "أضف الشركاء في «معلومات للإدخال» لاستكمال المحضر."
+ },
+ "Report à nouveau antérieur": {
+  "fr": "Report à nouveau antérieur",
+  "en": "Earlier retained earnings",
+  "ar": "الأرباح المرحّلة السابقة"
+ },
+ "Réserve légale": {
+  "fr": "Réserve légale",
+  "en": "Legal reserve",
+  "ar": "الاحتياطي القانوني"
+ },
+ "Dividendes": {
+  "fr": "Dividendes",
+  "en": "Dividends",
+  "ar": "الأرباح الموزعة"
+ },
+ "Nouveau report à nouveau": {
+  "fr": "Nouveau report à nouveau",
+  "en": "New retained earnings",
+  "ar": "الأرباح المرحّلة الجديدة"
+ },
+ "Retirer l’écriture d’affectation": {
+  "fr": "Retirer l’écriture d’affectation",
+  "en": "Remove the allocation entry",
+  "ar": "حذف قيد التخصيص"
+ },
+ "Comptabiliser l’affectation": {
+  "fr": "Comptabiliser l’affectation",
+  "en": "Book the allocation",
+  "ar": "تسجيل التخصيص"
+ },
+ "Fichiers à déposer": {
+  "fr": "Fichiers à déposer",
+  "en": "Files to submit",
+  "ar": "الملفات الواجب إيداعها"
+ },
+ "Au greffe du tribunal de commerce, dans les 30 jours après l’approbation.": {
+  "fr": "Au greffe du tribunal de commerce, dans les 30 jours après l’approbation.",
+  "en": "At the registry of the commercial court, within 30 days of the approval.",
+  "ar": "لدى كتابة ضبط المحكمة التجارية، خلال 30 يومًا من المصادقة."
+ },
+ "États de synthèse": {
+  "fr": "États de synthèse",
+  "en": "Annual accounts",
+  "ar": "القوائم التركيبية"
+ },
+ "Bilan, CPC et ESG": {
+  "fr": "Bilan, CPC et ESG",
+  "en": "Balance sheet, income statement and management balances",
+  "ar": "الحصيلة وحساب العائدات والتكاليف وقائمة أرصدة التدبير"
+ },
+ "Décision de l’associé unique": {
+  "fr": "Décision de l’associé unique",
+  "en": "Decision of the sole shareholder",
+  "ar": "قرار الشريك الوحيد"
+ },
+ "Procès-verbal de l’assemblée": {
+  "fr": "Procès-verbal de l’assemblée",
+  "en": "Minutes of the meeting",
+  "ar": "محضر الجمع العام"
+ },
+ "À compléter et à signer": {
+  "fr": "À compléter et à signer",
+  "en": "To complete and sign",
+  "ar": "للاستكمال والتوقيع"
+ },
+ "Disponible quand l’exercice est terminé": {
+  "fr": "Disponible quand l’exercice est terminé",
+  "en": "Available once the year is over",
+  "ar": "متاح بعد انتهاء السنة المالية"
+ },
+ "Indiquez la date d’approbation des comptes : après la fin de l’exercice et au plus tard aujourd’hui.": {
+  "fr": "Indiquez la date d’approbation des comptes : après la fin de l’exercice et au plus tard aujourd’hui.",
+  "en": "Enter the approval date of the accounts: after the end of the year and no later than today.",
+  "ar": "أدخل تاريخ المصادقة على الحسابات: بعد نهاية السنة المالية وفي أجل أقصاه اليوم."
+ },
+ "Rien à affecter : le résultat reste en report à nouveau.": {
+  "fr": "Rien à affecter : le résultat reste en report à nouveau.",
+  "en": "Nothing to allocate: the result stays in retained earnings.",
+  "ar": "لا شيء للتخصيص: تبقى النتيجة ضمن الأرباح المرحّلة."
+ },
+ "Cette écriture vient d’un paiement à l’État, du calcul de l’impôt ou de l’affectation du résultat : annulez-la à cet endroit.": {
+  "fr": "Cette écriture vient d’un paiement à l’État, du calcul de l’impôt ou de l’affectation du résultat : annulez-la à cet endroit.",
+  "en": "This entry comes from a payment to the state, the tax calculation or the allocation of the result: cancel it there.",
+  "ar": "هذا القيد ناتج عن أداء للدولة أو حساب الضريبة أو تخصيص النتيجة: ألغه من هناك."
+ },
+ "Le capital social (1111) manque dans les soldes de départ.": {
+  "fr": "Le capital social (1111) manque dans les soldes de départ.",
+  "en": "The share capital (1111) is missing from the opening balances.",
+  "ar": "رأس المال (1111) ناقص في أرصدة البداية."
  }
 }

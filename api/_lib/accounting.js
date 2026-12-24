@@ -11,6 +11,7 @@
  *   GET    closings                            POST close | reopen { until }
  *   GET    settings                            PUT settings
  *   PUT    override { key, account, vat }      account or VAT of one expense or document
+ *   liasse, payroll, payments, bank, vat/<period>/file: accounting-filing.js
  *
  * The books are worked out from the commercial module by accounting-engine.js; only what cannot be worked out is
  * stored: entries typed by hand, closed months, VAT returns, choices of the accountant.
@@ -19,6 +20,7 @@ import { fail, sendJson, jsonBody, queryOf, str } from './http.js';
 import { query, rows, one } from './db.js';
 import { logActivity } from './activity.js';
 import { bizSettings, computeTotals, listDocs, tx } from './business.js';
+import { filingRoute, vatFile } from './accounting-filing.js';
 import { ACC_DEFAULTS, CHART, JOURNALS, PENDING_ACCOUNT, SALARY_CATEGORY } from './accounting-plan.js';
 import {
   AUTO, accountNames, assetsOf, balance, depreciated, derive, expenseAccount, expenseVat, monthEnd, nameOf, nextDay, r2, settle, statements, taxEstimate,
@@ -324,7 +326,7 @@ export async function accountingRoute(req, res, me, seg, method) {
         const names = accountNames(b.cfg);
         const used = new Set(list.flatMap((e) => e.lines.map((l) => l.account)));
         return ok({
-          items: list.slice(-8000).reverse().map((e) => ({ ...e, editable: overridable(e.key) && !e.correction, by_hand: !AUTO.test(e.key) && !e.key.startsWith('vat') })),
+          items: list.slice(-8000).reverse().map((e) => ({ ...e, editable: overridable(e.key) && !e.correction, by_hand: e.key.startsWith('man:') })),
           total: list.length, closed_until: b.cfg.closed_until, start: b.cfg.start, names: Object.fromEntries([...used].map((c) => [c, nameOf(names, c)])), accounts: chartOf(b.cfg),
         });
       }
@@ -338,7 +340,7 @@ export async function accountingRoute(req, res, me, seg, method) {
           const cur = (await c.query('SELECT * FROM acc_entries WHERE id = $1 FOR UPDATE', [id])).rows[0];
           if (!cur) fail(404, 'not_found');
           if (cur.status === 'posted') fail(409, 'acc_closed');
-          if (cur.src) fail(409, 'acc_vat_entry');
+          if (cur.src) fail(409, /^(is|state|affect):/.test(cur.src) ? 'acc_tax_entry' : 'acc_vat_entry');
           if (method === 'DELETE') await c.query('DELETE FROM acc_entries WHERE id = $1', [id]);
           else {
             const f = entryFields(input, await loadSettings(c));
@@ -424,6 +426,7 @@ export async function accountingRoute(req, res, me, seg, method) {
           ? { period: d.period, .../** @type {any} */ (vatRange(d.period)), deadline: vatDeadline(d.period), lines: d.lines, rates: d.rates, collected: d.collected, deductible_fixed: d.deductible_fixed, deductible_costs: d.deductible_costs, credit_before: d.credit_before, due: d.due, credit: d.credit }
           : vatReturn(vatLines(b.src, b.cfg), declared, arg, b.cfg);
         const biz = await bizSettings();
+        if (action === 'file') return ok(vatFile(item, biz.legal.if_number));
         return ok({
           item, declared: !!d, declared_at: d?.created_at || null, paid: !!d?.payment_id, can_declare: !d && pending[0] === arg && item.to < b.now, first_pending: pending[0] || null, over: item.to < b.now,
           can_cancel: !!d && !d.payment_id && declared[declared.length - 1].period === arg, company: { name: biz.company.name, ice: biz.legal.ice, if_number: biz.legal.if_number },
@@ -580,6 +583,11 @@ export async function accountingRoute(req, res, me, seg, method) {
       await log('updated', `Compte ${account || 'par défaut'} — ${key.replace('exp:', 'dépense ').replace('doc:', 'document ')}`);
       return ok({ ok: true });
     }
+    case 'liasse':
+    case 'payroll':
+    case 'payments':
+    case 'bank':
+      return filingRoute({ res, me, resource, arg, action, method, q, input, books, locked, insertEntry, loadSettings, log, today });
   }
   fail(404, 'not_found');
 }
