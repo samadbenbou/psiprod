@@ -201,7 +201,7 @@ async function storeInMailbox(account, f, receivedId) {
 /** Mailbox of the messages that have no mailbox of their own. @returns {Promise<{ id: number } | null>} */
 const defaultMailbox = () => one(`SELECT id FROM mail_accounts WHERE role = 'admin' AND is_active = true ORDER BY id ASC LIMIT 1`);
 
-const WEBSITE_MAILBOX = `contact@${DOMAIN}`;
+export const WEBSITE_MAILBOX = `contact@${DOMAIN}`;
 
 /**
  * Puts a message of the website's contact form in the inbox of contact@psiprod.com (or of the default mailbox while that

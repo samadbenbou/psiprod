@@ -21,6 +21,7 @@ import { waitUntil } from '@vercel/functions';
 import { currentUser, endSession, requireAuth } from './_lib/auth.js';
 import { query, rateLimit, rows, scalar, settingSet, settingsAll } from './_lib/db.js';
 import { HttpError, LANGS, charLength, clientIp, escapeHtml, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './_lib/http.js';
+import { answeredMessages, websiteMessageId, websiteRepliesRoute, websiteSubject, wordsOf } from './_lib/website-replies.js';
 import { mailConfigured, sendMail } from './_lib/mail.js';
 import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, s3FileRoute, s3ProxyUpload, s3Slot, storageDiagnostics, uploadMode } from './_lib/media.js';
 import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
@@ -45,12 +46,6 @@ import { leadsAdminRoute, popupRoute, unsubscribeRoute } from './_lib/promo-lead
 import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
 import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
-
-const CONTACT_WORDS = {
-  en: { subject: 'Website enquiry', name: 'Name', email: 'Email', phone: 'Phone', company: 'Company', service: 'Service', budget: 'Budget' },
-  fr: { subject: 'Demande depuis le site', name: 'Nom', email: 'E-mail', phone: 'Téléphone', company: 'Société', service: 'Service', budget: 'Budget' },
-  ar: { subject: 'طلب من الموقع', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'الهاتف', company: 'الشركة', service: 'الخدمة', budget: 'الميزانية' },
-};
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -155,12 +150,12 @@ async function route(req, res) {
     const id = saved.rows[0].id;
     pushToAdmins('inbox', row.service || row.budget ? 'quote' : 'message', { name, text: [[row.service, row.budget].filter(Boolean).join(' · '), message].filter(Boolean).join('\n'), url: `/admin/messages?id=${id}`, tag: `msg-${id}` });
     // In the inbox of contact@psiprod.com too. The words are in the client's language: they are quoted in the answer.
-    const messageId = `<website-${id}-${crypto.randomUUID()}@psiprod.com>`;
-    const words = CONTACT_WORDS[/** @type {keyof typeof CONTACT_WORDS} */ (lang)];
+    const messageId = websiteMessageId(id, crypto.randomUUID());
+    const words = wordsOf({ lang });
     const details = [[words.name, name], [words.email, email], [words.phone, row.phone], [words.company, row.company], [words.service, row.service], [words.budget, row.budget]];
     try {
       await receiveWebsiteMessage({
-        from: email, fromName: name, messageId, subject: [words.subject, row.service].filter(Boolean).join(' - '),
+        from: email, fromName: name, messageId, subject: websiteSubject({ lang, service: row.service }),
         text: `${message}\n\n--\n${details.filter(([, v]) => v).map((d) => d.join(': ')).join('\n')}\n`,
       });
     } catch (e) {
@@ -212,6 +207,7 @@ async function route(req, res) {
     if (res2 === 'referrals') return referralsAdminRoute(req, res, me, seg, method);
     if (res2 === 'orders') return ordersAdminRoute(req, res, me, seg, method);
     if (res2 === 'chat') return chatAdminRoute(req, res, me, seg, method);
+    if (res2 === 'messages' && id && seg[3] === 'replies') return websiteRepliesRoute(req, res, id, method);
     if (res2 === 'tickets') return ticketsAdminRoute(req, res, me, seg, method);
     if (res2 === 'account') return accountRoute(req, res, me, seg, method);
     if (res2 === 'users') return usersRoute(req, res, me, seg, method);
@@ -292,6 +288,13 @@ async function route(req, res) {
           return sendJson(res, 200, { ok: true });
         }
         break;
+
+      case 'messages':
+        if (method === 'GET' && !seg[2]) {
+          const answered = await answeredMessages();
+          return sendJson(res, 200, { items: (await listRows('messages')).map((m) => ({ ...m, is_answered: answered.has(m.id) })) });
+        }
+      // falls through
 
       default: {
         const def = RESOURCES[res2];

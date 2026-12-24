@@ -57,6 +57,8 @@ jobs:
           # Replace the branch content with the new build (history is kept so `git pull` works on Hostinger).
           find "$DEPLOY" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -a dist/public_html/. "$DEPLOY/"
+          # Vercel reads this file from the branch itself: without it, every build here uses up one of the daily deployments.
+          echo '{ "git": { "deploymentEnabled": false } }' > "$DEPLOY/vercel.json"
           cd "$DEPLOY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
