@@ -18,7 +18,7 @@
  *     executed: their input is checked, completed (catalogue prices, totals) and returned to the browser as a
  *     proposal. The user confirms it on a card and the browser calls the usual admin endpoints.
  * On Vercel the text and voice requests go to the free AI instead (assistant-free.js); photos in the chat stay on Claude.
- *   POST /api/admin/assistant/transcribe  { audio (base64 WAV), lang } → { text }
+ *   POST /api/admin/assistant/transcribe  { audio (base64 WAV) } → { text }
  *   POST /api/admin/assistant/send-email  { to, subject, message, document_id? } → { ok }  (the "Envoyer" of an e-mail card)
  * The conversation is kept by the browser (text only); images are sent with one message and never stored.
  */
@@ -878,8 +878,7 @@ async function transcribe(input) {
   if (audio.length > 2_800_000) fail(413, 'file_too_large');
   const wav = Buffer.from(audio, 'base64');
   if (wav.length < 1000 || wav.toString('latin1', 0, 4) !== 'RIFF') fail(422, 'file_type_not_allowed');
-  const lang = /** @type {'darija' | 'fr' | 'ar' | 'en'} */ (['fr', 'ar', 'en'].includes(str(input.lang)) ? str(input.lang) : 'darija');
-  return { text: (await freeTranscribe(wav, lang)).slice(0, 2000) };
+  return { text: (await freeTranscribe(wav)).slice(0, 2000) };
 }
 
 /**

@@ -1,5 +1,5 @@
 /**
- * Floating AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
+ * PSI Assistant, the floating AI assistant of the admin: text or voice prompts, photos (ID card scan), proposals confirmed on cards.
  * - Round button at the bottom end of the screen (raised above sticky save bars and dialog footers). It can be dragged
  *   anywhere, or moved with the arrow keys; the place is remembered on this device.
  * - Large window on desktop (or a panel on the side, beside the open form or page), full screen on phones. Ctrl/Cmd + J toggles it.
@@ -13,7 +13,6 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { useAdmin } from "../context";
-import type { Section } from "../roles";
 import { tr, uiLang } from "../i18n";
 import { Icon, IconButton, errorMessage, useFeedback } from "../ui";
 import { ProposalView, proposalSummary, type Proposal } from "./Cards";
@@ -21,7 +20,7 @@ import { CinScanBox, type ScanOutcome } from "./CinScan";
 import { AIcon } from "./icons";
 import { Orb, Sparkles, VoiceStage } from "./Orb";
 import { downscale, type Shot } from "./image";
-import { VOICE_LANGS, readVoiceLang, saveVoiceLang, useSpeech, type SpeechError, type VoiceLang } from "./speech";
+import { useSpeech, type SpeechError } from "./speech";
 import { loadAiStatus, openForm, placeButton, setAssistantEnabled, setAssistantOpen, setAssistantWide, shortcutLabel, useAiStatus, useAssistant, type AiStatus } from "./store";
 
 type Img = { url: string; base64?: string; blob?: Blob };
@@ -230,24 +229,6 @@ const SPEECH_ERRORS: Record<SpeechError, string> = {
   failed: "La dictée vocale s’est arrêtée. Réessayez.",
 };
 
-type Quick = { id: string; icon: string; label: string; text?: string; scan?: boolean; need: "biz" | "staff" | "any" };
-const QUICK: Quick[] = [
-  { id: "quote", icon: "quote", label: "Créer un devis…", text: "Crée un devis pour ", need: "biz" },
-  { id: "invoice", icon: "invoice", label: "Créer une facture…", text: "Crée une facture pour ", need: "biz" },
-  { id: "client", icon: "clients", label: "Ajouter un client…", text: "Ajoute le client ", need: "biz" },
-  { id: "scan", icon: "idcard", label: "Scanner une CIN…", scan: true, need: "staff" },
-  { id: "staff", icon: "team", label: "Ajouter un employé…", text: "Ajoute l’employé ", need: "staff" },
-  { id: "email", icon: "mail", label: "Écrire un e-mail…", text: "Écris un e-mail à ", need: "biz" },
-  { id: "find", icon: "search", label: "Retrouver un document…", text: "Cherche les factures de ", need: "biz" },
-  { id: "open", icon: "external", label: "Ouvrir une page…", text: "Ouvre ", need: "any" },
-];
-
-/** Questions in Darija that work at once: "who has not paid?", "how much did we make this month?". */
-const ASKS: { text: string; need: Section }[] = [
-  { text: "شكون اللي ما خلصش؟", need: "biz" },
-  { text: "شحال دخلنا هاد الشهر؟", need: "reports" },
-];
-
 const SHORTCUTS: { to: string; icon: string; label: string; need: "biz" | "staff" }[] = [
   { to: "/admin/sales/quotes/new", icon: "quote", label: "Nouveau devis", need: "biz" },
   { to: "/admin/sales/invoices/new", icon: "invoice", label: "Nouvelle facture", need: "biz" },
@@ -311,8 +292,8 @@ export default function AssistantPanel() {
               drag.dragging ? "scale-110 cursor-grabbing" : "hover:scale-105 active:scale-95",
               mobile ? "h-12 w-12" : "h-14 w-14",
             )}
-            aria-label={tr("Ouvrir l’assistant IA ({key})", { key: shortcutLabel() })}
-            title={tr("Assistant IA ({key}) · glissez pour le déplacer", { key: shortcutLabel() })}
+            aria-label={tr("Ouvrir PSI Assistant ({key})", { key: shortcutLabel() })}
+            title={tr("PSI Assistant ({key}) · glissez pour le déplacer", { key: shortcutLabel() })}
           >
             <span className="psi-fab-ping" aria-hidden="true" />
             <span className="psi-fab-ring" aria-hidden="true" />
@@ -358,16 +339,15 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   const rtl = document.documentElement.dir === "rtl";
 
   const ai: AiStatus | null | undefined = status;
-  const canBiz = ai ? ai.can.biz : can("biz");
   const canStaff = ai ? ai.can.staff : can("staff");
   const configured = ai?.enabled !== false;
 
   const photos = !!ai?.photos;
+  const scan = !!ai?.scan && canStaff;
 
-  const [voice, setVoice] = useState<VoiceLang>(readVoiceLang);
   const withBase = (t: string) => (base.current ? `${base.current} ${t}` : t);
   // A spoken command is sent as soon as it is finished: the card that comes back is what the user checks.
-  const speech = useSpeech(voice, !!ai?.record, {
+  const speech = useSpeech(!!ai?.record, {
     onText: (t) => setInput(withBase(t)),
     onDone: (t, others) => {
       setSaid(withBase(t));
@@ -571,6 +551,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   /* ---------------------------------------------------------------- CIN scan in the panel */
 
   const startScan = () => {
+    setAttachMenu(false);
     setMsgs((l) => [...l.filter((m) => m.role !== "scan"), { id: uid(), role: "scan" }]);
   };
 
@@ -590,19 +571,6 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
       };
     }
     setMsgs((l) => l.map((m) => (m.id === scanId ? msg : m)));
-  };
-
-  const quick = (q: Quick) => {
-    if (q.scan) return startScan();
-    const t = tr(q.text || "");
-    setInput(t);
-    window.setTimeout(() => {
-      const ta = taRef.current;
-      if (ta) {
-        ta.focus();
-        ta.setSelectionRange(t.length, t.length);
-      }
-    }, 0);
   };
 
   /* ---------------------------------------------------------------- keyboard: focus trap + Escape */
@@ -639,7 +607,6 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
   };
 
   const firstName = (user?.name || "").split(/\s+/)[0];
-  const quicks = QUICK.filter((q) => (!q.scan || !!ai?.scan) && (q.need === "biz" ? canBiz : q.need === "staff" ? canStaff : !canBiz && !canStaff));
   const shortcuts = SHORTCUTS.filter((s) => (s.need === "biz" ? can("biz") : can("staff")));
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
@@ -678,12 +645,8 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
           </Orb>
           <div className="min-w-0 flex-1">
             <h2 id="assistant-title" className="truncate text-[15px] font-semibold leading-tight">
-              {tr("Assistant IA")}
+              PSI Assistant
             </h2>
-            <p className="flex items-center gap-1.5 truncate text-xs text-fg/50">
-              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", !configured ? "bg-fg/30" : busy ? "animate-pulse bg-amber-500" : "bg-emerald-500")} />
-              {!configured ? tr("Non configuré") : busy ? tr("Réfléchit…") : photos ? tr("Prêt · texte, voix ou photo") : tr("Prêt · texte ou voix")}
-            </p>
           </div>
           {msgs.length > 0 && <IconButton icon="refresh" label="Nouvelle conversation" onClick={() => (abort.current?.abort(), setMsgs([]), setNote(""), taRef.current?.focus())} />}
           {!mobile && !form && (
@@ -704,43 +667,14 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
           ) : (
             <>
               {msgs.length === 0 && (
-                <div className={cn("mx-auto flex min-h-full max-w-[680px] flex-col items-center justify-center pb-2 pt-3 text-center")}>
+                <div className="flex min-h-full flex-col items-center justify-center pb-8 text-center">
                   <button type="button" onClick={toggleMic} className="psi-rise rounded-full transition-transform hover:scale-105 active:scale-95" aria-label={tr("Appuyez et parlez")}>
-                    <Orb size={wide ? 148 : 108}>
-                      <AIcon name="mic" className={wide ? "h-12 w-12" : "h-10 w-10"} />
+                    <Orb size={wide ? 156 : 136}>
+                      <AIcon name="mic" className="h-12 w-12" />
                     </Orb>
                   </button>
-                  <p className="psi-rise mt-6 text-[13px] font-semibold text-brand-600 dark:text-red-400" style={{ animationDelay: "0.05s" }}>
-                    {tr("Appuyez et parlez")}
-                  </p>
-                  <p className={cn("psi-rise psi-hello mt-1.5 pb-1 font-semibold leading-tight", wide ? "text-[34px]" : "text-[25px]")} style={{ animationDelay: "0.1s" }}>
-                    {firstName ? tr("Bonjour {name}, que voulez-vous faire ?", { name: firstName }) : tr("Bonjour, que voulez-vous faire ?")}
-                  </p>
-                  <p className="psi-rise mt-1.5 max-w-md text-[13px] leading-relaxed text-fg/55" style={{ animationDelay: "0.15s" }}>
-                    {tr("Parlez en darija, français, arabe ou anglais. Je prépare tout, vous vérifiez puis confirmez.")}
-                  </p>
-                  {canBiz && (
-                    <div className="psi-rise mt-5 flex flex-wrap justify-center gap-2" style={{ animationDelay: "0.2s" }}>
-                      {ASKS.filter((q) => can(q.need)).map(({ text: q }) => (
-                        <button key={q} type="button" dir="rtl" lang="ar" onClick={() => void send({ text: q, images: [] })} className="rounded-full border border-brand/25 bg-brand/[0.05] px-3.5 py-2 text-[13.5px] font-medium text-brand-600 transition-colors hover:bg-brand/10 dark:text-red-300">
-                          {q}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <div className={cn("psi-rise mt-4 grid w-full gap-2", wide ? "grid-cols-4" : "grid-cols-2")} style={{ animationDelay: "0.25s" }}>
-                    {quicks.map((q) => (
-                      <button key={q.id} type="button" onClick={() => quick(q)} className="group flex items-center gap-2.5 rounded-2xl border border-fg/[0.08] bg-surface p-2.5 text-start text-[13px] font-medium leading-tight transition-colors hover:border-brand/30 hover:bg-brand/[0.03]">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/60 group-hover:bg-brand/10 group-hover:text-brand">
-                          <Icon name={q.icon} className="h-4 w-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">{tr(q.label)}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-4 max-w-lg text-[11.5px] leading-relaxed text-fg/45">
-                    {tr("Rien n’est enregistré sans votre confirmation. L’IA peut se tromper : vérifiez toujours.")}
-                    {ai?.record && ` ${tr("Votre demande passe par des services externes : Cloudflare (IA), et Google ou Apple pour la voix.")}`}
+                  <p className={cn("psi-rise psi-hello mt-6 pb-1 font-semibold leading-tight", wide ? "text-[34px]" : "text-[28px]")} style={{ animationDelay: "0.06s" }}>
+                    {firstName ? tr("Bonjour {name}", { name: firstName }) : tr("Bonjour")}
                   </p>
                 </div>
               )}
@@ -785,28 +719,34 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
               </div>
             )}
             <div className={cn("flex items-end gap-1.5 rounded-[26px] border border-fg/[0.12] bg-surface p-1.5 ps-3 shadow-sm transition-colors", "focus-within:border-brand/60 focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.08)]")}>
-              {photos && <div className="relative">
+              {(photos || scan) && <div className="relative">
                 <button
                   type="button"
-                  onClick={() => (touch ? setAttachMenu((v) => !v) : fileRef.current?.click())}
+                  onClick={() => (touch || scan ? setAttachMenu((v) => !v) : fileRef.current?.click())}
                   disabled={busy || imgs.length >= 2}
                   className="grid h-9 w-9 place-items-center rounded-xl text-fg/55 transition-colors hover:bg-fg/5 hover:text-fg disabled:opacity-40"
                   aria-label={tr("Joindre une photo")}
                   title={tr("Joindre une photo (CIN, document…)")}
-                  aria-expanded={touch ? attachMenu : undefined}
+                  aria-expanded={touch || scan ? attachMenu : undefined}
                 >
                   <AIcon name="paperclip" className="h-[18px] w-[18px]" />
                 </button>
                 {attachMenu && (
                   <div className="absolute bottom-11 start-0 z-10 w-48 overflow-hidden rounded-xl border border-fg/10 bg-surface py-1 shadow-xl">
-                    <button type="button" onClick={() => camRef.current?.click()} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm hover:bg-fg/5">
+                    {scan && (
+                      <button type="button" onClick={startScan} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm hover:bg-fg/5">
+                        <AIcon name="scan" className="h-4 w-4 text-fg/55" />
+                        {tr("Scanner une CIN")}
+                      </button>
+                    )}
+                    {photos && touch && <button type="button" onClick={() => camRef.current?.click()} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm hover:bg-fg/5">
                       <AIcon name="camera" className="h-4 w-4 text-fg/55" />
                       {tr("Prendre une photo")}
-                    </button>
-                    <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm hover:bg-fg/5">
+                    </button>}
+                    {photos && <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm hover:bg-fg/5">
                       <AIcon name="image" className="h-4 w-4 text-fg/55" />
                       {tr("Choisir une image")}
-                    </button>
+                    </button>}
                   </div>
                 )}
               </div>}
@@ -818,7 +758,7 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                 onPaste={onPaste}
                 rows={1}
                 dir="auto"
-                placeholder={tr("Un devis, une facture, un client…")}
+                placeholder={tr("Votre message…")}
                 aria-label={tr("Votre demande")}
                 className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-1 py-2.5 text-[15px] leading-snug outline-none placeholder:text-fg/35"
               />
@@ -841,29 +781,6 @@ function Panel({ mobile, onClose }: { mobile: boolean; onClose: () => void }) {
                   <AIcon name="send" className="h-[17px] w-[17px] rtl:-scale-x-100" />
                 </button>
               )}
-            </div>
-            <div className="mt-1.5 flex items-center justify-between gap-3 px-1 text-[11px] text-fg/50">
-              <label className="flex min-w-0 items-center gap-1.5">
-                <AIcon name="mic" className="h-3.5 w-3.5 shrink-0" />
-                <span className="shrink-0">{tr("Je parle en")}</span>
-                <select
-                  value={voice}
-                  disabled={speech.listening || speech.writing}
-                  onChange={(e) => {
-                    const v = e.target.value as VoiceLang;
-                    setVoice(v);
-                    saveVoiceLang(v);
-                  }}
-                  className="min-w-0 cursor-pointer rounded-md bg-transparent py-1 font-semibold text-fg/75 outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                >
-                  {VOICE_LANGS.map(([k, label]) => (
-                    <option key={k} value={k}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {!mobile && <span className="truncate text-fg/40">{tr("Entrée : envoyer")}</span>}
             </div>
             </div>
             <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => (void addFiles(e.target.files), (e.target.value = ""))} />
@@ -1016,7 +933,7 @@ function NotConfigured({ admin, shortcuts, onNavigate }: { admin: boolean; short
       <div className="rounded-xl border border-amber-500/25 bg-amber-400/[0.08] p-3.5">
         <p className="flex items-center gap-2 text-sm font-semibold">
           <Icon name="alert" className="h-4 w-4 text-amber-700 dark:text-amber-300" />
-          {tr("L’assistant IA n’est pas encore configuré")}
+          {tr("PSI Assistant n’est pas encore configuré")}
         </p>
         {admin ? (
           <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-fg/70">
