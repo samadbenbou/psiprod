@@ -207,7 +207,7 @@ const oneOf = (v, list, def) => (list.includes(str(v)) ? str(v) : def);
 const isPlain = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Run fn inside a transaction. @template T @param {(c: import('pg').PoolClient) => Promise<T>} fn @returns {Promise<T>} */
-async function tx(fn) {
+export async function tx(fn) {
   await ready();
   const c = await getPool().connect();
   try {
@@ -675,7 +675,7 @@ const TABLES = {
     required: ['name'],
     fields: {
       code: ['str', 30], type: ['str', 20, ['company', 'individual']], name: ['str', 190], contact_name: ['str', 190], email: ['str', 190],
-      phone: ['str', 60], address: ['text'], city: ['str', 120], country: ['str', 120], ice: ['str', 30], category: ['str', 80],
+      phone: ['str', 60], address: ['text'], city: ['str', 120], country: ['str', 120], ice: ['str', 30], if_number: ['str', 40], category: ['str', 80],
       payment_terms: ['int'], opening_balance: ['money'], notes: ['text'], active: ['bool'],
     },
   },
@@ -775,6 +775,7 @@ async function createRow(name, input, me) {
   if (name === 'items' && !('tax_rate' in f)) f.tax_rate = (await bizSettings()).tax_rate;
   const cols = Object.keys(f);
   const r = await one(`INSERT INTO ${def.table} (${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING *`, cols.map((k) => f[k]));
+  if (name === 'expenses') await syncExpensePayments(null, r, input, me);
   await logActivity(me, 'created', def.entity, r.id, String(r[def.label] || r.category || r.id));
   return r;
 }
@@ -785,13 +786,58 @@ async function updateRow(name, id, input, me) {
   const f = cleanRow(name, input, true);
   const cols = Object.keys(f);
   if (!cols.length) return one(`SELECT * FROM ${def.table} WHERE id = $1`, [id]);
+  const before = name === 'expenses' ? await one('SELECT * FROM biz_expenses WHERE id = $1', [id]) : null;
   const r = await one(
     `UPDATE ${def.table} SET ${cols.map((k, i) => `${k} = $${i + 1}`).join(', ')}, updated_at = LOCALTIMESTAMP(0) WHERE id = $${cols.length + 1} RETURNING *`,
     [...cols.map((k) => f[k]), id],
   );
   if (!r) fail(404, 'not_found');
+  if (before) await syncExpensePayments(before, r, input, me);
   await logActivity(me, 'updated', def.entity, id, String(r[def.label] || r.category || id));
   return r;
+}
+
+/**
+ * Keep the dated payments of an expense (biz_expense_payments) in step with its paid amount: the accounting needs to
+ * know when the money left. Expenses from before these rows existed count as paid on their own date.
+ * @param {any} before the expense before the change, or null for a new one @param {any} e @param {Record<string, any>} input @param {any} me
+ */
+async function syncExpensePayments(before, e, input, me) {
+  const paid = Number(e.paid_amount) || 0;
+  const was = Number(before?.paid_amount) || 0;
+  const on = isoDate(input.paid_on);
+  const list = await rows('SELECT * FROM biz_expense_payments WHERE expense_id = $1 ORDER BY date DESC, id DESC', [e.id]);
+  const add = (/** @type {string} */ date, /** @type {number} */ amount) =>
+    query('INSERT INTO biz_expense_payments (expense_id, date, amount, method, created_by) VALUES ($1,$2,$3,$4,$5)', [e.id, date, amount, e.payment_method || '', me?.id ?? null]);
+  if (!before) {
+    if (paid > 0 && on && on !== e.date) await add(on, paid);
+    return;
+  }
+  const last = list[0];
+  const recorded = list.reduce((a, p) => a + Number(p.amount), 0);
+  if (last && paid === was && 'payment_method' in input && last.method !== e.payment_method) await query('UPDATE biz_expense_payments SET method = $1 WHERE id = $2', [e.payment_method || '', last.id]);
+  if (paid === was) {
+    // Only the date was corrected.
+    if (!on || !paid || on === (last?.date ?? e.date)) return;
+    if (last) await query('UPDATE biz_expense_payments SET date = $1 WHERE id = $2', [on, last.id]);
+    else await add(on, paid);
+  } else if (was >= Number(before.amount) && paid >= Number(e.amount) && was > 0) {
+    // Paid in full before and after: the amount was corrected, it is still the same payment.
+    const amount = last ? round2(Number(last.amount) + paid - was) : 0;
+    if (amount > 0) await query('UPDATE biz_expense_payments SET amount = $1, date = $2 WHERE id = $3', [amount, on || last.date, last.id]);
+    else if (last) await query('DELETE FROM biz_expense_payments WHERE expense_id = $1', [e.id]);
+    else if (on && on !== e.date) await add(on, paid);
+  } else if (paid > was) await add(on || today(), round2(paid - was));
+  else {
+    let extra = round2(recorded - paid);
+    for (const p of list) {
+      if (extra <= 0) break;
+      const cut = Math.min(extra, Number(p.amount));
+      if (cut >= Number(p.amount)) await query('DELETE FROM biz_expense_payments WHERE id = $1', [p.id]);
+      else await query('UPDATE biz_expense_payments SET amount = amount - $1 WHERE id = $2', [cut, p.id]);
+      extra = round2(extra - cut);
+    }
+  }
 }
 
 // ------------------------------------------------------------------ aggregates
@@ -1482,7 +1528,8 @@ export async function bizRoute(req, res, me, seg, method) {
         if (from) where.push(`e.date >= $${params.push(from)}`);
         if (to) where.push(`e.date <= $${params.push(to)}`);
         const list = await rows(
-          `SELECT e.*, s.name AS supplier_name FROM biz_expenses e LEFT JOIN biz_suppliers s ON s.id = e.supplier_id ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY e.date DESC, e.id DESC LIMIT 5000`,
+          `SELECT e.*, s.name AS supplier_name, (SELECT MAX(p.date) FROM biz_expense_payments p WHERE p.expense_id = e.id) AS paid_on
+             FROM biz_expenses e LEFT JOIN biz_suppliers s ON s.id = e.supplier_id ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY e.date DESC, e.id DESC LIMIT 5000`,
           params,
         );
         const now = today();

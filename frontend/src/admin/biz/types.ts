@@ -211,6 +211,8 @@ export type Expense = {
   fx_rate: number;
   payment_method: string;
   paid_amount: number;
+  /** Date of the last payment; null for expenses paid on their own date. */
+  paid_on?: string | null;
   due_date: string | null;
   attachment: string;
   notes: string | null;
