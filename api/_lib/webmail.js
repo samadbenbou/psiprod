@@ -22,6 +22,7 @@ import { waitUntil } from '@vercel/functions';
 import { getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar } from './db.js';
 import { clientIp, cookies, fail, header, isEmail, isHttps, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { apiUpload } from './media.js';
+import { teamSignaturesRoute } from './mail-signature.js';
 import { mailAiRoute } from './webmail-ai.js';
 import { categoryOf, unsubscribeOf } from './webmail-category.js';
 import { contactsRoute } from './webmail-contacts.js';
@@ -662,6 +663,7 @@ async function otherActiveAdmins(/** @type {number} */ exceptId) {
  */
 export async function mailAccountsRoute(req, res, seg, method) {
   if (seg[2] === 'receiving') return receivingRoute(res, method);
+  if (seg[2] === 'signatures') return teamSignaturesRoute(req, res, seg, method);
   const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
 
   if (method === 'GET' && id === null) {
