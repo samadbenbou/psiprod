@@ -403,7 +403,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       skills: { label: "Skills & tools", type: "text", placeholder: "Cinema 4D, Blender, After Effects", hint: "Comma-separated." },
       linkedin: { label: "LinkedIn", type: "url", placeholder: "https://www.linkedin.com/in/…" },
       portfolio: { label: "Portfolio", type: "url", placeholder: "https://www.behance.net/…" },
-      photo: { label: "Photo", type: "image", aspect: "aspect-square", hint: "Also shown to visitors in the live chat when this person answers." },
+      photo: { label: "Photo", type: "image", aspect: "aspect-square", hint: "One photo everywhere: also used for this person's account, mailbox, signature and live chat." },
       featured: { label: "Featured", type: "toggle", hint: "Shown first on the Team page." },
       active: { label: "Published", type: "toggle" },
     },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ApiError, api } from "../../lib/api";
 import { tr } from "../i18n";
-import { PasswordStrength, generatePassword } from "../security-ui";
+import { Avatar, PasswordStrength, generatePassword } from "../security-ui";
 import { Badge, Button, Field, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { ReceivingCard } from "./ReceivingCard";
 import { TeamSignatures } from "./TeamSignatures";
@@ -18,6 +18,7 @@ type Mailbox = {
   unread: number;
   total: number;
   totp_enabled: boolean;
+  photo?: string;
 };
 
 const USERNAME_RE = /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/;
@@ -176,9 +177,12 @@ export default function MailAccountsPage() {
               {items.map((m) => (
                 <tr key={m.id} className="border-b border-fg/[0.05] last:border-0">
                   <td className="px-5 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{m.email}</p>
-                      <p className="truncate text-xs text-fg/50">{m.display_name || "—"}</p>
+                    <div className="flex items-center gap-3">
+                      <Avatar name={m.display_name || m.email} src={m.photo} size={38} />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{m.email}</p>
+                        <p className="truncate text-xs text-fg/50">{m.display_name || "—"}</p>
+                      </div>
                     </div>
                   </td>
                   <td className="px-5 py-3">

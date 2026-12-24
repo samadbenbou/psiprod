@@ -14,6 +14,7 @@ import { Logo, LogoMark } from "../components/Logo";
 import { Photo, initialsOf } from "../components/Photo";
 import { I } from "./icons";
 import { NoticeBell } from "./NoticeBell";
+import { usePhotoOf } from "./photos";
 import { useSuite, type SuiteApp } from "./session";
 import { useSuiteT } from "./strings";
 import { IconButton, Toggle, useDismiss } from "./ui";
@@ -421,10 +422,13 @@ export function useWide() {
 
 const panelCls = "pop-in z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
 
+/** Photo of the owner of the mailbox, else of the admin account signed in on this device. */
 export function UserAvatar({ name, className }: { name: string; className: string }) {
+  const mine = useMyPhoto();
+  const photo = usePhotoOf(useSuite().user.email);
   return (
     <Photo
-      src={useMyPhoto()}
+      src={photo || mine}
       className={cn("shrink-0 bg-fg/[0.06] object-cover", className)}
       fallback={
         <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>

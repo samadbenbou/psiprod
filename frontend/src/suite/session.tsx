@@ -9,6 +9,7 @@ import { LogoMark } from "../components/Logo";
 import { I } from "./icons";
 import { LangProvider, type Lang } from "./lang";
 import { Login } from "./Login";
+import { PhotosCtx } from "./photos";
 import { useSuiteTheme, type Theme } from "./theme";
 
 export type SuiteApp = "mail" | "calendar";
@@ -62,7 +63,9 @@ function onDevice(saved: SuiteSettings, patch: Partial<SuiteSettings> = {}): Sui
   return { ...saved, language: patch.language ?? storedLang(), theme: patch.theme ?? readThemePref() };
 }
 
-type Account = { user: SuiteUser; settings: SuiteSettings; two_factor: TwoFactor };
+type Account = { user: SuiteUser; settings: SuiteSettings; two_factor: TwoFactor; photos: Record<string, string> };
+
+const NO_PHOTOS: Record<string, string> = {};
 
 /** The signed-in account, kept in memory so that switching between Mail and Calendar shows no loading screen. */
 let known: Account | null = null;
@@ -83,7 +86,7 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
     async (user?: SuiteUser) => {
       try {
         const u = user ?? (await api<{ user: SuiteUser }>("mail/me")).user;
-        const r = await api<{ settings: SuiteSettings; two_factor: TwoFactor }>("mail/settings");
+        const r = await api<Omit<Account, "user">>("mail/settings");
         const settings = onDevice(r.settings);
         setAccount({ user: u, ...r, settings });
         setLang(settings.language);
@@ -190,7 +193,7 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
         />
       ) : (
         <Ctx.Provider value={value}>
-          {children}
+          <PhotosCtx.Provider value={account?.photos ?? NO_PHOTOS}>{children}</PhotosCtx.Provider>
           {message && (
             <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[60] flex justify-center px-4">
               <div role="status" className={cn("flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white shadow-xl", message.tone === "ok" ? "bg-[#2f3036]" : "bg-[#c02626]")}>

@@ -1944,20 +1944,20 @@
   "en": "A colleague already has this chat. Take it over to answer.",
   "ar": "يتولى زميل هذه المحادثة بالفعل. تولَّها للرد."
  },
- "Also shown to visitors in the live chat when this person answers.": {
-  "fr": "Affichée aussi aux visiteurs dans le live chat quand cette personne répond.",
-  "en": "Also shown to visitors in the live chat when this person answers.",
-  "ar": "تظهر أيضاً للزوار في الدردشة المباشرة عندما يرد هذا الشخص."
+ "One photo everywhere: also used for this person's account, mailbox, signature and live chat.": {
+  "fr": "Une seule photo partout : elle sert aussi au compte, à la boîte mail, à la signature et au live chat de cette personne.",
+  "en": "One photo everywhere: also used for this person's account, mailbox, signature and live chat.",
+  "ar": "صورة واحدة في كل مكان: تُستعمل أيضاً في حساب هذا الشخص وبريده وتوقيعه وفي الدردشة المباشرة."
  },
  "Profil de la page Équipe": {
   "fr": "Profil de la page Équipe",
   "en": "Team page profile",
   "ar": "الملف في صفحة الفريق"
  },
- "Dans le live chat, le client voit le nom, le poste et la photo de ce profil.": {
-  "fr": "Dans le live chat, le client voit le nom, le poste et la photo de ce profil.",
-  "en": "In the live chat, the client sees the name, role and photo of this profile.",
-  "ar": "في الدردشة المباشرة، يرى العميل اسم هذا الملف ومنصبه وصورته."
+ "La photo de ce profil est aussi celle du compte et de l'e-mail. Dans le live chat, le client voit son nom, son poste et sa photo.": {
+  "fr": "La photo de ce profil est aussi celle du compte et de l'e-mail. Dans le live chat, le client voit son nom, son poste et sa photo.",
+  "en": "The photo of this profile is also the one of the account and the mailbox. In the live chat, the client sees its name, role and photo.",
+  "ar": "صورة هذا الملف هي أيضاً صورة الحساب والبريد. في الدردشة المباشرة، يرى العميل اسمه ومنصبه وصورته."
  },
  "Sales": {
   "fr": "Commercial",

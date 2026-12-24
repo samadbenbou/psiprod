@@ -60,7 +60,7 @@ export function MessageView({
               <Message key={m.id} m={m} onStar={() => onStar(m)} onUnsubscribe={() => onUnsubscribe(m)} onDate={(found) => setEvent({ email: m, found })} />
             ) : (
               <button key={m.id} type="button" onClick={() => setOpened(new Set(opened).add(m.id))} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-fg/[0.1] px-4 py-3 text-start text-sm hover:bg-fg/[0.04]">
-                <Avatar email={m.from_address} className="h-7 w-7 text-xs" />
+                <Avatar email={m.from_address} plain={m.folder === "spam"} className="h-7 w-7 text-xs" />
                 <span className="shrink-0 font-semibold">{m.from_name || m.from_address}</span>
                 <span className="min-w-0 flex-1 truncate text-fg/60">{(m.body_text || "").slice(0, 160)}</span>
                 <span className="shrink-0 text-xs text-fg/60">{formatFull(m.created_at, locale)}</span>
@@ -92,7 +92,7 @@ function Message({ m, onStar, onDate, onUnsubscribe }: { m: EmailFull; onStar: (
   return (
     <article className="mt-5">
       <header className="flex items-start gap-3">
-        <Avatar email={m.from_address} className="h-10 w-10 text-sm" />
+        <Avatar email={m.from_address} plain={m.folder === "spam"} className="h-10 w-10 text-sm" />
         <div className="min-w-0 flex-1 text-xs text-fg/60">
           <p className="truncate text-sm text-fg">
             <span className="font-semibold">{m.from_name || m.from_address}</span>

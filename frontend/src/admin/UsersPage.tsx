@@ -77,7 +77,9 @@ export function UsersPage() {
         await api("admin/users", { method: "POST", json: form });
         fb.success(`${form.name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.`);
       } else {
-        const json: Partial<Form> = { name: form.name, email: form.email, avatar: form.avatar, team_id: form.team_id };
+        const json: Partial<Form> = { name: form.name, email: form.email, team_id: form.team_id };
+        // Only a new choice: it also changes the Team page.
+        if (form.avatar !== (editing.avatar || "")) json.avatar = form.avatar;
         if (editing.id !== me?.id) json.role = form.role;
         if (form.password) json.password = form.password;
         const r = await api<{ item: UserRow }>(`admin/users/${editing.id}`, { method: "PUT", json });
@@ -258,7 +260,7 @@ export function UsersPage() {
             </Field>
           </div>
           {!!data?.team?.length && (
-            <Field label={tr("Profil de la page Équipe")} hint={tr("Dans le live chat, le client voit le nom, le poste et la photo de ce profil.")}>
+            <Field label={tr("Profil de la page Équipe")} hint={tr("La photo de ce profil est aussi celle du compte et de l'e-mail. Dans le live chat, le client voit son nom, son poste et sa photo.")}>
               <Select
                 value={form.team_id ?? ""}
                 onChange={(e) => {

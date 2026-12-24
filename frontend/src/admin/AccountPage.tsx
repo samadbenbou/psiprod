@@ -420,7 +420,7 @@ export function AccountPage() {
     try {
       const r = await api<{ user: AdminUser; card: CardContent }>("admin/account", {
         method: "PUT",
-        json: { name: profile.name, email: profile.email, avatar: profile.avatar, phone, job_title: jobTitle, lang: uiLang(), current_password: emailPassword },
+        json: { name: profile.name, email: profile.email, avatar: profile.avatar === (user?.avatar ?? "") ? undefined : profile.avatar, phone, job_title: jobTitle, lang: uiLang(), current_password: emailPassword },
       });
       syncUser(r.user);
       cardLoad.setData({ card: r.card });

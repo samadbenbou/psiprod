@@ -12,12 +12,13 @@
 import { bizSettings } from './business.js';
 import { one, query, scalar } from './db.js';
 import { fail, queryOf, sendJson, str } from './http.js';
+import { USER_PHOTO } from './people.js';
 import { cleanContent, insertCode } from './qr.js';
 
 /** Content of the card of a user (null when the account is gone). @param {number} id @param {string} [lang] */
 export async function cardContent(id, lang = 'fr') {
   const u = await one(
-    `SELECT u.name, u.email, u.phone, u.job_title, COALESCE(NULLIF(u.avatar, ''), t.photo, '') AS photo, t.role_fr, t.role_en, t.role_ar,
+    `SELECT u.name, u.email, u.phone, u.job_title, ${USER_PHOTO} AS photo, t.role_fr, t.role_en, t.role_ar,
             (SELECT s.phone FROM biz_staff s WHERE s.user_id = u.id AND s.status <> 'left' ORDER BY s.id LIMIT 1) AS staff_phone,
             -- typed in the form of the first version of the card
             (SELECT q.content FROM qr_codes q WHERE q.ref = 'user:' || u.id ORDER BY q.id LIMIT 1) AS saved

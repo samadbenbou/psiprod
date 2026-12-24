@@ -28,6 +28,7 @@ import { categoryOf, unsubscribeOf } from './webmail-category.js';
 import { contactsRoute } from './webmail-contacts.js';
 import { subscriptionsRoute } from './webmail-subscriptions.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
+import { colleagues } from './people.js';
 import { pushToAdmins } from './push.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
 import { attachmentRoute, receivedMessage, receivingRoute } from './webmail-receiving.js';
@@ -481,7 +482,7 @@ async function confirmPassword(accountId, password) {
 }
 
 /**
- * GET   /api/mail/settings             { settings, two_factor }
+ * GET   /api/mail/settings             { settings, two_factor, photos }: photos of the colleagues by address
  * PATCH /api/mail/settings             { layout, language, theme, conversation_view, always_bcc, ai_tone, ai_instructions, display_name }
  * POST  /api/mail/settings/password    { current_password, new_password }: the other devices are signed out
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req
@@ -491,7 +492,10 @@ async function confirmPassword(accountId, password) {
  * @param {string} method
  */
 async function settingsRoute(req, res, account, seg, method) {
-  if (method === 'GET') return sendJson(res, 200, { settings: await settingsOf(account.id), two_factor: await twoFactorStatus(account.id) });
+  if (method === 'GET') {
+    const photos = Object.fromEntries([...(await colleagues()).values()].filter((p) => p.photo).map((p) => [p.email, p.photo]));
+    return sendJson(res, 200, { settings: await settingsOf(account.id), two_factor: await twoFactorStatus(account.id), photos });
+  }
 
   if (method === 'PATCH') {
     const input = await jsonBody(req);
@@ -668,7 +672,8 @@ export async function mailAccountsRoute(req, res, seg, method) {
   const id = seg[2] && /^\d+$/.test(seg[2]) ? Number(seg[2]) : null;
 
   if (method === 'GET' && id === null) {
-    return sendJson(res, 200, { items: await rows(`SELECT ${ACCOUNT_COLS} FROM mail_accounts m ORDER BY m.email ASC`) });
+    const [items, owners] = await Promise.all([rows(`SELECT ${ACCOUNT_COLS} FROM mail_accounts m ORDER BY m.email ASC`), colleagues()]);
+    return sendJson(res, 200, { items: items.map((m) => ({ ...m, photo: owners.get(m.id)?.photo ?? '' })) });
   }
 
   if (method === 'POST' && id === null) {
