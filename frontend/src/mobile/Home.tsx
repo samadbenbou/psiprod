@@ -3,9 +3,8 @@ import { Link } from "react-router";
 import { money0 } from "../admin/biz/calc";
 import type { AdminUser } from "../admin/context";
 import { Icon } from "../admin/icons";
-import { applyUiLang, setUiLang, tr, trn, UI_LANGS, uiLang, uiLocale } from "../admin/i18n";
+import { applyUiLang, tr, trn, uiLocale } from "../admin/i18n";
 import { can, type Section } from "../admin/roles";
-import { useTheme } from "../admin/theme";
 import { passkeyCancelled, passkeyHere, passkeySignIn, passkeysSupported, type SignInTo } from "../admin/webauthn";
 import { Card } from "../admin/ui";
 import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, toWall } from "../calendar/time";
@@ -17,7 +16,6 @@ import { useSplash } from "../lib/splash";
 import type { ListState } from "../webmail/types";
 import "./ionic";
 import { FaceIdCard } from "./FaceIdCard";
-import { NotificationsCard } from "./NotificationsCard";
 import { Onboarding, onboardingSeen } from "./Onboarding";
 import { openUpdate, useUpdate } from "./update";
 
@@ -59,7 +57,6 @@ const startOf = (e: CalItem, tz: string) => (e.all_day ? parseWall(e.start) : to
 
 /** Home of the mobile app: next events, new mail and what waits in the admin. */
 export default function Home() {
-  const theme = useTheme();
   const [business, setBusiness] = useState<Loaded<Business>>();
   const [office, setOffice] = useState<Loaded<Office>>();
   const [intro, setIntro] = useState(() => !onboardingSeen());
@@ -95,7 +92,6 @@ export default function Home() {
   const admin = business && business !== "error" ? business : null;
   const suite = office && office !== "error" ? office : null;
   const name = admin?.user.name.split(" ")[0];
-  const lang = UI_LANGS.findIndex((l) => l.code === uiLang());
   const allow = (s: Section, feature?: string) => !!admin && can(admin.user.role, s) && (!feature || admin.features.includes(feature));
   const quick = [
     allow("biz", "calendar") && { to: "/admin/meetings?new=1", label: "Nouveau rendez-vous", icon: "calendar" },
@@ -109,12 +105,16 @@ export default function Home() {
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-fg/[0.07] bg-surface px-4">
         <Logo className="h-8 w-auto text-fg" />
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setUiLang(UI_LANGS[(lang + 1) % UI_LANGS.length].code)} className="grid h-10 min-w-10 place-items-center rounded-lg px-1 text-xs font-bold hover:bg-fg/[0.06]" aria-label={tr("Langue de l'interface")}>
-            {UI_LANGS[lang].short}
-          </button>
-          <button type="button" onClick={() => theme.setPref(theme.dark ? "light" : "dark")} className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Changer de thème")}>
-            <Icon name={theme.dark ? "sun" : "moon"} />
-          </button>
+          {admin && (
+            <Link to="/admin?find=1" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Rechercher…")}>
+              <Icon name="search" />
+            </Link>
+          )}
+          {(admin || suite) && (
+            <Link to={admin ? "/admin/account" : "/mail/settings"} className="-me-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-fg/[0.06]" aria-label={tr("Réglages")}>
+              <Icon name="settings" />
+            </Link>
+          )}
         </div>
       </header>
       <ion-content class="flex-1">
@@ -128,8 +128,6 @@ export default function Home() {
           </div>
 
           <UpdateNotice />
-          {/* At the end of the page once it is on. */}
-          {(admin || suite) && <NotificationsCard />}
           <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />
 
           {quick.length > 0 && (
@@ -183,14 +181,6 @@ export default function Home() {
 
           {business === undefined && <Skeleton />}
           {admin && <AdminTiles b={admin} />}
-          <div className="order-2 flex flex-wrap justify-center gap-x-5 text-xs text-fg/50">
-            <button type="button" onClick={() => setIntro(true)} className="py-2">
-              {tr("Revoir la présentation")}
-            </button>
-            <a href={`/${uiLang()}/privacy-policy`} target="_blank" rel="noreferrer" className="py-2">
-              {tr("Politique de confidentialité")}
-            </a>
-          </div>
         </main>
       </ion-content>
       {intro && <Onboarding onDone={() => setIntro(false)} />}

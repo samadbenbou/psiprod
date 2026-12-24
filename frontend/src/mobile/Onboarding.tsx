@@ -10,7 +10,7 @@ const SLIDES = [
   { art: WelcomeArt, title: "Tout PSIPROD dans votre poche", text: "Vos e-mails, vos rendez-vous, vos clients et vos ventes, dans une seule application." },
   { art: OfficeArt, title: "Mail et calendrier ensemble", text: "Répondez à vos e-mails et voyez vos prochains rendez-vous dès l'ouverture." },
   { art: ClientsArt, title: "Vos clients, où que vous soyez", text: "Répondez au live chat, envoyez un devis ou une facture, suivez les paiements." },
-  { art: AlertsArt, title: "Prévenu tout de suite, connecté d'un regard", text: "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte sur l'accueil." },
+  { art: AlertsArt, title: "Prévenu tout de suite, connecté d'un regard", text: "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte dans les réglages." },
 ];
 
 export function onboardingSeen() {

@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 
 export type ThemePref = "light" | "dark" | "system";
+export const THEMES: { value: ThemePref; label: string; icon: string }[] = [
+  { value: "light", label: "Clair", icon: "sun" },
+  { value: "dark", label: "Sombre", icon: "moon" },
+  { value: "system", label: "Système", icon: "monitor" },
+];
+
 const KEY = "psi_admin_theme";
+
+/** Tells every part of the page that the theme changed. */
+const CHANGED = "psi-admin-theme";
 
 const systemDark = () => typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
 
@@ -34,13 +43,19 @@ export function useTheme() {
     return () => mq.removeEventListener("change", on);
   }, [pref]);
 
+  useEffect(() => {
+    const on = (e: Event) => setPref((e as CustomEvent<ThemePref>).detail);
+    window.addEventListener(CHANGED, on);
+    return () => window.removeEventListener(CHANGED, on);
+  }, []);
+
   const set = useCallback((p: ThemePref) => {
     try {
       localStorage.setItem(KEY, p);
     } catch {
       /* private mode */
     }
-    setPref(p);
+    window.dispatchEvent(new CustomEvent(CHANGED, { detail: p }));
   }, []);
 
   return { pref, dark, setPref: set };

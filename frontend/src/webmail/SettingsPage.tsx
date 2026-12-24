@@ -12,6 +12,8 @@ import { EMAIL_RE } from "./format";
 import { disablePush, enablePush, pushEnabled, pushSupport } from "../lib/push";
 import { RichEditor } from "./RichEditor";
 import { isEmptyHtml } from "./sanitize";
+import { inApp } from "../lib/app-mode";
+import { AboutApp } from "../mobile/AboutApp";
 import { useT } from "./strings";
 import type { Signature } from "./types";
 
@@ -31,8 +33,7 @@ export function SettingsPage({ section, onSection, signatures, onSignatures }: {
     <div className="flex min-h-0 flex-1 flex-col gap-4 px-4 lg:flex-row lg:gap-6 lg:px-10">
       <nav aria-label={t("Settings")} className="flex shrink-0 gap-1 overflow-x-auto lg:w-64 lg:flex-col">
         {SECTIONS.map(([id, label, icon]) => (
-          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("relative flex h-9 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm transition-colors", current === id ? "bg-fg/[0.07] font-medium text-fg" : "text-fg/65 hover:bg-fg/[0.04] hover:text-fg")}>
-            {current === id && <span className="absolute inset-y-2 start-0 hidden w-[3px] rounded-full bg-brand lg:block" />}
+          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("flex h-9 shrink-0 items-center gap-3 whitespace-nowrap rounded-full px-4 text-sm transition-colors", current === id ? "bg-brand/15 font-medium text-fg" : "text-fg/65 hover:bg-brand/10 hover:text-fg")}>
             <I n={icon} />
             {t(label)}
           </button>
@@ -88,33 +89,36 @@ function General() {
   const { settings } = useSuite();
   const save = useSave();
   return (
-    <Card title={t("General")}>
-      <Field label={t("Layout")}>
-        <select value={settings.layout} onChange={(e) => void save({ layout: e.target.value as SuiteSettings["layout"] }, true)} className={cn(fieldCls, "cursor-pointer")}>
-          <option value="row">{t("Row: full-width list")}</option>
-          <option value="column">{t("Column: list and message side by side")}</option>
-        </select>
-      </Field>
-      <Field label={t("Theme")}>
-        <select value={settings.theme} onChange={(e) => void save({ theme: e.target.value as Theme }, true)} className={cn(fieldCls, "cursor-pointer")}>
-          <option value="system">{t("System")}</option>
-          <option value="dark">{t("Dark")}</option>
-          <option value="light">{t("Light")}</option>
-        </select>
-      </Field>
-      <Field label={t("Language")}>
-        <select value={settings.language} onChange={(e) => void save({ language: e.target.value as Lang }, true)} className={cn(fieldCls, "cursor-pointer")}>
-          {Object.entries(LANG_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-      </Field>
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">{t("Conversation view")}</p>
-          <p className="mt-0.5 text-xs text-fg/60">{t("Group the messages of one exchange together.")}</p>
+    <>
+      <Card title={t("General")}>
+        <Field label={t("Layout")}>
+          <select value={settings.layout} onChange={(e) => void save({ layout: e.target.value as SuiteSettings["layout"] }, true)} className={cn(fieldCls, "cursor-pointer")}>
+            <option value="row">{t("Row: full-width list")}</option>
+            <option value="column">{t("Column: list and message side by side")}</option>
+          </select>
+        </Field>
+        <Field label={t("Theme")}>
+          <select value={settings.theme} onChange={(e) => void save({ theme: e.target.value as Theme }, true)} className={cn(fieldCls, "cursor-pointer")}>
+            <option value="system">{t("System")}</option>
+            <option value="dark">{t("Dark")}</option>
+            <option value="light">{t("Light")}</option>
+          </select>
+        </Field>
+        <Field label={t("Language")}>
+          <select value={settings.language} onChange={(e) => void save({ language: e.target.value as Lang }, true)} className={cn(fieldCls, "cursor-pointer")}>
+            {Object.entries(LANG_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+        </Field>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold">{t("Conversation view")}</p>
+            <p className="mt-0.5 text-xs text-fg/60">{t("Group the messages of one exchange together.")}</p>
+          </div>
+          <Toggle checked={settings.conversation_view} onChange={(v) => void save({ conversation_view: v }, true)} label={t("Conversation view")} />
         </div>
-        <Toggle checked={settings.conversation_view} onChange={(v) => void save({ conversation_view: v }, true)} label={t("Conversation view")} />
-      </div>
-    </Card>
+      </Card>
+      {inApp && <AboutApp />}
+    </>
   );
 }
 

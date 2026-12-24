@@ -199,11 +199,6 @@
   "en": "Told right away, signed in at a glance",
   "ar": "إشعار فوري ودخول بنظرة"
  },
- "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte sur l'accueil.": {
-  "fr": "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte sur l'accueil.",
-  "en": "Sign in once, then turn on notifications and Face ID or fingerprint on the home page.",
-  "ar": "سجّل الدخول مرة أولى، ثم فعّل الإشعارات وFace ID أو البصمة من الصفحة الرئيسية."
- },
  "Présentation de l'application": {
   "fr": "Présentation de l'application",
   "en": "App introduction",
@@ -368,5 +363,40 @@
   "fr": "{n} à voir",
   "en": "{n} to see",
   "ar": "{n} في انتظارك"
+ },
+ "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte dans les réglages.": {
+  "fr": "Connectez-vous une première fois, puis activez les notifications et Face ID ou l'empreinte dans les réglages.",
+  "en": "Sign in once, then turn on notifications and Face ID or fingerprint in the settings.",
+  "ar": "سجّل الدخول مرة واحدة، ثم فعّل الإشعارات وFace ID أو البصمة من الإعدادات."
+ },
+ "Langue et apparence": {
+  "fr": "Langue et apparence",
+  "en": "Language and appearance",
+  "ar": "اللغة والمظهر"
+ },
+ "Sur ce téléphone": {
+  "fr": "Sur ce téléphone",
+  "en": "On this phone",
+  "ar": "على هذا الهاتف"
+ },
+ "À propos de l'application": {
+  "fr": "À propos de l'application",
+  "en": "About the app",
+  "ar": "حول التطبيق"
+ },
+ "Présentation et confidentialité": {
+  "fr": "Présentation et confidentialité",
+  "en": "Introduction and privacy",
+  "ar": "التقديم والخصوصية"
+ },
+ "Cet appareil ne peut pas recevoir de notifications.": {
+  "fr": "Cet appareil ne peut pas recevoir de notifications.",
+  "en": "This device cannot receive notifications.",
+  "ar": "لا يمكن لهذا الجهاز تلقي الإشعارات."
+ },
+ "Réglages": {
+  "fr": "Réglages",
+  "en": "Settings",
+  "ar": "الإعدادات"
  }
 }

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { inApp } from "../lib/app-mode";
 import { useRefresh } from "../lib/refresh";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { SuiteGate, useSuite } from "../suite/session";
-import { QuickRow, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
+import { QuickLink, QuickRow, SuiteHeader, SuiteShell, SuiteSidebar } from "../suite/SuiteShell";
 import { Button, IconButton, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { AGENDA_DAYS, AgendaView } from "./AgendaView";
 import { BookingLinksModal } from "./BookingLinks";
@@ -107,6 +107,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const { call, toast } = useSuite();
   const s = me.settings;
   const tz = s.timezone;
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [now, setNow] = useState(() => toWall(Date.now(), tz));
   const asked = params.get("view");
@@ -378,15 +379,18 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               onAllSettings: () => setDialog({ type: "settings" }),
               onConnect: () => setDialog({ type: "sync" }),
               children: (
-                <QuickRow icon="calendar" label={t("Week starts on")}>
-                  <select aria-label={t("Week starts on")} value={s.week_start} onChange={(e) => void saveSettings({ week_start: Number(e.target.value) as 0 | 1 | 6 })} className="h-8 cursor-pointer rounded-lg bg-raised px-1 text-sm font-medium text-brand-600 outline-none">
-                    {[1, 0, 6].map((d) => (
-                      <option key={d} value={d}>
-                        {fmt(Date.UTC(2023, 0, 1 + d), locale, { weekday: "long" })}
-                      </option>
-                    ))}
-                  </select>
-                </QuickRow>
+                <>
+                  {inApp && <QuickLink icon="language" label={t("Language, theme and notifications")} onClick={() => void navigate("/mail/settings")} />}
+                  <QuickRow icon="calendar" label={t("Week starts on")}>
+                    <select aria-label={t("Week starts on")} value={s.week_start} onChange={(e) => void saveSettings({ week_start: Number(e.target.value) as 0 | 1 | 6 })} className="h-8 cursor-pointer rounded-lg bg-raised px-1 text-sm font-medium text-brand-600 outline-none">
+                      {[1, 0, 6].map((d) => (
+                        <option key={d} value={d}>
+                          {fmt(Date.UTC(2023, 0, 1 + d), locale, { weekday: "long" })}
+                        </option>
+                      ))}
+                    </select>
+                  </QuickRow>
+                </>
               ),
             }}
           >

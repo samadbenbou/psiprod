@@ -11,6 +11,10 @@ import { Badge, Button, Card, Field, Icon, Input, Loading, Modal, PageHeader, Pa
 import { addPasskey as registerPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported, platformAuthenticator } from "./webauthn";
 import { UI_LANGS, tr, uiLang } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
+import { THEMES, useTheme } from "./theme";
+import { inApp } from "../lib/app-mode";
+import { AboutApp } from "../mobile/AboutApp";
+import { NotificationsCard } from "../mobile/NotificationsCard";
 import { AiCheckCard } from "./assistant/AiCheckCard";
 import { AssistantPrefs } from "./assistant/AssistantPrefs";
 
@@ -299,9 +303,9 @@ function SectionMenu({ sections, current, className }: { sections: Section[]; cu
             <Link
               to={`/admin/account?s=${s.key}`}
               aria-current={current === s.key ? "page" : undefined}
-              className={cn("flex items-center gap-3.5 px-4 py-3.5 transition-colors active:bg-fg/[0.05] lg:gap-3 lg:rounded-xl lg:px-3 lg:py-2.5 lg:hover:bg-fg/[0.04]", current === s.key && "lg:bg-fg/[0.06]")}
+              className={cn("flex items-center gap-3.5 px-4 py-3.5 transition-colors active:bg-fg/[0.05] lg:gap-3 lg:rounded-full lg:px-2.5 lg:py-2 lg:hover:bg-brand/10", current === s.key && "lg:bg-brand/15")}
             >
-              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/70 lg:h-9 lg:w-9", current === s.key && "lg:bg-brand lg:text-white")}>
+              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fg/[0.05] text-fg/70 lg:h-9 lg:w-9 lg:rounded-full", current === s.key && "lg:bg-brand lg:text-white")}>
                 <Icon name={s.icon} className="h-5 w-5 lg:h-[18px] lg:w-[18px]" />
               </span>
               <span className="min-w-0 flex-1">
@@ -426,11 +430,13 @@ export function AccountPage() {
     }
   };
 
+  const theme = useTheme();
   const passkeyOk = passkeysSupported();
 
   const sections: Section[] = [
     { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et e-mail") },
-    { key: "language", icon: "globe", title: "Langue de l'interface", hint: UI_LANGS.find((l) => l.code === uiLang())!.label },
+    { key: "language", icon: "globe", title: "Langue et apparence", hint: `${UI_LANGS.find((l) => l.code === uiLang())!.label} · ${tr(THEMES.find((x) => x.value === theme.pref)!.label)}` },
+    ...(inApp ? [{ key: "notifications", icon: "bell", title: "Notifications", hint: tr("Sur ce téléphone") }] : []),
     ...(has("assistant") ? [{ key: "assistant", icon: "sparkles", title: "PSI Assistant", hint: tr("Afficher ou masquer le bouton") }] : []),
     ...(has("ai") && user?.role === "admin" ? [{ key: "ai", icon: "activity", title: "IA gratuite", hint: tr("Vérifier qu'elle répond") }] : []),
     { key: "password", icon: "key", title: "Mot de passe", hint: tr("Changer le mot de passe") },
@@ -440,6 +446,7 @@ export function AccountPage() {
           { key: "activity", icon: "history", title: "Activité de connexion", hint: tr("Vos dernières connexions") },
         ]
       : []),
+    ...(inApp ? [{ key: "about", icon: "idcard", title: "À propos de l'application", hint: tr("Présentation et confidentialité") }] : []),
   ];
   // Phones open on the menu, then show one section at a time. Computers always show a section beside the menu.
   const [params] = useSearchParams();
@@ -500,10 +507,31 @@ export function AccountPage() {
 
           {/* ---------------- language, assistant */}
           {section === "language" && (
-            <Card title={tr("Langue de l'interface")} description={tr("La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.")}>
-              <LangSwitch />
-            </Card>
+            <>
+              <Card title={tr("Langue de l'interface")} description={tr("La langue du tableau de bord sur ce navigateur. Les contenus du site gardent leurs onglets EN / FR / AR.")}>
+                <LangSwitch />
+              </Card>
+              <Card title={tr("Apparence")}>
+                <div role="radiogroup" aria-label={tr("Apparence")} className="grid grid-cols-3 gap-2">
+                  {THEMES.map((x) => (
+                    <button
+                      key={x.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={theme.pref === x.value}
+                      onClick={() => theme.setPref(x.value)}
+                      className={cn("flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border text-sm font-medium", theme.pref === x.value ? "border-brand bg-brand/10 text-fg" : "border-fg/10 text-fg/65 hover:text-fg")}
+                    >
+                      <Icon name={x.icon} className="h-5 w-5" /> {tr(x.label)}
+                    </button>
+                  ))}
+                </div>
+              </Card>
+            </>
           )}
+
+          {section === "notifications" && <NotificationsCard />}
+          {section === "about" && <AboutApp />}
 
           {section === "assistant" && <AssistantPrefs />}
           {section === "ai" && <AiCheckCard />}

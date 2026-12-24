@@ -398,6 +398,15 @@ export function Mailbox() {
                 </>
               ),
             }}
+            onSearchClose={() => {
+              setContactQuery("");
+              if (words || Object.values(search).some(Boolean)) {
+                closeMessage();
+                setSearch(EMPTY_SEARCH);
+                setWords("");
+                setPageNo(1);
+              }
+            }}
           >
             {page === "mail" && <SearchBar words={words} search={search} onWords={setWords} onSearch={(s) => (closeMessage(), setSearch(s), setWords(s.q), setPageNo(1))} />}
             {page === "contacts" && (

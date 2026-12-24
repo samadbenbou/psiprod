@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { Children, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
+import { inApp } from "../lib/app-mode";
 import { cn } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
 import { I } from "./icons";
@@ -218,6 +219,8 @@ export type Cta = { label: string; icon: string } & ({ onClick: () => void; menu
 /**
  * Top bar of the admin: search (`children`), main button, language, theme, settings and account.
  * Under it, the page title with its own buttons (`actions`).
+ * On phones the search is a button that opens the field over the bar, and the settings are beside the title.
+ * In the app, language and theme are only in the settings.
  */
 export function SuiteHeader({
   title,
@@ -225,6 +228,7 @@ export function SuiteHeader({
   onMenu,
   cta,
   children,
+  onSearchClose,
   actions,
   settings,
 }: {
@@ -233,6 +237,8 @@ export function SuiteHeader({
   onMenu: () => void;
   cta?: Cta;
   children?: ReactNode;
+  /** The search was closed on a phone: clears what it was looking for. */
+  onSearchClose?: () => void;
   actions?: ReactNode;
   settings: QuickSettingsProps;
 }) {
@@ -240,43 +246,70 @@ export function SuiteHeader({
   const { settings: prefs, saveSettings, toast } = useSuite();
   const save = (patch: Parameters<typeof saveSettings>[0]) => void saveSettings(patch).catch(() => toast(t("Network error. Check your connection and try again."), "err"));
   const wide = useWide();
+  const [searching, setSearching] = useState(false);
+  const search = useRef<HTMLDivElement>(null);
+  const canSearch = Children.toArray(children).length > 0;
+  const searchOpen = searching && !wide && canSearch;
+  // In the same tap: iPhones only open the keyboard then.
+  useLayoutEffect(() => {
+    if (searchOpen) search.current?.querySelector("input")?.focus();
+  }, [searchOpen]);
+  const closeSearch = () => {
+    setSearching(false);
+    onSearchClose?.();
+  };
   const dark = document.documentElement.classList.contains("admin-dark");
   return (
     <header className="app-bar-space shrink-0">
       <div className="app-bar flex h-14 items-center gap-1 border-b border-fg/[0.07] bg-surface px-4 lg:h-16 lg:gap-2 lg:bg-canvas lg:px-10">
-        {/* On the side the menu opens from: left, or right in Arabic. */}
-        <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="-ms-2 h-10 w-10 lg:hidden" />
-        <a href={HREF.mail} aria-label="PSIPROD" className="lg:hidden">
-          <Logo className="h-8 w-auto text-fg" />
-        </a>
-        {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
-        <div className="ms-auto flex items-center gap-1 lg:gap-2">
-          {wide && cta && (
-            /* One width for "New message" and "Create", so nothing moves between Mail and Calendar. */
-            <CtaButton cta={cta} className="min-w-[200px]" />
-          )}
-          <NoticeBell />
-          <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
-            {(close) =>
-              (Object.entries(LANG_LABELS) as [Lang, string][]).map(([v, l]) => (
-                <Choice key={v} on={prefs.language === v} onClick={() => (close(), save({ language: v }))} lead={<span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{SHORT[v]}</span>}>
-                  {l}
-                </Choice>
-              ))
-            }
-          </Menu>
-          <Menu label={t("Theme")} title={t("Theme")} className={cn(barBtn, "hidden w-10 justify-center sm:flex")} button={<I n={dark ? "moon" : "sun"} />}>
-            {(close) =>
-              THEMES.map(([v, l, icon]) => (
-                <Choice key={v} on={prefs.theme === v} onClick={() => (close(), save({ theme: v }))} lead={<I n={icon} className="h-4 w-4" />}>
-                  {t(l)}
-                </Choice>
-              ))
-            }
-          </Menu>
-          <QuickSettings {...settings} />
-          <ProfileMenu onSettings={settings.onAllSettings} />
-        </div>
+        {searchOpen ? (
+          <div ref={search} role="search" onKeyDown={(e) => e.key === "Escape" && closeSearch()} className="flex min-w-0 flex-1 items-center gap-1">
+            <IconButton icon="back" label={t("Close search")} onClick={closeSearch} className="-ms-2 h-10 w-10" />
+            <div className="flex min-w-0 flex-1">{children}</div>
+          </div>
+        ) : (
+          <>
+            {/* On the side the menu opens from: left, or right in Arabic. */}
+            <IconButton icon="menu" label={t("Menu")} onClick={onMenu} className="-ms-2 h-10 w-10 lg:hidden" />
+            <a href={HREF.mail} aria-label="PSIPROD" className="lg:hidden">
+              <Logo className="h-8 w-auto text-fg" />
+            </a>
+            {wide && <div className="flex min-w-0 max-w-md flex-1">{children}</div>}
+            <div className="ms-auto flex items-center gap-1 lg:gap-2">
+              {wide && cta && (
+                /* One width for "New message" and "Create", so nothing moves between Mail and Calendar. */
+                <CtaButton cta={cta} className="min-w-[200px]" />
+              )}
+              {!wide && canSearch && <IconButton icon="search" label={t("Search")} onClick={() => setSearching(true)} className="h-10 w-10" />}
+              <NoticeBell />
+              {!wide && cta && <CtaButton cta={cta} className="w-10 px-0" small />}
+              {!inApp && (
+                <>
+                  <Menu label={t("Language")} title={t("Language")} className={cn(barBtn, "hidden gap-1.5 px-2.5 sm:flex")} button={<><I n="language" /><span className="text-xs font-bold">{SHORT[prefs.language]}</span></>}>
+                    {(close) =>
+                      (Object.entries(LANG_LABELS) as [Lang, string][]).map(([v, l]) => (
+                        <Choice key={v} on={prefs.language === v} onClick={() => (close(), save({ language: v }))} lead={<span className="grid h-6 w-7 place-items-center rounded-md bg-fg/[0.06] text-[11px] font-bold">{SHORT[v]}</span>}>
+                          {l}
+                        </Choice>
+                      ))
+                    }
+                  </Menu>
+                  <Menu label={t("Theme")} title={t("Theme")} className={cn(barBtn, "hidden w-10 justify-center sm:flex")} button={<I n={dark ? "moon" : "sun"} />}>
+                    {(close) =>
+                      THEMES.map(([v, l, icon]) => (
+                        <Choice key={v} on={prefs.theme === v} onClick={() => (close(), save({ theme: v }))} lead={<I n={icon} className="h-4 w-4" />}>
+                          {t(l)}
+                        </Choice>
+                      ))
+                    }
+                  </Menu>
+                </>
+              )}
+              {wide && <QuickSettings {...settings} />}
+              <ProfileMenu onSettings={settings.onAllSettings} />
+            </div>
+          </>
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-4 lg:px-10 lg:pb-4 lg:pt-6">
         <div className="min-w-0 flex-1">
@@ -285,11 +318,8 @@ export function SuiteHeader({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {actions}
-          {!wide && cta && (
-            <CtaButton cta={cta} className="w-10 px-0" small />
-          )}
+          {!wide && <QuickSettings {...settings} />}
         </div>
-        {!wide && children && <div className="flex w-full min-w-0">{children}</div>}
       </div>
     </header>
   );
@@ -399,9 +429,9 @@ export function QuickSettings({ onAllSettings, onConnect, children }: QuickSetti
   };
   return (
     <div ref={ref} className="relative">
-      <IconButton icon="settings" label={t("Quick settings")} aria-expanded={open} onClick={() => setOpen(!open)} className={cn("h-10 w-10 lg:rounded-xl lg:border lg:border-fg/10 lg:bg-surface", open && "text-fg")} />
+      <IconButton icon="settings" label={t("Quick settings")} aria-expanded={open} onClick={() => setOpen(!open)} className={cn("h-10 w-10 rounded-xl border border-fg/10 bg-surface", open && "text-fg")} />
       {open && (
-        <div className={cn(panelCls, "fixed inset-x-3 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-80")}>
+        <div className={cn(panelCls, "absolute end-0 top-full mt-2 max-h-[calc(100dvh-15rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto lg:max-h-[calc(100dvh-5rem)]")}>
           <QuickLink icon="settings" label={t("All settings")} onClick={go(onAllSettings)} />
           <Divider />
           {children && (
@@ -410,13 +440,17 @@ export function QuickSettings({ onAllSettings, onConnect, children }: QuickSetti
               <Divider />
             </>
           )}
-          <QuickRow icon="contrast" label={t("Theme")}>
-            <QuickSelect label={t("Theme")} value={settings.theme} onChange={(v) => void save({ theme: v as Theme })} options={[["system", t("System")], ["dark", t("Dark")], ["light", t("Light")]]} />
-          </QuickRow>
-          <QuickRow icon="language" label={t("Language")}>
-            <QuickSelect label={t("Language")} value={settings.language} onChange={(v) => void save({ language: v as Lang })} options={Object.entries(LANG_LABELS)} />
-          </QuickRow>
-          <Divider />
+          {!inApp && (
+            <>
+              <QuickRow icon="contrast" label={t("Theme")}>
+                <QuickSelect label={t("Theme")} value={settings.theme} onChange={(v) => void save({ theme: v as Theme })} options={[["system", t("System")], ["dark", t("Dark")], ["light", t("Light")]]} />
+              </QuickRow>
+              <QuickRow icon="language" label={t("Language")}>
+                <QuickSelect label={t("Language")} value={settings.language} onChange={(v) => void save({ language: v as Lang })} options={Object.entries(LANG_LABELS)} />
+              </QuickRow>
+              <Divider />
+            </>
+          )}
           <QuickLink icon="devices" label={t("Connect apps & devices")} onClick={go(onConnect)} />
         </div>
       )}
@@ -456,7 +490,7 @@ function QuickSelect({ label, value, options, onChange }: { label: string; value
   );
 }
 
-function QuickLink({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+export function QuickLink({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-start text-sm text-fg/80 hover:bg-fg/[0.05] hover:text-fg">
       <I n={icon} className="h-[18px] w-[18px] shrink-0 text-fg/60" />
