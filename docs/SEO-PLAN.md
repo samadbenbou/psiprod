@@ -355,3 +355,21 @@ author and licence in this table.
   renderer (links, FAQ block, table of contents) works on both.
 - Dates were set over the last weeks so the blog shows a regular publishing rhythm; publish new articles at a
   steady pace rather than in bursts.
+
+## Companies, Morocco and international (December 2026)
+
+Goal: requests for quotes from companies in Casablanca, Rabat, the rest of Morocco and abroad.
+
+| Article | Main search |
+| --- | --- |
+| `/blog/video-entreprise-casablanca` | production vidéo Casablanca, vidéo d'entreprise |
+| `/blog/photographe-entreprise-casablanca` | photographe corporate Casablanca |
+| `/blog/stand-exposition-casablanca` | stand exposition Casablanca, exhibition stand Morocco |
+| `/blog/agence-communication-rabat` | agence de communication Rabat (no Rabat office is claimed) |
+| `/blog/agence-creative-maroc-entreprises-etrangeres` | creative agency Morocco, externaliser au Maroc |
+
+- Texts: `api/_lib/seed-blog-companies/`. The three first articles were lengthened (`seed-blog-longer.js`).
+- Titles, descriptions and main headings (H1) of the main pages: `api/_lib/seed-page-seo.js`, applied only where the shipped text was unchanged.
+- Headings: one H1 per page, no heading text written twice, H2 for the sections and for the cards of the Works and Blog lists, no heading in the footer.
+- Every article ends with a quote box (contact form and WhatsApp).
+- No measured search volumes: check Search Console after two to three weeks and adjust titles from real searches.

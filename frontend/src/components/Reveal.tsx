@@ -9,6 +9,8 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * The movement is a CSS transition (.reveal-word in styles.css): the browser runs it without JavaScript on each frame.
  * The padding (cancelled by the negative margins) gives the mask room for what sticks out of the
  * line: Arabic descenders, dots and tanween, French accents on capitals, the tail of a Q.
+ * The text is in the page once only (search engines read headings as they are written there). A heading or paragraph
+ * gets it as aria-label too, so that screen readers do not stop between words; a plain span may not have one.
  */
 export function RevealText({
   text,
@@ -33,10 +35,10 @@ export function RevealText({
   const inView = useInView(ref, { once, margin: "0px 0px -10% 0px" });
   const words = wordsOf(text);
   const show = inView && start;
+  const labelled = typeof Tag === "string" && /^h[1-6]$/.test(Tag);
   return (
-    <Tag ref={ref} className={className}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
+    <Tag ref={ref} className={className} aria-label={labelled ? text : undefined}>
+      <span aria-hidden={labelled || undefined}>
         {words.map((w, i) => (
           <span key={i} className="inline-block overflow-hidden align-top -mx-[0.1em] -my-[0.35em]">
             <span

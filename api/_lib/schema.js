@@ -750,6 +750,46 @@ export const DATA_MIGRATIONS = [
     },
   },
   {
+    // Long articles for companies: Casablanca, Rabat, international (seed-blog-companies/): only where the slug is free.
+    id: 'blog_company_articles',
+    run: async (c) => {
+      const { default: posts } = await import('./seed-blog-companies/index.js');
+      await insertSeoPosts(c, posts);
+    },
+  },
+  {
+    // The three first articles held one paragraph: longer bodies, only where that paragraph is still the shipped one.
+    id: 'blog_short_articles',
+    run: async (c) => {
+      const { default: posts } = await import('./seed-blog-longer.js');
+      for (const p of posts) {
+        for (const l of /** @type {const} */ (['fr', 'en', 'ar'])) {
+          await c.query(`UPDATE posts SET body_${l} = $1, updated_at = NOW() WHERE slug = $2 AND body_${l} = ANY($3::text[])`, [p.body[l], p.slug, p.before[l]]);
+          await c.query(`UPDATE posts SET seo_title_${l} = $1 WHERE slug = $2 AND COALESCE(seo_title_${l}, '') = ''`, [p.seo_title[l], p.slug]);
+        }
+        await c.query(`UPDATE posts SET tags = $1 WHERE slug = $2 AND COALESCE(tags, '') = ''`, [p.tags, p.slug]);
+      }
+    },
+  },
+  {
+    // Morocco went back to GMT on 20 September 2026: correct the filming guide where the old sentence is unchanged.
+    id: 'blog_filming_time_zone',
+    run: async (c) => {
+      const { TIME_ZONE_FIX } = await import('./seed-blog-seo.js');
+      for (const [l, before, after] of TIME_ZONE_FIX) {
+        await c.query(`UPDATE posts SET body_${l} = REPLACE(body_${l}, $1, $2), updated_at = NOW() WHERE slug = 'tournage-au-maroc' AND POSITION($1 IN body_${l}) > 0`, [before, after]);
+      }
+    },
+  },
+  {
+    // Google titles and descriptions of the main pages, only where the shipped ones are unchanged.
+    id: 'page_seo_companies',
+    run: async (c) => {
+      const { default: rows } = await import('./seed-page-seo.js');
+      for (const [key, l, after, ...before] of rows) await c.query(`UPDATE texts SET ${l} = $1 WHERE "key" = $2 AND ${l} = ANY($3::text[])`, [after, key, before]);
+    },
+  },
+  {
     // First stages of the CRM. The team renames, adds and removes them in /admin/crm.
     id: 'crm_stages',
     run: async (c) => {

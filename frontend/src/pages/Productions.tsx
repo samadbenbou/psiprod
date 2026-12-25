@@ -87,7 +87,7 @@ function ProductionCard({ item, index }: { item: Production; index: number }) {
 export default function Productions() {
   const { t } = useI18n();
   const { productions } = useSiteData();
-  useTitle(t("nav.productions"));
+  useTitle(t("meta.productions.title") || t("nav.productions"));
   return (
     <>
       <PageHero label={t("productions.hero.label")} title={t("productions.hero.title")} text={t("productions.hero.text")} />

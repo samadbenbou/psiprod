@@ -56,7 +56,7 @@ export default function Works() {
                 transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: Math.min(i, 6) * 0.05 }}
                 className={i % 2 === 1 ? "sm:mt-28" : ""}
               >
-                <ProjectCard project={p} aspect={i % 3 === 0 ? "aspect-[4/5]" : "aspect-[5/4]"} />
+                <ProjectCard heading="h2" project={p} aspect={i % 3 === 0 ? "aspect-[4/5]" : "aspect-[5/4]"} />
               </motion.div>
             ))}
           </AnimatePresence>
