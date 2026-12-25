@@ -1,13 +1,15 @@
 // @ts-check
 /**
  * Zernio (zernio.com) between PSIPROD and the social networks: its apps are already approved by them, so the team only
- * signs in with its accounts. Used as soon as ZERNIO_API_KEY is set. Accounts connected this way keep `zernio:<id>`
+ * signs in with its accounts. Used as soon as a key is given, in the admin (Comptes) or as ZERNIO_API_KEY. Accounts connected this way keep `zernio:<id>`
  * where the others keep a token of the network.
  *
  * API: https://docs.zernio.com, version 2.
  */
 import crypto from 'node:crypto';
+import { one, query } from './db.js';
 import { str } from './http.js';
+import { seal, unseal } from './security.js';
 import { NetworkError, call, directUrl, isStory } from './social-networks.js';
 
 /** @typedef {import('./social-networks.js').Network} Network */
@@ -20,7 +22,16 @@ const enc = encodeURIComponent;
 const API = 'https://zernio.com/api/v2';
 const MARK = 'zernio:';
 
-export const zernioOn = () => !!env('ZERNIO_API_KEY');
+/** The key: Vercel's variable first, else the one pasted in the admin, kept encrypted. */
+const keyNow = async () => env('ZERNIO_API_KEY') || (await unseal((await one(`SELECT value FROM meta WHERE "key" = 'zernio_key'`))?.value));
+export const zernioOn = async () => !!(await keyNow());
+
+/** Keeps the key pasted in the admin, once Zernio has accepted it. @param {string} key */
+export async function saveKey(key) {
+  await zernio('/profiles', { apiKey: key });
+  await query(`INSERT INTO meta ("key", value) VALUES ('zernio_key', $1) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`, [await seal(key)]);
+}
+
 export const isZernio = (/** @type {string} */ token) => token.startsWith(MARK);
 const idOf = (/** @type {string} */ token) => token.slice(MARK.length);
 const wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,12 +41,13 @@ const LOST = ['reconnect_required', 'account_reconnect_required', 'account_not_f
 
 /**
  * `key`: the same request sent twice with the same key is done once.
- * @param {string} path @param {{ method?: string, json?: unknown, key?: string }} [o] @returns {Promise<any>}
+ * @param {string} path @param {{ method?: string, json?: unknown, key?: string, apiKey?: string }} [o] @returns {Promise<any>}
  */
 async function zernio(path, o = {}) {
-  if (!zernioOn()) throw new NetworkError('zernio_key');
+  const apiKey = o.apiKey || (await keyNow());
+  if (!apiKey) throw new NetworkError('zernio_key');
   try {
-    return (await call(`${API}${path}`, { method: o.method, json: o.json, plain: true, headers: { Authorization: `Bearer ${env('ZERNIO_API_KEY')}`, ...(o.key ? { 'Idempotency-Key': o.key } : {}) } })).data;
+    return (await call(`${API}${path}`, { method: o.method, json: o.json, plain: true, headers: { Authorization: `Bearer ${apiKey}`, ...(o.key ? { 'Idempotency-Key': o.key } : {}) } })).data;
   } catch (e) {
     if (!(e instanceof NetworkError)) throw e;
     if (e.code === 'invalid_credentials') throw new NetworkError('zernio_key', { code: e.code });

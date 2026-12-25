@@ -415,7 +415,7 @@ const ERRORS: Record<string, string> = {
   social_permissions: "Il manque une autorisation. Recommencez et cochez toutes les autorisations.",
   social_failed: "Le réseau social a refusé la connexion.",
   social_zernio_limit: "Zernio demande un paiement : les 2 comptes gratuits sont utilisés. Ajoutez une carte sur zernio.com (6 $ par compte et par mois) ou retirez un compte.",
-  social_zernio_key: "La clé de Zernio n’est pas valable. Vérifiez ZERNIO_API_KEY sur Vercel.",
+  social_zernio_key: "Zernio n’accepte pas cette clé. Copiez-la à nouveau en entier, ou créez-en une autre.",
   social_not_removed: "Le compte n’a pas pu être fermé chez Zernio. Réessayez dans un instant.",
   social_nothing: "Aucun compte trouvé. Vérifiez que vous êtes administrateur de la page ou de la chaîne.",
   social_not_configured: "Ce réseau n’est pas encore configuré sur Vercel.",

@@ -82,7 +82,7 @@ const FAILURES: Record<string, string> = {
   unreachable: "Le réseau n’a pas répondu.",
   duplicate: "Le même contenu vient déjà d’être publié sur ce compte. Changez le texte pour le republier.",
   zernio_limit: "Zernio demande un paiement : les 2 comptes gratuits sont dépassés ou un paiement n’est pas passé. Regardez sur zernio.com.",
-  zernio_key: "La clé de Zernio manque ou n’est plus valable. Mettez-la à jour sur Vercel.",
+  zernio_key: "La clé de Zernio manque ou n’est plus valable. Un administrateur la change dans l’onglet Comptes.",
   file_unreadable: "Le fichier n’a pas pu être lu. A-t-il été supprimé de la médiathèque ?",
 };
 /** Our own message, or the network's words as they came. */

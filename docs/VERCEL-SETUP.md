@@ -21,7 +21,7 @@ them go to **Deployments → ⋯ → Redeploy**.
 | `MAIL_WEBHOOK_SECRET` | webmail: receiving messages | Random string, also set in the service that forwards incoming mail |
 | `WEBMAIL_JWT_SECRET` | optional, webmail sign-in | Random string; when empty the session secret is used. Changing it signs everyone out |
 | `CRON_SECRET` | optional, calendar reminders by e-mail on time | Random string, also given to the scheduler (see section 4, Calendar) |
-| `ZERNIO_API_KEY` | social networks: all of them, signing in with PSIPROD's accounts | See section 4, Social networks |
+| `ZERNIO_API_KEY` | optional, social networks: the key can also be pasted in the admin | See section 4, Social networks |
 | `META_APP_ID`, `META_APP_SECRET` | only without Zernio: Facebook and Instagram | See section 4, Social networks |
 | `META_LOGIN_CONFIG_ID` | only if the Meta app uses "Facebook Login for Business" | Number of the login configuration |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | social networks: LinkedIn | See section 4, Social networks |
@@ -202,8 +202,9 @@ One Google account serves the whole team. To connect it:
 
 **With Zernio (recommended).** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
 
-1. Create an account on zernio.com, then an API key in its settings.
-2. Vercel → Settings → Environment Variables → `ZERNIO_API_KEY` (Sensitive, Production) → redeploy.
+1. Create an account on zernio.com, then an API key on zernio.com/dashboard/api-keys.
+2. An administrator pastes it in **/admin → Réseaux sociaux → Comptes**: it is checked, then kept encrypted in the database.
+   Or set `ZERNIO_API_KEY` on Vercel, which comes first.
 3. **/admin → Réseaux sociaux → Comptes → Connecter**, network by network (administrators and marketing directors, in a browser).
 
 Free for 2 accounts, then $6 per account and month (December 2026; the prices are on zernio.com). One Facebook page and one

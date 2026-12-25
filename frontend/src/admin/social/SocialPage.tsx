@@ -1,5 +1,5 @@
 /** Social networks: the posts, the month at a glance, the results and the connected accounts. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { socialLabel } from "../../components/Icons";
 import { api } from "../../lib/api";
@@ -10,7 +10,7 @@ import { useAdmin } from "../context";
 import { tr, uiLocale } from "../i18n";
 import { MediaThumb } from "../media";
 import { useRowSelect } from "../select";
-import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { Button, Card, Empty, Icon, IconButton, Input, Loading, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";
@@ -321,20 +321,37 @@ const CONNECT_OWN: typeof CONNECT = {
   tiktok: { label: "TikTok", text: "Les vidéos et photos arrivent en brouillon dans l’application TikTok, où vous les publiez." },
 };
 
-/** Zernio is what lets the team sign in with its accounts, without creating an app at each network: set up once. */
-function ZernioSteps() {
+/** Zernio is what lets the team sign in with its accounts, without creating an app at each network: its key is pasted here once. */
+function ZernioKey({ onSaved }: { onSaved: () => Promise<void> }) {
+  const fb = useFeedback();
+  const [key, setKey] = useState("");
+  const [saving, setSaving] = useState(false);
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await api("admin/social/connect/key", { method: "POST", json: { key } });
+      setKey("");
+      fb.success("C’est prêt : connectez vos réseaux");
+      await onSaved();
+    } catch (err) {
+      fb.error(err);
+    }
+    setSaving(false);
+  };
+  const link = (href: string, text: string) => (
+    <a href={href} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+      {text}
+    </a>
+  );
   const steps = [
     <>
-      {tr("Créez un compte sur")}{" "}
-      <a href="https://zernio.com" target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
-        zernio.com
-      </a>{" "}
-      {tr("(gratuit pour 2 comptes, sans carte bancaire).")}
+      {tr("Créez un compte sur")} {link("https://zernio.com", "zernio.com")} {tr("(gratuit pour 2 comptes, sans carte bancaire).")}
     </>,
-    tr("Dans Zernio, créez une clé API et copiez-la."),
     <>
-      {tr("Sur Vercel, ajoutez-la sous ce nom, puis redéployez :")} <code dir="ltr" className="select-all rounded bg-fg/[0.07] px-1.5 py-0.5 text-xs font-semibold">ZERNIO_API_KEY</code>
+      {tr("Ouvrez")} {link("https://zernio.com/dashboard/api-keys", tr("la page des clés"))}{tr(", appuyez sur « Create API key » et copiez la clé.")}
     </>,
+    tr("Collez-la ici :"),
   ];
   return (
     <div className="border-b border-fg/[0.06] px-5 py-4 last:border-b-0">
@@ -347,7 +364,15 @@ function ZernioSteps() {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-xs text-fg/50">{tr("Au-delà de 2 comptes, Zernio demande 6 $ par compte et par mois.")}</p>
+      <form onSubmit={(e) => void save(e)} className="mt-3 flex gap-2 ps-9">
+        <Input type="password" dir="ltr" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="sk_…" aria-label={tr("Clé Zernio")} className="min-w-0 flex-1" />
+        <Button type="submit" variant="primary" loading={saving} disabled={!key.trim()}>
+          {tr("Enregistrer")}
+        </Button>
+      </form>
+      <p className="mt-3 text-xs text-fg/50">
+        {tr("La clé est gardée chiffrée et ne s’affiche plus.")} {tr("Au-delà de 2 comptes, Zernio demande 6 $ par compte et par mois.")}
+      </p>
     </div>
   );
 }
@@ -356,6 +381,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
   const fb = useFeedback();
   const { can } = useAdmin();
   const [busy, setBusy] = useState("");
+  const [newKey, setNewKey] = useState(false);
   const connect = async (id: string) => {
     setBusy(id);
     try {
@@ -415,7 +441,14 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
       {data.connect ? (
         <Card title="Connecter un réseau" padded={false}>
           {inApp && <p className="border-b border-fg/[0.06] px-5 py-3 text-sm text-fg/60">{tr("La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.")}</p>}
-          {!data.zernio && can("users") && <ZernioSteps />}
+          {(!data.zernio || newKey) && can("users") && (
+            <ZernioKey
+              onSaved={async () => {
+                await reload();
+                setNewKey(false);
+              }}
+            />
+          )}
           {!data.zernio && !can("users") && !data.providers.length && <p className="px-5 py-4 text-sm text-fg/60">{tr("Un administrateur doit d’abord préparer la connexion. Vous pouvez déjà écrire des brouillons.")}</p>}
           <ul>
             {data.providers.map((p) => (
@@ -437,6 +470,13 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
               </li>
             ))}
           </ul>
+          {data.zernio && !newKey && can("users") && (
+            <div className="border-t border-fg/[0.06] px-5 py-3">
+              <button type="button" onClick={() => setNewKey(true)} className="text-xs font-medium text-fg/55 hover:text-brand">
+                {tr("Changer la clé Zernio")}
+              </button>
+            </div>
+          )}
         </Card>
       ) : (
         <p className="text-sm text-fg/55">{tr("Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.")}</p>
