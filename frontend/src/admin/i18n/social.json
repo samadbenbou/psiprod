@@ -1223,5 +1223,10 @@
   "fr": "Ces clés ne sont pas acceptées. Copiez-les à nouveau en entier.",
   "en": "These keys are not accepted. Copy them again in full.",
   "ar": "هذه المفاتيح غير مقبولة. انسخها مرة أخرى كاملة."
+ },
+ "Pour publier, choisissez au moins un compte dans « Où publier ? ».": {
+  "fr": "Pour publier, choisissez au moins un compte dans « Où publier ? ».",
+  "en": "To publish, choose at least one account under “Where to publish?”.",
+  "ar": "للنشر، اختر حساباً واحداً على الأقل في « أين تريد النشر؟ »."
  }
 }

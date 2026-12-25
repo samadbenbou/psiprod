@@ -68,6 +68,7 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
   const [emojis, setEmojis] = useState(false);
   const [alt, setAlt] = useState<number | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
+  const where = useRef<HTMLDivElement>(null);
   const [first] = useState(() => JSON.stringify(d));
   const [busy, setBusy] = useState<"" | "draft" | "send">("");
   const [picker, setPicker] = useState(false);
@@ -177,41 +178,43 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <div className="min-w-0 space-y-6">
           {post?.status === "failed" && <TargetList targets={post.targets} />}
-          <Card title="Où publier ?">
-            <ClientSwitch
-              clients={data.clients}
-              value={d.client_id}
-              onChange={(id) => {
-                setClient(id);
-                set({ client_id: id, accounts: [] }); // the accounts belong to one client
-              }}
-              className="mb-4"
-            />
-            {!accounts.length ? (
-              <p className="text-sm text-fg/55">{tr(data.connect ? "Aucun compte connecté. Connectez-les dans l’onglet Comptes ; ce brouillon peut déjà être enregistré." : "Aucun compte connecté. Demandez au directeur marketing ou à un administrateur.")}</p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {accounts.map((a) => {
-                  const on = d.accounts.includes(a.id);
-                  return (
-                    <button
-                      key={a.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => set({ accounts: on ? d.accounts.filter((x) => x !== a.id) : [...d.accounts, a.id] })}
-                      className={cn("flex min-w-0 max-w-full items-center gap-3 rounded-xl border py-2 pe-4 ps-2.5 text-start transition-colors", on ? "border-brand bg-brand/10" : "border-fg/10 hover:border-brand/40")}
-                    >
-                      <AccountPicture account={a} size={34} />
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium"><bdi>{a.name}</bdi></span>
-                        <span className="block text-xs text-fg/50">{socialLabel(a.network)}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </Card>
+          <div ref={where}>
+            <Card title="Où publier ?">
+              <ClientSwitch
+                clients={data.clients}
+                value={d.client_id}
+                onChange={(id) => {
+                  setClient(id);
+                  set({ client_id: id, accounts: [] }); // the accounts belong to one client
+                }}
+                className="mb-4"
+              />
+              {!accounts.length ? (
+                <p className="text-sm text-fg/55">{tr(data.connect ? "Aucun compte connecté. Connectez-les dans l’onglet Comptes ; ce brouillon peut déjà être enregistré." : "Aucun compte connecté. Demandez au directeur marketing ou à un administrateur.")}</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {accounts.map((a) => {
+                    const on = d.accounts.includes(a.id);
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => set({ accounts: on ? d.accounts.filter((x) => x !== a.id) : [...d.accounts, a.id] })}
+                        className={cn("flex min-w-0 max-w-full items-center gap-3 rounded-xl border py-2 pe-4 ps-2.5 text-start transition-colors", on ? "border-brand bg-brand/10" : "border-fg/10 hover:border-brand/40")}
+                      >
+                        <AccountPicture account={a} size={34} />
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-medium"><bdi>{a.name}</bdi></span>
+                          <span className="block text-xs text-fg/50">{socialLabel(a.network)}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+          </div>
 
           <Card title="Contenu">
             <div className="space-y-5">
@@ -298,6 +301,12 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
                 </li>
               ))}
             </ul>
+          )}
+          {accounts.length > 0 && !chosen.length && (
+            <button type="button" onClick={() => where.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="flex w-full items-center gap-2.5 rounded-2xl border border-amber-500/25 bg-amber-500/[0.08] px-4 py-3 text-start text-sm">
+              <Icon name="alert" className="h-5 w-5 shrink-0" />
+              {tr("Pour publier, choisissez au moins un compte dans « Où publier ? ».")}
+            </button>
           )}
           <div className="flex flex-wrap items-center justify-end gap-2">
             {keeps && (draft.error || draft.savedAt) && (
