@@ -19,7 +19,8 @@ export default function ServiceDetail() {
   const related = projects.filter((p) => p.service_id === service.id);
   const guides = [
     ...pages.filter((p) => p.cover && p.service_id === service.id).map((p) => ({ to: `/${p.slug}`, title: tf(p, "title") })),
-    ...posts.filter((p) => p.service_id === service.id).map((p) => ({ to: `/blog/${p.slug}`, title: tf(p, "title") })),
+    // Articles tagged Marrakech stay on the blog (Samad, 2026-12-25).
+    ...posts.filter((p) => p.service_id === service.id && !/\bmarrakech\b/i.test(p.tags || "")).map((p) => ({ to: `/blog/${p.slug}`, title: tf(p, "title") })),
   ].slice(0, 6);
 
   return (

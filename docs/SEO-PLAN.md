@@ -106,6 +106,26 @@ The pages mention the Marrakech office (opened in 2026, website history) without
 Google Business Profile once it is known. The strongest competitor differences are a Marrakech address, Google reviews and local
 projects, which only the team can add.
 
+### Marrakech articles (December 2026)
+
+Seven long articles (about 1,300 to 1,500 words in French), FR/EN/AR, in `api/_lib/seed-blog-marrakech/`, inserted once by the
+migration `blog_marrakech_articles` and then edited in **/admin → Blog**. One search intent each, chosen from the subjects
+competitors cover. They appear on the blog only: on 2026-12-25 Samad asked for no Marrakech text elsewhere on the website, so
+`ServiceDetail.tsx` leaves articles tagged "Marrakech" out of the guides of the service pages.
+
+| Article | Main searches (FR) | Competitors seen on the subject |
+| --- | --- | --- |
+| `prix-video-professionnelle-marrakech` | prix vidéo professionnelle, tarif vidéaste Marrakech | rawmedia.ma |
+| `video-hotel-riad-marrakech` | vidéo / photographe hôtel, riad, restaurant Marrakech | rawmedia.ma, thechihab.com, yahyasabraoui.ma |
+| `tournage-drone-marrakech-autorisations` | tournage, autorisation, drone, fixer Marrakech | adkeyprod.ma, kaizerprod.com, rawmedia.ma |
+| `organiser-seminaire-marrakech` | organiser un séminaire, team building Marrakech | rawmedia.ma |
+| `photographe-videaste-evenement-marrakech` | photographe événementiel, aftermovie, captation, live streaming | rawmedia.ma, adkeyprod.ma |
+| `creation-site-web-marrakech` | création site web, site riad / hôtel, agence web Marrakech | nooralto.com, proboostagency.com, cadencemaroc.com |
+| `referencement-local-marrakech` | SEO local, agence SEO, Google Business Profile Marrakech | cleverix.ma, lahza.ma, marocseo.ma |
+
+To check over time: drone rules (a 2025 draft decree was not in force in December 2026), and the dates of Ramadan and GITEX Africa
+2027 in the seminar article.
+
 ### How Google reads the pages
 
 - `robots.txt` must keep `Allow: /api/site`: the pages get their text from that address. While it was blocked, Google saw

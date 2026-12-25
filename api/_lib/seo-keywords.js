@@ -5,15 +5,15 @@
  */
 const TOPICS = /** @type {Record<string, { topics: string[], places: string }>} */ ({
   fr: {
-    topics: ['production audiovisuelle', 'agence de production vidéo', 'société de production', 'vidéaste', 'film institutionnel', 'vidéo événementielle', 'tournage drone', 'agence de communication', 'création site web', 'agence événementielle', 'stand salon'],
+    topics: ['production audiovisuelle', 'agence de production vidéo', 'société de production', 'vidéaste', 'film institutionnel', 'vidéo événementielle', 'tournage drone', 'agence de communication', 'création site web', 'agence événementielle', 'stand salon', 'photographe événementiel', 'aftermovie', 'live streaming', 'photographe hôtel', 'fixer', 'organisation séminaire', 'agence SEO', 'référencement local'],
     places: 'Marrakech, Casablanca, Maroc',
   },
   en: {
-    topics: ['media production', 'video production company', 'videographer', 'corporate video', 'filming', 'event agency', 'creative agency'],
+    topics: ['media production', 'video production company', 'videographer', 'corporate video', 'filming', 'event agency', 'creative agency', 'event photographer', 'live streaming', 'hotel photographer', 'film fixer', 'corporate seminar', 'web design', 'local SEO'],
     places: 'Marrakech, Casablanca, Morocco',
   },
   ar: {
-    topics: ['إنتاج سمعي بصري', 'شركة إنتاج فيديو', 'تصوير فيديو', 'تصوير فعاليات', 'وكالة تواصل', 'إنشاء مواقع', 'تنظيم فعاليات'],
+    topics: ['إنتاج سمعي بصري', 'شركة إنتاج فيديو', 'تصوير فيديو', 'تصوير فعاليات', 'وكالة تواصل', 'إنشاء مواقع', 'تنظيم فعاليات', 'بث مباشر', 'تصوير فنادق', 'تنظيم ندوة', 'تحسين محركات البحث'],
     places: 'مراكش، الدار البيضاء، المغرب',
   },
 });
