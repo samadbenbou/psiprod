@@ -21,7 +21,7 @@ export async function savePhoto(userId, photo) {
 /** A photo changed on the Team page: also in the accounts of that person. @param {number} teamId @param {string} photo */
 export const saveTeamPhoto = (teamId, photo) => query('UPDATE users SET avatar = $1 WHERE team_id = $2', [photo, teamId]);
 
-/** @typedef {{ id: number, email: string, name: string, photo: string, active: boolean }} Colleague */
+/** @typedef {{ id: number, email: string, name: string, photo: string, active: boolean, admin: boolean }} Colleague */
 
 const key = (/** @type {unknown} */ s) => String(s ?? '').trim().toLowerCase();
 /** Mailboxes often write to clients as "PSIPROD": the name of the agency says nothing about who it is. */
@@ -37,9 +37,9 @@ const local = (/** @type {string} */ email) => email.split('@')[0];
 export function matchColleagues(accounts, users, team) {
   const profiles = users.map((u) => {
     const t = team.find((x) => x.id === u.team_id);
-    return { email: key(u.email), name: personal(u.name) || personal(t?.name), photo: u.avatar || t?.photo || '' };
+    return { email: key(u.email), name: personal(u.name) || personal(t?.name), photo: u.avatar || t?.photo || '', admin: u.role === 'admin' };
   });
-  const members = team.map((t) => ({ email: '', name: personal(t.name), photo: t.photo || '' }));
+  const members = team.map((t) => ({ email: '', name: personal(t.name), photo: t.photo || '', admin: false }));
   const list = accounts.map((a) => {
     const said = key(personal(a.display_name));
     const first = key(local(a.email));
@@ -53,7 +53,7 @@ export function matchColleagues(accounts, users, team) {
     const name = found.find((p) => p.name)?.name || personal(a.display_name) || first.charAt(0).toUpperCase() + first.slice(1);
     // The photo of the profile, else of the team member with that name.
     const photo = found.find((p) => p.photo)?.photo || members.find((m) => m.photo && key(m.name) === key(name))?.photo || '';
-    return { id: a.id, email: a.email, name, photo, active: a.is_active };
+    return { id: a.id, email: a.email, name, photo, active: a.is_active, admin: a.role === 'admin' || found.some((p) => p.admin) };
   });
   // Two mailboxes of the same person are told apart by their address.
   return list.map((p) => (list.some((x) => x !== p && x.active && key(x.name) === key(p.name)) ? { ...p, name: `${p.name} (${local(p.email)})` } : p));
@@ -62,9 +62,12 @@ export function matchColleagues(accounts, users, team) {
 /** @returns {Promise<Map<number, Colleague>>} by mailbox id */
 export async function colleagues() {
   const [accounts, users, team] = await Promise.all([
-    rows('SELECT id, email, display_name, is_active FROM mail_accounts ORDER BY email'),
-    rows(`SELECT u.email, u.name, ${USER_PHOTO} AS avatar, u.team_id FROM users u ORDER BY u.id`),
+    rows('SELECT id, email, display_name, role, is_active FROM mail_accounts ORDER BY email'),
+    rows(`SELECT u.email, u.name, u.role, ${USER_PHOTO} AS avatar, u.team_id FROM users u ORDER BY u.id`),
     rows('SELECT id, name, photo FROM team ORDER BY sort, id'),
   ]);
   return new Map(matchColleagues(accounts, users, team).map((p) => [p.id, p]));
 }
+
+/** Mailboxes of the team that are not those of an administrator: administrators follow their tasks. */
+export const staffIds = async () => [...(await colleagues()).values()].filter((p) => !p.admin).map((p) => p.id);
