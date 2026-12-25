@@ -6,7 +6,7 @@ import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
 import { Avatar } from "../suite/ui";
 import { useT } from "./strings";
-import type { Person } from "./types";
+import type { CalItem, Person } from "./types";
 
 export const nameOf = (p: Person) => p.display_name || p.email;
 
@@ -30,6 +30,31 @@ export function PeopleLine({ people, size = "h-5 w-5 text-[10px]" }: { people: P
         ))}
       </span>
       <span className="truncate" title={names.join(", ")}>{names.length > 2 ? `${names[0]} +${names.length - 1}` : names.join(", ")}</span>
+    </span>
+  );
+}
+
+/** The colleagues of an event or a task: who it is for, else its organizer and the invited colleagues. */
+export function whoOf(e: CalItem, people: Person[]): Person[] {
+  if (e.kind === "task") return e.people?.length ? people.filter((p) => e.people!.includes(p.id)) : [];
+  const invited = new Set((e.attendees ?? []).map((g) => g.email.toLowerCase()));
+  const guests = people.filter((p) => invited.has(p.email.toLowerCase()) && p.id !== e.organizer?.id);
+  const host = people.filter((p) => p.id === e.organizer?.id);
+  return [...host, ...guests];
+}
+
+/** Small round photos, one over the other, for the bottom of a card. */
+export function Faces({ people, className }: { people: Person[]; className?: string }) {
+  const shown = people.slice(0, people.length > 5 ? 4 : 5);
+  const names = people.map(nameOf).join(", ");
+  return (
+    <span className={cn("flex items-center", className)} role="img" aria-label={names} title={names}>
+      <span className="flex -space-x-2 rtl:space-x-reverse">
+        {shown.map((p) => (
+          <PersonPhoto key={p.id} person={p} className="h-7 w-7 text-[11px] ring-2 ring-surface" />
+        ))}
+      </span>
+      {people.length > shown.length && <span className="ms-2 text-xs font-semibold text-fg/65">{people.length - shown.length}+</span>}
     </span>
   );
 }

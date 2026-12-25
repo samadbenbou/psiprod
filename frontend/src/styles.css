@@ -382,3 +382,6 @@ body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-butto
   html:is(.keyboard, .app-typing) [data-fit] .editor-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   html:is(.keyboard, .app-typing) [data-fit] .editor-tools > * { flex-shrink: 0; }
 }
+
+/* Calendar on phones: days of the other months, hatched. */
+.day-off { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-fg) 11%, transparent) 0 1px, transparent 1px 5px); }

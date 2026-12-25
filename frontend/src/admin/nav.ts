@@ -13,6 +13,9 @@ export const URGENT_BADGES: readonly NavBadge[] = ["messages", "chat", "tickets"
 /** How many people are waiting for the team: the red circle on Admin in the mobile app. */
 export const waiting = (counts: Partial<Record<NavBadge, number>>) => URGENT_BADGES.reduce((n, b) => n + (counts[b] ?? 0), 0);
 
+/** Pages outside of the admin. On the web, they are not in its router. */
+export const isOutside = (to: string) => !to.startsWith("/admin");
+
 export type NavItem = { to: string; label: string; icon: string; section: Section; end?: boolean; feature?: string; keywords?: string; badge?: NavBadge };
 export type NavGroup = { id: string; title?: string; items: NavItem[] };
 
@@ -21,6 +24,7 @@ export const NAV: NavGroup[] = [
     id: "overview",
     items: [
       { to: "/admin", label: "Tableau de bord", icon: "dashboard", section: "open", end: true, keywords: "dashboard home overview" },
+      { to: "/chat", label: "Chat de l'équipe", icon: "chat", section: "open", keywords: "team chat messages channels canaux messagerie collègues clickup slack الفريق دردشة" },
       { to: "/admin/analytics", label: "Analytics", icon: "activity", section: "analytics", feature: "analytics", keywords: "visitors traffic pageviews audience" },
       // Part of the dashboard page (DashboardPage.tsx).
       { to: "/admin#statistics", label: "Statistiques", icon: "bars", section: "reports", feature: "biz", keywords: "statistics reports revenue charts" },

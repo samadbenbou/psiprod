@@ -3,6 +3,7 @@ import { translator } from "./lang";
 export const useSuiteT = translator({
   Mail: ["Mail", "البريد"],
   Calendar: ["Agenda", "التقويم"],
+  "Team chat": ["Chat de l'équipe", "دردشة الفريق"],
   Contacts: ["Contacts", "جهات الاتصال"],
   Close: ["Fermer", "إغلاق"],
   Cancel: ["Annuler", "إلغاء"],

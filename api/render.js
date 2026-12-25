@@ -344,7 +344,7 @@ export default async function handler(req, res) {
   const host = (header(req, 'x-forwarded-host') || header(req, 'host') || '').split(',')[0].split(':')[0].trim().toLowerCase();
 
   // ---- Calendar (calendar.psiprod.com, or /calendar on any domain) and its public pages. Same rules as frontend/src/lib/surface.ts.
-  const calendarApp = segments[0] === 'calendar' || (host.startsWith('calendar.') && !['mail', 'webmail'].includes(segments[0]));
+  const calendarApp = segments[0] === 'calendar' || (host.startsWith('calendar.') && !['mail', 'webmail', 'chat'].includes(segments[0]));
   const calendarTitle = /** @type {Record<string, string>} */ ({ book: 'PSIPROD | Rendez-vous', booking: 'PSIPROD | Rendez-vous', rsvp: 'PSIPROD | Invitation' })[segments[0]] || (calendarApp ? 'PSIPROD Calendar' : '');
   if (calendarTitle) {
     res.statusCode = 200;
@@ -353,6 +353,17 @@ export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', `<title>${calendarTitle}</title><meta name="robots" content="noindex, nofollow">`));
+    return;
+  }
+
+  // ---- Chat of the team (/chat on any domain).
+  if (segments[0] === 'chat') {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', '<title>PSIPROD Chat</title><meta name="robots" content="noindex, nofollow">'));
     return;
   }
 
