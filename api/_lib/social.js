@@ -457,6 +457,7 @@ export async function socialAdminRoute(req, res, me, seg, method) {
         await saveKey(key);
       } catch (e) {
         if (!(e instanceof NetworkError)) throw e;
+        console.error('PSIPROD Zernio key refused:', e.status, e.code, clip(e.message, 200));
         fail(422, e.message === 'zernio_key' || e.status === 401 || e.status === 403 ? 'social_zernio_key' : 'social_failed', { detail: clip(e.message, 200) });
       }
       await logActivity(me, 'updated', 'social', null, 'Zernio');
