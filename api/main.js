@@ -46,6 +46,7 @@ import { calendarAdminRoute, calendarRoute } from './_lib/calendar.js';
 import { cookiesAdminRoute, couponsAdminRoute, popupAdminRoute, referralPublicRoute, referralsAdminRoute } from './_lib/promo-admin.js';
 import { leadsAdminRoute, popupRoute, unsubscribeRoute } from './_lib/promo-leads.js';
 import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
+import { INDEXED, announceChanges, sitemapPages } from './_lib/sitemap.js';
 import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
 
@@ -320,9 +321,15 @@ async function route(req, res) {
         }
         if (method === 'POST' && id === null) {
           if (def.no_create) fail(405, 'method_not_allowed');
-          return sendJson(res, 201, { item: await createRow(res2, input) });
+          const item = await createRow(res2, input);
+          if (INDEXED.has(res2)) announceChanges();
+          return sendJson(res, 201, { item });
         }
-        if ((method === 'PUT' || method === 'PATCH') && id !== null) return sendJson(res, 200, { item: await updateRow(res2, id, input) });
+        if ((method === 'PUT' || method === 'PATCH') && id !== null) {
+          const item = await updateRow(res2, id, input);
+          if (INDEXED.has(res2)) announceChanges();
+          return sendJson(res, 200, { item });
+        }
         if (method === 'DELETE' && id !== null) {
           await deleteRow(res2, id);
           return sendJson(res, 200, { ok: true });
@@ -338,24 +345,12 @@ async function route(req, res) {
 /** Dynamic XML sitemap with hreflang alternates. */
 async function sitemap(req, res) {
   const origin = originOf(req);
-  const paths = ['', '/about', '/team', '/services', '/works', '/productions', '/artists', '/blog', '/careers', '/clients', '/contact', '/order', '/support'];
-  try {
-    const add = async (/** @type {string} */ sql, /** @type {string} */ prefix) => {
-      for (const r of await rows(sql)) paths.push(prefix + encodeURIComponent(r.slug));
-    };
-    await add('SELECT slug FROM services WHERE active = true AND noindex = false ORDER BY sort', '/services/');
-    await add('SELECT slug FROM projects WHERE active = true AND noindex = false ORDER BY sort', '/works/');
-    await add('SELECT slug FROM productions WHERE active = true AND noindex = false ORDER BY sort', '/productions/');
-    await add('SELECT slug FROM posts WHERE active = true AND noindex = false ORDER BY published_at DESC NULLS LAST', '/blog/');
-    await add('SELECT slug FROM jobs WHERE active = true AND noindex = false AND (deadline IS NULL OR deadline >= CURRENT_DATE) ORDER BY sort', '/careers/');
-    await add('SELECT slug FROM pages WHERE active = true AND noindex = false ORDER BY sort', '/');
-  } catch {
-    /* no database yet: static pages only */
-  }
+  const pages = await sitemapPages();
+  announceChanges(); // content added by an update of the website
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
-  for (const p of paths) {
+  for (const { path: p, lastmod } of pages) {
     for (const l of LANGS) {
-      xml += `  <url><loc>${escapeHtml(`${origin}/${l}${p}`)}</loc>`;
+      xml += `  <url><loc>${escapeHtml(`${origin}/${l}${p}`)}</loc>${lastmod && `<lastmod>${lastmod}</lastmod>`}`;
       for (const alt of LANGS) xml += `<xhtml:link rel="alternate" hreflang="${alt}" href="${escapeHtml(`${origin}/${alt}${p}`)}"/>`;
       xml += '</url>\n';
     }

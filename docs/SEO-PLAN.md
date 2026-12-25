@@ -133,6 +133,15 @@ To check over time: drone rules (a 2025 draft decree was not in force in Decembe
 - `api/render.js` also writes the text of each page in the HTML (`api/_lib/page-html.js`), for robots without JavaScript.
 - Addresses of the former WordPress site (`/category/…`, `/author/…`, `/2025/01/07`, articles at the root) lead to the blog (301).
 
+### Telling search engines about new pages
+
+- `/sitemap.xml` gives the date of the last change of each page (`api/_lib/sitemap.js`): Google uses it to choose what to visit again.
+- Pages added or changed in /admin, or by an update of the website, are sent to IndexNow (Bing and others). The key file
+  `frontend/public/<key>.txt` must stay online. In the logs: "PSIPROD IndexNow".
+- Google offers no way to do this for articles: its Indexing API is for job offers and live videos only. "Demander une indexation" in
+  Search Console is manual and optional.
+- `google5967d3131433f84f.html` and `BingSiteAuth.xml` prove that the site is ours. Do not delete them.
+
 ## 4. The nine articles
 
 | # | Slug (shared by FR/EN/AR) | FR title | Primary keyword FR | Service | Published |
