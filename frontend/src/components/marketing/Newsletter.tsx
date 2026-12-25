@@ -44,7 +44,7 @@ export function NewsletterBand({ className = "" }: { className?: string }) {
     // minmax(0, …) columns + a w-full input: the e-mail field's intrinsic width must not widen the band on small phones.
     <div className={cn("grid grid-cols-1 gap-6 rounded-[24px] border border-white/10 bg-white/[0.03] p-5 min-[375px]:p-6 sm:gap-8 sm:rounded-[28px] sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16", className)}>
       <div className="min-w-0">
-        <h3 className="display break-words text-[clamp(1.8rem,3.2vw,2.8rem)]">{t("newsletter.title")}</h3>
+        <p className="display break-words text-[clamp(1.8rem,3.2vw,2.8rem)]">{t("newsletter.title")}</p>
         <p className="mt-3 max-w-md text-white/60">{t("newsletter.text")}</p>
       </div>
       <form onSubmit={submit} noValidate className="min-w-0">

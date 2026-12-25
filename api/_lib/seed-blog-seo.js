@@ -902,7 +902,7 @@ Yes. We deliver subtitled or voiced versions in French, Arabic, Darija or Englis
 
 Le Maroc offre une densité de décors rare à quelques heures de route les uns des autres : côte atlantique et méditerranéenne, montagnes de l'Atlas, dunes et regs du Sahara, médinas des villes impériales, architecture Art déco et quartiers d'affaires de Casablanca, ports et kasbahs. Ouarzazate et ses studios, comme Aït-Ben-Haddou ou Essaouira, ont accueilli de nombreuses productions internationales, de Gladiator à Game of Thrones.
 
-S'y ajoutent des équipes techniques expérimentées, une forte habitude des tournages étrangers et un fuseau horaire proche de l'Europe : le pays vit à GMT+1 la majeure partie de l'année et revient à GMT pendant le Ramadan.
+S'y ajoutent des équipes techniques expérimentées, une forte habitude des tournages étrangers et un fuseau horaire proche de l'Europe : le pays est revenu à l'heure GMT en septembre 2026.
 
 Pour les films publicitaires et les tournages corporate, Casablanca est souvent le point de départ logique : aéroport international, hôtels, loueurs de matériel, studios et décors variés, de l'architecture coloniale du centre-ville aux tours de Casablanca Finance City et à la corniche d'Aïn Diab. Rabat, Tanger et Marrakech complètent l'offre urbaine, tandis que le sud concentre les grands espaces. Construire le plan de travail par zones géographiques limite les déplacements, qui restent l'un des principaux postes de coût et de fatigue pour les équipes.
 
@@ -987,7 +987,7 @@ Oui, le tournage professionnel dans l'espace public est encadré. Les lieux priv
 
 Morocco packs an unusual density of looks within a few hours' drive of each other: Atlantic and Mediterranean coastlines, the Atlas mountains, Saharan dunes and stony desert, the medinas of the imperial cities, Casablanca's Art Deco downtown and modern business districts, harbours and kasbahs. Ouarzazate and its studios, Aït-Ben-Haddou and Essaouira have hosted many international productions, from Gladiator to Game of Thrones.
 
-Add experienced technical crews, a long habit of hosting foreign shoots and a time zone close to Europe: the country runs on GMT+1 for most of the year and switches back to GMT during Ramadan.
+Add experienced technical crews, a long habit of hosting foreign shoots and a time zone close to Europe: the country returned to GMT in September 2026.
 
 For commercials and corporate shoots, Casablanca is often the logical base: an international airport, hotels, equipment rental houses, studios and varied backdrops, from the colonial-era architecture of the city centre to the towers of Casablanca Finance City and the Aïn Diab seafront. Rabat, Tangier and Marrakech complete the urban options, while the south offers the wide-open landscapes. Building the schedule by geographic zone keeps travel down, and travel remains one of the main sources of cost and fatigue for a crew.
 
@@ -1075,7 +1075,7 @@ Crews travel across the country, from Casablanca and Rabat to Marrakech, Ouarzaz
 
 يوفر المغرب تنوعاً نادراً في المشاهد على مسافة ساعات قليلة من بعضها: سواحل أطلسية ومتوسطية، وجبال الأطلس، وكثبان الصحراء وسهولها الحجرية، ومدن عتيقة في الحواضر التاريخية، ووسط الدار البيضاء بعمارته من طراز "آرت ديكو" وأحيائه التجارية الحديثة، وموانئ وقصبات. وقد استقبلت ورزازات واستوديوهاتها، وآيت بن حدو، والصويرة، إنتاجات دولية عديدة، من Gladiator إلى Game of Thrones.
 
-ويضاف إلى ذلك فرق تقنية متمرسة، وخبرة طويلة في استقبال التصوير الأجنبي، وتوقيت قريب من أوروبا، إذ يعتمد المغرب توقيت GMT+1 معظم أيام السنة ويعود إلى توقيت GMT خلال شهر رمضان.
+ويضاف إلى ذلك فرق تقنية متمرسة، وخبرة طويلة في استقبال التصوير الأجنبي، وتوقيت قريب من أوروبا، إذ عاد المغرب إلى توقيت GMT في سبتمبر 2026.
 
 وبالنسبة للوصلات الإشهارية وتصوير المؤسسات، تكون الدار البيضاء في الغالب نقطة الانطلاق المنطقية: مطار دولي، وفنادق، وشركات لكراء المعدات، واستوديوهات، وفضاءات متنوعة تمتد من العمارة الكولونيالية في وسط المدينة إلى أبراج القطب المالي للدار البيضاء وكورنيش عين الذياب. وتكمل الرباط وطنجة ومراكش العرض الحضري، بينما يزخر الجنوب بالفضاءات الواسعة. وتنظيم خطة العمل حسب المناطق الجغرافية يقلّص التنقلات، التي تبقى من أهم مصادر التكلفة والإرهاق بالنسبة للفرق.
 
@@ -2645,4 +2645,14 @@ Yes. Our event projects have taken us to Khouribga and Riyadh, among other place
 نعم، فقد قادتنا مشاريعنا في الفعاليات إلى خريبكة والرياض وغيرهما، فأخبرنا بمكان تنظيم حدثك.`,
     },
   },
+];
+
+/**
+ * Sentence of the filming guide before Morocco went back to GMT (20 September 2026), and its replacement.
+ * @type {Array<['fr' | 'en' | 'ar', string, string]>}
+ */
+export const TIME_ZONE_FIX = [
+  ["fr", "le pays vit à GMT+1 la majeure partie de l'année et revient à GMT pendant le Ramadan.", "le pays est revenu à l'heure GMT en septembre 2026."],
+  ["en", "the country runs on GMT+1 for most of the year and switches back to GMT during Ramadan.", "the country returned to GMT in September 2026."],
+  ["ar", "إذ يعتمد المغرب توقيت GMT+1 معظم أيام السنة ويعود إلى توقيت GMT خلال شهر رمضان.", "إذ عاد المغرب إلى توقيت GMT في سبتمبر 2026."],
 ];

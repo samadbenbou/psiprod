@@ -45,7 +45,7 @@ function ArtistCard({ artist, index }: { artist: Artist; index: number }) {
 export default function Artists() {
   const { t } = useI18n();
   const { artists } = useSiteData();
-  useTitle(t("nav.artists"));
+  useTitle(t("meta.artists.title") || t("nav.artists"));
   return (
     <>
       <PageHero label={t("artists.hero.label")} title={t("artists.hero.title")} text={t("artists.hero.text")} />

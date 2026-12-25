@@ -115,7 +115,7 @@ const MOROCCO_AREAS = [cityArea('Casablanca'), cityArea('Marrakech'), { '@type':
 
 /** Texts shown at the top of each page (frontend/src/pages): heading and introduction. */
 const HERO_TEXTS = /** @type {Record<string, [string[], string[]]>} */ ({
-  '': [['home.hero.line1', 'home.hero.line2', 'home.hero.line3'], ['home.hero.text', 'home.overview.text']],
+  '': [['home.hero.eyebrow', 'home.hero.line1', 'home.hero.line2', 'home.hero.line3'], ['home.hero.text', 'home.overview.text']],
   about: [['about.hero.title'], ['about.hero.text', 'about.story.text', 'about.vision.text', 'about.mission.text']],
   team: [['team.hero.title'], ['team.hero.text']],
   services: [['services.hero.title'], ['services.hero.text']],
@@ -123,6 +123,11 @@ const HERO_TEXTS = /** @type {Record<string, [string[], string[]]>} */ ({
   contact: [['contact.hero.title'], ['contact.hero.text']],
   blog: [['blog.hero.title'], ['blog.hero.text']],
   support: [['support.title'], ['support.text']],
+  clients: [['clientspage.hero.title'], []],
+  productions: [['productions.hero.title'], ['productions.hero.text']],
+  artists: [['artists.hero.title'], ['artists.hero.text']],
+  careers: [['careers.hero.title'], ['careers.hero.text']],
+  order: [['order.title'], []],
 });
 
 /** Contract type (admin) => schema.org employmentType. */
@@ -403,10 +408,10 @@ export default async function handler(req, res) {
   const detail = slug !== '' && status === 200 ? DETAILS[page] : undefined;
   const custom = page !== '' && !PAGES.includes(page) && slug === '';
   const textKeys = ['meta.home.title', 'meta.home.description'];
-  if (PAGES.includes(page)) textKeys.push(`meta.${page}.title`, `meta.${page}.description`);
+  if (PAGES.includes(page)) textKeys.push(`meta.${page}.title`, `meta.${page}.description`, `nav.${page}`);
   if (page === 'productions' && slug !== '') textKeys.push('productions.videos');
   if (slug === '' && HERO_TEXTS[page]) textKeys.push(...HERO_TEXTS[page].flat());
-  textKeys.push('nav.services', 'nav.blog', 'nav.contact', 'nav.works', 'common.related_works', 'common.guides');
+  textKeys.push('services.h1_place', 'nav.services', 'nav.blog', 'nav.contact', 'nav.works', 'common.related_works', 'common.guides');
   let sql = `SELECT (SELECT json_object_agg("key", json_build_object('en', en, 'fr', fr, 'ar', ar)) FROM texts WHERE "key" = ANY($1::text[])) AS texts,
                     (SELECT json_object_agg("key", value) FROM settings WHERE "key" = ANY($2::text[])) AS settings`;
   // Links of every page: the services, the landing pages (pages with a cover) and the latest articles; then the list of a list page.
@@ -720,7 +725,7 @@ export default async function handler(req, res) {
     if (page === '') graph.push({ '@type': 'WebSite', '@id': websiteId, url: `${origin}/`, name: siteName, inLanguage: LANGS, publisher: { '@id': orgId } });
     /** @type {any[]} */
     const crumbs = [{ '@type': 'ListItem', position: 1, name: siteName, item: `${origin}/${lang}` }];
-    if (page !== '') crumbs.push({ '@type': 'ListItem', position: 2, name: sectionName || page, item: `${origin}/${lang}/${encodeURIComponent(page)}` });
+    if (page !== '') crumbs.push({ '@type': 'ListItem', position: 2, name: text(`nav.${page}`) || sectionName || page, item: `${origin}/${lang}/${encodeURIComponent(page)}` });
     if (slug !== '' && item) crumbs.push({ '@type': 'ListItem', position: 3, name: tf(item, 'title'), item: pageUrl });
     graph.push({
       '@type': slug !== '' ? 'WebPage' : PAGE_TYPES[page] || 'WebPage',
@@ -756,6 +761,10 @@ export default async function handler(req, res) {
     `<meta property="og:image" content="${escapeHtml(image)}">` +
     `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}">` +
     `<meta property="og:locale" content="${LOCALES[lang]}">`;
+  // The large image of the home page, asked for before the scripts run (same srcset and sizes as Hero.tsx).
+  if (page === '' && status === 200)
+    head +=
+      '<link rel="preload" as="image" fetchpriority="high" href="/media/brand/mark-3d.webp" imagesrcset="/media/brand/mark-3d-640.webp 640w, /media/brand/mark-3d-960.webp 960w, /media/brand/mark-3d.webp 1286w" imagesizes="(min-width: 1024px) 44vw, (min-width: 640px) 62vw, 85vw">';
   for (const l of LANGS) if (l !== lang) head += `<meta property="og:locale:alternate" content="${LOCALES[l]}">`;
   if (ogType === 'article' && item) {
     if (item.published_at || item.created_at) head += `<meta property="article:published_time" content="${escapeHtml(str(item.published_at || item.created_at).slice(0, 10))}">`;
@@ -802,7 +811,7 @@ export default async function handler(req, res) {
       pageHtml({
         lang,
         siteName,
-        title: item ? tf(item, 'title') : (heroTexts?.[0] || []).map(text).filter(Boolean).join(' ') || sectionName || title,
+        title: item ? [tf(item, 'title'), page === 'services' ? text('services.h1_place') : ''].filter(Boolean).join(' ') : (heroTexts?.[0] || []).map(text).filter(Boolean).join(' ') || sectionName || title,
         intro: plain(intro),
         image: item ? abs(str(item.cover || item.image)) : '',
         body: item ? [tf(item, 'body'), tf(item, 'requirements'), tf(item, 'benefits')].filter(Boolean).join('\n\n') : (heroTexts?.[1] || []).map(text).filter(Boolean).join('\n\n'),

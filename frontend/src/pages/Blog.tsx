@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router";
 import { CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
 import { Cover } from "../components/Cover";
 import { ArticleBlockView } from "../components/ArticleBlockView";
-import { ArrowUpRight } from "../components/Icons";
+import { ArrowUpRight, SocialIcon } from "../components/Icons";
 import { FadeUp, RevealText } from "../components/Reveal";
 import { useLenis } from "../components/SmoothScroll";
 import { ShareButtons } from "../components/marketing/Share";
@@ -44,7 +44,7 @@ function PostMeta({ post, className = "" }: { post: Post; className?: string }) 
 
 /* ------------------------------------------------------------ cards */
 
-export function PostCard({ post, index = 0, className = "" }: { post: Post; index?: number; className?: string }) {
+export function PostCard({ post, index = 0, className = "", heading: Heading = "h3" }: { post: Post; index?: number; className?: string; heading?: "h2" | "h3" }) {
   const { tf, t, path } = useI18n();
   const { services } = useSiteData();
   const service = services.find((s) => s.id === post.service_id);
@@ -59,7 +59,7 @@ export function PostCard({ post, index = 0, className = "" }: { post: Post; inde
         </div>
         <div className="mt-5 flex flex-1 flex-col">
           <PostMeta post={post} />
-          <h3 className="mt-2 text-xl font-semibold leading-snug transition-colors group-hover:text-brand sm:text-2xl">{tf(post, "title")}</h3>
+          <Heading className="mt-2 text-xl font-semibold leading-snug transition-colors group-hover:text-brand sm:text-2xl">{tf(post, "title")}</Heading>
           <p className="mt-3 line-clamp-3 rtl:leading-[1.75] text-white/55">{tf(post, "excerpt")}</p>
           <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">
             {t("blog.read")}
@@ -106,7 +106,7 @@ export default function Blog() {
   const { posts, services } = useSiteData();
   const [filter, setFilter] = useState<number | null>(null);
   const [q, setQ] = useState("");
-  useTitle(t("nav.blog"));
+  useTitle(t("meta.blog.title") || t("nav.blog"));
   const categories = useMemo(() => services.filter((s) => posts.some((p) => p.service_id === s.id)), [services, posts]);
   const needle = fold(q.trim());
   const searching = !!needle || filter !== null;
@@ -168,7 +168,7 @@ export default function Blog() {
         ) : (
           <div className="grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((p, i) => (
-              <PostCard key={p.id} post={p} index={i} />
+              <PostCard key={p.id} post={p} index={i} heading="h2" />
             ))}
           </div>
         )}
@@ -188,10 +188,35 @@ function ReadingProgress({ target }: { target: RefObject<HTMLElement | null> }) 
   return <motion.div aria-hidden="true" style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-brand rtl:origin-right" />;
 }
 
+/** Invitation to ask for a quote, right after the text of an article. */
+function QuoteBox({ whatsapp }: { whatsapp?: string }) {
+  const { t, path } = useI18n();
+  return (
+    <FadeUp>
+      <aside className="mt-10 rounded-[22px] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+        <p className="text-2xl font-semibold leading-tight">{t("blog.cta_title")}</p>
+        <p className="mt-3 text-white/70">{t("blog.cta_text")}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to={path("/contact")} className="btn btn-primary group">
+            {t("blog.cta_button")}
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45 rtl:-scale-x-100" />
+          </Link>
+          {whatsapp && (
+            <a href={`https://wa.me/${String(whatsapp).replace(/[^\d]/g, "")}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
+              <SocialIcon name="whatsapp" className="h-4 w-4" />
+              WhatsApp
+            </a>
+          )}
+        </div>
+      </aside>
+    </FadeUp>
+  );
+}
+
 export function BlogPost() {
   const { slug } = useParams();
   const { t, tf, path, lang } = useI18n();
-  const { posts, services } = useSiteData();
+  const { posts, services, settings } = useSiteData();
   const lenis = useLenis();
   const articleRef = useRef<HTMLElement>(null);
   const post = posts.find((p) => p.slug === slug);
@@ -309,6 +334,8 @@ export function BlogPost() {
                 </FadeUp>
               );
             })}
+
+            <QuoteBox whatsapp={settings.whatsapp} />
 
             {tags.length > 0 && (
               <div className="pt-8">

@@ -121,6 +121,14 @@ export default [
   "size": 13836
  },
  {
+  "path": "/media/brand/mark-3d-640.webp",
+  "size": 55488
+ },
+ {
+  "path": "/media/brand/mark-3d-960.webp",
+  "size": 105456
+ },
+ {
   "path": "/media/brand/mark-3d.webp",
   "size": 176948
  },
