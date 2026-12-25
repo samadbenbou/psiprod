@@ -23,19 +23,15 @@ import { SidebarContent, SyncCard } from "./Sidebar";
 import { useT } from "./strings";
 import TaskModal from "./TaskModal";
 import { TasksView } from "./TasksView";
+import type { YearSteps } from "./YearView";
 import { taskPrefs } from "./task-prefs";
 import { TimeGrid, eventTitle, type Move } from "./TimeGrid";
 import { DAY, MINUTE, addMonths, dateText, fmt, fromWall, hm, parseWall, startOfDay, startOfMonth, startOfWeek, toWall, wallText } from "./time";
 import type { CalItem, CalSettings, Calendar, EventKind, MailResult, Me, Prefill, View } from "./types";
 import { useReminders } from "./useReminders";
 
-const VIEWS: [View, string, string][] = [
-  ["day", "Day", "d"],
-  ["week", "Week", "w"],
-  ["month", "Month", "m"],
-  ["agenda", "Agenda", "a"],
-  ["tasks", "Tasks", ""],
-];
+/** The calendar is a month. The other views have no button any more: on computers, these keys still open them. */
+const KEYS: Record<string, View> = { d: "day", w: "week", m: "month", a: "agenda" };
 
 /** Same margins as the messages of Mail, so that nothing moves between the two apps. */
 const MAIN = "flex min-h-0 flex-1 flex-col px-4 pb-4 lg:px-10 lg:pb-8";
@@ -113,13 +109,13 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const [params, setParams] = useSearchParams();
   const [now, setNow] = useState(() => toWall(Date.now(), tz));
   const asked = params.get("view");
-  const viewOf = (v: string | null): View => VIEWS.find(([x]) => x === v)?.[0] ?? (window.innerWidth < 1024 && s.default_view === "week" ? "month" : s.default_view);
+  const viewOf = (v: string | null): View => (v === "tasks" ? "tasks" : "month");
   const [view, setViewState] = useState<View>(() => viewOf(asked));
   // The Calendar and Tasks buttons of the mobile app change the address while this page stays open.
   const [seen, setSeen] = useState(asked);
   if (asked !== seen) {
     setSeen(asked);
-    if (asked || view === "tasks") setViewState(viewOf(asked));
+    if (asked !== view && (asked || view === "tasks")) setViewState(viewOf(asked));
   }
   const [anchor, setAnchor] = useState(() => parseWall(params.get("date") || "") || startOfDay(toWall(Date.now(), tz)));
   const [items, setItems] = useState<CalItem[]>([]);
@@ -214,7 +210,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       p.delete("day");
       return p;
     }, { replace: true });
-    setViewState("day");
+    setViewState("month");
     setAnchor(startOfDay(day));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day]);
@@ -238,19 +234,30 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [google]);
 
-  const setView = (v: View) => setViewState(v);
+  // The years, opened from the title of the month.
+  const [years, setYears] = useState(false);
+  const yearSteps = useRef<YearSteps>(null);
+  const inYears = years && view === "month";
+  const setView = (v: View) => {
+    setYears(false);
+    setViewState(v);
+  };
   const wide = useWide();
-  const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={() => today()} />;
+  const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} years={inYears} onYears={() => setYears(!years)} onPick={setAnchor} onToday={() => today()} />;
   // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
   const simple = inApp && view === "tasks";
-  const views = VIEWS.filter(([v]) => !inApp || v !== "tasks").map(([v, label]) => [v, t(label)] as const);
+  // On the web, the tasks are a page of the calendar.
+  const pages = [["month", t("Calendar")], ["tasks", t("Tasks")]] as const;
   const boss = !!me.user.boss;
   // The others only receive their own tasks: there is nothing to choose.
   const [mine, setMine] = useState(() => boss && taskPrefs().mine);
   // Another month opens on its first day, the current one on today.
   const monthDay = (m: number) => (m === startOfMonth(now) ? startOfDay(now) : m);
-  const step = (n: number) => setAnchor((a) => (view === "month" ? monthDay(addMonths(startOfMonth(a), n)) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
-  const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
+  const step = (n: number) => (inYears ? yearSteps.current?.(n) : setAnchor((a) => (view === "month" ? monthDay(addMonths(startOfMonth(a), n)) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS))));
+  const today = () => {
+    setYears(false);
+    setAnchor(startOfDay(toWall(Date.now(), tz)));
+  };
   const openDay = (d: number) => {
     setAnchor(d);
     setView("day");
@@ -335,8 +342,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   // Keyboard: the usual letters of web calendars.
   const keys = useRef<(k: string) => void>(() => {});
   keys.current = (k) => {
-    const v = VIEWS.find((x) => x[2] === k);
-    if (v) setView(v[0]);
+    if (KEYS[k]) wide && setView(KEYS[k]);
     else if (k === "t") today();
     else if (k === "n" || k === "c") newEvent();
     else if (k === "j" || k === "ArrowRight") step(lang === "ar" && k !== "j" ? -1 : 1);
@@ -369,6 +375,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
+            reading={inYears}
             cta={view === "tasks" ? {
               label: t("New task"),
               icon: "plus",
@@ -394,15 +401,15 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               wide && (
                 <>
                   {view !== "tasks" && <Steps onStep={step} onToday={today} />}
-                  {!simple && <ViewTabs views={views} view={view} onChange={setView} />}
+                  {!inApp && <ViewTabs views={pages} view={view} onChange={setView} />}
                 </>
               )
             }
             tabs={
               simple ? boss && (
                 <HeaderTabs label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => setMine(v === "mine")} />
-              ) : (
-                <HeaderTabs label={t("View")} tabs={views} value={view} onChange={setView} />
+              ) : !inApp && (
+                <HeaderTabs label={t("View")} tabs={pages} value={view === "tasks" ? view : "month"} onChange={setView} />
               )
             }
             settings={{
@@ -438,12 +445,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       >
         <main className={MAIN} aria-busy={state === "loading"}>
           <section className={cn(view !== "month" && cardCls, CARD, "flex flex-col")}>
-          {!wide && view !== "tasks" && view !== "month" && (
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">
-              <div className="min-w-0">{period}</div>
-              <Steps onStep={step} onToday={today} />
-            </div>
-          )}
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -457,7 +458,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           {view === "tasks" ? (
             <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onEdit={edit} onChanged={refresh} />
           ) : view === "month" ? (
-            <MonthView people={me.people} day={anchor} weekStart={s.week_start} items={placed} calendars={me.calendars} now={now} loading={state === "loading"} onStep={step} onCreate={(d) => (d === startOfDay(now) ? newEvent() : newEvent(parseWall(`${dateText(d)}T${s.work_start}`)))} onOpen={(e) => setDialog({ type: "open", e })} onDay={setAnchor} onChanged={refresh} />
+            <MonthView year={inYears} onYear={setYears} steps={yearSteps} onMonth={(m) => (setYears(false), setAnchor(monthDay(m)))} people={me.people} day={anchor} weekStart={s.week_start} items={placed} calendars={me.calendars} now={now} loading={state === "loading"} onStep={step} onCreate={(d) => (d === startOfDay(now) ? newEvent() : newEvent(parseWall(`${dateText(d)}T${s.work_start}`)))} onOpen={(e) => setDialog({ type: "open", e })} onDay={setAnchor} onChanged={refresh} />
           ) : view === "agenda" ? (
             state === "loading" && !placed.length ? <div className="grid flex-1 place-items-center"><Spinner /></div> : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
           ) : (
@@ -496,7 +497,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 }
 
 /** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
-function ViewTabs({ views, view, onChange }: { views: (readonly [View, string])[]; view: View; onChange: (v: View) => void }) {
+function ViewTabs({ views, view, onChange }: { views: readonly (readonly [View, string])[]; view: View; onChange: (v: View) => void }) {
   const t = useT();
   return (
     <div role="group" aria-label={t("View")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 bg-surface p-1">
@@ -523,7 +524,7 @@ function Steps({ onStep, onToday }: { onStep: (n: number) => void; onToday: () =
 }
 
 /** "December 2026 ▾": opens a small month to pick a date. */
-function Period({ view, from, anchor, now, first, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onToday: () => void }) {
+function Period({ view, from, anchor, now, first, years, onYears, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; years: boolean; onYears: () => void; onPick: (d: number) => void; onToday: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const wide = useWide();
@@ -539,11 +540,12 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
       <button
         type="button"
         onClick={(e) => {
+          if (view === "month") return onYears();
           const r = e.currentTarget.getBoundingClientRect();
           setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
           setOpen(!open);
         }}
-        aria-expanded={open}
+        aria-expanded={open || years}
         className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
       >
         {view === "day" && !wide ? (
@@ -558,7 +560,7 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
             <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
           </>
         )}
-        <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
+        <I n="chevronDown" className={cn("h-4 w-4 shrink-0 text-fg/45 transition-transform", years && "rotate-180")} />
       </button>
       {open && (
         <div style={at} className="fixed z-40 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm font-normal tracking-normal shadow-xl">

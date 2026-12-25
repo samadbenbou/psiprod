@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -11,6 +11,7 @@ import { eventTitle } from "./TimeGrid";
 import { DAY, dateText, fmt, hm, startOfDay, startOfMonth, startOfWeek } from "./time";
 import { Faces, whoOf } from "./People";
 import type { Calendar, Person } from "./types";
+import { YearView, type YearSteps } from "./YearView";
 
 /** A finger that goes this far sideways over the month changes it. */
 const SWIPE_PX = 50;
@@ -19,7 +20,7 @@ const DOTS = 3;
 const NAMES = 2;
 
 /** The month, and what is planned on the chosen day: under it on phones, beside it on computers. */
-export function MonthView({ day, weekStart, items, calendars, people, now, loading, onDay, onStep, onCreate, onOpen, onChanged }: { day: number; weekStart: number; items: Placed[]; calendars: Calendar[]; people: Person[]; now: number; loading: boolean; onDay: (day: number) => void; onStep: (n: number) => void; onCreate: (day: number) => void; onOpen: (e: Placed) => void; onChanged: () => void }) {
+export function MonthView({ day, weekStart, items, calendars, people, now, loading, year, onYear, steps, onMonth, onDay, onStep, onCreate, onOpen, onChanged }: { day: number; weekStart: number; items: Placed[]; calendars: Calendar[]; people: Person[]; now: number; loading: boolean; /** The years are shown in place of the month. */ year: boolean; onYear: (open: boolean) => void; steps: Ref<YearSteps>; onMonth: (month: number) => void; onDay: (day: number) => void; onStep: (n: number) => void; onCreate: (day: number) => void; onOpen: (e: Placed) => void; onChanged: () => void }) {
   const t = useT();
   const lang = useLang();
   const locale = LOCALES[lang];
@@ -46,16 +47,30 @@ export function MonthView({ day, weekStart, items, calendars, people, now, loadi
     onStep((dx < 0 ? 1 : -1) * (lang === "ar" ? -1 : 1));
   };
 
+  const bar = (
+    <div className="mb-3 flex shrink-0 items-center justify-between lg:hidden">
+      <Round icon="chevronLeft" label={t(year ? "Previous year" : "Previous month")} onClick={() => onStep(-1)} />
+      <h2 aria-live="polite">
+        <button type="button" aria-expanded={year} onClick={() => onYear(!year)} className="flex h-11 items-center gap-1.5 rounded-full px-4 text-lg font-semibold active:bg-fg/[0.06]">
+          <span className="inline-block first-letter:uppercase">{fmt(month, locale, { month: "long", year: "numeric" })}</span>
+          <I n="chevronDown" className={cn("h-4 w-4 text-fg/55 transition-transform", year && "rotate-180")} />
+        </button>
+      </h2>
+      <Round icon="chevronRight" label={t(year ? "Next year" : "Next month")} onClick={() => onStep(1)} />
+    </div>
+  );
+  if (year)
+    return (
+      <div className={cn("flex min-h-0 flex-1 flex-col lg:p-5", WIDE_CARD)}>
+        {bar}
+        <YearView value={month} now={now} first={weekStart} steps={steps} onPick={onMonth} />
+      </div>
+    );
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:gap-6 lg:overflow-visible lg:pb-0">
       <section className={cn("lg:flex lg:min-h-0 lg:flex-col lg:p-5", WIDE_CARD)}>
-        <div className="mb-3 flex items-center justify-between lg:hidden">
-          <Round icon="chevronLeft" label={t("Previous month")} onClick={() => onStep(-1)} />
-          <h2 className="text-lg font-semibold first-letter:uppercase" aria-live="polite">
-            {fmt(month, locale, { month: "long", year: "numeric" })}
-          </h2>
-          <Round icon="chevronRight" label={t("Next month")} onClick={() => onStep(1)} />
-        </div>
+        {bar}
         <div className="grid grid-cols-7">
           {days.slice(0, 7).map(({ d }) => (
             <div key={d} className="py-1.5 text-center text-xs font-medium text-fg/60">
