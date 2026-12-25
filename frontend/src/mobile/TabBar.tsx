@@ -52,7 +52,7 @@ export function TabBar({ current, onOpen }: { current: string; onOpen: (tab: Tab
                 </span>
               )}
             </span>
-            <span className="app-tab-name">{tr(t.label)}</span>
+            <span className="sr-only">{tr(t.label)}</span>
           </button>
         );
       })}
