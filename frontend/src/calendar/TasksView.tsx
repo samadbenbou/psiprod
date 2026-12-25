@@ -327,7 +327,9 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
   const steps = e.checklist ?? [];
   // The task a colleague added alone shows whose it is.
   const chosen = people.filter((p) => (e.team ? e.people?.includes(p.id) : p.id === e.organizer?.id && p.id !== me));
-  const [open, setOpen] = useState(!e.done);
+  const [open, setOpen] = useState(false);
+  const ticked = steps.filter((s) => s.done).length;
+  const note = [e.client_name, e.location].filter(Boolean).join(" · ") || e.description?.trim();
   const day = dueDay(e);
   const today = startOfDay(now);
   const when = day === today ? t("Today") : day === today + DAY ? t("Tomorrow") : fmt(day, locale, { weekday: "short", day: "numeric", month: "short", ...(new Date(day).getUTCFullYear() !== new Date(now).getUTCFullYear() ? { year: "numeric" } : {}) });
@@ -352,55 +354,71 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
   const touch = useTouch({ off, onHold: onPick, onSwipe: aside ? frames : undefined, onLeft: e.can_edit ? onDelete : undefined, onRight: canFinish && !e.done ? () => onCheck(null, true) : undefined });
   const name = eventTitle({ ...e, checklist: [] }, t);
   return (
-    <div className={cn("relative rounded-xl", touch.side === "left" && "bg-brand", touch.side === "right" && "bg-emerald-600")}>
+    <div className={cn("relative rounded-2xl", touch.side === "left" && "bg-brand", touch.side === "right" && "bg-emerald-600")}>
       {touch.side && (
         <span className={cn("absolute inset-y-0 flex items-center gap-2 px-5 text-sm font-semibold text-white", touch.side === "left" ? "right-0" : "left-0")} aria-hidden="true">
           <I n={touch.side === "left" ? "trash" : "check"} />
           {t(touch.side === "left" ? "Delete" : "Finish")}
         </span>
       )}
-      <article ref={touch.card} {...(aside ? both(aside, touch.on) : touch.on)} className={cn("relative touch-pan-y rounded-xl border border-fg/10 bg-surface p-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
+      <article ref={touch.card} {...(aside ? both(aside, touch.on) : touch.on)} className={cn("relative touch-pan-y rounded-2xl border border-fg/10 bg-surface p-3.5 ps-5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
         {/* While selecting, the whole card is one tick box. */}
-        {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-xl" />}
-        <div className="flex items-start gap-2.5">
+        {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-2xl" />}
+        <span className={cn("absolute inset-y-3 start-2 w-1 rounded-full", e.done ? "bg-[#0f7a4f]" : late ? "bg-brand" : day <= today ? "bg-[#f08c00]" : "bg-fg/25")} aria-hidden="true" />
+        <div className="flex items-start gap-3">
           {picked !== null ? (
-            <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-md border-2", picked ? "border-brand bg-brand text-white" : "border-fg/35")} aria-hidden="true">
-              {picked && <I n="check" className="h-3 w-3" />}
+            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border-2", picked ? "border-brand bg-brand text-white" : "border-fg/35")} aria-hidden="true">
+              {picked && <I n="check" className="h-4 w-4" />}
             </span>
           ) : canFinish ? (
-            <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy !== null} onClick={() => onCheck(null, !e.done)} className="group -m-2 grid h-9 w-9 shrink-0 place-items-center">
-              <span className={cn("grid h-5 w-5 place-items-center rounded-full border-2", e.done ? "border-brand bg-brand text-white" : "border-fg/35 text-transparent group-hover:border-brand group-hover:text-brand")}>
-                <I n="check" className="h-3 w-3" />
+            <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy !== null} onClick={() => onCheck(null, !e.done)} className="group -m-2 grid h-11 w-11 shrink-0 place-items-center">
+              <span className={cn("grid h-7 w-7 place-items-center rounded-full", e.done ? "bg-[#0f7a4f] text-white" : "border-2 border-fg/35 text-transparent group-hover:border-[#0f7a4f] group-hover:text-fg")}>
+                <I n="check" className="h-4 w-4" />
               </span>
             </button>
           ) : (
-            <CalIcon n="tasks" className="mt-0.5 h-4 w-4 shrink-0 text-fg/50" />
-          )}
-          <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-start">
-            <span className={cn("block break-words text-sm font-semibold hover:underline", e.done && "text-fg/55 line-through")}>{name}</span>
-            <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-fg/60">
-              <span className={cn("flex items-center gap-1 first-letter:uppercase", late && "font-semibold text-brand-600")}>
-                <I n="calendar" className="h-3 w-3" />
-                {when}
-                {!e.all_day && `, ${hm(e.from)}`}
-              </span>
-              {e.recurring && <span>{t("repeats")}</span>}
-              {chosen.length > 0 ? (
-                <PeopleLine people={chosen} />
-              ) : (
-                <span className="flex min-w-0 items-center gap-1">
-                  <I n={e.team ? "users" : "user"} className="h-3 w-3" />
-                  <span className="truncate">{t(e.team ? "Team" : "Personal")}</span>
-                </span>
-              )}
+            <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full", e.done ? "bg-[#0f7a4f] text-white" : "bg-fg/[0.08] text-fg/70")} aria-hidden="true">
+              {e.done ? <I n="check" className="h-4 w-4" /> : <CalIcon n="tasks" className="h-4 w-4" />}
             </span>
-          </button>
+          )}
+          <div className="min-w-0 flex-1">
+            <button type="button" onClick={onOpen} className="block w-full text-start">
+              <span className={cn("block break-words text-base font-semibold leading-6 hover:underline", e.done && "text-fg/55 line-through")}>{name}</span>
+              {note && <span className="block truncate text-sm text-fg/60">{note}</span>}
+              <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-fg/65">
+                {chosen.length > 0 ? (
+                  <PeopleLine people={chosen} />
+                ) : (
+                  <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-fg/[0.07] px-2.5 py-0.5 font-medium text-fg/80">
+                    <I n={e.team ? "users" : "user"} className="h-3.5 w-3.5" />
+                    <span className="truncate">{t(e.team ? "Team" : "Personal")}</span>
+                  </span>
+                )}
+                <span className={cn("inline-flex items-center gap-1.5", late && "font-semibold text-brand-600")}>
+                  <I n="clock" className="h-3.5 w-3.5" />
+                  <span className="first-letter:uppercase">
+                    {when}
+                    {!e.all_day && `, ${hm(e.from)}`}
+                  </span>
+                </span>
+                {e.recurring && <span>{t("repeats")}</span>}
+              </span>
+            </button>
+          </div>
           {steps.length > 0 && (
-            <button type="button" aria-expanded={open} aria-label={t("Checklist")} onClick={() => setOpen(!open)} className="-m-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-fg/50 hover:bg-fg/5 hover:text-fg">
+            <button type="button" aria-expanded={open} aria-label={`${t("Checklist")} ${ticked}/${steps.length}`} onClick={() => setOpen(!open)} className="-m-1.5 inline-flex h-10 shrink-0 items-center gap-1 rounded-lg px-2 text-[13px] font-medium tabular-nums text-fg/70 hover:bg-fg/5 hover:text-fg">
+              <span dir="ltr">
+                {ticked}/{steps.length}
+              </span>
               <I n="chevronDown" className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
             </button>
           )}
         </div>
+        {steps.length > 0 && (
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-fg/10" aria-hidden="true">
+            <div className={cn("h-full rounded-full transition-[width]", e.done ? "bg-[#0f7a4f]" : "bg-brand")} style={{ width: `${(ticked / steps.length) * 100}%` }} />
+          </div>
+        )}
         {steps.length > 0 && open && (
           <div className="mt-3 text-sm">
             <ChecklistView people={people} steps={steps} canCheck={!!e.can_check} busy={busy} me={me} onCheck={(s) => onCheck(s, !s.done)} />
