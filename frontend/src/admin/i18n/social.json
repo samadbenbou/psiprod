@@ -1,0 +1,652 @@
+{
+ "Réseaux sociaux": {
+  "fr": "Réseaux sociaux",
+  "en": "Social media",
+  "ar": "شبكات التواصل"
+ },
+ "Nouvelle publication": {
+  "fr": "Nouvelle publication",
+  "en": "New post",
+  "ar": "منشور جديد"
+ },
+ "Écrivez une fois, publiez sur tous vos comptes, maintenant ou à l’heure choisie.": {
+  "fr": "Écrivez une fois, publiez sur tous vos comptes, maintenant ou à l’heure choisie.",
+  "en": "Write once and publish to all your accounts, now or at the time you choose.",
+  "ar": "اكتب مرة واحدة وانشر على كل حساباتك، الآن أو في الوقت الذي تختاره."
+ },
+ "Publications": {
+  "fr": "Publications",
+  "en": "Posts",
+  "ar": "المنشورات"
+ },
+ "publications": {
+  "fr": "publications",
+  "en": "posts",
+  "ar": "منشورات"
+ },
+ "Publication": {
+  "fr": "Publication",
+  "en": "Post",
+  "ar": "منشور"
+ },
+ "Résultats": {
+  "fr": "Résultats",
+  "en": "Results",
+  "ar": "النتائج"
+ },
+ "Comptes": {
+  "fr": "Comptes",
+  "en": "Accounts",
+  "ar": "الحسابات"
+ },
+ "À reconnecter : {names}": {
+  "fr": "À reconnecter : {names}",
+  "en": "To reconnect: {names}",
+  "ar": "يجب إعادة ربط: {names}"
+ },
+ "Ouvrez l’onglet Comptes.": {
+  "fr": "Ouvrez l’onglet Comptes.",
+  "en": "Open the Accounts tab.",
+  "ar": "افتح تبويب الحسابات."
+ },
+ "Demandez au directeur marketing ou à un administrateur.": {
+  "fr": "Demandez au directeur marketing ou à un administrateur.",
+  "en": "Ask the marketing director or an administrator.",
+  "ar": "اطلب ذلك من مدير التسويق أو من مسؤول."
+ },
+ "Programmées": {
+  "fr": "Programmées",
+  "en": "Scheduled",
+  "ar": "مبرمجة"
+ },
+ "Programmée": {
+  "fr": "Programmée",
+  "en": "Scheduled",
+  "ar": "مبرمج"
+ },
+ "Publiées": {
+  "fr": "Publiées",
+  "en": "Published",
+  "ar": "منشورة"
+ },
+ "Publiée": {
+  "fr": "Publiée",
+  "en": "Published",
+  "ar": "منشور"
+ },
+ "Brouillons": {
+  "fr": "Brouillons",
+  "en": "Drafts",
+  "ar": "مسودات"
+ },
+ "À vérifier": {
+  "fr": "À vérifier",
+  "en": "To check",
+  "ar": "للمراجعة"
+ },
+ "En cours d’envoi": {
+  "fr": "En cours d’envoi",
+  "en": "Sending",
+  "ar": "جارٍ النشر"
+ },
+ "Publiée en partie": {
+  "fr": "Publiée en partie",
+  "en": "Partly published",
+  "ar": "نُشر جزئياً"
+ },
+ "Échec": {
+  "fr": "Échec",
+  "en": "Failed",
+  "ar": "فشل"
+ },
+ "À finir dans TikTok": {
+  "fr": "À finir dans TikTok",
+  "en": "Finish in TikTok",
+  "ar": "أكمله في تيك توك"
+ },
+ "Ce qui est déjà publié reste sur les réseaux : supprimez-le là-bas aussi.": {
+  "fr": "Ce qui est déjà publié reste sur les réseaux : supprimez-le là-bas aussi.",
+  "en": "What is already published stays on the networks: delete it there too.",
+  "ar": "ما نُشر يبقى على الشبكات: احذفه هناك أيضاً."
+ },
+ "Rien ici pour le moment": {
+  "fr": "Rien ici pour le moment",
+  "en": "Nothing here yet",
+  "ar": "لا شيء هنا حالياً"
+ },
+ "Aucune publication": {
+  "fr": "Aucune publication",
+  "en": "No posts yet",
+  "ar": "لا توجد منشورات"
+ },
+ "Commencez par connecter vos comptes dans l’onglet Comptes. Vous pouvez déjà préparer des brouillons.": {
+  "fr": "Commencez par connecter vos comptes dans l’onglet Comptes. Vous pouvez déjà préparer des brouillons.",
+  "en": "Start by connecting your accounts in the Accounts tab. You can already prepare drafts.",
+  "ar": "ابدأ بربط حساباتك في تبويب الحسابات. يمكنك تحضير مسودات من الآن."
+ },
+ "Sans texte": {
+  "fr": "Sans texte",
+  "en": "No text",
+  "ar": "بدون نص"
+ },
+ "Mois précédent": {
+  "fr": "Mois précédent",
+  "en": "Previous month",
+  "ar": "الشهر السابق"
+ },
+ "Mois suivant": {
+  "fr": "Mois suivant",
+  "en": "Next month",
+  "ar": "الشهر التالي"
+ },
+ "Rien de prévu ce mois-ci.": {
+  "fr": "Rien de prévu ce mois-ci.",
+  "en": "Nothing planned this month.",
+  "ar": "لا شيء مبرمج هذا الشهر."
+ },
+ "Vues": {
+  "fr": "Vues",
+  "en": "Views",
+  "ar": "المشاهدات"
+ },
+ "J’aime": {
+  "fr": "J’aime",
+  "en": "Likes",
+  "ar": "الإعجابات"
+ },
+ "Commentaires": {
+  "fr": "Commentaires",
+  "en": "Comments",
+  "ar": "التعليقات"
+ },
+ "Partages": {
+  "fr": "Partages",
+  "en": "Shares",
+  "ar": "المشاركات"
+ },
+ "Lecture des chiffres sur les réseaux…": {
+  "fr": "Lecture des chiffres sur les réseaux…",
+  "en": "Reading the numbers from the networks…",
+  "ar": "جارٍ قراءة الأرقام من الشبكات…"
+ },
+ "Publications faites depuis PSIPROD. LinkedIn et TikTok ne donnent pas ces chiffres.": {
+  "fr": "Publications faites depuis PSIPROD. LinkedIn et TikTok ne donnent pas ces chiffres.",
+  "en": "Posts made from PSIPROD. LinkedIn and TikTok do not give these numbers.",
+  "ar": "المنشورات التي نُشرت من PSIPROD. لينكدإن وتيك توك لا يوفران هذه الأرقام."
+ },
+ "{n} abonnés": {
+  "fr": "{n} abonnés",
+  "en": "{n} followers",
+  "ar": "{n} متابع"
+ },
+ "Pas encore de résultats": {
+  "fr": "Pas encore de résultats",
+  "en": "No results yet",
+  "ar": "لا توجد نتائج بعد"
+ },
+ "Les vues, j’aime et commentaires de vos publications s’afficheront ici.": {
+  "fr": "Les vues, j’aime et commentaires de vos publications s’afficheront ici.",
+  "en": "Views, likes and comments of your posts will show here.",
+  "ar": "ستظهر هنا مشاهدات وإعجابات وتعليقات منشوراتك."
+ },
+ "Par publication": {
+  "fr": "Par publication",
+  "en": "By post",
+  "ar": "حسب المنشور"
+ },
+ "Par compte": {
+  "fr": "Par compte",
+  "en": "By account",
+  "ar": "حسب الحساب"
+ },
+ "Facebook et Instagram": {
+  "fr": "Facebook et Instagram",
+  "en": "Facebook and Instagram",
+  "ar": "فيسبوك وإنستغرام"
+ },
+ "Vos pages Facebook et les comptes Instagram professionnels liés à ces pages.": {
+  "fr": "Vos pages Facebook et les comptes Instagram professionnels liés à ces pages.",
+  "en": "Your Facebook pages and the professional Instagram accounts linked to them.",
+  "ar": "صفحاتك على فيسبوك وحسابات إنستغرام المهنية المرتبطة بها."
+ },
+ "Votre chaîne : les vidéos y sont publiées en public.": {
+  "fr": "Votre chaîne : les vidéos y sont publiées en public.",
+  "en": "Your channel: videos are published publicly.",
+  "ar": "قناتك: تُنشر الفيديوهات للعموم."
+ },
+ "Le profil de la personne qui se connecte. La page entreprise demande d’abord l’accord de LinkedIn.": {
+  "fr": "Le profil de la personne qui se connecte. La page entreprise demande d’abord l’accord de LinkedIn.",
+  "en": "The profile of the person who connects. The company page first needs LinkedIn’s approval.",
+  "ar": "حساب الشخص الذي يقوم بالربط. صفحة الشركة تحتاج أولاً إلى موافقة لينكدإن."
+ },
+ "Les vidéos et photos arrivent en brouillon dans l’application TikTok, où vous les publiez.": {
+  "fr": "Les vidéos et photos arrivent en brouillon dans l’application TikTok, où vous les publiez.",
+  "en": "Videos and photos arrive as drafts in the TikTok app, where you publish them.",
+  "ar": "تصل الفيديوهات والصور كمسودات إلى تطبيق تيك توك، ومن هناك تنشرها."
+ },
+ "Retirer {name} ?": {
+  "fr": "Retirer {name} ?",
+  "en": "Remove {name}?",
+  "ar": "إزالة {name}؟"
+ },
+ "Les publications programmées sur ce compte ne partiront pas. Rien n’est supprimé sur le réseau.": {
+  "fr": "Les publications programmées sur ce compte ne partiront pas. Rien n’est supprimé sur le réseau.",
+  "en": "Posts scheduled on this account will not go out. Nothing is deleted on the network.",
+  "ar": "المنشورات المبرمجة على هذا الحساب لن تُنشر. لا يُحذف أي شيء من الشبكة."
+ },
+ "Compte retiré": {
+  "fr": "Compte retiré",
+  "en": "Account removed",
+  "ar": "أُزيل الحساب"
+ },
+ "Comptes connectés": {
+  "fr": "Comptes connectés",
+  "en": "Connected accounts",
+  "ar": "الحسابات المرتبطة"
+ },
+ "Aucun compte connecté.": {
+  "fr": "Aucun compte connecté.",
+  "en": "No account connected.",
+  "ar": "لا يوجد حساب مرتبط."
+ },
+ "L’accès a expiré : reconnectez ce compte.": {
+  "fr": "L’accès a expiré : reconnectez ce compte.",
+  "en": "Access has expired: reconnect this account.",
+  "ar": "انتهت صلاحية الوصول: أعد ربط هذا الحساب."
+ },
+ "À reconnecter avant le {date}": {
+  "fr": "À reconnecter avant le {date}",
+  "en": "Reconnect before {date}",
+  "ar": "يجب إعادة الربط قبل {date}"
+ },
+ "Reconnecter": {
+  "fr": "Reconnecter",
+  "en": "Reconnect",
+  "ar": "إعادة الربط"
+ },
+ "Connecter": {
+  "fr": "Connecter",
+  "en": "Connect",
+  "ar": "ربط"
+ },
+ "Connecter un réseau": {
+  "fr": "Connecter un réseau",
+  "en": "Connect a network",
+  "ar": "ربط شبكة"
+ },
+ "La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.": {
+  "fr": "La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.",
+  "en": "Connecting is done in a browser: open psiprod.com/admin on your computer. After that, you can publish from the app too.",
+  "ar": "يتم الربط من المتصفح: افتح psiprod.com/admin على حاسوبك. بعد ذلك يمكنك النشر من التطبيق أيضاً."
+ },
+ "À ajouter sur Vercel :": {
+  "fr": "À ajouter sur Vercel :",
+  "en": "To add in Vercel:",
+  "ar": "يجب إضافتها في Vercel:"
+ },
+ "Pas encore prêt": {
+  "fr": "Pas encore prêt",
+  "en": "Not ready yet",
+  "ar": "غير جاهز بعد"
+ },
+ "Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.": {
+  "fr": "Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.",
+  "en": "Only the marketing director and administrators connect or remove accounts.",
+  "ar": "فقط مدير التسويق والمسؤولون يربطون الحسابات أو يزيلونها."
+ },
+ "Comptes reconnectés": {
+  "fr": "Comptes reconnectés",
+  "en": "Accounts reconnected",
+  "ar": "أُعيد ربط الحسابات"
+ },
+ "Comptes ajoutés": {
+  "fr": "Comptes ajoutés",
+  "en": "Accounts added",
+  "ar": "أُضيفت الحسابات"
+ },
+ "Connecter des comptes": {
+  "fr": "Connecter des comptes",
+  "en": "Connect accounts",
+  "ar": "ربط الحسابات"
+ },
+ "La connexion n’a pas abouti": {
+  "fr": "La connexion n’a pas abouti",
+  "en": "The connection did not work",
+  "ar": "لم ينجح الربط"
+ },
+ "Retour aux comptes": {
+  "fr": "Retour aux comptes",
+  "en": "Back to accounts",
+  "ar": "العودة إلى الحسابات"
+ },
+ "Connexion au réseau…": {
+  "fr": "Connexion au réseau…",
+  "en": "Connecting to the network…",
+  "ar": "جارٍ الاتصال بالشبكة…"
+ },
+ "Quels comptes utiliser dans PSIPROD ?": {
+  "fr": "Quels comptes utiliser dans PSIPROD ?",
+  "en": "Which accounts should PSIPROD use?",
+  "ar": "ما الحسابات التي تريد استعمالها في PSIPROD؟"
+ },
+ "L’équipe marketing pourra publier sur les comptes cochés. Les autres sont oubliés.": {
+  "fr": "L’équipe marketing pourra publier sur les comptes cochés. Les autres sont oubliés.",
+  "en": "The marketing team will be able to publish on the ticked accounts. The others are forgotten.",
+  "ar": "سيتمكن فريق التسويق من النشر على الحسابات المحددة. أما الأخرى فلا تُحفظ."
+ },
+ "déjà connecté": {
+  "fr": "déjà connecté",
+  "en": "already connected",
+  "ar": "مرتبط مسبقاً"
+ },
+ "Cette publication n’existe plus": {
+  "fr": "Cette publication n’existe plus",
+  "en": "This post no longer exists",
+  "ar": "هذا المنشور لم يعد موجوداً"
+ },
+ "Publier maintenant ?": {
+  "fr": "Publier maintenant ?",
+  "en": "Publish now?",
+  "ar": "النشر الآن؟"
+ },
+ "Publier": {
+  "fr": "Publier",
+  "en": "Publish",
+  "ar": "نشر"
+ },
+ "Brouillon enregistré": {
+  "fr": "Brouillon enregistré",
+  "en": "Draft saved",
+  "ar": "حُفظت المسودة"
+ },
+ "Programmée pour {date}": {
+  "fr": "Programmée pour {date}",
+  "en": "Scheduled for {date}",
+  "ar": "مبرمج ليوم {date}"
+ },
+ "Publication en cours d’envoi": {
+  "fr": "Publication en cours d’envoi",
+  "en": "Your post is on its way",
+  "ar": "جارٍ نشر المنشور"
+ },
+ "Supprimer cette publication ?": {
+  "fr": "Supprimer cette publication ?",
+  "en": "Delete this post?",
+  "ar": "حذف هذا المنشور؟"
+ },
+ "Modifier la publication": {
+  "fr": "Modifier la publication",
+  "en": "Edit post",
+  "ar": "تعديل المنشور"
+ },
+ "Où publier ?": {
+  "fr": "Où publier ?",
+  "en": "Where to publish?",
+  "ar": "أين تريد النشر؟"
+ },
+ "Aucun compte connecté. Connectez-les dans l’onglet Comptes ; ce brouillon peut déjà être enregistré.": {
+  "fr": "Aucun compte connecté. Connectez-les dans l’onglet Comptes ; ce brouillon peut déjà être enregistré.",
+  "en": "No account connected. Connect them in the Accounts tab; this draft can already be saved.",
+  "ar": "لا يوجد حساب مرتبط. اربط الحسابات من تبويب الحسابات؛ يمكن حفظ هذه المسودة من الآن."
+ },
+ "Aucun compte connecté. Demandez au directeur marketing ou à un administrateur.": {
+  "fr": "Aucun compte connecté. Demandez au directeur marketing ou à un administrateur.",
+  "en": "No account connected. Ask the marketing director or an administrator.",
+  "ar": "لا يوجد حساب مرتبط. اطلب ذلك من مدير التسويق أو من مسؤول."
+ },
+ "Pour YouTube. Facebook et LinkedIn l’affichent aussi sur une vidéo.": {
+  "fr": "Pour YouTube. Facebook et LinkedIn l’affichent aussi sur une vidéo.",
+  "en": "For YouTube. Facebook and LinkedIn also show it on a video.",
+  "ar": "من أجل يوتيوب. يعرضه فيسبوك ولينكدإن أيضاً على الفيديو."
+ },
+ "Texte, hashtags, liens…": {
+  "fr": "Texte, hashtags, liens…",
+  "en": "Text, hashtags, links…",
+  "ar": "نص، وسوم، روابط…"
+ },
+ "Photos et vidéo": {
+  "fr": "Photos et vidéo",
+  "en": "Photos and video",
+  "ar": "الصور والفيديو"
+ },
+ "Avancer": {
+  "fr": "Avancer",
+  "en": "Move forward",
+  "ar": "تقديم"
+ },
+ "Reculer": {
+  "fr": "Reculer",
+  "en": "Move back",
+  "ar": "تأخير"
+ },
+ "Quand ?": {
+  "fr": "Quand ?",
+  "en": "When?",
+  "ar": "متى؟"
+ },
+ "Maintenant": {
+  "fr": "Maintenant",
+  "en": "Now",
+  "ar": "الآن"
+ },
+ "Programmer": {
+  "fr": "Programmer",
+  "en": "Schedule",
+  "ar": "برمجة"
+ },
+ "Date et heure": {
+  "fr": "Date et heure",
+  "en": "Date and time",
+  "ar": "التاريخ والساعة"
+ },
+ "Enregistrer le brouillon": {
+  "fr": "Enregistrer le brouillon",
+  "en": "Save draft",
+  "ar": "حفظ المسودة"
+ },
+ "Votre texte s’affichera ici.": {
+  "fr": "Votre texte s’affichera ici.",
+  "en": "Your text will show here.",
+  "ar": "سيظهر نصك هنا."
+ },
+ "En attente": {
+  "fr": "En attente",
+  "en": "Waiting",
+  "ar": "في الانتظار"
+ },
+ "Le réseau prépare la vidéo": {
+  "fr": "Le réseau prépare la vidéo",
+  "en": "The network is preparing the video",
+  "ar": "الشبكة تجهز الفيديو"
+ },
+ "Ouvrez l’application TikTok : la notification mène au brouillon. Vérifiez-le, puis publiez-le.": {
+  "fr": "Ouvrez l’application TikTok : la notification mène au brouillon. Vérifiez-le, puis publiez-le.",
+  "en": "Open the TikTok app: the notification leads to the draft. Check it, then publish it.",
+  "ar": "افتح تطبيق تيك توك: الإشعار يوصلك إلى المسودة. راجعها ثم انشرها."
+ },
+ "Réessayer les échecs": {
+  "fr": "Réessayer les échecs",
+  "en": "Retry what failed",
+  "ar": "إعادة محاولة ما فشل"
+ },
+ "Écrivez un texte ou ajoutez une photo.": {
+  "fr": "Écrivez un texte ou ajoutez une photo.",
+  "en": "Write a text or add a photo.",
+  "ar": "اكتب نصاً أو أضف صورة."
+ },
+ "Il faut une vidéo.": {
+  "fr": "Il faut une vidéo.",
+  "en": "A video is needed.",
+  "ar": "يلزم فيديو."
+ },
+ "Il faut une photo ou une vidéo.": {
+  "fr": "Il faut une photo ou une vidéo.",
+  "en": "A photo or a video is needed.",
+  "ar": "تلزم صورة أو فيديو."
+ },
+ "Il faut un titre.": {
+  "fr": "Il faut un titre.",
+  "en": "A title is needed.",
+  "ar": "يلزم عنوان."
+ },
+ "Le texte est trop long ({n} caractères au maximum).": {
+  "fr": "Le texte est trop long ({n} caractères au maximum).",
+  "en": "The text is too long ({n} characters at most).",
+  "ar": "النص طويل جداً ({n} حرف كحد أقصى)."
+ },
+ "Les photos ne sont pas acceptées, seulement une vidéo.": {
+  "fr": "Les photos ne sont pas acceptées, seulement une vidéo.",
+  "en": "Photos are not accepted, only a video.",
+  "ar": "الصور غير مقبولة، فيديو فقط."
+ },
+ "Photos et vidéo ne peuvent pas aller ensemble.": {
+  "fr": "Photos et vidéo ne peuvent pas aller ensemble.",
+  "en": "Photos and a video cannot go together.",
+  "ar": "لا يمكن الجمع بين الصور والفيديو."
+ },
+ "Une seule vidéo par publication.": {
+  "fr": "Une seule vidéo par publication.",
+  "en": "Only one video per post.",
+  "ar": "فيديو واحد فقط لكل منشور."
+ },
+ "Trop de fichiers ({n} au maximum).": {
+  "fr": "Trop de fichiers ({n} au maximum).",
+  "en": "Too many files ({n} at most).",
+  "ar": "ملفات كثيرة ({n} كحد أقصى)."
+ },
+ "La vidéo doit être au format MP4.": {
+  "fr": "La vidéo doit être au format MP4.",
+  "en": "The video must be an MP4 file.",
+  "ar": "يجب أن يكون الفيديو بصيغة MP4."
+ },
+ "Photo trop haute ou trop large : recadrez-la entre 4:5 et 1,91:1.": {
+  "fr": "Photo trop haute ou trop large : recadrez-la entre 4:5 et 1,91:1.",
+  "en": "Photo too tall or too wide: crop it between 4:5 and 1.91:1.",
+  "ar": "الصورة طويلة أو عريضة جداً: قصّها بين 4:5 و1.91:1."
+ },
+ "Ce compte doit être reconnecté.": {
+  "fr": "Ce compte doit être reconnecté.",
+  "en": "This account must be reconnected.",
+  "ar": "يجب إعادة ربط هذا الحساب."
+ },
+ "La connexion a été coupée au moment de publier. Regardez sur le réseau si la publication y est avant de la refaire.": {
+  "fr": "La connexion a été coupée au moment de publier. Regardez sur le réseau si la publication y est avant de la refaire.",
+  "en": "The connection was cut while publishing. Check on the network whether the post is there before making it again.",
+  "ar": "انقطع الاتصال أثناء النشر. تأكد على الشبكة من وجود المنشور قبل إعادته."
+ },
+ "L’accès à ce compte a expiré ou a été retiré. Reconnectez-le, puis réessayez.": {
+  "fr": "L’accès à ce compte a expiré ou a été retiré. Reconnectez-le, puis réessayez.",
+  "en": "Access to this account has expired or was withdrawn. Reconnect it, then try again.",
+  "ar": "انتهت صلاحية الوصول إلى هذا الحساب أو سُحبت. أعد ربطه ثم حاول من جديد."
+ },
+ "Ce compte n’est plus connecté à PSIPROD.": {
+  "fr": "Ce compte n’est plus connecté à PSIPROD.",
+  "en": "This account is no longer connected to PSIPROD.",
+  "ar": "لم يعد هذا الحساب مرتبطاً بـ PSIPROD."
+ },
+ "Le réseau n’a pas fini de préparer la vidéo.": {
+  "fr": "Le réseau n’a pas fini de préparer la vidéo.",
+  "en": "The network did not finish preparing the video.",
+  "ar": "لم تُنهِ الشبكة تجهيز الفيديو."
+ },
+ "Le réseau n’a pas répondu.": {
+  "fr": "Le réseau n’a pas répondu.",
+  "en": "The network did not answer.",
+  "ar": "لم تستجب الشبكة."
+ },
+ "Le fichier n’a pas pu être lu. A-t-il été supprimé de la médiathèque ?": {
+  "fr": "Le fichier n’a pas pu être lu. A-t-il été supprimé de la médiathèque ?",
+  "en": "The file could not be read. Was it deleted from the media library?",
+  "ar": "تعذرت قراءة الملف. هل حُذف من مكتبة الوسائط؟"
+ },
+ "La connexion a pris trop de temps. Recommencez.": {
+  "fr": "La connexion a pris trop de temps. Recommencez.",
+  "en": "Connecting took too long. Start again.",
+  "ar": "استغرق الربط وقتاً طويلاً. أعد المحاولة."
+ },
+ "La connexion a été annulée sur le réseau social.": {
+  "fr": "La connexion a été annulée sur le réseau social.",
+  "en": "The connection was cancelled on the social network.",
+  "ar": "أُلغي الربط على شبكة التواصل."
+ },
+ "Il manque une autorisation. Recommencez et cochez toutes les autorisations.": {
+  "fr": "Il manque une autorisation. Recommencez et cochez toutes les autorisations.",
+  "en": "A permission is missing. Start again and tick every permission.",
+  "ar": "ينقص إذن. أعد المحاولة وحدد كل الأذونات."
+ },
+ "Le réseau social a refusé la connexion.": {
+  "fr": "Le réseau social a refusé la connexion.",
+  "en": "The social network refused the connection.",
+  "ar": "رفضت شبكة التواصل الربط."
+ },
+ "Aucun compte trouvé. Vérifiez que vous êtes administrateur de la page ou de la chaîne.": {
+  "fr": "Aucun compte trouvé. Vérifiez que vous êtes administrateur de la page ou de la chaîne.",
+  "en": "No account found. Check that you are an administrator of the page or channel.",
+  "ar": "لم يُعثر على أي حساب. تأكد من أنك مسؤول عن الصفحة أو القناة."
+ },
+ "Ce réseau n’est pas encore configuré sur Vercel.": {
+  "fr": "Ce réseau n’est pas encore configuré sur Vercel.",
+  "en": "This network is not set up in Vercel yet.",
+  "ar": "لم يتم إعداد هذه الشبكة في Vercel بعد."
+ },
+ "Ce fichier n’est pas accepté. Choisissez une photo ou une vidéo MP4 de la médiathèque.": {
+  "fr": "Ce fichier n’est pas accepté. Choisissez une photo ou une vidéo MP4 de la médiathèque.",
+  "en": "This file is not accepted. Choose a photo or an MP4 video from the media library.",
+  "ar": "هذا الملف غير مقبول. اختر صورة أو فيديو MP4 من مكتبة الوسائط."
+ },
+ "Choisissez au moins un compte.": {
+  "fr": "Choisissez au moins un compte.",
+  "en": "Choose at least one account.",
+  "ar": "اختر حساباً واحداً على الأقل."
+ },
+ "Un réseau n’accepte pas cette publication. Voyez les points signalés.": {
+  "fr": "Un réseau n’accepte pas cette publication. Voyez les points signalés.",
+  "en": "One network does not accept this post. See the points shown.",
+  "ar": "إحدى الشبكات لا تقبل هذا المنشور. راجع النقاط المعروضة."
+ },
+ "Choisissez une date à venir, dans moins d’un an.": {
+  "fr": "Choisissez une date à venir, dans moins d’un an.",
+  "en": "Choose a date in the future, within a year.",
+  "ar": "اختر تاريخاً قادماً خلال سنة."
+ },
+ "Cette publication est déjà partie : elle ne peut plus être modifiée.": {
+  "fr": "Cette publication est déjà partie : elle ne peut plus être modifiée.",
+  "en": "This post has already gone out: it can no longer be changed.",
+  "ar": "هذا المنشور نُشر بالفعل: لا يمكن تعديله."
+ },
+ "une publication sur les réseaux": {
+  "fr": "une publication sur les réseaux",
+  "en": "a social media post",
+  "ar": "منشوراً على شبكات التواصل"
+ },
+ "a programmé": {
+  "fr": "a programmé",
+  "en": "scheduled",
+  "ar": "برمج"
+ },
+ "Marketing director": {
+  "fr": "Directeur marketing",
+  "en": "Marketing director",
+  "ar": "مدير التسويق"
+ },
+ "Digital marketer": {
+  "fr": "Digital marketer",
+  "en": "Digital marketer",
+  "ar": "مسوّق رقمي"
+ },
+ "Everything of the digital marketer, plus connecting the social network accounts.": {
+  "fr": "Tout ce que fait le digital marketer, plus la connexion des comptes des réseaux sociaux.",
+  "en": "Everything of the digital marketer, plus connecting the social network accounts.",
+  "ar": "كل صلاحيات المسوّق الرقمي، مع ربط حسابات شبكات التواصل."
+ },
+ "Social media posts, projects, blog, pages, website texts and media.": {
+  "fr": "Publications sur les réseaux, projets, blog, pages, textes du site et médias.",
+  "en": "Social media posts, projects, blog, pages, website texts and media.",
+  "ar": "منشورات شبكات التواصل والمشاريع والمدونة والصفحات ونصوص الموقع والوسائط."
+ },
+ "Social media posts, content, blog, SEO, marketing tools, offers, online bookings, analytics and website texts.": {
+  "fr": "Publications sur les réseaux, contenu, blog, SEO, outils marketing, offres, réservations en ligne, statistiques et textes du site.",
+  "en": "Social media posts, content, blog, SEO, marketing tools, offers, online bookings, analytics and website texts.",
+  "ar": "منشورات شبكات التواصل والمحتوى والمدونة وSEO وأدوات التسويق والعروض والحجوزات والإحصائيات ونصوص الموقع."
+ }
+}

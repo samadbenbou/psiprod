@@ -116,6 +116,7 @@ export const NAV: NavGroup[] = [
     id: "marketing",
     title: "Marketing & SEO",
     items: [
+      { to: "/admin/social", label: "Réseaux sociaux", icon: "share", section: "social", feature: "social", keywords: "social media facebook instagram linkedin tiktok youtube publish post schedule publier programmer publication نشر منشور" },
       { to: "/admin/seo", label: "SEO", icon: "seo", section: "marketing", feature: "seo", keywords: "meta titles descriptions google audit" },
       { to: "/admin/marketing", label: "Marketing tools", icon: "megaphone", section: "marketing", feature: "marketing", keywords: "google analytics tag manager pixel utm" },
       { to: "/admin/cookies", label: "Cookie banner", icon: "shield", section: "marketing", feature: "offers", keywords: "cookies consent gdpr rgpd privacy tracking pixel analytics" },
@@ -163,6 +164,7 @@ export const QUICK_CREATE: NavItem[] = [
   { to: "/admin/sales/payments?new=1", label: "Enregistrer un paiement", icon: "wallet", section: "biz", feature: "biz" },
   { to: "/admin/meetings?new=1", label: "Nouveau rendez-vous", icon: "calendar", section: "biz", feature: "calendar" },
   { to: "/admin/jobs/new", label: "New job opening", icon: "briefcase", section: "careers", feature: "careers" },
+  { to: "/admin/social/new", label: "Nouvelle publication", icon: "share", section: "social", feature: "social" },
   { to: "/admin/posts/new", label: "New blog article", icon: "texts", section: "blog" },
   { to: "/admin/projects/new", label: "New project", icon: "projects", section: "content" },
 ];

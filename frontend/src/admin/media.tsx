@@ -18,7 +18,7 @@ export type MediaItem = {
   bundled: boolean;
 };
 
-export type MediaKind = "image" | "video" | "any";
+export type MediaKind = "image" | "video" | "visual" | "any";
 
 const isImage = (m: { mime?: string; path: string }) => (m.mime ? m.mime.startsWith("image/") : /\.(webp|png|jpe?g|gif|svg|avif)$/i.test(m.path));
 const isVideo = (m: { mime?: string; path: string }) => (m.mime ? m.mime.startsWith("video/") : /\.(mp4|webm)$/i.test(m.path));
@@ -26,6 +26,7 @@ const isVideo = (m: { mime?: string; path: string }) => (m.mime ? m.mime.startsW
 const ACCEPT: Record<MediaKind, string> = {
   image: "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg",
   video: "video/mp4,video/webm",
+  visual: "image/jpeg,image/png,image/webp,image/avif,video/mp4",
   any: "image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml,.svg,video/mp4,video/webm,application/pdf",
 };
 
@@ -145,15 +146,15 @@ const fileSlug = (name: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60) || "file";
 
-/** Upload one file with progress reporting. */
-async function uploadFile(file: File, onProgress: (p: number) => void): Promise<MediaItem> {
+/** Upload one file with progress reporting. `ready`: a picture already prepared, kept as it is. */
+async function uploadFile(file: File, onProgress: (p: number) => void, ready?: { width: number; height: number }): Promise<MediaItem> {
   if (uploadMode === "server") {
     const fd = new FormData();
     fd.append("file", file);
     return xhrUpload("/api/admin/media", fd, {}, onProgress);
   }
   if (uploadMode === "none") throw new ApiError(503, { error: "storage_not_configured" });
-  const p = await prepareImage(file);
+  const p = ready ? { file, ...ready } : await prepareImage(file);
   if (uploadMode === "local") {
     return xhrUpload("/api/admin/media/local", p.file, {
       "Content-Type": p.file.type || "application/octet-stream",
@@ -216,6 +217,29 @@ async function uploadFile(file: File, onProgress: (p: number) => void): Promise<
     json: { url: blob.url, name: file.name, mime: p.file.type, size: p.file.size, width: p.width, height: p.height },
   });
   return r.item;
+}
+
+/**
+ * A JPEG copy of a picture of the library, at most 1920 px wide, on white where it was transparent: social networks do not take
+ * WebP. The library has been opened just before, so the kind of storage is known.
+ */
+export async function jpegCopy(path: string): Promise<MediaItem> {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error("Network error during upload.");
+  const bmp = await createImageBitmap(await res.blob());
+  const scale = Math.min(1, 1920 / bmp.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  const g = canvas.getContext("2d")!;
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  bmp.close();
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.9));
+  if (!blob) throw new ApiError(415, { error: "file_type_not_allowed" });
+  const name = `${(path.split("/").pop() || "photo").replace(/\.[^.]+$/, "")}-social.jpg`;
+  return uploadFile(new File([blob], name, { type: "image/jpeg" }), () => {}, { width: canvas.width, height: canvas.height });
 }
 
 type Upload = { key: string; name: string; progress: number; error?: string };
@@ -291,6 +315,7 @@ export function MediaLibrary({
     return list.filter((i) => {
       if (kind === "image" && !isImage(i)) return false;
       if (kind === "video" && !isVideo(i)) return false;
+      if (kind === "visual" && ((!isImage(i) && !isVideo(i)) || /\.(svg|gif)$/i.test(i.path))) return false;
       if (q && !`${i.name} ${i.path}`.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });

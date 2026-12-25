@@ -407,7 +407,16 @@ export const ACCOUNTING_DDL = [
   ...addCols('biz_suppliers', [`if_number ${V(40)}`]), // tax number, asked for in the VAT deduction statement
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL];
+/** Social networks (social.js). Times are UTC milliseconds; tokens are encrypted. */
+export const SOCIAL_DDL = [
+  `CREATE TABLE IF NOT EXISTS social_accounts (id SERIAL PRIMARY KEY, network VARCHAR(20) NOT NULL, external_id VARCHAR(190) NOT NULL, name ${V(190)}, handle ${V(190)}, avatar TEXT NOT NULL DEFAULT '', followers INT NULL, token TEXT NOT NULL, refresh_token TEXT NOT NULL DEFAULT '', expires_at BIGINT NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'ok', connected_by ${V(120)}, connected_at ${TS}, stats_at BIGINT NOT NULL DEFAULT 0, UNIQUE (network, external_id))`,
+  `CREATE TABLE IF NOT EXISTS social_posts (id SERIAL PRIMARY KEY, title ${V(190)}, body TEXT NOT NULL DEFAULT '', media TEXT NOT NULL DEFAULT '[]', status VARCHAR(20) NOT NULL DEFAULT 'draft', scheduled_at BIGINT NULL, published_at BIGINT NULL, author_id INT NULL REFERENCES users (id) ON DELETE SET NULL, author_name ${V(120)}, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_social_posts_due ON social_posts (status, scheduled_at)`,
+  `CREATE TABLE IF NOT EXISTS social_targets (id SERIAL PRIMARY KEY, post_id INT NOT NULL REFERENCES social_posts (id) ON DELETE CASCADE, account_id INT NULL REFERENCES social_accounts (id) ON DELETE SET NULL, network VARCHAR(20) NOT NULL, account_name ${V(190)}, status VARCHAR(20) NOT NULL DEFAULT 'waiting', step TEXT NOT NULL DEFAULT '{}', attempts INT NOT NULL DEFAULT 0, claimed_at BIGINT NOT NULL DEFAULT 0, next_at BIGINT NOT NULL DEFAULT 0, external_id ${V(190)}, permalink ${V(500)}, error ${V(500)}, likes INT NULL, comments INT NULL, shares INT NULL, views BIGINT NULL, stats_at BIGINT NOT NULL DEFAULT 0)`,
+  `CREATE INDEX IF NOT EXISTS idx_social_targets_post ON social_targets (post_id)`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...SOCIAL_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {

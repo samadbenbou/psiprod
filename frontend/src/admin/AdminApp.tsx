@@ -25,6 +25,7 @@ import { MARKETING_ROUTES } from "./marketing/routes";
 import { OFFERS_ROUTES } from "./offers/routes";
 import { CHAT_ROUTES } from "./chat/routes";
 import { QR_ROUTES } from "./qr/routes";
+import { SOCIAL_ROUTES } from "./social/routes";
 import { NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
 import { CommandPalette, CreateMenu, Dropdown, useSearchEntries, useVisibleNav } from "./shell-parts";
 import { Dashboard } from "./DashboardPage";
@@ -41,7 +42,7 @@ import { useStoredState, useTheme } from "./theme";
 import { FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
 import { applyUiLang, setUiLangGuard, tr, uiDir, useUiLang } from "./i18n";
 
-const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...ACCOUNTING_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES];
+const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...ACCOUNTING_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES, ...SOCIAL_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
 const MailAccountsPage = lazy(() => import("./mail/MailAccountsPage"));
 
