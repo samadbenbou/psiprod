@@ -341,6 +341,7 @@ const ERRORS: Record<string, string> = {
   csrf_check_failed: "Security check failed. Reload the page and try again.",
   validation: "Please fill in all required fields correctly.",
   email_taken: "This e-mail address is already used by another account.",
+  email_exists: "Cette boîte @psiprod.com existe déjà. Choisissez une autre adresse.",
   password_too_short: "The password must contain at least 8 characters.",
   invalid_current_password: "Your current password is not correct.",
   cannot_delete_self: "You cannot delete your own account.",

@@ -30,6 +30,7 @@ import { parseUa } from './analytics.js';
 import { FEATURES, isRole } from './roles.js';
 import { logActivity } from './activity.js';
 import { cardContent, cleanCardFields, saveCardFields, syncCard, teamCardRoute } from './team-card.js';
+import { newMailboxAddress, newMailboxRole } from './mailbox.js';
 import { USER_PHOTO, photoOf, savePhoto } from './people.js';
 
 const DOMAIN = 'psiprod.com';
@@ -956,7 +957,8 @@ export async function usersRoute(req, res, me, seg, method) {
   if (!id && method === 'GET') {
     const items = await rows(`SELECT ${USER_COLS} FROM users u ORDER BY u.id`);
     const team = await rows('SELECT id, name, role_en, role_fr, role_ar FROM team ORDER BY sort, id');
-    return sendJson(res, 200, { items: items.map((u) => ({ ...u, id: Number(u.id) })), team, mail: mailConfigured() });
+    const mailboxes = (await rows('SELECT email FROM mail_accounts ORDER BY email')).map((m) => m.email);
+    return sendJson(res, 200, { items: items.map((u) => ({ ...u, id: Number(u.id) })), team, mailboxes, mail: mailConfigured() });
   }
 
   if (!id && method === 'POST') {
@@ -968,16 +970,22 @@ export async function usersRoute(req, res, me, seg, method) {
     const avatar = cleanAvatar(input.avatar);
     checkPassword(pw);
     if (Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1', [email])) > 0) fail(409, 'email_taken');
-    const row = await one('INSERT INTO users (name, email, password_hash, role, team_id) VALUES ($1, $2, $3, $4, $5) RETURNING id', [
-      name,
-      email,
-      await bcrypt.hash(pw, 12),
-      role,
-      await teamProfile(input.team_id),
-    ]);
+    /** @type {Record<string, unknown>} */
+    const card = {};
+    for (const k of ['phone', 'job_title']) if (str(input[k]).trim()) card[k] = input[k]; // empty: those of the Team page
+    cleanCardFields(card);
+    // Their mailbox, with the same first password. One statement: never an account without the mailbox that was asked for.
+    const mailbox = input.mailbox ? await newMailboxAddress(input.mailbox) : null;
+    const row = await one(
+      `WITH u AS (INSERT INTO users (name, email, password_hash, role, team_id) VALUES ($1, $2, $3, $4, $5) RETURNING id),
+            m AS (INSERT INTO mail_accounts (email, display_name, password_hash, role) SELECT $6::varchar, $1, $3, $7::varchar WHERE $6::varchar IS NOT NULL RETURNING id)
+       SELECT u.id, (SELECT id FROM m) AS mailbox_id FROM u`,
+      [name, email, await bcrypt.hash(pw, 12), role, await teamProfile(input.team_id), mailbox, await newMailboxRole()],
+    );
+    await saveCardFields(Number(row.id), card);
     if (avatar) await savePhoto(Number(row.id), avatar);
     await logActivity(me, 'created', 'user', Number(row.id), `${name} (${role})`);
-    return sendJson(res, 201, { ok: true, item: await userRow(Number(row.id)) });
+    return sendJson(res, 201, { ok: true, item: await userRow(Number(row.id)), mailbox: mailbox && { id: row.mailbox_id, email: mailbox } });
   }
 
   if (id && (method === 'PUT' || method === 'PATCH')) {

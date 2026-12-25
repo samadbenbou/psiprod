@@ -28,6 +28,7 @@ import { categoryOf, unsubscribeOf } from './webmail-category.js';
 import { contactsRoute } from './webmail-contacts.js';
 import { subscriptionsRoute } from './webmail-subscriptions.js';
 import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
+import { newMailboxAddress, newMailboxRole } from './mailbox.js';
 import { colleagues } from './people.js';
 import { pushToAdmins } from './push.js';
 import { pushLatestRoute, pushNewMail } from './webmail-push.js';
@@ -694,19 +695,11 @@ export async function mailAccountsRoute(req, res, seg, method) {
 
   if (method === 'POST' && id === null) {
     const input = await jsonBody(req);
-    const username = str(input.username).trim().toLowerCase().replace(new RegExp(`@${DOMAIN.replace('.', '\\.')}$`), '');
-    /** @type {Record<string, string>} */
-    const fields = {};
-    if (!/^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/.test(username)) fields.username = 'invalid';
     const password = str(input.password);
-    if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) fields.password = 'invalid';
-    if (Object.keys(fields).length) fail(422, 'validation', { fields });
-    const email = `${username}@${DOMAIN}`;
-    if (await one('SELECT id FROM mail_accounts WHERE email = $1', [email])) fail(409, 'email_exists');
-    const displayName = clip(str(input.display_name).trim(), 120) || username;
-    // The first mailbox is always an admin.
-    const admin = await one(`SELECT id FROM mail_accounts WHERE role = 'admin' AND is_active = true LIMIT 1`);
-    const role = input.role === 'admin' || !admin ? 'admin' : 'user';
+    if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) fail(422, 'validation', { fields: { password: 'invalid' } });
+    const email = await newMailboxAddress(input.username);
+    const displayName = clip(str(input.display_name).trim(), 120) || email.split('@')[0];
+    const role = await newMailboxRole(input.role);
     const item = await one(
       `INSERT INTO mail_accounts (email, display_name, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id, email, display_name, role, is_active, created_at`,
       [email, displayName, await bcrypt.hash(password, 12), role],
