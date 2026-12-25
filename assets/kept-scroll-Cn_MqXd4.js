@@ -1,1 +1,0 @@
-import{a as e}from"./rolldown-runtime-Dd404Og2.js";import{x as t}from"./motion-CGh-9ngL.js";var n=e(t(),1),r={};function i(e,t=!0){let i=n.useRef(null);return n.useLayoutEffect(()=>{let n=i.current;if(!n||!t)return;n.scrollTop=r[e]??0;let a=()=>{r[e]=n.scrollTop};return n.addEventListener(`scroll`,a,{passive:!0}),()=>n.removeEventListener(`scroll`,a)},[e,t]),i}export{i as t};
