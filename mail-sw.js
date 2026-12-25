@@ -27,6 +27,8 @@ self.addEventListener("push", (event) => {
       const { title, body, tag, url, app } = note;
       // renotify: a second chat message rings again even though it replaces the first one.
       await self.registration.showNotification(title, { body: body || "(no subject)", icon: ICON, tag, renotify: true, data: { url, app } });
+      // An open chat of the team shows the message at once.
+      if (tag?.startsWith("team-")) for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) c.postMessage({ teamChat: true });
       await badge();
     })(),
   );
