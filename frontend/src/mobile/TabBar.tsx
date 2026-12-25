@@ -1,9 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { tr } from "../admin/i18n";
 import { useBadges, type BadgeTab } from "../lib/badges";
-import { cn } from "../lib/utils";
 
-/** Drawn twice: as lines, and filled (`body` in white, `lines` cut out in the red of the frame) for the open tab. */
+/** Drawn twice: as lines, and filled (`lines` cut out of `body`) for the open tab. */
 const TABS = [
   { id: "app", root: "/app", label: "Accueil", body: "M3 11 12 3l9 8v10H3z", lines: "M9.5 21v-6h5v6" },
   { id: "mail", root: "/mail", label: "Mail", body: "M3 5h18v14H3z", lines: "M3 7l9 6 9-6" },
@@ -13,7 +12,7 @@ const TABS = [
 ];
 export type Tab = (typeof TABS)[number];
 
-/** Tab bar of the app: black glass above the bottom of the screen; the red frame slides to the tab that is touched. */
+/** Tab bar of the app: white or black glass above the bottom of the screen; the red frame slides to the tab that is touched. */
 export function TabBar({ current, onOpen }: { current: string; onOpen: (tab: Tab) => void }) {
   const badges = useBadges();
   // The frame leaves at once, without waiting for the page to be loaded.
@@ -47,7 +46,7 @@ export function TabBar({ current, onOpen }: { current: string; onOpen: (tab: Tab
                 {t.over && <path d={t.over} />}
               </svg>
               {n > 0 && (
-                <span className={cn("app-tab-count", t.id === open && "app-tab-count-on")}>
+                <span className="app-tab-count">
                   <span aria-hidden="true">{n > 99 ? "99+" : n}</span>
                   <span className="sr-only">{tr("{n} à voir", { n })}</span>
                 </span>
