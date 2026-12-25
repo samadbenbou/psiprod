@@ -1,7 +1,8 @@
 /** Clients & Fournisseurs: directory with balances / debts, and a detail page with the full history. */
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { useMedia } from "../../lib/media";
 import { TOUCH_APP } from "../../lib/swipe";
 import { cn } from "../../lib/utils";
@@ -10,6 +11,7 @@ import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, useFeedback
 import { METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
 import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort, type MenuItem, type PartyDraft } from "./components";
 import { ClientFormModal, ClientFormsPanel, type ClientFormLink } from "./ClientForms";
+import { websiteText, websiteUrl } from "./client-fields";
 import { countryName, idLines } from "./company-ids";
 import { ClientShareModal } from "./ClientShare";
 import type { BizDoc, Expense, Party, Payment } from "./types";
@@ -35,6 +37,19 @@ export function PartiesPage({ kind }: { kind: Kind }) {
   const [formFor, setFormFor] = useState<{ client: Party | null } | null>(null);
   const [share, setShare] = useState<Party | null>(null);
   const [sp, setSp] = useSearchParams();
+  const goBack = useGoBack();
+  /** Opened by "Create": back to the page the person came from once the client is added. */
+  const adding = useRef(false);
+  const isNew = sp.get("new") === "1";
+  useEffect(() => {
+    if (!isNew) return;
+    adding.current = true;
+    setEdit({});
+    const n = new URLSearchParams(sp);
+    n.delete("new");
+    setSp(n, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNew]);
   // Client prepared by the assistant ("Modifier") opens in the normal form.
   usePrefill<Partial<Party>>("client", isClient && rows !== null, (d) => setEdit(d));
 
@@ -88,7 +103,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
     else list = list.filter((p) => p.active);
     if (tab === "credit") list = list.filter((p) => balance(p) > 0.005);
     const s = q.trim().toLowerCase();
-    if (s) list = list.filter((p) => `${p.name} ${p.code} ${p.email} ${p.phone} ${p.city} ${p.country} ${p.ice} ${p.rc || ""} ${p.if_number || ""} ${p.vat_number || ""} ${p.site_number || ""} ${p.contact_name} ${p.category || ""}`.toLowerCase().includes(s));
+    if (s) list = list.filter((p) => `${p.name} ${p.code} ${p.email} ${p.website || ""} ${p.phone} ${p.city} ${p.country} ${p.ice} ${p.rc || ""} ${p.if_number || ""} ${p.vat_number || ""} ${p.site_number || ""} ${p.contact_name} ${p.category || ""}`.toLowerCase().includes(s));
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, tab, q]);
@@ -143,9 +158,9 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                 downloadCsv(
                   `${kind}.csv`,
                   isClient
-                    ? ["Code", "Type", "Nom", "Contact", "E-mail", "Téléphone", "Ville", "Pays", "ICE", "N° TVA", "Facturé (MAD)", "Encaissé (MAD)", "Solde (MAD)", "En retard (MAD)"]
+                    ? ["Code", "Type", "Nom", "Contact", "E-mail", "Téléphone", "Site web", "Ville", "Pays", "ICE", "N° TVA", "Facturé (MAD)", "Encaissé (MAD)", "Solde (MAD)", "En retard (MAD)"]
                     : ["Code", "Type", "Nom", "Catégorie", "E-mail", "Téléphone", "Ville", "ICE", "Achats (MAD)", "Réglé (MAD)", "Dette (MAD)", "Échu (MAD)"],
-                  sorted.map((p) => [p.code, p.type === "company" ? "Entreprise" : "Particulier", p.name, isClient ? p.contact_name : p.category, p.email, p.phone, p.city, ...(isClient ? [p.country, p.ice, p.vat_number] : [p.ice]), isClient ? p.invoiced : p.purchased, p.paid, balance(p), p.overdue]),
+                  sorted.map((p) => [p.code, p.type === "company" ? "Entreprise" : "Particulier", p.name, isClient ? p.contact_name : p.category, p.email, p.phone, ...(isClient ? [p.website] : []), p.city, ...(isClient ? [p.country, p.ice, p.vat_number] : [p.ice]), isClient ? p.invoiced : p.purchased, p.paid, balance(p), p.overdue]),
                 )
               }
             >
@@ -322,9 +337,16 @@ export function PartiesPage({ kind }: { kind: Kind }) {
         kind={kind}
         open={!!edit}
         initial={edit}
-        onClose={() => setEdit(null)}
+        onClose={() => {
+          adding.current = false;
+          setEdit(null);
+        }}
         onSaved={() => {
           setEdit(null);
+          if (adding.current) {
+            adding.current = false;
+            goBack();
+          }
           void load();
           void loadForms();
         }}
@@ -557,6 +579,20 @@ export function PartyDetail({ kind }: { kind: Kind }) {
                     <a href={`https://wa.me/${p.phone.replace(/[^\d]/g, "").replace(/^0/, "212")}`} target="_blank" rel="noreferrer" className="hover:text-brand-600">
                       {p.phone}
                     </a>
+                  }
+                />
+              )}
+              {p.website && (
+                <Info
+                  icon="globe"
+                  v={
+                    websiteUrl(p.website) ? (
+                      <a href={websiteUrl(p.website)} target="_blank" rel="noreferrer" className="break-all hover:text-brand-600">
+                        <bdi dir="ltr">{websiteText(p.website)}</bdi>
+                      </a>
+                    ) : (
+                      p.website
+                    )
                   }
                 />
               )}
