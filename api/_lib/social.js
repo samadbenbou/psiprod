@@ -12,9 +12,9 @@
  *           POST   /api/admin/social/groups                { name, hashtags[] }: hashtags used together, saved again under the same name
  *           DELETE /api/admin/social/groups/:id
  *           GET    /api/admin/social/results               likes, comments, shares, views and followers, read again every hour
- *           POST   /api/admin/social/connect/:provider     { url, state? }: consent page of the network. `state` only through Zernio: the page keeps it for the end
+ *           POST   /api/admin/social/connect/:provider     { app? }: { url, state? }, consent page of the network. `state` only through Zernio: the page keeps it for the end. `app`: the sign-in opens beside the app
  *           POST   /api/admin/social/connect/key           { key }: Zernio's key, administrators only; never sent back
- *           POST   /api/admin/social/connect/finish        { code, state }: { accounts } to choose from
+ *           POST   /api/admin/social/connect/finish        { code, state, wait? }: { accounts } to choose from, or { pending } with `wait` while the person signs in beside the app
  *           PUT    /api/admin/social/accounts              { keep: [id] }: the ones to use, the other new ones are forgotten
  *           DELETE /api/admin/social/accounts/:id
  *   public  POST   /api/social/due                         publishes what is due: { next } (ms) is when to ask again
@@ -30,7 +30,7 @@ import { pushToAdmins } from './push.js';
 import { can } from './roles.js';
 import { seal, unseal } from './security.js';
 import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf, textFor } from './social-networks.js';
-import { connectedAccounts, disconnect, isZernio, openConnection, publishZernio, resultsZernio, saveKey, todayZernio, zernioOn } from './social-zernio.js';
+import { connectedAccounts, connecting, disconnect, isZernio, openConnection, publishZernio, resultsZernio, saveKey, todayZernio, zernioOn } from './social-zernio.js';
 
 /** @typedef {import('./social-networks.js').Network} Network */
 /** @typedef {import('./social-networks.js').Provider} Provider */
@@ -93,6 +93,7 @@ async function finishConnect(me, req, input) {
   if (!zernio && !input.code) fail(422, 'social_refused');
   let found;
   try {
+    if (zernio && input.wait && (await connecting(state.c))) return { pending: true };
     found = zernio ? await connectedAccounts(state.c) : await accountsOf(state.p, str(input.code), state.r);
   } catch (e) {
     if (!(e instanceof NetworkError)) throw e;
@@ -466,7 +467,7 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     const p = seg[3] || '';
     if ((await zernioOn()) && Object.hasOwn(RULES, p)) {
       try {
-        const c = await openConnection(/** @type {Network} */ (p), redirectUri(req));
+        const c = await openConnection(/** @type {Network} */ (p), (await jsonBody(req)).app ? undefined : redirectUri(req));
         return sendJson(res, 200, { url: c.url, state: await seal(JSON.stringify({ u: me.id, p: 'zernio', c: c.id, r: redirectUri(req), t: Date.now() + HOUR })) });
       } catch (e) {
         if (!(e instanceof NetworkError)) throw e;

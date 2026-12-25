@@ -69,11 +69,22 @@ async function profile() {
   return str((p || (await zernio('/profiles', { method: 'POST', key: 'psiprod-profile', json: { name: 'PSIPROD' } }))).id);
 }
 
-/** Opens a sign-in at the network. Pages are chosen on Zernio's screen, then the person comes back. @param {Network} network @param {string} redirectUrl */
+/** Opens a sign-in at the network. Pages are chosen on Zernio's screen, then the person comes back to `redirectUrl`; without one, Zernio shows the result. @param {Network} network @param {string} [redirectUrl] */
 export async function openConnection(network, redirectUrl) {
-  const c = await zernio('/connections', { method: 'POST', json: { platform: network, profileId: await profile(), redirectUrl, hostedSelection: true } });
+  const c = await zernio('/connections', { method: 'POST', json: { platform: network, profileId: await profile(), ...(redirectUrl ? { redirectUrl, hostedSelection: true } : {}) } });
   // An account that was only switched off comes back at once, without a sign-in.
-  return { id: str(c.id), url: str(c.authUrl) || redirectUrl };
+  return { id: str(c.id), url: str(c.authUrl) || redirectUrl || '' };
+}
+
+/** Whether the person is still signing in, in the browser opened by the app. @param {string} connection */
+export async function connecting(connection) {
+  try {
+    return ['awaiting_authorization', 'awaiting_selection'].includes((await zernio(`/connections/${enc(connection)}`)).status);
+  } catch (e) {
+    // Zernio does not answer right now: asked again in a moment.
+    if (e instanceof NetworkError && (e.message === 'unreachable' || e.status === 429 || e.status >= 500)) return true;
+    throw e;
+  }
 }
 
 /** The accounts of a finished sign-in. @param {string} connection @returns {Promise<import('./social-networks.js').Found[]>} */

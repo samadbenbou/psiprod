@@ -205,7 +205,8 @@ One Google account serves the whole team. To connect it:
 1. Create an account on zernio.com, then an API key on zernio.com/dashboard/api-keys.
 2. An administrator pastes it in **/admin → Réseaux sociaux → Comptes**: it is checked, then kept encrypted in the database.
    Or set `ZERNIO_API_KEY` on Vercel, which comes first.
-3. **/admin → Réseaux sociaux → Comptes → Connecter**, network by network (administrators and marketing directors, in a browser).
+3. **/admin → Réseaux sociaux → Comptes → Connecter**, network by network (administrators and marketing directors, in a browser
+   or in the app).
 
 Free for 2 accounts, then $6 per account and month (December 2026; the prices are on zernio.com). One Facebook page and one
 Instagram count as two. Removing an account in the admin also closes it at Zernio. The texts, files and numbers of these accounts
