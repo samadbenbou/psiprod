@@ -79,20 +79,26 @@ export function Hero() {
         transition={{ duration: 1.8, ease: EASE, delay: 0.1 }}
       >
         <motion.div style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1200 }} className={cn("animate-float touch:animate-none", !inView && "[animation-play-state:paused]")}>
-          <img src="/media/brand/mark-3d.webp" alt="" className="w-full opacity-60 drop-shadow-[0_40px_80px_rgba(0,0,0,0.6)] touch:drop-shadow-none lg:opacity-80" fetchPriority="high" />
+          <img
+            src="/media/brand/mark-3d.webp"
+            srcSet="/media/brand/mark-3d-640.webp 640w, /media/brand/mark-3d-960.webp 960w, /media/brand/mark-3d.webp 1286w"
+            sizes="(min-width: 1024px) 44vw, (min-width: 640px) 62vw, 85vw"
+            alt="" className="w-full opacity-60 drop-shadow-[0_40px_80px_rgba(0,0,0,0.6)] touch:drop-shadow-none lg:opacity-80" fetchPriority="high" />
         </motion.div>
       </motion.div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />
 
       {/* content */}
       <motion.div style={{ y: contentY }} className="container-x relative flex flex-1 flex-col justify-end pb-10 pt-36 sm:pb-14">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={intro ? { opacity: 1, y: 0 } : {}} transition={{ duration: 1, ease: EASE, delay: 0.2 }}>
-          <SectionLabel className="text-white/70">{t("home.hero.eyebrow")}</SectionLabel>
-        </motion.div>
-        <h1 className="display mt-6" style={{ fontSize: heroSize([t("home.hero.line1"), t("home.hero.line2"), t("home.hero.line3")]) }}>
-          <RevealText text={t("home.hero.line1")} className="block" start={intro} delay={0.25} stagger={0.07} />
-          <RevealText text={t("home.hero.line2")} className="block font-light text-white/90" start={intro} delay={0.38} stagger={0.07} />
+        <h1>
+          <motion.span className="block" initial={{ opacity: 0, y: 20 }} animate={intro ? { opacity: 1, y: 0 } : {}} transition={{ duration: 1, ease: EASE, delay: 0.2 }}>
+            <SectionLabel className="text-white/70">{t("home.hero.eyebrow")}</SectionLabel>
+          </motion.span>{" "}
+          <span className="display mt-6 block" style={{ fontSize: heroSize([t("home.hero.line1"), t("home.hero.line2"), t("home.hero.line3")]) }}>
+          <RevealText text={t("home.hero.line1")} className="block" start={intro} delay={0.25} stagger={0.07} />{" "}
+          <RevealText text={t("home.hero.line2")} className="block font-light text-white/90" start={intro} delay={0.38} stagger={0.07} />{" "}
           <RevealText text={t("home.hero.line3")} className="block text-brand" start={intro} delay={0.5} stagger={0.07} />
+          </span>
         </h1>
         <div className="mt-10 flex flex-col gap-8 lg:mt-14 lg:flex-row lg:items-end lg:justify-between">
           <motion.p

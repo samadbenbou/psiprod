@@ -25,7 +25,7 @@ export default function ServiceDetail() {
 
   return (
     <>
-      <PageHero label={t("nav.services")} title={tf(service, "title")} text={tf(service, "summary")}>
+      <PageHero label={t("nav.services")} title={tf(service, "title")} place={t("services.h1_place")} text={tf(service, "summary")}>
         <FadeUp delay={0.4} className="mt-10 grid h-16 w-16 place-items-center rounded-full border border-white/15">
           <ServiceIcon name={service.icon} className="h-7 w-7 text-brand" />
         </FadeUp>
@@ -43,7 +43,7 @@ export default function ServiceDetail() {
           ))}
         </div>
         <div className="rounded-[26px] border border-white/10 bg-ink-2 p-8 sm:p-10 lg:self-start">
-          <SectionLabel>{t("common.deliverables")}</SectionLabel>
+          <SectionLabel as="h2">{t("common.deliverables")}</SectionLabel>
           <ul className="mt-8 divide-y divide-white/10">
             {lines(tf(service, "deliverables")).map((d, i) => (
               <FadeUp as="li" key={d} delay={i * 0.05} className="flex items-center gap-4 py-4 text-lg">
@@ -85,7 +85,7 @@ export default function ServiceDetail() {
       )}
       {guides.length > 0 && (
         <section className="container-x pb-28 sm:pb-36">
-          <SectionLabel>{t("common.guides")}</SectionLabel>
+          <SectionLabel as="h2">{t("common.guides")}</SectionLabel>
           <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
             {guides.map((g) => (
               <li key={g.to}>

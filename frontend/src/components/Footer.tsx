@@ -69,7 +69,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.navigation")}</h3>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.navigation")}</p>
           <ul className="mt-6 space-y-3">
             {FOOTER_NAV.map((n) => (
               <li key={n.key}>
@@ -82,7 +82,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("nav.services")}</h3>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("nav.services")}</p>
           <ul className="mt-6 space-y-3">
             {services.map((s) => (
               <li key={s.id}>
@@ -95,7 +95,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.company")}</h3>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.company")}</p>
           <ul className="mt-6 space-y-3">
             {FOOTER_COMPANY.filter((n) => !n.page || pages.some((pg) => pg.slug === n.page)).map((n) => (
               <li key={n.key}>
@@ -108,7 +108,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.contact")}</h3>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("footer.contact")}</p>
           <div className="mt-6 space-y-4 text-white/80">
             {settings.address?.[lang] && <p className="leading-relaxed">{settings.address[lang]}</p>}
             <div className="space-y-1" dir="ltr">

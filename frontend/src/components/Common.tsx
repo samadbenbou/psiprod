@@ -21,16 +21,17 @@ export function useTitle(title?: string, seoTitle?: string | null) {
   }, [own, title, t]);
 }
 
-export function SectionLabel({ children, className = "", dark = false }: { children: ReactNode; className?: string; dark?: boolean }) {
+export function SectionLabel({ children, className = "", dark = false, as: Tag = "span" }: { children: ReactNode; className?: string; dark?: boolean; as?: "span" | "h2" }) {
   return (
-    <span className={cn("eyebrow", dark && "text-ink/60", className)}>
+    <Tag className={cn("eyebrow", dark && "text-ink/60", className)}>
       <Star className="h-3.5 w-3.5 text-brand" />
       {children}
-    </span>
+    </Tag>
   );
 }
 
-export function PageHero({ label, title, text, children }: { label: string; title: string; text?: string; children?: ReactNode }) {
+/** `place`: smaller second line of the main heading, such as "in Casablanca and worldwide". */
+export function PageHero({ label, title, place, text, children }: { label: string; title: string; place?: string; text?: string; children?: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const scrollYProgress = useSectionProgress(ref, ["start start", "end start"], 0);
   const y = useTransform(scrollYProgress, [0, 1], [0, 120]);
@@ -42,7 +43,14 @@ export function PageHero({ label, title, text, children }: { label: string; titl
         <FadeUp>
           <SectionLabel>{label}</SectionLabel>
         </FadeUp>
-        <RevealText as="h1" text={title} className="display mt-6 max-w-[16ch] text-[clamp(2.6rem,7.5vw,8rem)]" stagger={0.06} />
+        {place ? (
+          <h1 className="display mt-6 text-[clamp(2.6rem,7.5vw,8rem)]">
+            <RevealText text={title} className="block max-w-[16ch]" stagger={0.06} />{" "}
+            <RevealText text={place} className="mt-4 block text-[clamp(1.2rem,2.6vw,2.6rem)] font-light tracking-normal text-white/70" stagger={0.04} delay={0.2} />
+          </h1>
+        ) : (
+          <RevealText as="h1" text={title} className="display mt-6 max-w-[16ch] text-[clamp(2.6rem,7.5vw,8rem)]" stagger={0.06} />
+        )}
         {text && (
           <FadeUp delay={0.3} className="mt-8 max-w-2xl text-lg leading-relaxed text-white/65 sm:text-xl">
             <p>{text}</p>
@@ -54,7 +62,7 @@ export function PageHero({ label, title, text, children }: { label: string; titl
   );
 }
 
-export function ProjectCard({ project, className = "", aspect = "aspect-[4/5]", index }: { project: Project; className?: string; aspect?: string; index?: number }) {
+export function ProjectCard({ project, className = "", aspect = "aspect-[4/5]", index, heading: Heading = "h3" }: { project: Project; className?: string; aspect?: string; index?: number; heading?: "h2" | "h3" }) {
   const { tf, t, path } = useI18n();
   const { services } = useSiteData();
   const service = services.find((s) => s.id === project.service_id);
@@ -85,7 +93,7 @@ export function ProjectCard({ project, className = "", aspect = "aspect-[4/5]", 
       </div>
       <div className="mt-5 flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-xl font-semibold leading-snug sm:text-2xl">{tf(project, "title")}</h3>
+          <Heading className="text-xl font-semibold leading-snug sm:text-2xl">{tf(project, "title")}</Heading>
           <p className="mt-1 text-sm text-white/50">{[project.client, tf(project, "location")].filter(Boolean).join(" · ")}</p>
         </div>
         {project.year && <span className="shrink-0 text-sm text-white/40 tabular-nums">{project.year}</span>}
@@ -106,8 +114,8 @@ export function CTASection() {
       <div className="container-x relative grid gap-12 py-24 sm:py-32 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:py-40">
         <div>
           <h2 className="display text-[clamp(3rem,10vw,10.5rem)]">
-            <RevealText text={t("cta.line1")} className="block font-light" />
-            <RevealText text={t("cta.line2")} className="block" delay={0.1} />
+            <RevealText text={t("cta.line1")} className="block font-light" />{" "}
+            <RevealText text={t("cta.line2")} className="block" delay={0.1} />{" "}
             <RevealText text={t("cta.line3")} className="block text-white" delay={0.2} />
           </h2>
           <FadeUp delay={0.2} className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-center">
