@@ -116,7 +116,7 @@ const nameOf = async (me) => (await colleagues()).get(me.id)?.name || me.email;
 async function settingsOf(id) {
   const s = await one('SELECT timezone, week_start, default_view, default_duration, reminders, work_start, work_end, video_link FROM cal_settings WHERE account_id = $1', [id]);
   const lang = (await one('SELECT language FROM mail_settings WHERE account_id = $1', [id]))?.language || 'en';
-  return { timezone: DEFAULT_TZ, week_start: 1, default_view: 'week', default_duration: 60, work_start: '09:00', work_end: '18:00', video_link: '', ...s, reminders: s ? JSON.parse(s.reminders) : [{ minutes: 10, method: 'popup' }], language: lang };
+  return { timezone: DEFAULT_TZ, week_start: 1, default_view: 'month', default_duration: 60, work_start: '09:00', work_end: '18:00', video_link: '', ...s, reminders: s ? JSON.parse(s.reminders) : [{ minutes: 10, method: 'popup' }], language: lang };
 }
 
 /** @param {Res} res @param {Account} me */
