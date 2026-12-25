@@ -442,6 +442,12 @@ export const SOCIAL_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_social_posts_due ON social_posts (status, scheduled_at)`,
   `CREATE TABLE IF NOT EXISTS social_targets (id SERIAL PRIMARY KEY, post_id INT NOT NULL REFERENCES social_posts (id) ON DELETE CASCADE, account_id INT NULL REFERENCES social_accounts (id) ON DELETE SET NULL, network VARCHAR(20) NOT NULL, account_name ${V(190)}, status VARCHAR(20) NOT NULL DEFAULT 'waiting', step TEXT NOT NULL DEFAULT '{}', attempts INT NOT NULL DEFAULT 0, claimed_at BIGINT NOT NULL DEFAULT 0, next_at BIGINT NOT NULL DEFAULT 0, external_id ${V(190)}, permalink ${V(500)}, error ${V(500)}, likes INT NULL, comments INT NULL, shares INT NULL, views BIGINT NULL, stats_at BIGINT NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS idx_social_targets_post ON social_targets (post_id)`,
+  // What a network answered in the browser, until the app that opened it asks. `id`: hash of the request.
+  `CREATE TABLE IF NOT EXISTS social_answers (id VARCHAR(64) PRIMARY KEY, answer TEXT NOT NULL, at BIGINT NOT NULL)`,
+  // The clients PSIPROD publishes for. An account or a post without one is PSIPROD's own.
+  `CREATE TABLE IF NOT EXISTS social_clients (id SERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL UNIQUE, created_at ${TS})`,
+  `ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS client_id INT NULL REFERENCES social_clients (id) ON DELETE RESTRICT`,
+  `ALTER TABLE social_posts ADD COLUMN IF NOT EXISTS client_id INT NULL REFERENCES social_clients (id) ON DELETE CASCADE`,
 ];
 
 /** Chat between colleagues (team-chat.js). `person`: "u<id>" of an admin user or "m<id>" of a mailbox. `rev` grows with each change of a message. */

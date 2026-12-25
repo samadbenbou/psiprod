@@ -31,7 +31,13 @@ import { str } from './http.js';
 /** @typedef {{ state: 'published' | 'inbox', id: string, permalink?: string, note?: string } | { state: 'working', step: Step }} Outcome */
 /** @typedef {{ likes?: number, comments?: number, shares?: number, views?: number }} Results */
 
-const env = (/** @type {string} */ k) => (process.env[k] || '').trim();
+/** @type {Record<string, string>} */
+let apps = {};
+/** The keys of PSIPROD's apps typed in the admin (social.js reads them): those set on Vercel come first. @param {Record<string, string>} keys */
+export const useApps = (keys) => {
+  apps = keys;
+};
+const env = (/** @type {string} */ k) => (process.env[k] || apps[k] || '').trim();
 const enc = encodeURIComponent;
 const META = 'https://graph.facebook.com/v26.0';
 const LINKEDIN_VERSION = '202611';
@@ -196,6 +202,8 @@ export const PROVIDERS = /** @type {Record<Provider, { keys: string[], networks:
   tiktok: { keys: ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET'], networks: ['tiktok'] },
 });
 export const isProvider = (/** @type {string} */ p) => Object.hasOwn(PROVIDERS, p);
+/** Whether these keys belong to a Meta app: it answers with a token of its own. @param {string} id @param {string} secret */
+export const checkMeta = (id, secret) => get(`${META}/oauth/access_token?${new URLSearchParams({ client_id: id, client_secret: secret, grant_type: 'client_credentials' })}`);
 export const configured = (/** @type {Provider} */ p) => PROVIDERS[p].keys.every((k) => env(k));
 
 const META_SCOPES = ['pages_show_list', 'business_management', 'pages_read_engagement', 'pages_manage_posts', 'pages_read_user_content', 'pages_manage_engagement', 'instagram_basic', 'instagram_content_publish', 'instagram_manage_comments', 'instagram_manage_insights'];

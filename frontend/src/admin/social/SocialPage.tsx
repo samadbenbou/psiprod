@@ -12,7 +12,10 @@ import { MediaThumb } from "../media";
 import { useRowSelect } from "../select";
 import { Button, Card, Empty, Icon, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { draftSaved } from "./autosave";
-import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
+import { CHOOSE_TEXT, CHOOSE_TITLE, ChooseAccounts, keepAccounts } from "./ChooseAccounts";
+import { ClientSwitch, clientName, useClient } from "./clients";
+import { DirectApp } from "./DirectApp";
+import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type ClientId, type Overview, type Provider, type SocialPost, type Target, wayOf } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -26,7 +29,10 @@ export default function SocialPage() {
   const [sp, setSp] = useSearchParams();
   const wanted = sp.get("tab");
   const tab = TABS.some((t) => t.id === wanted) ? (wanted as Tab) : "posts";
-  const { data, loading, reload } = useLoad<Overview>("admin/social");
+  const { data: all, loading, reload } = useLoad<Overview>("admin/social");
+  const [client, setClient] = useClient(all?.clients);
+  // One client at a time: accounts, posts and numbers of the others stay out of sight.
+  const data = useMemo(() => all && { ...all, accounts: all.accounts.filter((a) => a.client_id === client), posts: all.posts.filter((p) => p.client_id === client) }, [all, client]);
   // The draft of the page that was just left may still be on its way.
   useEffect(() => {
     let here = true;
@@ -38,14 +44,14 @@ export default function SocialPage() {
     };
   }, [reload]);
   // What is leaving now changes by itself.
-  const busy = !!data?.posts.some((p) => p.status === "publishing" || (p.status === "scheduled" && (p.scheduled_at ?? 0) < Date.now()));
+  const busy = !!all?.posts.some((p) => p.status === "publishing" || (p.status === "scheduled" && (p.scheduled_at ?? 0) < Date.now()));
   useEffect(() => {
     if (!busy) return;
     const t = window.setInterval(() => void reload(), 6000);
     return () => window.clearInterval(t);
   }, [busy, reload]);
 
-  const lost = data?.accounts.filter((a) => a.status === "reconnect") ?? [];
+  const lost = all?.accounts.filter((a) => a.status === "reconnect") ?? [];
   return (
     <>
       <PageHeader
@@ -57,13 +63,14 @@ export default function SocialPage() {
           </Link>
         }
       />
+      {all && <ClientSwitch clients={all.clients} value={client} onChange={setClient} edit={all.connect} reload={reload} className="mb-4" />}
       <Tabs tabs={TABS} value={tab} onChange={(t) => setSp(t === "posts" ? {} : { tab: t }, { replace: true })} className="mb-6" />
       {tab !== "accounts" && lost.length > 0 && (
-        <Alert tone="amber" title={tr("À reconnecter : {names}", { names: lost.map((a) => `${a.name} (${socialLabel(a.network)})`).join(", ") })}>
+        <Alert tone="amber" title={tr("À reconnecter : {names}", { names: lost.map((a) => `${a.name} (${socialLabel(a.network)}${a.client_id === client ? "" : `, ${clientName(all!.clients, a.client_id)}`})`).join(", ") })}>
           {data?.connect ? "Ouvrez l’onglet Comptes." : "Demandez au directeur marketing ou à un administrateur."}
         </Alert>
       )}
-      {!data ? loading && <Loading /> : tab === "posts" ? <Posts data={data} reload={reload} /> : tab === "calendar" ? <Month posts={data.posts} /> : tab === "results" ? <Results data={data} reload={reload} /> : <Accounts data={data} reload={reload} />}
+      {!data ? loading && <Loading /> : tab === "posts" ? <Posts data={data} reload={reload} /> : tab === "calendar" ? <Month posts={data.posts} /> : tab === "results" ? <Results data={data} reload={reload} /> : <Accounts key={client ?? 0} data={data} client={client} reload={reload} />}
     </>
   );
 }
@@ -261,7 +268,7 @@ function Results({ data, reload }: { data: Overview; reload: () => Promise<void>
     <div className="space-y-6">
       <p className="flex min-h-5 items-center gap-2 text-xs text-fg/50">
         {reading && <Icon name="refresh" className="h-3.5 w-3.5 animate-spin" />}
-        {tr(reading ? "Lecture des chiffres sur les réseaux…" : data.zernio ? "Publications faites depuis PSIPROD. Les premiers chiffres arrivent quelques heures après la publication." : "Publications faites depuis PSIPROD. LinkedIn et TikTok ne donnent pas ces chiffres.")}
+        {tr(reading ? "Lecture des chiffres sur les réseaux…" : !data.accounts.some((a) => a.direct) ? "Publications faites depuis PSIPROD. Les premiers chiffres arrivent quelques heures après la publication." : "Publications faites depuis PSIPROD. Connectés directement, LinkedIn et TikTok ne donnent pas ces chiffres.")}
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {data.accounts.map((a) => {
@@ -396,12 +403,77 @@ function ZernioKey({ onSaved }: { onSaved: () => Promise<void> }) {
   );
 }
 
-type Beside = { network: string; url: string; state: string };
+/** Which account each network connects, told before the sign-in: some take the one already open in the browser. */
+const WHICH: Record<string, string> = {
+  "direct.meta": "Connectez-vous avec le compte Facebook qui gère les pages, puis cochez les pages et les comptes Instagram à ouvrir à PSIPROD.",
+  "direct.youtube": "Google vous demande quel compte, puis quelle chaîne utiliser : choisissez ceux de l’entreprise.",
+  "direct.linkedin": "LinkedIn prend le profil ouvert dans votre navigateur.",
+  "direct.tiktok": "TikTok prend le compte déjà ouvert dans votre navigateur. Si c’est un compte personnel, ouvrez d’abord TikTok et passez au compte de l’entreprise.",
+  facebook: "Connectez-vous avec le compte qui gère vos pages : la liste de ces pages s’affiche et vous choisissez laquelle connecter.",
+  instagram: "Comment voulez-vous choisir le compte Instagram ?",
+  youtube: "Google vous demande quel compte, puis quelle chaîne utiliser : choisissez ceux de l’entreprise.",
+  linkedin: "Connectez-vous, puis choisissez la page de l’entreprise ou votre profil.",
+  tiktok: "TikTok prend le compte déjà ouvert dans votre navigateur. Si c’est un compte personnel, ouvrez d’abord TikTok et passez au compte de l’entreprise.",
+};
+
+/** The browser of the phone, not the network's own app, which a plain link could open. */
+const openOutside = (e: MouseEvent, url: string, onError: (e: unknown) => void) => {
+  if (!isNative) return;
+  e.preventDefault();
+  void import("@capacitor/browser").then(({ Browser }) => Browser.open({ url })).catch(onError);
+};
+
+/** How the account is chosen. Instagram lists those linked to the Facebook pages, or asks for one by its name and password. */
+function WhichAccount({ way: id, name, busy, onGo, onClose }: { way: string; name: string; busy: string; onGo: (pages: boolean) => void; onClose: () => void }) {
+  const fb = useFeedback();
+  const [pages, setPages] = useState(false);
+  const network = tr(name);
+  const go = (p: boolean) => {
+    setPages(p);
+    onGo(p);
+  };
+  const choice = (p: boolean, title: string, text: string) => (
+    <button type="button" disabled={!!busy} onClick={() => go(p)} className="flex w-full items-center gap-3 rounded-xl border border-fg/10 p-3.5 text-start hover:border-brand/40 hover:bg-brand/5 disabled:opacity-60">
+      <NetworkIcon network={p ? "facebook" : "instagram"} className="h-9 w-9 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{tr(title)}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-fg/55">{tr(text)}</span>
+      </span>
+      {busy && pages === p && <Icon name="refresh" className="h-4 w-4 shrink-0 animate-spin" />}
+    </button>
+  );
+  return (
+    <Modal open center title={tr("Connecter {network}", { network })} onClose={onClose}>
+      <p className="text-sm text-fg/70">{tr(WHICH[id])}</p>
+      {id === "instagram" ? (
+        <div className="mt-4 space-y-2">
+          {choice(true, "Choisir dans la liste", "Les comptes Instagram professionnels liés à vos pages Facebook s’affichent, et vous cochez le bon.")}
+          {choice(false, "Entrer un compte précis", "Instagram demande le nom et le mot de passe : ceux du compte de l’entreprise, pas du personnel.")}
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+          {id.endsWith("tiktok") && (
+            <a href="https://www.tiktok.com/" target="_blank" rel="noreferrer" onClick={(e) => openOutside(e, "https://www.tiktok.com/", fb.error)} className="px-2 py-2 text-sm font-medium text-brand hover:underline">
+              {tr("Changer de compte TikTok")}
+            </a>
+          )}
+          <Button variant="primary" loading={!!busy} onClick={() => go(false)}>
+            {tr("Continuer")}
+          </Button>
+        </div>
+      )}
+      <p className="mt-4 text-xs text-fg/50">{tr("Rien n’est connecté tout de suite : vous verrez d’abord le nom et la photo du compte pour confirmer.")}</p>
+    </Modal>
+  );
+}
+
+type Beside = { way: string; network: string; url: string; state: string };
 
 /** In the phone and Mac apps, the network's sign-in opens in the browser: this window waits for it, then the accounts show here. */
-function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => void; onDone: () => void }) {
+function ConnectBeside({ to, onClose, onDone, onAgain }: { to: Beside; onClose: () => void; onDone: () => void; onAgain: () => void }) {
   const fb = useFeedback();
   const [opened, setOpened] = useState(!to.url); // without an address, the account is already back
+  const [found, setFound] = useState<Account[] | null>(null);
   const done = useRef(onDone);
   done.current = onDone;
   const close = useRef(onClose);
@@ -414,11 +486,15 @@ function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => voi
       if (asking || over || document.visibilityState !== "visible") return;
       asking = true;
       try {
-        const r = await api<{ pending?: boolean }>("admin/social/connect/finish", { method: "POST", json: { state: to.state, wait: true } });
+        const r = await api<{ pending?: boolean; accounts?: Account[] }>("admin/social/connect/finish", { method: "POST", json: { state: to.state, wait: true } });
         if (!r.pending && !over) {
           over = true;
-          fb.success("Comptes connectés");
-          done.current();
+          window.clearInterval(t);
+          if (r.accounts?.some((a) => a.is_new)) setFound(r.accounts);
+          else {
+            fb.success("Comptes connectés");
+            done.current();
+          }
         }
       } catch (e) {
         // Without network for a moment, the window keeps waiting.
@@ -430,8 +506,8 @@ function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => voi
       }
       asking = false;
     };
-    void ask();
     const t = window.setInterval(() => void ask(), 4000);
+    void ask();
     const back = () => void ask();
     document.addEventListener("visibilitychange", back);
     return () => {
@@ -442,14 +518,24 @@ function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => voi
   }, [opened, to.state, fb]);
   const open = (e: MouseEvent) => {
     setOpened(true);
-    if (!isNative) return;
-    // Not the network's own app, which a plain link could open.
-    e.preventDefault();
-    void import("@capacitor/browser").then(({ Browser }) => Browser.open({ url: to.url })).catch(fb.error);
+    openOutside(e, to.url, fb.error);
   };
+  if (found) {
+    // Closed without an answer: nothing is connected.
+    const none = () => {
+      void keepAccounts([]).catch(() => {});
+      onClose();
+    };
+    return (
+      <Modal open center title={tr(CHOOSE_TITLE)} onClose={none}>
+        <p className="mb-3 text-sm text-fg/70">{tr(CHOOSE_TEXT)}</p>
+        <ChooseAccounts found={found} onDone={onDone} onNone={(again) => (again ? onAgain() : onClose())} />
+      </Modal>
+    );
+  }
   return (
     <Modal open center title={tr("Connecter {network}", { network: to.network })} onClose={onClose}>
-      <p className="text-sm text-fg/70">{tr("La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici : le compte s’ajoute tout seul.")}</p>
+      <p className="text-sm text-fg/70">{tr("La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici pour confirmer le compte.")}</p>
       {to.url && (
         <a href={to.url} target="_blank" rel="noreferrer" onClick={open} className="mt-4 flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
           {tr("Ouvrir {network}", { network: to.network })}
@@ -464,20 +550,67 @@ function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => voi
   );
 }
 
-function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void> }) {
+/** One network to connect, or whose app is still to be prepared by an administrator. */
+function Way({ provider: p, text, onConnect, onSetup }: { provider: Provider; text: { label: string; text: string }; onConnect: () => void; onSetup?: () => void }) {
+  return (
+    <li className="flex items-center gap-3 border-b border-fg/[0.05] px-5 py-4 last:border-b-0">
+      <span className="flex shrink-0 -space-x-2 rtl:space-x-reverse">
+        {p.networks.map((n) => (
+          <NetworkIcon key={n} network={n} className="h-9 w-9 ring-2 ring-surface" />
+        ))}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">{tr(text.label)}</p>
+        <p className="text-xs leading-relaxed text-fg/50">{tr(text.text)}</p>
+        {p.ready && onSetup && (
+          <button type="button" onClick={onSetup} className="mt-1 text-xs font-medium text-fg/55 hover:text-brand">
+            {tr("Réglages de l’application")}
+          </button>
+        )}
+      </div>
+      {p.ready ? (
+        <Button variant="primary" size="sm" onClick={onConnect}>
+          {tr("Connecter")}
+        </Button>
+      ) : (
+        <Button size="sm" onClick={onSetup}>
+          {tr("Préparer")}
+        </Button>
+      )}
+    </li>
+  );
+}
+
+function Accounts({ data, client, reload }: { data: Overview; client: ClientId; reload: () => Promise<void> }) {
   const fb = useFeedback();
   const { can } = useAdmin();
   const [busy, setBusy] = useState("");
   const [newKey, setNewKey] = useState(false);
   const [beside, setBeside] = useState<Beside | null>(null);
-  /** An app of PSIPROD's own at a network needs the browser: the network sends the person back to the website. */
-  const here = !opensOutside || data.zernio;
-  const connect = async (id: string) => {
-    setBusy(id);
+  // "Another account" on the page where the network sends the person back asks for the same network again.
+  const [sp, setSp] = useSearchParams();
+  const asked = sp.get("connect") ?? "";
+  const ways = data.providers.filter((p) => p.ready);
+  const which = data.connect ? ways.find((p) => wayOf(p) === asked) : undefined;
+  const [app, setApp] = useState("");
+  const setWhich = (id: string) =>
+    setSp(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (id) next.set("connect", id);
+        else next.delete("connect");
+        return next;
+      },
+      { replace: true },
+    );
+  const texts = (p: Provider) => (p.direct ? CONNECT_OWN : CONNECT)[p.id];
+  const connect = async (p: Provider, pages = false) => {
+    setBusy(wayOf(p));
     try {
-      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: { app: opensOutside } });
+      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${p.id}`, { method: "POST", json: { direct: p.direct, app: opensOutside, pages, client_id: client } });
       if (opensOutside && state) {
-        setBeside({ network: tr(CONNECT[id].label), url, state });
+        setWhich("");
+        setBeside({ way: wayOf(p), network: tr(texts(p).label), url, state });
         setBusy("");
         return;
       }
@@ -499,8 +632,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
       fb.error(e);
     }
   };
-  const texts = data.zernio ? CONNECT : CONNECT_OWN;
-  const providerOf = (a: Account) => data.providers.find((p) => p.networks.includes(a.network));
+  const providerOf = (a: Account) => ways.find((p) => p.direct === !!a.direct && p.networks.includes(a.network)) ?? ways.find((p) => p.networks.includes(a.network));
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
       {beside && (
@@ -511,8 +643,13 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
             setBeside(null);
             void reload();
           }}
+          onAgain={() => {
+            setBeside(null);
+            setWhich(beside.way);
+          }}
         />
       )}
+      {which && <WhichAccount key={asked} way={asked} name={texts(which).label} busy={busy} onGo={(pages) => void connect(which, pages)} onClose={() => setWhich("")} />}
       <Card title="Comptes connectés" padded={false}>
         {!data.accounts.length ? (
           <p className="px-5 py-10 text-center text-sm text-fg/50">{tr("Aucun compte connecté.")}</p>
@@ -532,8 +669,8 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
                     a.ends_at && <p className="text-xs text-fg/50">{tr("À reconnecter avant le {date}", { date: formatDate(new Date(a.ends_at).toISOString(), false) })}</p>
                   )}
                 </div>
-                {data.connect && here && a.status === "reconnect" && providerOf(a) && (
-                  <Button size="sm" loading={busy === providerOf(a)!.id} onClick={() => void connect(providerOf(a)!.id)}>
+                {data.connect && a.status === "reconnect" && providerOf(a) && (
+                  <Button size="sm" onClick={() => setWhich(wayOf(providerOf(a)!))}>
                     {tr("Reconnecter")}
                   </Button>
                 )}
@@ -544,45 +681,56 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
         )}
       </Card>
       {data.connect ? (
-        <Card title="Connecter un réseau" padded={false}>
-          {!here && data.providers.length > 0 && <p className="border-b border-fg/[0.06] px-5 py-3 text-sm text-fg/60">{tr("La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.")}</p>}
-          {(!data.zernio || newKey) && can("users") && (
-            <ZernioKey
+        <div className="space-y-6">
+          <Card title="Connexion directe" description="Avec l’application de PSIPROD : gratuit, sans limite de comptes." padded={false}>
+            <ul>
+              {data.providers
+                .filter((p) => p.direct && (p.ready || can("users")))
+                .map((p) => (
+                  <Way key={p.id} provider={p} text={texts(p)} onSetup={can("users") ? () => setApp(p.id) : undefined} onConnect={() => setWhich(wayOf(p))} />
+                ))}
+            </ul>
+            {!can("users") && !data.providers.some((p) => p.direct && p.ready) && <p className="px-5 py-4 text-sm text-fg/60">{tr("Un administrateur doit d’abord préparer la connexion. Vous pouvez déjà écrire des brouillons.")}</p>}
+          </Card>
+          {/* Only for the accounts already connected this way. */}
+          {data.accounts.some((a) => !a.direct) && (
+            <Card title="Par Zernio" description="Sans application à créer : 2 comptes gratuits, puis 6 $ par compte et par mois." padded={false}>
+              {(!data.zernio || newKey) && can("users") && (
+                <ZernioKey
+                  onSaved={async () => {
+                    await reload();
+                    setNewKey(false);
+                  }}
+                />
+              )}
+              <ul>
+                {data.providers
+                  .filter((p) => !p.direct)
+                  .map((p) => (
+                    <Way key={p.id} provider={p} text={texts(p)} onConnect={() => setWhich(wayOf(p))} />
+                  ))}
+              </ul>
+              {data.zernio && !newKey && can("users") && (
+                <div className="border-t border-fg/[0.06] px-5 py-3">
+                  <button type="button" onClick={() => setNewKey(true)} className="text-xs font-medium text-fg/55 hover:text-brand">
+                    {tr("Changer la clé Zernio")}
+                  </button>
+                </div>
+              )}
+            </Card>
+          )}
+          {app && (
+            <DirectApp
+              provider={app}
+              redirect={data.redirect}
+              onClose={() => setApp("")}
               onSaved={async () => {
                 await reload();
-                setNewKey(false);
+                setApp("");
               }}
             />
           )}
-          {!data.zernio && !can("users") && !data.providers.length && <p className="px-5 py-4 text-sm text-fg/60">{tr("Un administrateur doit d’abord préparer la connexion. Vous pouvez déjà écrire des brouillons.")}</p>}
-          <ul>
-            {data.providers.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 border-b border-fg/[0.05] px-5 py-4 last:border-b-0">
-                <span className="flex shrink-0 -space-x-2 rtl:space-x-reverse">
-                  {p.networks.map((n) => (
-                    <NetworkIcon key={n} network={n} className="h-9 w-9 ring-2 ring-surface" />
-                  ))}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">{tr(texts[p.id].label)}</p>
-                  <p className="text-xs leading-relaxed text-fg/50">{tr(texts[p.id].text)}</p>
-                </div>
-                {here && (
-                  <Button variant="primary" size="sm" loading={busy === p.id} onClick={() => void connect(p.id)}>
-                    {tr("Connecter")}
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {data.zernio && !newKey && can("users") && (
-            <div className="border-t border-fg/[0.06] px-5 py-3">
-              <button type="button" onClick={() => setNewKey(true)} className="text-xs font-medium text-fg/55 hover:text-brand">
-                {tr("Changer la clé Zernio")}
-              </button>
-            </div>
-          )}
-        </Card>
+        </div>
       ) : (
         <p className="text-sm text-fg/55">{tr("Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.")}</p>
       )}

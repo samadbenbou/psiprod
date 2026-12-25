@@ -10,10 +10,11 @@ import { tr, uiLang, uiLocale } from "../i18n";
 import { MediaPicker, MediaThumb, jpegCopy } from "../media";
 import { Button, Card, Empty, Field, Icon, IconButton, Input, Loading, PageHeader, Spinner, Textarea, errorMessage, useFeedback, useLoad, useUnsavedWarning } from "../ui";
 import { useAutosave } from "./autosave";
+import { ClientSwitch, clientName, useClient } from "./clients";
 import { AltText, Emojis, Hashtags, More, TextTabs } from "./Tools";
-import { AccountPicture, NO_OPTIONS, NetworkIcon, PostStatusPill, dateOf, failureText, isVideo, problemOf, problemText, textFor, whenText, type Account, type Media, type Network, type Options, type Overview, type SocialPost, type Target } from "./shared";
+import { AccountPicture, NO_OPTIONS, NetworkIcon, PostStatusPill, dateOf, failureText, isVideo, problemOf, problemText, textFor, whenText, type Account, type ClientId, type Media, type Network, type Options, type Overview, type SocialPost, type Target } from "./shared";
 
-type Draft = { title: string; body: string; media: Media[]; options: Options; accounts: number[]; later: boolean; at: string };
+type Draft = { client_id: ClientId; title: string; body: string; media: Media[]; options: Options; accounts: number[]; later: boolean; at: string };
 
 const local = (ms: number) => {
   const d = new Date(ms);
@@ -21,7 +22,8 @@ const local = (ms: number) => {
 };
 /** Tomorrow at 10: a time to start from. */
 const tomorrow = () => local(new Date().setHours(34, 0, 0, 0));
-const draftOf = (p: SocialPost | null): Draft => ({
+const draftOf = (p: SocialPost | null, client: ClientId = null): Draft => ({
+  client_id: p ? p.client_id : client,
   title: p?.title ?? "", body: p?.body ?? "", media: p?.media ?? [], options: p?.options ?? NO_OPTIONS, accounts: (p?.targets ?? []).flatMap((t) => t.account_id ?? []),
   later: p?.status === "scheduled", at: p?.scheduled_at && p.scheduled_at > Date.now() ? local(p.scheduled_at) : tomorrow(),
 });
@@ -60,7 +62,8 @@ export default function ComposePage() {
 function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPost | null; copy: SocialPost | null; onSaved: (p: SocialPost) => void }) {
   const fb = useFeedback();
   const navigate = useNavigate();
-  const [d, setD] = useState(() => (post || !copy ? draftOf(post) : { ...draftOf(copy), later: false, at: tomorrow() }));
+  const [client, setClient] = useClient(data.clients);
+  const [d, setD] = useState(() => (post || !copy ? draftOf(post, client) : { ...draftOf(copy), later: false, at: tomorrow() }));
   const [tab, setTab] = useState<Network | null>(null);
   const [emojis, setEmojis] = useState(false);
   const [alt, setAlt] = useState<number | null>(null);
@@ -72,12 +75,13 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
   const sent = useRef(false);
   // A scheduled or failed post stays as it is until the person confirms; everything else is kept while writing.
   const keeps = !post || post.status === "draft";
-  const draft = useAutosave({ title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts }, post?.id ?? null, keeps);
+  const draft = useAutosave({ client_id: d.client_id, title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts }, post?.id ?? null, keeps);
   useUnsavedWarning(JSON.stringify(d) !== first && !sent.current && (!keeps || !!draft.error));
   const set = (v: Partial<Draft>) => setD((o) => ({ ...o, ...v }));
   const setOptions = (v: Partial<Options>) => setD((o) => ({ ...o, options: { ...o.options, ...v } }));
 
-  const chosen = data.accounts.filter((a) => d.accounts.includes(a.id));
+  const accounts = data.accounts.filter((a) => a.client_id === d.client_id);
+  const chosen = accounts.filter((a) => d.accounts.includes(a.id));
   const problems = chosen.map((a) => ({ a, code: a.status === "ok" ? problemOf(a.network, data.rules[a.network], d) : "reconnect" })).filter((x) => x.code);
   const networks = [...new Set(chosen.map((a) => a.network))];
   const own = tab && networks.includes(tab) ? tab : null; // the network whose own text is being written
@@ -125,12 +129,12 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
   };
 
   const send = async (how: "draft" | "send") => {
-    if (how === "send" && !d.later && !(await fb.confirm({ title: "Publier maintenant ?", text: chosen.map((a) => `${a.name} (${socialLabel(a.network)})`).join(", "), confirmLabel: "Publier" }))) return;
+    if (how === "send" && !d.later && !(await fb.confirm({ title: "Publier maintenant ?", text: `${clientName(data.clients, d.client_id)} : ${chosen.map((a) => `${a.name} (${socialLabel(a.network)})`).join(", ")}`, confirmLabel: "Publier" }))) return;
     setBusy(how);
     try {
       const when = how === "draft" ? "draft" : d.later ? new Date(d.at).getTime() : "now";
       const id = await draft.stop();
-      const { item } = await api<{ item: SocialPost }>(id ? `admin/social/posts/${id}` : "admin/social/posts", { method: id ? "PUT" : "POST", json: { title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts, when } });
+      const { item } = await api<{ item: SocialPost }>(id ? `admin/social/posts/${id}` : "admin/social/posts", { method: id ? "PUT" : "POST", json: { client_id: d.client_id, title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts, when } });
       sent.current = true;
       fb.success(how === "draft" ? "Brouillon enregistré" : d.later ? tr("Programmée pour {date}", { date: whenText(when as number) }) : "Publication en cours d’envoi");
       if (how === "send" && !d.later) {
@@ -174,11 +178,20 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
         <div className="min-w-0 space-y-6">
           {post?.status === "failed" && <TargetList targets={post.targets} />}
           <Card title="Où publier ?">
-            {!data.accounts.length ? (
+            <ClientSwitch
+              clients={data.clients}
+              value={d.client_id}
+              onChange={(id) => {
+                setClient(id);
+                set({ client_id: id, accounts: [] }); // the accounts belong to one client
+              }}
+              className="mb-4"
+            />
+            {!accounts.length ? (
               <p className="text-sm text-fg/55">{tr(data.connect ? "Aucun compte connecté. Connectez-les dans l’onglet Comptes ; ce brouillon peut déjà être enregistré." : "Aucun compte connecté. Demandez au directeur marketing ou à un administrateur.")}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {data.accounts.map((a) => {
+                {accounts.map((a) => {
                   const on = d.accounts.includes(a.id);
                   return (
                     <button
@@ -262,7 +275,7 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
             </div>
           </Card>
 
-          <More zernio={data.zernio} networks={networks} rules={data.rules} media={d.media} options={d.options} onChange={setOptions} jpeg={jpeg} />
+          <More zernio={chosen.some((a) => a.network === "facebook" && !a.direct)} networks={networks} rules={data.rules} media={d.media} options={d.options} onChange={setOptions} jpeg={jpeg} />
 
           <Card title="Quand ?">
             <div className="flex flex-wrap items-center gap-3">
@@ -418,7 +431,7 @@ function Sent({ post, data, onChange }: { post: SocialPost; data: Overview; onCh
   const again = post.status === "partial" && post.targets.some((t) => t.status === "failed" && t.error !== "unsure");
   return (
     <>
-      <PageHeader title="Publication" description={[dateOf(post) && whenText(dateOf(post)!), post.author_name].filter(Boolean).join(" · ")} back="/admin/social" actions={<><PostStatusPill post={post} /><DuplicateButton post={post} /></>} />
+      <PageHeader title="Publication" description={[data.clients.length > 0 && clientName(data.clients, post.client_id), dateOf(post) && whenText(dateOf(post)!), post.author_name].filter(Boolean).join(" · ")} back="/admin/social" actions={<><PostStatusPill post={post} /><DuplicateButton post={post} /></>} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <div className="min-w-0 space-y-4">
           <TargetList targets={post.targets} text={textFor("tiktok", data.rules.tiktok, post)} />

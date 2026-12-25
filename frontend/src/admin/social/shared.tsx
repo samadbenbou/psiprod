@@ -9,12 +9,18 @@ export type Media = { path: string; mime: string; width: number; height: number;
 export type Options = { hashtags: string[]; texts: Partial<Record<Network, string>>; stories: Network[]; comment: string; collaborators: string[]; cover: Media | null; visibility: "public" | "unlisted" | "private" };
 export type HashtagGroup = { id: number; name: string; hashtags: string[] };
 export type Rule = { text: number; tags: number; story: boolean; comment: boolean; images: number; video: boolean; mix: boolean; needs: "" | "media" | "video"; title: boolean; ratio?: [number, number] };
-export type Account = { id: number; network: Network; name: string; handle: string; avatar: string; followers: number | null; connected_by: string; ends_at: number | null; status: "ok" | "reconnect"; is_new?: boolean };
+/** `null` stands for PSIPROD itself. */
+export type ClientId = number | null;
+export type SocialClient = { id: number; name: string };
+export type Account = { id: number; client_id: ClientId; client_name?: string; /** Not through Zernio. */ direct?: boolean; network: Network; name: string; handle: string; avatar: string; followers: number | null; connected_by: string; ends_at: number | null; status: "ok" | "reconnect"; is_new?: boolean };
 export type Target = { id: number; account_id: number | null; network: Network; name: string; status: "waiting" | "working" | "published" | "inbox" | "failed"; permalink: string; error: string; likes: number | null; comments: number | null; shares: number | null; views: number | null };
 export type PostStatus = "draft" | "scheduled" | "publishing" | "done" | "partial" | "failed";
-export type SocialPost = { id: number; title: string; body: string; media: Media[]; options: Options; status: PostStatus; scheduled_at: number | null; published_at: number | null; author_name: string; targets: Target[] };
-export type Provider = { id: string; networks: Network[] };
-export type Overview = { rules: Record<Network, Rule>; accounts: Account[]; posts: SocialPost[]; groups: HashtagGroup[]; connect: boolean; /** Accounts are connected through Zernio. */ zernio: boolean; providers: Provider[] };
+export type SocialPost = { id: number; client_id: ClientId; title: string; body: string; media: Media[]; options: Options; status: PostStatus; scheduled_at: number | null; published_at: number | null; author_name: string; targets: Target[] };
+/** `direct`: with PSIPROD's own app at the network, once its keys are there (`ready`); else through Zernio. */
+export type Provider = { id: string; networks: Network[]; direct: boolean; ready: boolean };
+/** Name of a way to connect, in the address and in the server's answer. */
+export const wayOf = (p: Provider) => (p.direct ? `direct.${p.id}` : p.id);
+export type Overview = { rules: Record<Network, Rule>; clients: SocialClient[]; accounts: Account[]; posts: SocialPost[]; groups: HashtagGroup[]; connect: boolean; /** Accounts are connected through Zernio. */ zernio: boolean; providers: Provider[]; /** Where every network sends the person back. */ redirect: string };
 
 /** Where the sign-in in progress is kept until the network sends the person back. */
 export const CONNECTING = "psi-social-connect";

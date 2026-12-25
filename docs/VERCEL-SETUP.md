@@ -200,7 +200,10 @@ One Google account serves the whole team. To connect it:
 
 ### Social networks (/admin/social)
 
-**With Zernio (recommended).** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
+Accounts connect directly, with an app of PSIPROD's own at each network (free), in **/admin → Réseaux sociaux → Comptes**.
+Zernio is out of use at Samad's request (December 2026): its part of the page only shows while an account connected through it remains.
+
+**With Zernio (hidden, see above).** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
 
 1. Create an account on zernio.com, then an API key on zernio.com/dashboard/api-keys.
 2. An administrator pastes it in **/admin → Réseaux sociaux → Comptes**: it is checked, then kept encrypted in the database.
@@ -211,9 +214,13 @@ One Google account serves the whole team. To connect it:
 Free for 2 accounts, then $6 per account and month (December 2026; the prices are on zernio.com). One Facebook page and one
 Instagram count as two. Removing an account in the admin also closes it at Zernio. The texts, files and numbers of these accounts
 go through Zernio; the calendar, drafts, hashtags and queue stay in PSIPROD. TikTok posts are published directly. The code is
-`api/_lib/social-zernio.js`; when the key is set, the variables below are not used for new connections.
+`api/_lib/social-zernio.js`.
 
-**Without Zernio: an app of PSIPROD's own at each network** (free, more work).
+**Directly: an app of PSIPROD's own at each network** (free, more work).
+
+An administrator types its two keys in **Comptes → Connexion directe → Préparer**: they are kept encrypted in the database. The
+variables of section 1 do the same and come first. In the phone and Mac apps the sign-in opens in the browser, which hands the
+answer back to the app.
 
 Every network wants an app created in its developer portal by somebody who manages PSIPROD's accounts. The redirect address is
 the same everywhere: `https://psiprod.com/admin/social/connect` (without www). After adding the variables on Vercel, redeploy, then
@@ -231,7 +238,8 @@ the same everywhere: `https://psiprod.com/admin/social/connect` (without www). A
   *Share on LinkedIn* and *Sign In with LinkedIn using OpenID Connect*: posts go to the profile of the person who connects, and
   the connection is made again every 60 days. For the company page, ask for the *Community Management API* (in an app of its
   own, LinkedIn reviews it), then set `LINKEDIN_PAGES=1`.
-- **TikTok**: [developers.tiktok.com](https://developers.tiktok.com) → create an app with *Login Kit* and *Content Posting API*
+- **TikTok**: Sandbox mode is enough, without TikTok's review: up to 10 accounts, added under *Target users*.
+  [developers.tiktok.com](https://developers.tiktok.com) → create an app with *Login Kit* and *Content Posting API*
   (scope `video.upload`) and verify the domain `psiprod.com` for photos. Posts arrive as drafts in the TikTok app: TikTok
   refuses public posting to tools made for a company's own accounts. 5 drafts a day at most.
 

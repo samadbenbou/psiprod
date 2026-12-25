@@ -34,6 +34,7 @@ import { isOutside, NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
 import { CommandPalette, CreateMenu, Dropdown, openPage, useSearchEntries, useVisibleNav } from "./shell-parts";
 import { Dashboard } from "./DashboardPage";
 import { LoginPage } from "./LoginPage";
+import Returned, { isReturned } from "./social/Returned";
 import { Avatar } from "./security-ui";
 import { MediaPage, MessagesPage } from "./pages";
 import { MenuDot, NotificationBell, NotificationsProvider, useNavBadges } from "./notifications";
@@ -587,6 +588,7 @@ export default function AdminApp() {
 
   useSplash(user !== undefined);
 
+  if (isReturned()) return <Returned />;
   if (user === undefined) {
     return (
       <div className="grid min-h-screen place-items-center text-fg/40">

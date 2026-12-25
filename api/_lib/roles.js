@@ -102,7 +102,7 @@ export function sectionOf(seg, method = 'GET') {
   if (first === 'biz' && seg[2] === 'settings' && method !== 'GET') return 'bizsettings';
   if (first === 'biz' && seg[2] === 'stats') return 'reports';
   // Writing posts is open to the marketing team; connecting and removing the accounts is not.
-  if (first === 'social' && (seg[2] === 'connect' || seg[2] === 'accounts')) return 'socialaccounts';
+  if (first === 'social' && (['connect', 'accounts', 'clients'].includes(seg[2]))) return 'socialaccounts';
   if (first === 'chat' && ['settings', 'unanswered', 'test'].includes(seg[2])) return 'chatbot';
   // Reading the media library is needed by every role that picks an image.
   return SECTION_OF[first] || 'admin';

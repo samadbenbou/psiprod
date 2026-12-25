@@ -1,7 +1,7 @@
 /** Keeps the post being written as a draft, without a button: what is started is never lost. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../../lib/api";
-import type { SocialPost } from "./shared";
+import type { ClientId, SocialPost } from "./shared";
 
 const PAUSE = 1200;
 
@@ -9,7 +9,7 @@ let last: Promise<unknown> = Promise.resolve();
 /** Ends when the draft of the page that was just left is saved: the list then shows it. */
 export const draftSaved = () => last;
 
-export type Written = Pick<SocialPost, "title" | "body" | "media" | "options"> & { accounts: number[] };
+export type Written = Pick<SocialPost, "title" | "body" | "media" | "options"> & { accounts: number[]; client_id: ClientId };
 /** Same test as the server: something to come back to. */
 const worth = (w: Written) => !!(w.title.trim() || w.body.trim() || w.media.length || w.options.hashtags.length || Object.values(w.options.texts).some((t) => t?.trim()));
 
