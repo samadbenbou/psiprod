@@ -306,7 +306,6 @@ export const useT = translator({
   "Open the page on": ["Ouvrir la page sur", "فتح الصفحة على"],
   "Show finished tasks": ["Afficher les tâches terminées", "إظهار المهام المنجزة"],
   "These choices are kept on this device.": ["Ces choix sont gardés sur cet appareil.", "تُحفظ هذه الاختيارات على هذا الجهاز."],
-  "Opening view": ["Affichage à l’ouverture", "العرض عند الفتح"],
   "Usual length of an event": ["Durée habituelle d’un événement", "المدة المعتادة للحدث"],
   "Working day starts at": ["Début de la journée de travail", "بداية يوم العمل"],
   "Working day ends at": ["Fin de la journée de travail", "نهاية يوم العمل"],

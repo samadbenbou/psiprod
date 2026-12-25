@@ -29,13 +29,8 @@ import { DAY, MINUTE, addMonths, dateText, fmt, fromWall, hm, parseWall, startOf
 import type { CalItem, CalSettings, Calendar, EventKind, MailResult, Me, Prefill, View } from "./types";
 import { useReminders } from "./useReminders";
 
-const VIEWS: [View, string, string][] = [
-  ["day", "Day", "d"],
-  ["week", "Week", "w"],
-  ["month", "Month", "m"],
-  ["agenda", "Agenda", "a"],
-  ["tasks", "Tasks", ""],
-];
+/** The calendar is a month. The other views have no button any more: on computers, these keys still open them. */
+const KEYS: Record<string, View> = { d: "day", w: "week", m: "month", a: "agenda" };
 
 /** Same margins as the messages of Mail, so that nothing moves between the two apps. */
 const MAIN = "flex min-h-0 flex-1 flex-col px-4 pb-4 lg:px-10 lg:pb-8";
@@ -113,13 +108,13 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const [params, setParams] = useSearchParams();
   const [now, setNow] = useState(() => toWall(Date.now(), tz));
   const asked = params.get("view");
-  const viewOf = (v: string | null): View => VIEWS.find(([x]) => x === v)?.[0] ?? (window.innerWidth < 1024 && s.default_view === "week" ? "month" : s.default_view);
+  const viewOf = (v: string | null): View => (v === "tasks" ? "tasks" : "month");
   const [view, setViewState] = useState<View>(() => viewOf(asked));
   // The Calendar and Tasks buttons of the mobile app change the address while this page stays open.
   const [seen, setSeen] = useState(asked);
   if (asked !== seen) {
     setSeen(asked);
-    if (asked || view === "tasks") setViewState(viewOf(asked));
+    if (asked !== view && (asked || view === "tasks")) setViewState(viewOf(asked));
   }
   const [anchor, setAnchor] = useState(() => parseWall(params.get("date") || "") || startOfDay(toWall(Date.now(), tz)));
   const [items, setItems] = useState<CalItem[]>([]);
@@ -214,7 +209,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       p.delete("day");
       return p;
     }, { replace: true });
-    setViewState("day");
+    setViewState("month");
     setAnchor(startOfDay(day));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day]);
@@ -243,7 +238,8 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={() => today()} />;
   // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
   const simple = inApp && view === "tasks";
-  const views = VIEWS.filter(([v]) => !inApp || v !== "tasks").map(([v, label]) => [v, t(label)] as const);
+  // On the web, the tasks are a page of the calendar.
+  const pages = [["month", t("Calendar")], ["tasks", t("Tasks")]] as const;
   const boss = !!me.user.boss;
   // The others only receive their own tasks: there is nothing to choose.
   const [mine, setMine] = useState(() => boss && taskPrefs().mine);
@@ -335,8 +331,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   // Keyboard: the usual letters of web calendars.
   const keys = useRef<(k: string) => void>(() => {});
   keys.current = (k) => {
-    const v = VIEWS.find((x) => x[2] === k);
-    if (v) setView(v[0]);
+    if (KEYS[k]) wide && setView(KEYS[k]);
     else if (k === "t") today();
     else if (k === "n" || k === "c") newEvent();
     else if (k === "j" || k === "ArrowRight") step(lang === "ar" && k !== "j" ? -1 : 1);
@@ -394,15 +389,15 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               wide && (
                 <>
                   {view !== "tasks" && <Steps onStep={step} onToday={today} />}
-                  {!simple && <ViewTabs views={views} view={view} onChange={setView} />}
+                  {!inApp && <ViewTabs views={pages} view={view} onChange={setView} />}
                 </>
               )
             }
             tabs={
               simple ? boss && (
                 <HeaderTabs label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => setMine(v === "mine")} />
-              ) : (
-                <HeaderTabs label={t("View")} tabs={views} value={view} onChange={setView} />
+              ) : !inApp && (
+                <HeaderTabs label={t("View")} tabs={pages} value={view === "tasks" ? view : "month"} onChange={setView} />
               )
             }
             settings={{
@@ -438,12 +433,6 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
       >
         <main className={MAIN} aria-busy={state === "loading"}>
           <section className={cn(view !== "month" && cardCls, CARD, "flex flex-col")}>
-          {!wide && view !== "tasks" && view !== "month" && (
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">
-              <div className="min-w-0">{period}</div>
-              <Steps onStep={step} onToday={today} />
-            </div>
-          )}
           {state === "error" && (
             <div className="p-3">
               <Notice>
@@ -496,7 +485,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
 }
 
 /** Day, week, month, agenda: all visible at once, like the tabs of the admin. */
-function ViewTabs({ views, view, onChange }: { views: (readonly [View, string])[]; view: View; onChange: (v: View) => void }) {
+function ViewTabs({ views, view, onChange }: { views: readonly (readonly [View, string])[]; view: View; onChange: (v: View) => void }) {
   const t = useT();
   return (
     <div role="group" aria-label={t("View")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 bg-surface p-1">

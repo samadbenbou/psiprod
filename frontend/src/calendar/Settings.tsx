@@ -10,7 +10,7 @@ import { Group, ReminderList, Select, errorText } from "./form";
 import { useT } from "./strings";
 import { saveTaskPrefs, taskPrefs } from "./task-prefs";
 import { zoneList } from "./time";
-import type { CalSettings, Me, View } from "./types";
+import type { CalSettings, Me } from "./types";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -97,14 +97,6 @@ function Form({ me }: { me: Me }) {
                 {new Intl.DateTimeFormat(LOCALES[lang], { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + d))}
               </option>
             ))}
-          </Select>
-        </Field>
-        <Field label={t("Opening view")}>
-          <Select value={v.default_view} onChange={(e) => set({ default_view: e.target.value as View })}>
-            <option value="day">{t("Day")}</option>
-            <option value="week">{t("Week")}</option>
-            <option value="month">{t("Month")}</option>
-            <option value="agenda">{t("Agenda")}</option>
           </Select>
         </Field>
         <Field label={t("Usual length of an event")}>

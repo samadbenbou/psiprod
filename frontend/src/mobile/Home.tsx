@@ -305,7 +305,7 @@ function EventRow({ e, tz }: { e: CalItem; tz: string }) {
   const today = startOfDay(toWall(Date.now(), tz));
   const days = Math.max(0, Math.round((startOfDay(start) - today) / DAY));
   const day = days === 0 ? tr("Aujourd'hui") : days === 1 ? tr("Demain") : fmt(start, uiLocale(), { weekday: "short", day: "numeric", month: "short" });
-  const to = e.id ? `/calendar?event=${e.id}` : `/calendar?view=day&date=${dateText(start)}`;
+  const to = e.id ? `/calendar?event=${e.id}` : `/calendar?view=month&date=${dateText(start)}`;
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <Link to={to} className="flex min-w-0 flex-1 items-center gap-3">
