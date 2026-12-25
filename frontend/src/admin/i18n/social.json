@@ -953,5 +953,25 @@
   "fr": "Changer la clé Zernio",
   "en": "Change the Zernio key",
   "ar": "تغيير مفتاح Zernio"
+ },
+ "Connecter {network}": {
+  "fr": "Connecter {network}",
+  "en": "Connect {network}",
+  "ar": "ربط {network}"
+ },
+ "Ouvrir {network}": {
+  "fr": "Ouvrir {network}",
+  "en": "Open {network}",
+  "ar": "فتح {network}"
+ },
+ "La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici : le compte s’ajoute tout seul.": {
+  "fr": "La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici : le compte s’ajoute tout seul.",
+  "en": "The sign-in opens in your browser. Once done, come back here: the account is added by itself.",
+  "ar": "يُفتح تسجيل الدخول في متصفحك. عند الانتهاء ارجع إلى هنا: يُضاف الحساب تلقائياً."
+ },
+ "En attente de la connexion…": {
+  "fr": "En attente de la connexion…",
+  "en": "Waiting for the sign-in…",
+  "ar": "في انتظار تسجيل الدخول…"
  }
 }

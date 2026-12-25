@@ -11,3 +11,6 @@ const standalone = window.matchMedia("(display-mode: standalone)").matches || (n
 
 /** The page runs as an app: installed, added to the home screen, or opened at /app. */
 export const inApp = isNative || standalone || window.location.pathname.split("/")[1] === "app";
+
+/** Another website never opens in this window: it goes to the browser, which cannot come back here. True in the Mac app (mac/) too. */
+export const opensOutside = inApp || navigator.userAgent.includes("PSIPROD-Mac");

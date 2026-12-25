@@ -1,16 +1,16 @@
 /** Social networks: the posts, the month at a glance, the results and the connected accounts. */
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { socialLabel } from "../../components/Icons";
-import { api } from "../../lib/api";
-import { inApp } from "../../lib/app-mode";
+import { ApiError, api } from "../../lib/api";
+import { isNative, opensOutside } from "../../lib/app-mode";
 import { cn, menuLine } from "../../lib/utils";
 import { Alert, SearchInput, Tabs, Toolbar } from "../biz/components";
 import { useAdmin } from "../context";
 import { tr, uiLocale } from "../i18n";
 import { MediaThumb } from "../media";
 import { useRowSelect } from "../select";
-import { Button, Card, Empty, Icon, IconButton, Input, Loading, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { Button, Card, Empty, Icon, IconButton, Input, Loading, Modal, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";
@@ -377,15 +377,91 @@ function ZernioKey({ onSaved }: { onSaved: () => Promise<void> }) {
   );
 }
 
+type Beside = { network: string; url: string; state: string };
+
+/** In the phone and Mac apps, the network's sign-in opens in the browser: this window waits for it, then the accounts show here. */
+function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => void; onDone: () => void }) {
+  const fb = useFeedback();
+  const [opened, setOpened] = useState(!to.url); // without an address, the account is already back
+  const done = useRef(onDone);
+  done.current = onDone;
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!opened) return;
+    let asking = false;
+    let over = false;
+    const ask = async () => {
+      if (asking || over || document.visibilityState !== "visible") return;
+      asking = true;
+      try {
+        const r = await api<{ pending?: boolean }>("admin/social/connect/finish", { method: "POST", json: { state: to.state, wait: true } });
+        if (!r.pending && !over) {
+          over = true;
+          fb.success("Comptes connectés");
+          done.current();
+        }
+      } catch (e) {
+        // Without network for a moment, the window keeps waiting.
+        if (e instanceof ApiError && !over) {
+          over = true;
+          fb.error(e);
+          close.current();
+        }
+      }
+      asking = false;
+    };
+    void ask();
+    const t = window.setInterval(() => void ask(), 4000);
+    const back = () => void ask();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      over = true;
+      window.clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [opened, to.state, fb]);
+  const open = (e: MouseEvent) => {
+    setOpened(true);
+    if (!isNative) return;
+    // Not the network's own app, which a plain link could open.
+    e.preventDefault();
+    void import("@capacitor/browser").then(({ Browser }) => Browser.open({ url: to.url })).catch(fb.error);
+  };
+  return (
+    <Modal open center title={tr("Connecter {network}", { network: to.network })} onClose={onClose}>
+      <p className="text-sm text-fg/70">{tr("La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici : le compte s’ajoute tout seul.")}</p>
+      {to.url && (
+        <a href={to.url} target="_blank" rel="noreferrer" onClick={open} className="mt-4 flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+          {tr("Ouvrir {network}", { network: to.network })}
+        </a>
+      )}
+      {opened && (
+        <p role="status" className="mt-4 flex items-center justify-center gap-2 text-sm text-fg/55">
+          <Icon name="refresh" className="h-4 w-4 animate-spin" /> {tr("En attente de la connexion…")}
+        </p>
+      )}
+    </Modal>
+  );
+}
+
 function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void> }) {
   const fb = useFeedback();
   const { can } = useAdmin();
   const [busy, setBusy] = useState("");
   const [newKey, setNewKey] = useState(false);
+  const [beside, setBeside] = useState<Beside | null>(null);
+  /** An app of PSIPROD's own at a network needs the browser: the network sends the person back to the website. */
+  const here = !opensOutside || data.zernio;
   const connect = async (id: string) => {
     setBusy(id);
     try {
-      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: {} });
+      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: { app: opensOutside } });
+      if (opensOutside && state) {
+        setBeside({ network: tr(CONNECT[id].label), url, state });
+        setBusy("");
+        return;
+      }
       if (state) sessionStorage.setItem(CONNECTING, state);
       else sessionStorage.removeItem(CONNECTING);
       window.location.href = url;
@@ -408,6 +484,16 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
   const providerOf = (a: Account) => data.providers.find((p) => p.networks.includes(a.network));
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+      {beside && (
+        <ConnectBeside
+          to={beside}
+          onClose={() => setBeside(null)}
+          onDone={() => {
+            setBeside(null);
+            void reload();
+          }}
+        />
+      )}
       <Card title="Comptes connectés" padded={false}>
         {!data.accounts.length ? (
           <p className="px-5 py-10 text-center text-sm text-fg/50">{tr("Aucun compte connecté.")}</p>
@@ -427,7 +513,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
                     a.ends_at && <p className="text-xs text-fg/50">{tr("À reconnecter avant le {date}", { date: formatDate(new Date(a.ends_at).toISOString(), false) })}</p>
                   )}
                 </div>
-                {data.connect && !inApp && a.status === "reconnect" && providerOf(a) && (
+                {data.connect && here && a.status === "reconnect" && providerOf(a) && (
                   <Button size="sm" loading={busy === providerOf(a)!.id} onClick={() => void connect(providerOf(a)!.id)}>
                     {tr("Reconnecter")}
                   </Button>
@@ -440,7 +526,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
       </Card>
       {data.connect ? (
         <Card title="Connecter un réseau" padded={false}>
-          {inApp && <p className="border-b border-fg/[0.06] px-5 py-3 text-sm text-fg/60">{tr("La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.")}</p>}
+          {!here && data.providers.length > 0 && <p className="border-b border-fg/[0.06] px-5 py-3 text-sm text-fg/60">{tr("La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.")}</p>}
           {(!data.zernio || newKey) && can("users") && (
             <ZernioKey
               onSaved={async () => {
@@ -462,7 +548,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
                   <p className="text-sm font-semibold">{tr(texts[p.id].label)}</p>
                   <p className="text-xs leading-relaxed text-fg/50">{tr(texts[p.id].text)}</p>
                 </div>
-                {!inApp && (
+                {here && (
                   <Button variant="primary" size="sm" loading={busy === p.id} onClick={() => void connect(p.id)}>
                     {tr("Connecter")}
                   </Button>
