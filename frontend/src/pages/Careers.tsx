@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
+import { ClearSearch } from "../components/ClearSearch";
 import { ButtonLink, PageHero, SectionLabel, useTitle } from "../components/Common";
 import { ArrowRight, ArrowUpRight, SocialIcon } from "../components/Icons";
 import { FadeUp, RevealText } from "../components/Reveal";
@@ -58,7 +59,7 @@ export default function Careers() {
   const depts = uniq(jobs.map((j) => j.department));
   const cities = uniq(jobs.map((j) => j.city.trim())).sort();
   const contracts = uniq(jobs.map((j) => j.contract));
-  const { tf } = useI18n();
+  const { lang, tf } = useI18n();
 
   const filtered = jobs.filter((j) => {
     if (dept && j.department !== dept) return false;
@@ -124,8 +125,9 @@ export default function Careers() {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder={t("careers.filter.search")}
-                  className="h-12 w-full rounded-full border border-white/20 bg-transparent pe-5 ps-12 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-brand"
+                  className="h-12 w-full rounded-full border border-white/20 bg-transparent pe-12 ps-12 text-sm text-white outline-none transition-colors placeholder:text-white/40 focus:border-brand"
                 />
+                <ClearSearch value={q} onClear={() => setQ("")} lang={lang} className="absolute end-1.5 top-1 h-10 w-10 text-white" />
               </label>
               <div className="flex flex-wrap gap-3">
                 {depts.length > 1 && (

@@ -1,6 +1,7 @@
 import { LayoutGroup, motion, useScroll, useSpring } from "motion/react";
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { Link, useParams } from "react-router";
+import { ClearSearch } from "../components/ClearSearch";
 import { CTASection, PageHero, SectionLabel, useTitle } from "../components/Common";
 import { Cover } from "../components/Cover";
 import { ArticleBlockView } from "../components/ArticleBlockView";
@@ -157,8 +158,9 @@ export default function Blog() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("blog.search")}
-                className="h-12 w-full rounded-full border border-white/15 bg-transparent ps-12 pe-5 text-white outline-none transition-colors placeholder:text-white/35 focus:border-white/50"
+                className="h-12 w-full rounded-full border border-white/15 bg-transparent ps-12 pe-12 text-white outline-none transition-colors placeholder:text-white/35 focus:border-white/50"
               />
+              <ClearSearch value={q} onClear={() => setQ("")} lang={lang} className="absolute end-1.5 top-1 h-10 w-10 text-white" />
             </label>
           </div>
         )}

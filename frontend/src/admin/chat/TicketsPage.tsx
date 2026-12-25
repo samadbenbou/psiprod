@@ -6,7 +6,7 @@ import { StatTile } from "../charts";
 import { tr } from "../i18n";
 import { timeAgo, useOnNotification } from "../notifications";
 import { Table, useDebounced } from "../offers/shared";
-import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, formatDate, useFeedback, useLoad } from "../ui";
+import { Badge, Button, Empty, Field, IconButton, Loading, Modal, PageHeader, SearchInput, Select, Textarea, formatDate, useFeedback, useLoad } from "../ui";
 import { useRowSelect } from "../select";
 
 type Status = "new" | "in_progress" | "resolved";
@@ -63,7 +63,7 @@ export default function TicketsPage() {
         </div>
       )}
       <div className="mb-4 flex flex-wrap gap-3">
-        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search by number, client or subject…")} className="min-w-[220px] flex-1" />
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Search by number, client or subject…")} className="min-w-[220px] flex-1" />
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto min-w-[180px]" aria-label={tr("Status")}>
           <option value="">{tr("All statuses")}</option>
           {Object.entries(STATUS).map(([k, s]) => (

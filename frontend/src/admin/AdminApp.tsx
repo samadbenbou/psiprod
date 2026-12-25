@@ -15,6 +15,7 @@ import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { useMove } from "../lib/motion";
 import { cn, menuLine } from "../lib/utils";
+import { ClearSearch } from "../components/ClearSearch";
 import { ACCOUNTING_ROUTES } from "./accounting/routes";
 import { BIZ_ROUTES } from "./biz/routes";
 import { CALENDAR_ROUTES } from "./calendar/routes";
@@ -41,7 +42,7 @@ import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
 import { useStoredState, useTheme } from "./theme";
 import { FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
-import { applyUiLang, setUiLangGuard, tr, uiDir, useUiLang } from "./i18n";
+import { applyUiLang, setUiLangGuard, tr, uiDir, uiLang, useUiLang } from "./i18n";
 
 const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CRM_ROUTES, ...ACCOUNTING_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES, ...SOCIAL_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
@@ -171,13 +172,9 @@ function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boo
             placeholder={tr("Rechercher…")}
             aria-label={tr("Rechercher dans le menu")}
             autoComplete="off"
-            className="h-[38px] w-full rounded-lg border border-fg/10 bg-fg/[0.03] pe-9 ps-9 text-base outline-none placeholder:text-fg/40 focus:border-brand lg:text-sm [&::-webkit-search-cancel-button]:hidden"
+            className="h-[38px] w-full rounded-lg border border-fg/10 bg-fg/[0.03] pe-9 ps-9 text-base outline-none placeholder:text-fg/40 focus:border-brand lg:text-sm"
           />
-          {q && (
-            <button type="button" onClick={() => search("")} className="absolute end-4 top-[5px] grid h-7 w-7 place-items-center rounded-md text-fg/45 hover:bg-fg/[0.06] hover:text-fg" aria-label={tr("Effacer")}>
-              <Icon name="x" className="h-3.5 w-3.5" />
-            </button>
-          )}
+          <ClearSearch value={q} onClear={() => search("")} lang={uiLang()} className="absolute end-3 top-0 h-[38px] w-9" />
         </div>
       )}
       <nav ref={list} className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-3", collapsed ? "space-y-3 px-2" : "space-y-4 px-3")} aria-label={tr("Admin")}>

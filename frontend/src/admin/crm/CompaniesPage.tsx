@@ -3,11 +3,11 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useMedia } from "../../lib/media";
 import { dateFr, money0 } from "../biz/calc";
-import { Pill, SearchInput, TableWrap, Td, Th, Toolbar, useSort } from "../biz/components";
+import { Pill, TableWrap, Td, Th, Toolbar, useSort } from "../biz/components";
 import { useAdmin } from "../context";
 import { tr, trn } from "../i18n";
 import { Avatar } from "../security-ui";
-import { Empty, Loading, PageHeader, useLoad } from "../ui";
+import { Empty, Loading, PageHeader, SearchInput, useLoad } from "../ui";
 import { dealsText, matches } from "./shared";
 import type { Company } from "./types";
 

@@ -4,7 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
 import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
-import { Button, Card, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
+import { Button, Card, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
 import {
   CURRENCY_LABEL,
   DOC_META,
@@ -868,10 +868,7 @@ function ItemPicker({ open, onClose, items, onPick, onCustom, purchase }: { open
       }
     >
       <div className="mb-3 flex flex-wrap gap-2">
-        <div className="relative min-w-[200px] flex-1">
-          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Nom, référence, catégorie…")} className="ps-9" />
-        </div>
+        <SearchInput autoFocus value={q} onChange={setQ} placeholder={tr("Nom, référence, catégorie…")} className="min-w-[200px] flex-1" />
         <Select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-auto">
           <option value="all">{tr("Tout")}</option>
           <option value="service">{tr("Services")}</option>

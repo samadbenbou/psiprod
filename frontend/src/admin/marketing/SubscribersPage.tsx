@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
-import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { tr } from "../i18n";
 import { useRowSelect } from "../select";
 
@@ -108,7 +108,7 @@ export default function SubscribersPage() {
         </div>
       )}
       <div className="mb-4 flex flex-wrap gap-3">
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search by e-mail or name…")} className="min-w-[220px] flex-1" type="search" />
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Search by e-mail or name…")} className="min-w-[220px] flex-1" />
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto min-w-[180px]">
           <option value="">{tr("All statuses")}</option>
           <option value="subscribed">{tr("Subscribed")}</option>

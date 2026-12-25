@@ -3,9 +3,9 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { cn } from "../../lib/utils";
 import { amount, dateFr, downloadCsv, money, round2 } from "../biz/calc";
-import { SearchInput, TableWrap, Td, Th, Toolbar, type Period } from "../biz/components";
+import { TableWrap, Td, Th, Toolbar, type Period } from "../biz/components";
 import { tr } from "../i18n";
-import { Button, Empty, Loading, PageHeader, Select, useLoad } from "../ui";
+import { Button, Empty, Loading, PageHeader, SearchInput, Select, useLoad } from "../ui";
 import { DateRange, usePhone, yearSoFar } from "./shared";
 
 type Balance = { account: string; name: string; opening: number; debit: number; credit: number; closing: number };

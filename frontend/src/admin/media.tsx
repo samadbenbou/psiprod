@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } fro
 import { api, ApiError } from "../lib/api";
 import { cn } from "../lib/utils";
 import { youtubeThumb } from "../lib/video";
-import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, errorMessage, formatBytes, useFeedback } from "./ui";
+import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, SearchInput, errorMessage, formatBytes, useFeedback } from "./ui";
 import { tr } from "./i18n";
 import { useRowSelect } from "./select";
 
@@ -406,10 +406,7 @@ export function MediaLibrary({
             </button>
           ))}
         </div>
-        <div className="relative min-w-[180px] flex-1">
-          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search files…")} className="ps-9" />
-        </div>
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Search files…")} className="min-w-[180px] flex-1" />
         <Button variant="dark" icon="upload" onClick={() => inputRef.current?.click()}>
           {tr("Upload")}
         </Button>

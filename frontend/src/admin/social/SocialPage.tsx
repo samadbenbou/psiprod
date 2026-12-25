@@ -5,12 +5,12 @@ import { socialLabel } from "../../components/Icons";
 import { ApiError, api } from "../../lib/api";
 import { isNative, opensOutside } from "../../lib/app-mode";
 import { cn, menuLine } from "../../lib/utils";
-import { Alert, SearchInput, Tabs, Toolbar } from "../biz/components";
+import { Alert, Tabs, Toolbar } from "../biz/components";
 import { useAdmin } from "../context";
 import { tr, uiLocale } from "../i18n";
 import { MediaThumb } from "../media";
 import { useRowSelect } from "../select";
-import { Button, Card, Empty, Icon, IconButton, Input, Loading, Modal, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { Button, Card, Empty, Icon, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";

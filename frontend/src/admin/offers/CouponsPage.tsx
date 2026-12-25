@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { api } from "../../lib/api";
 import { money } from "../biz/calc";
-import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, Toggle, formatDate, useFeedback, useLoad } from "../ui";
+import { Badge, Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, Toggle, formatDate, useFeedback, useLoad } from "../ui";
 import { tr } from "../i18n";
 import { Table, offLabel } from "./shared";
 import { useRowSelect } from "../select";
@@ -86,7 +86,7 @@ export default function CouponsPage() {
         }
       />
       <div className="mb-4 flex flex-wrap gap-3">
-        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search by code or e-mail…")} className="min-w-[220px] flex-1" />
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Search by code or e-mail…")} className="min-w-[220px] flex-1" />
         <Select value={source} onChange={(e) => setSource(e.target.value)} className="w-auto min-w-[180px]" aria-label={tr("Origin")}>
           <option value="">{tr("All coupons")}</option>
           {Object.entries(SOURCES).map(([k, v]) => (

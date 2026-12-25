@@ -6,10 +6,10 @@ import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { DAY, MINUTE, dateText, fmt, fromWall, hm, parseWall, startOfDay, toWall, wallText } from "../../calendar/time";
 import type { CalItem, Conflict, GuestStatus, MailResult, Resource } from "../../calendar/types";
-import { Menu, PartyModal, PartySelect, Pill, SearchInput, Tabs, Toolbar, type MenuItem } from "../biz/components";
+import { Menu, PartyModal, PartySelect, Pill, Tabs, Toolbar, type MenuItem } from "../biz/components";
 import type { Party } from "../biz/types";
 import { tr, trn, uiLocale } from "../i18n";
-import { Button, Empty, Field, Icon, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, useFeedback } from "../ui";
+import { Button, Empty, Field, Icon, Input, Loading, Modal, PageHeader, SearchInput, Select, Textarea, Toggle, useFeedback } from "../ui";
 
 const TZ = "Africa/Casablanca";
 type Booking = { name: string; email: string; phone: string; company: string; notes: string | null; status: string };

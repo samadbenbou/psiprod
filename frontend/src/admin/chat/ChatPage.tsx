@@ -7,7 +7,7 @@ import { cn } from "../../lib/utils";
 import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../../lib/voice";
 import { useAdmin } from "../context";
 import { AiAssist } from "../ai";
-import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, PhoneField, LangTabs, Loading, Modal, PageHeader, SaveBar, Select, Spinner, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, PhoneField, LangTabs, Loading, Modal, PageHeader, SaveBar, SearchInput, Select, Spinner, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning } from "../ui";
 import { FaqLanguages } from "./FaqLanguages";
 import { tr, trNode, uiLocale } from "../i18n";
 import { timeAgo } from "../notifications";
@@ -373,10 +373,7 @@ function Inbox({ onChange }: { onChange: () => void }) {
       {/* conversation list */}
       <div className={cn("flex min-h-0 flex-col border-fg/[0.07] lg:border-e", !!activeId && "hidden lg:flex")}>
         <div className="space-y-2 border-b border-fg/[0.06] p-3">
-          <div className="relative">
-            <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Search name, e-mail, message…")} className="h-9 ps-9" aria-label={tr("Search conversations")} />
-          </div>
+          <SearchInput value={search} onChange={setSearch} placeholder={tr("Search name, e-mail, message…")} inputClassName="h-9" aria-label={tr("Search conversations")} />
           <div className="flex gap-1 overflow-x-auto">
             {FILTERS.map((f) => (
               <button
@@ -1156,10 +1153,7 @@ function FaqPicker({ lang, onPick, onClose }: { lang: ChatLang; onPick: (s: stri
   return (
     <div ref={box} className="absolute inset-x-3 bottom-full z-20 mb-2 flex max-h-[min(440px,60vh)] flex-col overflow-hidden rounded-2xl border border-fg/[0.08] bg-surface shadow-2xl sm:inset-x-4">
       <div className="flex items-center gap-2 border-b border-fg/[0.06] p-2.5">
-        <div className="relative flex-1">
-          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search the FAQ…")} className="h-9 ps-9" aria-label={tr("Search the FAQ")} />
-        </div>
+        <SearchInput autoFocus value={q} onChange={setQ} placeholder={tr("Search the FAQ…")} className="flex-1" inputClassName="h-9" aria-label={tr("Search the FAQ")} />
         <div className="flex rounded-lg bg-fg/[0.05] p-0.5">
           {LANGS.map((x) => (
             <button key={x} type="button" onClick={() => setL(x)} aria-pressed={l === x} className={cn("rounded-md px-2 py-1 text-[11px] font-semibold", l === x ? "bg-surface text-fg shadow-sm" : "text-fg/45")}>

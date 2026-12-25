@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { api } from "../../lib/api";
 import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
-import { Button, Field, Icon, IconButton, Input, PhoneField, Modal, Select, Textarea, Toggle, useFeedback } from "../ui";
+import { Button, Field, Icon, IconButton, Input, PhoneField, Modal, SearchInput, Select, Textarea, Toggle, useFeedback } from "../ui";
 import { CURRENCY_LABEL, DOC_META, METHODS, PAY_STATUS, STATUS_META, dateFr, money, round2, statusLabel, today, type Tone } from "./calc";
 import { CountryOptions, checkId, countryCode, idFields, idHint, idLabel, isMoroccan, storedCountry } from "./company-ids";
 import { useBiz } from "./store";
@@ -66,15 +66,6 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: { t
           )}
         </button>
       ))}
-    </div>
-  );
-}
-
-export function SearchInput({ value, onChange, placeholder = "Rechercher…", className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
-  return (
-    <div className={cn("relative", className)}>
-      <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={tr(placeholder)} className="ps-9" type="search" />
     </div>
   );
 }
@@ -437,12 +428,12 @@ export function PartySelect({
       {open && (
         <div className="absolute z-50 mt-1 w-full min-w-[280px] overflow-hidden rounded-xl border border-fg/10 bg-surface shadow-xl">
           <div className="border-b border-fg/[0.07] p-2">
-            <Input
+            <SearchInput
               autoFocus
               value={q}
               placeholder={tr("Rechercher par nom, code, ICE…")}
-              onChange={(e) => {
-                setQ(e.target.value);
+              onChange={(v) => {
+                setQ(v);
                 setActive(0);
               }}
               onKeyDown={(e) => {
@@ -458,7 +449,7 @@ export function PartySelect({
                   else if (q.trim()) setCreating(q.trim());
                 } else if (e.key === "Escape") setOpen(false);
               }}
-              className="h-9"
+              inputClassName="h-9"
             />
           </div>
           <ul id={listId} role="listbox" className="max-h-64 overflow-y-auto p-1">

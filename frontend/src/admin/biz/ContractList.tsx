@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { api } from "../../lib/api";
-import { Button, Empty, PageHeader, useFeedback } from "../ui";
+import { Button, Empty, PageHeader, SearchInput, useFeedback } from "../ui";
 import { dateFr, money } from "./calc";
-import { Menu, PartySelect, SearchInput, SkeletonRows, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
+import { Menu, PartySelect, SkeletonRows, TableWrap, Tabs, Td, Th, Toolbar, useSort } from "./components";
 import { CONTRACT_STATUS, ContractStatusPill } from "./ContractParts";
 import type { Contract, ContractStatus } from "./types";
 import { tr, trNode } from "../i18n";

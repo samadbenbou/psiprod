@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import { ClearSearch } from "../components/ClearSearch";
 import { inApp } from "../lib/app-mode";
 import { useRefresh } from "../lib/refresh";
 import { cn, menuLine } from "../lib/utils";
@@ -586,7 +587,8 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
 
 function Search({ onPick, tz }: { onPick: (e: CalItem) => void; tz: string }) {
   const t = useT();
-  const locale = LOCALES[useLang()];
+  const lang = useLang();
+  const locale = LOCALES[lang];
   const { call } = useSuite();
   const [q, setQ] = useState("");
   const [found, setFound] = useState<CalItem[] | null>(null);
@@ -607,7 +609,8 @@ function Search({ onPick, tz }: { onPick: (e: CalItem) => void; tz: string }) {
   return (
     <div ref={ref} className="relative min-w-0 flex-1 md:max-w-md">
       <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/45" />
-      <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t("Search events, people, places")} aria-label={t("Search events, people, places")} className="h-10 w-full rounded-xl border border-fg/10 bg-surface pe-3 ps-10 text-sm outline-none transition-colors placeholder:text-fg/45 hover:border-fg/20 focus:border-brand focus:ring-2 focus:ring-brand/25" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder={t("Search events, people, places")} aria-label={t("Search events, people, places")} className="h-10 w-full rounded-xl border border-fg/10 bg-surface pe-10 ps-10 text-sm outline-none transition-colors placeholder:text-fg/45 hover:border-fg/20 focus:border-brand focus:ring-2 focus:ring-brand/25" />
+      <ClearSearch value={q} onClear={() => setQ("")} lang={lang} className="absolute end-0 top-0 h-10 w-10" />
       {found && (
         <ul className="absolute inset-x-0 top-12 z-40 max-h-96 overflow-y-auto rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl">
           {!found.length && <li className="px-3 py-3 text-sm text-fg/65">{t("Nothing found")}</li>}

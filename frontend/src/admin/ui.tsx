@@ -19,6 +19,7 @@ import { useMove } from "../lib/motion";
 import { swipeAway } from "../lib/swipe-away";
 import { cn } from "../lib/utils";
 import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
+import { ClearSearch } from "../components/ClearSearch";
 import { Spokes } from "../components/Spokes";
 import { tr, trNode, uiLang, uiLocale } from "./i18n";
 import { Icon } from "./icons";
@@ -193,6 +194,17 @@ const sized = (className?: string) => (className && /(^|\s)w-/.test(className) ?
 
 export function Input({ className, dir, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...rest} dir={dir} className={cn(sized(className), "h-10", dir === "rtl" && "font-arabic", className)} />;
+}
+
+/** Every search field of the admin: the magnifier, and a × that empties it. `className` is for the whole field, `inputClassName` for the input. */
+export function SearchInput({ value, onChange, placeholder = "Rechercher…", className, inputClassName, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & { value: string; onChange: (v: string) => void; inputClassName?: string }) {
+  return (
+    <div className={cn("relative", className)}>
+      <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
+      <Input {...rest} type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={tr(placeholder)} className={cn("pe-10 ps-9", inputClassName)} />
+      <ClearSearch value={value} onClear={() => onChange("")} lang={uiLang()} className="absolute inset-y-0 end-0 w-10" />
+    </div>
+  );
 }
 
 /** Phone number with the country prefix. The country is Morocco until another one is picked. */

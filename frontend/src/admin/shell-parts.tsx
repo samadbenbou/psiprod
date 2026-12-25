@@ -2,10 +2,11 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { ClearSearch } from "../components/ClearSearch";
 import { CreateButton } from "../components/CreateButton";
 import { cn, menuLine } from "../lib/utils";
 import { useAdmin } from "./context";
-import { tr } from "./i18n";
+import { tr, uiLang } from "./i18n";
 import { NAV, QUICK_CREATE, searchNav } from "./nav";
 import { Icon } from "./ui";
 
@@ -91,6 +92,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 placeholder={tr("Rechercher une page ou une action… (factures, SEO, candidatures)")}
                 className="h-14 w-full bg-transparent text-[15px] outline-none placeholder:text-fg/35"
               />
+              <ClearSearch value={q} onClear={() => setQ("")} lang={uiLang()} className="-mx-1 h-9 w-9" />
               <kbd className="rounded border border-fg/15 px-1.5 py-0.5 text-[10px] text-fg/45">{tr("ESC")}</kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">
