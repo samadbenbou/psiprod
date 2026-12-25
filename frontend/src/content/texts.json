@@ -407,6 +407,7 @@
   {"key":"chat.agent_mode_sales","group":"Live chat","label":"Sales agent banner (use {name})","en":"You’re with {name} from the sales team.","fr":"Vous êtes avec {name}, de l’équipe commerciale.","ar":"معك {name} من الفريق التجاري."},
   {"key":"chat.ask_assistant","group":"Live chat","label":"Back to assistant button","en":"Ask the assistant","fr":"Demander à l’assistant","ar":"اسأل المساعد"},
   {"key":"chat.waiting","group":"Live chat","label":"Waiting for the team","en":"The team has your message and will reply here.","fr":"L’équipe a bien reçu votre message et vous répondra ici.","ar":"وصلت رسالتك إلى الفريق وسيرد عليك هنا."},
+  {"key":"chat.latest","group":"Live chat","label":"Arrow back to the last message","en":"Latest messages","fr":"Derniers messages","ar":"آخر الرسائل"},
   {"key":"chat.typing","group":"Live chat","label":"Typing indicator","en":"Typing…","fr":"En train d’écrire…","ar":"يكتب…"},
   {"key":"chat.error","group":"Live chat","label":"Send error","en":"Message not sent. Please try again.","fr":"Message non envoyé. Veuillez réessayer.","ar":"لم تُرسل الرسالة. يرجى المحاولة مجدداً."},
   {"key":"chat.privacy","group":"Live chat","label":"Privacy note","en":"By chatting, you agree to our privacy policy.","fr":"En utilisant le chat, vous acceptez notre politique de confidentialité.","ar":"باستخدامك المحادثة فإنك توافق على سياسة الخصوصية."},

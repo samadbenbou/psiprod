@@ -1,4 +1,6 @@
-import { useRef } from "react";
+import { useRef, type PointerEvent, type ReactNode } from "react";
+import { Reorder, useDragControls } from "motion/react";
+import { TOUCH_APP } from "../lib/swipe";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { IconButton } from "../suite/ui";
@@ -13,7 +15,33 @@ const MAX = 50;
 let last = 0;
 export const newStep = (s?: Partial<Step>): StepDraft => ({ key: ++last, id: s?.id ?? 0, text: s?.text ?? "", done: !!s?.done, assignee_id: s?.assignee_id ?? null });
 
-/** Steps of a task, one per line, each with the colleague who does it. Enter adds the next one; a pasted list gives one step per line. */
+/** A row of the form; with `grip`, its name, it has a handle that moves it up and down. */
+function StepRow({ value, grip, children }: { value: number; grip: string; children: ReactNode }) {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item as="li" value={value} dragListener={false} dragControls={controls} whileDrag={{ boxShadow: "0 10px 26px rgba(0,0,0,0.22)", zIndex: 10 }} className={cn("relative flex items-start gap-1 bg-surface focus-within:bg-[color-mix(in_srgb,var(--color-fg)_3%,var(--color-surface))]", grip ? "ps-0.5" : "ps-3.5")}>
+      {grip && (
+        <button
+          type="button"
+          aria-label={grip}
+          onPointerDown={(e: PointerEvent) => {
+            // The field being typed would keep the keyboard over the list.
+            (document.activeElement as HTMLElement | null)?.blur();
+            controls.start(e);
+          }}
+          className="grid h-11 w-8 shrink-0 touch-none place-items-center text-fg/40 [-webkit-touch-callout:none]"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+            <path d="M9 4.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm-6 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm-6 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" />
+          </svg>
+        </button>
+      )}
+      {children}
+    </Reorder.Item>
+  );
+}
+
+/** Steps of a task, one per line, each with the colleague who does it. In the app the steps are put in order by dragging them. Enter adds the next one; a pasted list gives one step per line. */
 export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]; onChange: (v: StepDraft[]) => void; people: Person[] | null }) {
   const t = useT();
   const box = useRef<HTMLOListElement>(null);
@@ -31,9 +59,9 @@ export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]
   };
   return (
     <div className="overflow-hidden rounded-xl border border-fg/10">
-      <ol ref={box} className="divide-y divide-fg/[0.07]">
+      <Reorder.Group as="ol" axis="y" values={value.map((s) => s.key)} onReorder={(keys: number[]) => onChange(keys.map((k) => value.find((s) => s.key === k)!))} ref={box} className="divide-y divide-fg/[0.07]">
         {value.map((s, i) => (
-          <li key={s.key} className="flex items-start gap-1 ps-3.5 transition-colors focus-within:bg-fg/[0.03]">
+          <StepRow key={s.key} value={s.key} grip={TOUCH_APP && value.length > 1 ? t("Move step {n}", { n: i + 1 }) : ""}>
             <span className="grid h-11 w-5 shrink-0 place-items-center" aria-hidden="true">
               <span className={cn("grid h-[18px] w-[18px] place-items-center rounded-full border-2", s.done ? "border-brand bg-brand text-white" : "border-fg/30")}>{s.done && <I n="check" className="h-3 w-3" />}</span>
             </span>
@@ -79,9 +107,9 @@ export function ChecklistInput({ value, onChange, people }: { value: StepDraft[]
               )}
             </div>
             <IconButton icon="x" label={t("Remove step {n}", { n: i + 1 })} onClick={() => remove(i)} className="h-11 w-10" />
-          </li>
+          </StepRow>
         ))}
-      </ol>
+      </Reorder.Group>
       {value.length < MAX && (
         <button type="button" onClick={() => add(value.length)} className={cn("flex h-11 w-full items-center gap-2 px-3.5 text-sm font-semibold text-brand-600 hover:bg-fg/[0.03]", value.length > 0 && "border-t border-fg/[0.07]")}>
           <I n="plus" className="h-5 w-5 p-px" />

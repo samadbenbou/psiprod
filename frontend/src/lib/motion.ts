@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 
 /**
  * How what opens over the page comes in and goes away: "up" (from the bottom, back down), "side" (menu, from its edge),
- * "fade" and "pop" (small menu, from its button). On computers, "up" is a short move for a dialog.
+ * "fade" and "pop" (small menu, from its button). On computers, "up" is a short move for a dialog;
+ * a question (data-dialog="center") grows in the middle of the screen.
  */
 export type Move = "up" | "side" | "fade" | "pop";
 
@@ -13,6 +14,7 @@ function away(move: Move, el: HTMLElement): Keyframe {
   if (move === "fade") return { opacity: 0 };
   if (move === "pop") return { opacity: 0, transform: "scale(0.86) translateY(10px)" };
   if (move === "side") return { transform: `translateX(${document.documentElement.dir === "rtl" ? "100%" : "-100%"})` };
+  if (el.dataset.dialog === "center") return { opacity: 0, transform: "scale(0.94)" };
   if (el.dataset.dialog !== undefined && window.matchMedia("(min-width: 640px)").matches) return { opacity: 0, transform: "translateY(24px) scale(0.98)" };
   return { transform: `translateY(${Math.min(el.offsetHeight, window.innerHeight)}px)` };
 }

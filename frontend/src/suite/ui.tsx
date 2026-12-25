@@ -163,7 +163,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 /** Dialog on large screens, bottom sheet on phones. */
-export function Modal({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, footer, wide, center }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; /** In the middle of the screen on phones too: a question, not a form. */ center?: boolean }) {
   const t = useSuiteT();
   const root = useMove<HTMLDivElement>();
   const panel = useRef<HTMLDivElement>(null);
@@ -189,9 +189,9 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
     };
   }, []);
   return (
-    <div ref={root} data-fit="" className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6">
+    <div ref={root} data-fit="" className={cn("fixed inset-0 z-[100] flex justify-center sm:items-center sm:p-6", center ? "items-center p-5" : "items-end")}>
       <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div ref={panel} data-move="up" data-dialog="" tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface text-fg shadow-2xl outline-none sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
+      <div ref={panel} data-move="up" data-dialog={center ? "center" : ""} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={cn("relative flex max-h-[94dvh] w-full flex-col overflow-hidden bg-surface text-fg shadow-2xl outline-none", center ? "rounded-2xl" : "rounded-t-2xl sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-fg/[0.06] py-3.5 pe-4 ps-5">
           <h2 className="truncate font-semibold">{title}</h2>
           <IconButton icon="x" label={t("Close")} onClick={onClose} />

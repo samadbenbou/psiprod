@@ -7,6 +7,7 @@ import { useI18n } from "../lib/i18n";
 import { isPhone } from "../lib/phone";
 import { useSiteData } from "../lib/site";
 import type { Lang } from "../lib/types";
+import { ToLatest } from "./ToLatest";
 import { cn } from "../lib/utils";
 import { VoicePlayer, canRecord, useRecorder, voiceTime } from "../lib/voice";
 import { SocialIcon } from "./Icons";
@@ -643,125 +644,128 @@ export default function LiveChat() {
             </header>
 
             {/* messages */}
-            <div ref={listRef} data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5" aria-live="polite" aria-relevant="additions">
-              <Bubble side="start" tone="bot" label={tc("chat.assistant")}>
-                {config.greeting}
-              </Bubble>
-              {!messages.length && !!config.suggestions?.length && (
-                <div className="mb-4 mt-1">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">{tc("chat.popular")}</p>
-                  <Chips items={config.suggestions} onPick={(s) => void send(s.question, s.id)} disabled={busy} />
-                </div>
-              )}
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              <div ref={listRef} data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5" aria-live="polite" aria-relevant="additions">
+                <Bubble side="start" tone="bot" label={tc("chat.assistant")}>
+                  {config.greeting}
+                </Bubble>
+                {!messages.length && !!config.suggestions?.length && (
+                  <div className="mb-4 mt-1">
+                    <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">{tc("chat.popular")}</p>
+                    <Chips items={config.suggestions} onPick={(s) => void send(s.question, s.id)} disabled={busy} />
+                  </div>
+                )}
 
-              {messages.map((m, i) => {
-                const prev = messages[i - 1];
-                const showLabel = !prev || prev.sender !== m.sender || (m.sender === "agent" && prev.agent_name !== m.agent_name);
-                if (m.sender === "system") {
-                  return (
-                    <p key={m.id} className="my-4 flex items-center gap-3 text-[11px] text-white/40 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
-                      {tc(m.meta?.kind === "transferred" ? "chat.transferred" : "chat.joined").replace("{name}", m.agent_name || m.body)}
-                    </p>
-                  );
-                }
-                const isLast = i === messages.length - 1;
-                const kind = m.meta?.kind;
-                return (
-                  <Fragment key={m.id}>
-                    <Bubble
-                      side={m.sender === "visitor" ? "end" : "start"}
-                      tone={m.sender === "visitor" ? "visitor" : m.sender === "agent" ? "agent" : "bot"}
-                      label={showLabel ? (m.sender === "visitor" ? "" : m.sender === "agent" ? m.agent_name || config.agent_name || "PSIPROD" : tc("chat.assistant")) : ""}
-                      time={m.pending ? "" : fmtTime.format(toDate(m.created_at))}
-                      faded={m.pending}
-                    >
-                      {m.meta?.audio ? (
-                        <VoicePlayer path={`chat/audio/${m.meta.audio}`} headers={token ? { "X-Chat-Token": token } : undefined} seconds={m.meta.seconds ?? 0} play={tc("chat.voice.play")} pause={tc("chat.voice.pause")} />
-                      ) : (
-                        linkify(m.body)
-                      )}
-                    </Bubble>
-                    {m.failed && (
-                      <p className="-mt-1 mb-3 text-end text-[11px] text-brand-300">
-                        {tc("chat.error")}{" "}
-                        <button type="button" className="underline" onClick={() => retry(m)}>
-                          ↻
-                        </button>
+                {messages.map((m, i) => {
+                  const prev = messages[i - 1];
+                  const showLabel = !prev || prev.sender !== m.sender || (m.sender === "agent" && prev.agent_name !== m.agent_name);
+                  if (m.sender === "system") {
+                    return (
+                      <p key={m.id} className="my-4 flex items-center gap-3 text-[11px] text-white/40 before:h-px before:flex-1 before:bg-white/10 after:h-px after:flex-1 after:bg-white/10">
+                        {tc(m.meta?.kind === "transferred" ? "chat.transferred" : "chat.joined").replace("{name}", m.agent_name || m.body)}
                       </p>
-                    )}
-                    {m.sender === "bot" && kind === "answer" && (
-                      <div className="-mt-1.5 mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 ps-1 text-[12px]">
-                        {m.meta?.link && (
-                          <Link to={/^https?:/.test(m.meta.link) ? m.meta.link : chatPath(m.meta.link)} className="inline-flex items-center gap-1 font-medium text-white hover:text-brand-300" onClick={() => window.innerWidth < 640 && close()}>
-                            {tc("chat.learn_more")} <SvgIcon d={ICON.arrow} className={cn("h-3.5 w-3.5", chatDir === "rtl" && "-scale-x-100")} />
-                          </Link>
+                    );
+                  }
+                  const isLast = i === messages.length - 1;
+                  const kind = m.meta?.kind;
+                  return (
+                    <Fragment key={m.id}>
+                      <Bubble
+                        side={m.sender === "visitor" ? "end" : "start"}
+                        tone={m.sender === "visitor" ? "visitor" : m.sender === "agent" ? "agent" : "bot"}
+                        label={showLabel ? (m.sender === "visitor" ? "" : m.sender === "agent" ? m.agent_name || config.agent_name || "PSIPROD" : tc("chat.assistant")) : ""}
+                        time={m.pending ? "" : fmtTime.format(toDate(m.created_at))}
+                        faded={m.pending}
+                      >
+                        {m.meta?.audio ? (
+                          <VoicePlayer path={`chat/audio/${m.meta.audio}`} headers={token ? { "X-Chat-Token": token } : undefined} seconds={m.meta.seconds ?? 0} play={tc("chat.voice.play")} pause={tc("chat.voice.pause")} />
+                        ) : (
+                          linkify(m.body)
                         )}
-                        {isLast && !state.handoff && (
-                          <button type="button" onClick={talkToTeam} className="text-white/45 underline-offset-2 hover:text-white hover:underline">
-                            {tc("chat.helpful")} {tc("chat.talk_team")}
+                      </Bubble>
+                      {m.failed && (
+                        <p className="-mt-1 mb-3 text-end text-[11px] text-brand-300">
+                          {tc("chat.error")}{" "}
+                          <button type="button" className="underline" onClick={() => retry(m)}>
+                            ↻
                           </button>
-                        )}
-                      </div>
-                    )}
-                    {m.sender === "bot" && !!m.meta?.suggestions?.length && (
-                      <div className="-mt-1 mb-4">
-                        <Chips items={m.meta.suggestions} onPick={(s) => void send(s.question, s.id)} disabled={busy || !isLast} />
-                      </div>
-                    )}
-                    {m.sender === "bot" && kind === "suggest" && isLast && !state.handoff && (
-                      <button type="button" onClick={talkToTeam} className="-mt-2 mb-4 ps-1 text-[12px] text-white/45 underline-offset-2 hover:text-white hover:underline">
-                        {tc("chat.talk_team")}
-                      </button>
-                    )}
-                    {m.sender === "bot" && kind === "fallback" && isLast && (
-                      <div className="-mt-1 mb-4 flex flex-wrap gap-2">
-                        {!state.handoff && (
-                          <ActionButton primary onClick={talkToTeam} icon={ICON.user}>
-                            {tc("chat.talk_team")}
-                          </ActionButton>
-                        )}
-                        {whatsappHref && (
-                          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white">
-                            <SocialIcon name="whatsapp" className="h-4 w-4" /> {tc("chat.whatsapp")}
-                          </a>
-                        )}
-                        <Link to={chatPath("contact")} onClick={close} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white">
-                          {tc("chat.contact_page")}
-                        </Link>
-                      </div>
-                    )}
-                  </Fragment>
-                );
-              })}
+                        </p>
+                      )}
+                      {m.sender === "bot" && kind === "answer" && (
+                        <div className="-mt-1.5 mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 ps-1 text-[12px]">
+                          {m.meta?.link && (
+                            <Link to={/^https?:/.test(m.meta.link) ? m.meta.link : chatPath(m.meta.link)} className="inline-flex items-center gap-1 font-medium text-white hover:text-brand-300" onClick={() => window.innerWidth < 640 && close()}>
+                              {tc("chat.learn_more")} <SvgIcon d={ICON.arrow} className={cn("h-3.5 w-3.5", chatDir === "rtl" && "-scale-x-100")} />
+                            </Link>
+                          )}
+                          {isLast && !state.handoff && (
+                            <button type="button" onClick={talkToTeam} className="text-white/45 underline-offset-2 hover:text-white hover:underline">
+                              {tc("chat.helpful")} {tc("chat.talk_team")}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                      {m.sender === "bot" && !!m.meta?.suggestions?.length && (
+                        <div className="-mt-1 mb-4">
+                          <Chips items={m.meta.suggestions} onPick={(s) => void send(s.question, s.id)} disabled={busy || !isLast} />
+                        </div>
+                      )}
+                      {m.sender === "bot" && kind === "suggest" && isLast && !state.handoff && (
+                        <button type="button" onClick={talkToTeam} className="-mt-2 mb-4 ps-1 text-[12px] text-white/45 underline-offset-2 hover:text-white hover:underline">
+                          {tc("chat.talk_team")}
+                        </button>
+                      )}
+                      {m.sender === "bot" && kind === "fallback" && isLast && (
+                        <div className="-mt-1 mb-4 flex flex-wrap gap-2">
+                          {!state.handoff && (
+                            <ActionButton primary onClick={talkToTeam} icon={ICON.user}>
+                              {tc("chat.talk_team")}
+                            </ActionButton>
+                          )}
+                          {whatsappHref && (
+                            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white">
+                              <SocialIcon name="whatsapp" className="h-4 w-4" /> {tc("chat.whatsapp")}
+                            </a>
+                          )}
+                          <Link to={chatPath("contact")} onClick={close} className="inline-flex h-9 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/35 hover:text-white">
+                            {tc("chat.contact_page")}
+                          </Link>
+                        </div>
+                      )}
+                    </Fragment>
+                  );
+                })}
 
-              {typing && (
-                <div className="mb-3 flex items-center gap-2" aria-label={tc("chat.typing")} role="status">
-                  <span className="inline-flex items-center gap-1 rounded-2xl rounded-es-md bg-white/[0.07] px-3.5 py-3">
-                    {[0, 1, 2].map((d) => (
-                      <span key={d} className={cn("h-1.5 w-1.5 rounded-full bg-white/60", !reduce && "animate-bounce")} style={{ animationDelay: `${d * 140}ms`, animationDuration: "1s" }} />
-                    ))}
-                  </span>
-                </div>
-              )}
+                {typing && (
+                  <div className="mb-3 flex items-center gap-2" aria-label={tc("chat.typing")} role="status">
+                    <span className="inline-flex items-center gap-1 rounded-2xl rounded-es-md bg-white/[0.07] px-3.5 py-3">
+                      {[0, 1, 2].map((d) => (
+                        <span key={d} className={cn("h-1.5 w-1.5 rounded-full bg-white/60", !reduce && "animate-bounce")} style={{ animationDelay: `${d * 140}ms`, animationDuration: "1s" }} />
+                      ))}
+                    </span>
+                  </div>
+                )}
 
-              {showForm && (
-                <ContactForm
-                  token={token}
-                  lang={textLang}
-                  t={tc}
-                  onDone={(msgs, st) => {
-                    merge(msgs);
-                    setState(st);
-                    setFormOpen(false);
-                    focusInput();
-                  }}
-                  onCancel={() => {
-                    setFormOpen(false);
-                    setFormDismissed(messages[lastHandoffIndex]?.id ?? 0);
-                    focusInput();
-                  }}
-                />
-              )}
+                {showForm && (
+                  <ContactForm
+                    token={token}
+                    lang={textLang}
+                    t={tc}
+                    onDone={(msgs, st) => {
+                      merge(msgs);
+                      setState(st);
+                      setFormOpen(false);
+                      focusInput();
+                    }}
+                    onCancel={() => {
+                      setFormOpen(false);
+                      setFormDismissed(messages[lastHandoffIndex]?.id ?? 0);
+                      focusInput();
+                    }}
+                  />
+                )}
+              </div>
+              <ToLatest list={listRef} label={tc("chat.latest")} />
             </div>
 
             {/* status banners */}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { TOUCH_APP, both, useSwipeFrames } from "../lib/swipe";
 import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -21,7 +22,7 @@ const isOf = (e: Placed, id: number) => (e.team ? !e.people?.length || e.people.
 const dueDay = (e: Placed) => (e.all_day ? e.to - DAY : startOfDay(e.from));
 
 /** Every task on one page, like the Tasks page of Google Calendar: late, today, later, done, with the checklists to tick. */
-export function TasksView({ mine, onMine, people, calendars, tz, now, version, boss, onOpen, onChanged }: { mine: boolean; /** Without it the choice between all tasks and mine is shown elsewhere. */ onMine?: (mine: boolean) => void; people: Person[]; calendars: Calendar[]; tz: string; now: number; version: number; boss: boolean; onOpen: (e: Placed) => void; onChanged: () => void }) {
+export function TasksView({ mine, onMine, people, calendars, tz, now, version, boss, onOpen, onEdit, onChanged }: { mine: boolean; /** Without it the choice between all tasks and mine is shown elsewhere. */ onMine?: (mine: boolean) => void; people: Person[]; calendars: Calendar[]; tz: string; now: number; version: number; boss: boolean; onOpen: (e: Placed) => void; onEdit: (e: Placed) => void; onChanged: () => void }) {
   const t = useT();
   const { call, toast, user } = useSuite();
   const [items, setItems] = useState<CalItem[] | null>(null);
@@ -136,7 +137,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
   }
 
   const none = !groups.late.length && !groups.today.length && !groups.later.length;
-  const card = (e: Placed, late = false) => <TaskCard key={e.key} e={e} people={people} now={now} late={late} me={user.id} busy={busy?.task === e.id ? busy.step : null} onOpen={() => onOpen(e)} onCheck={(s, done) => void check(e, s, done)} picked={picked ? picked.has(e.id!) : null} onPick={() => pick(e)} onDelete={() => setAsked([e])} />;
+  const card = (e: Placed, late = false) => <TaskCard key={e.key} e={e} people={people} now={now} late={late} me={user.id} busy={busy?.task === e.id ? busy.step : null} onOpen={() => onOpen(e)} onCheck={(s, done) => void check(e, s, done)} picked={picked ? picked.has(e.id!) : null} onPick={() => pick(e)} onDelete={() => setAsked([e])} onEdit={() => onEdit(e)} />;
   const shown = [...groups.late, ...groups.today, ...groups.later, ...(showDone ? groups.done : [])];
   const mayDelete = shown.filter((e) => e.can_edit);
   // A task finished or removed meanwhile by a colleague is no longer part of the choice.
@@ -193,7 +194,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
         </div>
       )}
       {asked && (
-        <Modal title={t(asked.length === 1 ? "Delete this task?" : "Delete {n} tasks?", { n: asked.length })} onClose={() => !deleting && setAsked(null)}>
+        <Modal center title={t(asked.length === 1 ? "Delete this task?" : "Delete {n} tasks?", { n: asked.length })} onClose={() => !deleting && setAsked(null)}>
           <ul className="mb-3 max-h-48 space-y-1 overflow-y-auto text-sm">
             {asked.map((e) => (
               <li key={e.key} className="flex gap-2">
@@ -248,7 +249,7 @@ const SWIPE = 84;
  * Finger gestures of a card: held half a second without moving it is selected; swiped left it is deleted (after a
  * confirmation), swiped right it is finished. Same directions as the lists of the admin. The mouse does neither.
  */
-function useTouch({ off, onHold, onLeft, onRight }: { off: boolean; onHold: () => void; onLeft?: () => void; onRight?: () => void }) {
+function useTouch({ off, onHold, onLeft, onRight, onSwipe }: { /** The app moves the card itself (lib/swipe.tsx). */ onSwipe?: { cancel: () => void }; off: boolean; onHold: () => void; onLeft?: () => void; onRight?: () => void }) {
   const card = useRef<HTMLElement>(null);
   const timer = useRef(0);
   const from = useRef<{ x: number; y: number } | null>(null);
@@ -280,6 +281,7 @@ function useTouch({ off, onHold, onLeft, onRight }: { off: boolean; onHold: () =
         timer.current = window.setTimeout(() => {
           used.current = true;
           from.current = null;
+          onSwipe?.cancel();
           navigator.vibrate?.(15);
           onHold();
         }, 500);
@@ -290,7 +292,7 @@ function useTouch({ off, onHold, onLeft, onRight }: { off: boolean; onHold: () =
         if (!dx.current) {
           if (Math.hypot(x, e.clientY - from.current.y) <= 10) return;
           stop();
-          if (Math.abs(x) < Math.abs(e.clientY - from.current.y) * 1.3) return void (from.current = null);
+          if (onSwipe || Math.abs(x) < Math.abs(e.clientY - from.current.y) * 1.3) return void (from.current = null);
           used.current = true;
           card.current.setPointerCapture(e.pointerId);
           card.current.style.transition = "none";
@@ -319,7 +321,7 @@ function useTouch({ off, onHold, onLeft, onRight }: { off: boolean; onHold: () =
   };
 }
 
-function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, onOpen, onCheck }: { e: Placed; people: Person[]; now: number; late: boolean; me: number; busy: number | null; /** null outside of the selection. */ picked: boolean | null; onPick: () => void; onDelete: () => void; onOpen: () => void; onCheck: (s: Step | null, done: boolean) => void }) {
+function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, onEdit, onOpen, onCheck }: { e: Placed; people: Person[]; now: number; late: boolean; me: number; busy: number | null; /** null outside of the selection. */ picked: boolean | null; onPick: () => void; onDelete: () => void; onEdit: () => void; onOpen: () => void; onCheck: (s: Step | null, done: boolean) => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const steps = e.checklist ?? [];
@@ -331,7 +333,23 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
   const when = day === today ? t("Today") : day === today + DAY ? t("Tomorrow") : fmt(day, locale, { weekday: "short", day: "numeric", month: "short", ...(new Date(day).getUTCFullYear() !== new Date(now).getUTCFullYear() ? { year: "numeric" } : {}) });
   // Steps finish their task; a task without steps, or one of a series, has its own rules.
   const canFinish = !!e.can_check && !e.recurring && !steps.length;
-  const touch = useTouch({ off: picked !== null || busy !== null, onHold: onPick, onLeft: e.can_edit ? onDelete : undefined, onRight: canFinish && !e.done ? () => onCheck(null, true) : undefined });
+  const off = picked !== null || busy !== null;
+  const frames = useSwipeFrames();
+  const aside = TOUCH_APP
+    ? frames.row(
+        {
+          left: e.can_edit
+            ? [
+                { key: "edit", label: t("Edit"), icon: <I n="edit" className="h-5 w-5" />, tone: "grey", run: onEdit },
+                { key: "delete", label: t("Delete"), icon: <I n="trash" className="h-5 w-5" />, tone: "red", run: onDelete },
+              ]
+            : [],
+          right: canFinish && !e.done ? [{ key: "finish", label: t("Finish"), icon: <I n="check" className="h-5 w-5" />, tone: "green", run: () => onCheck(null, true) }] : [],
+        },
+        off,
+      )
+    : null;
+  const touch = useTouch({ off, onHold: onPick, onSwipe: aside ? frames : undefined, onLeft: e.can_edit ? onDelete : undefined, onRight: canFinish && !e.done ? () => onCheck(null, true) : undefined });
   const name = eventTitle({ ...e, checklist: [] }, t);
   return (
     <div className={cn("relative rounded-xl", touch.side === "left" && "bg-brand", touch.side === "right" && "bg-emerald-600")}>
@@ -341,7 +359,7 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
           {t(touch.side === "left" ? "Delete" : "Finish")}
         </span>
       )}
-      <article ref={touch.card} {...touch.on} className={cn("relative touch-pan-y rounded-xl border border-fg/10 bg-surface p-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
+      <article ref={touch.card} {...(aside ? both(aside, touch.on) : touch.on)} className={cn("relative touch-pan-y rounded-xl border border-fg/10 bg-surface p-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
         {/* While selecting, the whole card is one tick box. */}
         {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-xl" />}
         <div className="flex items-start gap-2.5">
@@ -389,6 +407,7 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
           </div>
         )}
       </article>
+      {frames.frames}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { Button, Card, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
 import {
@@ -98,6 +99,7 @@ export function DocumentForm({ type }: { type: DocType }) {
   const editId = id ? Number(id) : null;
   const [sp] = useSearchParams();
   const nav = useNavigate();
+  const goBack = useGoBack();
   const fb = useFeedback();
   const { can, has } = useAdmin();
   const ai = useAiEnabled() === true && has("ai");
@@ -336,7 +338,7 @@ export function DocumentForm({ type }: { type: DocType }) {
     return e;
   }, [form, isPurchase]);
 
-  const save = async (andView: boolean) => {
+  const save = async () => {
     if (!form) return;
     setTried(true);
     if (errors.length) {
@@ -357,7 +359,8 @@ export function DocumentForm({ type }: { type: DocType }) {
         : await api<{ item: BizDoc }>("admin/biz/documents", { method: "POST", json: body });
       setInitial(JSON.stringify(form));
       fb.success(tr(editId ? "Document enregistré : {doc} {number}" : "Document créé : {doc} {number}", { doc: docLabel(type), number: r.item.number }));
-      nav(andView || !editId ? `${m.path}/${r.item.id}` : `${m.path}/${r.item.id}`, { replace: !editId });
+      if (editId) nav(`${m.path}/${editId}`);
+      else goBack(m.path);
     } catch (e) {
       fb.error(e);
     } finally {
@@ -372,7 +375,7 @@ export function DocumentForm({ type }: { type: DocType }) {
     const h = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        void saveRef.current(true);
+        void saveRef.current();
       }
     };
     window.addEventListener("keydown", h);
@@ -397,7 +400,7 @@ export function DocumentForm({ type }: { type: DocType }) {
             <Button variant="ghost" onClick={() => nav(editId ? `${m.path}/${editId}` : m.path)}>
               {tr("Annuler")}
             </Button>
-            <Button variant="primary" icon="check" loading={saving} onClick={() => save(true)}>
+            <Button variant="primary" icon="check" loading={saving} onClick={() => save()}>
               {tr("Enregistrer")}
             </Button>
           </>
@@ -773,7 +776,7 @@ export function DocumentForm({ type }: { type: DocType }) {
             </Card>
           )}
           <div className="flex flex-col gap-2">
-            <Button variant="primary" icon="check" loading={saving} onClick={() => save(true)} className="w-full">
+            <Button variant="primary" icon="check" loading={saving} onClick={() => save()} className="w-full">
               {editId ? tr("Enregistrer les modifications") : tr("Enregistrer {article}", { article: tr(m.article) })}
             </Button>
             {tried && errors.length > 0 && <p className="text-center text-[13px] text-brand-600">{tr("À compléter : {list}.", { list: errors.map((x) => tr(x)).join(", ") })}</p>}

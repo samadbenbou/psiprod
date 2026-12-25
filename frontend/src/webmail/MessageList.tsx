@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { TOUCH_APP, useSwipeFrames, type SwipeAction } from "../lib/swipe";
 import { cn, menuLine } from "../lib/utils";
 import { CATEGORIES, FOLDER_COLOR } from "./colors";
 import { I } from "../suite/icons";
@@ -230,7 +231,7 @@ function swipesFor(place: Place): { left?: [MailAction, string, string]; right?:
  * Touch gestures of a row. A long press ticks the message, and while some are ticked a tap ticks or unticks.
  * A swipe moves `card` aside and calls `onSwipe`. A mouse click still opens.
  */
-function useRowTouch(picking: boolean, onPick: () => void, can: { left: boolean; right: boolean }, onSwipe: (side: "left" | "right") => Promise<unknown>) {
+function useRowTouch(picking: boolean, onPick: () => void, can: { left: boolean; right: boolean }, onSwipe: (side: "left" | "right") => Promise<unknown>, /** The app moves the card itself (lib/swipe.tsx). */ frames?: { cancel: () => void }) {
   const card = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<"left" | "right" | null>(null);
   const from = useRef<{ x: number; y: number } | null>(null);
@@ -283,6 +284,7 @@ function useRowTouch(picking: boolean, onPick: () => void, can: { left: boolean;
       const timer = window.setTimeout(() => {
         hold.current = null;
         swallow.current = true;
+        frames?.cancel();
         navigator.vibrate?.(15);
         pick.current();
       }, HOLD_MS);
@@ -291,7 +293,7 @@ function useRowTouch(picking: boolean, onPick: () => void, can: { left: boolean;
     onPointerMove: (e: PointerEvent) => {
       if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > MOVE_PX) release();
       const start = from.current;
-      if (!start || (swallow.current && !swiping.current)) return;
+      if (frames || !start || (swallow.current && !swiping.current)) return;
       if (!swiping.current) {
         // Mostly sideways is a swipe; up and down stays the scrolling of the page (touch-action: pan-y).
         const dx = Math.abs(e.clientX - start.x);
@@ -337,7 +339,12 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
   const t = useT();
   const locale = LOCALES[useLang()];
   const swipes = swipesFor(place);
-  const { on, card, side } = useRowTouch(picking, onCheck, { left: !!swipes.left, right: !!swipes.right }, (s) => onSwipe(swipes[s]![0]));
+  const frames = useSwipeFrames();
+  const { on, card, side } = useRowTouch(picking, onCheck, { left: !!swipes.left, right: !!swipes.right }, (s) => onSwipe(swipes[s]![0]), TOUCH_APP ? frames : undefined);
+  const frame = (way: "left" | "right"): SwipeAction[] => {
+    const [action, icon, label] = swipes[way] ?? [];
+    return action ? [{ key: action, label: t(way === "left" ? "Delete" : action === "inbox" ? "Inbox" : label!), icon: <I n={icon!} className="h-5 w-5" />, tone: way === "left" ? "red" : "green", run: () => void onSwipe(action) }] : [];
+  };
   const swipe = side && swipes[side];
   const unread = unreadOf(m);
   const who = m.direction === "inbound" ? m.from_name || m.from_address : t("To: {name}", { name: m.to_addresses || "…" });
@@ -372,7 +379,7 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
           {t(swipe[2] === "Move to trash" ? "Delete" : swipe[2])}
         </span>
       )}
-      <div ref={card} className="bg-surface">
+      <div ref={card} {...(TOUCH_APP ? frames.row({ left: frame("left"), right: frame("right") }, picking) : {})} className="relative bg-surface">
         <div className={cn("flex items-center gap-2 px-3 transition-colors hover:bg-fg/[0.04] md:px-5", selected && "bg-fg/[0.08]", checked && "bg-brand/10")}>
           <input type="checkbox" checked={checked} onChange={onCheck} aria-label={t("Select: {subject}", { subject })} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />
           <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("grid h-8 w-7 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg")}>
@@ -395,6 +402,7 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
           </button>
         </div>
       </div>
+      {frames.frames}
     </li>
   );
 }

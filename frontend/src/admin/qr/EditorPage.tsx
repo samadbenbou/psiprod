@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { scrollToTop } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
 import { Alert } from "../biz/components";
@@ -82,6 +83,7 @@ export default function EditorPage() {
   const [search] = useSearchParams();
   const location = useLocation();
   const nav = useNavigate();
+  const goBack = useGoBack();
   const fb = useFeedback();
   const editing = !!id && /^\d+$/.test(id);
   const initialType = QR_TYPES.some((t) => t.id === search.get("type")) ? (search.get("type") as QrType) : null;
@@ -187,7 +189,7 @@ export default function EditorPage() {
         const r = await api<{ item: QrItem }>("admin/qr", { method: "POST", json: body });
         setSaved(JSON.stringify(d));
         fb.success(r.item.dynamic ? tr("QR code créé : son lien court est prêt") : tr("QR code créé"));
-        nav(`/admin/qr/${r.item.id}`, { replace: true, state: { step: Math.max(step, 1) } });
+        goBack("/admin/qr");
       }
     } catch (e) {
       fb.error(e);

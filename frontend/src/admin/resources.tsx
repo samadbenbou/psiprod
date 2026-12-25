@@ -36,10 +36,13 @@ import {
 } from "./ui";
 import { tr, trNode } from "./i18n";
 import { useRowSelect, type RowProps } from "./select";
+import { SkillsInput, splitList } from "./skills";
+import { useGoBack } from "../lib/go-back";
+import { TOUCH_APP } from "../lib/swipe";
 
 type Row = Record<string, unknown> & { id: number };
 
-type FieldType = "text" | "price" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "historyicon" | "date" | "select" | "seo" | "captions" | "trtext" | "ref" | "videolink" | "videos";
+type FieldType = "text" | "price" | "textarea" | "url" | "toggle" | "image" | "video" | "gallery" | "service" | "icon" | "historyicon" | "date" | "select" | "seo" | "captions" | "trtext" | "ref" | "videolink" | "videos" | "skills";
 
 type FieldDef = {
   label: string;
@@ -143,7 +146,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       video_url: { label: "Video", type: "video", hint: "YouTube or Vimeo link, or an uploaded MP4." },
       scope: { label: "Scope of work", type: "trtext", rows: 6, placeholder: "Brand strategy\nLogo & visual identity\nBrand guidelines", hint: "Optional. One deliverable per line, shown as a numbered list on the project page." },
       ...hiddenTr("scope"),
-      tools: { label: "Tools & software", type: "text", placeholder: "Illustrator, Photoshop, Cinema 4D, Blender", hint: "Comma-separated, shown as tags." },
+      tools: { label: "Tools & software", type: "skills" },
       behance_url: { label: "Behance link", type: "url", placeholder: "https://www.behance.net/gallery/…", hint: "Adds a “View on Behance” button." },
       ...SEO_FIELDS,
     },
@@ -400,7 +403,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       role: { label: "Role", type: "text", tr: true, placeholder: "Creative director, Filmmaker, Content writer…" },
       bio: { label: "Short bio", type: "textarea", tr: true, rows: 4 },
       department: { label: "Discipline", type: "select", options: TEAM_DEPARTMENTS, hint: "The Team page groups people by discipline." },
-      skills: { label: "Skills & tools", type: "text", placeholder: "Cinema 4D, Blender, After Effects", hint: "Comma-separated." },
+      skills: { label: "Skills & tools", type: "skills" },
       linkedin: { label: "LinkedIn", type: "url", placeholder: "https://www.linkedin.com/in/…" },
       portfolio: { label: "Portfolio", type: "url", placeholder: "https://www.behance.net/…" },
       photo: { label: "Photo", type: "image", aspect: "aspect-square", hint: "One photo everywhere: also used for this person's account, mailbox, signature and live chat." },
@@ -547,6 +550,12 @@ function ListRow({ rowProps, def, row, services, refs = [], canDrag, onDragEnd, 
   const controls = useDragControls();
   const img = def.image?.(row);
   const sub = def.subtitle?.(row, { services, refs });
+  const badges = (row.featured === true || row.active === false) && (
+    <>
+      {row.featured === true && <Badge tone="red">{tr("Featured")}</Badge>}
+      {row.active === false && <Badge>{tr("Hidden")}</Badge>}
+    </>
+  );
   return (
     <Reorder.Item
       {...rowProps}
@@ -575,24 +584,34 @@ function ListRow({ rowProps, def, row, services, refs = [], canDrag, onDragEnd, 
       <Link to={`/admin/${def.key}/${row.id}`} className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className={cn("truncate font-medium", !row.active && "text-fg/45")}>{def.title(row)}</span>
-          {row.featured === true && <Badge tone="red">{tr("Featured")}</Badge>}
-          {row.active === false && <Badge>{tr("Hidden")}</Badge>}
+          {!TOUCH_APP && badges}
         </span>
-        {sub && <span className="mt-0.5 block truncate text-[13px] text-fg/45">{sub}</span>}
+        {TOUCH_APP ? (
+          (sub || badges) && (
+            <span className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-[13px] text-fg/45">
+              {badges}
+              <span className="truncate">{sub}</span>
+            </span>
+          )
+        ) : (
+          sub && <span className="mt-0.5 block truncate text-[13px] text-fg/45">{sub}</span>
+        )}
       </Link>
-      <div className="flex shrink-0 items-center">
+      {/* In the app: a touch opens the row, a swipe to the left edits or deletes it; "Published" is in the form. */}
+      {!TOUCH_APP && <div className="flex shrink-0 items-center">
         <IconButton icon={row.active ? "eye" : "eyeOff"} label={row.active ? tr("Hide from website") : tr("Publish on website")} onClick={onToggle} />
         <Link to={`/admin/${def.key}/${row.id}`} title={tr("Edit")} className="grid h-8 w-8 place-items-center rounded-lg text-fg/55 hover:bg-fg/5 hover:text-fg">
           <Icon name="edit" className="h-4 w-4" />
         </Link>
         <IconButton icon="trash" label={tr("Delete")} onClick={onDelete} className="hover:text-brand" />
-      </div>
+      </div>}
     </Reorder.Item>
   );
 }
 
 export function ResourceList({ def }: { def: ResourceDef }) {
   const fb = useFeedback();
+  const nav = useNavigate();
   const { data, setData, loading, reload } = useLoad<{ items: Row[] }>(`admin/${def.key}`);
   const services = useLoad<{ items: Row[] }>(def.key === "projects" ? "admin/services" : null);
   const refs = useLoad<{ items: Row[] }>(def.group ? `admin/${def.group.ref}` : null);
@@ -684,6 +703,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
     rows: filtered,
     path: (r) => `admin/${def.key}/${r.id}`,
     swipe: true,
+    edit: (r) => nav(`/admin/${def.key}/${r.id}`),
     onDeleted: (ids) => setData({ items: itemsRef.current.filter((x) => !ids.has(x.id)) }),
   });
 
@@ -839,6 +859,7 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
   const { id } = useParams();
   const isNew = id === "new";
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const fb = useFeedback();
   const [form, setForm] = useState<Record<string, unknown> | null>(isNew ? newDefaults(def) : null);
   const [saved, setSaved] = useState<string>(isNew ? JSON.stringify(def.defaults) : "");
@@ -852,6 +873,9 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
   const services = useLoad<{ items: Row[] }>(Object.values(def.fields).some((f) => f.type === "service") ? "admin/services" : null);
   const refResource = Object.values(def.fields).find((f) => f.type === "ref")?.ref;
   const refs = useLoad<{ items: Row[] }>(refResource ? `admin/${refResource}` : null);
+  const skillsField = Object.keys(def.fields).find((k) => def.fields[k].type === "skills");
+  const others = useLoad<{ items: Row[] }>(skillsField ? `admin/${def.key}` : null);
+  const skills = useMemo(() => (others.data?.items ?? []).flatMap((r) => splitList(r[skillsField!])), [others.data, skillsField]);
 
   useEffect(() => {
     if (isNew) {
@@ -927,8 +951,8 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
         : await api<{ item: Row }>(`admin/${def.key}/${id}`, { method: "PUT", json: payload });
       setForm(r.item);
       setSaved(JSON.stringify(r.item));
-      if (!quiet) fb.success(isNew ? `${def.singular[0].toUpperCase()}${def.singular.slice(1)} created` : "Changes saved");
-      if (isNew) navigate(`/admin/${def.key}/${r.item.id}`, { replace: true });
+      if (!quiet) fb.success(isNew ? "Added to the list" : "Changes saved");
+      if (isNew) goBack(`/admin/${def.key}`);
     } catch (e) {
       if (quiet) throw e;
       fb.error(e);
@@ -1016,6 +1040,12 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
           <Field key={name} label={label} hint={trNode(f.hint)} required={required} action={ai}>
             <Input value={String(value ?? "")} onChange={(e) => set(key, e.target.value)} placeholder={f.placeholder} dir={isAr ? "rtl" : "ltr"} type={f.type === "url" ? "url" : "text"} className={errCls} />
             {err && <p className="mt-1 text-xs text-brand-600">{tr("This field is required.")}</p>}
+          </Field>
+        );
+      case "skills":
+        return (
+          <Field key={name} label={label}>
+            <SkillsInput value={String(value ?? "")} onChange={(v) => set(key, v)} known={skills} />
           </Field>
         );
       case "price":

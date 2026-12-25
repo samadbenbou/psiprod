@@ -223,7 +223,7 @@ function DeleteDialog({ e, mail, onClose, onDone }: { e: Placed; mail: boolean; 
     }
   };
   return (
-    <Modal title={t(e.kind === "task" ? "Delete this task?" : "Delete this event?")} onClose={onClose}>
+    <Modal center title={t(e.kind === "task" ? "Delete this task?" : "Delete this event?")} onClose={onClose}>
       <p className="mb-4 text-sm text-fg/75">{eventTitle(e, t)}</p>
       {e.attendees.length > 0 && mail && (
         <div className="mb-4">

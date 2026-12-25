@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { Button, Card, Field, Icon, IconButton, Input, Loading, PageHeader, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
 import { CURRENCY_LABEL, TAX_OPTIONS, amount, computeTotals, dateFr, lineNet, money, newKey, pct, round2, taxValue, today } from "./calc";
@@ -79,6 +80,7 @@ export function ContractForm() {
   const editId = id ? Number(id) : null;
   const [sp] = useSearchParams();
   const nav = useNavigate();
+  const goBack = useGoBack();
   const fb = useFeedback();
   const { biz, meta } = useBiz();
 
@@ -308,7 +310,8 @@ export function ContractForm() {
         : await api<{ item: Contract }>("admin/biz/contracts", { method: "POST", json: body });
       setInitial(JSON.stringify(form));
       fb.success(tr(editId ? "Contrat {number} mis à jour." : "Contrat {number} créé.", { number: r.item.number }));
-      nav(`/admin/sales/contracts/${r.item.id}`, { replace: !editId });
+      if (editId) nav(`/admin/sales/contracts/${editId}`);
+      else goBack("/admin/sales/contracts");
     } catch (e) {
       fb.error(e);
     } finally {

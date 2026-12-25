@@ -2,11 +2,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useMedia } from "../../lib/media";
+import { TOUCH_APP } from "../../lib/swipe";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
 import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, useFeedback } from "../ui";
 import { METHODS, dateFr, downloadCsv, money, money0 } from "./calc";
-import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort, type PartyDraft } from "./components";
+import { Alert, DocLink, DueCell, Menu, PartyModal, docLabel, PaymentModal, Pill, SearchInput, SkeletonRows, StatusPill, TableWrap, Tabs, Td, Th, Toolbar, useSort, type MenuItem, type PartyDraft } from "./components";
 import { ClientFormModal, ClientFormsPanel, type ClientFormLink } from "./ClientForms";
 import { countryName, idLines } from "./company-ids";
 import { ClientShareModal } from "./ClientShare";
@@ -109,7 +111,22 @@ export function PartiesPage({ kind }: { kind: Kind }) {
     }
   };
 
-  const sel = useRowSelect({ rows: sorted, path: (r) => `admin/biz/${kind}/${r.id}`, text: "Une fiche avec des documents est archivée au lieu d’être supprimée.", onDeleted: () => void load() });
+  const rowMenu = (p: Party): MenuItem[] =>
+    isClient
+      ? [
+          { label: "Partager (PDF, QR code)", icon: "qr", onClick: () => setShare(p) },
+          { label: "Faire vérifier par le client", icon: "link", onClick: () => setFormFor({ client: p }) },
+          { label: "", divider: true },
+          { label: "Nouvelle facture", icon: "invoice", to: `/admin/sales/invoices/new?client=${p.id}` },
+          { label: "Nouveau devis", icon: "quote", to: `/admin/sales/quotes/new?client=${p.id}` },
+          ...(has("calendar") ? [{ label: "Nouveau rendez-vous", icon: "calendar", to: `/admin/meetings?new=1&client=${p.id}` }] : []),
+          { label: "Paiements du client", icon: "wallet", to: `/admin/sales/payments?client=${p.id}` },
+        ]
+      : [{ label: "Nouveau bon de commande", icon: "cart", to: `/admin/purchases/orders/new?supplier=${p.id}` }];
+
+  // The app on a phone: rows that open with a touch and a swipe, instead of a table wider than the screen.
+  const cards = useMedia("(max-width: 767px)") && TOUCH_APP;
+  const sel = useRowSelect({ swipe: cards, edit: setEdit, rows: sorted, path: (r) => `admin/biz/${kind}/${r.id}`, text: "Une fiche avec des documents est archivée au lieu d’être supprimée.", onDeleted: () => void load() });
 
   return (
     <div>
@@ -195,6 +212,39 @@ export function PartiesPage({ kind }: { kind: Kind }) {
             ) : undefined
           }
         />
+      ) : cards ? (
+        <ul className="overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface">
+          {rows === null
+            ? Array.from({ length: 5 }, (_, i) => <li key={i} className="h-20 animate-pulse border-b border-fg/[0.05] bg-fg/[0.02] last:border-0" />)
+            : sorted.map((p) => (
+                <li key={p.id} {...sel.row(p)} className="flex items-start gap-3 border-b border-fg/[0.05] bg-surface py-3.5 pe-2 ps-4 last:border-0">
+                  <Link to={`${BASE[kind]}/${p.id}`} className="min-w-0 flex-1 space-y-1">
+                    <span className="block break-words font-semibold leading-snug">{p.name}</span>
+                    <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-fg/55">
+                      <Pill dot={false} tone={p.type === "company" ? "blue" : "violet"}>
+                        {p.type === "company" ? tr("Entreprise") : tr("Particulier")}
+                      </Pill>
+                      {[p.city, p.category].filter(Boolean).join(" · ")}
+                    </span>
+                    {(balance(p) > 0.005 || (p.overdue || 0) > 0.005) && (
+                      <span className="flex flex-wrap gap-x-3 text-[13px] font-semibold tabular-nums">
+                        {balance(p) > 0.005 && (
+                          <span className="text-amber-700">
+                            {isClient ? tr("Solde") : tr("Dette")} {money0(balance(p))}
+                          </span>
+                        )}
+                        {(p.overdue || 0) > 0.005 && (
+                          <span className="text-brand-600">
+                            {tr("En retard")} {money0(p.overdue)}
+                          </span>
+                        )}
+                      </span>
+                    )}
+                  </Link>
+                  <Menu items={rowMenu(p)} />
+                </li>
+              ))}
+        </ul>
       ) : (
         <TableWrap minWidth={920}>
           <thead>
@@ -258,23 +308,7 @@ export function PartiesPage({ kind }: { kind: Kind }) {
                     <div className="flex justify-end gap-0.5">
                       <IconButton icon="eye" label={tr("Fiche")} onClick={() => nav(`${BASE[kind]}/${p.id}`)} />
                       <IconButton icon="edit" label={tr("Modifier")} onClick={() => setEdit(p)} />
-                      <Menu
-                        items={[
-                          ...(isClient
-                            ? [
-                                { label: "Partager (PDF, QR code)", icon: "qr", onClick: () => setShare(p) },
-                                { label: "Faire vérifier par le client", icon: "link", onClick: () => setFormFor({ client: p }) },
-                                { label: "", divider: true },
-                                { label: "Nouvelle facture", icon: "invoice", to: `/admin/sales/invoices/new?client=${p.id}` },
-                                { label: "Nouveau devis", icon: "quote", to: `/admin/sales/quotes/new?client=${p.id}` },
-                                ...(has("calendar") ? [{ label: "Nouveau rendez-vous", icon: "calendar", to: `/admin/meetings?new=1&client=${p.id}` }] : []),
-                                { label: "Paiements du client", icon: "wallet", to: `/admin/sales/payments?client=${p.id}` },
-                              ]
-                            : [{ label: "Nouveau bon de commande", icon: "cart", to: `/admin/purchases/orders/new?supplier=${p.id}` }]),
-                          { label: "", divider: true },
-                          { label: "Supprimer", icon: "trash", danger: true, onClick: () => remove(p) },
-                        ]}
-                      />
+                      <Menu items={[...rowMenu(p), { label: "", divider: true }, { label: "Supprimer", icon: "trash", danger: true, onClick: () => remove(p) }]} />
                     </div>
                   </Td>
                 </tr>

@@ -1,7 +1,8 @@
 /** Rendez-vous clients: meetings of the team calendar, meetings linked to a client and bookings made from the booking links. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError, api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { DAY, MINUTE, dateText, fmt, fromWall, hm, parseWall, startOfDay, toWall, wallText } from "../../calendar/time";
 import type { CalItem, Conflict, GuestStatus, MailResult, Resource } from "../../calendar/types";
@@ -29,6 +30,9 @@ const GUEST: Record<GuestStatus, { label: string; tone: "green" | "red" | "amber
 export function MeetingsPage() {
   const fb = useFeedback();
   const [sp, setSp] = useSearchParams();
+  const goBack = useGoBack();
+  /** Opened by "Create" from another page: back there once it is added. */
+  const adding = useRef(sp.get("new") === "1");
   const client = Number(sp.get("client")) || null;
   const [tab, setTab] = useState<"next" | "past">("next");
   const [q, setQ] = useState("");
@@ -188,11 +192,15 @@ export function MeetingsPage() {
         <MeetingModal
           meeting={edit}
           setup={setup}
-          onClose={() => setEdit(null)}
+          onClose={() => {
+            adding.current = false;
+            setEdit(null);
+          }}
           onSaved={(r) => {
             setEdit(null);
             fb.success(r.mail?.sent ? trn(r.mail.sent, "Rendez-vous enregistré, {n} invitation envoyée.", "Rendez-vous enregistré, {n} invitations envoyées.") : "Rendez-vous enregistré.");
             if (r.mail?.failed) fb.error(new Error(tr("{n} e-mail(s) n’ont pas pu être envoyés.", { n: r.mail.failed })));
+            if (adding.current && goBack()) return;
             void load();
           }}
         />

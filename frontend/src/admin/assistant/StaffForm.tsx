@@ -10,6 +10,7 @@ import { useNavigate } from "react-router";
 import { api } from "../../lib/api";
 import { intlPhone } from "../../lib/phone";
 import { cn } from "../../lib/utils";
+import { SkillsInput } from "../skills";
 import { tr, trn, trNode } from "../i18n";
 import { MediaField } from "../media";
 import { roleLabel } from "../roles";
@@ -613,7 +614,9 @@ export function StaffModal({ person, users, onClose, onSaved }: { person: StaffD
                 ))}
               </Select>
             </Field>
-            {text("skills", "Compétences", { className: "sm:col-span-2", hint: "Séparées par des virgules (ex. After Effects, Cinema 4D, React)." })}
+            <Field label="Compétences" className="sm:col-span-2" htmlFor="sf-skills" action={hl.skills ? <ReviewTag c={hl.skills} /> : undefined}>
+              <SkillsInput id="sf-skills" value={f.skills || ""} onChange={(v) => set("skills", v)} />
+            </Field>
             <Field label="Affectations & permissions" hint="Projets, documents ou droits particuliers (note interne)." className="sm:col-span-2">
               <Textarea rows={2} value={f.permissions || ""} onChange={(e) => set("permissions", e.target.value)} />
             </Field>

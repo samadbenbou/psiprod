@@ -275,13 +275,13 @@ export function LangTabs<T extends string = Lang>({ value, onChange, missing, ex
 
 /* ------------------------------------------------------------------ modal */
 
-type ModalProps = { onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl" };
+type ModalProps = { onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl"; /** In the middle of the screen on phones too: a question, not a form. */ center?: boolean };
 
 export function Modal({ open, ...p }: ModalProps & { open: boolean }) {
   return open ? <ModalBox {...p} /> : null;
 }
 
-function ModalBox({ onClose, title, children, footer, size = "md" }: ModalProps) {
+function ModalBox({ onClose, title, children, footer, size = "md", center }: ModalProps) {
   const root = useMove<HTMLDivElement>();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -295,15 +295,16 @@ function ModalBox({ onClose, title, children, footer, size = "md" }: ModalProps)
   }, [onClose]);
 
   return (
-    <div ref={root} data-fit="" className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6">
+    <div ref={root} data-fit="" className={cn("fixed inset-0 z-[100] flex justify-center sm:items-center sm:p-6", center ? "items-center p-5" : "items-end p-0")}>
       <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <div
         data-move="up"
-        data-dialog=""
+        data-dialog={center ? "center" : ""}
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-2xl sm:rounded-2xl",
+          "relative flex max-h-[92vh] w-full flex-col overflow-hidden bg-surface shadow-2xl",
+          center ? "rounded-2xl" : "rounded-t-2xl sm:rounded-2xl",
           size === "sm" && "sm:max-w-md",
           size === "md" && "sm:max-w-xl",
           size === "lg" && "sm:max-w-3xl",
@@ -489,15 +490,16 @@ export function FeedbackProvider({ children, onUnauthorized }: { children: React
   return (
     <FeedbackCtx.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[200] flex flex-col items-center gap-2 px-4 sm:items-end sm:pe-6">
+      <div className="pointer-events-none fixed inset-x-0 top-3 z-[200] flex flex-col items-center gap-2 px-4">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
               key={t.id}
               layout
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              initial={{ opacity: 0, y: -24, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              exit={{ opacity: 0, y: -16, scale: 0.96 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               className={cn(
                 "pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-xl",
                 t.tone === "success" ? "bg-ink text-white" : "bg-brand text-white",
@@ -515,6 +517,7 @@ export function FeedbackProvider({ children, onUnauthorized }: { children: React
         onClose={() => closeConfirm(false)}
         title={confirmState ? tr(confirmState.title) : ""}
         size="sm"
+        center
         footer={
           <>
             <Button onClick={() => closeConfirm(false)}>{tr("Cancel")}</Button>
@@ -602,7 +605,7 @@ export function SaveBar({ dirty, saving, onSave, onReset, label = "You have unsa
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
           transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="sticky bottom-4 z-40 mt-8 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-2xl sm:px-5"
+          className="sticky bottom-4 z-40 mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-2xl sm:px-5"
         >
           <span className="flex items-center gap-2 text-sm">
             <span className="h-2 w-2 animate-pulse rounded-full bg-brand" /> {tr(label)}

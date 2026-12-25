@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type R
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ApiError, api } from "../lib/api";
+import { TOUCH_APP, useSwipeFrames, type SwipeActions } from "../lib/swipe";
 import { tr, trn } from "./i18n";
 import { Icon, errorMessage, useFeedback } from "./ui";
 
@@ -9,7 +10,9 @@ import { Icon, errorMessage, useFeedback } from "./ui";
 export type RowProps = {
   "data-pick"?: "off" | "on";
   "data-picking"?: "";
-  /** Rows that can be swiped, with the words shown behind them. */
+  /** In the app: rows that open on small frames (lib/swipe.tsx). */
+  "data-swipe"?: "";
+  /** On the website: rows that can be swiped, with the words shown behind them. */
   "data-swipe-left"?: string;
   "data-swipe-right"?: string;
   onPointerDown?: (e: PointerEvent) => void;
@@ -33,8 +36,9 @@ const LANES = 4;
 /**
  * Long press on a row of a list starts a selection; a tap then adds or removes rows, and the bar at the bottom deletes
  * them after a confirmation. Only rows on screen count: a row hidden by a filter is never deleted by surprise.
- * With `swipe`, a finger moving the row to the left deletes it (same confirmation) and to the right archives it. Leave
- * it off for tables and boards, which scroll sideways.
+ * With `swipe`, a finger moving the row to the left deletes it (same confirmation) and to the right archives it; in the
+ * app it only uncovers small frames to touch, with one to edit when `edit` is given. Leave it off for tables and
+ * boards, which scroll sideways.
  */
 export function useRowSelect<T extends { id?: number | string | null }>({
   rows,
@@ -44,6 +48,7 @@ export function useRowSelect<T extends { id?: number | string | null }>({
   onStart,
   onDeleted,
   swipe = false,
+  edit,
   archive,
 }: {
   rows: T[];
@@ -55,10 +60,13 @@ export function useRowSelect<T extends { id?: number | string | null }>({
   onStart?: () => void;
   onDeleted: (ids: Set<T["id"]>) => void;
   swipe?: boolean;
+  /** Opens the form of a row. */
+  edit?: (row: T) => void;
   /** Lists with an archive: how to know a row is in it, and how to move rows in (true) or out. */
   archive?: { has: (row: T) => boolean; set: (rows: T[], on: boolean) => Promise<unknown> };
 }): { row: (row: T) => RowProps; bar: ReactNode } {
   const fb = useFeedback();
+  const frames = useSwipeFrames();
   const [picked, setPicked] = useState<Set<T["id"]>>(new Set());
   const [busy, setBusy] = useState(false);
   const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
@@ -90,20 +98,31 @@ export function useRowSelect<T extends { id?: number | string | null }>({
     setPicked(next);
   };
 
+  const framesOf = (r: T): SwipeActions => ({
+    left: [
+      ...(edit ? [{ key: "edit", label: tr("Modifier"), icon: <Icon name="edit" className="h-5 w-5" />, tone: "grey" as const, run: () => edit(r) }] : []),
+      { key: "delete", label: tr("Supprimer"), icon: <Icon name="trash" className="h-5 w-5" />, tone: "red", run: () => void removeRows([r]) },
+    ],
+    right: archive && [{ key: "archive", label: archive.has(r) ? tr("Désarchiver") : tr("Archiver"), icon: <ArchiveIcon />, tone: "green", run: () => void archiveRows([r]) }],
+  });
+
   const row = (r: T): RowProps => {
     if (r.id == null || (canPick && !canPick(r))) return active ? { "data-picking": "", onClickCapture: stop } : {};
     const id = r.id;
+    const aside = swipe && TOUCH_APP ? frames.row(framesOf(r), active || busy) : null;
     return {
       "data-pick": picked.has(id) ? "on" : "off",
       ...(active ? { "data-picking": "" as const } : {}),
-      ...(swipe ? { "data-swipe-left": tr("Supprimer"), "data-swipe-right": archive ? (archive.has(r) ? tr("Désarchiver") : tr("Archiver")) : "" } : {}),
+      ...(aside ? { "data-swipe": aside["data-swipe"] } : swipe ? { "data-swipe-left": tr("Supprimer"), "data-swipe-right": archive ? (archive.has(r) ? tr("Désarchiver") : tr("Archiver")) : "" } : {}),
       onPointerDown: (e) => {
         swallow.current = false;
         release();
+        aside?.onPointerDown(e);
         if (active || busy || e.button !== 0 || (e.target as Element).closest("input, select, textarea, [contenteditable], .touch-none")) return;
         const timer = window.setTimeout(() => {
           hold.current = null;
           drag.current = null;
+          frames.cancel();
           swallow.current = true;
           window.getSelection()?.removeAllRanges();
           navigator.vibrate?.(15);
@@ -112,18 +131,21 @@ export function useRowSelect<T extends { id?: number | string | null }>({
         }, HOLD_MS);
         hold.current = { timer, x: e.clientX, y: e.clientY };
         const free = e.clientX > EDGE_PX && e.clientX < window.innerWidth - EDGE_PX;
-        if (swipe && free && e.pointerType !== "mouse" && !drag.current) drag.current = { el: e.currentTarget as HTMLElement, x: e.clientX, y: e.clientY, dx: 0, on: false };
+        if (swipe && !aside && free && e.pointerType !== "mouse" && !drag.current) drag.current = { el: e.currentTarget as HTMLElement, x: e.clientX, y: e.clientY, dx: 0, on: false };
       },
       onPointerMove: (e) => {
         if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > MOVE_PX) release();
         slide(e);
+        aside?.onPointerMove(e);
       },
       onPointerUp: () => {
         release();
+        aside?.onPointerUp();
         drop(r);
       },
       onPointerCancel: () => {
         release();
+        aside?.onPointerCancel();
         drop(null);
       },
       onPointerLeave: release,
@@ -132,6 +154,8 @@ export function useRowSelect<T extends { id?: number | string | null }>({
         if (hold.current || swallow.current) e.preventDefault();
       },
       onClickCapture: (e) => {
+        aside?.onClickCapture(e);
+        if (e.isPropagationStopped()) return;
         if (swallow.current) {
           // The click that ends the long press itself.
           swallow.current = false;
@@ -243,9 +267,7 @@ export function useRowSelect<T extends { id?: number | string | null }>({
           </button>
           {archive && (
             <button type="button" onClick={() => void archiveRows(chosen)} disabled={busy} aria-label={chosen.every(archive.has) ? tr("Désarchiver") : tr("Archiver")} title={chosen.every(archive.has) ? tr("Désarchiver") : tr("Archiver")} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white/80 hover:bg-white/10 hover:text-white">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3.5 4.5h17v4h-17zM5 8.5v11h14v-11M10 12.5h4" />
-              </svg>
+              <ArchiveIcon />
             </button>
           )}
           <button type="button" onClick={() => void removeRows(chosen)} disabled={busy} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-brand px-3 text-sm sm:px-4 font-semibold text-white hover:bg-brand-600 disabled:opacity-60">
@@ -257,8 +279,22 @@ export function useRowSelect<T extends { id?: number | string | null }>({
     document.body,
   );
 
-  return { row, bar };
+  return {
+    row,
+    bar: (
+      <>
+        {bar}
+        {frames.frames}
+      </>
+    ),
+  };
 }
+
+const ArchiveIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3.5 4.5h17v4h-17zM5 8.5v11h14v-11M10 12.5h4" />
+  </svg>
+);
 
 function stop(e: MouseEvent) {
   e.preventDefault();

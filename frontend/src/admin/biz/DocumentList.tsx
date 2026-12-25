@@ -257,7 +257,7 @@ export function DocumentList({ type }: { type: DocType }) {
 
   // Phones: one card per document, with its menu always on screen, instead of a table wider than the screen.
   const phone = useMedia("(max-width: 767px)");
-  const sel = useRowSelect({ swipe: phone, rows: tab === "report" ? [] : sorted, path: (r) => `admin/biz/documents/${r.id}`, onStart: () => setSelected([]), onDeleted: () => void load() });
+  const sel = useRowSelect({ swipe: phone, edit: (r) => nav(`${m.path}/${r.id}/edit`), rows: tab === "report" ? [] : sorted, path: (r) => `admin/biz/documents/${r.id}`, onStart: () => setSelected([]), onDeleted: () => void load() });
 
   return (
     <div>

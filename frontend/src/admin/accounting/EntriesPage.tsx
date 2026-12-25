@@ -1,7 +1,8 @@
 /** Écritures: every entry of the books, automatic or typed by the accountant. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { amount, dateFr, downloadCsv, money, newKey, round2, today } from "../biz/calc";
 import { Menu, Pill, SearchInput, Toolbar, type MenuItem, type Period } from "../biz/components";
@@ -16,6 +17,9 @@ export default function EntriesPage() {
   const fb = useFeedback();
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
+  const goBack = useGoBack();
+  /** Opened by "Create" from another page: back there once it is added. */
+  const adding = useRef(sp.get("new") === "1");
   const [period, setPeriod] = useState<Period>(yearSoFar);
   const [journal, setJournal] = useState("");
   const [q, setQ] = useState("");
@@ -150,9 +154,13 @@ export default function EntriesPage() {
         entry={edit}
         accounts={data?.accounts || []}
         closed={data?.closed_until || ""}
-        onClose={() => setEdit(null)}
+        onClose={() => {
+          adding.current = false;
+          setEdit(null);
+        }}
         onSaved={() => {
           setEdit(null);
+          if (adding.current && goBack()) return;
           void reload();
         }}
       />
