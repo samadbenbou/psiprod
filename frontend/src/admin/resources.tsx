@@ -34,6 +34,7 @@ import {
   useLoad,
   useUnsavedWarning,
 } from "./ui";
+import { useAdmin } from "./context";
 import { tr, trNode } from "./i18n";
 import { useRowSelect, type RowProps } from "./select";
 import { SkillsInput, splitList } from "./skills";
@@ -858,6 +859,7 @@ function newDefaults(def: ResourceDef): Record<string, unknown> {
 export function ResourceEditor({ def }: { def: ResourceDef }) {
   const { id } = useParams();
   const isNew = id === "new";
+  const { can } = useAdmin();
   const navigate = useNavigate();
   const goBack = useGoBack();
   const fb = useFeedback();
@@ -952,6 +954,15 @@ export function ResourceEditor({ def }: { def: ResourceDef }) {
       setForm(r.item);
       setSaved(JSON.stringify(r.item));
       if (!quiet) fb.success(isNew ? "Added to the list" : "Changes saved");
+      // Someone new on the Team page: their account, mailbox and signature are one form away.
+      if (isNew && def.key === "team" && can("users") && (await fb.confirm({
+        title: tr("Créer aussi son compte et sa boîte e-mail ?"),
+        text: tr("{name} aura son accès, son adresse @psiprod.com et sa signature.", { name: String(r.item.name) }),
+        confirmLabel: tr("Continuer"),
+      }))) {
+        navigate(`/admin/users?team=${r.item.id}`);
+        return;
+      }
       if (isNew) goBack(`/admin/${def.key}`);
     } catch (e) {
       if (quiet) throw e;

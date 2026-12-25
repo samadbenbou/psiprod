@@ -4,6 +4,7 @@ import { tr } from "../i18n";
 import { Avatar, PasswordStrength, generatePassword } from "../security-ui";
 import { Badge, Button, Field, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { CheckCard } from "./CheckCard";
+import { installSignature } from "./install-signature";
 import { ReceivingCard } from "./ReceivingCard";
 import { TeamSignatures } from "./TeamSignatures";
 
@@ -65,6 +66,7 @@ export default function MailAccountsPage() {
           method: "POST",
           json: { username: form.username.trim().toLowerCase(), display_name: form.display_name, password: form.password, role: form.role },
         });
+        await installSignature(r.item.id);
         fb.success(tr("Compte {email} créé. Transmettez le mot de passe de façon privée.", { email: r.item.email }));
       } else {
         const json: Record<string, unknown> = { display_name: form.display_name };

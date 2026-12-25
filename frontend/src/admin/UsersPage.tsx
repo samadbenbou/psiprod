@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { api } from "../lib/api";
 import { AvatarField } from "./AccountPage";
 import { useAdmin } from "./context";
+import { installSignature } from "./mail/install-signature";
 import { ROLES, roleLabel } from "./roles";
 import { Avatar, PasswordStrength, generatePassword } from "./security-ui";
-import { Badge, Button, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "./ui";
+import { Badge, Button, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, PhoneField, Select, Toggle, formatDate, useFeedback, useLoad } from "./ui";
 import { tr, trNode, uiLang } from "./i18n";
 
 type UserRow = {
@@ -22,8 +24,15 @@ type UserRow = {
 
 type Profile = { id: number; name: string; role_en: string; role_fr: string; role_ar: string };
 
-type Form = { name: string; email: string; role: string; avatar: string; password: string; team_id: number | null };
-const EMPTY: Form = { name: "", email: "", role: "editor", avatar: "", password: "", team_id: null };
+type Form = { name: string; email: string; role: string; avatar: string; password: string; team_id: number | null; phone: string; job_title: string };
+const EMPTY: Form = { name: "", email: "", role: "editor", avatar: "", password: "", team_id: null, phone: "", job_title: "" };
+
+/** Free address for a new person: "hamza", else "hamza.touareb". */
+function suggestAddress(name: string, taken: string[]) {
+  const words = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "")).filter(Boolean);
+  const free = (a: string) => !taken.includes(`${a}@psiprod.com`);
+  return [words[0] ?? "", words.join(".")].find((a) => a && free(a)) ?? words.join(".");
+}
 
 /** Password field with "generate" and "copy" buttons (used when an administrator sets a password). */
 function NewPassword({ value, onChange, required }: { value: string; onChange: (v: string) => void; required?: boolean }) {
@@ -58,24 +67,57 @@ export function UsersPage() {
   const fb = useFeedback();
   const { user: me, setUser, has } = useAdmin();
   const secure = has("security");
-  const { data, loading, reload } = useLoad<{ items: UserRow[]; team?: Profile[]; mail?: boolean }>("admin/users");
+  const { data, loading, reload } = useLoad<{ items: UserRow[]; team?: Profile[]; mail?: boolean; mailboxes?: string[] }>("admin/users");
+  const [params, setParams] = useSearchParams();
   const [editing, setEditing] = useState<UserRow | "new" | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState("");
+  // The mailbox of a new user. Address and sign-in e-mail follow the name until they are typed.
+  const [withMailbox, setWithMailbox] = useState(true);
+  const [address, setAddress] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
 
   const open = (u: UserRow | "new") => {
     setEditing(u);
-    setForm(u === "new" ? EMPTY : { name: u.name, email: u.email, role: u.role || "admin", avatar: u.avatar || "", password: "", team_id: u.team_id ?? null });
+    setWithMailbox(has("mail"));
+    setAddress(null);
+    setEmail(null);
+    setForm(u === "new" ? EMPTY : { ...EMPTY, name: u.name, email: u.email, role: u.role || "admin", avatar: u.avatar || "", password: "", team_id: u.team_id ?? null });
   };
+
+  // From the Team page: ?team=<id> opens the form for that person.
+  const wanted = params.get("team");
+  useEffect(() => {
+    if (!wanted || !data) return;
+    const p = data.team?.find((x) => x.id === Number(wanted));
+    setParams({}, { replace: true });
+    if (!p) return;
+    open("new");
+    setForm({ ...EMPTY, name: p.name, team_id: p.id });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, data]);
+
+  const box = address ?? suggestAddress(form.name, data?.mailboxes ?? []);
+  const newEmail = email ?? (withMailbox && box ? `${box}@psiprod.com` : "");
 
   const save = async () => {
     if (!editing) return;
     setSaving(true);
     try {
       if (editing === "new") {
-        await api("admin/users", { method: "POST", json: form });
-        fb.success(`${form.name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.`);
+        const r = await api<{ item: UserRow; mailbox: { id: number; email: string } | null }>("admin/users", { method: "POST", json: { ...form, email: newEmail, mailbox: withMailbox ? box : "" } });
+        if (r.mailbox) {
+          const signed = await installSignature(r.mailbox.id, r.item.id);
+          fb.success(
+            tr(
+              signed
+                ? "Le compte de {name} et sa boîte {email} sont créés, avec la signature. Transmettez-lui son mot de passe de façon privée."
+                : "Le compte de {name} et sa boîte {email} sont créés. La signature se fera à la première ouverture de la boîte. Transmettez-lui son mot de passe de façon privée.",
+              { name: form.name, email: r.mailbox.email },
+            ),
+          );
+        } else fb.success(tr("{name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.", { name: form.name }));
       } else {
         const json: Partial<Form> = { name: form.name, email: form.email, team_id: form.team_id };
         // Only a new choice: it also changes the Team page.
@@ -237,7 +279,7 @@ export function UsersPage() {
         footer={
           <>
             <Button onClick={() => setEditing(null)}>{tr("Annuler")}</Button>
-            <Button variant="primary" loading={saving} onClick={() => void save()} disabled={!form.name.trim() || !form.email.trim() || (isNew ? form.password.length < 8 : !!form.password && form.password.length < 8)}>
+            <Button variant="primary" loading={saving} onClick={() => void save()} disabled={!form.name.trim() || !(isNew ? newEmail : form.email).trim() || (isNew && withMailbox && !box) || (isNew ? form.password.length < 8 : !!form.password && form.password.length < 8)}>
               {isNew ? tr("Créer l'utilisateur") : tr("Enregistrer")}
             </Button>
           </>
@@ -255,10 +297,43 @@ export function UsersPage() {
             <Field label={tr("Nom")} required>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus={isNew} />
             </Field>
-            <Field label={tr("E-mail")} required>
-              <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" />
+            <Field label={tr(isNew ? "E-mail de connexion" : "E-mail")} required>
+              <Input type="email" value={isNew ? newEmail : form.email} onChange={(e) => (isNew ? setEmail(e.target.value) : setForm({ ...form, email: e.target.value }))} autoComplete="off" />
             </Field>
           </div>
+          {isNew && has("mail") && (
+            <div className="space-y-4 rounded-xl border border-fg/[0.08] p-4">
+              <Toggle checked={withMailbox} onChange={setWithMailbox} label={tr("Créer sa boîte @psiprod.com")} hint={tr("Avec le même mot de passe et la signature PSIPROD déjà prête.")} />
+              {withMailbox && (
+                <>
+                  <Field label={tr("Adresse e-mail")} required>
+                    <div className="relative" dir="ltr">
+                      <Input
+                        value={box}
+                        onChange={(e) => setAddress(e.target.value.toLowerCase().replace(/\s+/g, "").replace(/@.*$/, ""))}
+                        className="pe-[118px]"
+                        dir="ltr"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        autoComplete="off"
+                      />
+                      <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-sm text-fg/40">@psiprod.com</span>
+                    </div>
+                  </Field>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label={tr("Téléphone")}>
+                      <PhoneField value={form.phone} onChange={(phone) => setForm((f) => ({ ...f, phone }))} aria-label={tr("Téléphone")} />
+                    </Field>
+                    <Field label={tr("Fonction")}>
+                      <Input value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} maxLength={120} dir="auto" autoComplete="off" />
+                    </Field>
+                  </div>
+                  <p className="text-xs text-fg/45">{tr("Le téléphone, la fonction et la photo apparaissent dans la signature. Sans fonction, celle de la page Équipe est utilisée.")}</p>
+                </>
+              )}
+            </div>
+          )}
           {!!data?.team?.length && (
             <Field label={tr("Profil de la page Équipe")} hint={tr("La photo de ce profil est aussi celle du compte et de l'e-mail. Dans le live chat, le client voit son nom, son poste et sa photo.")}>
               <Select

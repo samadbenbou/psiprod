@@ -248,5 +248,60 @@
   "fr": "Envoyés, mais non remis",
   "en": "Sent, but not delivered",
   "ar": "مرسلة، لكنها لم تُسلَّم"
+ },
+ "Cette boîte @psiprod.com existe déjà. Choisissez une autre adresse.": {
+  "fr": "Cette boîte @psiprod.com existe déjà. Choisissez une autre adresse.",
+  "en": "This @psiprod.com mailbox already exists. Choose another address.",
+  "ar": "صندوق ‎@psiprod.com هذا موجود بالفعل. اختر عنوانًا آخر."
+ },
+ "Le compte de {name} et sa boîte {email} sont créés, avec la signature. Transmettez-lui son mot de passe de façon privée.": {
+  "fr": "Le compte de {name} et sa boîte {email} sont créés, avec la signature. Transmettez-lui son mot de passe de façon privée.",
+  "en": "The account of {name} and the mailbox {email} are created, with the signature. Give them their password privately.",
+  "ar": "تم إنشاء حساب {name} وصندوق {email} مع التوقيع. أرسل كلمة المرور بشكل خاص."
+ },
+ "Le compte de {name} et sa boîte {email} sont créés. La signature se fera à la première ouverture de la boîte. Transmettez-lui son mot de passe de façon privée.": {
+  "fr": "Le compte de {name} et sa boîte {email} sont créés. La signature se fera à la première ouverture de la boîte. Transmettez-lui son mot de passe de façon privée.",
+  "en": "The account of {name} and the mailbox {email} are created. The signature will be made when the mailbox is first opened. Give them their password privately.",
+  "ar": "تم إنشاء حساب {name} وصندوق {email}. سيُنشأ التوقيع عند فتح الصندوق لأول مرة. أرسل كلمة المرور بشكل خاص."
+ },
+ "{name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.": {
+  "fr": "{name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.",
+  "en": "{name} can now sign in. Give them their password privately.",
+  "ar": "يمكن لـ {name} تسجيل الدخول الآن. أرسل كلمة المرور بشكل خاص."
+ },
+ "Créer sa boîte @psiprod.com": {
+  "fr": "Créer sa boîte @psiprod.com",
+  "en": "Create their @psiprod.com mailbox",
+  "ar": "إنشاء صندوقه ‎@psiprod.com"
+ },
+ "Avec le même mot de passe et la signature PSIPROD déjà prête.": {
+  "fr": "Avec le même mot de passe et la signature PSIPROD déjà prête.",
+  "en": "With the same password and the PSIPROD signature ready.",
+  "ar": "بنفس كلمة المرور ومع توقيع PSIPROD جاهزًا."
+ },
+ "Adresse e-mail": {
+  "fr": "Adresse e-mail",
+  "en": "E-mail address",
+  "ar": "عنوان البريد"
+ },
+ "Continuer": {
+  "fr": "Continuer",
+  "en": "Continue",
+  "ar": "متابعة"
+ },
+ "Le téléphone, la fonction et la photo apparaissent dans la signature. Sans fonction, celle de la page Équipe est utilisée.": {
+  "fr": "Le téléphone, la fonction et la photo apparaissent dans la signature. Sans fonction, celle de la page Équipe est utilisée.",
+  "en": "The phone, job title and photo appear in the signature. Without a job title, the one of the Team page is used.",
+  "ar": "يظهر الهاتف والوظيفة والصورة في التوقيع. بدون وظيفة، تُستخدم وظيفة صفحة الفريق."
+ },
+ "Créer aussi son compte et sa boîte e-mail ?": {
+  "fr": "Créer aussi son compte et sa boîte e-mail ?",
+  "en": "Also create their account and mailbox?",
+  "ar": "إنشاء حسابه وصندوق بريده أيضًا؟"
+ },
+ "{name} aura son accès, son adresse @psiprod.com et sa signature.": {
+  "fr": "{name} aura son accès, son adresse @psiprod.com et sa signature.",
+  "en": "{name} will have their access, their @psiprod.com address and their signature.",
+  "ar": "سيحصل {name} على دخوله وعنوانه ‎@psiprod.com وتوقيعه."
  }
 }
