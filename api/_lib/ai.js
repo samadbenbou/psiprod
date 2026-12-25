@@ -83,7 +83,10 @@ function fieldRules(/** @type {string} */ field, /** @type {string} */ resource)
     rules.push('A product or service line printed on quotes and invoices: 1-2 factual sentences (max ~200 characters) saying what is included. No prices, no marketing superlatives.');
   }
   if (f === 'social_post') {
-    rules.push('A social media post for the networks named in the item: a strong first line, short paragraphs, a call to action, then 3 to 6 relevant hashtags on the last line. A few emojis are welcome. Plain text, no Markdown. Keep every link, date and price exactly as given; never invent one.');
+    rules.push('A social media post for the networks named in the item: a strong first line, short paragraphs, a call to action. No hashtags: they have their own field. A few emojis are welcome. Plain text, no Markdown. Keep every link, date and price exactly as given; never invent one.');
+  }
+  if (f === 'hashtags') {
+    rules.push('Only hashtags, each starting with #, separated by spaces, nothing else: 5 to 10, the most useful first, close to the subject of the post, its city and its trade. No spaces, hyphens or accents inside a hashtag, no invented events, no duplicates.');
   }
   if (f === 'chat_reply') {
     rules.push(

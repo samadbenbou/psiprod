@@ -1,4 +1,214 @@
 {
+ "Écrivez un hashtag, puis espace": {
+  "fr": "Écrivez un hashtag, puis espace",
+  "en": "Type a hashtag, then space",
+  "ar": "اكتب وسماً ثم مسافة"
+ },
+ "Hashtags": {
+  "fr": "Hashtags",
+  "en": "Hashtags",
+  "ar": "الوسوم"
+ },
+ "Supprimer {name}": {
+  "fr": "Supprimer {name}",
+  "en": "Delete {name}",
+  "ar": "حذف {name}"
+ },
+ "{network} : les {n} premiers seulement.": {
+  "fr": "{network} : les {n} premiers seulement.",
+  "en": "{network}: only the first {n}.",
+  "ar": "{network}: أول {n} فقط."
+ },
+ "Groupes": {
+  "fr": "Groupes",
+  "en": "Groups",
+  "ar": "المجموعات"
+ },
+ "Groupe enregistré": {
+  "fr": "Groupe enregistré",
+  "en": "Group saved",
+  "ar": "تم حفظ المجموعة"
+ },
+ "Supprimer le groupe {name} ?": {
+  "fr": "Supprimer le groupe {name} ?",
+  "en": "Delete the group {name}?",
+  "ar": "حذف المجموعة {name}؟"
+ },
+ "Enregistrer ces hashtags": {
+  "fr": "Enregistrer ces hashtags",
+  "en": "Save these hashtags",
+  "ar": "حفظ هذه الوسوم"
+ },
+ "Nom du groupe": {
+  "fr": "Nom du groupe",
+  "en": "Group name",
+  "ar": "اسم المجموعة"
+ },
+ "Un groupe du même nom est remplacé.": {
+  "fr": "Un groupe du même nom est remplacé.",
+  "en": "A group with the same name is replaced.",
+  "ar": "تُستبدل المجموعة التي تحمل الاسم نفسه."
+ },
+ "Mariages, Marrakech…": {
+  "fr": "Mariages, Marrakech…",
+  "en": "Weddings, Marrakech…",
+  "ar": "أعراس، مراكش…"
+ },
+ "Les plus utilisés": {
+  "fr": "Les plus utilisés",
+  "en": "Most used",
+  "ar": "الأكثر استعمالاً"
+ },
+ "Texte commun": {
+  "fr": "Texte commun",
+  "en": "Same text",
+  "ar": "نص مشترك"
+ },
+ "Texte adapté": {
+  "fr": "Texte adapté",
+  "en": "Own text",
+  "ar": "نص خاص"
+ },
+ "Votre texte, vos liens…": {
+  "fr": "Votre texte, vos liens…",
+  "en": "Your text, your links…",
+  "ar": "نصك وروابطك…"
+ },
+ "Emojis": {
+  "fr": "Emojis",
+  "en": "Emojis",
+  "ar": "رموز تعبيرية"
+ },
+ "Reprendre le texte commun": {
+  "fr": "Reprendre le texte commun",
+  "en": "Use the same text again",
+  "ar": "العودة إلى النص المشترك"
+ },
+ "Options": {
+  "fr": "Options",
+  "en": "Options",
+  "ar": "خيارات"
+ },
+ "En story": {
+  "fr": "En story",
+  "en": "Story",
+  "ar": "قصة"
+ },
+ "Une story part sans texte ni hashtags et reste 24 heures. Le format 9:16 remplit l’écran.": {
+  "fr": "Une story part sans texte ni hashtags et reste 24 heures. Le format 9:16 remplit l’écran.",
+  "en": "A story goes out without text or hashtags and stays 24 hours. A 9:16 format fills the screen.",
+  "ar": "تُنشر القصة بدون نص ولا وسوم وتبقى 24 ساعة. مقاس 9:16 يملأ الشاشة."
+ },
+ "Premier commentaire": {
+  "fr": "Premier commentaire",
+  "en": "First comment",
+  "ar": "التعليق الأول"
+ },
+ "Ajouté sous la publication : un lien, par exemple. {networks}.": {
+  "fr": "Ajouté sous la publication : un lien, par exemple. {networks}.",
+  "en": "Added under the post: a link, for example. {networks}.",
+  "ar": "يُضاف تحت المنشور: رابط مثلاً. {networks}."
+ },
+ "Collaborateurs Instagram": {
+  "fr": "Collaborateurs Instagram",
+  "en": "Instagram collaborators",
+  "ar": "المتعاونون على إنستغرام"
+ },
+ "3 noms au plus. Chacun accepte dans Instagram, puis la publication s’affiche aussi chez lui.": {
+  "fr": "3 noms au plus. Chacun accepte dans Instagram, puis la publication s’affiche aussi chez lui.",
+  "en": "3 names at most. Each one accepts in Instagram, then the post also shows on their profile.",
+  "ar": "3 أسماء كحد أقصى. يقبل كل واحد في إنستغرام ثم يظهر المنشور في حسابه أيضاً."
+ },
+ "Couverture de la vidéo": {
+  "fr": "Couverture de la vidéo",
+  "en": "Video cover",
+  "ar": "غلاف الفيديو"
+ },
+ "Changer": {
+  "fr": "Changer",
+  "en": "Change",
+  "ar": "تغيير"
+ },
+ "Choisir une photo": {
+  "fr": "Choisir une photo",
+  "en": "Choose a photo",
+  "ar": "اختيار صورة"
+ },
+ "Visibilité sur YouTube": {
+  "fr": "Visibilité sur YouTube",
+  "en": "Visibility on YouTube",
+  "ar": "الظهور على يوتيوب"
+ },
+ "Publique": {
+  "fr": "Publique",
+  "en": "Public",
+  "ar": "عام"
+ },
+ "Non répertoriée (avec le lien)": {
+  "fr": "Non répertoriée (avec le lien)",
+  "en": "Unlisted (with the link)",
+  "ar": "غير مدرج (بالرابط)"
+ },
+ "Privée": {
+  "fr": "Privée",
+  "en": "Private",
+  "ar": "خاص"
+ },
+ "Décrire la photo": {
+  "fr": "Décrire la photo",
+  "en": "Describe the photo",
+  "ar": "وصف الصورة"
+ },
+ "Décrire": {
+  "fr": "Décrire",
+  "en": "Describe",
+  "ar": "وصف"
+ },
+ "Ce que montre la photo": {
+  "fr": "Ce que montre la photo",
+  "en": "What the photo shows",
+  "ar": "ما تُظهره الصورة"
+ },
+ "Lu aux personnes malvoyantes sur Facebook, Instagram et LinkedIn.": {
+  "fr": "Lu aux personnes malvoyantes sur Facebook, Instagram et LinkedIn.",
+  "en": "Read out to visually impaired people on Facebook, Instagram and LinkedIn.",
+  "ar": "يُقرأ لضعاف البصر على فيسبوك وإنستغرام ولينكدإن."
+ },
+ "Une story, c’est une seule photo ou vidéo.": {
+  "fr": "Une story, c’est une seule photo ou vidéo.",
+  "en": "A story is a single photo or video.",
+  "ar": "القصة صورة واحدة أو فيديو واحد."
+ },
+ "Publiée, mais le premier commentaire a été refusé : ajoutez-le sur le réseau.": {
+  "fr": "Publiée, mais le premier commentaire a été refusé : ajoutez-le sur le réseau.",
+  "en": "Published, but the first comment was refused: add it on the network.",
+  "ar": "نُشر، لكن رُفض التعليق الأول: أضفه على الشبكة."
+ },
+ "Publiée, mais YouTube a refusé la couverture : la chaîne doit être vérifiée par téléphone.": {
+  "fr": "Publiée, mais YouTube a refusé la couverture : la chaîne doit être vérifiée par téléphone.",
+  "en": "Published, but YouTube refused the cover: the channel must be verified by phone.",
+  "ar": "نُشر، لكن يوتيوب رفض الغلاف: يجب التحقق من القناة بالهاتف."
+ },
+ "Story : la photo ou la vidéo seule.": {
+  "fr": "Story : la photo ou la vidéo seule.",
+  "en": "Story: the photo or video alone.",
+  "ar": "قصة: الصورة أو الفيديو فقط."
+ },
+ "Texte copié": {
+  "fr": "Texte copié",
+  "en": "Text copied",
+  "ar": "تم نسخ النص"
+ },
+ "Copier le texte pour TikTok": {
+  "fr": "Copier le texte pour TikTok",
+  "en": "Copy the text for TikTok",
+  "ar": "نسخ النص لتيك توك"
+ },
+ "Adresse de redirection à donner à chaque réseau :": {
+  "fr": "Adresse de redirection à donner à chaque réseau :",
+  "en": "Redirect address to give to each network:",
+  "ar": "عنوان إعادة التوجيه الذي يُعطى لكل شبكة:"
+ },
  "Réseaux sociaux": {
   "fr": "Réseaux sociaux",
   "en": "Social media",
@@ -398,11 +608,6 @@
   "fr": "Pour YouTube. Facebook et LinkedIn l’affichent aussi sur une vidéo.",
   "en": "For YouTube. Facebook and LinkedIn also show it on a video.",
   "ar": "من أجل يوتيوب. يعرضه فيسبوك ولينكدإن أيضاً على الفيديو."
- },
- "Texte, hashtags, liens…": {
-  "fr": "Texte, hashtags, liens…",
-  "en": "Text, hashtags, links…",
-  "ar": "نص، وسوم، روابط…"
  },
  "Photos et vidéo": {
   "fr": "Photos et vidéo",

@@ -16,13 +16,19 @@ import { str } from './http.js';
 
 /** @typedef {'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'tiktok'} Network */
 /** @typedef {'meta' | 'youtube' | 'linkedin' | 'tiktok'} Provider */
-/** @typedef {{ path: string, mime: string, width: number, height: number }} Media */
-/** @typedef {{ title: string, body: string, media: Media[] }} Post */
+/** @typedef {{ path: string, mime: string, width: number, height: number, alt?: string }} Media  `alt`: what the picture shows, for blind people */
+/**
+ * What goes with a post, besides its text and files.
+ * @typedef {{ hashtags: string[], texts: Partial<Record<Network, string>>, stories: Network[], comment: string, collaborators: string[], cover: Media | null, visibility: 'public' | 'unlisted' | 'private' }} Options
+ *   hashtags without #, `texts`: another text for one network, `stories`: networks where it is a story,
+ *   `comment`: first comment, `collaborators`: Instagram names, `cover` of the video, `visibility` on YouTube
+ */
+/** @typedef {{ title: string, body: string, media: Media[], options: Options }} Post */
 /** @typedef {{ access: string, refresh: string, expires_at: number }} Tokens  `expires_at` in ms, 0 = never */
 /** @typedef {{ network: Network, external_id: string, name: string, handle: string, avatar: string, followers: number | null, tokens: Tokens }} Found */
 /** @typedef {{ network: Network, external_id: string, token: string }} Account  `token`: a valid access token, not encrypted */
 /** @typedef {Record<string, any>} Step  What was already done at the network, kept between two runs of the queue */
-/** @typedef {{ state: 'published' | 'inbox', id: string, permalink?: string } | { state: 'working', step: Step }} Outcome */
+/** @typedef {{ state: 'published' | 'inbox', id: string, permalink?: string, note?: string } | { state: 'working', step: Step }} Outcome */
 /** @typedef {{ likes?: number, comments?: number, shares?: number, views?: number }} Results */
 
 const env = (/** @type {string} */ k) => (process.env[k] || '').trim();
@@ -31,27 +37,39 @@ const META = 'https://graph.facebook.com/v26.0';
 const LINKEDIN_VERSION = '202611';
 const MB = 1024 * 1024;
 
-/** What each network accepts. Also sent to the admin, which checks while the person is writing. */
-export const RULES = /** @type {Record<Network, { text: number, images: number, video: boolean, mix: boolean, needs: '' | 'media' | 'video', title: boolean, ratio?: [number, number] }>} */ ({
-  facebook: { text: 60000, images: 10, video: true, mix: false, needs: '', title: false },
-  instagram: { text: 2200, images: 10, video: true, mix: true, needs: 'media', title: false, ratio: [0.8, 1.91] },
-  youtube: { text: 4900, images: 0, video: true, mix: false, needs: 'video', title: true },
-  linkedin: { text: 3000, images: 20, video: true, mix: false, needs: '', title: false },
-  tiktok: { text: 2200, images: 35, video: true, mix: false, needs: 'media', title: false },
+/** What each network accepts. Also sent to the admin, which checks while the person is writing. `tags`: most hashtags in a text. */
+export const RULES = /** @type {Record<Network, { text: number, tags: number, images: number, video: boolean, mix: boolean, needs: '' | 'media' | 'video', title: boolean, story: boolean, comment: boolean, ratio?: [number, number] }>} */ ({
+  facebook: { text: 60000, tags: 30, images: 10, video: true, mix: false, needs: '', title: false, story: true, comment: true },
+  instagram: { text: 2200, tags: 5, images: 10, video: true, mix: true, needs: 'media', title: false, story: true, comment: true, ratio: [0.8, 1.91] },
+  youtube: { text: 4900, tags: 15, images: 0, video: true, mix: false, needs: 'video', title: true, story: false, comment: false },
+  linkedin: { text: 3000, tags: 30, images: 20, video: true, mix: false, needs: '', title: false, story: false, comment: false },
+  tiktok: { text: 2200, tags: 30, images: 35, video: true, mix: false, needs: 'media', title: false, story: false, comment: false },
 });
 
 const isVideo = (/** @type {Media} */ m) => m.mime.startsWith('video/');
+
+export const isStory = (/** @type {Network} */ network, /** @type {Post} */ p) => RULES[network].story && p.options.stories.includes(network);
+
+/** The text as this network gets it: its own version if there is one, then the hashtags it accepts. Same as textFor in the admin. @param {Network} network @param {Post} p */
+export function textFor(network, p) {
+  const text = (p.options.texts[network] ?? p.body).trim();
+  const written = (text.match(/#[\p{L}\p{M}\p{N}_]+/gu) || []).map((t) => t.slice(1).toLowerCase());
+  const tags = p.options.hashtags.filter((t) => !written.includes(t.toLowerCase())).slice(0, Math.max(0, RULES[network].tags - written.length));
+  return [text, tags.map((t) => `#${t}`).join(' ')].filter(Boolean).join('\n\n');
+}
 
 /** Why this network would refuse the post, or ''. Same checks as problemOf in frontend/src/admin/social/shared.tsx. @param {Network} network @param {Post} p */
 export function problemOf(network, p) {
   const r = RULES[network];
   const videos = p.media.filter(isVideo);
   const images = p.media.length - videos.length;
-  if (!p.body.trim() && !p.media.length) return 'empty';
+  if (isStory(network, p)) return p.media.length !== 1 ? 'story_one' : videos.some((v) => v.mime !== 'video/mp4') ? 'mp4_only' : '';
+  const text = textFor(network, p);
+  if (!text && !p.media.length) return 'empty';
   if (r.needs === 'video' && !videos.length) return 'needs_video';
   if (r.needs === 'media' && !p.media.length) return 'needs_media';
   if (r.title && !p.title.trim()) return 'needs_title';
-  if ([...p.body].length > r.text) return 'text_too_long';
+  if ([...text].length > r.text) return 'text_too_long';
   if (images && !r.images) return 'no_images';
   if (!r.mix && videos.length && images) return 'no_mix';
   if (!r.mix && videos.length > 1) return 'one_video';
@@ -121,17 +139,21 @@ const wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms))
 
 /* ============================================================ files */
 
-const SITE = 'https://www.psiprod.com';
+const SITE = 'https://psiprod.com'; // www redirects here, and TikTok does not follow
 /** Address of a file of the media library as the networks see it. */
 export const publicUrl = (/** @type {string} */ path) => (/^https:\/\//.test(path) ? path : `${env('SOCIAL_MEDIA_ORIGIN') || SITE}${path}`);
 
 /** The file itself, after the redirect of /api/media/f/ to the storage. @param {string} path */
 async function directUrl(path) {
-  const url = publicUrl(path);
-  const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15_000) }).catch(() => null);
-  await r?.body?.cancel().catch(() => {});
-  const to = r && r.status >= 300 && r.status < 400 ? r.headers.get('location') : '';
-  return to ? new URL(to, url).href : url;
+  let url = publicUrl(path);
+  for (let i = 0; i < 3; i++) {
+    const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15_000) }).catch(() => null);
+    await r?.body?.cancel().catch(() => {});
+    const to = r && r.status >= 300 && r.status < 400 ? r.headers.get('location') : '';
+    if (!to) break;
+    url = new URL(to, url).href;
+  }
+  return url;
 }
 
 /** @param {Media} m */
@@ -175,7 +197,7 @@ export const PROVIDERS = /** @type {Record<Provider, { keys: string[], networks:
 export const isProvider = (/** @type {string} */ p) => Object.hasOwn(PROVIDERS, p);
 export const configured = (/** @type {Provider} */ p) => PROVIDERS[p].keys.every((k) => env(k));
 
-const META_SCOPES = ['pages_show_list', 'business_management', 'pages_read_engagement', 'pages_manage_posts', 'instagram_basic', 'instagram_content_publish', 'instagram_manage_insights'];
+const META_SCOPES = ['pages_show_list', 'business_management', 'pages_read_engagement', 'pages_manage_posts', 'pages_read_user_content', 'pages_manage_engagement', 'instagram_basic', 'instagram_content_publish', 'instagram_manage_comments', 'instagram_manage_insights'];
 const GOOGLE_SCOPES = ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly'];
 const linkedinPages = () => env('LINKEDIN_PAGES') === '1';
 
@@ -275,6 +297,7 @@ export async function accountsOf(p, code, redirect_uri) {
  * @returns {Promise<Outcome>}
  */
 export async function publish(a, post, step, sending) {
+  post = { ...post, body: textFor(a.network, post) };
   switch (a.network) {
     case 'facebook':
       return facebook(a, post, sending);
@@ -289,19 +312,50 @@ export async function publish(a, post, step, sending) {
   }
 }
 
+/** The first comment, under a post that is already public: when it is refused, the post stays published. @param {Account} a @param {Post} post @param {string} id */
+async function firstComment(a, post, id) {
+  if (!post.options.comment) return '';
+  try {
+    await meta(`${id}/comments`, a.token, { message: post.options.comment }, 'POST');
+    return '';
+  } catch {
+    return 'comment_failed';
+  }
+}
+
+/** @param {Account} a @param {Post} post @param {(step: Step) => Promise<void>} sending @returns {Promise<Outcome>} */
+async function facebookStory(a, post, sending) {
+  const m = post.media[0];
+  let r;
+  if (isVideo(m)) {
+    const start = await meta(`${a.external_id}/video_stories`, a.token, { upload_phase: 'start' }, 'POST');
+    if (!/^https:\/\/rupload\.facebook\.com\//.test(str(start.upload_url))) throw new NetworkError('facebook_refused');
+    await call(start.upload_url, { method: 'POST', headers: { Authorization: `OAuth ${a.token}`, file_url: await directUrl(m.path) }, timeout: 120_000 });
+    await sending({});
+    r = await meta(`${a.external_id}/video_stories`, a.token, { upload_phase: 'finish', video_id: str(start.video_id) }, 'POST');
+  } else {
+    const photo = await meta(`${a.external_id}/photos`, a.token, { url: publicUrl(m.path), published: 'false' }, 'POST');
+    await sending({});
+    r = await meta(`${a.external_id}/photo_stories`, a.token, { photo_id: str(photo.id) }, 'POST');
+  }
+  const seen = await meta(`${a.external_id}/stories`, a.token, { fields: 'post_id,url', limit: '10' }).catch(() => ({}));
+  return { state: 'published', id: str(r.post_id), permalink: str((seen.data || []).find((/** @type {any} */ x) => str(x.post_id) === str(r.post_id))?.url) };
+}
+
 /** @param {Account} a @param {Post} post @param {(step: Step) => Promise<void>} sending @returns {Promise<Outcome>} */
 async function facebook(a, post, sending) {
+  if (isStory('facebook', post)) return facebookStory(a, post, sending);
   const video = post.media.find(isVideo);
   if (video) {
     const file_url = await directUrl(video.path);
     await sending({});
     const r = await meta(`${a.external_id}/videos`, a.token, { file_url, description: post.body, ...(post.title ? { title: post.title } : {}) }, 'POST');
-    return { state: 'published', id: str(r.id), permalink: `https://www.facebook.com/${str(r.id)}` };
+    return { state: 'published', id: str(r.id), permalink: `https://www.facebook.com/${str(r.id)}`, note: await firstComment(a, post, str(r.id)) };
   }
   /** @type {Record<string, string>} */
   const attached = {};
   for (const [i, m] of post.media.entries()) {
-    const photo = await meta(`${a.external_id}/photos`, a.token, { url: publicUrl(m.path), published: 'false' }, 'POST');
+    const photo = await meta(`${a.external_id}/photos`, a.token, { url: publicUrl(m.path), published: 'false', ...(m.alt ? { alt_text_custom: m.alt } : {}) }, 'POST');
     attached[`attached_media[${i}]`] = JSON.stringify({ media_fbid: photo.id });
   }
   await sending({});
@@ -309,17 +363,21 @@ async function facebook(a, post, sending) {
   const link = post.media.length ? '' : /https?:\/\/[^\s]+/.exec(post.body)?.[0] || '';
   const r = await meta(`${a.external_id}/feed`, a.token, { message: post.body, ...attached, ...(link ? { link } : {}) }, 'POST');
   const seen = await meta(str(r.id), a.token, { fields: 'permalink_url' }).catch(() => ({}));
-  return { state: 'published', id: str(r.id), permalink: str(seen.permalink_url) || `https://www.facebook.com/${str(r.id)}` };
+  return { state: 'published', id: str(r.id), permalink: str(seen.permalink_url) || `https://www.facebook.com/${str(r.id)}`, note: await firstComment(a, post, str(r.id)) };
 }
 
 /** @param {Account} a @param {Post} post @param {Step} step @param {(step: Step) => Promise<void>} sending @returns {Promise<Outcome>} */
 async function instagram(a, post, step, sending) {
-  const file = async (/** @type {Media} */ m) => (isVideo(m) ? { video_url: await directUrl(m.path) } : { image_url: publicUrl(m.path) });
+  const story = isStory('instagram', post);
+  const { cover, collaborators } = post.options;
+  const file = async (/** @type {Media} */ m) => (isVideo(m) ? { video_url: await directUrl(m.path) } : { image_url: publicUrl(m.path), ...(m.alt && !story ? { alt_text: m.alt } : {}) });
+  /** Of the whole post, not of one file. @type {Record<string, string>} */
+  const about = story ? {} : { caption: post.body, ...(collaborators.length ? { collaborators: JSON.stringify(collaborators) } : {}) };
   const make = async (/** @type {Record<string, string>} */ p) => str((await meta(`${a.external_id}/media`, a.token, p, 'POST')).id);
   const several = post.media.length > 1;
   if (!step.parts && !step.container) {
     if (several) step = { parts: await Promise.all(post.media.map(async (m) => make({ ...(await file(m)), is_carousel_item: 'true', ...(isVideo(m) ? { media_type: 'VIDEO' } : {}) }))) };
-    else step = { container: await make({ ...(await file(post.media[0])), caption: post.body, ...(isVideo(post.media[0]) ? { media_type: 'REELS' } : {}) }) };
+    else step = { container: await make({ ...(await file(post.media[0])), ...about, ...(story ? { media_type: 'STORIES' } : isVideo(post.media[0]) ? { media_type: 'REELS', ...(cover ? { cover_url: publicUrl(cover.path) } : {}) } : {}) }) };
   }
   // Pictures are ready at once; Instagram takes from seconds to minutes to prepare a video.
   const ready = async (/** @type {string[]} */ ids) => {
@@ -331,12 +389,12 @@ async function instagram(a, post, step, sending) {
     return true;
   };
   for (let i = 0; i < 4; i++) {
-    if (!step.container && (await ready(step.parts))) step = { container: await make({ media_type: 'CAROUSEL', children: step.parts.join(','), caption: post.body }) };
+    if (!step.container && (await ready(step.parts))) step = { container: await make({ media_type: 'CAROUSEL', children: step.parts.join(','), ...about }) };
     if (step.container && (await ready([step.container]))) {
       await sending(step);
       const r = await meta(`${a.external_id}/media_publish`, a.token, { creation_id: step.container }, 'POST');
       const seen = await meta(str(r.id), a.token, { fields: 'permalink' }).catch(() => ({}));
-      return { state: 'published', id: str(r.id), permalink: str(seen.permalink) };
+      return { state: 'published', id: str(r.id), permalink: str(seen.permalink), note: story ? '' : await firstComment(a, post, str(r.id)) };
     }
     await wait(2500);
   }
@@ -347,16 +405,29 @@ async function instagram(a, post, step, sending) {
 async function youtube(a, post, sending) {
   const video = /** @type {Media} */ (post.media.find(isVideo));
   const { body, size } = await openFile(video);
+  // The hashtags are also the keywords of the video: 500 characters in all.
+  let room = 500;
+  const tags = post.options.hashtags.filter((t) => (room -= t.length + 1) >= 0);
   const start = await call('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
     headers: { ...bearer(a.token), 'X-Upload-Content-Type': video.mime, 'X-Upload-Content-Length': String(size) },
     // YouTube refuses < and > in both texts.
-    json: { snippet: { title: post.title.replace(/[<>]/g, '').slice(0, 100), description: post.body.replace(/[<>]/g, '') }, status: { privacyStatus: 'public', selfDeclaredMadeForKids: false } },
+    json: { snippet: { title: post.title.replace(/[<>]/g, '').slice(0, 100), description: post.body.replace(/[<>]/g, ''), ...(tags.length ? { tags } : {}) }, status: { privacyStatus: post.options.visibility, selfDeclaredMadeForKids: false } },
   });
   const to = start.headers.get('location');
   if (!to) throw new NetworkError('youtube_refused');
   await sending({});
   const { data } = await call(to, { method: 'PUT', headers: { 'Content-Type': video.mime }, body, length: size, timeout: 280_000 });
-  return { state: 'published', id: str(data.id), permalink: `https://www.youtube.com/watch?v=${enc(str(data.id))}` };
+  let note = '';
+  if (post.options.cover) {
+    // Only channels verified by phone may choose their cover: without it, the video stays published.
+    try {
+      const pic = await openFile(post.options.cover);
+      await call(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${enc(str(data.id))}`, { headers: { ...bearer(a.token), 'Content-Type': post.options.cover.mime }, body: pic.body, length: pic.size, timeout: 60_000 });
+    } catch {
+      note = 'cover_failed';
+    }
+  }
+  return { state: 'published', id: str(data.id), permalink: `https://www.youtube.com/watch?v=${enc(str(data.id))}`, note };
 }
 
 /** LinkedIn's "little text": its own signs are escaped, # stays so that hashtags work. */
@@ -367,12 +438,17 @@ async function linkedin(a, post, step, sending) {
   const headers = linkedinHeaders(a.token);
   const rest = 'https://api.linkedin.com/rest';
   const video = post.media.find(isVideo);
+  const { cover } = post.options;
   /** @type {any} */
   let content;
   if (video) {
     if (!step.video) {
       const { body, size } = await openFile(video);
-      const { value } = (await call(`${rest}/videos?action=initializeUpload`, { headers, json: { initializeUploadRequest: { owner: a.external_id, fileSizeBytes: size, uploadCaptions: false, uploadThumbnail: false } } })).data;
+      const { value } = (await call(`${rest}/videos?action=initializeUpload`, { headers, json: { initializeUploadRequest: { owner: a.external_id, fileSizeBytes: size, uploadCaptions: false, uploadThumbnail: !!cover } } })).data;
+      if (cover && value.thumbnailUploadUrl) {
+        const pic = await openFile(cover);
+        await call(value.thumbnailUploadUrl, { method: 'PUT', headers: { 'media-type-family': 'STILLIMAGE', 'Content-Type': 'application/octet-stream' }, body: pic.body, length: pic.size, timeout: 60_000 });
+      }
       /** @type {{ uploadUrl: string, firstByte: number, lastByte: number }[]} */
       const parts = value.uploadInstructions;
       /** @type {string[]} */
@@ -394,7 +470,7 @@ async function linkedin(a, post, step, sending) {
       const { value } = (await call(`${rest}/images?action=initializeUpload`, { headers, json: { initializeUploadRequest: { owner: a.external_id } } })).data;
       const { body, size } = await openFile(m);
       await call(value.uploadUrl, { method: 'PUT', headers: { ...bearer(a.token), 'Content-Type': m.mime }, body, length: size, timeout: 60_000 });
-      images.push({ id: value.image });
+      images.push({ id: value.image, ...(m.alt && post.media.length > 1 ? { altText: m.alt } : {}) });
     }
     content = images.length > 1 ? { multiImage: { images } } : { media: images[0] };
   }

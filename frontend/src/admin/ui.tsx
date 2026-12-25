@@ -10,7 +10,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
+  type ComponentProps,
 } from "react";
 import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
@@ -199,7 +199,7 @@ export function PhoneField({ className, ...rest }: Omit<PhoneInputProps, "lang">
   return <PhoneInput autoComplete="off" {...rest} lang={uiLang()} className={cn(inputBase, "h-10 focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]", className)} />;
 }
 
-export function Textarea({ className, dir, rows = 4, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, dir, rows = 4, ...rest }: ComponentProps<"textarea">) {
   return <textarea {...rest} dir={dir} rows={rows} className={cn(inputBase, "resize-y py-2.5 leading-relaxed", dir === "rtl" && "font-arabic", className)} />;
 }
 

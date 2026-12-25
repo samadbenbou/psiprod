@@ -3,12 +3,14 @@
  * Social networks: PSIPROD's accounts, posts written once and published on several networks, now or at a chosen time.
  * What is said to each network is in social-networks.js.
  *
- *   admin   GET    /api/admin/social                       { networks, accounts, posts, connect }
+ *   admin   GET    /api/admin/social                       { rules, accounts, posts, groups, providers, redirect, connect }
  *           GET    /api/admin/social/posts/:id             one post (also moves the queue on)
- *           POST   /api/admin/social/posts                 { title, body, media[], accounts[], when: 'draft' | 'now' | ms }
+ *           POST   /api/admin/social/posts                 { title, body, media[], options, accounts[], when: 'draft' | 'now' | ms }
  *           PUT    /api/admin/social/posts/:id             same, while nothing is published
  *           DELETE /api/admin/social/posts/:id             removed here only, never at the network
  *           POST   /api/admin/social/posts/:id/retry       the networks that failed, again
+ *           POST   /api/admin/social/groups                { name, hashtags[] }: hashtags used together, saved again under the same name
+ *           DELETE /api/admin/social/groups/:id
  *           GET    /api/admin/social/results               likes, comments, shares, views and followers, read again every hour
  *           POST   /api/admin/social/connect/:provider     { url }: consent page of the network
  *           POST   /api/admin/social/connect/finish        { code, state }: { accounts } to choose from
@@ -108,22 +110,50 @@ async function finishConnect(me, req, input) {
 
 const POSTS = `SELECT p.*, COALESCE((SELECT json_agg(json_build_object('id', t.id, 'account_id', t.account_id, 'network', t.network, 'name', t.account_name, 'status', t.status, 'permalink', t.permalink, 'error', t.error,
     'likes', t.likes, 'comments', t.comments, 'shares', t.shares, 'views', t.views) ORDER BY t.id) FROM social_targets t WHERE t.post_id = p.id), '[]') AS targets FROM social_posts p`;
+/** @type {import('./social-networks.js').Options} */
+const NO_OPTIONS = { hashtags: [], texts: {}, stories: [], comment: '', collaborators: [], cover: null, visibility: 'public' };
+/** @param {unknown} s @returns {import('./social-networks.js').Options} */
+const optionsOf = (s) => ({ ...NO_OPTIONS, ...json(s, {}) });
 /** @param {any} p */
-const postOut = (p) => ({ ...p, media: json(p.media, []), scheduled_at: p.scheduled_at === null ? null : Number(p.scheduled_at), published_at: p.published_at === null ? null : Number(p.published_at) });
+const postOut = (p) => ({ ...p, media: json(p.media, []), options: optionsOf(p.options), scheduled_at: p.scheduled_at === null ? null : Number(p.scheduled_at), published_at: p.published_at === null ? null : Number(p.published_at) });
 /** @param {number} id */
 const postOne = async (id) => {
   const p = await one(`${POSTS} WHERE p.id = $1`, [id]);
   return p ? postOut(p) : fail(404, 'not_found');
 };
 
+/** Hashtags without their #, each once. @param {unknown} list */
+const hashtagsOf = (list) => {
+  const out = new Map();
+  for (const t of (Array.isArray(list) ? list : []).slice(0, 60).map((x) => clip(str(x).replace(/[^\p{L}\p{M}\p{N}_]/gu, ''), 100))) if (t && !out.has(t.toLowerCase())) out.set(t.toLowerCase(), t);
+  return [...out.values()].slice(0, 30);
+};
+/** @param {any} m @returns {import('./social-networks.js').Media} */
+const mediaOf = (m) => ({ path: clip(m?.path, 500), mime: clip(m?.mime, 60), width: Number(m?.width) || 0, height: Number(m?.height) || 0, alt: clip(m?.alt, 1000).trim() });
+/** @param {any} o @returns {import('./social-networks.js').Options} */
+function readOptions(o) {
+  const networks = /** @type {Network[]} */ (Object.keys(RULES));
+  return {
+    hashtags: hashtagsOf(o?.hashtags),
+    texts: Object.fromEntries(networks.filter((n) => typeof o?.texts?.[n] === 'string').map((n) => [n, clip(o.texts[n], 60000).trim()])),
+    stories: networks.filter((n) => RULES[n].story && Array.isArray(o?.stories) && o.stories.includes(n)),
+    comment: clip(o?.comment, 2000).trim(),
+    collaborators: [...new Set((Array.isArray(o?.collaborators) ? o.collaborators : []).map((/** @type {unknown} */ c) => str(c).replace(/[^\w.]/g, '').slice(0, 30)).filter(Boolean))].slice(0, 3),
+    cover: o?.cover?.path ? mediaOf(o.cover) : null,
+    visibility: ['unlisted', 'private'].includes(o?.visibility) ? o.visibility : 'public',
+  };
+}
+
 /** What the form sent, checked against the rules of each network. @param {Record<string, any>} input */
 async function readPost(input) {
   /** @type {import('./social-networks.js').Media[]} */
-  const media = (Array.isArray(input.media) ? input.media : []).slice(0, 35).map((m) => ({ path: clip(m?.path, 500), mime: clip(m?.mime, 60), width: Number(m?.width) || 0, height: Number(m?.height) || 0 }));
+  const media = (Array.isArray(input.media) ? input.media : []).slice(0, 35).map(mediaOf);
+  const options = readOptions(input.options);
+  const files = options.cover ? [...media, options.cover] : media;
   // Only files of our own library: this server reads them and sends them to the networks.
-  const known = new Set((await rows('SELECT path FROM media WHERE path = ANY($1)', [media.map((m) => m.path)])).map((m) => m.path));
-  if (media.some((m) => !known.has(m.path) || !/^(image\/jpeg|video\/(mp4|webm))$/.test(m.mime))) fail(422, 'social_file');
-  const post = { title: clip(input.title, 100).trim(), body: clip(input.body, 60000).trim(), media };
+  const known = new Set((await rows('SELECT path FROM media WHERE path = ANY($1)', [files.map((m) => m.path)])).map((m) => m.path));
+  if (files.some((m) => !known.has(m.path) || !/^(image\/jpeg|video\/(mp4|webm))$/.test(m.mime)) || (options.cover && options.cover.mime !== 'image/jpeg')) fail(422, 'social_file');
+  const post = { title: clip(input.title, 100).trim(), body: clip(input.body, 60000).trim(), media, options };
   const ids = (Array.isArray(input.accounts) ? input.accounts : []).map(Number).filter(Boolean);
   const accounts = (await rows(`SELECT * FROM social_accounts WHERE id = ANY($1) AND status <> 'new' ORDER BY id`, [ids])).map(accountOut);
   const when = input.when === 'now' || input.when === 'draft' ? input.when : Number(input.when);
@@ -132,7 +162,7 @@ async function readPost(input) {
     const problems = accounts.map((a) => ({ network: a.network, name: a.name, code: a.status === 'ok' ? problemOf(a.network, post) : 'reconnect' })).filter((x) => x.code);
     if (problems.length) fail(422, 'social_problems', { problems });
     if (when !== 'now' && !(when > Date.now() && when < Date.now() + MAX_AHEAD)) fail(422, 'social_time');
-  } else if (!post.body && !post.media.length && !post.title) fail(422, 'social_empty');
+  } else if (!post.body && !post.media.length && !post.title && !options.hashtags.length && !Object.values(options.texts).some(Boolean)) fail(422, 'social_empty');
   return { post, accounts, when };
 }
 
@@ -142,19 +172,20 @@ async function savePost(me, id, input) {
   const status = when === 'draft' ? 'draft' : when === 'now' ? 'publishing' : 'scheduled';
   const at = when === 'draft' ? null : when === 'now' ? Date.now() : when;
   const values = [post.title, post.body, JSON.stringify(post.media), status, at];
+  const options = JSON.stringify(post.options);
   const targets = JSON.stringify(accounts.map((a) => ({ id: a.id, network: a.network, name: a.name })));
   // One statement: the queue never sees a post without its networks. A post already leaving is not touched.
   const add = `INSERT INTO social_targets (post_id, account_id, network, account_name) SELECT p.id, t.id, t.network, t.name FROM p, json_to_recordset($6::json) AS t(id int, network text, name text)`;
   let saved = id;
   if (id) {
     const r = await query(
-      `WITH p AS (UPDATE social_posts SET title = $1, body = $2, media = $3, status = $4, scheduled_at = $5, updated_at = LOCALTIMESTAMP(0) WHERE id = $7 AND status IN ('draft', 'scheduled', 'failed') RETURNING id),
+      `WITH p AS (UPDATE social_posts SET title = $1, body = $2, media = $3, status = $4, scheduled_at = $5, options = $8, updated_at = LOCALTIMESTAMP(0) WHERE id = $7 AND status IN ('draft', 'scheduled', 'failed') RETURNING id),
             gone AS (DELETE FROM social_targets WHERE post_id IN (SELECT id FROM p)), added AS (${add}) SELECT id FROM p`,
-      [...values, targets, id],
+      [...values, targets, id, options],
     );
     if (!r.rowCount) fail((await one('SELECT 1 AS found FROM social_posts WHERE id = $1', [id])) ? 409 : 404, 'social_already_out');
   } else {
-    const r = await query(`WITH p AS (INSERT INTO social_posts (title, body, media, status, scheduled_at, author_id, author_name) VALUES ($1,$2,$3,$4,$5,$7,$8) RETURNING id), added AS (${add}) SELECT id FROM p`, [...values, targets, me.id, clip(me.name, 120)]);
+    const r = await query(`WITH p AS (INSERT INTO social_posts (title, body, media, status, scheduled_at, author_id, author_name, options) VALUES ($1,$2,$3,$4,$5,$7,$8,$9) RETURNING id), added AS (${add}) SELECT id FROM p`, [...values, targets, me.id, clip(me.name, 120), options]);
     saved = r.rows[0].id;
   }
   await logActivity(me, when === 'draft' ? (id ? 'updated' : 'created') : when === 'now' ? 'sent' : 'scheduled', 'social', saved, clip(post.title || post.body, 120));
@@ -162,6 +193,8 @@ async function savePost(me, id, input) {
   else if (when !== 'draft') await wakeAt(/** @type {number} */ (at));
   return postOne(/** @type {number} */ (saved));
 }
+
+const groupsAll = async () => (await rows('SELECT id, name, hashtags FROM social_hashtag_groups ORDER BY name, id')).map((g) => ({ ...g, hashtags: json(g.hashtags, []) }));
 
 /* ============================================================ queue */
 
@@ -196,7 +229,7 @@ async function runTarget(t) {
   let sending = false;
   try {
     const account = await opened({ ...t, id: t.account_id });
-    const out = await publish(account, { title: t.title, body: t.body, media: json(t.media, []) }, step, async (s) => {
+    const out = await publish(account, { title: t.title, body: t.body, media: json(t.media, []), options: optionsOf(t.options) }, step, async (s) => {
       sending = true;
       step = s;
       await set({ step: JSON.stringify({ ...s, sending: true }) });
@@ -205,7 +238,7 @@ async function runTarget(t) {
       if (Date.now() - Number(t.scheduled_at) > 3 * HOUR) return failed('timeout');
       return set({ status: 'working', step: JSON.stringify(out.step), claimed_at: 0, next_at: Date.now() + 20_000 });
     }
-    return set({ status: out.state, external_id: clip(out.id, 190), permalink: clip(out.permalink, 500), error: '', step: '{}', claimed_at: 0 });
+    return set({ status: out.state, external_id: clip(out.id, 190), permalink: clip(out.permalink, 500), error: out.note || '', step: '{}', claimed_at: 0 });
   } catch (e) {
     const err = e instanceof NetworkError ? e : null;
     if (!err) console.error('PSIPROD social post failed:', t.network, /** @type {Error} */ (e)?.message);
@@ -248,7 +281,7 @@ export async function runDue() {
   );
   if (claimed.length) {
     const list = await rows(
-      `SELECT t.id, t.account_id, t.network, t.step, t.attempts, p.title, p.body, p.media, p.scheduled_at, a.external_id, a.token, a.refresh_token, a.expires_at
+      `SELECT t.id, t.account_id, t.network, t.step, t.attempts, p.title, p.body, p.media, p.options, p.scheduled_at, a.external_id, a.token, a.refresh_token, a.expires_at
          FROM social_targets t JOIN social_posts p ON p.id = t.post_id LEFT JOIN social_accounts a ON a.id = t.account_id WHERE t.id = ANY($1)`,
       [claimed.map((c) => c.id)],
     );
@@ -341,7 +374,7 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     socialTick();
     const posts = (await rows(`${POSTS} ORDER BY COALESCE(p.published_at, p.scheduled_at, EXTRACT(EPOCH FROM p.updated_at)::bigint * 1000) DESC, p.id DESC LIMIT 300`)).map(postOut);
     return sendJson(res, 200, {
-      rules: RULES, accounts: await accountsAll(), posts, connect: can(me.role, 'socialaccounts'),
+      rules: RULES, accounts: await accountsAll(), posts, groups: await groupsAll(), redirect: redirectUri(req), connect: can(me.role, 'socialaccounts'),
       providers: Object.entries(PROVIDERS).map(([k, p]) => ({ id: k, networks: p.networks, ready: configured(/** @type {Provider} */ (k)), keys: p.keys })),
     });
   }
@@ -370,6 +403,21 @@ export async function socialAdminRoute(req, res, me, seg, method) {
       if (!gone) fail(409, 'social_already_out');
       await logActivity(me, 'deleted', 'social', id, clip(gone.title || gone.body, 120));
       return sendJson(res, 200, { ok: true });
+    }
+  }
+
+  if (part === 'groups') {
+    if (method === 'POST' && !seg[3]) {
+      const input = await jsonBody(req);
+      const name = clip(input.name, 60).trim();
+      const hashtags = hashtagsOf(input.hashtags);
+      if (!name || !hashtags.length) fail(422, 'validation', { field: name ? 'hashtags' : 'name' });
+      await query('INSERT INTO social_hashtag_groups (name, hashtags) VALUES ($1, $2) ON CONFLICT (name) DO UPDATE SET hashtags = EXCLUDED.hashtags', [name, JSON.stringify(hashtags)]);
+      return sendJson(res, 200, { groups: await groupsAll() });
+    }
+    if (method === 'DELETE' && id) {
+      await query('DELETE FROM social_hashtag_groups WHERE id = $1', [id]);
+      return sendJson(res, 200, { groups: await groupsAll() });
     }
   }
 

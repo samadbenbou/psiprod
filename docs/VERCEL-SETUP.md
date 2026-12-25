@@ -200,7 +200,7 @@ One Google account serves the whole team. To connect it:
 ### Social networks (/admin/social)
 
 Every network wants an app created in its developer portal by somebody who manages PSIPROD's accounts. The redirect address is
-the same everywhere: `https://www.psiprod.com/admin/social/connect`. After adding the variables on Vercel, redeploy, then
+the same everywhere: `https://psiprod.com/admin/social/connect` (without www; the page **Comptes** shows it). After adding the variables on Vercel, redeploy, then
 **/admin → Réseaux sociaux → Comptes → Connecter** (administrators and marketing directors, in a browser).
 
 - **YouTube** uses the Google client of the calendar (`GOOGLE_CLIENT_ID`). In the same Google Cloud project: enable **YouTube
@@ -208,14 +208,28 @@ the same everywhere: `https://www.psiprod.com/admin/social/connect`. After addin
 - **Facebook and Instagram**: [developers.facebook.com](https://developers.facebook.com) → create an app of type *Business* →
   add *Facebook Login* and the redirect address → copy the App ID and secret → fill in the privacy policy address → switch the
   app to **Live** (in Development mode, posts are only seen by the people of the app). No App Review for pages managed by
-  somebody who has a role in the app. The Instagram account must be *professional* and linked to the Facebook page.
+  somebody who has a role in the app. Permissions to add in the app: `pages_show_list`, `business_management`,
+  `pages_read_engagement`, `pages_manage_posts`, `pages_read_user_content`, `pages_manage_engagement` (first comment), `instagram_basic`,
+  `instagram_content_publish`, `instagram_manage_comments` (first comment), `instagram_manage_insights`. The Instagram account must be *professional* and linked to the Facebook page.
 - **LinkedIn**: [developer.linkedin.com](https://developer.linkedin.com) → create an app linked to the company page → add
   *Share on LinkedIn* and *Sign In with LinkedIn using OpenID Connect*: posts go to the profile of the person who connects, and
   the connection is made again every 60 days. For the company page, ask for the *Community Management API* (in an app of its
   own, LinkedIn reviews it), then set `LINKEDIN_PAGES=1`.
 - **TikTok**: [developers.tiktok.com](https://developers.tiktok.com) → create an app with *Login Kit* and *Content Posting API*
-  (scope `video.upload`) and verify the domain `www.psiprod.com` for photos. Posts arrive as drafts in the TikTok app: TikTok
+  (scope `video.upload`) and verify the domain `psiprod.com` for photos. Posts arrive as drafts in the TikTok app: TikTok
   refuses public posting to tools made for a company's own accounts. 5 drafts a day at most.
+
+What the page adds to a post, by network:
+
+| | Facebook | Instagram | YouTube | LinkedIn | TikTok |
+|---|---|---|---|---|---|
+| Hashtags at the end of the text | up to 30 | the first 5 (Instagram's limit since December 2025) | the first 15, also as keywords | up to 30 | in the text to copy |
+| Text of its own | yes | yes | yes | yes | yes |
+| First comment | yes | yes | – | – | – |
+| Story | yes | yes | – | – | – |
+| Cover of the video | – | Reels | channel verified by phone | yes | – |
+| Description of a photo | yes | yes | – | with several photos | – |
+| Collaborators | – | 3 at most | – | – | – |
 
 Scheduled posts leave on time thanks to a small Cloudflare Worker, `psiprod-clock` (`cloudflare/clock-worker.js`), deployed with
 `npx wrangler deploy --config cloudflare/clock.jsonc`. Without it they leave when somebody has the admin open.

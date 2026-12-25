@@ -401,6 +401,11 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
               </li>
             ))}
           </ul>
+          {can("users") && (
+            <p className="border-t border-fg/[0.06] px-5 py-3 text-xs text-fg/55">
+              {tr("Adresse de redirection à donner à chaque réseau :")} <span dir="ltr" className="select-all break-all font-medium text-fg/75">{data.redirect}</span>
+            </p>
+          )}
         </Card>
       ) : (
         <p className="text-sm text-fg/55">{tr("Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.")}</p>
