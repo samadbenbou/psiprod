@@ -19,7 +19,7 @@ import { NetworkError, call, directUrl, isStory } from './social-networks.js';
 
 const env = (/** @type {string} */ k) => (process.env[k] || '').trim();
 const enc = encodeURIComponent;
-const API = 'https://zernio.com/api/v2';
+const API = 'https://api.zernio.com/v2';
 const MARK = 'zernio:';
 
 /** The key: Vercel's variable first, else the one pasted in the admin, kept encrypted. */

@@ -476,7 +476,9 @@ export function errorMessage(e: unknown): string {
     }
     const base = ERRORS[code] ? tr(ERRORS[code]) : code ? code.replace(/_/g, " ") : tr("Request failed (HTTP {status}).", { status: e.status });
     const field = e.data?.field ? ` (${String(e.data.field).replace(/_(en|fr|ar)$/, " – $1").replace(/_/g, " ")})` : "";
-    return base + field;
+    // What the network itself said.
+    const said = code === "social_failed" && e.data?.detail ? ` (${String(e.data.detail)})` : "";
+    return base + field + said;
   }
   if (e instanceof Error) return e.message === "Failed to fetch" ? tr("Network error. Check your connection.") : tr(e.message);
   return tr("Something went wrong.");
