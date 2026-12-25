@@ -5,26 +5,47 @@ import { Pill } from "../biz/components";
 import { tr, uiLocale } from "../i18n";
 
 export type Network = "facebook" | "instagram" | "youtube" | "linkedin" | "tiktok";
-export type Media = { path: string; mime: string; width: number; height: number };
-export type Rule = { text: number; images: number; video: boolean; mix: boolean; needs: "" | "media" | "video"; title: boolean; ratio?: [number, number] };
+export type Media = { path: string; mime: string; width: number; height: number; alt?: string };
+export type Options = { hashtags: string[]; texts: Partial<Record<Network, string>>; stories: Network[]; comment: string; collaborators: string[]; cover: Media | null; visibility: "public" | "unlisted" | "private" };
+export type HashtagGroup = { id: number; name: string; hashtags: string[] };
+export type Rule = { text: number; tags: number; story: boolean; comment: boolean; images: number; video: boolean; mix: boolean; needs: "" | "media" | "video"; title: boolean; ratio?: [number, number] };
 export type Account = { id: number; network: Network; name: string; handle: string; avatar: string; followers: number | null; connected_by: string; ends_at: number | null; status: "ok" | "reconnect"; is_new?: boolean };
 export type Target = { id: number; account_id: number | null; network: Network; name: string; status: "waiting" | "working" | "published" | "inbox" | "failed"; permalink: string; error: string; likes: number | null; comments: number | null; shares: number | null; views: number | null };
 export type PostStatus = "draft" | "scheduled" | "publishing" | "done" | "partial" | "failed";
-export type SocialPost = { id: number; title: string; body: string; media: Media[]; status: PostStatus; scheduled_at: number | null; published_at: number | null; author_name: string; targets: Target[] };
-export type Provider = { id: string; networks: Network[]; ready: boolean; keys: string[] };
-export type Overview = { rules: Record<Network, Rule>; accounts: Account[]; posts: SocialPost[]; connect: boolean; providers: Provider[] };
+export type SocialPost = { id: number; title: string; body: string; media: Media[]; options: Options; status: PostStatus; scheduled_at: number | null; published_at: number | null; author_name: string; targets: Target[] };
+export type Provider = { id: string; networks: Network[] };
+export type Overview = { rules: Record<Network, Rule>; accounts: Account[]; posts: SocialPost[]; groups: HashtagGroup[]; connect: boolean; /** Accounts are connected through Zernio. */ zernio: boolean; providers: Provider[] };
+
+/** Where the sign-in in progress is kept until the network sends the person back. */
+export const CONNECTING = "psi-social-connect";
 
 export const isVideo = (m: { mime: string }) => m.mime.startsWith("video/");
 
+export const NO_OPTIONS: Options = { hashtags: [], texts: {}, stories: [], comment: "", collaborators: [], cover: null, visibility: "public" };
+type Written = { title: string; body: string; media: Media[]; options: Options };
+
+/** The hashtags of a typed or pasted text, without #. */
+export const hashtagsIn = (s: string) => [...new Set(s.split(/[\s,،#]+/).map((t) => t.replace(/[^\p{L}\p{M}\p{N}_]/gu, "")).filter(Boolean))];
+
+/** The text as this network gets it: its own version if there is one, then the hashtags it accepts. Same as textFor in api/_lib/social-networks.js. */
+export function textFor(network: Network, r: Rule, p: Written) {
+  const text = (p.options.texts[network] ?? p.body).trim();
+  const written = (text.match(/#[\p{L}\p{M}\p{N}_]+/gu) ?? []).map((t) => t.slice(1).toLowerCase());
+  const tags = p.options.hashtags.filter((t) => !written.includes(t.toLowerCase())).slice(0, Math.max(0, r.tags - written.length));
+  return [text, tags.map((t) => `#${t}`).join(" ")].filter(Boolean).join("\n\n");
+}
+
 /** Why this network would refuse the post, or "". Same checks as problemOf in api/_lib/social-networks.js, which decides. */
-export function problemOf(r: Rule, p: { title: string; body: string; media: Media[] }): string {
+export function problemOf(network: Network, r: Rule, p: Written): string {
   const videos = p.media.filter(isVideo);
   const images = p.media.length - videos.length;
-  if (!p.body.trim() && !p.media.length) return "empty";
+  if (r.story && p.options.stories.includes(network)) return p.media.length !== 1 ? "story_one" : videos.some((v) => v.mime !== "video/mp4") ? "mp4_only" : "";
+  const text = textFor(network, r, p);
+  if (!text && !p.media.length) return "empty";
   if (r.needs === "video" && !videos.length) return "needs_video";
   if (r.needs === "media" && !p.media.length) return "needs_media";
   if (r.title && !p.title.trim()) return "needs_title";
-  if ([...p.body].length > r.text) return "text_too_long";
+  if ([...text].length > r.text) return "text_too_long";
   if (images && !r.images) return "no_images";
   if (!r.mix && videos.length && images) return "no_mix";
   if (!r.mix && videos.length > 1) return "one_video";
@@ -35,6 +56,7 @@ export function problemOf(r: Rule, p: { title: string; body: string; media: Medi
 }
 
 const PROBLEMS: Record<string, string> = {
+  story_one: "Une story, c’est une seule photo ou vidéo.",
   empty: "Écrivez un texte ou ajoutez une photo.",
   needs_video: "Il faut une vidéo.",
   needs_media: "Il faut une photo ou une vidéo.",
@@ -51,11 +73,16 @@ const PROBLEMS: Record<string, string> = {
 export const problemText = (code: string, r?: Rule) => tr(PROBLEMS[code] ?? code, { n: (code === "too_many" ? Math.max(1, r?.images ?? 1) : r?.text ?? 0).toLocaleString(uiLocale()) });
 
 const FAILURES: Record<string, string> = {
+  comment_failed: "Publiée, mais le premier commentaire a été refusé : ajoutez-le sur le réseau.",
+  cover_failed: "Publiée, mais YouTube a refusé la couverture : la chaîne doit être vérifiée par téléphone.",
   unsure: "La connexion a été coupée au moment de publier. Regardez sur le réseau si la publication y est avant de la refaire.",
   reconnect: "L’accès à ce compte a expiré ou a été retiré. Reconnectez-le, puis réessayez.",
   account_removed: "Ce compte n’est plus connecté à PSIPROD.",
   timeout: "Le réseau n’a pas fini de préparer la vidéo.",
   unreachable: "Le réseau n’a pas répondu.",
+  duplicate: "Le même contenu vient déjà d’être publié sur ce compte. Changez le texte pour le republier.",
+  zernio_limit: "Zernio demande un paiement : les 2 comptes gratuits sont dépassés ou un paiement n’est pas passé. Regardez sur zernio.com.",
+  zernio_key: "La clé de Zernio manque ou n’est plus valable. Mettez-la à jour sur Vercel.",
   file_unreadable: "Le fichier n’a pas pu être lu. A-t-il été supprimé de la médiathèque ?",
 };
 /** Our own message, or the network's words as they came. */

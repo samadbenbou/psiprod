@@ -10,7 +10,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
+  type ComponentProps,
 } from "react";
 import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
@@ -199,7 +199,7 @@ export function PhoneField({ className, ...rest }: Omit<PhoneInputProps, "lang">
   return <PhoneInput autoComplete="off" {...rest} lang={uiLang()} className={cn(inputBase, "h-10 focus-within:border-brand focus-within:shadow-[0_0_0_3px_rgba(237,33,35,0.12)]", className)} />;
 }
 
-export function Textarea({ className, dir, rows = 4, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, dir, rows = 4, ...rest }: ComponentProps<"textarea">) {
   return <textarea {...rest} dir={dir} rows={rows} className={cn(inputBase, "resize-y py-2.5 leading-relaxed", dir === "rtl" && "font-arabic", className)} />;
 }
 
@@ -413,6 +413,9 @@ const ERRORS: Record<string, string> = {
   social_refused: "La connexion a été annulée sur le réseau social.",
   social_permissions: "Il manque une autorisation. Recommencez et cochez toutes les autorisations.",
   social_failed: "Le réseau social a refusé la connexion.",
+  social_zernio_limit: "Zernio demande un paiement : les 2 comptes gratuits sont utilisés. Ajoutez une carte sur zernio.com (6 $ par compte et par mois) ou retirez un compte.",
+  social_zernio_key: "La clé de Zernio n’est pas valable. Vérifiez ZERNIO_API_KEY sur Vercel.",
+  social_not_removed: "Le compte n’a pas pu être fermé chez Zernio. Réessayez dans un instant.",
   social_nothing: "Aucun compte trouvé. Vérifiez que vous êtes administrateur de la page ou de la chaîne.",
   social_not_configured: "Ce réseau n’est pas encore configuré sur Vercel.",
   social_file: "Ce fichier n’est pas accepté. Choisissez une photo ou une vidéo MP4 de la médiathèque.",

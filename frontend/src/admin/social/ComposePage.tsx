@@ -1,6 +1,6 @@
 /** One post: written once for every chosen account, then sent now, at a chosen time, or kept as a draft. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { socialLabel } from "../../components/Icons";
 import { ApiError, api } from "../../lib/api";
 import { cn } from "../../lib/utils";
@@ -9,9 +9,10 @@ import { Pill } from "../biz/components";
 import { tr, uiLang, uiLocale } from "../i18n";
 import { MediaPicker, MediaThumb, jpegCopy } from "../media";
 import { Button, Card, Empty, Field, Icon, IconButton, Input, Loading, PageHeader, Spinner, Textarea, useFeedback, useLoad, useUnsavedWarning } from "../ui";
-import { AccountPicture, NetworkIcon, PostStatusPill, dateOf, failureText, isVideo, problemOf, problemText, whenText, type Account, type Media, type Overview, type SocialPost, type Target } from "./shared";
+import { AltText, Emojis, Hashtags, More, TextTabs } from "./Tools";
+import { AccountPicture, NO_OPTIONS, NetworkIcon, PostStatusPill, dateOf, failureText, isVideo, problemOf, problemText, textFor, whenText, type Account, type Media, type Network, type Options, type Overview, type SocialPost, type Target } from "./shared";
 
-type Draft = { title: string; body: string; media: Media[]; accounts: number[]; later: boolean; at: string };
+type Draft = { title: string; body: string; media: Media[]; options: Options; accounts: number[]; later: boolean; at: string };
 
 const local = (ms: number) => {
   const d = new Date(ms);
@@ -20,7 +21,7 @@ const local = (ms: number) => {
 /** Tomorrow at 10: a time to start from. */
 const tomorrow = () => local(new Date().setHours(34, 0, 0, 0));
 const draftOf = (p: SocialPost | null): Draft => ({
-  title: p?.title ?? "", body: p?.body ?? "", media: p?.media ?? [], accounts: (p?.targets ?? []).flatMap((t) => t.account_id ?? []),
+  title: p?.title ?? "", body: p?.body ?? "", media: p?.media ?? [], options: p?.options ?? NO_OPTIONS, accounts: (p?.targets ?? []).flatMap((t) => t.account_id ?? []),
   later: p?.status === "scheduled", at: p?.scheduled_at && p.scheduled_at > Date.now() ? local(p.scheduled_at) : tomorrow(),
 });
 
@@ -28,6 +29,7 @@ export default function ComposePage() {
   const { id = "new" } = useParams();
   const fb = useFeedback();
   const { data } = useLoad<Overview>("admin/social");
+  const copy = (useLocation().state as { copy?: SocialPost } | null)?.copy ?? null;
   const [post, setPost] = useState<SocialPost | null>(null);
   const [missing, setMissing] = useState(false);
   const read = useCallback(() => api<{ item: SocialPost }>(`admin/social/posts/${id}`).then((r) => setPost(r.item)), [id]);
@@ -47,16 +49,20 @@ export default function ComposePage() {
 
   if (missing) return <Empty icon="share" title="Cette publication n’existe plus" />;
   if (!data || (id !== "new" && !post)) return <Loading />;
-  if (post && ["publishing", "done", "partial"].includes(post.status)) return <Sent post={post} accounts={data.accounts} onChange={setPost} />;
-  return <Editor key={post ? `${post.id}-${post.status}` : "new"} data={data} post={post} onSaved={setPost} />;
+  if (post && ["publishing", "done", "partial"].includes(post.status)) return <Sent post={post} data={data} onChange={setPost} />;
+  return <Editor key={post ? `${post.id}-${post.status}` : `new-${copy?.id ?? ""}`} data={data} post={post} copy={copy} onSaved={setPost} />;
 }
 
 /* ============================================================== writing */
 
-function Editor({ data, post, onSaved }: { data: Overview; post: SocialPost | null; onSaved: (p: SocialPost) => void }) {
+function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPost | null; copy: SocialPost | null; onSaved: (p: SocialPost) => void }) {
   const fb = useFeedback();
   const navigate = useNavigate();
-  const [d, setD] = useState(() => draftOf(post));
+  const [d, setD] = useState(() => (post || !copy ? draftOf(post) : { ...draftOf(copy), later: false, at: tomorrow() }));
+  const [tab, setTab] = useState<Network | null>(null);
+  const [emojis, setEmojis] = useState(false);
+  const [alt, setAlt] = useState<number | null>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
   const [first] = useState(() => JSON.stringify(d));
   const [busy, setBusy] = useState<"" | "draft" | "send">("");
   const [picker, setPicker] = useState(false);
@@ -64,28 +70,47 @@ function Editor({ data, post, onSaved }: { data: Overview; post: SocialPost | nu
   const sent = useRef(false);
   useUnsavedWarning(JSON.stringify(d) !== first && !sent.current);
   const set = (v: Partial<Draft>) => setD((o) => ({ ...o, ...v }));
+  const setOptions = (v: Partial<Options>) => setD((o) => ({ ...o, options: { ...o.options, ...v } }));
 
   const chosen = data.accounts.filter((a) => d.accounts.includes(a.id));
-  const problems = chosen.map((a) => ({ a, code: a.status === "ok" ? problemOf(data.rules[a.network], d) : "reconnect" })).filter((x) => x.code);
-  const limit = Math.min(...chosen.map((a) => data.rules[a.network].text), 60000);
-  const length = [...d.body].length;
+  const problems = chosen.map((a) => ({ a, code: a.status === "ok" ? problemOf(a.network, data.rules[a.network], d) : "reconnect" })).filter((x) => x.code);
+  const networks = [...new Set(chosen.map((a) => a.network))];
+  const own = tab && networks.includes(tab) ? tab : null; // the network whose own text is being written
+  const text = own ? (d.options.texts[own] ?? d.body) : d.body;
+  const setText = (v: string) => (own ? setOptions({ texts: { ...d.options.texts, [own]: v } }) : set({ body: v }));
+  const common = () => {
+    const texts = { ...d.options.texts };
+    delete texts[own!];
+    setOptions({ texts });
+  };
+  // The strictest of the networks that get this text, hashtags included.
+  const counted = (own ? [own] : networks.filter((n) => d.options.texts[n] === undefined && !d.options.stories.includes(n))).sort((x, y) => data.rules[x].text - data.rules[y].text)[0];
+  const limit = counted ? data.rules[counted].text : 0;
+  const length = counted ? [...textFor(counted, data.rules[counted], d)].length : 0;
+  const insert = (e: string) => {
+    const at = area.current?.selectionStart ?? text.length;
+    setText(text.slice(0, at) + e + text.slice(area.current?.selectionEnd ?? at));
+    requestAnimationFrame(() => area.current?.setSelectionRange(at + e.length, at + e.length));
+  };
   const wantsTitle = chosen.some((a) => data.rules[a.network].title) || !!d.title;
 
+  /** The networks want JPEG. */
+  const jpeg = async (path: string): Promise<Media | null> => {
+    setPreparing((n) => n + 1);
+    try {
+      const m = await jpegCopy(path);
+      return { path: m.path, mime: "image/jpeg", width: m.width, height: m.height };
+    } catch (e) {
+      fb.error(e);
+      return null;
+    } finally {
+      setPreparing((n) => n - 1);
+    }
+  };
   const add = async (paths: string[]) => {
     for (const path of paths) {
-      if (/\.mp4$/i.test(path)) {
-        setD((o) => ({ ...o, media: [...o.media, { path, mime: "video/mp4", width: 0, height: 0 }] }));
-        continue;
-      }
-      setPreparing((n) => n + 1);
-      try {
-        const m = await jpegCopy(path);
-        setD((o) => ({ ...o, media: [...o.media, { path: m.path, mime: "image/jpeg", width: m.width, height: m.height }] }));
-      } catch (e) {
-        fb.error(e);
-      } finally {
-        setPreparing((n) => n - 1);
-      }
+      const m = /\.mp4$/i.test(path) ? { path, mime: "video/mp4", width: 0, height: 0 } : await jpeg(path);
+      if (m) setD((o) => ({ ...o, media: [...o.media, m] }));
     }
   };
   const move = (i: number, by: number) => {
@@ -99,7 +124,7 @@ function Editor({ data, post, onSaved }: { data: Overview; post: SocialPost | nu
     setBusy(how);
     try {
       const when = how === "draft" ? "draft" : d.later ? new Date(d.at).getTime() : "now";
-      const { item } = await api<{ item: SocialPost }>(post ? `admin/social/posts/${post.id}` : "admin/social/posts", { method: post ? "PUT" : "POST", json: { title: d.title, body: d.body, media: d.media, accounts: d.accounts, when } });
+      const { item } = await api<{ item: SocialPost }>(post ? `admin/social/posts/${post.id}` : "admin/social/posts", { method: post ? "PUT" : "POST", json: { title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts, when } });
       sent.current = true;
       fb.success(how === "draft" ? "Brouillon enregistré" : d.later ? tr("Programmée pour {date}", { date: whenText(when as number) }) : "Publication en cours d’envoi");
       if (how === "send" && !d.later) {
@@ -131,6 +156,7 @@ function Editor({ data, post, onSaved }: { data: Overview; post: SocialPost | nu
           post && (
             <>
               <PostStatusPill post={post} />
+              <DuplicateButton post={post} />
               <IconButton icon="trash" label="Supprimer" onClick={() => void remove()} className="hover:text-brand" />
             </>
           )
@@ -176,20 +202,38 @@ function Editor({ data, post, onSaved }: { data: Overview; post: SocialPost | nu
               <Field
                 label="Texte"
                 htmlFor="sp-body"
-                action={<AiAssist field="social_post" label={tr("Texte")} lang={uiLang()} value={d.body} resource="social" multiline onApply={(body) => set({ body })} context={() => ({ title: d.title, networks: chosen.map((a) => a.network).join(", ") })} />}
+                action={<AiAssist field="social_post" label={tr("Texte")} lang={uiLang()} value={text} resource="social" multiline onApply={setText} context={() => ({ title: d.title, networks: own ?? networks.join(", ") })} />}
               >
-                <Textarea id="sp-body" rows={8} value={d.body} dir="auto" onChange={(e) => set({ body: e.target.value })} placeholder={tr("Texte, hashtags, liens…")} />
-                {chosen.length > 0 && (
-                  <p className={cn("mt-1 text-end text-xs tabular-nums", length > limit ? "font-semibold text-brand-600" : "text-fg/45")}>
-                    {length.toLocaleString(uiLocale())} / {limit.toLocaleString(uiLocale())}
-                  </p>
-                )}
+                <TextTabs networks={networks} options={d.options} value={own} onChange={setTab} />
+                <Textarea ref={area} id="sp-body" rows={8} value={text} dir="auto" onChange={(e) => setText(e.target.value)} placeholder={tr("Votre texte, vos liens…")} />
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                  <button type="button" aria-expanded={emojis} onClick={() => setEmojis((v) => !v)} className="rounded-lg py-1 font-medium text-fg/60 hover:text-brand">
+                    😀 {tr("Emojis")}
+                  </button>
+                  {own && d.options.texts[own] !== undefined && (
+                    <button type="button" onClick={common} className="py-1 font-medium text-brand hover:text-brand-600">
+                      {tr("Reprendre le texte commun")}
+                    </button>
+                  )}
+                  {counted && (
+                    <span className={cn("ms-auto tabular-nums", length > limit ? "font-semibold text-brand-600" : "text-fg/45")}>
+                      {length.toLocaleString(uiLocale())} / {limit.toLocaleString(uiLocale())}
+                    </span>
+                  )}
+                </div>
+                {emojis && <Emojis onPick={insert} />}
               </Field>
+              <Hashtags data={data} networks={networks} value={d.options.hashtags} onChange={(hashtags) => setOptions({ hashtags })} context={() => ({ title: d.title, text: d.body, networks: networks.join(", ") })} />
               <Field label="Photos et vidéo">
                 <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
                   {d.media.map((m, i) => (
                     <div key={`${m.path}-${i}`} className="relative overflow-hidden rounded-xl border border-fg/10">
                       <MediaThumb path={m.path} mime={m.mime} className="aspect-square w-full" />
+                      {!isVideo(m) && (
+                        <button type="button" onClick={() => setAlt(i)} className="absolute start-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-ink/70 px-2 py-1 text-[11px] font-semibold text-white hover:bg-ink">
+                          {m.alt && <Icon name="check" className="h-3 w-3" />} {tr("Décrire")}
+                        </button>
+                      )}
                       <div className="flex items-center justify-between">
                         <IconButton icon="back" label="Avancer" onClick={() => move(i, -1)} disabled={i === 0} className="rtl:rotate-180" />
                         <IconButton icon="trash" label="Retirer" onClick={() => set({ media: d.media.filter((_, k) => k !== i) })} className="hover:text-brand" />
@@ -209,6 +253,8 @@ function Editor({ data, post, onSaved }: { data: Overview; post: SocialPost | nu
               </Field>
             </div>
           </Card>
+
+          <More zernio={data.zernio} networks={networks} rules={data.rules} media={d.media} options={d.options} onChange={setOptions} jpeg={jpeg} />
 
           <Card title="Quand ?">
             <div className="flex flex-wrap items-center gap-3">
@@ -241,15 +287,28 @@ function Editor({ data, post, onSaved }: { data: Overview; post: SocialPost | nu
             </Button>
           </div>
         </div>
-        <Preview account={chosen[0]} title={d.title} body={d.body} media={d.media} />
+        <Preview account={chosen.find((a) => a.network === own) ?? chosen[0]} rules={data.rules} written={d} />
       </div>
+      <AltText
+        key={alt ?? "none"}
+        media={alt === null ? null : (d.media[alt] ?? null)}
+        onClose={() => setAlt(null)}
+        onSave={(v) => {
+          set({ media: d.media.map((m, i) => (i === alt ? { ...m, alt: v } : m)) });
+          setAlt(null);
+        }}
+      />
       <MediaPicker open={picker} onClose={() => setPicker(false)} kind="visual" multiple onPick={(p) => void add(p)} />
     </>
   );
 }
 
 /** Roughly what people will see; each network has its own layout. */
-function Preview({ account, title, body, media }: { account?: Account; title: string; body: string; media: Media[] }) {
+function Preview({ account, rules, written }: { account?: Account; rules: Overview["rules"]; written: Pick<Draft, "title" | "body" | "media" | "options"> }) {
+  const { title, media, options } = written;
+  const n = account?.network ?? "facebook";
+  const story = options.stories.includes(n) && rules[n].story;
+  const body = story ? "" : textFor(n, rules[n], written);
   return (
     <Card title="Aperçu" padded={false} className="xl:sticky xl:top-24">
       <div className="flex items-center gap-3 px-4 py-3">
@@ -263,8 +322,14 @@ function Preview({ account, title, body, media }: { account?: Account; title: st
         </div>
       )}
       <div className="px-4 py-3 text-sm" dir="auto">
-        {title && <p className="font-semibold">{title}</p>}
-        <p className="whitespace-pre-wrap break-words">{body || <span className="text-fg/35">{tr("Votre texte s’affichera ici.")}</span>}</p>
+        {title && rules[n].title && <p className="font-semibold">{title}</p>}
+        <p className="whitespace-pre-wrap break-words">{body || <span className="text-fg/35">{tr(story ? "Story : la photo ou la vidéo seule." : "Votre texte s’affichera ici.")}</span>}</p>
+        {options.comment && rules[n].comment && !story && (
+          <p className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-fg/[0.05] px-3 py-2 text-xs">
+            <span className="block font-semibold">{tr("Premier commentaire")}</span>
+            {options.comment}
+          </p>
+        )}
       </div>
     </Card>
   );
@@ -280,7 +345,8 @@ const TARGET: Record<Target["status"], { label: string; tone: "neutral" | "amber
   failed: { label: "Échec", tone: "red" },
 };
 
-function TargetList({ targets }: { targets: Target[] }) {
+function TargetList({ targets, text }: { targets: Target[]; text?: string }) {
+  const fb = useFeedback();
   return (
     <Card title="Par compte" padded={false}>
       <ul>
@@ -293,6 +359,11 @@ function TargetList({ targets }: { targets: Target[] }) {
                 <Pill tone={TARGET[t.status].tone}>{TARGET[t.status].label}</Pill>
               </p>
               {t.status === "inbox" && <p className="mt-1 text-xs text-fg/55">{tr("Ouvrez l’application TikTok : la notification mène au brouillon. Vérifiez-le, puis publiez-le.")}</p>}
+              {t.status === "inbox" && text && (
+                <button type="button" onClick={() => void navigator.clipboard.writeText(text).then(() => fb.success("Texte copié"), fb.error)} className="mt-1.5 text-xs font-medium text-brand hover:text-brand-600">
+                  {tr("Copier le texte pour TikTok")}
+                </button>
+              )}
               {t.error && (
                 <p className="mt-1 break-words text-xs text-brand-600" dir="auto">
                   {failureText(t.error)}
@@ -311,7 +382,13 @@ function TargetList({ targets }: { targets: Target[] }) {
   );
 }
 
-function Sent({ post, accounts, onChange }: { post: SocialPost; accounts: Account[]; onChange: (p: SocialPost) => void }) {
+/** A new post that starts from this one. */
+function DuplicateButton({ post }: { post: SocialPost }) {
+  const navigate = useNavigate();
+  return <IconButton icon="copy" label="Dupliquer" onClick={() => navigate("/admin/social/new", { state: { copy: post } })} />;
+}
+
+function Sent({ post, data, onChange }: { post: SocialPost; data: Overview; onChange: (p: SocialPost) => void }) {
   const fb = useFeedback();
   const [busy, setBusy] = useState(false);
   const retry = async () => {
@@ -327,17 +404,17 @@ function Sent({ post, accounts, onChange }: { post: SocialPost; accounts: Accoun
   const again = post.status === "partial" && post.targets.some((t) => t.status === "failed" && t.error !== "unsure");
   return (
     <>
-      <PageHeader title="Publication" description={[dateOf(post) && whenText(dateOf(post)!), post.author_name].filter(Boolean).join(" · ")} back="/admin/social" actions={<PostStatusPill post={post} />} />
+      <PageHeader title="Publication" description={[dateOf(post) && whenText(dateOf(post)!), post.author_name].filter(Boolean).join(" · ")} back="/admin/social" actions={<><PostStatusPill post={post} /><DuplicateButton post={post} /></>} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <div className="min-w-0 space-y-4">
-          <TargetList targets={post.targets} />
+          <TargetList targets={post.targets} text={textFor("tiktok", data.rules.tiktok, post)} />
           {again && (
             <Button icon="refresh" loading={busy} onClick={() => void retry()}>
               {tr("Réessayer les échecs")}
             </Button>
           )}
         </div>
-        <Preview account={accounts.find((a) => a.id === post.targets[0]?.account_id)} title={post.title} body={post.body} media={post.media} />
+        <Preview account={data.accounts.find((a) => a.id === post.targets[0]?.account_id)} rules={data.rules} written={post} />
       </div>
     </>
   );

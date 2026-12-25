@@ -5,7 +5,7 @@ import { socialLabel } from "../../components/Icons";
 import { api } from "../../lib/api";
 import { Button, Card, Empty, Loading, PageHeader, errorMessage, useFeedback } from "../ui";
 import { tr } from "../i18n";
-import { AccountPicture, type Account } from "./shared";
+import { AccountPicture, CONNECTING, type Account } from "./shared";
 
 export default function ConnectPage() {
   const fb = useFeedback();
@@ -21,11 +21,13 @@ export default function ConnectPage() {
   useEffect(() => {
     if (asked.current) return; // the code works once
     asked.current = true;
-    api<{ accounts: Account[] }>("admin/social/connect/finish", { method: "POST", json: { code: sp.get("code") ?? "", state: sp.get("state") ?? "" } }).then(
+    const kept = sessionStorage.getItem(CONNECTING);
+    sessionStorage.removeItem(CONNECTING);
+    api<{ accounts: Account[] }>("admin/social/connect/finish", { method: "POST", json: { code: sp.get("code") ?? "", state: sp.get("state") ?? kept ?? "" } }).then(
       ({ accounts }) => {
         const fresh = accounts.filter((a) => a.is_new);
         if (!fresh.length) {
-          fb.success("Comptes reconnectés");
+          fb.success("Comptes connectés");
           return done();
         }
         setFound(accounts);

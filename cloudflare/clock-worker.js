@@ -9,7 +9,7 @@
  */
 import { DurableObject } from 'cloudflare:workers';
 
-const DUE = 'https://www.psiprod.com/api/social/due';
+const DUE = 'https://psiprod.com/api/social/due';
 const MAX_AHEAD = 366 * 24 * 3600_000;
 
 export class Clock extends DurableObject {
