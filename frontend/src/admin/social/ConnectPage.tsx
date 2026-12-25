@@ -13,6 +13,7 @@ export default function ConnectPage() {
   const [sp] = useSearchParams();
   const [found, setFound] = useState<Account[] | null>(null);
   const [error, setError] = useState("");
+  const [way, setWay] = useState("");
   const asked = useRef(false);
   /** `again`: the network to sign in to once more, with another account. */
   const done = (again = "") => navigate(`/admin/social?tab=accounts${again && `&connect=${again}`}`, { replace: true });
@@ -22,12 +23,13 @@ export default function ConnectPage() {
     asked.current = true;
     const kept = sessionStorage.getItem(CONNECTING);
     sessionStorage.removeItem(CONNECTING);
-    api<{ accounts: Account[] }>("admin/social/connect/finish", { method: "POST", json: { code: sp.get("code") ?? "", state: sp.get("state") ?? kept ?? "" } }).then(
-      ({ accounts }) => {
+    api<{ accounts: Account[]; again: string }>("admin/social/connect/finish", { method: "POST", json: { code: sp.get("code") ?? "", state: sp.get("state") ?? kept ?? "" } }).then(
+      ({ accounts, again }) => {
         if (!accounts.some((a) => a.is_new)) {
           fb.success("Comptes connectés");
           return done();
         }
+        setWay(again);
         setFound(accounts);
       },
       (e) => setError(errorMessage(e)),
@@ -44,7 +46,7 @@ export default function ConnectPage() {
         <Loading label="Connexion au réseau…" />
       ) : (
         <Card title={CHOOSE_TITLE} description={CHOOSE_TEXT} className="max-w-2xl">
-          <ChooseAccounts found={found} onDone={() => done()} onNone={(again) => done(again ? found[0].network : "")} />
+          <ChooseAccounts found={found} onDone={() => done()} onNone={(again) => done(again ? way || found[0].network : "")} />
         </Card>
       )}
     </>

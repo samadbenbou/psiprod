@@ -200,7 +200,10 @@ One Google account serves the whole team. To connect it:
 
 ### Social networks (/admin/social)
 
-**With Zernio (recommended).** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
+Accounts connect in two ways, side by side in **/admin → Réseaux sociaux → Comptes**: directly, with an app of PSIPROD's own at the
+network (free, no limit of accounts: Facebook, Instagram, YouTube), or through Zernio (TikTok in public, LinkedIn pages).
+
+**With Zernio.** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
 
 1. Create an account on zernio.com, then an API key on zernio.com/dashboard/api-keys.
 2. An administrator pastes it in **/admin → Réseaux sociaux → Comptes**: it is checked, then kept encrypted in the database.
@@ -211,9 +214,13 @@ One Google account serves the whole team. To connect it:
 Free for 2 accounts, then $6 per account and month (December 2026; the prices are on zernio.com). One Facebook page and one
 Instagram count as two. Removing an account in the admin also closes it at Zernio. The texts, files and numbers of these accounts
 go through Zernio; the calendar, drafts, hashtags and queue stay in PSIPROD. TikTok posts are published directly. The code is
-`api/_lib/social-zernio.js`; when the key is set, the variables below are not used for new connections.
+`api/_lib/social-zernio.js`.
 
-**Without Zernio: an app of PSIPROD's own at each network** (free, more work).
+**Directly: an app of PSIPROD's own at each network** (free, more work).
+
+An administrator types its two keys in **Comptes → Connexion directe → Préparer**: they are kept encrypted in the database. The
+variables of section 1 do the same and come first. In the phone and Mac apps the sign-in opens in the browser, which hands the
+answer back to the app.
 
 Every network wants an app created in its developer portal by somebody who manages PSIPROD's accounts. The redirect address is
 the same everywhere: `https://psiprod.com/admin/social/connect` (without www). After adding the variables on Vercel, redeploy, then

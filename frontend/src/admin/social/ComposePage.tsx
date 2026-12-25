@@ -275,7 +275,7 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
             </div>
           </Card>
 
-          <More zernio={data.zernio} networks={networks} rules={data.rules} media={d.media} options={d.options} onChange={setOptions} jpeg={jpeg} />
+          <More zernio={chosen.some((a) => a.network === "facebook" && !a.direct)} networks={networks} rules={data.rules} media={d.media} options={d.options} onChange={setOptions} jpeg={jpeg} />
 
           <Card title="Quand ?">
             <div className="flex flex-wrap items-center gap-3">

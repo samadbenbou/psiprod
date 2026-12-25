@@ -432,6 +432,7 @@ const ERRORS: Record<string, string> = {
   social_nothing: "Aucun compte trouvé. Vérifiez que vous êtes administrateur de la page ou de la chaîne.",
   social_not_configured: "Ce réseau n’est pas encore configuré sur Vercel.",
   social_file: "Ce fichier n’est pas accepté. Choisissez une photo ou une vidéo MP4 de la médiathèque.",
+  social_app_keys: "Ces clés ne sont pas acceptées. Copiez-les à nouveau en entier.",
   social_client_gone: "Ce client n’existe plus. Choisissez-en un autre.",
   social_client_exists: "Ce client existe déjà.",
   social_client_accounts: "Retirez d’abord les comptes de ce client, dans l’onglet Comptes.",

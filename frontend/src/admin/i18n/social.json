@@ -374,11 +374,6 @@
   "en": "Reading the numbers from the networks…",
   "ar": "جارٍ قراءة الأرقام من الشبكات…"
  },
- "Publications faites depuis PSIPROD. LinkedIn et TikTok ne donnent pas ces chiffres.": {
-  "fr": "Publications faites depuis PSIPROD. LinkedIn et TikTok ne donnent pas ces chiffres.",
-  "en": "Posts made from PSIPROD. LinkedIn and TikTok do not give these numbers.",
-  "ar": "المنشورات التي نُشرت من PSIPROD. لينكدإن وتيك توك لا يوفران هذه الأرقام."
- },
  "{n} abonnés": {
   "fr": "{n} abonnés",
   "en": "{n} followers",
@@ -468,16 +463,6 @@
   "fr": "Connecter",
   "en": "Connect",
   "ar": "ربط"
- },
- "Connecter un réseau": {
-  "fr": "Connecter un réseau",
-  "en": "Connect a network",
-  "ar": "ربط شبكة"
- },
- "La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.": {
-  "fr": "La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.",
-  "en": "Connecting is done in a browser: open psiprod.com/admin on your computer. After that, you can publish from the app too.",
-  "ar": "يتم الربط من المتصفح: افتح psiprod.com/admin على حاسوبك. بعد ذلك يمكنك النشر من التطبيق أيضاً."
  },
  "Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.": {
   "fr": "Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.",
@@ -1128,5 +1113,115 @@
   "fr": "Un des comptes choisis appartient à un autre client. Rien n’a été publié.",
   "en": "One of the chosen accounts belongs to another client. Nothing was published.",
   "ar": "أحد الحسابات المختارة يخص عميلًا آخر. لم يُنشر أي شيء."
+ },
+ "Publications faites depuis PSIPROD. Connectés directement, LinkedIn et TikTok ne donnent pas ces chiffres.": {
+  "fr": "Publications faites depuis PSIPROD. Connectés directement, LinkedIn et TikTok ne donnent pas ces chiffres.",
+  "en": "Posts made from PSIPROD. Connected directly, LinkedIn and TikTok do not give these numbers.",
+  "ar": "منشورات تمت من PSIPROD. عند الربط المباشر، لا يعطي LinkedIn وTikTok هذه الأرقام."
+ },
+ "Connexion directe": {
+  "fr": "Connexion directe",
+  "en": "Direct connection",
+  "ar": "الربط المباشر"
+ },
+ "Avec l’application de PSIPROD : gratuit, sans limite de comptes.": {
+  "fr": "Avec l’application de PSIPROD : gratuit, sans limite de comptes.",
+  "en": "With PSIPROD’s own app: free, with no limit on accounts.",
+  "ar": "عبر تطبيق PSIPROD: مجاني وبدون حد لعدد الحسابات."
+ },
+ "Par Zernio": {
+  "fr": "Par Zernio",
+  "en": "Through Zernio",
+  "ar": "عبر Zernio"
+ },
+ "Sans application à créer : 2 comptes gratuits, puis 6 $ par compte et par mois.": {
+  "fr": "Sans application à créer : 2 comptes gratuits, puis 6 $ par compte et par mois.",
+  "en": "No app to create: 2 free accounts, then $6 per account and month.",
+  "ar": "بدون إنشاء تطبيق: حسابان مجانيان، ثم 6 دولارات للحساب في الشهر."
+ },
+ "Préparer": {
+  "fr": "Préparer",
+  "en": "Set up",
+  "ar": "إعداد"
+ },
+ "Réglages de l’application": {
+  "fr": "Réglages de l’application",
+  "en": "App settings",
+  "ar": "إعدادات التطبيق"
+ },
+ "Connexion directe : {network}": {
+  "fr": "Connexion directe : {network}",
+  "en": "Direct connection: {network}",
+  "ar": "الربط المباشر: {network}"
+ },
+ "Ouvrir la page des applications": {
+  "fr": "Ouvrir la page des applications",
+  "en": "Open the apps page",
+  "ar": "فتح صفحة التطبيقات"
+ },
+ "Adresse de retour à copier": {
+  "fr": "Adresse de retour à copier",
+  "en": "Return address to copy",
+  "ar": "عنوان الرجوع للنسخ"
+ },
+ "Adresse copiée": {
+  "fr": "Adresse copiée",
+  "en": "Address copied",
+  "ar": "تم نسخ العنوان"
+ },
+ "Gardée chiffrée, elle ne s’affiche plus.": {
+  "fr": "Gardée chiffrée, elle ne s’affiche plus.",
+  "en": "Kept encrypted, it is not shown again.",
+  "ar": "يُحفظ مشفرًا ولا يظهر مرة أخرى."
+ },
+ "Facultatif : seulement si Meta demande une configuration de connexion.": {
+  "fr": "Facultatif : seulement si Meta demande une configuration de connexion.",
+  "en": "Optional: only if Meta asks for a login configuration.",
+  "ar": "اختياري: فقط إذا طلبت Meta إعدادًا لتسجيل الدخول."
+ },
+ "Dans votre application Meta : App settings > Basic pour les deux clés, Facebook Login for Business > Settings pour l’adresse de retour.": {
+  "fr": "Dans votre application Meta : App settings > Basic pour les deux clés, Facebook Login for Business > Settings pour l’adresse de retour.",
+  "en": "In your Meta app: App settings > Basic for the two keys, Facebook Login for Business > Settings for the return address.",
+  "ar": "في تطبيق Meta: ‏App settings > Basic للمفتاحين، وFacebook Login for Business > Settings لعنوان الرجوع."
+ },
+ "Dans Google Cloud : activez YouTube Data API v3, puis ajoutez l’adresse de retour à votre client OAuth.": {
+  "fr": "Dans Google Cloud : activez YouTube Data API v3, puis ajoutez l’adresse de retour à votre client OAuth.",
+  "en": "In Google Cloud: enable YouTube Data API v3, then add the return address to your OAuth client.",
+  "ar": "في Google Cloud: فعّل YouTube Data API v3، ثم أضف عنوان الرجوع إلى عميل OAuth."
+ },
+ "Dans votre application LinkedIn, onglet Auth. Elle publie sur le profil ; la page entreprise demande l’accord de LinkedIn.": {
+  "fr": "Dans votre application LinkedIn, onglet Auth. Elle publie sur le profil ; la page entreprise demande l’accord de LinkedIn.",
+  "en": "In your LinkedIn app, Auth tab. It publishes on the profile; the company page needs LinkedIn’s approval.",
+  "ar": "في تطبيق LinkedIn، تبويب Auth. ينشر على الملف الشخصي؛ أما صفحة الشركة فتحتاج إلى موافقة LinkedIn."
+ },
+ "TikTok n’accepte que des brouillons d’une application interne : vous les publiez vous-même dans TikTok.": {
+  "fr": "TikTok n’accepte que des brouillons d’une application interne : vous les publiez vous-même dans TikTok.",
+  "en": "TikTok only accepts drafts from an internal app: you publish them yourself in TikTok.",
+  "ar": "لا يقبل TikTok من تطبيق داخلي إلا المسودات: تنشرها بنفسك داخل TikTok."
+ },
+ "Connectez-vous avec le compte Facebook qui gère les pages, puis cochez les pages et les comptes Instagram à ouvrir à PSIPROD.": {
+  "fr": "Connectez-vous avec le compte Facebook qui gère les pages, puis cochez les pages et les comptes Instagram à ouvrir à PSIPROD.",
+  "en": "Sign in with the Facebook account that manages the pages, then tick the pages and Instagram accounts to open to PSIPROD.",
+  "ar": "سجّل الدخول بحساب فيسبوك الذي يدير الصفحات، ثم اختر الصفحات وحسابات إنستغرام التي تفتحها لـ PSIPROD."
+ },
+ "LinkedIn prend le profil ouvert dans votre navigateur.": {
+  "fr": "LinkedIn prend le profil ouvert dans votre navigateur.",
+  "en": "LinkedIn takes the profile open in your browser.",
+  "ar": "يستخدم LinkedIn الملف المفتوح في متصفحك."
+ },
+ "Revenez dans l’application PSIPROD": {
+  "fr": "Revenez dans l’application PSIPROD",
+  "en": "Go back to the PSIPROD app",
+  "ar": "ارجع إلى تطبيق PSIPROD"
+ },
+ "Fermez cette page : vos comptes vous attendent dans l’application, pour confirmer lesquels utiliser.": {
+  "fr": "Fermez cette page : vos comptes vous attendent dans l’application, pour confirmer lesquels utiliser.",
+  "en": "Close this page: your accounts are waiting in the app, for you to confirm which ones to use.",
+  "ar": "أغلق هذه الصفحة: حساباتك تنتظرك في التطبيق لتأكيد أي منها ستستخدم."
+ },
+ "Ces clés ne sont pas acceptées. Copiez-les à nouveau en entier.": {
+  "fr": "Ces clés ne sont pas acceptées. Copiez-les à nouveau en entier.",
+  "en": "These keys are not accepted. Copy them again in full.",
+  "ar": "هذه المفاتيح غير مقبولة. انسخها مرة أخرى كاملة."
  }
 }

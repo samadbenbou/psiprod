@@ -12,17 +12,20 @@
  *           POST   /api/admin/social/groups                { name, hashtags[] }: hashtags used together, saved again under the same name
  *           DELETE /api/admin/social/groups/:id
  *           GET    /api/admin/social/results               likes, comments, shares, views and followers, read again every hour
- *           POST   /api/admin/social/connect/:provider     { app? }: { url, state? }, consent page of the network. `state` only through Zernio: the page keeps it for the end. `app`: the sign-in opens beside the app
+ *           POST   /api/admin/social/connect/:provider     { direct?, app?, client_id }: { url, state? }, consent page of the network. `direct`: with PSIPROD's own app instead of Zernio. `state`: kept by the page for the end. `app`: the sign-in opens beside the app
+ *           POST   /api/admin/social/connect/app           { provider, id, secret, config? }: the keys of PSIPROD's own app at a network, administrators only; never sent back
  *           POST   /api/admin/social/connect/key           { key }: Zernio's key, administrators only; never sent back
  *           POST   /api/admin/social/connect/finish        { code, state, wait? }: { accounts } to choose from, or { pending } with `wait` while the person signs in beside the app
  *           POST   /api/admin/social/clients               { name }: a client PSIPROD publishes for; PUT and DELETE /clients/:id. Deleting needs its accounts removed first, and takes its posts
  *           PUT    /api/admin/social/accounts              { keep: [id] }: the ones to use, the other new ones are forgotten
  *           DELETE /api/admin/social/accounts/:id
- *   public  POST   /api/social/due                         publishes what is due: { next } (ms) is when to ask again
+ *   public  POST   /api/social/answer                      { state, code }: what the network answered in the browser beside the app, which signs nobody in here
+ *           POST   /api/social/due                         publishes what is due: { next } (ms) is when to ask again
  *
  * Nothing runs on its own on Vercel: the Worker "psiprod-clock" (cloudflare/clock-worker.js) calls /api/social/due when
  * the next post is due. The open admin does the same, so a post still leaves if the Worker is off.
  */
+import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { logActivity } from './activity.js';
 import { one, query, rows } from './db.js';
@@ -30,7 +33,7 @@ import { HttpError, fail, jsonBody, originOf, sendJson, str } from './http.js';
 import { pushToAdmins } from './push.js';
 import { can } from './roles.js';
 import { seal, unseal } from './security.js';
-import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf, textFor } from './social-networks.js';
+import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, checkMeta, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf, textFor, useApps } from './social-networks.js';
 import { connectedAccounts, connecting, disconnect, isZernio, openConnection, publishZernio, resultsZernio, saveKey, todayZernio, zernioOn } from './social-zernio.js';
 
 /** @typedef {import('./social-networks.js').Network} Network */
@@ -52,8 +55,20 @@ const json = (/** @type {unknown} */ s, /** @type {any} */ or) => {
   }
 };
 
-/** What each network accepts here: Zernio also adds the first comment on YouTube and LinkedIn. */
-const rulesNow = (/** @type {boolean} */ zernio) => (zernio ? { ...RULES, youtube: { ...RULES.youtube, comment: true }, linkedin: { ...RULES.linkedin, comment: true } } : RULES);
+/** What each network accepts here: Zernio also adds the first comment on YouTube and LinkedIn, but only on its own accounts. @param {boolean} zernio @param {{ network: string, direct: boolean }[]} accounts */
+const rulesNow = (zernio, accounts) => {
+  const comment = (/** @type {string} */ n) => zernio && !accounts.some((a) => a.network === n && a.direct);
+  return { ...RULES, youtube: { ...RULES.youtube, comment: comment('youtube') }, linkedin: { ...RULES.linkedin, comment: comment('linkedin') } };
+};
+
+/** The keys of PSIPROD's own apps, kept encrypted. */
+const appsKept = async () => json(await unseal((await one(`SELECT value FROM meta WHERE "key" = 'social_apps'`))?.value), {});
+/** Before anything is said to a network: another copy of this function may have changed the keys. */
+const readApps = async () => useApps(await appsKept());
+
+/** Marks a sign-in opened beside the app: the website's page then hands the answer back instead of using it. */
+const BESIDE = 'app.';
+const answerId = (/** @type {string} */ state) => crypto.createHash('sha256').update(state).digest('hex');
 
 /* ============================================================ accounts */
 
@@ -76,7 +91,7 @@ const accountOut = (a) => ({
   // Without a way to renew it, the day the access ends is known: LinkedIn, 60 days.
   ends_at: !a.refresh_token && Number(a.expires_at) ? Number(a.expires_at) : null, status: a.status === 'ok' && !a.refresh_token && Number(a.expires_at) && Number(a.expires_at) < Date.now() ? 'reconnect' : a.status,
 });
-const accountsAll = async () => (await rows(`SELECT * FROM social_accounts WHERE status <> 'new' ORDER BY network, name, id`)).map(accountOut);
+const accountsAll = async () => Promise.all((await rows(`SELECT * FROM social_accounts WHERE status <> 'new' ORDER BY network, name, id`)).map(async (a) => ({ ...accountOut(a), direct: !isZernio(await unseal(a.token)) })));
 
 const clientsAll = () => rows('SELECT id, name FROM social_clients ORDER BY LOWER(name), id');
 /** The client named in a request, null for PSIPROD itself. @param {unknown} v @returns {Promise<number | null>} */
@@ -112,15 +127,22 @@ async function forgetUnchosen(me, but = []) {
 /** @param {{ id: number, name: string }} me @param {import('node:http').IncomingMessage} req @param {Record<string, any>} input */
 async function finishConnect(me, req, input) {
   /** @type {any} */
-  const state = json(await unseal(input.state), null);
+  const beside = str(input.state).startsWith(BESIDE);
+  const state = json(await unseal(beside ? str(input.state).slice(BESIDE.length) : input.state), null);
   // The answer must belong to a request made by this person, on this address, a few minutes ago.
   if (!state || state.u !== me.id || state.r !== redirectUri(req) || state.t < Date.now()) fail(422, 'social_expired');
   const zernio = state.p === 'zernio';
-  if (!zernio && !input.code) fail(422, 'social_refused');
+  let code = str(input.code);
+  if (beside && !code) {
+    const a = await one('DELETE FROM social_answers WHERE id = $1 RETURNING answer', [answerId(input.state)]);
+    if (!a) return { pending: true };
+    code = await unseal(a.answer);
+  }
+  if (!zernio && !code) fail(422, 'social_refused');
   let found;
   try {
     if (zernio && input.wait && (await connecting(state.c))) return { pending: true };
-    found = zernio ? await connectedAccounts(state.c) : await accountsOf(state.p, str(input.code), state.r);
+    found = zernio ? await connectedAccounts(state.c) : await accountsOf(state.p, code, state.r);
   } catch (e) {
     if (!(e instanceof NetworkError)) throw e;
     console.error('PSIPROD social connection failed:', state.p, e.message);
@@ -130,7 +152,11 @@ async function finishConnect(me, req, input) {
   if (!found.length) fail(422, 'social_nothing');
   const client = await clientOf(state.k);
   const ids = [];
+  /** Accounts that no longer go through Zernio, where they would still be counted. */
+  const left = [];
   for (const f of found) {
+    const before = zernio ? '' : await unseal((await one('SELECT token FROM social_accounts WHERE network = $1 AND external_id = $2', [f.network, clip(f.external_id, 190)]))?.token);
+    if (isZernio(before)) left.push(before);
     const r = await query(
       `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by, client_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'new',$10,$11)
        ON CONFLICT (network, external_id) DO UPDATE SET name = EXCLUDED.name, handle = EXCLUDED.handle, avatar = EXCLUDED.avatar, followers = EXCLUDED.followers, token = EXCLUDED.token,
@@ -141,11 +167,12 @@ async function finishConnect(me, req, input) {
     ids.push(r.rows[0].id);
   }
   await forgetUnchosen(me, ids);
+  for (const t of left) await disconnect(t).catch((e) => console.error('PSIPROD Zernio account not closed:', e?.message));
   // New ones wait, unseen, until the person says which to use.
   const accounts = (await rows('SELECT a.*, c.name AS client_name FROM social_accounts a LEFT JOIN social_clients c ON c.id = a.client_id WHERE a.id = ANY($1) ORDER BY a.network, a.name', [ids])).map((a) => ({ ...accountOut(a), is_new: a.status === 'new', client_name: a.client_name || 'PSIPROD' }));
   const again = accounts.filter((a) => !a.is_new);
   if (again.length) await logActivity(me, 'updated', 'social', null, again.map((a) => `${a.network} ${a.name}`).join(', '));
-  return { accounts };
+  return { accounts, again: zernio ? '' : `direct.${state.p}` };
 }
 
 /* ============================================================ posts */
@@ -324,6 +351,7 @@ async function closePosts() {
 
 /** Publishes what is due. @returns {Promise<number | null>} when to come back (ms) */
 export async function runDue() {
+  await readApps();
   const now = Date.now();
   await query(`UPDATE social_posts SET status = 'publishing' WHERE status = 'scheduled' AND scheduled_at <= $1`, [now]);
   // Each network of a post is claimed by one run only.
@@ -368,11 +396,21 @@ export function socialTick() {
 
 /**
  * Called by the clock, without a password: it only publishes what somebody of the team has already scheduled for now.
- * @param {import('node:http').ServerResponse} res @param {string[]} seg @param {string} method
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {string[]} seg @param {string} method
  */
-export async function socialPublicRoute(res, seg, method) {
-  if (seg[1] !== 'due') fail(404, 'not_found');
+export async function socialPublicRoute(req, res, seg, method) {
+  if (seg[1] !== 'due' && seg[1] !== 'answer') fail(404, 'not_found');
   if (method !== 'POST') fail(405, 'method_not_allowed');
+  if (seg[1] === 'answer') {
+    const input = await jsonBody(req);
+    const state = str(input.state);
+    const s = state.startsWith(BESIDE) ? json(await unseal(state.slice(BESIDE.length)), null) : null;
+    if (!s?.p || s.t < Date.now()) fail(422, 'social_expired');
+    // The code is worth nothing without PSIPROD's secret, and only the person who opened the sign-in can collect it.
+    await query('DELETE FROM social_answers WHERE at < $1', [Date.now() - HOUR]);
+    await query('INSERT INTO social_answers (id, answer, at) VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING', [answerId(state), await seal(clip(input.code, 4000)), Date.now()]);
+    return sendJson(res, 200, { ok: true });
+  }
   return sendJson(res, 200, { next: await runDue() });
 }
 
@@ -380,6 +418,7 @@ export async function socialPublicRoute(res, seg, method) {
 
 /** Reads the results again at the networks: posts of the last 60 days, at most once an hour. */
 async function readResults() {
+  await readApps();
   const now = Date.now();
   const stale = now - HOUR;
   const accounts = await rows(`SELECT * FROM social_accounts WHERE status = 'ok'`);
@@ -423,15 +462,21 @@ async function readResults() {
 export async function socialAdminRoute(req, res, me, seg, method) {
   const part = seg[2] || '';
   const id = /^\d+$/.test(seg[3] || '') ? Number(seg[3]) : null;
+  await readApps();
 
   if (!part && method === 'GET') {
     socialTick();
     const posts = (await rows(`${POSTS} ORDER BY COALESCE(p.published_at, p.scheduled_at, EXTRACT(EPOCH FROM p.updated_at)::bigint * 1000) DESC, p.id DESC LIMIT 300`)).map(postOut);
     const zernio = await zernioOn();
+    const accounts = await accountsAll();
     return sendJson(res, 200, {
-      rules: rulesNow(zernio), clients: await clientsAll(), accounts: await accountsAll(), posts, groups: await groupsAll(), connect: can(me.role, 'socialaccounts'), zernio,
-      // Through Zernio one sign-in per network; without it, the networks whose own app is set up.
-      providers: zernio ? Object.keys(RULES).map((n) => ({ id: n, networks: [n] })) : Object.entries(PROVIDERS).filter(([k]) => configured(/** @type {Provider} */ (k))).map(([k, p]) => ({ id: k, networks: p.networks })),
+      rules: rulesNow(zernio, accounts), clients: await clientsAll(), accounts, posts, groups: await groupsAll(), connect: can(me.role, 'socialaccounts'), zernio,
+      // First the networks where PSIPROD has its own app, then one sign-in per network through Zernio.
+      providers: [
+        ...Object.entries(PROVIDERS).map(([k, p]) => ({ id: k, networks: p.networks, direct: true, ready: configured(/** @type {Provider} */ (k)) })),
+        ...(zernio ? Object.keys(RULES).map((n) => ({ id: n, networks: [n], direct: false, ready: true })) : []),
+      ],
+      redirect: redirectUri(req),
     });
   }
 
@@ -520,11 +565,31 @@ export async function socialAdminRoute(req, res, me, seg, method) {
       await logActivity(me, 'updated', 'social', null, 'Zernio');
       return sendJson(res, 200, { ok: true });
     }
+    if (seg[3] === 'app') {
+      if (!can(me.role, 'users')) fail(403, 'forbidden');
+      const input = await jsonBody(req);
+      const [name, value, config] = [input.id, input.secret, input.config].map((v) => str(v).trim());
+      const provider = str(input.provider);
+      if (!isProvider(provider)) fail(404, 'not_found');
+      if (![name, value].every((v) => /^[\x21-\x7e]{5,300}$/.test(v)) || !/^\d{0,40}$/.test(config)) fail(422, 'social_app_keys');
+      const keys = PROVIDERS[/** @type {Provider} */ (provider)].keys;
+      if (provider === 'meta') {
+        await checkMeta(name, value).catch((e) => {
+          if (!(e instanceof NetworkError)) throw e;
+          console.error('PSIPROD Meta app refused:', e.status, e.code);
+          fail(422, e.message === 'unreachable' ? 'social_failed' : 'social_app_keys');
+        });
+      }
+      const kept = { ...(await appsKept()), [keys[0]]: name, [keys[1]]: value, ...(provider === 'meta' ? { META_LOGIN_CONFIG_ID: config } : {}) };
+      await query(`INSERT INTO meta ("key", value) VALUES ('social_apps', $1) ON CONFLICT ("key") DO UPDATE SET value = EXCLUDED.value`, [await seal(JSON.stringify(kept))]);
+      await logActivity(me, 'updated', 'social', null, `App ${provider}`);
+      return sendJson(res, 200, { ok: true });
+    }
     const p = seg[3] || '';
-    if ((await zernioOn()) && Object.hasOwn(RULES, p)) {
+    const { direct, app, pages, client_id } = await jsonBody(req);
+    const k = await clientOf(client_id);
+    if (!direct && (await zernioOn()) && Object.hasOwn(RULES, p)) {
       try {
-        const { app, pages, client_id } = await jsonBody(req);
-        const k = await clientOf(client_id);
         const c = await openConnection(/** @type {Network} */ (p), { redirectUrl: app ? undefined : redirectUri(req), pages: !!pages });
         return sendJson(res, 200, { url: c.url, state: await seal(JSON.stringify({ u: me.id, k, p: 'zernio', c: c.id, r: redirectUri(req), t: Date.now() + HOUR })) });
       } catch (e) {
@@ -536,8 +601,8 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     if (!isProvider(p)) fail(404, 'not_found');
     if (!configured(/** @type {Provider} */ (p))) fail(503, 'social_not_configured');
     const r = redirectUri(req);
-    const state = await seal(JSON.stringify({ u: me.id, k: await clientOf((await jsonBody(req)).client_id), p, r, t: Date.now() + 15 * MINUTE }));
-    return sendJson(res, 200, { url: consentUrl(/** @type {Provider} */ (p), r, state) });
+    const state = (app ? BESIDE : '') + (await seal(JSON.stringify({ u: me.id, k, p, r, t: Date.now() + 15 * MINUTE })));
+    return sendJson(res, 200, { url: consentUrl(/** @type {Provider} */ (p), r, state), ...(app ? { state } : {}) });
   }
 
   if (part === 'accounts') {

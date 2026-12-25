@@ -138,7 +138,7 @@ async function route(req, res) {
   if (seg[0] === 'tickets') return ticketsPublicRoute(req, res, seg, method);
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
-  if (seg[0] === 'social') return socialPublicRoute(res, seg, method);
+  if (seg[0] === 'social') return socialPublicRoute(req, res, seg, method);
   if (seg[0] === 'calendar') return calendarRoute(req, res, seg, method);
   // Uploaded files on S3-compatible storage: /api/media/f/<key> (pictures, or a signed redirect).
   if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));
