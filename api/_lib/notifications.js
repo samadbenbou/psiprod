@@ -13,10 +13,11 @@
  *
  * Roles: contact messages and live chat need the inbox section, complaints the tickets section, applications the
  * careers section, online bookings the orders section, client forms and late invoices the commercial module,
- * stock alerts the stock section.
+ * CRM follow-ups the crm section, stock alerts the stock section.
  */
 import { sendJson } from './http.js';
 import { rows, one } from './db.js';
+import { TODAY } from './promo.js';
 import { can } from './roles.js';
 
 const clip = (/** @type {unknown} */ s, n = 140) => {
@@ -44,7 +45,7 @@ export async function notificationsRoute(req, res, me) {
   const careers = can(me.role, 'careers');
   /** @type {{ key: string, kind: string, id: number, title: string, text: string, at: string, unread: boolean, to: string, lang?: string, urgent?: boolean }[]} */
   const items = [];
-  const counts = { messages: 0, chat: 0, applications: 0, orders: 0, tickets: 0, client_forms: 0, overdue: 0, stock: 0 };
+  const counts = { messages: 0, chat: 0, applications: 0, orders: 0, tickets: 0, client_forms: 0, crm_tasks: 0, overdue: 0, stock: 0 };
 
   if (inbox) {
     const msgs = await rows(
@@ -183,6 +184,22 @@ export async function notificationsRoute(req, res, me) {
         )
       )?.n || 0,
     );
+  }
+
+  if (can(me.role, 'crm')) {
+    // Follow-ups of the CRM: they ring on their day, at their time or at 9:00 in Morocco.
+    const mine = `a.type = 'task' AND a.done_at IS NULL AND (a.assignee_id = $1 OR a.assignee_id IS NULL)`;
+    const at = `(a.due_on + COALESCE(NULLIF(a.due_time, ''), '09:00')::time)::timestamp`;
+    const due = await rows(
+      `SELECT a.id, a.title, a.deal_id, a.contact_id, COALESCE(NULLIF(k.name, ''), k.email, k.phone, d.title) AS who, ${at} AT TIME ZONE 'Africa/Casablanca' AT TIME ZONE 'UTC' AS at
+         FROM crm_activities a LEFT JOIN crm_contacts k ON k.id = a.contact_id LEFT JOIN crm_deals d ON d.id = a.deal_id
+        WHERE ${mine} AND ${at} <= now() AT TIME ZONE 'Africa/Casablanca' ORDER BY at DESC LIMIT 10`,
+      [me.id],
+    );
+    for (const a of due) {
+      items.push({ key: `crm:${a.id}:${a.at}`, kind: 'followup', id: Number(a.id), title: clip(a.title, 80), text: clip(a.who), at: a.at, unread: true, to: a.deal_id ? `/admin/crm/deals/${a.deal_id}` : `/admin/crm/contacts/${a.contact_id}` });
+    }
+    counts.crm_tasks = Number((await one(`SELECT COUNT(*) AS n FROM crm_activities a WHERE ${mine} AND a.due_on <= ${TODAY}`, [me.id]))?.n || 0);
   }
 
   if (can(me.role, 'stock')) {

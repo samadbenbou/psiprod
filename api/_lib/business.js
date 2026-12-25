@@ -1248,6 +1248,12 @@ async function clientOfOrder(o, me) {
   return row.id;
 }
 
+/** Client file of a CRM contact, created when nobody has this address yet. @param {{ email: string, name: string, company: string, phone: string }} p @param {any} me @returns {Promise<number>} */
+export const clientOfContact = async (p, me) =>
+  p.email
+    ? clientOfOrder({ ...p, email: p.email.toLowerCase() }, me)
+    : (await createRow('clients', { type: p.company ? 'company' : 'individual', name: p.company || p.name, contact_name: p.company ? p.name : '', phone: p.phone, currency: 'MAD', payment_terms: 30, active: true }, me)).id;
+
 /** Quote fields of a booking. The price on the website is what the client pays, so it includes VAT. @param {any} o @param {any} biz */
 async function orderLines(o, biz) {
   const service = o.service_id ? await one('SELECT title_fr, title_en FROM services WHERE id = $1', [o.service_id]) : null;
@@ -1673,6 +1679,8 @@ async function documentsRoute(req, res, me, id, action, method, q, input) {
       if (row.status === 'paid') await settleBalance(c, row.id, me);
       return row;
     });
+    // Quote made from a deal of the CRM.
+    if (type === 'quote' && intOrNull(input.deal_id)) await query(`UPDATE crm_deals SET quote_id = $1, quote_status = '' WHERE id = $2 AND quote_id IS NULL`, [d.id, intOrNull(input.deal_id)]);
     const full = await getDoc(d.id);
     await logActivity(me, 'created', type, d.id, docLabel(full));
     return ok({ item: full }, 201);

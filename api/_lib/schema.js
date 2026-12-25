@@ -407,7 +407,33 @@ export const ACCOUNTING_DDL = [
   ...addCols('biz_suppliers', [`if_number ${V(40)}`]), // tax number, asked for in the VAT deduction statement
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL];
+/* ------------------------------------------------------------ CRM: contacts, deals (affaires), activities and follow-ups (crm*.js) */
+export const CRM_DDL = [
+  // key: stages the quotes and bookings move a deal to ("quote", "won", "lost"…); empty for the ones added by the team. tone: colour of the column.
+  `CREATE TABLE IF NOT EXISTS crm_stages (id SERIAL PRIMARY KEY, key ${V(20)}, name VARCHAR(80) NOT NULL, kind VARCHAR(5) NOT NULL DEFAULT 'open' CHECK (kind IN ('open', 'won', 'lost')), probability INT NOT NULL DEFAULT 50 CHECK (probability BETWEEN 0 AND 100), tone VARCHAR(10) NOT NULL DEFAULT 'blue', sort INT NOT NULL DEFAULT 0)`,
+  // email_key / phone_key: see promo.js. client_id: the client file, once the person is invoiced. status: lead | qualified | client | inactive.
+  `CREATE TABLE IF NOT EXISTS crm_contacts (id SERIAL PRIMARY KEY, name ${V(190)}, email ${V(190)}, email_key ${V(190)}, phone ${V(60)}, phone_key ${V(20)}, company ${V(190)}, job_title ${V(120)}, city ${V(120)}, lang VARCHAR(5) NOT NULL DEFAULT 'fr', source ${V(30)}, status VARCHAR(12) NOT NULL DEFAULT 'lead', notes TEXT, client_id INT NULL REFERENCES biz_clients (id) ON DELETE SET NULL, owner_id INT NULL, last_at ${TS}, created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_contacts_email ON crm_contacts (email_key) WHERE email_key <> ''`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_contacts_phone ON crm_contacts (phone_key) WHERE phone_key <> ''`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_contacts_client ON crm_contacts (client_id) WHERE client_id IS NOT NULL`,
+  // What already became a contact or a deal: client | lead | message | order | chat (contacts), request | booking | quote (deals), with the id in its own table.
+  // The row stays when the contact is deleted, so that a deleted person does not come back by itself.
+  `CREATE TABLE IF NOT EXISTS crm_imports (source VARCHAR(10) NOT NULL, ref_id INT NOT NULL, contact_id INT NULL REFERENCES crm_contacts (id) ON DELETE SET NULL, created_at ${TS}, PRIMARY KEY (source, ref_id))`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_imports_contact ON crm_imports (contact_id)`,
+  // quote_status / order_status: last status seen, so that only a change moves the deal. With a quote, the amount is the one of the quote.
+  `CREATE TABLE IF NOT EXISTS crm_deals (id SERIAL PRIMARY KEY, title VARCHAR(190) NOT NULL, contact_id INT NULL REFERENCES crm_contacts (id) ON DELETE SET NULL, client_id INT NULL REFERENCES biz_clients (id) ON DELETE SET NULL, stage_id INT NOT NULL REFERENCES crm_stages (id), amount ${MONEY}, currency VARCHAR(3) NOT NULL DEFAULT 'MAD', fx_rate NUMERIC(14,6) NOT NULL DEFAULT 1, expected_on DATE NULL, owner_id INT NULL, source ${V(30)}, service ${V(190)}, description TEXT, lost_reason ${V(190)}, quote_id INT NULL, quote_status ${V(20)}, order_id INT NULL, order_status ${V(12)}, stage_at ${TS}, closed_at TIMESTAMP(0) NULL, created_by INT NULL, created_at ${TS}, updated_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_deals_stage ON crm_deals (stage_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_deals_contact ON crm_deals (contact_id)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_crm_deals_quote ON crm_deals (quote_id) WHERE quote_id IS NOT NULL`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS uq_crm_deals_order ON crm_deals (order_id) WHERE order_id IS NOT NULL`,
+  // type: note | call | email | whatsapp | meeting | task (a follow-up: due_on, done_at) | stage (the deal moved, written by the system).
+  `CREATE TABLE IF NOT EXISTS crm_activities (id SERIAL PRIMARY KEY, type VARCHAR(10) NOT NULL, contact_id INT NULL REFERENCES crm_contacts (id) ON DELETE CASCADE, deal_id INT NULL REFERENCES crm_deals (id) ON DELETE CASCADE, title ${V(255)}, body TEXT, due_on DATE NULL, due_time ${V(5)}, done_at TIMESTAMP(0) NULL, assignee_id INT NULL, user_id INT NULL, user_name ${V(120)}, created_at ${TS})`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_activities_contact ON crm_activities (contact_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_activities_deal ON crm_activities (deal_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_crm_activities_due ON crm_activities (due_on) WHERE type = 'task' AND done_at IS NULL`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...CRM_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {
@@ -712,6 +738,22 @@ export const DATA_MIGRATIONS = [
     run: async (c) => {
       const { default: posts } = await import('./seed-blog-marrakech/index.js');
       await insertSeoPosts(c, posts);
+    },
+  },
+  {
+    // First stages of the CRM. The team renames, adds and removes them in /admin/crm.
+    id: 'crm_stages',
+    run: async (c) => {
+      const stages = [
+        ['new', 'Nouveau', 'open', 10, 'blue'],
+        ['contacted', 'Contacté', 'open', 25, 'violet'],
+        ['qualified', 'Besoin défini', 'open', 40, 'violet'],
+        ['quote', 'Devis envoyé', 'open', 60, 'amber'],
+        ['negotiation', 'Négociation', 'open', 80, 'amber'],
+        ['won', 'Gagné', 'won', 100, 'green'],
+        ['lost', 'Perdu', 'lost', 0, 'red'],
+      ];
+      for (const [i, s] of stages.entries()) await c.query('INSERT INTO crm_stages (key, name, kind, probability, tone, sort) VALUES ($1,$2,$3,$4,$5,$6)', [...s, i + 1]);
     },
   },
 ];

@@ -19,7 +19,7 @@ import { useStoredState } from "./theme";
 import { Icon } from "./ui";
 import { tr, trNode } from "./i18n";
 
-export type NotificationKind = "message" | "chat" | "application" | "order" | "ticket" | "client_form";
+export type NotificationKind = "message" | "chat" | "application" | "order" | "ticket" | "client_form" | "followup";
 
 export type AdminNotification = {
   key: string;
@@ -47,6 +47,7 @@ const KIND: Record<NotificationKind, { icon: string; label: string; tone: string
   order: { icon: "cart", label: "Nouvelle réservation", tone: "bg-brand/10 text-brand" },
   ticket: { icon: "alert", label: "Support request", tone: "bg-orange-500/15 text-orange-600" },
   client_form: { icon: "clients", label: "Fiche client reçue", tone: "bg-violet-500/12 text-violet-700" },
+  followup: { icon: "bell", label: "Relance à faire", tone: "bg-amber-500/15 text-amber-600" },
 };
 
 const FAST = 20_000;
