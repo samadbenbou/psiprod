@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { ClearSearch } from "../components/ClearSearch";
 import { ApiError } from "../lib/api";
 import { uploadSignature, type SignaturePerson } from "../lib/signature-art";
 import { setBadge } from "../lib/badges";
@@ -56,7 +57,8 @@ const unauthorized = (e: unknown) => e instanceof ApiError && e.status === 401;
 
 export function Mailbox() {
   const t = useT();
-  const locale = LOCALES[useLang()];
+  const lang = useLang();
+  const locale = LOCALES[lang];
   const { user, settings, saveSettings, call, toast } = useSuite();
   const navigate = useNavigate();
   // /mail, /mail/contacts and /mail/settings/<section>; on mail.psiprod.com the /mail prefix is optional.
@@ -443,7 +445,8 @@ export function Mailbox() {
             {(page === "contacts" || page === "subscriptions") && (
               <div className="relative w-full">
                 <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/50" />
-                <input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} aria-label={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} className={cn(searchCls, "pe-3.5")} />
+                <input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} aria-label={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} className={cn(searchCls, "pe-10")} />
+                <ClearSearch value={contactQuery} onClear={() => setContactQuery("")} lang={lang} className="absolute end-0 top-0 h-10 w-10" />
               </div>
             )}
           </SuiteHeader>
@@ -537,6 +540,7 @@ const searchCls = "h-10 w-full rounded-xl border border-fg/10 bg-surface ps-10 t
 
 function SearchBar({ words, search, onWords, onSearch }: { words: string; search: Search; onWords: (v: string) => void; onSearch: (s: Search) => void }) {
   const t = useT();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(search);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
@@ -551,7 +555,7 @@ function SearchBar({ words, search, onWords, onSearch }: { words: string; search
       <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/50" />
       <input value={words} onChange={(e) => onWords(e.target.value)} placeholder={t("Search mail")} aria-label={t("Search mail")} dir="auto" className={cn(searchCls, "pe-20")} />
       <span className="absolute end-0.5 top-0.5 flex">
-        {(words || advanced) && <IconButton icon="x" label={t("Clear search")} onClick={() => onSearch(EMPTY_SEARCH)} />}
+        <ClearSearch value={words || (advanced ? "filters" : "")} onClear={() => onSearch(EMPTY_SEARCH)} lang={lang} className="h-9 w-9" />
         <IconButton icon="filter" label={t("Advanced search")} aria-expanded={open} active={advanced} onClick={() => (setForm({ ...search, q: words }), setOpen(!open))} className={cn(advanced && "bg-brand/20")} />
       </span>
       {open && (

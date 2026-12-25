@@ -33,6 +33,7 @@ import {
   useFeedback,
   useLoad,
   useUnsavedWarning,
+  SearchInput,
 } from "./ui";
 import { useAdmin } from "./context";
 import { tr, trNode } from "./i18n";
@@ -732,10 +733,7 @@ export function ResourceList({ def }: { def: ResourceDef }) {
         <>
           {(items.length > 6 || group) && (
             <div className="mb-4 flex flex-wrap gap-3">
-              <div className="relative min-w-[200px] flex-1">
-                <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-                <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search {items}…", { items: tr(def.label).toLowerCase() })} className="ps-9" />
-              </div>
+              <SearchInput value={q} onChange={setQ} placeholder={tr("Search {items}…", { items: tr(def.label).toLowerCase() })} className="min-w-[200px] flex-1" />
               {def.key === "projects" && (
                 <Select value={serviceFilter} onChange={(e) => setServiceFilter(e.target.value)} className="w-auto min-w-[200px]">
                   <option value="">{tr("All services")}</option>

@@ -5,7 +5,7 @@ import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { useOnNotification } from "../notifications";
 import { useStoredState } from "../theme";
-import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, formatBytes, formatDate, useFeedback, useLoad } from "../ui";
+import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, Textarea, Toggle, formatBytes, formatDate, useFeedback, useLoad } from "../ui";
 import { tr, trNode } from "../i18n";
 import { useRowSelect, type RowProps } from "../select";
 
@@ -347,10 +347,7 @@ export default function ApplicationsPage() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[220px] flex-1">
-              <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search name, e-mail, phone, city, notes…")} className="ps-9" />
-            </div>
+            <SearchInput value={q} onChange={setQ} placeholder={tr("Search name, e-mail, phone, city, notes…")} className="min-w-[220px] flex-1" />
             <div className="w-full sm:w-72">
               <Select value={job} onChange={(e) => setJob(e.target.value)} aria-label={tr("Position")}>
                 <option value="">{tr("All positions (")}{data?.total ?? 0})</option>

@@ -5,7 +5,7 @@ import type { Lang } from "../lib/types";
 import { cn } from "../lib/utils";
 import { AiAssist } from "./ai";
 import { MediaField } from "./media";
-import { ADMIN_LANGS, Badge, Button, Card, Field, Icon, IconButton, Input, Loading, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning, PhoneField } from "./ui";
+import { ADMIN_LANGS, Badge, Button, Card, Field, IconButton, Input, Loading, PageHeader, SaveBar, SearchInput, Select, Textarea, Toggle, useFeedback, useLoad, useUnsavedWarning, PhoneField } from "./ui";
 import { tr, trn, trNode } from "./i18n";
 
 /* ================================================================ texts */
@@ -83,10 +83,7 @@ export function TextsPage() {
     <>
       <PageHeader title={tr("Website texts")} description={tr("Every heading, paragraph, button and SEO description of the website, in English, French and Arabic. Changes go live as soon as you save.")} />
       <div className="mb-5 flex flex-wrap items-center gap-4">
-        <div className="relative min-w-[220px] flex-1">
-          <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search all texts in every language…")} className="ps-9" />
-        </div>
+        <SearchInput value={q} onChange={setQ} placeholder={tr("Search all texts in every language…")} className="min-w-[220px] flex-1" />
         <Toggle checked={onlyMissing} onChange={setOnlyMissing} label={tr("Only missing translations")} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">

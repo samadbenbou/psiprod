@@ -4,7 +4,7 @@ import { api } from "../../lib/api";
 import type { Lang } from "../../lib/types";
 import { cn } from "../../lib/utils";
 import { useAdmin } from "../context";
-import { Badge, Card, Empty, Icon, Input, Loading, useLoad } from "../ui";
+import { Badge, Card, Empty, Icon, Loading, SearchInput, useLoad } from "../ui";
 import { tr, trn, trNode } from "../i18n";
 
 /**
@@ -203,10 +203,7 @@ export function FaqLanguages({ initialFilter }: { initialFilter?: string | null 
               </button>
             ))}
           </div>
-          <div className="relative min-w-[200px] flex-1">
-            <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search in all languages…")} className="h-9 ps-9" aria-label={tr("Search the FAQ")} />
-          </div>
+          <SearchInput value={q} onChange={setQ} placeholder={tr("Search in all languages…")} className="min-w-[200px] flex-1" inputClassName="h-9" aria-label={tr("Search the FAQ")} />
         </div>
         {list.length === 0 ? (
           <div className="p-6">

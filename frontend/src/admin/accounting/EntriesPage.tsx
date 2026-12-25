@@ -5,9 +5,9 @@ import { api } from "../../lib/api";
 import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { amount, dateFr, downloadCsv, money, newKey, round2, today } from "../biz/calc";
-import { Menu, Pill, SearchInput, Toolbar, type MenuItem, type Period } from "../biz/components";
+import { Menu, Pill, Toolbar, type MenuItem, type Period } from "../biz/components";
 import { tr, trn } from "../i18n";
-import { Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, Select, useFeedback, useLoad } from "../ui";
+import { Button, Empty, Field, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, useFeedback, useLoad } from "../ui";
 import { AccountSelect, ClassifyModal, DateRange, JOURNALS, csvDate, yearSoFar, type Account, type Entry, type Names } from "./shared";
 
 type Data = { items: Entry[]; total: number; closed_until: string; start: string; names: Names; accounts: Account[] };

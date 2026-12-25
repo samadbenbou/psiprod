@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { cn } from "../lib/utils";
 import { tr } from "./i18n";
-import { Icon, Input } from "./ui";
+import { Icon, SearchInput } from "./ui";
 
 /** Offered first; those the team already uses are added to them. */
 const SKILLS = [
@@ -59,29 +59,23 @@ export function SkillsInput({ value, onChange, known = [], id }: { value: string
           ))}
         </ul>
       )}
-      <div className="relative">
-        <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-        <Input
-          id={id}
-          type="search"
-          value={q}
-          onChange={(e) => {
-            const v = e.target.value;
-            // A list that is pasted, or a comma after a name.
-            if (v.includes(",")) add(splitList(v));
-            else setQ(v);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              if (own) add([own]);
-            }
-          }}
-          placeholder={tr("Chercher ou ajouter…")}
-          autoComplete="off"
-          className="ps-9"
-        />
-      </div>
+      <SearchInput
+        id={id}
+        value={q}
+        onChange={(v) => {
+          // A list that is pasted, or a comma after a name.
+          if (v.includes(",")) add(splitList(v));
+          else setQ(v);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            if (own) add([own]);
+          }
+        }}
+        placeholder={tr("Chercher ou ajouter…")}
+        autoComplete="off"
+      />
       <div className="flex flex-wrap gap-2">
         {isNew && (
           <button type="button" onClick={() => add([own])} className={cn(chip, "border border-dashed border-brand/50 text-brand-600")}>

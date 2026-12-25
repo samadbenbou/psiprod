@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
-import { Button, Card, Empty, Icon, IconButton, PageHeader, Select, useFeedback } from "../ui";
+import { Button, Card, Empty, Icon, IconButton, PageHeader, SearchInput, Select, useFeedback } from "../ui";
 import { CONVERSIONS, DOC_META, METHODS, dateFr, downloadCsv, money, money0, round2, statusLabel } from "./calc";
 import {
   DocLink,
@@ -14,7 +14,6 @@ import {
   PaymentModal,
   PayPill,
   PeriodSelect,
-  SearchInput,
   SelectionBar,
   docLabel,
   SkeletonRows,

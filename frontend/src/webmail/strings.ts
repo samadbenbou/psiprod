@@ -50,7 +50,6 @@ export const useT = translator({
   "Choose a time at least one minute from now.": ["Choisissez une heure au moins une minute plus tard.", "اختر وقتًا بعد دقيقة على الأقل من الآن."],
   Clear: ["Effacer", "مسح"],
   "Clear formatting": ["Effacer la mise en forme", "مسح التنسيق"],
-  "Clear search": ["Effacer la recherche", "مسح البحث"],
   "Click the star on a message to find it here.": ["Cliquez sur l'étoile d'un message pour le retrouver ici.", "انقر على نجمة الرسالة لتجدها هنا."],
   Code: ["Code", "الرمز"],
   Column: ["Colonnes", "أعمدة"],
