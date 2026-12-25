@@ -68,7 +68,7 @@ export function MonthView({ day, weekStart, items, calendars, people, now, loadi
     );
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:gap-6 lg:overflow-visible lg:pb-0">
+    <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:gap-6 lg:overflow-visible lg:pb-0">
       <section className={cn("lg:flex lg:min-h-0 lg:flex-col lg:p-5", WIDE_CARD)}>
         {bar}
         <div className="grid grid-cols-7">
@@ -184,7 +184,7 @@ function DayCard({ e, people, day, calendar, onOpen, onChanged }: { e: Placed; p
   };
   const round = "grid h-7 w-7 place-items-center rounded-full";
   return (
-    <article onClick={onOpen} style={{ "--tint": e.tint } as CSSProperties} className={cn("relative flex cursor-pointer gap-3 rounded-2xl border border-fg/[0.07] bg-surface p-3.5 ps-5 lg:bg-raised", e.ghost && "border-dashed border-fg/25")}>
+    <article onClick={onOpen} style={{ "--tint": e.tint } as CSSProperties} className={cn("relative flex cursor-pointer gap-3 rounded-2xl border border-fg/[0.07] bg-surface px-5 py-3.5 lg:bg-raised", e.ghost && "border-dashed border-fg/25")}>
       <span className="absolute inset-y-3 start-2 w-1 rounded-full bg-(--tint)" aria-hidden="true" />
       {canFinish ? (
         <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy} onClick={(ev) => (ev.stopPropagation(), void check())} className="-m-2 grid h-11 w-11 shrink-0 place-items-center disabled:opacity-50">
