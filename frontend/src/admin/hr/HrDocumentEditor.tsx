@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { Button, Card, Field, IconButton, Input, Loading, PageHeader, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
 import { CONTRACTS, formatNumber, money, today } from "../biz/calc";
@@ -60,6 +61,7 @@ export function HrDocumentEditor() {
   const docId = id ? Number(id) : null;
   const [sp] = useSearchParams();
   const nav = useNavigate();
+  const goBack = useGoBack();
   const fb = useFeedback();
   const { ctx, error } = useHrContext();
   const [form, setForm] = useState<Form | null>(null);
@@ -224,8 +226,11 @@ export function HrDocumentEditor() {
 
   const doSave = () =>
     run("save", async () => {
+      const added = !saved;
       const d = await save();
-      if (d) fb.success(`Document ${d.number} enregistré.`);
+      if (!d) return;
+      fb.success(`Document ${d.number} enregistré.`);
+      if (added) goBack("/admin/hr-documents");
     });
   const doPrint = () =>
     run("print", async () => {

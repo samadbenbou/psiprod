@@ -1,7 +1,8 @@
 /** Suivi Paiements: payments received / paid, remaining balances and partially paid documents. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { StatTile } from "../charts";
 import { Button, Empty, IconButton, PageHeader, useFeedback } from "../ui";
@@ -16,6 +17,9 @@ type Tab = "payments" | "open" | "partial";
 export function PaymentsPage() {
   const fb = useFeedback();
   const [sp, setSp] = useSearchParams();
+  const goBack = useGoBack();
+  /** Opened by "Create" from another page: back there once it is added. */
+  const adding = useRef(sp.get("new") === "1");
   const kind: "in" | "out" = sp.get("kind") === "out" ? "out" : "in";
   const tab = (["payments", "open", "partial"].includes(sp.get("tab") || "") ? sp.get("tab") : "payments") as Tab;
   const partyId = Number(sp.get(kind === "in" ? "client" : "supplier")) || null;
@@ -194,9 +198,13 @@ export function PaymentsPage() {
         doc={pay?.doc}
         kind={kind}
         clientId={kind === "in" ? partyId : null}
-        onClose={() => setPay(null)}
+        onClose={() => {
+          adding.current = false;
+          setPay(null);
+        }}
         onSaved={() => {
           setPay(null);
+          if (adding.current && goBack()) return;
           void load();
         }}
       />

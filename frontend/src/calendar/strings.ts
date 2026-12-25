@@ -147,6 +147,7 @@ export const useT = translator({
   "What needs to be done": ["Ce qu’il faut faire", "ما الذي يجب إنجازه"],
   "Step {n}": ["Étape {n}", "الخطوة {n}"],
   "Person for step {n}": ["Personne pour l’étape {n}", "المسؤول عن الخطوة {n}"],
+  "Move step {n}": ["Déplacer l’étape {n}", "تحريك الخطوة {n}"],
   "Remove step {n}": ["Retirer l’étape {n}", "إزالة الخطوة {n}"],
   "Add a step": ["Ajouter une étape", "إضافة خطوة"],
   Everyone: ["Tout le monde", "الجميع"],

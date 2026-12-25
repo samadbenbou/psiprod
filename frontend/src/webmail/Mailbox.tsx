@@ -508,12 +508,12 @@ export function Mailbox() {
       {compose && signatures && <Compose key={compose.key} draft={compose.draft} contacts={contacts} signatures={signatures} aiEnabled={aiEnabled} onClose={() => setCompose(null)} onChanged={() => (void loadRef.current(true), loadContacts())} />}
       {folderForm && <FolderModal folder={folderForm} onClose={() => setFolderForm(null)} onSaved={(s, removed) => (setFolders(s), setFolderForm(null), removed ? place.id === removed ? go({ folder: "inbox" }) : void loadRef.current(true) : undefined)} />}
       {emptying && (
-        <Modal title={t("Empty trash")} onClose={() => setEmptying(false)} footer={<><Button variant="ghost" onClick={() => setEmptying(false)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => void emptyTrash()}>{t("Delete forever")}</Button></>}>
+        <Modal center title={t("Empty trash")} onClose={() => setEmptying(false)} footer={<><Button variant="ghost" onClick={() => setEmptying(false)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => void emptyTrash()}>{t("Delete forever")}</Button></>}>
           <p className="text-sm">{t("Every message in the trash will be deleted. This cannot be undone.")}</p>
         </Modal>
       )}
       {confirming && (everything || checked.size > 0) && (
-        <Modal title={t("{n} selected", { n: everything?.total ?? checked.size })} onClose={() => setConfirming(null)} footer={<><Button variant="ghost" onClick={() => setConfirming(null)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => actSelected(confirming)}>{t(CONFIRM[confirming]![0])}</Button></>}>
+        <Modal center title={t("{n} selected", { n: everything?.total ?? checked.size })} onClose={() => setConfirming(null)} footer={<><Button variant="ghost" onClick={() => setConfirming(null)}>{t("Cancel")}</Button><Button variant="danger" onClick={() => actSelected(confirming)}>{t(CONFIRM[confirming]![0])}</Button></>}>
           <p className="text-sm">{t(everything ? CONFIRM[confirming]![1] : "The selected messages will be deleted. This cannot be undone.")}</p>
         </Modal>
       )}

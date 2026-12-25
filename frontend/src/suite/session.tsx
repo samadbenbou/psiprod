@@ -79,7 +79,7 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
   }, [account]);
   const [expired, setExpired] = useState(false);
   const [lang, setLang] = useState<Lang>(storedLang);
-  const [message, setMessage] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ id: number; tone: "ok" | "err"; text: string } | null>(null);
   const timer = useRef(0);
 
   const load = useCallback(
@@ -132,7 +132,7 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
   }, []);
 
   const toast = useCallback((text: string, tone: "ok" | "err" = "ok") => {
-    setMessage({ tone, text });
+    setMessage({ id: Date.now(), tone, text });
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setMessage(null), 4000);
   }, []);
@@ -195,8 +195,8 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
         <Ctx.Provider value={value}>
           <PhotosCtx.Provider value={account?.photos ?? NO_PHOTOS}>{children}</PhotosCtx.Provider>
           {message && (
-            <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[60] flex justify-center px-4">
-              <div role="status" className={cn("flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white shadow-xl", message.tone === "ok" ? "bg-[#2f3036]" : "bg-[#c02626]")}>
+            <div className="pointer-events-none fixed inset-x-0 top-3 z-[200] flex justify-center px-4">
+              <div key={message.id} role="status" className={cn("toast-in flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white shadow-xl", message.tone === "ok" ? "bg-[#2f3036]" : "bg-[#c02626]")}>
                 <I n={message.tone === "ok" ? "check" : "alert"} className="h-4 w-4 shrink-0" />
                 {message.text}
               </div>

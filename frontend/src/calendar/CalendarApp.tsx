@@ -452,7 +452,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             </div>
           )}
           {view === "tasks" ? (
-            <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onChanged={refresh} />
+            <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onEdit={edit} onChanged={refresh} />
           ) : view === "month" ? (
             <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
           ) : view === "agenda" ? (

@@ -1,28 +1,18 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
-import { Icon } from "../admin/icons";
-import { tr, useUiLang } from "../admin/i18n";
-import { CalIcon } from "../calendar/icons";
+import { useUiLang } from "../admin/i18n";
 import { isNative } from "../lib/app-mode";
-import { useBadges, type BadgeTab } from "../lib/badges";
 import { isPhoneSettings, keepPage } from "../lib/phone-settings";
 import { surfaceOf } from "../lib/surface";
 import "./ionic";
 import "./mobile.css";
 import { AppAssistant } from "./AppAssistant";
 import { PullToRefresh } from "./PullToRefresh";
+import { TabBar } from "./TabBar";
 import { useTabCounts } from "./tab-counts";
 import { UpdatePopup } from "./UpdatePopup";
 
-const TABS = [
-  { id: "app", root: "/app", label: "Accueil", icon: "home" },
-  { id: "mail", root: "/mail", label: "Mail", icon: "mail" },
-  { id: "calendar", root: "/calendar", label: "Calendrier", icon: "calendar" },
-  { id: "tasks", root: "/calendar?view=tasks", label: "Tâches", icon: "tasks" },
-  { id: "admin", root: "/admin", label: "Admin", icon: "dashboard" },
-];
-
-/** Tab bar of the mobile app, under the home page, Mail, Calendar and the admin. */
+/** The mobile app: its tab bar over the home page, Mail, Calendar and the admin. */
 export default function MobileShell() {
   useUiLang();
   const location = useLocation();
@@ -31,7 +21,6 @@ export default function MobileShell() {
   // The tasks are a view of the calendar, with their own tab.
   const current = surface === "calendar" && new URLSearchParams(location.search).get("view") === "tasks" ? "tasks" : surface;
   useTabCounts(current);
-  const badges = useBadges();
   // A tab opens where it was left; touching the open tab goes back to its first page.
   const last = useRef<Record<string, string>>({});
   useEffect(() => {
@@ -76,30 +65,9 @@ export default function MobileShell() {
       <div className="app-status" aria-hidden="true" />
       <Outlet />
       <PullToRefresh />
-      <ion-tab-bar selectedTab={current} class="app-tabs" data-assistant-avoid="">
-        {TABS.map((t) => (
-          <ion-tab-button key={t.id} tab={t.id} onClick={() => void navigate(t.id === current ? t.root : (last.current[t.id] ?? t.root))}>
-            <span className="relative">
-              {t.id === "tasks" ? <CalIcon n="tasks" className="h-[22px] w-[22px]" /> : <Icon name={t.icon} className="h-[22px] w-[22px]" />}
-              <TabBadge n={badges[t.id as BadgeTab] ?? 0} />
-            </span>
-            <span className="mt-1 text-[11px] font-medium leading-none">{tr(t.label)}</span>
-          </ion-tab-button>
-        ))}
-      </ion-tab-bar>
+      <TabBar current={current} onOpen={(t) => void navigate(t.id === current ? t.root : (last.current[t.id] ?? t.root))} />
       <AppAssistant />
       {isNative && <UpdatePopup />}
     </>
-  );
-}
-
-/** Red circle with a number, on the corner of a tab's icon. */
-function TabBadge({ n }: { n: number }) {
-  if (!n) return null;
-  return (
-    <span className="absolute -top-1.5 start-3 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-bold leading-none text-white">
-      <span aria-hidden="true">{n > 99 ? "99+" : n}</span>
-      <span className="sr-only">{tr("{n} à voir", { n })}</span>
-    </span>
   );
 }

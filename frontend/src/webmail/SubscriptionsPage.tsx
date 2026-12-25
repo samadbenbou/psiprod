@@ -104,6 +104,7 @@ export function SubscriptionsPage({ query, onChanged }: { query: string; onChang
       </ul>
       {leaving && (
         <Modal
+          center
           title={t("Unsubscribe from {name}?", { name: leaving.name || leaving.address })}
           onClose={() => setLeaving(null)}
           footer={

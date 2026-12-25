@@ -11,6 +11,7 @@ import { Badge, Button, Card, Empty, Field, Icon, IconButton, Input, PhoneField,
 import { FaqLanguages } from "./FaqLanguages";
 import { tr, trNode, uiLocale } from "../i18n";
 import { timeAgo } from "../notifications";
+import { ToLatest } from "../../components/ToLatest";
 import { useRowSelect } from "../select";
 
 /* ------------------------------------------------------------------ types */
@@ -638,32 +639,35 @@ function Thread({ id, onBack, onPatch, onRemoved, onChange }: { id: number; onBa
         )}
 
         {/* messages */}
-        <div
-          ref={scroller}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-          }}
-          data-no-pull=""
-          className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-canvas/50 px-4 py-5 sm:px-6"
-          data-lenis-prevent
-          aria-live="polite"
-        >
-          {msgs.map((m, i) => {
-            const prev = msgs[i - 1];
-            const newDay = !prev || dayLabel(prev.created_at) !== dayLabel(m.created_at);
-            return (
-              <div key={m.id}>
-                {newDay && (
-                  <div className="my-2 text-center">
-                    <span className="rounded-full bg-fg/[0.05] px-2.5 py-1 text-[11px] font-medium text-fg/45">{dayLabel(m.created_at)}</span>
-                  </div>
-                )}
-                <Bubble m={m} lang={lang} conv={id} />
-              </div>
-            );
-          })}
-          {msgs.length === 0 && <p className="py-10 text-center text-sm text-fg/40">{tr("No messages.")}</p>}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div
+            ref={scroller}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            }}
+            data-no-pull=""
+            className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-canvas/50 px-4 py-5 sm:px-6"
+            data-lenis-prevent
+            aria-live="polite"
+          >
+            {msgs.map((m, i) => {
+              const prev = msgs[i - 1];
+              const newDay = !prev || dayLabel(prev.created_at) !== dayLabel(m.created_at);
+              return (
+                <div key={m.id}>
+                  {newDay && (
+                    <div className="my-2 text-center">
+                      <span className="rounded-full bg-fg/[0.05] px-2.5 py-1 text-[11px] font-medium text-fg/45">{dayLabel(m.created_at)}</span>
+                    </div>
+                  )}
+                  <Bubble m={m} lang={lang} conv={id} />
+                </div>
+              );
+            })}
+            {msgs.length === 0 && <p className="py-10 text-center text-sm text-fg/40">{tr("No messages.")}</p>}
+          </div>
+          <ToLatest list={scroller} label={tr("Derniers messages")} />
         </div>
 
         {item.agent_id !== user?.id && (

@@ -1434,16 +1434,6 @@
   "en": "Comma-separated words or phrases visitors may type, in any language — e.g. price, tarif, devis, سعر. Synonyms such as cost/prix/ثمن are already understood.",
   "ar": "كلمات أو عبارات مفصولة بفواصل (,) قد يكتبها الزوار بأي لغة — مثل price, tarif, devis, سعر. المرادفات مثل cost/prix/ثمن مفهومة مسبقا."
  },
- "Comma-separated, shown as tags.": {
-  "fr": "Séparés par des virgules, affichés sous forme de tags.",
-  "en": "Comma-separated, shown as tags.",
-  "ar": "مفصولة بفواصل (,)، وتظهر كوسوم."
- },
- "Comma-separated.": {
-  "fr": "Séparés par des virgules.",
-  "en": "Comma-separated.",
-  "ar": "مفصولة بفواصل (,)."
- },
  "Comma-separated. Used for related articles and search.": {
   "fr": "Séparés par des virgules. Utilisés pour les articles similaires et la recherche.",
   "en": "Comma-separated. Used for related articles and search.",
@@ -2268,5 +2258,30 @@
   "fr": "Page d'atterrissage",
   "en": "Landing page",
   "ar": "صفحة هبوط"
+ },
+ "Compétences choisies": {
+  "fr": "Compétences choisies",
+  "en": "Chosen skills",
+  "ar": "المهارات المختارة"
+ },
+ "Retirer {name}": {
+  "fr": "Retirer {name}",
+  "en": "Remove {name}",
+  "ar": "إزالة {name}"
+ },
+ "Ajouter « {name} »": {
+  "fr": "Ajouter « {name} »",
+  "en": "Add “{name}”",
+  "ar": "إضافة «{name}»"
+ },
+ "Chercher ou ajouter…": {
+  "fr": "Chercher ou ajouter…",
+  "en": "Search or add…",
+  "ar": "ابحث أو أضف…"
+ },
+ "Added to the list": {
+  "fr": "Ajouté à la liste",
+  "en": "Added to the list",
+  "ar": "تمت الإضافة إلى القائمة"
  }
 }

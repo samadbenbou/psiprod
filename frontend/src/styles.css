@@ -316,13 +316,14 @@ html.admin-dark .rich-editor, html.admin-dark .rich-editor img { filter: invert(
 }
 tr[data-pick="on"] > td:first-child::before { inset-inline: 12px auto; }
 tr[data-pick="on"] > td:first-child { padding-inline-start: 48px; }
-[data-pick="on"]:is(li, div[data-swipe-left]) { padding-inline-end: 50px; }
+[data-pick="on"]:is(li, div[data-swipe-left], div[data-swipe]) { padding-inline-end: 50px; }
 
-/* Rows that a finger moves sideways: "delete" waits on the right of the row, "archive" on its left. */
-[data-swipe-left] { touch-action: pan-y; }
+/* Rows that a finger moves sideways: "delete" waits on the right of the row, "archive" on its left. In the app they are
+   the frames of lib/swipe.tsx, on the website the words below. */
+:is([data-swipe-left], [data-swipe]) { touch-action: pan-y; }
 :has(> [data-swiping]) { overflow-x: clip; }
 [data-swiping] { position: relative; }
-[data-swiping]::before, [data-swiping]::after {
+[data-swipe-left][data-swiping]::before, [data-swipe-left][data-swiping]::after {
   position: absolute;
   inset-block: 0;
   z-index: 1;
@@ -335,9 +336,9 @@ tr[data-pick="on"] > td:first-child { padding-inline-start: 48px; }
   font-weight: 600;
   direction: ltr;
 }
-[data-swiping]::before { content: attr(data-swipe-left); left: 100%; background: var(--color-brand); }
-[data-swiping]::after { content: attr(data-swipe-right); right: 100%; justify-content: flex-end; background: #0f7a4f; }
-[data-swiping][data-swipe-right=""]::after { content: none; }
+[data-swipe-left][data-swiping]::before { content: attr(data-swipe-left); left: 100%; background: var(--color-brand); }
+[data-swipe-left][data-swiping]::after { content: attr(data-swipe-right); right: 100%; justify-content: flex-end; background: #0f7a4f; }
+[data-swipe-left][data-swiping][data-swipe-right=""]::after { content: none; }
 [data-swiping]:not([data-armed])::before, [data-swiping]:not([data-armed])::after { filter: saturate(0.55); }
 /* Room under the last rows for the selection bar. */
 ul:has(> [data-picking]), main:has([data-picking]) { padding-bottom: 88px; }
@@ -355,6 +356,9 @@ html:is(.admin-mode, .webmail-mode) :is(a[href], button.w-full):active:not(:disa
 
 /* Small menus of the top bar. */
 .pop-in { animation: pop-in 0.18s cubic-bezier(0.32, 0.72, 0, 1); transform-origin: top; }
+/* Messages (saved, deleted…) come down from the top. */
+.toast-in { animation: toast-in 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-24px) scale(0.96); } }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
 
 /* The "Create" button leaves the place to a save bar, to the actions on selected lines and to the keyboard. */

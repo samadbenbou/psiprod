@@ -2,7 +2,9 @@
 html.in-app {
   --app-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --app-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-  --app-tabs: calc(3.5rem + var(--app-bottom));
+  /* The tab bar floats: its height, what is left under it, and a little air above. */
+  --app-tabs-gap: calc(var(--app-bottom) * 0.6 + 8px);
+  --app-tabs: calc(3.875rem + var(--app-tabs-gap) + 6px);
   --ion-font-family: inherit;
   --ion-background-color: var(--color-canvas);
   --ion-text-color: var(--color-fg);
@@ -14,25 +16,73 @@ html.in-app.app-typing { --app-tabs: 0px; }
 html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs); overscroll-behavior-y: none; }
 
 .app-status { position: fixed; inset: 0 0 auto; z-index: 45; height: var(--app-top); background: var(--color-surface); }
+/* Black glass, all rounded; the pages of the admin and Home go on behind it. */
 .app-tabs {
-  --background: var(--color-surface);
-  --border: 1px solid color-mix(in oklab, var(--color-fg) 9%, transparent);
-  --color: color-mix(in oklab, var(--color-fg) 62%, transparent);
-  --color-selected: var(--color-brand-600);
+  --pad: 5px;
   position: fixed;
-  inset: auto 0 0;
+  inset-inline: 12px;
+  bottom: var(--app-tabs-gap);
   z-index: 35;
-  height: 3.5rem;
-  padding-bottom: var(--app-bottom);
-  contain: none;
+  display: flex;
+  max-width: 30rem;
+  height: 3.875rem;
+  margin-inline: auto;
+  padding: var(--pad);
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.72);
+  background: rgb(10 10 12 / 0.82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 10px 30px rgb(0 0 0 / 0.28);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
 }
-html.admin-dark .app-tabs { --color-selected: #ff6b6d; }
 html.app-typing .app-tabs { display: none; }
-.app-tabs ion-tab-button > * { transition: scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.app-tabs ion-tab-button:active > * { scale: 0.86; }
+.app-tab-frame {
+  position: absolute;
+  inset-block: var(--pad);
+  inset-inline-start: var(--pad);
+  width: calc((100% - 2 * var(--pad)) / 5);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-brand) 42%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand) 75%, transparent);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 0.42s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.2s;
+}
+html[dir="rtl"] .app-tab-frame { transform: translateX(calc(var(--at) * -100%)); }
+.app-tab { position: relative; display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 999px; }
+.app-tab[data-on] { color: #fff; }
+.app-tab svg { display: block; width: 22px; height: 22px; }
+.app-tab-name { font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; }
+/* The open tab: its icon fills from the middle. */
+.app-tab-fill, .app-tab-cut { opacity: 0; transition: opacity 0.16s; }
+.app-tab-fill { transform: scale(0.2); transform-box: fill-box; transform-origin: center; transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s; }
+.app-tab-cut { stroke: #6f191b; }
+.app-tab[data-on] .app-tab-fill { opacity: 1; transform: none; }
+.app-tab[data-on] .app-tab-cut { opacity: 1; transition-delay: 0.14s; }
+.app-tab-count {
+  position: absolute;
+  top: -6px;
+  inset-inline-start: 12px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border: 2px solid #17171a;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--color-brand);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+/* On the red frame the number is the other way round. */
+.app-tab-count-on { color: var(--color-brand); background: #fff; border-color: var(--color-brand); }
+@media (prefers-reduced-motion: reduce) { .app-tab-frame, .app-tab-fill { transition: none; } }
 /* The admin scrolls under its header, inside its own frame: when the whole page scrolls, iPhones pull the header down with it. */
-html.in-app .app-shell { display: flex; flex-direction: column; height: calc(100dvh - var(--app-top) - var(--app-tabs)); min-height: 0; }
+html.in-app .app-shell { display: flex; flex-direction: column; height: calc(100dvh - var(--app-top)); min-height: 0; margin-bottom: calc(var(--app-tabs) * -1); }
 html.in-app .app-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; }
+html.in-app .app-scroll::after { content: ""; display: block; height: var(--app-tabs); }
+html.in-app .app-scroll .sticky.bottom-4 { bottom: calc(1rem + var(--app-tabs)); }
 html.in-app .app-scroll > .sticky.top-0 { top: 0; }
 html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
 
@@ -54,7 +104,8 @@ html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
 
 /* Loading icon that comes down when the page is pulled ; PullToRefresh.tsx sets its place above the page. */
 .app-pull { position: fixed; top: 0; left: 50%; z-index: 29; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
-.app-home { position: fixed; inset: var(--app-top) 0 var(--app-tabs); }
+.app-home { position: fixed; inset: var(--app-top) 0 0; }
+.app-home ion-content { --padding-bottom: var(--app-tabs); }
 
 /* Full-height screens end above the tab bar. */
 html.in-app .h-dvh { height: calc(100dvh - var(--app-top) - var(--app-tabs)); }

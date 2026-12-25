@@ -1,7 +1,8 @@
 /** Dépenses: charges (loyer, location matériel, sous-traitance…), partially paid or not, with due dates. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { api } from "../../lib/api";
+import { useGoBack } from "../../lib/go-back";
 import { cn } from "../../lib/utils";
 import { BarList, ChartCard, SERIES, StatTile } from "../charts";
 import { MediaField } from "../media";
@@ -23,6 +24,9 @@ const EXP_STATUS: Record<Expense["status"], { label: string; tone: "green" | "bl
 export function ExpensesPage() {
   const fb = useFeedback();
   const [sp, setSp] = useSearchParams();
+  const goBack = useGoBack();
+  /** Opened by "Create" from another page: back there once it is added. */
+  const adding = useRef(sp.get("new") === "1");
   const [rows, setRows] = useState<Expense[] | null>(null);
   // ?id=: opened from the accounting pages, whatever its date.
   const [openId, setOpenId] = useState(() => Number(sp.get("id")) || 0);
@@ -247,9 +251,13 @@ export function ExpensesPage() {
       </div>
       <ExpenseModal
         expense={edit}
-        onClose={() => setEdit(null)}
+        onClose={() => {
+          adding.current = false;
+          setEdit(null);
+        }}
         onSaved={() => {
           setEdit(null);
+          if (adding.current && goBack()) return;
           void load();
         }}
       />
