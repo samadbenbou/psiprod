@@ -9,7 +9,7 @@ export const ROLES: { value: Role; label: string; text: string }[] = [
   { value: "commercial", label: "Commercial", text: "Only sales, CRM, purchases, website messages and live chat." },
   { value: "hr", label: "HR / Recruitment", text: "Job openings, applications, staff and the inbox." },
   { value: "editor", label: "Content writer", text: "Projects, blog, pages, website texts and media." },
-  { value: "marketing", label: "Marketing", text: "Content, blog, SEO, marketing tools, offers, online bookings, analytics and website texts." },
+  { value: "marketing", label: "Marketing", text: "Content, blog, SEO, marketing tools, CRM, offers, online bookings, analytics and website texts." },
 ];
 
 export type Section = "open" | "content" | "blog" | "website" | "media" | "inbox" | "tickets" | "chatbot" | "users" | "biz" | "crm" | "accounting" | "stock" | "reports" | "bizsettings" | "staff" | "careers" | "analytics" | "marketing" | "orders";
@@ -21,7 +21,7 @@ const ROLE_SECTIONS: Record<Role, Section[] | ["*"]> = {
   commercial: ["biz", "crm", "inbox"],
   hr: ["careers", "staff", "inbox", "tickets", "chatbot", "media"],
   editor: ["content", "blog", "website", "media"],
-  marketing: ["content", "blog", "website", "media", "marketing", "orders", "analytics"],
+  marketing: ["content", "blog", "website", "media", "marketing", "crm", "orders", "analytics"],
 };
 
 export function can(role: string | undefined, section: Section): boolean {

@@ -311,6 +311,7 @@ async function contacts(ok, me, id, action, method, input) {
   const label = old.name || old.email || old.phone;
 
   if (action === 'client' && method === 'POST') {
+    if (!can(me.role, 'biz')) fail(403, 'forbidden');
     let client = old.client_id;
     if (!client) {
       client = await clientOfContact({ name: label, company: old.company, email: old.email, phone: old.phone }, me);
@@ -400,9 +401,9 @@ async function timeline(me, { contact, deal }) {
     add('lead', await rows(`SELECT t.id, t.source, t.created_at FROM leads t ${from('lead')}`, [contact.id]), (l) => ({ title: l.source }));
   }
   const client = contact ? contact.client_id : null;
-  const docs = await rows(`SELECT id, type, number, subject, total, currency, status, created_at FROM biz_documents WHERE ($1::int IS NOT NULL AND client_id = $1 AND type IN ('quote', 'invoice')) OR id = $2 OR (type = 'invoice' AND source_id = $2) ORDER BY id DESC LIMIT 100`, [client, deal?.quote_id ?? null]);
+  const docs = !can(me.role, 'biz') ? [] : await rows(`SELECT id, type, number, subject, total, currency, status, created_at FROM biz_documents WHERE ($1::int IS NOT NULL AND client_id = $1 AND type IN ('quote', 'invoice')) OR id = $2 OR (type = 'invoice' AND source_id = $2) ORDER BY id DESC LIMIT 100`, [client, deal?.quote_id ?? null]);
   add('doc', docs, (d) => ({ kind: d.type, title: `${d.number}${d.subject ? ` · ${d.subject}` : ''}`, text: '', status: d.status, amount: d.total, currency: d.currency, to: `/admin/sales/${d.type === 'quote' ? 'quotes' : 'invoices'}/${d.id}` }));
-  if (client) add('event', await rows(`SELECT id, title, start_at AS created_at FROM cal_events WHERE client_id = $1 AND kind = 'event' AND NOT is_private AND status <> 'cancelled' ORDER BY start_at DESC LIMIT 50`, [client]), (e) => ({ title: e.title, to: `/admin/meetings?client=${client}` }));
+  if (client && can(me.role, 'biz')) add('event', await rows(`SELECT id, title, start_at AS created_at FROM cal_events WHERE client_id = $1 AND kind = 'event' AND NOT is_private AND status <> 'cancelled' ORDER BY start_at DESC LIMIT 50`, [client]), (e) => ({ title: e.title, to: `/admin/meetings?client=${client}` }));
   return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
 }
 

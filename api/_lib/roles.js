@@ -9,7 +9,7 @@
  *   commercial salesperson: sales, CRM, purchases, website messages and live chat, nothing else
  *   hr         recruitment (job openings, applications), staff, inbox
  *   editor     content writer: website content, blog, pages, texts
- *   marketing  content, blog, website texts & pages, SEO, marketing tools, offers, analytics
+ *   marketing  content, blog, website texts & pages, SEO, marketing tools, CRM, offers, analytics
  *
  * The commercial module has four sections: "biz" (sales and purchases), "stock" (catalogue and stock),
  * "reports" (statistics, revenue and profit) and "bizsettings" (company settings and templates).
@@ -29,7 +29,7 @@ export const ROLE_SECTIONS = {
   commercial: ['biz', 'crm', 'inbox'],
   hr: ['careers', 'staff', 'inbox', 'tickets', 'chatbot', 'media'],
   editor: ['content', 'blog', 'website', 'media'],
-  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'orders', 'analytics'],
+  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'crm', 'orders', 'analytics'],
 };
 
 /** Sections every signed-in user can use. */

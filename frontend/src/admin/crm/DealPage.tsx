@@ -137,9 +137,13 @@ export default function DealPage() {
               {d.kind === "lost" && d.lost_reason && <Info label="Raison">{tr(d.lost_reason)}</Info>}
               {d.quote_id && (
                 <Info label="Devis (singulier)">
-                  <Link to={`/admin/sales/quotes/${d.quote_id}`} className="font-medium text-brand-600">
+                  {can("biz") ? (
+                    <Link to={`/admin/sales/quotes/${d.quote_id}`} className="font-medium text-brand-600">
+                      <bdi>{d.quote_number}</bdi>
+                    </Link>
+                  ) : (
                     <bdi>{d.quote_number}</bdi>
-                  </Link>{" "}
+                  )}{" "}
                   {d.quote_status_now && <StatusPill status={d.quote_status_now} type="quote" />}
                 </Info>
               )}
