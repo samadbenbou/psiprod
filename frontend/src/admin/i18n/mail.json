@@ -269,16 +269,6 @@
   "en": "{name} can now sign in. Give them their password privately.",
   "ar": "يمكن لـ {name} تسجيل الدخول الآن. أرسل كلمة المرور بشكل خاص."
  },
- "Créer sa boîte @psiprod.com": {
-  "fr": "Créer sa boîte @psiprod.com",
-  "en": "Create their @psiprod.com mailbox",
-  "ar": "إنشاء صندوقه ‎@psiprod.com"
- },
- "Avec le même mot de passe et la signature PSIPROD déjà prête.": {
-  "fr": "Avec le même mot de passe et la signature PSIPROD déjà prête.",
-  "en": "With the same password and the PSIPROD signature ready.",
-  "ar": "بنفس كلمة المرور ومع توقيع PSIPROD جاهزًا."
- },
  "Adresse e-mail": {
   "fr": "Adresse e-mail",
   "en": "E-mail address",
@@ -289,11 +279,6 @@
   "en": "Continue",
   "ar": "متابعة"
  },
- "Le téléphone, la fonction et la photo apparaissent dans la signature. Sans fonction, celle de la page Équipe est utilisée.": {
-  "fr": "Le téléphone, la fonction et la photo apparaissent dans la signature. Sans fonction, celle de la page Équipe est utilisée.",
-  "en": "The phone, job title and photo appear in the signature. Without a job title, the one of the Team page is used.",
-  "ar": "يظهر الهاتف والوظيفة والصورة في التوقيع. بدون وظيفة، تُستخدم وظيفة صفحة الفريق."
- },
  "Créer aussi son compte et sa boîte e-mail ?": {
   "fr": "Créer aussi son compte et sa boîte e-mail ?",
   "en": "Also create their account and mailbox?",
@@ -303,5 +288,15 @@
   "fr": "{name} aura son accès, son adresse @psiprod.com et sa signature.",
   "en": "{name} will have their access, their @psiprod.com address and their signature.",
   "ar": "سيحصل {name} على دخوله وعنوانه ‎@psiprod.com وتوقيعه."
+ },
+ "Cette boîte existe déjà : elle est gardée avec son mot de passe, seul le compte est créé.": {
+  "fr": "Cette boîte existe déjà : elle est gardée avec son mot de passe, seul le compte est créé.",
+  "en": "This mailbox already exists: it is kept with its password, only the account is created.",
+  "ar": "هذا الصندوق موجود بالفعل: يبقى كما هو بكلمة مروره، ويُنشأ الحساب فقط."
+ },
+ "Sa boîte est créée avec le compte, la signature est prête. La même adresse et le même mot de passe servent à se connecter.": {
+  "fr": "Sa boîte est créée avec le compte, la signature est prête. La même adresse et le même mot de passe servent à se connecter.",
+  "en": "Their mailbox is created with the account and the signature is ready. The same address and password are used to sign in.",
+  "ar": "يُنشأ صندوقه مع الحساب والتوقيع جاهز. يُستخدم العنوان نفسه وكلمة المرور نفسها لتسجيل الدخول."
  }
 }
