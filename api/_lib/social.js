@@ -13,6 +13,7 @@
  *           DELETE /api/admin/social/groups/:id
  *           GET    /api/admin/social/results               likes, comments, shares, views and followers, read again every hour
  *           POST   /api/admin/social/connect/:provider     { url, state? }: consent page of the network. `state` only through Zernio: the page keeps it for the end
+ *           POST   /api/admin/social/connect/key           { key }: Zernio's key, administrators only; never sent back
  *           POST   /api/admin/social/connect/finish        { code, state }: { accounts } to choose from
  *           PUT    /api/admin/social/accounts              { keep: [id] }: the ones to use, the other new ones are forgotten
  *           DELETE /api/admin/social/accounts/:id
@@ -29,7 +30,7 @@ import { pushToAdmins } from './push.js';
 import { can } from './roles.js';
 import { seal, unseal } from './security.js';
 import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf, textFor } from './social-networks.js';
-import { connectedAccounts, disconnect, isZernio, openConnection, publishZernio, resultsZernio, todayZernio, zernioOn } from './social-zernio.js';
+import { connectedAccounts, disconnect, isZernio, openConnection, publishZernio, resultsZernio, saveKey, todayZernio, zernioOn } from './social-zernio.js';
 
 /** @typedef {import('./social-networks.js').Network} Network */
 /** @typedef {import('./social-networks.js').Provider} Provider */
@@ -51,7 +52,7 @@ const json = (/** @type {unknown} */ s, /** @type {any} */ or) => {
 };
 
 /** What each network accepts here: Zernio also adds the first comment on YouTube and LinkedIn. */
-const rulesNow = () => (zernioOn() ? { ...RULES, youtube: { ...RULES.youtube, comment: true }, linkedin: { ...RULES.linkedin, comment: true } } : RULES);
+const rulesNow = (/** @type {boolean} */ zernio) => (zernio ? { ...RULES, youtube: { ...RULES.youtube, comment: true }, linkedin: { ...RULES.linkedin, comment: true } } : RULES);
 
 /* ============================================================ accounts */
 
@@ -350,7 +351,7 @@ async function readResults() {
   const posts = await rows(
     `SELECT t.id, t.account_id, t.external_id FROM social_targets t JOIN social_posts p ON p.id = t.post_id
       WHERE t.status = 'published' AND t.external_id <> '' AND t.stats_at < $1 AND p.published_at > $2 AND (t.network IN ('facebook', 'instagram', 'youtube') OR $3) ORDER BY t.stats_at, t.id DESC LIMIT 60`,
-    [stale, now - 60 * 24 * HOUR, zernioOn()],
+    [stale, now - 60 * 24 * HOUR, await zernioOn()],
   );
   await Promise.all(
     accounts.map(async (row) => {
@@ -391,10 +392,11 @@ export async function socialAdminRoute(req, res, me, seg, method) {
   if (!part && method === 'GET') {
     socialTick();
     const posts = (await rows(`${POSTS} ORDER BY COALESCE(p.published_at, p.scheduled_at, EXTRACT(EPOCH FROM p.updated_at)::bigint * 1000) DESC, p.id DESC LIMIT 300`)).map(postOut);
+    const zernio = await zernioOn();
     return sendJson(res, 200, {
-      rules: rulesNow(), accounts: await accountsAll(), posts, groups: await groupsAll(), connect: can(me.role, 'socialaccounts'), zernio: zernioOn(),
+      rules: rulesNow(zernio), accounts: await accountsAll(), posts, groups: await groupsAll(), connect: can(me.role, 'socialaccounts'), zernio,
       // Through Zernio one sign-in per network; without it, the networks whose own app is set up.
-      providers: zernioOn() ? Object.keys(RULES).map((n) => ({ id: n, networks: [n] })) : Object.entries(PROVIDERS).filter(([k]) => configured(/** @type {Provider} */ (k))).map(([k, p]) => ({ id: k, networks: p.networks })),
+      providers: zernio ? Object.keys(RULES).map((n) => ({ id: n, networks: [n] })) : Object.entries(PROVIDERS).filter(([k]) => configured(/** @type {Provider} */ (k))).map(([k, p]) => ({ id: k, networks: p.networks })),
     });
   }
 
@@ -447,8 +449,21 @@ export async function socialAdminRoute(req, res, me, seg, method) {
 
   if (part === 'connect' && method === 'POST') {
     if (seg[3] === 'finish') return sendJson(res, 200, await finishConnect(me, req, await jsonBody(req)));
+    if (seg[3] === 'key') {
+      if (!can(me.role, 'users')) fail(403, 'forbidden');
+      const key = str((await jsonBody(req)).key).trim();
+      if (!/^[\x21-\x7e]{10,300}$/.test(key)) fail(422, 'social_zernio_key');
+      try {
+        await saveKey(key);
+      } catch (e) {
+        if (!(e instanceof NetworkError)) throw e;
+        fail(422, e.message === 'zernio_key' || e.status === 401 || e.status === 403 ? 'social_zernio_key' : 'social_failed', { detail: clip(e.message, 200) });
+      }
+      await logActivity(me, 'updated', 'social', null, 'Zernio');
+      return sendJson(res, 200, { ok: true });
+    }
     const p = seg[3] || '';
-    if (zernioOn() && Object.hasOwn(RULES, p)) {
+    if ((await zernioOn()) && Object.hasOwn(RULES, p)) {
       try {
         const c = await openConnection(/** @type {Network} */ (p), redirectUri(req));
         return sendJson(res, 200, { url: c.url, state: await seal(JSON.stringify({ u: me.id, p: 'zernio', c: c.id, r: redirectUri(req), t: Date.now() + HOUR })) });
