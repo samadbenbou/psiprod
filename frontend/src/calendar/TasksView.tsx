@@ -148,7 +148,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
         <h2 className={cn("mb-2.5 text-sm font-semibold", late ? "text-brand-600" : "text-fg/75")}>
           {t(label)} <span className="font-normal tabular-nums text-fg/50">{list.length}</span>
         </h2>
-        <div className="grid items-start gap-3 lg:grid-cols-2">{list.map((e) => card(e, late))}</div>
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">{list.map((e) => card(e, late))}</div>
       </section>
     );
 
@@ -210,7 +210,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
           </div>
         </Modal>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-24 md:p-6 md:pb-24">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3 pb-24 md:p-6 md:pb-24">
         {failed && (
           <div className="mb-4">
             <Notice>{t("The tasks could not be loaded.")}</Notice>
@@ -234,7 +234,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
               <I n="chevronDown" className={cn("h-4 w-4 transition-transform", !showDone && "-rotate-90 rtl:rotate-90")} />
               {t("Done")} <span className="font-normal tabular-nums text-fg/50">{groups.done.length}</span>
             </button>
-            {showDone && <div className="mt-2 grid items-start gap-3 lg:grid-cols-2">{groups.done.map((e) => card(e))}</div>}
+            {showDone && <div className="mt-2 grid grid-cols-1 items-start gap-3 lg:grid-cols-2">{groups.done.map((e) => card(e))}</div>}
           </section>
         )}
       </div>
@@ -361,7 +361,7 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
           {t(touch.side === "left" ? "Delete" : "Finish")}
         </span>
       )}
-      <article ref={touch.card} {...(aside ? both(aside, touch.on) : touch.on)} className={cn("relative touch-pan-y rounded-2xl border border-fg/10 bg-surface p-3.5 ps-5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
+      <article ref={touch.card} {...(aside ? both(aside, touch.on) : touch.on)} className={cn("relative touch-pan-y rounded-2xl border border-fg/10 bg-surface px-5 py-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
         {/* While selecting, the whole card is one tick box. */}
         {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-2xl" />}
         <span className={cn("absolute inset-y-3 start-2 w-1 rounded-full", e.done ? "bg-[#0f7a4f]" : late ? "bg-brand" : day <= today ? "bg-[#f08c00]" : "bg-fg/25")} aria-hidden="true" />
