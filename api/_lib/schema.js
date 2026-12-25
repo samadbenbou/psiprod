@@ -450,7 +450,22 @@ export const SOCIAL_DDL = [
   `ALTER TABLE social_posts ADD COLUMN IF NOT EXISTS client_id INT NULL REFERENCES social_clients (id) ON DELETE CASCADE`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...CRM_DDL, ...SOCIAL_DDL];
+/** Chat between colleagues (team-chat.js). `person`: "u<id>" of an admin user or "m<id>" of a mailbox. `rev` grows with each change of a message. */
+export const TEAM_CHAT_DDL = [
+  `CREATE SEQUENCE IF NOT EXISTS team_chat_rev`,
+  `CREATE TABLE IF NOT EXISTS team_chat_rooms (id SERIAL PRIMARY KEY, kind VARCHAR(10) NOT NULL, name ${V(60)}, about ${V(200)}, main BOOLEAN NOT NULL DEFAULT false, pair VARCHAR(30) NULL UNIQUE, created_by ${V(12)}, at BIGINT NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS team_chat_files (id SERIAL PRIMARY KEY, name VARCHAR(190) NOT NULL, mime VARCHAR(80) NOT NULL, size INT NOT NULL, seconds INT NOT NULL DEFAULT 0, data BYTEA NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS team_chat_messages (id SERIAL PRIMARY KEY, room_id INT NOT NULL REFERENCES team_chat_rooms (id) ON DELETE CASCADE, person VARCHAR(12) NOT NULL, body TEXT NOT NULL DEFAULT '', parent_id INT NULL REFERENCES team_chat_messages (id) ON DELETE CASCADE, file_id INT NULL REFERENCES team_chat_files (id) ON DELETE SET NULL, at BIGINT NOT NULL, rev BIGINT NOT NULL, edited BOOLEAN NOT NULL DEFAULT false, deleted BOOLEAN NOT NULL DEFAULT false)`,
+  `CREATE INDEX IF NOT EXISTS idx_team_chat_messages_room ON team_chat_messages (room_id, id)`,
+  `CREATE INDEX IF NOT EXISTS idx_team_chat_messages_rev ON team_chat_messages (room_id, rev)`,
+  `CREATE INDEX IF NOT EXISTS idx_team_chat_messages_parent ON team_chat_messages (parent_id) WHERE parent_id IS NOT NULL`,
+  `CREATE TABLE IF NOT EXISTS team_chat_members (room_id INT NOT NULL REFERENCES team_chat_rooms (id) ON DELETE CASCADE, person VARCHAR(12) NOT NULL, last_read INT NOT NULL DEFAULT 0, muted BOOLEAN NOT NULL DEFAULT false, PRIMARY KEY (room_id, person))`,
+  `CREATE TABLE IF NOT EXISTS team_chat_reactions (id SERIAL PRIMARY KEY, message_id INT NOT NULL REFERENCES team_chat_messages (id) ON DELETE CASCADE, person VARCHAR(12) NOT NULL, emoji VARCHAR(40) NOT NULL, UNIQUE (message_id, person, emoji))`,
+  `CREATE TABLE IF NOT EXISTS team_chat_seen (person VARCHAR(12) PRIMARY KEY, at BIGINT NOT NULL, room_id INT NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS team_chat_links (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE)`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...CRM_DDL, ...SOCIAL_DDL, ...TEAM_CHAT_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {
@@ -803,6 +818,13 @@ export const DATA_MIGRATIONS = [
     run: async (c) => {
       const { default: rows } = await import('./seed-page-seo.js');
       for (const [key, l, after, ...before] of rows) await c.query(`UPDATE texts SET ${l} = $1 WHERE "key" = $2 AND ${l} = ANY($3::text[])`, [after, key, before]);
+    },
+  },
+  {
+    // The channel everybody is in. It keeps its name: the page shows it in the language of each person.
+    id: 'team_chat_general',
+    run: async (c) => {
+      await c.query(`INSERT INTO team_chat_rooms (kind, name, main, at) SELECT 'public', 'general', true, 0 WHERE NOT EXISTS (SELECT 1 FROM team_chat_rooms WHERE main)`);
     },
   },
   {

@@ -11,12 +11,15 @@ import { Avatar } from "../admin/security-ui";
 import { CommandPalette, CreateMenu } from "../admin/shell-parts";
 import { Card } from "../admin/ui";
 import { DAY, browserZone, dateText, fmt, fromWall, hm, parseWall, startOfDay, toWall } from "../calendar/time";
-import type { CalItem, Me } from "../calendar/types";
+import type { CalItem, Me, Person } from "../calendar/types";
 import { Logo, LogoMark } from "../components/Logo";
 import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { ApiError, api } from "../lib/api";
 import { setMyAdmin } from "../lib/my-admin";
 import { syncPush } from "../lib/push";
+import { Crew, isMe } from "../teamchat/people";
+import type { Team } from "../teamchat/types";
+import { TodayTasks } from "./TodayTasks";
 import { NotificationsPrompt } from "./NotificationsCard";
 import { useSplash } from "../lib/splash";
 import { cn } from "../lib/utils";
@@ -28,7 +31,7 @@ import { openUpdate, useUpdate } from "./update";
 
 type Overview = { unpaid: { count: number; amount: number }; overdue: { count: number; amount: number } };
 type Business = { user: AdminUser; features: string[]; overview: Overview | null; unread: number | null; chats: number | null; applications: number | null };
-type Office = { mail: ListState; events: CalItem[]; tz: string; name: string };
+type Office = { mail: ListState; events: CalItem[]; people: Person[]; tz: string; name: string };
 /** `null`: signed out. `"error"`: the server could not be reached. */
 type Loaded<T> = T | null | "error" | undefined;
 
@@ -56,7 +59,7 @@ async function loadOffice(): Promise<Office> {
   const visible = new Set(me.calendars.filter((c) => c.visible).map((c) => c.id));
   const { items } = await api<{ items: CalItem[] }>(`calendar/events?${new URLSearchParams({ from: new Date(from).toISOString(), to: new Date(to).toISOString() })}`);
   const events = items.filter((e) => visible.has(e.calendar_id) && !e.done).sort((a, b) => startOf(a, tz) - startOf(b, tz));
-  return { mail, events, tz, name: me.user.display_name || me.user.email };
+  return { mail, events, people: me.people, tz, name: me.user.display_name || me.user.email };
 }
 
 /** Start in the time shown by the calendar; all-day events only have a date. */
@@ -66,6 +69,7 @@ const startOf = (e: CalItem, tz: string) => (e.all_day ? parseWall(e.start) : to
 export default function Home() {
   const [business, setBusiness] = useState<Loaded<Business>>();
   const [office, setOffice] = useState<Loaded<Office>>();
+  const [team, setTeam] = useState<Team | null>(null);
   const [intro, setIntro] = useState(() => !onboardingSeen());
 
   const load = useCallback(
@@ -73,6 +77,7 @@ export default function Home() {
       Promise.all([
         // After a network error, what was already loaded stays on the screen.
         loadBusiness().then(setBusiness, (e) => setBusiness((old) => failed(e) && (old || "error"))),
+        api<Team>("team-chat").then(setTeam, () => {}),
         loadOffice().then(setOffice, (e) => setOffice((old) => failed(e) && (old || "error"))),
       ]),
     [],
@@ -105,6 +110,16 @@ export default function Home() {
   const admin = business && business !== "error" ? business : null;
   const suite = office && office !== "error" ? office : null;
   const name = admin?.user.name.split(" ")[0];
+  const crew = team ? team.people.filter((p) => !isMe(team, p.key)).sort((a, b) => Number(b.online) - Number(a.online)) : [];
+  const write = (person: string) =>
+    void api<{ id: number }>("team-chat/direct", { method: "POST", json: { person } }).then(
+      (r) => navigate(`/chat/${r.id}`),
+      () => navigate("/chat"),
+    );
+  const today = suite ? startOfDay(toWall(Date.now(), suite.tz)) : 0;
+  const isToday = (e: CalItem) => startOfDay(startOf(e, suite?.tz ?? "UTC")) <= today;
+  const tasks = suite?.events.filter((e) => e.kind === "task" && isToday(e)) ?? [];
+  const events = suite?.events.filter((e) => !tasks.includes(e)) ?? [];
 
   return (
     <div className="app-home app-bar-space flex flex-col bg-canvas text-fg">
@@ -124,6 +139,14 @@ export default function Home() {
           </div>
 
           <UpdateNotice />
+          {crew.length > 0 && (
+            <section>
+              <Title title="L'équipe" to="/chat" />
+              <Card padded={false}>
+                <Crew people={crew} onPerson={write} className="!mx-0 !px-2 py-2" />
+              </Card>
+            </section>
+          )}
           {(suite || admin) && <NotificationsPrompt />}
           <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />
 
@@ -142,9 +165,15 @@ export default function Home() {
           {office === undefined && <Skeleton />}
           {suite && (
             <>
+              {tasks.length > 0 && (
+                <section>
+                  <Title title="Tâches du jour" to="/calendar?view=tasks" count={tasks.length} />
+                  <TodayTasks tasks={tasks} people={suite.people} tz={suite.tz} />
+                </section>
+              )}
               <Section title="Prochains rendez-vous" to="/calendar">
-                {suite.events.length === 0 && <Nothing>{tr("Rien de prévu dans les 7 prochains jours.")}</Nothing>}
-                {suite.events.slice(0, 4).map((e) => (
+                {events.length === 0 && <Nothing>{tr("Rien de prévu dans les 7 prochains jours.")}</Nothing>}
+                {events.slice(0, 4).map((e) => (
                   <EventRow key={e.key} e={e} tz={suite.tz} />
                 ))}
               </Section>

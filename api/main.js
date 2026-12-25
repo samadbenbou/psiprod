@@ -12,6 +12,7 @@
  *          /api/careers/...         job applications (CV upload + form)
  *          GET  /api/doc/<token>    shared commercial document (read-only link)
  *          /api/calendar/...        calendar app, booking pages, .ics feeds (_lib/calendar.js)
+ *          /api/team-chat           chat between colleagues, admin users and mailboxes (_lib/team-chat.js)
  *          /api/push                notifications of this device, for the sessions open on it (_lib/push.js)
  *          POST /api/social/due     publishes the social posts that are due (_lib/social.js)
  *          GET  /sitemap.xml
@@ -53,6 +54,7 @@ import { INDEXED, announceChanges, sitemapPages } from './_lib/sitemap.js';
 import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
 import { socialAdminRoute, socialPublicRoute, socialTick } from './_lib/social.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
+import { teamChatRoute } from './_lib/team-chat.js';
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
 function routeOf(req) {
@@ -139,6 +141,7 @@ async function route(req, res) {
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
   if (seg[0] === 'social') return socialPublicRoute(req, res, seg, method);
+  if (seg[0] === 'team-chat') return teamChatRoute(req, res, seg, method);
   if (seg[0] === 'calendar') return calendarRoute(req, res, seg, method);
   // Uploaded files on S3-compatible storage: /api/media/f/<key> (pictures, or a signed redirect).
   if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));

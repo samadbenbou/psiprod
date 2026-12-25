@@ -25,6 +25,7 @@ const WebmailApp = lazy(loadMail);
 const CalendarApp = lazy(loadCalendar);
 const MobileShell = lazy(() => import("./mobile/MobileShell"));
 const MobileHome = lazy(() => import("./mobile/Home"));
+const TeamChat = lazy(() => import("./teamchat/TeamChat"));
 const DownloadPage = lazy(() => import("./mobile/DownloadPage"));
 const BookPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.BookPage })));
 const ManageBooking = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.ManageBooking })));
@@ -64,7 +65,7 @@ const routerOf = (routes: RouteObject[]) => createBrowserRouter([{ errorElement:
 // The admin panel gets its own router: otherwise public routes such as /:lang/clients
 // would outrank /admin/* for URLs like /admin/clients.
 const createRouter = () =>
-  inApp && ["app", "admin", "mail", "calendar"].includes(surface)
+  inApp && ["app", "admin", "mail", "calendar", "chat"].includes(surface)
     ? // Mobile app: everything in one router, under one tab bar.
       routerOf([
         {
@@ -72,13 +73,15 @@ const createRouter = () =>
           children: [
             { path: "/app/*", element: lazyPage(<MobileHome />) },
             { path: "/admin/*", element: lazyPage(<AdminApp />) },
+            { path: "/chat/*", element: lazyPage(<TeamChat />) },
             { path: "/*", element: lazyPage(<Suite />) },
           ],
         },
       ])
-    : surface === "calendar" || surface === "mail"
+    : surface === "calendar" || surface === "mail" || surface === "chat"
     ? routerOf([
         { path: "/admin/*", element: lazyPage(<ToAdmin />) },
+        { path: "/chat/*", element: lazyPage(<TeamChat />) },
         { path: "/*", element: lazyPage(<Suite />) },
       ])
     : surface === "download"

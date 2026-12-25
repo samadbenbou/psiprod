@@ -1,0 +1,347 @@
+{
+ "Chat": {
+  "fr": "Chat",
+  "en": "Chat",
+  "ar": "الدردشة"
+ },
+ "Chat de l'équipe": {
+  "fr": "Chat de l'équipe",
+  "en": "Team chat",
+  "ar": "دردشة الفريق"
+ },
+ "L'équipe": {
+  "fr": "L'équipe",
+  "en": "The team",
+  "ar": "الفريق"
+ },
+ "équipe": {
+  "fr": "équipe",
+  "en": "team",
+  "ar": "الفريق"
+ },
+ "Canaux": {
+  "fr": "Canaux",
+  "en": "Channels",
+  "ar": "القنوات"
+ },
+ "Nouveau canal": {
+  "fr": "Nouveau canal",
+  "en": "New channel",
+  "ar": "قناة جديدة"
+ },
+ "Nom du canal": {
+  "fr": "Nom du canal",
+  "en": "Channel name",
+  "ar": "اسم القناة"
+ },
+ "ex. tournages": {
+  "fr": "ex. tournages",
+  "en": "e.g. shoots",
+  "ar": "مثلا: التصوير"
+ },
+ "Sujet (facultatif)": {
+  "fr": "Sujet (facultatif)",
+  "en": "Topic (optional)",
+  "ar": "الموضوع (اختياري)"
+ },
+ "Canal privé": {
+  "fr": "Canal privé",
+  "en": "Private channel",
+  "ar": "قناة خاصة"
+ },
+ "Seules les personnes choisies le voient.": {
+  "fr": "Seules les personnes choisies le voient.",
+  "en": "Only the people you choose can see it.",
+  "ar": "لا يراها إلا الأشخاص الذين تختارهم."
+ },
+ "Un canal porte déjà ce nom.": {
+  "fr": "Un canal porte déjà ce nom.",
+  "en": "A channel already has this name.",
+  "ar": "توجد قناة بهذا الاسم."
+ },
+ "Ouvert à toute l'équipe": {
+  "fr": "Ouvert à toute l'équipe",
+  "en": "Open to the whole team",
+  "ar": "مفتوحة لكل الفريق"
+ },
+ "Toute l'équipe peut lire et écrire ici.": {
+  "fr": "Toute l'équipe peut lire et écrire ici.",
+  "en": "The whole team can read and write here.",
+  "ar": "يمكن لكل الفريق القراءة والكتابة هنا."
+ },
+ "Canal privé : seuls ses membres le voient.": {
+  "fr": "Canal privé : seuls ses membres le voient.",
+  "en": "Private channel: only its members can see it.",
+  "ar": "قناة خاصة: لا يراها إلا أعضاؤها."
+ },
+ "Cette conversation n'est visible que par vous deux.": {
+  "fr": "Cette conversation n'est visible que par vous deux.",
+  "en": "Only the two of you can see this conversation.",
+  "ar": "هذه المحادثة لا يراها غيركما."
+ },
+ "Cette conversation n'est plus disponible.": {
+  "fr": "Cette conversation n'est plus disponible.",
+  "en": "This conversation is no longer available.",
+  "ar": "هذه المحادثة لم تعد متاحة."
+ },
+ "Messages directs": {
+  "fr": "Messages directs",
+  "en": "Direct messages",
+  "ar": "الرسائل المباشرة"
+ },
+ "Message à {name}": {
+  "fr": "Message à {name}",
+  "en": "Message {name}",
+  "ar": "رسالة إلى {name}"
+ },
+ "Écrire à {name}": {
+  "fr": "Écrire à {name}",
+  "en": "Write to {name}",
+  "ar": "مراسلة {name}"
+ },
+ "Aucun message pour l'instant": {
+  "fr": "Aucun message pour l'instant",
+  "en": "No messages yet",
+  "ar": "لا توجد رسائل بعد"
+ },
+ "Dites bonjour": {
+  "fr": "Dites bonjour",
+  "en": "Say hello",
+  "ar": "قل مرحبا"
+ },
+ "En ligne": {
+  "fr": "En ligne",
+  "en": "Online",
+  "ar": "متصل"
+ },
+ "Ancien membre": {
+  "fr": "Ancien membre",
+  "en": "Former member",
+  "ar": "عضو سابق"
+ },
+ "{n} membres": {
+  "fr": "{n} membres",
+  "en": "{n} members",
+  "ar": "{n} أعضاء"
+ },
+ "Détails": {
+  "fr": "Détails",
+  "en": "Details",
+  "ar": "التفاصيل"
+ },
+ " : ": {
+  "fr": " : ",
+  "en": ": ",
+  "ar": ": "
+ },
+ "Hier": {
+  "fr": "Hier",
+  "en": "Yesterday",
+  "ar": "أمس"
+ },
+ "Nouveaux": {
+  "fr": "Nouveaux",
+  "en": "New",
+  "ar": "جديد"
+ },
+ "Messages précédents": {
+  "fr": "Messages précédents",
+  "en": "Earlier messages",
+  "ar": "رسائل أقدم"
+ },
+ "Envoi…": {
+  "fr": "Envoi…",
+  "en": "Sending…",
+  "ar": "جارٍ الإرسال…"
+ },
+ "Vu": {
+  "fr": "Vu",
+  "en": "Seen",
+  "ar": "تمت القراءة"
+ },
+ "Vu par {names}": {
+  "fr": "Vu par {names}",
+  "en": "Seen by {names}",
+  "ar": "قرأها {names}"
+ },
+ "(modifié)": {
+  "fr": "(modifié)",
+  "en": "(edited)",
+  "ar": "(معدلة)"
+ },
+ "Message supprimé": {
+  "fr": "Message supprimé",
+  "en": "Message deleted",
+  "ar": "رسالة محذوفة"
+ },
+ "Message vocal": {
+  "fr": "Message vocal",
+  "en": "Voice message",
+  "ar": "رسالة صوتية"
+ },
+ "Écouter": {
+  "fr": "Écouter",
+  "en": "Play",
+  "ar": "استماع"
+ },
+ "Ouvrir la photo": {
+  "fr": "Ouvrir la photo",
+  "en": "Open the photo",
+  "ar": "فتح الصورة"
+ },
+ "Joindre un fichier": {
+  "fr": "Joindre un fichier",
+  "en": "Attach a file",
+  "ar": "إرفاق ملف"
+ },
+ "Retirer le fichier": {
+  "fr": "Retirer le fichier",
+  "en": "Remove the file",
+  "ar": "إزالة الملف"
+ },
+ "Ce fichier est trop lourd (2,9 Mo au plus).": {
+  "fr": "Ce fichier est trop lourd (2,9 Mo au plus).",
+  "en": "This file is too large (2.9 MB at most).",
+  "ar": "هذا الملف كبير جدا (2.9 ميغابايت كحد أقصى)."
+ },
+ "Ce fichier n'a pas pu être lu.": {
+  "fr": "Ce fichier n'a pas pu être lu.",
+  "en": "This file could not be read.",
+  "ar": "تعذرت قراءة هذا الملف."
+ },
+ "Annuler l'enregistrement": {
+  "fr": "Annuler l'enregistrement",
+  "en": "Cancel the recording",
+  "ar": "إلغاء التسجيل"
+ },
+ "Le micro est bloqué. Autorisez-le puis réessayez.": {
+  "fr": "Le micro est bloqué. Autorisez-le puis réessayez.",
+  "en": "The microphone is blocked. Allow it, then try again.",
+  "ar": "الميكروفون محظور. اسمح به ثم أعد المحاولة."
+ },
+ "Le micro n'a pas pu être utilisé.": {
+  "fr": "Le micro n'a pas pu être utilisé.",
+  "en": "The microphone could not be used.",
+  "ar": "تعذر استعمال الميكروفون."
+ },
+ "Mentionner": {
+  "fr": "Mentionner",
+  "en": "Mention",
+  "ar": "الإشارة إلى شخص"
+ },
+ "Réagir avec {e}": {
+  "fr": "Réagir avec {e}",
+  "en": "React with {e}",
+  "ar": "التفاعل بـ {e}"
+ },
+ "Répondre dans un fil": {
+  "fr": "Répondre dans un fil",
+  "en": "Reply in a thread",
+  "ar": "الرد في سلسلة"
+ },
+ "Répondre…": {
+  "fr": "Répondre…",
+  "en": "Reply…",
+  "ar": "اكتب ردا…"
+ },
+ "Fil": {
+  "fr": "Fil",
+  "en": "Thread",
+  "ar": "سلسلة الردود"
+ },
+ "{n} réponse": {
+  "fr": "{n} réponse",
+  "en": "{n} reply",
+  "ar": "رد واحد"
+ },
+ "{n} réponses": {
+  "fr": "{n} réponses",
+  "en": "{n} replies",
+  "ar": "{n} ردود"
+ },
+ "Copier le texte": {
+  "fr": "Copier le texte",
+  "en": "Copy the text",
+  "ar": "نسخ النص"
+ },
+ "Modifier le message": {
+  "fr": "Modifier le message",
+  "en": "Edit the message",
+  "ar": "تعديل الرسالة"
+ },
+ "Supprimer ce message ?": {
+  "fr": "Supprimer ce message ?",
+  "en": "Delete this message?",
+  "ar": "حذف هذه الرسالة؟"
+ },
+ "Il disparaît pour toute l'équipe.": {
+  "fr": "Il disparaît pour toute l'équipe.",
+  "en": "It disappears for the whole team.",
+  "ar": "ستختفي لكل الفريق."
+ },
+ "Trop de messages à la fois. Attendez un instant.": {
+  "fr": "Trop de messages à la fois. Attendez un instant.",
+  "en": "Too many messages at once. Wait a moment.",
+  "ar": "رسائل كثيرة دفعة واحدة. انتظر قليلا."
+ },
+ "Coupées, vous êtes prévenu seulement quand on vous mentionne.": {
+  "fr": "Coupées, vous êtes prévenu seulement quand on vous mentionne.",
+  "en": "When off, you are only notified when someone mentions you.",
+  "ar": "عند إيقافها، لا يصلك إشعار إلا عندما يشير إليك أحد."
+ },
+ "Quitter": {
+  "fr": "Quitter",
+  "en": "Leave",
+  "ar": "مغادرة"
+ },
+ "Quitter ce canal ?": {
+  "fr": "Quitter ce canal ?",
+  "en": "Leave this channel?",
+  "ar": "مغادرة هذه القناة؟"
+ },
+ "Un membre devra vous y ajouter pour revenir.": {
+  "fr": "Un membre devra vous y ajouter pour revenir.",
+  "en": "A member will have to add you back.",
+  "ar": "لن تعود إلا إذا أضافك أحد الأعضاء."
+ },
+ "Supprimer le canal": {
+  "fr": "Supprimer le canal",
+  "en": "Delete the channel",
+  "ar": "حذف القناة"
+ },
+ "Supprimer ce canal ?": {
+  "fr": "Supprimer ce canal ?",
+  "en": "Delete this channel?",
+  "ar": "حذف هذه القناة؟"
+ },
+ "Ses messages et ses fichiers sont supprimés pour toute l'équipe. C'est définitif.": {
+  "fr": "Ses messages et ses fichiers sont supprimés pour toute l'équipe. C'est définitif.",
+  "en": "Its messages and files are deleted for the whole team. This cannot be undone.",
+  "ar": "تحذف رسائلها وملفاتها لكل الفريق. لا يمكن التراجع عن ذلك."
+ },
+ "Connectez-vous avec votre compte pour écrire à l'équipe.": {
+  "fr": "Connectez-vous avec votre compte pour écrire à l'équipe.",
+  "en": "Sign in with your account to write to the team.",
+  "ar": "سجل الدخول بحسابك لمراسلة الفريق."
+ },
+ "La boîte contact@ est partagée. Connectez-vous avec votre propre compte pour écrire à l'équipe.": {
+  "fr": "La boîte contact@ est partagée. Connectez-vous avec votre propre compte pour écrire à l'équipe.",
+  "en": "The contact@ mailbox is shared. Sign in with your own account to write to the team.",
+  "ar": "صندوق contact@ مشترك. سجل الدخول بحسابك الخاص لمراسلة الفريق."
+ },
+ "Boîte mail": {
+  "fr": "Boîte mail",
+  "en": "Mailbox",
+  "ar": "البريد"
+ },
+ "Tâches du jour": {
+  "fr": "Tâches du jour",
+  "en": "Today's tasks",
+  "ar": "مهام اليوم"
+ },
+ "Navigation": {
+  "fr": "Navigation",
+  "en": "Navigation",
+  "ar": "التنقل"
+ }
+}

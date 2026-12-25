@@ -6,6 +6,7 @@ import { useBadges, type BadgeTab } from "../lib/badges";
 const TABS = [
   { id: "app", root: "/app", label: "Accueil", body: "M3 11 12 3l9 8v10H3z", lines: "M9.5 21v-6h5v6" },
   { id: "mail", root: "/mail", label: "Mail", body: "M3 5h18v14H3z", lines: "M3 7l9 6 9-6" },
+  { id: "chat", root: "/chat", label: "Chat", body: "M21 11.5a8.5 8.500 0 0 1-12.300 7.600L3 21l1.900-5.700A8.500 8.500 0 1 1 21 11.500z", lines: "M8.500 11.500h.01M12.500 11.500h.01M16.500 11.500h.01" },
   { id: "calendar", root: "/calendar", label: "Calendrier", body: "M3 5h18v16H3z", lines: "M3 10h18", over: "M16 3v4M8 3v4" },
   { id: "tasks", root: "/calendar?view=tasks", label: "Tâches", body: "M3 3h18v18H3z", lines: "M7 8.5l1.2 1.2L10.5 7.300M13 8.5h4M7 15.5l1.2 1.2 2.3-2.4M13 15.5h4" },
   { id: "admin", root: "/admin", label: "Admin", body: "M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z", lines: "" },

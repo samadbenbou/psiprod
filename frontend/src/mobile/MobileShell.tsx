@@ -21,14 +21,15 @@ export default function MobileShell() {
   // The tasks are a view of the calendar, with their own tab.
   const current = surface === "calendar" && new URLSearchParams(location.search).get("view") === "tasks" ? "tasks" : surface;
   useTabCounts(current);
+  // The settings and an open conversation take the whole screen on phones (mobile.css).
+  const full = isPhoneSettings(location.pathname) || /^\/chat\/\d/.test(location.pathname);
   // A tab opens where it was left; touching the open tab goes back to its first page.
   const last = useRef<Record<string, string>>({});
   useEffect(() => {
     keepPage(location);
-    if (!isPhoneSettings(location.pathname)) last.current[current] = location.pathname + location.search;
-  }, [current, location]);
-  // The settings take the whole screen on phones (mobile.css).
-  const full = isPhoneSettings(location.pathname);
+    // A conversation has no tab bar: its tab goes back to the list.
+    if (!full) last.current[current] = location.pathname + location.search;
+  }, [current, full, location]);
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("app-full", full);
     return () => document.documentElement.classList.remove("app-full");

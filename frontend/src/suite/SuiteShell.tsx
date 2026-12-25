@@ -8,6 +8,7 @@ import { useKeptScroll } from "../lib/kept-scroll";
 import { OptionalPart } from "../components/PageError";
 import { CreateButton } from "../components/CreateButton";
 import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
+import { useTeamUnread } from "../lib/team-unread";
 import { useMove } from "../lib/motion";
 import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
@@ -27,6 +28,7 @@ const APPS: { id: SuiteView; label: string; icon: string }[] = [
   { id: "mail", label: "Mail", icon: "mail" },
   { id: "calendar", label: "Calendar", icon: "calendar" },
 ];
+const CHAT = "/chat";
 const CONTACTS: (typeof APPS)[number] = { id: "contacts", label: "Contacts", icon: "users" };
 
 /** Phones, in the settings: only the way back, in place of the top bar, as in "My account" of the admin. */
@@ -141,6 +143,7 @@ export function SuiteSidebar({
   const { user, logout } = useSuite();
   const navigate = useNavigate();
   const { collapsed, toggle, close } = useContext(SidebarCtx);
+  const unread = useTeamUnread();
   const list = useKeptScroll<HTMLDivElement>(view === "calendar" ? "calendar" : "mail");
   const name = user.display_name || user.email.split("@")[0];
   // Mail and Calendar share one router (App.tsx), so the page stays in place when switching.
@@ -200,6 +203,11 @@ export function SuiteSidebar({
       </div>
       {footer && !collapsed && <div className="shrink-0 px-3 pb-3">{footer}</div>}
       <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "p-2" : "p-3")}>
+        <Link to={CHAT} onClick={close} title={collapsed ? t("Team chat") : undefined} aria-label={t("Team chat")} className={cn(rowCls(false, collapsed), !collapsed && "gap-3 px-3.5")}>
+          <I n="chat" className="h-[18px] w-[18px]" />
+          {!collapsed && <span className="flex-1 truncate">{t("Team chat")}</span>}
+          {unread > 0 && <span className={cn("grid place-items-center rounded-full bg-brand font-bold text-white", collapsed ? "absolute end-1.5 top-1.5 h-2 w-2" : "h-5 min-w-5 px-1.5 text-[11px] tabular-nums")}>{!collapsed && (unread > 99 ? "99+" : unread)}</span>}
+        </Link>
         <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3.5")}>
           <I n={CONTACTS.icon} className={cn("h-[18px] w-[18px]", view === "contacts" && "text-brand-600")} />
           {!collapsed && <span className="flex-1 truncate">{t(CONTACTS.label)}</span>}
