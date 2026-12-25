@@ -104,7 +104,8 @@ export class NetworkError extends Error {
  */
 export async function call(url, o = {}) {
   /** @type {Record<string, string>} */
-  const headers = { ...(o.json ? { 'Content-Type': 'application/json; charset=UTF-8' } : {}), ...(o.length ? { 'Content-Length': String(o.length) } : {}), ...o.headers };
+  // A form without "charset=UTF-8", which Node adds by itself and TikTok refuses ("The request parameters are malformed").
+  const headers = { ...(o.json ? { 'Content-Type': 'application/json; charset=UTF-8' } : o.form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), ...(o.length ? { 'Content-Length': String(o.length) } : {}), ...o.headers };
   let r;
   try {
     r = await fetch(url, /** @type {any} */ ({
