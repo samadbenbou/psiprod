@@ -1,6 +1,6 @@
 /** Admin roles — mirror of api/_lib/roles.js (the API enforces them; the admin only hides what a role cannot use). */
 
-export type Role = "admin" | "finance" | "accountant" | "commercial" | "hr" | "editor" | "marketing";
+export type Role = "admin" | "finance" | "accountant" | "commercial" | "hr" | "marketing_director" | "editor" | "marketing";
 
 export const ROLES: { value: Role; label: string; text: string }[] = [
   { value: "admin", label: "Administrator", text: "Everything, including users and roles." },
@@ -8,11 +8,12 @@ export const ROLES: { value: Role; label: string; text: string }[] = [
   { value: "accountant", label: "Accountant", text: "Accounting, VAT, invoices, expenses, payments, statistics and payslips." },
   { value: "commercial", label: "Commercial", text: "Only sales, purchases, website messages and live chat." },
   { value: "hr", label: "HR / Recruitment", text: "Job openings, applications, staff and the inbox." },
-  { value: "editor", label: "Content writer", text: "Projects, blog, pages, website texts and media." },
-  { value: "marketing", label: "Marketing", text: "Content, blog, SEO, marketing tools, offers, online bookings, analytics and website texts." },
+  { value: "marketing_director", label: "Marketing director", text: "Everything of the digital marketer, plus connecting the social network accounts." },
+  { value: "editor", label: "Content writer", text: "Social media posts, projects, blog, pages, website texts and media." },
+  { value: "marketing", label: "Digital marketer", text: "Social media posts, content, blog, SEO, marketing tools, offers, online bookings, analytics and website texts." },
 ];
 
-export type Section = "open" | "content" | "blog" | "website" | "media" | "inbox" | "tickets" | "chatbot" | "users" | "biz" | "accounting" | "stock" | "reports" | "bizsettings" | "staff" | "careers" | "analytics" | "marketing" | "orders";
+export type Section = "open" | "content" | "blog" | "website" | "media" | "inbox" | "tickets" | "chatbot" | "users" | "biz" | "accounting" | "stock" | "reports" | "bizsettings" | "staff" | "careers" | "analytics" | "marketing" | "orders" | "social" | "socialaccounts";
 
 const ROLE_SECTIONS: Record<Role, Section[] | ["*"]> = {
   admin: ["*"],
@@ -20,8 +21,9 @@ const ROLE_SECTIONS: Record<Role, Section[] | ["*"]> = {
   accountant: ["accounting", "biz", "reports", "staff", "media"],
   commercial: ["biz", "inbox"],
   hr: ["careers", "staff", "inbox", "tickets", "chatbot", "media"],
-  editor: ["content", "blog", "website", "media"],
-  marketing: ["content", "blog", "website", "media", "marketing", "orders", "analytics"],
+  marketing_director: ["content", "blog", "website", "media", "marketing", "orders", "analytics", "social", "socialaccounts"],
+  editor: ["content", "blog", "website", "media", "social"],
+  marketing: ["content", "blog", "website", "media", "marketing", "orders", "analytics", "social"],
 };
 
 export function can(role: string | undefined, section: Section): boolean {

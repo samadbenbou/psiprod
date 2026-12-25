@@ -13,6 +13,7 @@ import offers from "./i18n/offers.json";
 import mail from "./i18n/mail.json";
 import clients from "./i18n/clients.json";
 import accounting from "./i18n/accounting.json";
+import social from "./i18n/social.json";
 
 /**
  * Admin interface language (French, English or Arabic), chosen by each staff member and kept in this browser.
@@ -36,7 +37,7 @@ export const UI_LANGS: { code: UiLang; label: string; short: string; locale: str
 ];
 
 const KEY = "psi_admin_lang";
-const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, qr, verify, assistant, storage, calendar, mobile, offers, mail, clients, accounting) as Record<string, Entry>;
+const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, qr, verify, assistant, storage, calendar, mobile, offers, mail, clients, accounting, social) as Record<string, Entry>;
 
 function initial(): UiLang {
   try {
