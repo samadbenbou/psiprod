@@ -28,19 +28,30 @@
             return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status));
           });
           window.__psiSite.catch(function () {});
+          // The text of an article comes apart (read in src/lib/post-body.ts).
+          var article = /^\/(?:en|fr|ar)\/blog\/([a-z0-9-]+)\/?$/.exec(location.pathname);
+          if (article) {
+            window.__psiPost = {
+              slug: article[1],
+              body: fetch("/api/site/posts/" + article[1] + (edited ? "?fresh=" + Date.now() : ""), { headers: { Accept: "application/json" } }).then(function (r) {
+                return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status));
+              }),
+            };
+            window.__psiPost.body.catch(function () {});
+          }
         }
       } catch (e) {}
     </script>
     <title>PSIPROD — Media Production & Creative Agency</title>
     <!--psi-head-->
-    <script type="module" crossorigin src="/assets/index-CvzP5ofz.js"></script>
+    <script type="module" crossorigin src="/assets/index-CXINURww.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-Dd404Og2.js">
     <link rel="modulepreload" crossorigin href="/assets/motion-CGh-9ngL.js">
     <link rel="modulepreload" crossorigin href="/assets/react-Kj0zOsL2.js">
     <link rel="modulepreload" crossorigin href="/assets/utils-CP526XQp.js">
-    <link rel="modulepreload" crossorigin href="/assets/texts-BWtNQEkW.js">
-    <link rel="modulepreload" crossorigin href="/assets/api-CWQ7Q65i.js">
-    <link rel="modulepreload" crossorigin href="/assets/i18n-C1VOTifQ.js">
+    <link rel="modulepreload" crossorigin href="/assets/texts-4Qmg9o0t.js">
+    <link rel="modulepreload" crossorigin href="/assets/api-C4fNS4qV.js">
+    <link rel="modulepreload" crossorigin href="/assets/i18n-LPMDiNm5.js">
     <link rel="modulepreload" crossorigin href="/assets/Logo-CF8q5K2B.js">
     <link rel="modulepreload" crossorigin href="/assets/Icons-Def58PRR.js">
     <link rel="stylesheet" crossorigin href="/assets/index-BneryHds.css">
