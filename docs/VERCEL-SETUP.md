@@ -21,6 +21,11 @@ them go to **Deployments → ⋯ → Redeploy**.
 | `MAIL_WEBHOOK_SECRET` | webmail: receiving messages | Random string, also set in the service that forwards incoming mail |
 | `WEBMAIL_JWT_SECRET` | optional, webmail sign-in | Random string; when empty the session secret is used. Changing it signs everyone out |
 | `CRON_SECRET` | optional, calendar reminders by e-mail on time | Random string, also given to the scheduler (see section 4, Calendar) |
+| `META_APP_ID`, `META_APP_SECRET` | social networks: Facebook and Instagram | See section 4, Social networks |
+| `META_LOGIN_CONFIG_ID` | only if the Meta app uses "Facebook Login for Business" | Number of the login configuration |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | social networks: LinkedIn | See section 4, Social networks |
+| `LINKEDIN_PAGES` | company pages on LinkedIn | `1` once LinkedIn has approved the Community Management API |
+| `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | social networks: TikTok drafts | See section 4, Social networks |
 | `SESSION_SECRET` | optional | Random string; when empty one is generated and kept in the database |
 
 `.env.example` at the root lists the same variables for local development.
@@ -191,6 +196,30 @@ One Google account serves the whole team. To connect it:
 - The other events of the chosen Google calendars are read every 5 minutes while the calendar is open, from 60 days ago to
   one year ahead. They are read-only here, and block the bookings of the person who connected the account.
 - The tokens are stored encrypted with the session secret: after changing `SESSION_SECRET`, connect the account again.
+
+### Social networks (/admin/social)
+
+Every network wants an app created in its developer portal by somebody who manages PSIPROD's accounts. The redirect address is
+the same everywhere: `https://www.psiprod.com/admin/social/connect`. After adding the variables on Vercel, redeploy, then
+**/admin → Réseaux sociaux → Comptes → Connecter** (administrators and marketing directors, in a browser).
+
+- **YouTube** uses the Google client of the calendar (`GOOGLE_CLIENT_ID`). In the same Google Cloud project: enable **YouTube
+  Data API v3** and add the redirect address to the client. Videos are public, 100 a day at most.
+- **Facebook and Instagram**: [developers.facebook.com](https://developers.facebook.com) → create an app of type *Business* →
+  add *Facebook Login* and the redirect address → copy the App ID and secret → fill in the privacy policy address → switch the
+  app to **Live** (in Development mode, posts are only seen by the people of the app). No App Review for pages managed by
+  somebody who has a role in the app. The Instagram account must be *professional* and linked to the Facebook page.
+- **LinkedIn**: [developer.linkedin.com](https://developer.linkedin.com) → create an app linked to the company page → add
+  *Share on LinkedIn* and *Sign In with LinkedIn using OpenID Connect*: posts go to the profile of the person who connects, and
+  the connection is made again every 60 days. For the company page, ask for the *Community Management API* (in an app of its
+  own, LinkedIn reviews it), then set `LINKEDIN_PAGES=1`.
+- **TikTok**: [developers.tiktok.com](https://developers.tiktok.com) → create an app with *Login Kit* and *Content Posting API*
+  (scope `video.upload`) and verify the domain `www.psiprod.com` for photos. Posts arrive as drafts in the TikTok app: TikTok
+  refuses public posting to tools made for a company's own accounts. 5 drafts a day at most.
+
+Scheduled posts leave on time thanks to a small Cloudflare Worker, `psiprod-clock` (`cloudflare/clock-worker.js`), deployed with
+`npx wrangler deploy --config cloudflare/clock.jsonc`. Without it they leave when somebody has the admin open.
+Tokens are encrypted with the session secret: after changing `SESSION_SECRET`, connect the accounts again.
 
 ## 5. New public routes (handled by `api/render.js`, no `vercel.json` change)
 

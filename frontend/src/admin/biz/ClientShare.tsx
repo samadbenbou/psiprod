@@ -155,7 +155,7 @@ function Share({ client, onChanged }: { client: Party; onChanged: (token: string
           )}
           <p className="mt-3 flex gap-2 text-xs leading-relaxed text-fg/55">
             <Icon name="lock" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            {tr("Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone et e-mail. Les factures, soldes et notes internes n’y sont jamais.")}
+            {tr("Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone, e-mail et site web. Les factures, soldes et notes internes n’y sont jamais.")}
           </p>
         </section>
       </div>

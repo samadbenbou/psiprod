@@ -74,7 +74,7 @@ export function SearchInput({ value, onChange, placeholder = "Rechercher…", cl
   return (
     <div className={cn("relative", className)}>
       <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="ps-9" type="search" />
+      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={tr(placeholder)} className="ps-9" type="search" />
     </div>
   );
 }
@@ -683,6 +683,11 @@ export function PartyModal({
         <Field label={tr("Téléphone / WhatsApp")} htmlFor="party-phone">
           <PhoneField id="party-phone" value={f.phone || ""} country={countryCode(f.country)} className={mark("phone")} onChange={(v) => set("phone", v)} />
         </Field>
+        {isClient && (
+          <Field label={tr("Site web")}>
+            <Input value={f.website || ""} dir="ltr" inputMode="url" autoCapitalize="none" autoCorrect="off" className={mark("website")} onChange={(e) => set("website", e.target.value)} placeholder="www.exemple.com" />
+          </Field>
+        )}
         {!isClient && (
           <Field label={tr("Catégorie")}>
             <Input value={f.category || ""} onChange={(e) => set("category", e.target.value)} placeholder={tr("Impression, location matériel, freelance…")} />

@@ -1374,11 +1374,6 @@
   "en": "Accounting, VAT, invoices, expenses, payments, statistics and payslips.",
   "ar": "المحاسبة وضريبة القيمة المضافة والفواتير والمصاريف والمدفوعات والإحصائيات وبيانات الأجور."
  },
- "Accounting, sales, purchases, stock, payments, online bookings, statistics and staff.": {
-  "fr": "Comptabilité, ventes, achats, stock, paiements, réservations en ligne, statistiques et personnel.",
-  "en": "Accounting, sales, purchases, stock, payments, online bookings, statistics and staff.",
-  "ar": "المحاسبة والمبيعات والمشتريات والمخزون والمدفوعات والحجوزات عبر الإنترنت والإحصائيات والموظفون."
- },
  "Mois en cours": {
   "fr": "Mois en cours",
   "en": "Current month",

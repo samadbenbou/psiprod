@@ -6,7 +6,7 @@ import type { Section } from "./roles";
  * `feature` hides an entry when the API does not implement that module (the PHP back end has none of them).
  */
 /** What waits to be dealt with: `counts` of GET /api/admin/notifications. */
-export type NavBadge = "messages" | "chat" | "tickets" | "applications" | "orders" | "client_forms" | "overdue" | "stock";
+export type NavBadge = "messages" | "chat" | "tickets" | "applications" | "orders" | "client_forms" | "crm_tasks" | "overdue" | "stock";
 /** Someone is waiting for the team (red badge). The other counts are reminders and stay quiet. */
 export const URGENT_BADGES: readonly NavBadge[] = ["messages", "chat", "tickets", "applications", "orders", "client_forms"];
 
@@ -24,6 +24,17 @@ export const NAV: NavGroup[] = [
       { to: "/admin/analytics", label: "Analytics", icon: "activity", section: "analytics", feature: "analytics", keywords: "visitors traffic pageviews audience" },
       // Part of the dashboard page (DashboardPage.tsx).
       { to: "/admin#statistics", label: "Statistiques", icon: "bars", section: "reports", feature: "biz", keywords: "statistics reports revenue charts" },
+    ],
+  },
+  {
+    id: "crm",
+    title: "CRM",
+    items: [
+      { to: "/admin/crm", label: "Pipeline", icon: "columns", section: "crm", feature: "crm", end: true, keywords: "crm deals affaires opportunités transactions opportunities kanban hubspot zoho صفقات" },
+      { to: "/admin/crm/contacts", label: "Contacts", icon: "team", section: "crm", feature: "crm", keywords: "crm people prospects leads personnes جهات الاتصال" },
+      { to: "/admin/crm/companies", label: "Sociétés", icon: "briefcase", section: "crm", feature: "crm", keywords: "crm companies entreprises accounts شركات" },
+      { to: "/admin/crm/followups", label: "Relances", icon: "bell", section: "crm", feature: "crm", keywords: "crm follow-ups tasks reminders rappels tâches متابعة", badge: "crm_tasks" },
+      { to: "/admin/crm/reports", label: "Rapports CRM", icon: "pie", section: "crm", feature: "crm", keywords: "crm reports forecast prévision win rate تقارير" },
     ],
   },
   {
@@ -116,6 +127,7 @@ export const NAV: NavGroup[] = [
     id: "marketing",
     title: "Marketing & SEO",
     items: [
+      { to: "/admin/social", label: "Réseaux sociaux", icon: "share", section: "social", feature: "social", keywords: "social media facebook instagram linkedin tiktok youtube publish post schedule publier programmer publication نشر منشور" },
       { to: "/admin/seo", label: "SEO", icon: "seo", section: "marketing", feature: "seo", keywords: "meta titles descriptions google audit" },
       { to: "/admin/marketing", label: "Marketing tools", icon: "megaphone", section: "marketing", feature: "marketing", keywords: "google analytics tag manager pixel utm" },
       { to: "/admin/cookies", label: "Cookie banner", icon: "shield", section: "marketing", feature: "offers", keywords: "cookies consent gdpr rgpd privacy tracking pixel analytics" },
@@ -158,10 +170,14 @@ export const NAV: NavGroup[] = [
 export const QUICK_CREATE: NavItem[] = [
   { to: "/admin/sales/invoices/new", label: "Nouvelle facture", icon: "invoice", section: "biz", feature: "biz" },
   { to: "/admin/sales/quotes/new", label: "Nouveau devis", icon: "quote", section: "biz", feature: "biz" },
+  { to: "/admin/sales/clients?new=1", label: "Nouveau client", icon: "clients", section: "biz", feature: "biz" },
   { to: "/admin/purchases/expenses?new=1", label: "Nouvelle dépense", icon: "receipt", section: "biz", feature: "biz" },
   { to: "/admin/sales/payments?new=1", label: "Enregistrer un paiement", icon: "wallet", section: "biz", feature: "biz" },
+  { to: "/admin/crm?new=1", label: "Nouvelle affaire", icon: "columns", section: "crm", feature: "crm" },
+  { to: "/admin/crm/contacts?new=1", label: "Nouveau contact", icon: "team", section: "crm", feature: "crm" },
   { to: "/admin/meetings?new=1", label: "Nouveau rendez-vous", icon: "calendar", section: "biz", feature: "calendar" },
   { to: "/admin/jobs/new", label: "New job opening", icon: "briefcase", section: "careers", feature: "careers" },
+  { to: "/admin/social/new", label: "Nouvelle publication", icon: "share", section: "social", feature: "social" },
   { to: "/admin/posts/new", label: "New blog article", icon: "texts", section: "blog" },
   { to: "/admin/projects/new", label: "New project", icon: "projects", section: "content" },
 ];

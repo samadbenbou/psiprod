@@ -365,6 +365,7 @@ const ACTION_LABEL: Record<string, string> = {
   created: "a créé",
   updated: "a modifié",
   deleted: "a supprimé",
+  scheduled: "a programmé",
   paid: "a enregistré un paiement",
   converted: "a converti",
   sent: "a envoyé",
@@ -407,6 +408,7 @@ const ENTITY_LABEL: Record<string, string> = {
   biz_settings: "les paramètres",
   user: "un utilisateur",
   video: "des vidéos YouTube",
+  social: "une publication sur les réseaux",
 };
 
 function activityLink(a: Activity): string | null {
@@ -439,6 +441,8 @@ function activityLink(a: Activity): string | null {
       return a.entity_id ? `/admin/tickets?id=${a.entity_id}` : null;
     case "biz_settings":
       return "/admin/business-settings";
+    case "social":
+      return a.entity_id ? `/admin/social/${a.entity_id}` : "/admin/social?tab=accounts";
     case "user":
       return "/admin/users";
     default:

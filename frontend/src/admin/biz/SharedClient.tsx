@@ -5,7 +5,7 @@ import { preferredLang } from "../../lib/i18n";
 import { intlPhone } from "../../lib/phone";
 import { PhoneInput } from "../../components/PhoneInput";
 import { ClientCardView } from "./ClientCardView";
-import { COMPANY_FIELDS, CONTACT_FIELDS, FULL_NAME, fieldLabel, isId, legalFields, type ClientField, type ClientInfo } from "./client-fields";
+import { COMPANY_FIELDS, CONTACT_FIELDS, FULL_NAME, fieldLabel, isId, legalFields, type ClientField, type ClientInfo, websiteText, websiteUrl } from "./client-fields";
 import { CountryOptions, checkId, countryCode, countryName, formatId, idFields, idHint, idLines, storedCountry } from "./company-ids";
 import type { DocLang } from "./doc-i18n";
 import { PaperStage, paperFont, type PaperBiz } from "./paper";
@@ -44,7 +44,7 @@ const UI = {
 };
 const LANGS: [DocLang, string][] = [["fr", "FR"], ["ar", "العربية"], ["en", "EN"]];
 /** Numbers and addresses read left to right, in Arabic too. */
-const LTR = new Set<ClientField>(["email", "phone", "ice", "rc", "if_number", "tp_number", "cnss_number", "vat_number", "site_number"]);
+const LTR = new Set<ClientField>(["email", "website", "phone", "ice", "rc", "if_number", "tp_number", "cnss_number", "vat_number", "site_number"]);
 
 function Shell({ lang, setLang, biz, children }: { lang: DocLang; setLang: (l: DocLang) => void; biz: PaperBiz; children: ReactNode }) {
   return (
@@ -95,7 +95,7 @@ function vcard(c: ClientInfo, lang: DocLang) {
   const ids = idLines(c, lang);
   return [
     "BEGIN:VCARD", "VERSION:3.0", `N:${e(c.contact_name || c.name)};;;;`, `FN:${e(c.contact_name || c.name)}`,
-    org && `ORG:${e(c.name)}`, c.phone && `TEL;TYPE=WORK,VOICE:${e(c.phone)}`, c.email && `EMAIL;TYPE=WORK:${e(c.email)}`,
+    org && `ORG:${e(c.name)}`, c.phone && `TEL;TYPE=WORK,VOICE:${e(c.phone)}`, c.email && `EMAIL;TYPE=WORK:${e(c.email)}`, websiteUrl(c.website) && `URL:${websiteUrl(c.website)}`,
     (c.address || c.city || c.country) && `ADR;TYPE=WORK:;;${e(c.address)};${e(c.city)};;;${e(c.country)}`,
     ids.length > 0 && `NOTE:${e(ids.map((x) => `${x.label}: ${x.value}`).join(" - "))}`, "END:VCARD",
   ].filter(Boolean).join("\r\n");
@@ -128,7 +128,7 @@ function Card({ data, lang }: { data: Extract<ClientPayload, { kind: "client" }>
               <div className="min-w-0 flex-1">
                 <dt className="text-sm text-[#71717a]">{fieldLabel(c, k, lang)}</dt>
                 <dd className="mt-0.5 break-words font-semibold">
-                  <bdi>{k === "email" ? <a href={`mailto:${c.email}`}>{c.email}</a> : k === "phone" ? <a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a> : k === "country" ? countryName(c.country, lang) : isId(k) ? formatId(k, c[k]!) : c[k]}</bdi>
+                  <bdi>{k === "email" ? <a href={`mailto:${c.email}`}>{c.email}</a> : k === "phone" ? <a href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a> : k === "website" && websiteUrl(c.website) ? <a href={websiteUrl(c.website)} target="_blank" rel="noreferrer nofollow">{websiteText(c.website!)}</a> : k === "country" ? countryName(c.country, lang) : isId(k) ? formatId(k, c[k]!) : c[k]}</bdi>
                 </dd>
               </div>
               {LTR.has(k) && (
@@ -177,7 +177,7 @@ function Card({ data, lang }: { data: Extract<ClientPayload, { kind: "client" }>
 /** Identifiers asked at the end, among the optional details. */
 const SECONDARY: ClientField[] = ["rc_court", "tp_number", "cnss_number"];
 const EMPTY: Record<ClientField, string> = {
-  name: "", contact_name: "", email: "", phone: "", address: "", city: "", country: "", legal_form: "", capital: "", activity: "",
+  name: "", contact_name: "", email: "", website: "", phone: "", address: "", city: "", country: "", legal_form: "", capital: "", activity: "",
   ice: "", if_number: "", rc: "", rc_court: "", tp_number: "", cnss_number: "", vat_number: "", site_number: "",
 };
 
@@ -248,7 +248,7 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
             id={`cf-${k}`}
             type={o.type || "text"}
             dir={LTR.has(k) ? "ltr" : undefined}
-            inputMode={["ice", "tp_number", "cnss_number"].includes(k) ? "numeric" : undefined}
+            inputMode={k === "website" ? "url" : ["ice", "tp_number", "cnss_number"].includes(k) ? "numeric" : undefined}
             value={f[k]}
             onChange={(e) => {
               setF((x) => ({ ...x, [k]: e.target.value }));
@@ -298,6 +298,7 @@ function Form({ initial, lang, token, onSent }: { initial: ClientInfo | null; la
         {company && field("contact_name")}
         {field("phone", { type: "tel", required: true })}
         {field("email", { type: "email", required: true })}
+        {field("website", { wide: true })}
         {field("address", { wide: true })}
         {field("city")}
       </div>
