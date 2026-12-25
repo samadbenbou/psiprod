@@ -6,14 +6,14 @@
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { getPool, one, query, ready, rows } from './db.js';
-import { colleagues } from './people.js';
+import { colleagues, staffIds } from './people.js';
 import { fail, isEmail, str } from './http.js';
 import { DAY, DEFAULT_TZ, MINUTE, cleanRule, dbTime, expand, holidays, isTimeZone, isoWall, parseWall, ruleUntil, seriesEnd, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, downloadIcs, parseIcs } from './calendar-ics.js';
 import { meetReady, syncGoogle, syncGoogleEvents, useMeet } from './google.js';
 import { calendarMailReady, deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 
-/** @typedef {{ id: number, email: string, display_name: string, role: string, boss?: boolean }} Account */
+/** @typedef {{ id: number, email: string, display_name: string, role: string, boss?: boolean, staff?: number[] }} Account */
 /** @typedef {'owner' | 'write' | 'read' | 'freebusy'} Access */
 
 export const newToken = () => crypto.randomBytes(24).toString('base64url');
@@ -153,11 +153,20 @@ export async function withDetails(list) {
 export const FOR_ME = (/** @type {number} */ n) => `(cardinality(e.people) = 0 OR $${n} = ANY(e.people) OR e.account_id = $${n})`;
 
 /**
+ * Before accessTo() on tasks: an administrator also sees, without changing them, the tasks the others add for themselves (not those marked private).
+ * The calendar does not ask for it, so these tasks are only on the Tasks page. @param {Account} me
+ */
+export async function followStaff(me) {
+  if (me.boss) me.staff ??= await staffIds();
+}
+
+/**
  * What an account may do with an event. Only administrators (`boss`) change team tasks; the others see those that are for them and tick them.
  * @param {any} r @param {Account} me @param {Access | undefined} access that of its calendar @returns {Access | undefined} undefined: not for this account
  */
 export function accessTo(r, me, access) {
-  if (r.kind !== 'task' || !r.team) return access;
+  if (r.kind !== 'task') return access;
+  if (!r.team) return (!access || access === 'freebusy') && !r.is_private && me.staff?.includes(r.account_id) ? 'read' : access;
   if (me.boss) return access === 'owner' ? 'owner' : 'write';
   return !r.people.length || r.people.includes(me.id) || r.account_id === me.id ? 'read' : undefined;
 }
@@ -280,17 +289,17 @@ export async function listEvents(me, from, to, lang) {
  * @param {Account} me
  */
 export async function listTasks(me) {
-  const calendars = await calendarsOf(me);
+  const [calendars] = await Promise.all([calendarsOf(me), followStaff(me)]);
   const access = new Map(calendars.map((k) => [k.id, /** @type {Access} */ (k.access)]));
   const home = calendars.find((k) => k.is_default)?.id;
   const list = await withDetails(
     await rows(
-      `SELECT e.* FROM cal_events e WHERE e.kind = 'task' AND e.status <> 'cancelled' AND (e.calendar_id = ANY($1) OR e.team)
+      `SELECT e.* FROM cal_events e WHERE e.kind = 'task' AND e.status <> 'cancelled' AND (e.calendar_id = ANY($1) OR e.team OR (e.account_id = ANY($3) AND NOT e.is_private))
           AND (CASE WHEN e.rrule IS NOT NULL THEN e.series_end IS NULL OR e.series_end >= $2::timestamp
                     WHEN e.recurring_id IS NOT NULL THEN e.end_at >= $2::timestamp
                     WHEN e.done THEN e.updated_at >= LOCALTIMESTAMP(0) - INTERVAL '30 days' ELSE true END)
         ORDER BY e.done, e.end_at LIMIT 500`,
-      [[...access.keys()], dbTime(Date.now() - DAY)],
+      [[...access.keys()], dbTime(Date.now() - DAY), me.staff ?? []],
     ),
   );
   /** @type {any[]} */

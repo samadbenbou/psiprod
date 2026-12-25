@@ -116,6 +116,9 @@ export const useT = translator({
   // Tasks page
   "Language, theme and notifications": ["Langue, thème et notifications", "اللغة والمظهر والإشعارات"],
   Tasks: ["Tâches", "المهام"],
+  "Whose tasks": ["Tâches de qui", "مهام من"],
+  "{name} has no task to do.": ["{name} n’a aucune tâche à faire.", "لا توجد مهام على {name}."],
+  "Administrators see your tasks too.": ["Les administrateurs voient aussi vos tâches.", "يرى المسؤولون مهامك أيضاً."],
   "All tasks": ["Toutes", "الكل"],
   "For me": ["Pour moi", "مهامي"],
   Late: ["En retard", "متأخرة"],

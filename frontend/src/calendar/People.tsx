@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Photo } from "../components/Photo";
 import { useMyPhoto } from "../lib/my-admin";
 import { cn } from "../lib/utils";
@@ -30,6 +31,24 @@ export function PeopleLine({ people, size = "h-5 w-5 text-[10px]" }: { people: P
       </span>
       <span className="truncate" title={names.join(", ")}>{names.length > 2 ? `${names[0]} +${names.length - 1}` : names.join(", ")}</span>
     </span>
+  );
+}
+
+/** Administrators: whose tasks are shown. One line that slides; `counts` is what each one has left to do. */
+export function PersonFilter({ people, value, counts, total, onChange }: { people: Person[]; value: number | null; counts: Map<number, number>; total: number; onChange: (v: number | null) => void }) {
+  const t = useT();
+  const chip = (id: number | null, label: string, photo: ReactNode, n: number) => (
+    <button key={id ?? 0} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={cn("flex h-10 shrink-0 items-center gap-2 rounded-full border pe-3.5 ps-1 text-[13px] font-medium", value === id ? "border-brand bg-brand/10 text-brand-600" : "border-fg/10 text-fg/75 hover:bg-fg/[0.04]")}>
+      {photo}
+      <span className="max-w-40 truncate">{label}</span>
+      {n > 0 && <span className="text-xs tabular-nums text-fg/60">{n}</span>}
+    </button>
+  );
+  return (
+    <div role="group" aria-label={t("Whose tasks")} className="flex min-w-0 gap-2 overflow-x-auto">
+      {chip(null, t("Everyone"), <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-fg/[0.08]"><I n="users" className="h-4 w-4" /></span>, total)}
+      {people.map((p) => chip(p.id, nameOf(p), <PersonPhoto person={p} className="h-8 w-8 text-[13px]" />, counts.get(p.id) ?? 0))}
+    </div>
   );
 }
 

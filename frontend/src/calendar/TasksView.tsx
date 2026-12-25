@@ -7,13 +7,16 @@ import { Button, Modal, Notice, Spinner } from "../suite/ui";
 import { ChecklistView } from "./Checklist";
 import { errorText } from "./form";
 import { CalIcon } from "./icons";
-import { PeopleLine } from "./People";
+import { PeopleLine, PersonFilter, nameOf } from "./People";
 import { place, type Placed } from "./layout";
 import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, fmt, hm, startOfDay } from "./time";
 import { taskPrefs } from "./task-prefs";
 import type { CalItem, Calendar, Person, Step } from "./types";
+
+/** A task of this person: given to them, to the whole team, or added for themselves. The same ones as on their own page. */
+const isOf = (e: Placed, id: number) => (e.team ? !e.people?.length || e.people.includes(id) : e.organizer?.id === id);
 
 const dueDay = (e: Placed) => (e.all_day ? e.to - DAY : startOfDay(e.from));
 
@@ -24,6 +27,8 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
   const [items, setItems] = useState<CalItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [showDone, setShowDone] = useState(() => taskPrefs().done);
+  /** Administrators: only the tasks of this person. */
+  const [who, setWho] = useState<number | null>(null);
   const [busy, setBusy] = useState<{ task: number; step: number } | null>(null);
   /** Ids ticked for deletion; null when nothing is being selected. */
   const [picked, setPicked] = useState<Set<number> | null>(null);
@@ -60,9 +65,15 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
     setBusy(null);
   };
 
+  // A hidden calendar hides its events, not what is left to do.
+  const placed = useMemo(() => place(items ?? [], calendars.map((c) => ({ ...c, visible: true })), tz), [items, calendars, tz]);
+  const others = useMemo(() => (boss ? people.filter((p) => p.id !== user.id) : []), [boss, people, user.id]);
+  const person = mine ? undefined : others.find((p) => p.id === who);
+  const left = useMemo(() => placed.filter((e) => !e.done), [placed]);
+  const counts = useMemo(() => new Map(others.map((p) => [p.id, left.filter((e) => isOf(e, p.id)).length])), [others, left]);
+
   const groups = useMemo(() => {
-    // A hidden calendar hides its events, not what is left to do.
-    const all = place(items ?? [], calendars.map((c) => ({ ...c, visible: true })), tz).filter((e) => !mine || (e.team ? e.people?.includes(user.id) || e.checklist?.some((s) => s.assignee_id === user.id) : e.organizer?.id === user.id));
+    const all = placed.filter((e) => (person ? isOf(e, person.id) : !mine || (e.team ? e.people?.includes(user.id) || e.checklist?.some((s) => s.assignee_id === user.id) : e.organizer?.id === user.id)));
     const today = startOfDay(now);
     const open = all.filter((e) => !e.done).sort((a, b) => dueDay(a) - dueDay(b) || a.from - b.from);
     const late = (e: Placed) => !e.recurring && (e.all_day ? dueDay(e) < today : e.to < now);
@@ -72,7 +83,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
       later: open.filter((e) => !late(e) && dueDay(e) > today),
       done: all.filter((e) => e.done).sort((a, b) => dueDay(b) - dueDay(a)),
     };
-  }, [items, calendars, tz, mine, user.id, now]);
+  }, [placed, mine, person, user.id, now]);
 
   const pick = (e: Placed) => {
     // Dimmed while selecting; said in words when it is the first one pressed.
@@ -158,6 +169,11 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
           </Button>
         )}
       </div>
+      {!mine && others.length > 0 && (
+        <div className="shrink-0 border-b border-fg/[0.07] px-3 py-2.5 md:px-6">
+          <PersonFilter people={others} value={person?.id ?? null} counts={counts} total={left.length} onChange={(v) => (setPicked(null), setWho(v))} />
+        </div>
+      )}
       {picked && (
         <div role="toolbar" aria-label={t("Select")} className="fixed inset-x-3 bottom-[calc(var(--app-tabs,env(safe-area-inset-bottom,0px))+12px)] z-[60] mx-auto flex max-w-xl items-center gap-1 rounded-2xl bg-ink p-2 text-white shadow-2xl ring-1 ring-white/10">
           <button type="button" onClick={() => setPicked(null)} aria-label={t("Cancel")} title={t("Cancel")} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white">
@@ -203,7 +219,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
           <div className="py-12 text-center">
             <CalIcon n="tasks" className="mx-auto h-8 w-8 text-fg/40" />
             <p className="mt-3 font-semibold">{t("Nothing left to do")}</p>
-            <p className="mt-1 text-sm text-fg/60">{t(boss ? "Add a task with its checklist: the team is notified and ticks the steps." : "The tasks given to you and your own are shown here.")}</p>
+            <p className="mt-1 text-sm text-fg/60">{person ? t("{name} has no task to do.", { name: nameOf(person) }) : t(boss ? "Add a task with its checklist: the team is notified and ticks the steps." : "The tasks given to you and your own are shown here.")}</p>
           </div>
         )}
         <div>
@@ -307,7 +323,8 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
   const t = useT();
   const locale = LOCALES[useLang()];
   const steps = e.checklist ?? [];
-  const chosen = people.filter((p) => e.people?.includes(p.id));
+  // The task a colleague added alone shows whose it is.
+  const chosen = people.filter((p) => (e.team ? e.people?.includes(p.id) : p.id === e.organizer?.id && p.id !== me));
   const [open, setOpen] = useState(!e.done);
   const day = dueDay(e);
   const today = startOfDay(now);

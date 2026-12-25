@@ -126,6 +126,8 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
           </Group>
         )}
 
+        {!me.user.boss && !secret && <p className="text-xs text-fg/60">{t("Administrators see your tasks too.")}</p>}
+
         <Group label={t("Due date")}>
           <div className="flex gap-2">
             <Input type="date" value={due} onChange={(e) => changeDue(e.target.value)} aria-label={t("Due date")} required className="!w-auto min-w-0 flex-1" />

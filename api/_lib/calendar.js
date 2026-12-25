@@ -36,7 +36,7 @@ import { announce, announceRemoval, markSeen, noticesOf } from './team-notices.j
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
-  COLOR, accessTo, busyTimes, calendarsOf, canCheck, changeEvent, checkTask, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, googleLater, icsOf, insertEvent, listEvents, listTasks, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
+  COLOR, accessTo, busyTimes, calendarsOf, canCheck, changeEvent, checkTask, cleanGuests, cleanReminders, createEvent, defaultCalendar, eventColumns, findConflicts, followStaff, googleLater, icsOf, insertEvent, listEvents, listTasks, newToken, notifyGuests, removeEvent, resourceBusy, runReminders, seriesOf, syncExternal, syncStale,
   teamCalendar, toItem, videoUrl, withDetails,
 } from './calendar-store.js';
 
@@ -201,7 +201,7 @@ function periodOf(q) {
 async function openEvent(me, id) {
   const row = (await withDetails(await rows(`SELECT * FROM cal_events WHERE id = $1 AND status <> 'cancelled'`, [id])))[0];
   if (!row) fail(404, 'not_found');
-  const calendars = await calendarsOf(me);
+  const [calendars] = await Promise.all([calendarsOf(me), row.kind === 'task' && followStaff(me)]);
   const k = calendars.find((x) => x.id === row.calendar_id);
   const invited = row.attendees.some((/** @type {any} */ a) => a.email === me.email);
   const access = /** @type {import('./calendar-store.js').Access} */ (accessTo(row, me, k && k.access !== 'freebusy' ? k.access : invited ? 'read' : k?.access));
