@@ -12,6 +12,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from "react-router";
 import { api, ApiError } from "../lib/api";
 import { setBadge } from "../lib/badges";
+import { swipeAway } from "../lib/swipe-away";
 import { cn } from "../lib/utils";
 import { useAdmin } from "./context";
 import { URGENT_BADGES, waiting, type NavBadge } from "./nav";
@@ -380,6 +381,7 @@ function NotificationToast({ n, onOpen, onClose }: { n: Toast; onOpen: () => voi
       onMouseLeave={() => setHover(false)}
       className="pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-2xl border border-fg/10 bg-surface text-fg shadow-2xl shadow-ink/15"
       role="alert"
+      {...swipeAway(onClose)}
     >
       <button type="button" onClick={onOpen} className="flex w-full items-start gap-3 p-3.5 pe-10 text-start">
         <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", k.tone)}>

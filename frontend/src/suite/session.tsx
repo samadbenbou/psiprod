@@ -4,6 +4,7 @@ import { ApiError, api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { syncPush } from "../lib/push";
 import { useSplash } from "../lib/splash";
+import { swipeAway } from "../lib/swipe-away";
 import { cn } from "../lib/utils";
 import { LogoMark } from "../components/Logo";
 import { I } from "./icons";
@@ -196,7 +197,7 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
           <PhotosCtx.Provider value={account?.photos ?? NO_PHOTOS}>{children}</PhotosCtx.Provider>
           {message && (
             <div className="pointer-events-none fixed inset-x-0 top-3 z-[200] flex justify-center px-4">
-              <div key={message.id} role="status" className={cn("toast-in flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white shadow-xl", message.tone === "ok" ? "bg-[#2f3036]" : "bg-[#c02626]")}>
+              <div key={message.id} role="status" {...swipeAway(() => setMessage((m) => (m?.id === message.id ? null : m)), { tap: true })} className={cn("toast-in pointer-events-auto flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm text-white shadow-xl", message.tone === "ok" ? "bg-[#2f3036]" : "bg-[#c02626]")}>
                 <I n={message.tone === "ok" ? "check" : "alert"} className="h-4 w-4 shrink-0" />
                 {message.text}
               </div>

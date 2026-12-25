@@ -12,6 +12,10 @@ const SW = "/mail-sw.js";
 /** First version of the Android app that contains the Firebase file: registering without it would close the app. */
 const NATIVE_SINCE = "1.2.0";
 const NATIVE_KEY = "psi_push_token";
+/** The person turned the notifications of this browser on. iPhones sometimes lose the subscription without telling: it is then renewed. */
+const WANTED_KEY = "psi_push_on";
+/** Sent to the window when notifications come back by themselves. */
+export const PUSH_CHANGED = "psi-push-changed";
 
 export const pushSupported = () => !isNative && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 
@@ -39,7 +43,8 @@ export async function pushEnabled() {
   return !!(await subscription());
 }
 
-const save = (address: { endpoint: string; p256dh: string; auth: string } | { token: string; platform: string }) => api("push", { method: "POST", json: { ...address, app: inApp, lang: uiLang() } });
+/** `gone`: the push service told the server that this address no longer exists. */
+const save = (address: { endpoint: string; p256dh: string; auth: string } | { token: string; platform: string }) => api<{ gone?: boolean }>("push", { method: "POST", json: { ...address, app: inApp, lang: uiLang() } });
 
 async function saveNative(token: string) {
   const { Capacitor } = await import("@capacitor/core");
@@ -93,20 +98,52 @@ export async function enablePush() {
     return;
   }
   if ((await Notification.requestPermission()) !== "granted") throw new Error("denied");
+  await subscribe(await prepare());
+}
+
+async function prepare() {
   const { public_key } = await api<Config>("push");
   await navigator.serviceWorker.register(SW);
   const reg = await navigator.serviceWorker.ready;
-  const key = Uint8Array.from(atob(public_key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  return { reg, key: Uint8Array.from(atob(public_key.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)) };
+}
+
+async function subscribe({ reg, key }: Awaited<ReturnType<typeof prepare>>) {
+  const make = () => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  let sub = await make();
   try {
-    await saveWeb(sub);
+    if ((await saveWeb(sub)).gone) {
+      await sub.unsubscribe();
+      sub = await make();
+      await saveWeb(sub);
+    }
   } catch (e) {
     await sub.unsubscribe();
     throw e;
   }
+  localStorage.setItem(WANTED_KEY, "1");
+}
+
+let renewing = false;
+/** The subscription was lost although notifications are still allowed. Safari only gives a new one after a touch: the next one is used. */
+async function renew() {
+  if (renewing) return;
+  renewing = true;
+  try {
+    const ready = await prepare();
+    try {
+      await subscribe(ready);
+    } catch {
+      await new Promise<void>((resolve, reject) => document.addEventListener("click", () => void subscribe(ready).then(resolve, reject), { once: true, capture: true }));
+    }
+    window.dispatchEvent(new Event(PUSH_CHANGED));
+  } finally {
+    renewing = false;
+  }
 }
 
 export async function disablePush() {
+  localStorage.removeItem(WANTED_KEY);
   const address = await addressOf();
   if (!address) return;
   await api("push/remove", { method: "POST", json: { address } }).catch(() => {});
@@ -119,15 +156,23 @@ export async function disablePush() {
 
 /** Sends one notification to this device. False when it could not leave the server. */
 export async function testPush() {
+  const send = async () => (await api<{ sent: boolean }>("push/test", { method: "POST", json: { address: await addressOf() } })).sent;
   await syncPush();
-  return (await api<{ sent: boolean }>("push/test", { method: "POST", json: { address: await addressOf() } })).sent;
+  if (await send()) return true;
+  // The server has just learned that the address is dead: a second try with a new one.
+  if (isNative) return false;
+  await subscribe(await prepare());
+  return send();
 }
 
 const addressOf = async () => (isNative ? nativeToken() : pushSupported() ? (await subscription())?.endpoint : null);
 
 /** After a sign-in, and each time the app opens: the device follows the sessions open on it. */
 export async function syncPush() {
-  if (!(await pushEnabled())) return;
+  if (!(await pushEnabled())) {
+    if (pushSupported() && Notification.permission === "granted" && localStorage.getItem(WANTED_KEY)) await renew();
+    return;
+  }
   if (isNative) {
     await createChannels();
     const token = await register(); // Firebase changes it from time to time
@@ -136,7 +181,11 @@ export async function syncPush() {
     return;
   }
   const sub = await subscription();
-  if (sub) await saveWeb(sub);
+  if (!sub) return;
+  localStorage.setItem(WANTED_KEY, "1");
+  if (!(await saveWeb(sub)).gone) return;
+  await sub.unsubscribe();
+  await renew();
 }
 
 /** Before signing out. In the mobile app the other session keeps its notifications. */

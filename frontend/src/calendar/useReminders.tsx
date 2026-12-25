@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { I } from "../suite/icons";
 import { IconButton } from "../suite/ui";
+import { swipeAway } from "../lib/swipe-away";
 import { useSuite } from "../suite/session";
 import { leadText } from "./form";
 import { useT } from "./strings";
@@ -66,7 +67,7 @@ export function useReminders(me: Me, version: number) {
   return (
     <div className="fixed bottom-4 end-4 z-[55] w-[min(20rem,calc(100vw-2rem))] space-y-2" role="alert">
       {shown.map((d) => (
-        <div key={d.id} className="flex items-start gap-3 rounded-2xl border border-fg/[0.14] bg-raised p-3 text-sm text-fg shadow-2xl">
+        <div key={d.id} {...swipeAway(() => setShown((x) => x.filter((y) => y.id !== d.id)), { down: true })} className="flex items-start gap-3 rounded-2xl border border-fg/[0.14] bg-raised p-3 text-sm text-fg shadow-2xl">
           <I n="bell" className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{d.title}</p>

@@ -277,6 +277,7 @@ const TEST = { fr: 'Les notifications arrivent bien sur cet appareil.', en: 'Not
 /** @param {Device[]} devices @param {(lang: Device['lang']) => Note} noteFor @returns {Promise<number>} how many the push services accepted */
 async function deliver(devices, noteFor) {
   let sent = 0;
+  let gone = 0;
   await Promise.all(
     devices.map(async (d) => {
       const raw = noteFor(d.lang);
@@ -285,12 +286,19 @@ async function deliver(devices, noteFor) {
         const exists = d.kind === 'fcm' ? await sendFirebase(d.address, note) : d.kind === 'apn' ? await sendApple(d.address, note) : await sendWebPush(d.address, encryptPush(JSON.stringify({ ...note, app: d.in_app }), d));
         if (exists === 'refused') return;
         if (exists) sent++;
-        else await query('DELETE FROM push_devices WHERE id = $1', [d.id]);
+        else {
+          gone++;
+          // A browser can keep a dead address for ever. The row stays, for nobody and without its keys, so that the browser is told to ask for a new one.
+          if (d.kind === 'web') await query(`UPDATE push_devices SET account_id = NULL, account_key = '', user_id = NULL, user_key = '', p256dh = '', auth = '' WHERE id = $1`, [d.id]);
+          else await query('DELETE FROM push_devices WHERE id = $1', [d.id]);
+        }
       } catch (e) {
         console.error('PSIPROD push failed:', /** @type {Error} */ (e)?.message);
       }
     }),
   );
+  // Tells "no device" from "accepted but not shown by the phone". Nothing about who or what.
+  console.log(`PSIPROD push: ${devices.length} device(s), ${sent} accepted, ${gone} gone`);
   return sent;
 }
 
@@ -344,7 +352,7 @@ const USER_KEY = (/** @type {string} */ t) => `md5(${t}.password_hash || ':' || 
 
 /**
  * GET  /api/push           { public_key, firebase, apple }
- * POST /api/push           { endpoint, p256dh, auth } or { token, platform }, + { lang, app }: this device receives notifications for the sessions open on it
+ * POST /api/push           { endpoint, p256dh, auth } or { token, platform }, + { lang, app }: this device receives notifications for the sessions open on it; { gone: true } when the push service no longer knows this address: ask the browser for a new one
  * POST /api/push/leave     { address, from: 'mail' | 'admin' }: before signing out of one of them
  * POST /api/push/remove    { address }
  * POST /api/push/test      { address }: sends one notification to this device; { sent: false } when it could not leave
@@ -385,6 +393,7 @@ export async function pushRoute(req, res, seg, method, sessions) {
   const [p256dh, auth] = kind === 'web' ? [str(input.p256dh), str(input.auth)] : ['', ''];
   const valid = kind === 'apn' ? /^[0-9a-f]{64,200}$/i.test(address) : kind === 'fcm' ? /^[\w:-]{20,4096}$/.test(address) : validEndpoint(address) && Buffer.from(p256dh, 'base64url').length === 65 && Buffer.from(auth, 'base64url').length === 16;
   if (!valid) fail(422, 'push_not_supported');
+  if (kind === 'web' && (await one(`SELECT 1 AS ok FROM push_devices WHERE address = $1 AND kind = 'web' AND p256dh = ''`, [address]))) return sendJson(res, 200, { ok: false, gone: true });
   const lang = ['fr', 'en', 'ar'].includes(str(input.lang)) ? str(input.lang) : 'fr';
   await query(
     `INSERT INTO push_devices (kind, address, p256dh, auth, lang, in_app, account_id, account_key, user_id, user_key)
