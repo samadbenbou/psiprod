@@ -69,9 +69,15 @@ async function profile() {
   return str((p || (await zernio('/profiles', { method: 'POST', key: 'psiprod-profile', json: { name: 'PSIPROD' } }))).id);
 }
 
-/** Opens a sign-in at the network. Pages are chosen on Zernio's screen, then the person comes back to `redirectUrl`; without one, Zernio shows the result. @param {Network} network @param {string} [redirectUrl] */
-export async function openConnection(network, redirectUrl) {
-  const c = await zernio('/connections', { method: 'POST', json: { platform: network, profileId: await profile(), ...(redirectUrl ? { redirectUrl, hostedSelection: true } : {}) } });
+/**
+ * Opens a sign-in at the network. Pages are chosen on Zernio's screen, then the person comes back to `redirectUrl`; without one, Zernio shows the result.
+ * Instagram: `pages` lists the professional accounts linked to the person's Facebook pages; without it, Instagram asks for the account
+ * instead of taking the one already open in the browser, often a personal one.
+ * @param {Network} network @param {{ redirectUrl?: string, pages?: boolean }} o
+ */
+export async function openConnection(network, { redirectUrl, pages }) {
+  const instagram = network !== 'instagram' ? {} : pages ? { loginMethod: 'facebook_login' } : { forceReauth: true };
+  const c = await zernio('/connections', { method: 'POST', json: { platform: network, profileId: await profile(), ...instagram, ...(redirectUrl ? { redirectUrl, hostedSelection: true } : {}) } });
   // An account that was only switched off comes back at once, without a sign-in.
   return { id: str(c.id), url: str(c.authUrl) || redirectUrl || '' };
 }

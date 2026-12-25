@@ -514,11 +514,6 @@
   "en": "Which accounts should PSIPROD use?",
   "ar": "ما الحسابات التي تريد استعمالها في PSIPROD؟"
  },
- "L’équipe marketing pourra publier sur les comptes cochés. Les autres sont oubliés.": {
-  "fr": "L’équipe marketing pourra publier sur les comptes cochés. Les autres sont oubliés.",
-  "en": "The marketing team will be able to publish on the ticked accounts. The others are forgotten.",
-  "ar": "سيتمكن فريق التسويق من النشر على الحسابات المحددة. أما الأخرى فلا تُحفظ."
- },
  "déjà connecté": {
   "fr": "déjà connecté",
   "en": "already connected",
@@ -964,11 +959,6 @@
   "en": "Open {network}",
   "ar": "فتح {network}"
  },
- "La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici : le compte s’ajoute tout seul.": {
-  "fr": "La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici : le compte s’ajoute tout seul.",
-  "en": "The sign-in opens in your browser. Once done, come back here: the account is added by itself.",
-  "ar": "يُفتح تسجيل الدخول في متصفحك. عند الانتهاء ارجع إلى هنا: يُضاف الحساب تلقائياً."
- },
  "En attente de la connexion…": {
   "fr": "En attente de la connexion…",
   "en": "Waiting for the sign-in…",
@@ -1008,5 +998,80 @@
   "fr": "YouTube a supprimé les stories : les Shorts les remplacent. Une vidéo verticale ou carrée de 3 minutes au plus devient un Short toute seule.",
   "en": "YouTube removed stories: Shorts replace them. A vertical or square video of 3 minutes or less becomes a Short by itself.",
   "ar": "ألغى يوتيوب القصص وحلّت محلها Shorts. كل فيديو عمودي أو مربع لا يتجاوز 3 دقائق يصبح Short تلقائياً."
+ },
+ "La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici pour confirmer le compte.": {
+  "fr": "La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici pour confirmer le compte.",
+  "en": "The sign-in opens in your browser. When it is done, come back here to confirm the account.",
+  "ar": "يُفتح تسجيل الدخول في متصفحك. عند الانتهاء، ارجع إلى هنا لتأكيد الحساب."
+ },
+ "Cochez les bons comptes : l’équipe marketing pourra y publier. Les autres ne sont pas connectés.": {
+  "fr": "Cochez les bons comptes : l’équipe marketing pourra y publier. Les autres ne sont pas connectés.",
+  "en": "Tick the right accounts: the marketing team will be able to publish on them. The others are not connected.",
+  "ar": "ضع علامة على الحسابات الصحيحة: سيتمكن فريق التسويق من النشر عليها. أما البقية فلن يتم ربطها."
+ },
+ "Ce n’est pas le bon compte ? En choisir un autre": {
+  "fr": "Ce n’est pas le bon compte ? En choisir un autre",
+  "en": "Not the right account? Choose another one",
+  "ar": "ليس الحساب الصحيح؟ اختر حسابًا آخر"
+ },
+ "Connectez-vous avec le compte qui gère vos pages : la liste de ces pages s’affiche et vous choisissez laquelle connecter.": {
+  "fr": "Connectez-vous avec le compte qui gère vos pages : la liste de ces pages s’affiche et vous choisissez laquelle connecter.",
+  "en": "Sign in with the account that manages your pages: the list of these pages appears and you choose which one to connect.",
+  "ar": "سجّل الدخول بالحساب الذي يدير صفحاتك: ستظهر قائمة هذه الصفحات وتختار الصفحة التي تريد ربطها."
+ },
+ "Comment voulez-vous choisir le compte Instagram ?": {
+  "fr": "Comment voulez-vous choisir le compte Instagram ?",
+  "en": "How do you want to choose the Instagram account?",
+  "ar": "كيف تريد اختيار حساب إنستغرام؟"
+ },
+ "Google vous demande quel compte, puis quelle chaîne utiliser : choisissez ceux de l’entreprise.": {
+  "fr": "Google vous demande quel compte, puis quelle chaîne utiliser : choisissez ceux de l’entreprise.",
+  "en": "Google asks which account, then which channel to use: choose the company’s.",
+  "ar": "يسألك Google عن الحساب ثم عن القناة: اختر حساب الشركة وقناتها."
+ },
+ "Connectez-vous, puis choisissez la page de l’entreprise ou votre profil.": {
+  "fr": "Connectez-vous, puis choisissez la page de l’entreprise ou votre profil.",
+  "en": "Sign in, then choose the company page or your profile.",
+  "ar": "سجّل الدخول، ثم اختر صفحة الشركة أو ملفك الشخصي."
+ },
+ "TikTok prend le compte déjà ouvert dans votre navigateur. Si c’est un compte personnel, ouvrez d’abord TikTok et passez au compte de l’entreprise.": {
+  "fr": "TikTok prend le compte déjà ouvert dans votre navigateur. Si c’est un compte personnel, ouvrez d’abord TikTok et passez au compte de l’entreprise.",
+  "en": "TikTok takes the account already open in your browser. If it is a personal one, open TikTok first and switch to the company account.",
+  "ar": "يستخدم TikTok الحساب المفتوح حاليًا في متصفحك. إذا كان حسابًا شخصيًا، فافتح TikTok أولًا وانتقل إلى حساب الشركة."
+ },
+ "Choisir dans la liste": {
+  "fr": "Choisir dans la liste",
+  "en": "Choose from the list",
+  "ar": "الاختيار من القائمة"
+ },
+ "Les comptes Instagram professionnels liés à vos pages Facebook s’affichent, et vous cochez le bon.": {
+  "fr": "Les comptes Instagram professionnels liés à vos pages Facebook s’affichent, et vous cochez le bon.",
+  "en": "The professional Instagram accounts linked to your Facebook pages appear, and you tick the right one.",
+  "ar": "تظهر حسابات إنستغرام الاحترافية المرتبطة بصفحاتك على فيسبوك، وتضع علامة على الحساب الصحيح."
+ },
+ "Entrer un compte précis": {
+  "fr": "Entrer un compte précis",
+  "en": "Enter a specific account",
+  "ar": "إدخال حساب محدد"
+ },
+ "Instagram demande le nom et le mot de passe : ceux du compte de l’entreprise, pas du personnel.": {
+  "fr": "Instagram demande le nom et le mot de passe : ceux du compte de l’entreprise, pas du personnel.",
+  "en": "Instagram asks for the name and password: those of the company account, not the personal one.",
+  "ar": "يطلب إنستغرام الاسم وكلمة المرور: أدخل بيانات حساب الشركة، وليس الحساب الشخصي."
+ },
+ "Changer de compte TikTok": {
+  "fr": "Changer de compte TikTok",
+  "en": "Switch TikTok account",
+  "ar": "تغيير حساب TikTok"
+ },
+ "Rien n’est connecté tout de suite : vous verrez d’abord le nom et la photo du compte pour confirmer.": {
+  "fr": "Rien n’est connecté tout de suite : vous verrez d’abord le nom et la photo du compte pour confirmer.",
+  "en": "Nothing is connected right away: you first see the name and picture of the account, to confirm.",
+  "ar": "لا يتم ربط أي شيء على الفور: سترى أولًا اسم الحساب وصورته لتأكيده."
+ },
+ "Continuer": {
+  "fr": "Continuer",
+  "en": "Continue",
+  "ar": "متابعة"
  }
 }

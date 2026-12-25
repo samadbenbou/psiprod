@@ -83,6 +83,22 @@ const redirectUri = (req) => `${originOf(req)}/admin/social/connect`;
 /** @type {Record<string, string>} */
 const CONNECT_ERRORS = { permissions: 'social_permissions', zernio_refused: 'social_refused', zernio_expired: 'social_expired', zernio_limit: 'social_zernio_limit', zernio_key: 'social_zernio_key' };
 
+/** Forgets the accounts this person signed in with but did not choose, and those nobody chose for a day. @param {{ name: string }} me @param {number[]} [but] */
+async function forgetUnchosen(me, but = []) {
+  const left = await rows(`SELECT id, token FROM social_accounts WHERE status = 'new' AND (connected_by = $1 OR connected_at < LOCALTIMESTAMP(0) - INTERVAL '1 day') AND NOT (id = ANY($2))`, [clip(me.name, 120), but]);
+  for (const a of left) {
+    const token = await unseal(a.token);
+    try {
+      if (isZernio(token)) await disconnect(token);
+      await query(`DELETE FROM social_accounts WHERE id = $1 AND status = 'new'`, [a.id]);
+    } catch (e) {
+      if (!(e instanceof NetworkError)) throw e;
+      // Stays hidden, and is closed the next time.
+      console.error('PSIPROD Zernio account not closed:', e.message);
+    }
+  }
+}
+
 /** @param {{ id: number, name: string }} me @param {import('node:http').IncomingMessage} req @param {Record<string, any>} input */
 async function finishConnect(me, req, input) {
   /** @type {any} */
@@ -102,21 +118,22 @@ async function finishConnect(me, req, input) {
   }
   if (zernio) found = found.filter((f) => Object.hasOwn(RULES, f.network));
   if (!found.length) fail(422, 'social_nothing');
-  await query(`DELETE FROM social_accounts WHERE status = 'new'`);
   const ids = [];
   for (const f of found) {
     const r = await query(
-      `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$11,$10)
+      `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'new',$10)
        ON CONFLICT (network, external_id) DO UPDATE SET name = EXCLUDED.name, handle = EXCLUDED.handle, avatar = EXCLUDED.avatar, followers = EXCLUDED.followers, token = EXCLUDED.token,
-         refresh_token = EXCLUDED.refresh_token, expires_at = EXCLUDED.expires_at, status = 'ok', connected_by = EXCLUDED.connected_by, connected_at = LOCALTIMESTAMP(0) RETURNING id`,
-      [f.network, clip(f.external_id, 190), clip(f.name, 190), clip(f.handle, 190), f.avatar, f.followers, await seal(f.tokens.access), f.tokens.refresh ? await seal(f.tokens.refresh) : '', f.tokens.expires_at, clip(me.name, 120),
-        // Through Zernio the pages were already chosen on its screen.
-        zernio ? 'ok' : 'new'],
+         refresh_token = EXCLUDED.refresh_token, expires_at = EXCLUDED.expires_at, status = CASE WHEN social_accounts.status = 'new' THEN 'new' ELSE 'ok' END, connected_by = EXCLUDED.connected_by, connected_at = LOCALTIMESTAMP(0) RETURNING id`,
+      [f.network, clip(f.external_id, 190), clip(f.name, 190), clip(f.handle, 190), f.avatar, f.followers, await seal(f.tokens.access), f.tokens.refresh ? await seal(f.tokens.refresh) : '', f.tokens.expires_at, clip(me.name, 120)],
     );
     ids.push(r.rows[0].id);
   }
-  await logActivity(me, 'updated', 'social', null, [...new Set(found.map((f) => f.network))].join(', '));
-  return { accounts: (await rows('SELECT * FROM social_accounts WHERE id = ANY($1) ORDER BY network, name', [ids])).map((a) => ({ ...accountOut(a), is_new: a.status === 'new' })) };
+  await forgetUnchosen(me, ids);
+  // New ones wait, unseen, until the person says which to use.
+  const accounts = (await rows('SELECT * FROM social_accounts WHERE id = ANY($1) ORDER BY network, name', [ids])).map((a) => ({ ...accountOut(a), is_new: a.status === 'new' }));
+  const again = accounts.filter((a) => !a.is_new);
+  if (again.length) await logActivity(me, 'updated', 'social', null, again.map((a) => `${a.network} ${a.name}`).join(', '));
+  return { accounts };
 }
 
 /* ============================================================ posts */
@@ -469,7 +486,8 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     const p = seg[3] || '';
     if ((await zernioOn()) && Object.hasOwn(RULES, p)) {
       try {
-        const c = await openConnection(/** @type {Network} */ (p), (await jsonBody(req)).app ? undefined : redirectUri(req));
+        const { app, pages } = await jsonBody(req);
+        const c = await openConnection(/** @type {Network} */ (p), { redirectUrl: app ? undefined : redirectUri(req), pages: !!pages });
         return sendJson(res, 200, { url: c.url, state: await seal(JSON.stringify({ u: me.id, p: 'zernio', c: c.id, r: redirectUri(req), t: Date.now() + HOUR })) });
       } catch (e) {
         if (!(e instanceof NetworkError)) throw e;
@@ -487,8 +505,9 @@ export async function socialAdminRoute(req, res, me, seg, method) {
   if (part === 'accounts') {
     if (method === 'PUT' && !seg[3]) {
       const { keep } = await jsonBody(req);
-      await query(`UPDATE social_accounts SET status = 'ok' WHERE status = 'new' AND id = ANY($1)`, [(Array.isArray(keep) ? keep : []).map(Number).filter(Boolean)]);
-      await query(`DELETE FROM social_accounts WHERE status = 'new'`);
+      const kept = (await query(`UPDATE social_accounts SET status = 'ok' WHERE status = 'new' AND id = ANY($1) RETURNING network, name`, [(Array.isArray(keep) ? keep : []).map(Number).filter(Boolean)])).rows;
+      if (kept.length) await logActivity(me, 'updated', 'social', null, kept.map((a) => `${a.network} ${a.name}`).join(', '));
+      await forgetUnchosen(me);
       return sendJson(res, 200, { accounts: await accountsAll() });
     }
     if (method === 'DELETE' && id) {

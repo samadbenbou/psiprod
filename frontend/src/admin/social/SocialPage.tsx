@@ -12,6 +12,7 @@ import { MediaThumb } from "../media";
 import { useRowSelect } from "../select";
 import { Button, Card, Empty, Icon, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { draftSaved } from "./autosave";
+import { CHOOSE_TEXT, CHOOSE_TITLE, ChooseAccounts, keepAccounts } from "./ChooseAccounts";
 import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";
@@ -396,12 +397,73 @@ function ZernioKey({ onSaved }: { onSaved: () => Promise<void> }) {
   );
 }
 
-type Beside = { network: string; url: string; state: string };
+/** Which account each network connects, told before the sign-in: some take the one already open in the browser. */
+const WHICH: Record<string, string> = {
+  facebook: "Connectez-vous avec le compte qui gère vos pages : la liste de ces pages s’affiche et vous choisissez laquelle connecter.",
+  instagram: "Comment voulez-vous choisir le compte Instagram ?",
+  youtube: "Google vous demande quel compte, puis quelle chaîne utiliser : choisissez ceux de l’entreprise.",
+  linkedin: "Connectez-vous, puis choisissez la page de l’entreprise ou votre profil.",
+  tiktok: "TikTok prend le compte déjà ouvert dans votre navigateur. Si c’est un compte personnel, ouvrez d’abord TikTok et passez au compte de l’entreprise.",
+};
+
+/** The browser of the phone, not the network's own app, which a plain link could open. */
+const openOutside = (e: MouseEvent, url: string, onError: (e: unknown) => void) => {
+  if (!isNative) return;
+  e.preventDefault();
+  void import("@capacitor/browser").then(({ Browser }) => Browser.open({ url })).catch(onError);
+};
+
+/** How the account is chosen. Instagram lists those linked to the Facebook pages, or asks for one by its name and password. */
+function WhichAccount({ id, busy, onGo, onClose }: { id: string; busy: string; onGo: (pages: boolean) => void; onClose: () => void }) {
+  const fb = useFeedback();
+  const [pages, setPages] = useState(false);
+  const network = tr(CONNECT[id].label);
+  const go = (p: boolean) => {
+    setPages(p);
+    onGo(p);
+  };
+  const choice = (p: boolean, title: string, text: string) => (
+    <button type="button" disabled={!!busy} onClick={() => go(p)} className="flex w-full items-center gap-3 rounded-xl border border-fg/10 p-3.5 text-start hover:border-brand/40 hover:bg-brand/5 disabled:opacity-60">
+      <NetworkIcon network={p ? "facebook" : "instagram"} className="h-9 w-9 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{tr(title)}</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-fg/55">{tr(text)}</span>
+      </span>
+      {busy && pages === p && <Icon name="refresh" className="h-4 w-4 shrink-0 animate-spin" />}
+    </button>
+  );
+  return (
+    <Modal open center title={tr("Connecter {network}", { network })} onClose={onClose}>
+      <p className="text-sm text-fg/70">{tr(WHICH[id])}</p>
+      {id === "instagram" ? (
+        <div className="mt-4 space-y-2">
+          {choice(true, "Choisir dans la liste", "Les comptes Instagram professionnels liés à vos pages Facebook s’affichent, et vous cochez le bon.")}
+          {choice(false, "Entrer un compte précis", "Instagram demande le nom et le mot de passe : ceux du compte de l’entreprise, pas du personnel.")}
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+          {id === "tiktok" && (
+            <a href="https://www.tiktok.com/" target="_blank" rel="noreferrer" onClick={(e) => openOutside(e, "https://www.tiktok.com/", fb.error)} className="px-2 py-2 text-sm font-medium text-brand hover:underline">
+              {tr("Changer de compte TikTok")}
+            </a>
+          )}
+          <Button variant="primary" loading={!!busy} onClick={() => go(false)}>
+            {tr("Continuer")}
+          </Button>
+        </div>
+      )}
+      <p className="mt-4 text-xs text-fg/50">{tr("Rien n’est connecté tout de suite : vous verrez d’abord le nom et la photo du compte pour confirmer.")}</p>
+    </Modal>
+  );
+}
+
+type Beside = { id: string; network: string; url: string; state: string };
 
 /** In the phone and Mac apps, the network's sign-in opens in the browser: this window waits for it, then the accounts show here. */
-function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => void; onDone: () => void }) {
+function ConnectBeside({ to, onClose, onDone, onAgain }: { to: Beside; onClose: () => void; onDone: () => void; onAgain: () => void }) {
   const fb = useFeedback();
   const [opened, setOpened] = useState(!to.url); // without an address, the account is already back
+  const [found, setFound] = useState<Account[] | null>(null);
   const done = useRef(onDone);
   done.current = onDone;
   const close = useRef(onClose);
@@ -414,11 +476,15 @@ function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => voi
       if (asking || over || document.visibilityState !== "visible") return;
       asking = true;
       try {
-        const r = await api<{ pending?: boolean }>("admin/social/connect/finish", { method: "POST", json: { state: to.state, wait: true } });
+        const r = await api<{ pending?: boolean; accounts?: Account[] }>("admin/social/connect/finish", { method: "POST", json: { state: to.state, wait: true } });
         if (!r.pending && !over) {
           over = true;
-          fb.success("Comptes connectés");
-          done.current();
+          window.clearInterval(t);
+          if (r.accounts?.some((a) => a.is_new)) setFound(r.accounts);
+          else {
+            fb.success("Comptes connectés");
+            done.current();
+          }
         }
       } catch (e) {
         // Without network for a moment, the window keeps waiting.
@@ -430,8 +496,8 @@ function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => voi
       }
       asking = false;
     };
-    void ask();
     const t = window.setInterval(() => void ask(), 4000);
+    void ask();
     const back = () => void ask();
     document.addEventListener("visibilitychange", back);
     return () => {
@@ -442,14 +508,24 @@ function ConnectBeside({ to, onClose, onDone }: { to: Beside; onClose: () => voi
   }, [opened, to.state, fb]);
   const open = (e: MouseEvent) => {
     setOpened(true);
-    if (!isNative) return;
-    // Not the network's own app, which a plain link could open.
-    e.preventDefault();
-    void import("@capacitor/browser").then(({ Browser }) => Browser.open({ url: to.url })).catch(fb.error);
+    openOutside(e, to.url, fb.error);
   };
+  if (found) {
+    // Closed without an answer: nothing is connected.
+    const none = () => {
+      void keepAccounts([]).catch(() => {});
+      onClose();
+    };
+    return (
+      <Modal open center title={tr(CHOOSE_TITLE)} onClose={none}>
+        <p className="mb-3 text-sm text-fg/70">{tr(CHOOSE_TEXT)}</p>
+        <ChooseAccounts found={found} onDone={onDone} onNone={(again) => (again ? onAgain() : onClose())} />
+      </Modal>
+    );
+  }
   return (
     <Modal open center title={tr("Connecter {network}", { network: to.network })} onClose={onClose}>
-      <p className="text-sm text-fg/70">{tr("La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici : le compte s’ajoute tout seul.")}</p>
+      <p className="text-sm text-fg/70">{tr("La connexion s’ouvre dans votre navigateur. Une fois terminée, revenez ici pour confirmer le compte.")}</p>
       {to.url && (
         <a href={to.url} target="_blank" rel="noreferrer" onClick={open} className="mt-4 flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
           {tr("Ouvrir {network}", { network: to.network })}
@@ -470,14 +546,30 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
   const [busy, setBusy] = useState("");
   const [newKey, setNewKey] = useState(false);
   const [beside, setBeside] = useState<Beside | null>(null);
+  // "Another account" on the page where the network sends the person back asks for the same network again.
+  const [sp, setSp] = useSearchParams();
+  const asked = sp.get("connect") ?? "";
+  const which = data.zernio && data.connect && Object.hasOwn(CONNECT, asked) ? asked : "";
+  const setWhich = (id: string) =>
+    setSp(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (id) next.set("connect", id);
+        else next.delete("connect");
+        return next;
+      },
+      { replace: true },
+    );
   /** An app of PSIPROD's own at a network needs the browser: the network sends the person back to the website. */
   const here = !opensOutside || data.zernio;
-  const connect = async (id: string) => {
+  const start = (id: string) => (data.zernio ? setWhich(id) : void connect(id));
+  const connect = async (id: string, pages = false) => {
     setBusy(id);
     try {
-      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: { app: opensOutside } });
+      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: { app: opensOutside, pages } });
       if (opensOutside && state) {
-        setBeside({ network: tr(CONNECT[id].label), url, state });
+        setWhich("");
+        setBeside({ id, network: tr(CONNECT[id].label), url, state });
         setBusy("");
         return;
       }
@@ -511,8 +603,13 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
             setBeside(null);
             void reload();
           }}
+          onAgain={() => {
+            setBeside(null);
+            setWhich(beside.id);
+          }}
         />
       )}
+      {which && <WhichAccount id={which} busy={busy} onGo={(pages) => void connect(which, pages)} onClose={() => setWhich("")} />}
       <Card title="Comptes connectés" padded={false}>
         {!data.accounts.length ? (
           <p className="px-5 py-10 text-center text-sm text-fg/50">{tr("Aucun compte connecté.")}</p>
@@ -533,7 +630,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
                   )}
                 </div>
                 {data.connect && here && a.status === "reconnect" && providerOf(a) && (
-                  <Button size="sm" loading={busy === providerOf(a)!.id} onClick={() => void connect(providerOf(a)!.id)}>
+                  <Button size="sm" loading={busy === providerOf(a)!.id} onClick={() => start(providerOf(a)!.id)}>
                     {tr("Reconnecter")}
                   </Button>
                 )}
@@ -568,7 +665,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
                   <p className="text-xs leading-relaxed text-fg/50">{tr(texts[p.id].text)}</p>
                 </div>
                 {here && (
-                  <Button variant="primary" size="sm" loading={busy === p.id} onClick={() => void connect(p.id)}>
+                  <Button variant="primary" size="sm" loading={busy === p.id} onClick={() => start(p.id)}>
                     {tr("Connecter")}
                   </Button>
                 )}
