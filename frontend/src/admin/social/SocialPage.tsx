@@ -11,7 +11,7 @@ import { tr, uiLocale } from "../i18n";
 import { MediaThumb } from "../media";
 import { useRowSelect } from "../select";
 import { Button, Card, Empty, Icon, IconButton, Loading, PageHeader, Select, formatDate, useFeedback, useLoad } from "../ui";
-import { AccountPicture, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
+import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -242,7 +242,7 @@ function Results({ data, reload }: { data: Overview; reload: () => Promise<void>
     <div className="space-y-6">
       <p className="flex min-h-5 items-center gap-2 text-xs text-fg/50">
         {reading && <Icon name="refresh" className="h-3.5 w-3.5 animate-spin" />}
-        {tr(reading ? "Lecture des chiffres sur les réseaux…" : "Publications faites depuis PSIPROD. LinkedIn et TikTok ne donnent pas ces chiffres.")}
+        {tr(reading ? "Lecture des chiffres sur les réseaux…" : data.zernio ? "Publications faites depuis PSIPROD. Les premiers chiffres arrivent quelques heures après la publication." : "Publications faites depuis PSIPROD. LinkedIn et TikTok ne donnent pas ces chiffres.")}
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {data.accounts.map((a) => {
@@ -307,11 +307,50 @@ function Results({ data, reload }: { data: Overview; reload: () => Promise<void>
 /* ============================================================== accounts */
 
 const CONNECT: Record<string, { label: string; text: string }> = {
+  facebook: { label: "Facebook", text: "Vos pages. Connectez-vous avec le compte qui les gère." },
+  instagram: { label: "Instagram", text: "Le compte doit être professionnel : c’est gratuit, dans les réglages d’Instagram." },
+  youtube: { label: "YouTube", text: "Votre chaîne. Connectez-vous avec son compte Google." },
+  linkedin: { label: "LinkedIn", text: "La page de l’entreprise ou votre profil, au choix." },
+  tiktok: { label: "TikTok", text: "Votre compte : les vidéos et photos y sont publiées directement." },
+};
+/** Networks connected with an app of PSIPROD's own (docs/VERCEL-SETUP.md). */
+const CONNECT_OWN: typeof CONNECT = {
   meta: { label: "Facebook et Instagram", text: "Vos pages Facebook et les comptes Instagram professionnels liés à ces pages." },
-  youtube: { label: "YouTube", text: "Votre chaîne : les vidéos y sont publiées en public." },
+  youtube: CONNECT.youtube,
   linkedin: { label: "LinkedIn", text: "Le profil de la personne qui se connecte. La page entreprise demande d’abord l’accord de LinkedIn." },
   tiktok: { label: "TikTok", text: "Les vidéos et photos arrivent en brouillon dans l’application TikTok, où vous les publiez." },
 };
+
+/** Zernio is what lets the team sign in with its accounts, without creating an app at each network: set up once. */
+function ZernioSteps() {
+  const steps = [
+    <>
+      {tr("Créez un compte sur")}{" "}
+      <a href="https://zernio.com" target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+        zernio.com
+      </a>{" "}
+      {tr("(gratuit pour 2 comptes, sans carte bancaire).")}
+    </>,
+    tr("Dans Zernio, créez une clé API et copiez-la."),
+    <>
+      {tr("Sur Vercel, ajoutez-la sous ce nom, puis redéployez :")} <code dir="ltr" className="select-all rounded bg-fg/[0.07] px-1.5 py-0.5 text-xs font-semibold">ZERNIO_API_KEY</code>
+    </>,
+  ];
+  return (
+    <div className="border-b border-fg/[0.06] px-5 py-4 last:border-b-0">
+      <p className="text-sm text-fg/70">{tr("À faire une seule fois. Ensuite, chaque réseau se connecte d’un clic, avec son compte habituel.")}</p>
+      <ol className="mt-3 space-y-2.5">
+        {steps.map((s, i) => (
+          <li key={i} className="flex gap-3 text-sm">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/10 text-xs font-bold text-brand">{i + 1}</span>
+            <span className="min-w-0 pt-0.5">{s}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-fg/50">{tr("Au-delà de 2 comptes, Zernio demande 6 $ par compte et par mois.")}</p>
+    </div>
+  );
+}
 
 function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void> }) {
   const fb = useFeedback();
@@ -320,7 +359,10 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
   const connect = async (id: string) => {
     setBusy(id);
     try {
-      window.location.href = (await api<{ url: string }>(`admin/social/connect/${id}`, { method: "POST", json: {} })).url;
+      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: {} });
+      if (state) sessionStorage.setItem(CONNECTING, state);
+      else sessionStorage.removeItem(CONNECTING);
+      window.location.href = url;
     } catch (e) {
       fb.error(e);
       setBusy("");
@@ -336,6 +378,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
       fb.error(e);
     }
   };
+  const texts = data.zernio ? CONNECT : CONNECT_OWN;
   const providerOf = (a: Account) => data.providers.find((p) => p.networks.includes(a.network));
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
@@ -372,6 +415,8 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
       {data.connect ? (
         <Card title="Connecter un réseau" padded={false}>
           {inApp && <p className="border-b border-fg/[0.06] px-5 py-3 text-sm text-fg/60">{tr("La connexion se fait dans un navigateur : ouvrez psiprod.com/admin sur votre ordinateur. Ensuite, tout se publie aussi depuis l’application.")}</p>}
+          {!data.zernio && can("users") && <ZernioSteps />}
+          {!data.zernio && !can("users") && !data.providers.length && <p className="px-5 py-4 text-sm text-fg/60">{tr("Un administrateur doit d’abord préparer la connexion. Vous pouvez déjà écrire des brouillons.")}</p>}
           <ul>
             {data.providers.map((p) => (
               <li key={p.id} className="flex items-center gap-3 border-b border-fg/[0.05] px-5 py-4 last:border-b-0">
@@ -381,31 +426,17 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
                   ))}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">{tr(CONNECT[p.id].label)}</p>
-                  <p className="text-xs leading-relaxed text-fg/50">{tr(CONNECT[p.id].text)}</p>
-                  {!p.ready && can("users") && (
-                    <p className="mt-1 break-words text-xs text-amber-700">
-                      {tr("À ajouter sur Vercel :")} <span dir="ltr">{p.keys.join(", ")}</span>
-                    </p>
-                  )}
+                  <p className="text-sm font-semibold">{tr(texts[p.id].label)}</p>
+                  <p className="text-xs leading-relaxed text-fg/50">{tr(texts[p.id].text)}</p>
                 </div>
-                {p.ready ? (
-                  !inApp && (
-                    <Button variant="primary" size="sm" loading={busy === p.id} onClick={() => void connect(p.id)}>
-                      {tr("Connecter")}
-                    </Button>
-                  )
-                ) : (
-                  <span className="shrink-0 text-xs font-medium text-fg/45">{tr("Pas encore prêt")}</span>
+                {!inApp && (
+                  <Button variant="primary" size="sm" loading={busy === p.id} onClick={() => void connect(p.id)}>
+                    {tr("Connecter")}
+                  </Button>
                 )}
               </li>
             ))}
           </ul>
-          {can("users") && (
-            <p className="border-t border-fg/[0.06] px-5 py-3 text-xs text-fg/55">
-              {tr("Adresse de redirection à donner à chaque réseau :")} <span dir="ltr" className="select-all break-all font-medium text-fg/75">{data.redirect}</span>
-            </p>
-          )}
         </Card>
       ) : (
         <p className="text-sm text-fg/55">{tr("Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.")}</p>

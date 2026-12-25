@@ -183,14 +183,14 @@ export function TextTabs({ networks, options, value, onChange }: { networks: Net
 
 /* ============================================================== more, by network */
 
-export function More({ networks, rules, media, options, onChange, jpeg }: { networks: Network[]; rules: Record<Network, Rule>; media: Media[]; options: Options; onChange: (o: Partial<Options>) => void; jpeg: (path: string) => Promise<Media | null> }) {
+export function More({ networks, rules, zernio, media, options, onChange, jpeg }: { networks: Network[]; rules: Record<Network, Rule>; zernio: boolean; media: Media[]; options: Options; onChange: (o: Partial<Options>) => void; jpeg: (path: string) => Promise<Media | null> }) {
   const [picker, setPicker] = useState(false);
   const [names, setNames] = useState(() => options.collaborators.join(", "));
   const stories = networks.filter((n) => rules[n].story);
   const isStory = (n: Network) => options.stories.includes(n);
   const comments = networks.filter((n) => rules[n].comment && !isStory(n));
   const video = media.some(isVideo);
-  const covers = networks.filter((n) => (n === "instagram" && media.length === 1 && !isStory(n)) || n === "youtube" || n === "linkedin");
+  const covers = networks.filter((n) => (n === "instagram" && media.length === 1 && !isStory(n)) || n === "youtube" || n === "linkedin" || (n === "facebook" && zernio && !isStory(n)));
   const instagram = networks.includes("instagram") && !isStory("instagram");
   const youtube = networks.includes("youtube");
   const showCover = video && covers.length > 0;

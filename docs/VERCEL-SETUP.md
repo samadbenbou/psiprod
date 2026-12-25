@@ -21,7 +21,8 @@ them go to **Deployments → ⋯ → Redeploy**.
 | `MAIL_WEBHOOK_SECRET` | webmail: receiving messages | Random string, also set in the service that forwards incoming mail |
 | `WEBMAIL_JWT_SECRET` | optional, webmail sign-in | Random string; when empty the session secret is used. Changing it signs everyone out |
 | `CRON_SECRET` | optional, calendar reminders by e-mail on time | Random string, also given to the scheduler (see section 4, Calendar) |
-| `META_APP_ID`, `META_APP_SECRET` | social networks: Facebook and Instagram | See section 4, Social networks |
+| `ZERNIO_API_KEY` | social networks: all of them, signing in with PSIPROD's accounts | See section 4, Social networks |
+| `META_APP_ID`, `META_APP_SECRET` | only without Zernio: Facebook and Instagram | See section 4, Social networks |
 | `META_LOGIN_CONFIG_ID` | only if the Meta app uses "Facebook Login for Business" | Number of the login configuration |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | social networks: LinkedIn | See section 4, Social networks |
 | `LINKEDIN_PAGES` | company pages on LinkedIn | `1` once LinkedIn has approved the Community Management API |
@@ -199,8 +200,21 @@ One Google account serves the whole team. To connect it:
 
 ### Social networks (/admin/social)
 
+**With Zernio (recommended).** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
+
+1. Create an account on zernio.com, then an API key in its settings.
+2. Vercel → Settings → Environment Variables → `ZERNIO_API_KEY` (Sensitive, Production) → redeploy.
+3. **/admin → Réseaux sociaux → Comptes → Connecter**, network by network (administrators and marketing directors, in a browser).
+
+Free for 2 accounts, then $6 per account and month (December 2026; the prices are on zernio.com). One Facebook page and one
+Instagram count as two. Removing an account in the admin also closes it at Zernio. The texts, files and numbers of these accounts
+go through Zernio; the calendar, drafts, hashtags and queue stay in PSIPROD. TikTok posts are published directly. The code is
+`api/_lib/social-zernio.js`; when the key is set, the variables below are not used for new connections.
+
+**Without Zernio: an app of PSIPROD's own at each network** (free, more work).
+
 Every network wants an app created in its developer portal by somebody who manages PSIPROD's accounts. The redirect address is
-the same everywhere: `https://psiprod.com/admin/social/connect` (without www; the page **Comptes** shows it). After adding the variables on Vercel, redeploy, then
+the same everywhere: `https://psiprod.com/admin/social/connect` (without www). After adding the variables on Vercel, redeploy, then
 **/admin → Réseaux sociaux → Comptes → Connecter** (administrators and marketing directors, in a browser).
 
 - **YouTube** uses the Google client of the calendar (`GOOGLE_CLIENT_ID`). In the same Google Cloud project: enable **YouTube
@@ -223,11 +237,11 @@ What the page adds to a post, by network:
 
 | | Facebook | Instagram | YouTube | LinkedIn | TikTok |
 |---|---|---|---|---|---|
-| Hashtags at the end of the text | up to 30 | the first 5 (Instagram's limit since December 2025) | the first 15, also as keywords | up to 30 | in the text to copy |
+| Hashtags at the end of the text | up to 30 | the first 5 (Instagram's limit since December 2025) | the first 15, also as keywords | up to 30 | up to 30, or in the text to copy without Zernio |
 | Text of its own | yes | yes | yes | yes | yes |
-| First comment | yes | yes | – | – | – |
+| First comment | yes | yes | with Zernio | with Zernio | – |
 | Story | yes | yes | – | – | – |
-| Cover of the video | – | Reels | channel verified by phone | yes | – |
+| Cover of the video | with Zernio | Reels | channel verified by phone | yes | – |
 | Description of a photo | yes | yes | – | with several photos | – |
 | Collaborators | – | 3 at most | – | – | – |
 

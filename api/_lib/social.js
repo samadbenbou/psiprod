@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Social networks: PSIPROD's accounts, posts written once and published on several networks, now or at a chosen time.
- * What is said to each network is in social-networks.js.
+ * What is said to each network is in social-networks.js, or in social-zernio.js for the accounts connected through Zernio.
  *
  *   admin   GET    /api/admin/social                       { rules, accounts, posts, groups, providers, redirect, connect }
  *           GET    /api/admin/social/posts/:id             one post (also moves the queue on)
@@ -12,7 +12,7 @@
  *           POST   /api/admin/social/groups                { name, hashtags[] }: hashtags used together, saved again under the same name
  *           DELETE /api/admin/social/groups/:id
  *           GET    /api/admin/social/results               likes, comments, shares, views and followers, read again every hour
- *           POST   /api/admin/social/connect/:provider     { url }: consent page of the network
+ *           POST   /api/admin/social/connect/:provider     { url, state? }: consent page of the network. `state` only through Zernio: the page keeps it for the end
  *           POST   /api/admin/social/connect/finish        { code, state }: { accounts } to choose from
  *           PUT    /api/admin/social/accounts              { keep: [id] }: the ones to use, the other new ones are forgotten
  *           DELETE /api/admin/social/accounts/:id
@@ -28,7 +28,8 @@ import { HttpError, fail, jsonBody, originOf, sendJson, str } from './http.js';
 import { pushToAdmins } from './push.js';
 import { can } from './roles.js';
 import { seal, unseal } from './security.js';
-import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf } from './social-networks.js';
+import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf, textFor } from './social-networks.js';
+import { connectedAccounts, disconnect, isZernio, openConnection, publishZernio, resultsZernio, todayZernio, zernioOn } from './social-zernio.js';
 
 /** @typedef {import('./social-networks.js').Network} Network */
 /** @typedef {import('./social-networks.js').Provider} Provider */
@@ -48,6 +49,9 @@ const json = (/** @type {unknown} */ s, /** @type {any} */ or) => {
     return or;
   }
 };
+
+/** What each network accepts here: Zernio also adds the first comment on YouTube and LinkedIn. */
+const rulesNow = () => (zernioOn() ? { ...RULES, youtube: { ...RULES.youtube, comment: true }, linkedin: { ...RULES.linkedin, comment: true } } : RULES);
 
 /* ============================================================ accounts */
 
@@ -75,30 +79,37 @@ const accountsAll = async () => (await rows(`SELECT * FROM social_accounts WHERE
 /** @param {import('node:http').IncomingMessage} req */
 const redirectUri = (req) => `${originOf(req)}/admin/social/connect`;
 
+/** @type {Record<string, string>} */
+const CONNECT_ERRORS = { permissions: 'social_permissions', zernio_refused: 'social_refused', zernio_expired: 'social_expired', zernio_limit: 'social_zernio_limit', zernio_key: 'social_zernio_key' };
+
 /** @param {{ id: number, name: string }} me @param {import('node:http').IncomingMessage} req @param {Record<string, any>} input */
 async function finishConnect(me, req, input) {
   /** @type {any} */
   const state = json(await unseal(input.state), null);
   // The answer must belong to a request made by this person, on this address, a few minutes ago.
   if (!state || state.u !== me.id || state.r !== redirectUri(req) || state.t < Date.now()) fail(422, 'social_expired');
-  if (!input.code) fail(422, 'social_refused');
+  const zernio = state.p === 'zernio';
+  if (!zernio && !input.code) fail(422, 'social_refused');
   let found;
   try {
-    found = await accountsOf(state.p, str(input.code), state.r);
+    found = zernio ? await connectedAccounts(state.c) : await accountsOf(state.p, str(input.code), state.r);
   } catch (e) {
     if (!(e instanceof NetworkError)) throw e;
     console.error('PSIPROD social connection failed:', state.p, e.message);
-    return fail(422, e.message === 'permissions' ? 'social_permissions' : 'social_failed', { detail: clip(e.message, 200) });
+    return fail(422, CONNECT_ERRORS[e.message] || 'social_failed', { detail: clip(e.message, 200) });
   }
+  if (zernio) found = found.filter((f) => Object.hasOwn(RULES, f.network));
   if (!found.length) fail(422, 'social_nothing');
   await query(`DELETE FROM social_accounts WHERE status = 'new'`);
   const ids = [];
   for (const f of found) {
     const r = await query(
-      `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'new',$10)
+      `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$11,$10)
        ON CONFLICT (network, external_id) DO UPDATE SET name = EXCLUDED.name, handle = EXCLUDED.handle, avatar = EXCLUDED.avatar, followers = EXCLUDED.followers, token = EXCLUDED.token,
          refresh_token = EXCLUDED.refresh_token, expires_at = EXCLUDED.expires_at, status = 'ok', connected_by = EXCLUDED.connected_by, connected_at = LOCALTIMESTAMP(0) RETURNING id`,
-      [f.network, clip(f.external_id, 190), clip(f.name, 190), clip(f.handle, 190), f.avatar, f.followers, await seal(f.tokens.access), f.tokens.refresh ? await seal(f.tokens.refresh) : '', f.tokens.expires_at, clip(me.name, 120)],
+      [f.network, clip(f.external_id, 190), clip(f.name, 190), clip(f.handle, 190), f.avatar, f.followers, await seal(f.tokens.access), f.tokens.refresh ? await seal(f.tokens.refresh) : '', f.tokens.expires_at, clip(me.name, 120),
+        // Through Zernio the pages were already chosen on its screen.
+        zernio ? 'ok' : 'new'],
     );
     ids.push(r.rows[0].id);
   }
@@ -229,13 +240,19 @@ async function runTarget(t) {
   let sending = false;
   try {
     const account = await opened({ ...t, id: t.account_id });
-    const out = await publish(account, { title: t.title, body: t.body, media: json(t.media, []), options: optionsOf(t.options) }, step, async (s) => {
-      sending = true;
-      step = s;
-      await set({ step: JSON.stringify({ ...s, sending: true }) });
-    });
+    const post = { title: t.title, body: t.body, media: json(t.media, []), options: optionsOf(t.options) };
+    const out = isZernio(account.token)
+      ? await publishZernio(account, { ...post, body: textFor(account.network, post) }, step, async (s) => {
+          step = s;
+          await set({ step: JSON.stringify(s) });
+        })
+      : await publish(account, post, step, async (s) => {
+          sending = true;
+          step = s;
+          await set({ step: JSON.stringify({ ...s, sending: true }) });
+        });
     if (out.state === 'working') {
-      if (Date.now() - Number(t.scheduled_at) > 3 * HOUR) return failed('timeout');
+      if (Date.now() - Number(t.scheduled_at) > 3 * HOUR) return failed(step.key || step.post ? 'unsure' : 'timeout');
       return set({ status: 'working', step: JSON.stringify(out.step), claimed_at: 0, next_at: Date.now() + 20_000 });
     }
     return set({ status: out.state, external_id: clip(out.id, 190), permalink: clip(out.permalink, 500), error: out.note || '', step: '{}', claimed_at: 0 });
@@ -249,7 +266,8 @@ async function runTarget(t) {
     const passing = !err || err.message === 'unreachable' || err.status === 429 || err.status >= 500;
     if (sending && passing && err?.status !== 429) return failed('unsure');
     if (passing && t.attempts < 3) return set({ status: 'waiting', attempts: t.attempts + 1, step: JSON.stringify(step), claimed_at: 0, next_at: Date.now() + [1, 5, 15][t.attempts] * MINUTE });
-    return failed(err?.message || 'failed');
+    // Zernio may have received it, even if it never answered.
+    return failed(passing && (step.key || step.post) ? 'unsure' : err?.message || 'failed');
   }
 }
 
@@ -331,8 +349,8 @@ async function readResults() {
   const accounts = await rows(`SELECT * FROM social_accounts WHERE status = 'ok'`);
   const posts = await rows(
     `SELECT t.id, t.account_id, t.external_id FROM social_targets t JOIN social_posts p ON p.id = t.post_id
-      WHERE t.status = 'published' AND t.external_id <> '' AND t.stats_at < $1 AND p.published_at > $2 AND t.network IN ('facebook', 'instagram', 'youtube') ORDER BY t.stats_at, t.id DESC LIMIT 60`,
-    [stale, now - 60 * 24 * HOUR],
+      WHERE t.status = 'published' AND t.external_id <> '' AND t.stats_at < $1 AND p.published_at > $2 AND (t.network IN ('facebook', 'instagram', 'youtube') OR $3) ORDER BY t.stats_at, t.id DESC LIMIT 60`,
+    [stale, now - 60 * 24 * HOUR, zernioOn()],
   );
   await Promise.all(
     accounts.map(async (row) => {
@@ -341,12 +359,12 @@ async function readResults() {
       try {
         const a = await opened(row);
         if (Number(row.stats_at) <= stale) {
-          const today = await accountToday(a);
+          const today = await (isZernio(a.token) ? todayZernio(a) : accountToday(a));
           await query('UPDATE social_accounts SET stats_at = $2, followers = COALESCE($3, followers), avatar = COALESCE(NULLIF($4, \'\'), avatar) WHERE id = $1', [row.id, now, today?.followers ?? null, today?.avatar ?? '']);
         }
         for (const p of mine) {
           // A post removed at the network keeps its last numbers.
-          const r = await resultsOf(a, p.external_id).catch((e) => {
+          const r = await (isZernio(a.token) ? resultsZernio(p.external_id) : resultsOf(a, p.external_id)).catch((e) => {
             if (e instanceof NetworkError && e.reconnect) throw e;
             return null;
           });
@@ -374,8 +392,9 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     socialTick();
     const posts = (await rows(`${POSTS} ORDER BY COALESCE(p.published_at, p.scheduled_at, EXTRACT(EPOCH FROM p.updated_at)::bigint * 1000) DESC, p.id DESC LIMIT 300`)).map(postOut);
     return sendJson(res, 200, {
-      rules: RULES, accounts: await accountsAll(), posts, groups: await groupsAll(), redirect: redirectUri(req), connect: can(me.role, 'socialaccounts'),
-      providers: Object.entries(PROVIDERS).map(([k, p]) => ({ id: k, networks: p.networks, ready: configured(/** @type {Provider} */ (k)), keys: p.keys })),
+      rules: rulesNow(), accounts: await accountsAll(), posts, groups: await groupsAll(), connect: can(me.role, 'socialaccounts'), zernio: zernioOn(),
+      // Through Zernio one sign-in per network; without it, the networks whose own app is set up.
+      providers: zernioOn() ? Object.keys(RULES).map((n) => ({ id: n, networks: [n] })) : Object.entries(PROVIDERS).filter(([k]) => configured(/** @type {Provider} */ (k))).map(([k, p]) => ({ id: k, networks: p.networks })),
     });
   }
 
@@ -429,6 +448,16 @@ export async function socialAdminRoute(req, res, me, seg, method) {
   if (part === 'connect' && method === 'POST') {
     if (seg[3] === 'finish') return sendJson(res, 200, await finishConnect(me, req, await jsonBody(req)));
     const p = seg[3] || '';
+    if (zernioOn() && Object.hasOwn(RULES, p)) {
+      try {
+        const c = await openConnection(/** @type {Network} */ (p), redirectUri(req));
+        return sendJson(res, 200, { url: c.url, state: await seal(JSON.stringify({ u: me.id, p: 'zernio', c: c.id, r: redirectUri(req), t: Date.now() + HOUR })) });
+      } catch (e) {
+        if (!(e instanceof NetworkError)) throw e;
+        console.error('PSIPROD Zernio connection failed:', p, e.message);
+        return fail(502, CONNECT_ERRORS[e.message] || 'social_failed', { detail: clip(e.message, 200) });
+      }
+    }
     if (!isProvider(p)) fail(404, 'not_found');
     if (!configured(/** @type {Provider} */ (p))) fail(503, 'social_not_configured');
     const r = redirectUri(req);
@@ -444,6 +473,14 @@ export async function socialAdminRoute(req, res, me, seg, method) {
       return sendJson(res, 200, { accounts: await accountsAll() });
     }
     if (method === 'DELETE' && id) {
+      const row = await one('SELECT token FROM social_accounts WHERE id = $1', [id]);
+      const token = row ? await unseal(row.token) : '';
+      if (isZernio(token)) {
+        await disconnect(token).catch((e) => {
+          console.error('PSIPROD Zernio account not closed:', e?.message);
+          fail(502, 'social_not_removed');
+        });
+      }
       const gone = await one('DELETE FROM social_accounts WHERE id = $1 RETURNING network, name', [id]);
       if (!gone) fail(404, 'not_found');
       await logActivity(me, 'deleted', 'social', null, `${gone.network} ${gone.name}`);

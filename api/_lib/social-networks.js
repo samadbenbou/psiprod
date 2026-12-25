@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * What PSIPROD does at each social network: sign-in (OAuth), publishing one post, reading its results.
- * The queue and the routes are in social.js.
+ * The queue and the routes are in social.js. With ZERNIO_API_KEY, accounts are connected through social-zernio.js instead.
  *
  *   meta      one sign-in for the Facebook pages and the Instagram professional accounts linked to them
  *   youtube   the Google client of the calendar (GOOGLE_CLIENT_ID), with a sign-in of its own
@@ -82,20 +82,21 @@ export function problemOf(network, p) {
 /* ============================================================ calls */
 
 export class NetworkError extends Error {
-  /** @param {string} message @param {{ status?: number, reconnect?: boolean }} [o] `reconnect`: the access was withdrawn or has expired */
+  /** @param {string} message @param {{ status?: number, code?: string, reconnect?: boolean }} [o] `reconnect`: the access was withdrawn or has expired */
   constructor(message, o = {}) {
     super(message);
     this.status = o.status || 0;
+    this.code = o.code || '';
     this.reconnect = !!o.reconnect;
   }
 }
 
 /**
  * @param {string} url
- * @param {{ method?: string, headers?: Record<string, string>, json?: unknown, form?: Record<string, string>, body?: any, length?: number, timeout?: number }} [o]
+ * @param {{ method?: string, headers?: Record<string, string>, json?: unknown, form?: Record<string, string>, body?: any, length?: number, timeout?: number, plain?: boolean }} [o] `plain`: only the HTTP status tells a failure
  * @returns {Promise<{ data: any, headers: Headers }>}
  */
-async function call(url, o = {}) {
+export async function call(url, o = {}) {
   /** @type {Record<string, string>} */
   const headers = { ...(o.json ? { 'Content-Type': 'application/json; charset=UTF-8' } : {}), ...(o.length ? { 'Content-Length': String(o.length) } : {}), ...o.headers };
   let r;
@@ -117,11 +118,11 @@ async function call(url, o = {}) {
   }
   // Meta and Google: { error: { message } }, TikTok: { error: { code: 'ok' } }, LinkedIn: { message }, OAuth: { error, error_description }
   const e = data.error;
-  const failed = !r.ok || (e && typeof e === 'object' && e.code !== undefined && e.code !== 'ok') || typeof e === 'string';
+  const failed = !r.ok || (!o.plain && ((e && typeof e === 'object' && e.code !== undefined && e.code !== 'ok') || typeof e === 'string'));
   if (failed) {
     const code = typeof e === 'object' ? e?.code : e;
     const message = str(e?.error_user_msg || e?.message || data.error_description || data.message || code) || `HTTP ${r.status}`;
-    throw new NetworkError(message, { status: r.status, reconnect: r.status === 401 || code === 190 || code === 'invalid_grant' || code === 'access_token_invalid' });
+    throw new NetworkError(message, { status: r.status, code: str(code), reconnect: r.status === 401 || code === 190 || code === 'invalid_grant' || code === 'access_token_invalid' });
   }
   return { data, headers: r.headers };
 }
@@ -144,7 +145,7 @@ const SITE = 'https://psiprod.com'; // www redirects here, and TikTok does not f
 export const publicUrl = (/** @type {string} */ path) => (/^https:\/\//.test(path) ? path : `${env('SOCIAL_MEDIA_ORIGIN') || SITE}${path}`);
 
 /** The file itself, after the redirect of /api/media/f/ to the storage. @param {string} path */
-async function directUrl(path) {
+export async function directUrl(path) {
   let url = publicUrl(path);
   for (let i = 0; i < 3; i++) {
     const r = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15_000) }).catch(() => null);

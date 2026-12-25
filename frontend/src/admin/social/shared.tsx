@@ -13,8 +13,11 @@ export type Account = { id: number; network: Network; name: string; handle: stri
 export type Target = { id: number; account_id: number | null; network: Network; name: string; status: "waiting" | "working" | "published" | "inbox" | "failed"; permalink: string; error: string; likes: number | null; comments: number | null; shares: number | null; views: number | null };
 export type PostStatus = "draft" | "scheduled" | "publishing" | "done" | "partial" | "failed";
 export type SocialPost = { id: number; title: string; body: string; media: Media[]; options: Options; status: PostStatus; scheduled_at: number | null; published_at: number | null; author_name: string; targets: Target[] };
-export type Provider = { id: string; networks: Network[]; ready: boolean; keys: string[] };
-export type Overview = { rules: Record<Network, Rule>; accounts: Account[]; posts: SocialPost[]; groups: HashtagGroup[]; connect: boolean; providers: Provider[]; /** Address to give to each network. */ redirect: string };
+export type Provider = { id: string; networks: Network[] };
+export type Overview = { rules: Record<Network, Rule>; accounts: Account[]; posts: SocialPost[]; groups: HashtagGroup[]; connect: boolean; /** Accounts are connected through Zernio. */ zernio: boolean; providers: Provider[] };
+
+/** Where the sign-in in progress is kept until the network sends the person back. */
+export const CONNECTING = "psi-social-connect";
 
 export const isVideo = (m: { mime: string }) => m.mime.startsWith("video/");
 
@@ -77,6 +80,9 @@ const FAILURES: Record<string, string> = {
   account_removed: "Ce compte n’est plus connecté à PSIPROD.",
   timeout: "Le réseau n’a pas fini de préparer la vidéo.",
   unreachable: "Le réseau n’a pas répondu.",
+  duplicate: "Le même contenu vient déjà d’être publié sur ce compte. Changez le texte pour le republier.",
+  zernio_limit: "Zernio demande un paiement : les 2 comptes gratuits sont dépassés ou un paiement n’est pas passé. Regardez sur zernio.com.",
+  zernio_key: "La clé de Zernio manque ou n’est plus valable. Mettez-la à jour sur Vercel.",
   file_unreadable: "Le fichier n’a pas pu être lu. A-t-il été supprimé de la médiathèque ?",
 };
 /** Our own message, or the network's words as they came. */

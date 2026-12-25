@@ -204,11 +204,6 @@
   "en": "Copy the text for TikTok",
   "ar": "نسخ النص لتيك توك"
  },
- "Adresse de redirection à donner à chaque réseau :": {
-  "fr": "Adresse de redirection à donner à chaque réseau :",
-  "en": "Redirect address to give to each network:",
-  "ar": "عنوان إعادة التوجيه الذي يُعطى لكل شبكة:"
- },
  "Réseaux sociaux": {
   "fr": "Réseaux sociaux",
   "en": "Social media",
@@ -419,11 +414,6 @@
   "en": "Your Facebook pages and the professional Instagram accounts linked to them.",
   "ar": "صفحاتك على فيسبوك وحسابات إنستغرام المهنية المرتبطة بها."
  },
- "Votre chaîne : les vidéos y sont publiées en public.": {
-  "fr": "Votre chaîne : les vidéos y sont publiées en public.",
-  "en": "Your channel: videos are published publicly.",
-  "ar": "قناتك: تُنشر الفيديوهات للعموم."
- },
  "Le profil de la personne qui se connecte. La page entreprise demande d’abord l’accord de LinkedIn.": {
   "fr": "Le profil de la personne qui se connecte. La page entreprise demande d’abord l’accord de LinkedIn.",
   "en": "The profile of the person who connects. The company page first needs LinkedIn’s approval.",
@@ -489,25 +479,10 @@
   "en": "Connecting is done in a browser: open psiprod.com/admin on your computer. After that, you can publish from the app too.",
   "ar": "يتم الربط من المتصفح: افتح psiprod.com/admin على حاسوبك. بعد ذلك يمكنك النشر من التطبيق أيضاً."
  },
- "À ajouter sur Vercel :": {
-  "fr": "À ajouter sur Vercel :",
-  "en": "To add in Vercel:",
-  "ar": "يجب إضافتها في Vercel:"
- },
- "Pas encore prêt": {
-  "fr": "Pas encore prêt",
-  "en": "Not ready yet",
-  "ar": "غير جاهز بعد"
- },
  "Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.": {
   "fr": "Seuls le directeur marketing et les administrateurs connectent ou retirent des comptes.",
   "en": "Only the marketing director and administrators connect or remove accounts.",
   "ar": "فقط مدير التسويق والمسؤولون يربطون الحسابات أو يزيلونها."
- },
- "Comptes reconnectés": {
-  "fr": "Comptes reconnectés",
-  "en": "Accounts reconnected",
-  "ar": "أُعيد ربط الحسابات"
  },
  "Comptes ajoutés": {
   "fr": "Comptes ajoutés",
@@ -853,5 +828,100 @@
   "fr": "Publications sur les réseaux, contenu, blog, SEO, outils marketing, CRM, offres, réservations en ligne, statistiques et textes du site.",
   "en": "Social media posts, content, blog, SEO, marketing tools, CRM, offers, online bookings, analytics and website texts.",
   "ar": "منشورات شبكات التواصل والمحتوى والمدونة وSEO وأدوات التسويق وCRM والعروض والحجوزات والإحصائيات ونصوص الموقع."
+ },
+ "Publications faites depuis PSIPROD. Les premiers chiffres arrivent quelques heures après la publication.": {
+  "fr": "Publications faites depuis PSIPROD. Les premiers chiffres arrivent quelques heures après la publication.",
+  "en": "Posts made from PSIPROD. The first numbers arrive a few hours after publishing.",
+  "ar": "المنشورات التي نُشرت من PSIPROD. تصل الأرقام الأولى بعد ساعات قليلة من النشر."
+ },
+ "Vos pages. Connectez-vous avec le compte qui les gère.": {
+  "fr": "Vos pages. Connectez-vous avec le compte qui les gère.",
+  "en": "Your pages. Sign in with the account that manages them.",
+  "ar": "صفحاتك. سجّل الدخول بالحساب الذي يديرها."
+ },
+ "Le compte doit être professionnel : c’est gratuit, dans les réglages d’Instagram.": {
+  "fr": "Le compte doit être professionnel : c’est gratuit, dans les réglages d’Instagram.",
+  "en": "The account must be professional: it is free, in Instagram’s settings.",
+  "ar": "يجب أن يكون الحساب مهنياً: وهذا مجاني من إعدادات إنستغرام."
+ },
+ "Votre chaîne. Connectez-vous avec son compte Google.": {
+  "fr": "Votre chaîne. Connectez-vous avec son compte Google.",
+  "en": "Your channel. Sign in with its Google account.",
+  "ar": "قناتك. سجّل الدخول بحساب Google الخاص بها."
+ },
+ "La page de l’entreprise ou votre profil, au choix.": {
+  "fr": "La page de l’entreprise ou votre profil, au choix.",
+  "en": "The company page or your profile, as you choose.",
+  "ar": "صفحة الشركة أو حسابك الشخصي، حسب اختيارك."
+ },
+ "Votre compte : les vidéos et photos y sont publiées directement.": {
+  "fr": "Votre compte : les vidéos et photos y sont publiées directement.",
+  "en": "Your account: videos and photos are published directly.",
+  "ar": "حسابك: تُنشر الفيديوهات والصور عليه مباشرة."
+ },
+ "Créez un compte sur": {
+  "fr": "Créez un compte sur",
+  "en": "Create an account on",
+  "ar": "أنشئ حساباً على"
+ },
+ "(gratuit pour 2 comptes, sans carte bancaire).": {
+  "fr": "(gratuit pour 2 comptes, sans carte bancaire).",
+  "en": "(free for 2 accounts, no bank card).",
+  "ar": "(مجاني لحسابين، بدون بطاقة بنكية)."
+ },
+ "Dans Zernio, créez une clé API et copiez-la.": {
+  "fr": "Dans Zernio, créez une clé API et copiez-la.",
+  "en": "In Zernio, create an API key and copy it.",
+  "ar": "في Zernio، أنشئ مفتاح API وانسخه."
+ },
+ "Sur Vercel, ajoutez-la sous ce nom, puis redéployez :": {
+  "fr": "Sur Vercel, ajoutez-la sous ce nom, puis redéployez :",
+  "en": "In Vercel, add it under this name, then redeploy:",
+  "ar": "في Vercel، أضفه بهذا الاسم ثم أعد النشر:"
+ },
+ "À faire une seule fois. Ensuite, chaque réseau se connecte d’un clic, avec son compte habituel.": {
+  "fr": "À faire une seule fois. Ensuite, chaque réseau se connecte d’un clic, avec son compte habituel.",
+  "en": "To do only once. After that, each network connects in one click, with its usual account.",
+  "ar": "يُنجز مرة واحدة فقط. بعد ذلك تُربط كل شبكة بنقرة واحدة، بحسابها المعتاد."
+ },
+ "Au-delà de 2 comptes, Zernio demande 6 $ par compte et par mois.": {
+  "fr": "Au-delà de 2 comptes, Zernio demande 6 $ par compte et par mois.",
+  "en": "Beyond 2 accounts, Zernio charges $6 per account per month.",
+  "ar": "بعد حسابين، يطلب Zernio 6 دولارات لكل حساب شهرياً."
+ },
+ "Un administrateur doit d’abord préparer la connexion. Vous pouvez déjà écrire des brouillons.": {
+  "fr": "Un administrateur doit d’abord préparer la connexion. Vous pouvez déjà écrire des brouillons.",
+  "en": "An administrator must prepare the connection first. You can already write drafts.",
+  "ar": "يجب أن يجهّز مسؤول الربط أولاً. يمكنك كتابة مسودات من الآن."
+ },
+ "Le même contenu vient déjà d’être publié sur ce compte. Changez le texte pour le republier.": {
+  "fr": "Le même contenu vient déjà d’être publié sur ce compte. Changez le texte pour le republier.",
+  "en": "The same content was just published on this account. Change the text to publish it again.",
+  "ar": "نُشر المحتوى نفسه للتو على هذا الحساب. غيّر النص لإعادة نشره."
+ },
+ "Zernio demande un paiement : les 2 comptes gratuits sont dépassés ou un paiement n’est pas passé. Regardez sur zernio.com.": {
+  "fr": "Zernio demande un paiement : les 2 comptes gratuits sont dépassés ou un paiement n’est pas passé. Regardez sur zernio.com.",
+  "en": "Zernio asks for a payment: the 2 free accounts are exceeded or a payment did not go through. Look on zernio.com.",
+  "ar": "يطلب Zernio دفعاً: تم تجاوز الحسابين المجانيين أو لم تنجح عملية دفع. راجع zernio.com."
+ },
+ "La clé de Zernio manque ou n’est plus valable. Mettez-la à jour sur Vercel.": {
+  "fr": "La clé de Zernio manque ou n’est plus valable. Mettez-la à jour sur Vercel.",
+  "en": "The Zernio key is missing or no longer valid. Update it in Vercel.",
+  "ar": "مفتاح Zernio مفقود أو لم يعد صالحاً. حدّثه في Vercel."
+ },
+ "Zernio demande un paiement : les 2 comptes gratuits sont utilisés. Ajoutez une carte sur zernio.com (6 $ par compte et par mois) ou retirez un compte.": {
+  "fr": "Zernio demande un paiement : les 2 comptes gratuits sont utilisés. Ajoutez une carte sur zernio.com (6 $ par compte et par mois) ou retirez un compte.",
+  "en": "Zernio asks for a payment: the 2 free accounts are used. Add a card on zernio.com ($6 per account per month) or remove an account.",
+  "ar": "يطلب Zernio دفعاً: الحسابان المجانيان مستعملان. أضف بطاقة على zernio.com (6 دولارات لكل حساب شهرياً) أو أزل حساباً."
+ },
+ "La clé de Zernio n’est pas valable. Vérifiez ZERNIO_API_KEY sur Vercel.": {
+  "fr": "La clé de Zernio n’est pas valable. Vérifiez ZERNIO_API_KEY sur Vercel.",
+  "en": "The Zernio key is not valid. Check ZERNIO_API_KEY in Vercel.",
+  "ar": "مفتاح Zernio غير صالح. تحقق من ZERNIO_API_KEY في Vercel."
+ },
+ "Le compte n’a pas pu être fermé chez Zernio. Réessayez dans un instant.": {
+  "fr": "Le compte n’a pas pu être fermé chez Zernio. Réessayez dans un instant.",
+  "en": "The account could not be closed at Zernio. Try again in a moment.",
+  "ar": "تعذّر إغلاق الحساب لدى Zernio. حاول مجدداً بعد قليل."
  }
 }
