@@ -428,6 +428,19 @@ const POPUP_COPY = {
   },
 };
 
+/** Adds articles whose slug is still free. @param {import('pg').PoolClient} c @param {import('./seed-blog-seo.js').SeoPost[]} posts */
+async function insertSeoPosts(c, posts) {
+  const services = new Map((await c.query('SELECT id, slug FROM services')).rows.map((r) => [r.slug, r.id]));
+  const langs = /** @type {const} */ (['en', 'fr', 'ar']);
+  const fields = /** @type {const} */ (['title', 'excerpt', 'body', 'seo_title', 'seo_description', 'seo_keywords']);
+  const cols = ['slug', 'service_id', 'cover', 'published_at', 'author', 'tags', 'featured', 'sort', 'active', ...fields.flatMap((f) => langs.map((l) => `${f}_${l}`))];
+  const sql = `INSERT INTO posts (${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')}) ON CONFLICT (slug) DO NOTHING`;
+  for (const p of posts) {
+    const texts = fields.flatMap((f) => langs.map((l) => p[l][f]));
+    await c.query(sql, [p.slug, services.get(p.service) ?? null, p.cover, p.published_at, p.author, p.tags, p.featured, 0, true, ...texts]);
+  }
+}
+
 /**
  * One-time data changes, run once each (recorded in meta as data_migration_<id>), after EXTRA_DDL.
  * They must only touch rows that still hold the shipped defaults, never content edited in /admin.
@@ -522,15 +535,7 @@ export const DATA_MIGRATIONS = [
     id: 'blog_seo_articles_morocco',
     run: async (c) => {
       const { default: posts } = await import('./seed-blog-seo.js');
-      const services = new Map((await c.query('SELECT id, slug FROM services')).rows.map((r) => [r.slug, r.id]));
-      const langs = /** @type {const} */ (['en', 'fr', 'ar']);
-      const fields = /** @type {const} */ (['title', 'excerpt', 'body', 'seo_title', 'seo_description', 'seo_keywords']);
-      const cols = ['slug', 'service_id', 'cover', 'published_at', 'author', 'tags', 'featured', 'sort', 'active', ...fields.flatMap((f) => langs.map((l) => `${f}_${l}`))];
-      const sql = `INSERT INTO posts (${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')}) ON CONFLICT (slug) DO NOTHING`;
-      for (const p of posts) {
-        const texts = fields.flatMap((f) => langs.map((l) => p[l][f]));
-        await c.query(sql, [p.slug, services.get(p.service) ?? null, p.cover, p.published_at, p.author, p.tags, p.featured, 0, true, ...texts]);
-      }
+      await insertSeoPosts(c, posts);
     },
   },
   {
@@ -699,6 +704,14 @@ export const DATA_MIGRATIONS = [
             AND NOT EXISTS (SELECT 1 FROM mail_accounts o WHERE o.email = ANY(${list}))
             AND NOT EXISTS (SELECT 1 FROM mail_messages d WHERE d.account_id = s.id AND d.message_id = m.message_id)`,
       );
+    },
+  },
+  {
+    // Long articles for searches in Marrakech (seed-blog-marrakech/): added only where the slug is free.
+    id: 'blog_marrakech_articles',
+    run: async (c) => {
+      const { default: posts } = await import('./seed-blog-marrakech/index.js');
+      await insertSeoPosts(c, posts);
     },
   },
 ];

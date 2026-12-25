@@ -37,6 +37,10 @@ export default [
   "size": 49550
  },
  {
+  "path": "/media/blog/creation-site-web-marrakech.webp",
+  "size": 38326
+ },
+ {
   "path": "/media/blog/film-institutionnel-maroc.webp",
   "size": 25862
  },
@@ -49,6 +53,22 @@ export default [
   "size": 29154
  },
  {
+  "path": "/media/blog/organiser-seminaire-marrakech.webp",
+  "size": 66652
+ },
+ {
+  "path": "/media/blog/photographe-videaste-evenement-marrakech.webp",
+  "size": 53386
+ },
+ {
+  "path": "/media/blog/prix-video-professionnelle-marrakech.webp",
+  "size": 29834
+ },
+ {
+  "path": "/media/blog/referencement-local-marrakech.webp",
+  "size": 36842
+ },
+ {
   "path": "/media/blog/referencement-seo-maroc.webp",
   "size": 30904
  },
@@ -59,6 +79,14 @@ export default [
  {
   "path": "/media/blog/tournage-au-maroc.webp",
   "size": 95368
+ },
+ {
+  "path": "/media/blog/tournage-drone-marrakech-autorisations.webp",
+  "size": 33434
+ },
+ {
+  "path": "/media/blog/video-hotel-riad-marrakech.webp",
+  "size": 42372
  },
  {
   "path": "/media/blog/what-are-events.webp",
