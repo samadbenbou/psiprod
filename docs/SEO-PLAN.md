@@ -140,7 +140,7 @@ To check over time: drone rules (a 2025 draft decree was not in force in Decembe
   `frontend/public/<key>.txt` must stay online. In the logs: "PSIPROD IndexNow".
 - Google offers no way to do this for articles: its Indexing API is for job offers and live videos only. "Demander une indexation" in
   Search Console is manual and optional.
-- `google5967d3131433f84f.html` and `BingSiteAuth.xml` prove that the site is ours. Do not delete them.
+- `google5967d3131433f84f.html`, `google16ba5b70178d4a2b.html` (one per Google account) and `BingSiteAuth.xml` prove that the site is ours. Do not delete them.
 
 ## 4. The nine articles
 
