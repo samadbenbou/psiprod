@@ -28,6 +28,17 @@
             return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status));
           });
           window.__psiSite.catch(function () {});
+          // The text of an article comes apart (read in src/lib/post-body.ts).
+          var article = /^\/(?:en|fr|ar)\/blog\/([a-z0-9-]+)\/?$/.exec(location.pathname);
+          if (article) {
+            window.__psiPost = {
+              slug: article[1],
+              body: fetch("/api/site/posts/" + article[1] + (edited ? "?fresh=" + Date.now() : ""), { headers: { Accept: "application/json" } }).then(function (r) {
+                return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status));
+              }),
+            };
+            window.__psiPost.body.catch(function () {});
+          }
         }
       } catch (e) {}
     </script>

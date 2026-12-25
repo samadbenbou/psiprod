@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { SiteData } from "./types";
-import { api, EDITED_KEY } from "./api";
+import { api, siteQuery } from "./api";
 
 type SiteState = { data: SiteData | null; ready: boolean; error: boolean; reload: () => void };
 declare global {
@@ -13,16 +13,7 @@ declare global {
 function loadSite(): Promise<SiteData> {
   const early = window.__psiSite;
   window.__psiSite = undefined;
-  return early ? early.catch(() => api<SiteData>(sitePath())) : api<SiteData>(sitePath());
-}
-
-/** The content is kept at the edge for up to 11 minutes. After a change in the admin, this device skips that copy (same test in index.html). */
-function sitePath() {
-  try {
-    return Date.now() - Number(localStorage.getItem(EDITED_KEY)) < 15 * 60_000 ? `site?fresh=${Date.now()}` : "site";
-  } catch {
-    return "site";
-  }
+  return early ? early.catch(() => api<SiteData>(`site${siteQuery()}`)) : api<SiteData>(`site${siteQuery()}`);
 }
 
 const SiteContext = createContext<SiteState>({ data: null, ready: false, error: false, reload: () => {} });

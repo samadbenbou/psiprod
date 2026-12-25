@@ -119,8 +119,10 @@ export type Post = {
   featured?: boolean;
   created_at?: string;
   updated_at?: string;
-} & Tr<"title" | "excerpt" | "body"> &
-  Partial<Tr<"seo_title" | "seo_description">>;
+  /** Number of words of the text in each language (the text itself is loaded apart: lib/post-body.ts). */
+  words?: Record<Lang, number>;
+} & Tr<"title" | "excerpt"> &
+  Partial<Tr<"body" | "seo_title" | "seo_description">>;
 export type Page = {
   id: number;
   slug: string;

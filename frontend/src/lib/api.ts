@@ -42,3 +42,12 @@ export async function api<T = unknown>(path: string, options: RequestInit & { js
   }
   return data as T;
 }
+
+/** The website content is kept at the edge for up to 11 minutes. After a change in the admin, this device skips that copy (same test in index.html). */
+export function siteQuery() {
+  try {
+    return Date.now() - Number(localStorage.getItem(EDITED_KEY)) < 15 * 60_000 ? `?fresh=${Date.now()}` : "";
+  } catch {
+    return "";
+  }
+}

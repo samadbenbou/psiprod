@@ -760,6 +760,14 @@ export const DATA_MIGRATIONS = [
     },
   },
   {
+    // Long articles for weddings in Marrakech (seed-blog-weddings/): only where the slug is free.
+    id: 'blog_wedding_articles',
+    run: async (c) => {
+      const { default: posts } = await import('./seed-blog-weddings/index.js');
+      await insertSeoPosts(c, posts);
+    },
+  },
+  {
     // The three first articles held one paragraph: longer bodies, only where that paragraph is still the shipped one.
     id: 'blog_short_articles',
     run: async (c) => {

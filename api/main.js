@@ -2,7 +2,8 @@
 /**
  * PSIPROD REST API (Vercel function). vercel.json rewrites /api/* here with ?__route=...
  *
- * Public:  GET  /api/site           all website content (3 languages)
+ * Public:  GET  /api/site           all website content (3 languages), articles without their text
+ *          GET  /api/site/posts[/<slug>]  texts of the articles
  *          GET  /api/socials        links to PSIPROD's social networks
  *          POST /api/contact        contact form
  *          POST /api/track          first-party analytics beacon
@@ -26,7 +27,7 @@ import { HttpError, LANGS, charLength, clientIp, escapeHtml, fail, header, isEma
 import { answeredMessages, websiteMessageId, websiteRepliesRoute, websiteSubject, wordsOf } from './_lib/website-replies.js';
 import { mailConfigured, sendMail } from './_lib/mail.js';
 import { blobToken, localUpload, mediaDelete, mediaList, registerUpload, s3FileRoute, s3ProxyUpload, s3Slot, storageDiagnostics, uploadMode } from './_lib/media.js';
-import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
+import { RESOURCES, createRow, deleteRow, getRow, listRows, normalizeRow, publicPostBodies, publicSitePayload, reorderRows, updateRow } from './_lib/resources.js';
 import { FEATURES, can, requireSection } from './_lib/roles.js';
 import { recentActivity } from './_lib/activity.js';
 import { accountingRoute } from './_lib/accounting.js';
@@ -91,8 +92,10 @@ async function route(req, res) {
   const seg = path === '' ? [] : path.split('/');
 
   // ------------------------------------------------------------ public
-  if (path === 'site' && method === 'GET') {
-    const json = JSON.stringify(await publicSitePayload());
+  // /api/site/posts and /api/site/posts/<slug>: the texts of the articles. Under /api/site, which robots.txt allows.
+  const bodies = path === 'site/posts' || (seg.length === 3 && path.startsWith('site/posts/'));
+  if ((path === 'site' || bodies) && method === 'GET') {
+    const json = JSON.stringify(bodies ? await publicPostBodies(seg[2] ?? null) : await publicSitePayload());
     const etag = `"${crypto.createHash('md5').update(json).digest('hex')}"`;
     res.setHeader('ETag', etag);
     // Kept at Vercel's edge like the pages (api/render.js), so visitors do not wait for the database.
