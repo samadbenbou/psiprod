@@ -692,7 +692,8 @@ function Accounts({ data, client, reload }: { data: Overview; client: ClientId; 
             </ul>
             {!can("users") && !data.providers.some((p) => p.direct && p.ready) && <p className="px-5 py-4 text-sm text-fg/60">{tr("Un administrateur doit d’abord préparer la connexion. Vous pouvez déjà écrire des brouillons.")}</p>}
           </Card>
-          {(data.zernio || can("users")) && (
+          {/* Only for the accounts already connected this way. */}
+          {data.accounts.some((a) => !a.direct) && (
             <Card title="Par Zernio" description="Sans application à créer : 2 comptes gratuits, puis 6 $ par compte et par mois." padded={false}>
               {(!data.zernio || newKey) && can("users") && (
                 <ZernioKey

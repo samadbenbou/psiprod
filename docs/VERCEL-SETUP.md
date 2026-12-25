@@ -200,10 +200,10 @@ One Google account serves the whole team. To connect it:
 
 ### Social networks (/admin/social)
 
-Accounts connect in two ways, side by side in **/admin → Réseaux sociaux → Comptes**: directly, with an app of PSIPROD's own at the
-network (free, no limit of accounts: Facebook, Instagram, YouTube), or through Zernio (TikTok in public, LinkedIn pages).
+Accounts connect directly, with an app of PSIPROD's own at each network (free), in **/admin → Réseaux sociaux → Comptes**.
+Zernio is out of use at Samad's request (December 2026): its part of the page only shows while an account connected through it remains.
 
-**With Zernio.** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
+**With Zernio (hidden, see above).** [zernio.com](https://zernio.com) has the approved apps, so nobody creates one at each network:
 
 1. Create an account on zernio.com, then an API key on zernio.com/dashboard/api-keys.
 2. An administrator pastes it in **/admin → Réseaux sociaux → Comptes**: it is checked, then kept encrypted in the database.
@@ -238,7 +238,8 @@ the same everywhere: `https://psiprod.com/admin/social/connect` (without www). A
   *Share on LinkedIn* and *Sign In with LinkedIn using OpenID Connect*: posts go to the profile of the person who connects, and
   the connection is made again every 60 days. For the company page, ask for the *Community Management API* (in an app of its
   own, LinkedIn reviews it), then set `LINKEDIN_PAGES=1`.
-- **TikTok**: [developers.tiktok.com](https://developers.tiktok.com) → create an app with *Login Kit* and *Content Posting API*
+- **TikTok**: Sandbox mode is enough, without TikTok's review: up to 10 accounts, added under *Target users*.
+  [developers.tiktok.com](https://developers.tiktok.com) → create an app with *Login Kit* and *Content Posting API*
   (scope `video.upload`) and verify the domain `psiprod.com` for photos. Posts arrive as drafts in the TikTok app: TikTok
   refuses public posting to tools made for a company's own accounts. 5 drafts a day at most.
 

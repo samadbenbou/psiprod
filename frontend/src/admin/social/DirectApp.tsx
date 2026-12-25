@@ -9,7 +9,7 @@ export const SETUP: Record<string, Setup> = {
   meta: { label: "Facebook et Instagram", portal: "https://developers.facebook.com/apps/", id: "App ID", secret: "App secret", text: "Dans votre application Meta : App settings > Basic pour les deux clés, Facebook Login for Business > Settings pour l’adresse de retour." },
   youtube: { label: "YouTube", portal: "https://console.cloud.google.com/apis/credentials", id: "Client ID", secret: "Client secret", text: "Dans Google Cloud : activez YouTube Data API v3, puis ajoutez l’adresse de retour à votre client OAuth." },
   linkedin: { label: "LinkedIn", portal: "https://www.linkedin.com/developers/apps", id: "Client ID", secret: "Client secret", text: "Dans votre application LinkedIn, onglet Auth. Elle publie sur le profil ; la page entreprise demande l’accord de LinkedIn." },
-  tiktok: { label: "TikTok", portal: "https://developers.tiktok.com/apps", id: "Client key", secret: "Client secret", text: "TikTok n’accepte que des brouillons d’une application interne : vous les publiez vous-même dans TikTok." },
+  tiktok: { label: "TikTok", portal: "https://developers.tiktok.com/apps", id: "Client key", secret: "Client secret", text: "Dans votre application TikTok, mode Sandbox : ajoutez Login Kit et Content Posting API, l’adresse de retour, puis vos comptes dans Target users. Les publications arrivent en brouillon dans TikTok." },
 };
 
 export function DirectApp({ provider, redirect, onClose, onSaved }: { provider: string; redirect: string; onClose: () => void; onSaved: () => Promise<void> }) {
