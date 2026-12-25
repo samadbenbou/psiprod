@@ -23,6 +23,7 @@ import { SidebarContent, SyncCard } from "./Sidebar";
 import { useT } from "./strings";
 import TaskModal from "./TaskModal";
 import { TasksView } from "./TasksView";
+import type { YearSteps } from "./YearView";
 import { taskPrefs } from "./task-prefs";
 import { TimeGrid, eventTitle, type Move } from "./TimeGrid";
 import { DAY, MINUTE, addMonths, dateText, fmt, fromWall, hm, parseWall, startOfDay, startOfMonth, startOfWeek, toWall, wallText } from "./time";
@@ -233,9 +234,16 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [google]);
 
-  const setView = (v: View) => setViewState(v);
+  // The years, opened from the title of the month.
+  const [years, setYears] = useState(false);
+  const yearSteps = useRef<YearSteps>(null);
+  const inYears = years && view === "month";
+  const setView = (v: View) => {
+    setYears(false);
+    setViewState(v);
+  };
   const wide = useWide();
-  const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} onPick={setAnchor} onToday={() => today()} />;
+  const period = <Period view={view} from={from} anchor={anchor} now={now} first={s.week_start} years={inYears} onYears={() => setYears(!years)} onPick={setAnchor} onToday={() => today()} />;
   // The mobile app has its own Tasks button: that page is only about tasks, and the red button adds one at once.
   const simple = inApp && view === "tasks";
   // On the web, the tasks are a page of the calendar.
@@ -245,8 +253,11 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const [mine, setMine] = useState(() => boss && taskPrefs().mine);
   // Another month opens on its first day, the current one on today.
   const monthDay = (m: number) => (m === startOfMonth(now) ? startOfDay(now) : m);
-  const step = (n: number) => setAnchor((a) => (view === "month" ? monthDay(addMonths(startOfMonth(a), n)) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
-  const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
+  const step = (n: number) => (inYears ? yearSteps.current?.(n) : setAnchor((a) => (view === "month" ? monthDay(addMonths(startOfMonth(a), n)) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS))));
+  const today = () => {
+    setYears(false);
+    setAnchor(startOfDay(toWall(Date.now(), tz)));
+  };
   const openDay = (d: number) => {
     setAnchor(d);
     setView("day");
@@ -364,6 +375,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
+            reading={inYears}
             cta={view === "tasks" ? {
               label: t("New task"),
               icon: "plus",
@@ -446,7 +458,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           {view === "tasks" ? (
             <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onEdit={edit} onChanged={refresh} />
           ) : view === "month" ? (
-            <MonthView people={me.people} day={anchor} weekStart={s.week_start} items={placed} calendars={me.calendars} now={now} loading={state === "loading"} onStep={step} onCreate={(d) => (d === startOfDay(now) ? newEvent() : newEvent(parseWall(`${dateText(d)}T${s.work_start}`)))} onOpen={(e) => setDialog({ type: "open", e })} onDay={setAnchor} onChanged={refresh} />
+            <MonthView year={inYears} onYear={setYears} steps={yearSteps} onMonth={(m) => (setYears(false), setAnchor(monthDay(m)))} people={me.people} day={anchor} weekStart={s.week_start} items={placed} calendars={me.calendars} now={now} loading={state === "loading"} onStep={step} onCreate={(d) => (d === startOfDay(now) ? newEvent() : newEvent(parseWall(`${dateText(d)}T${s.work_start}`)))} onOpen={(e) => setDialog({ type: "open", e })} onDay={setAnchor} onChanged={refresh} />
           ) : view === "agenda" ? (
             state === "loading" && !placed.length ? <div className="grid flex-1 place-items-center"><Spinner /></div> : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
           ) : (
@@ -512,7 +524,7 @@ function Steps({ onStep, onToday }: { onStep: (n: number) => void; onToday: () =
 }
 
 /** "December 2026 ▾": opens a small month to pick a date. */
-function Period({ view, from, anchor, now, first, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; onPick: (d: number) => void; onToday: () => void }) {
+function Period({ view, from, anchor, now, first, years, onYears, onPick, onToday }: { view: View; from: number; anchor: number; now: number; first: number; years: boolean; onYears: () => void; onPick: (d: number) => void; onToday: () => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const wide = useWide();
@@ -528,11 +540,12 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
       <button
         type="button"
         onClick={(e) => {
+          if (view === "month") return onYears();
           const r = e.currentTarget.getBoundingClientRect();
           setAt({ top: r.bottom + 8, insetInlineStart: document.documentElement.dir === "rtl" ? window.innerWidth - r.right : r.left });
           setOpen(!open);
         }}
-        aria-expanded={open}
+        aria-expanded={open || years}
         className="flex max-w-full items-center gap-2 rounded-lg hover:text-fg/80"
       >
         {view === "day" && !wide ? (
@@ -547,7 +560,7 @@ function Period({ view, from, anchor, now, first, onPick, onToday }: { view: Vie
             <span className="truncate first-letter:uppercase xl:hidden">{fmt(shown, locale, view === "day" ? { day: "numeric", month: "short" } : { month: "short", year: "numeric" })}</span>
           </>
         )}
-        <I n="chevronDown" className="h-4 w-4 shrink-0 text-fg/45" />
+        <I n="chevronDown" className={cn("h-4 w-4 shrink-0 text-fg/45 transition-transform", years && "rotate-180")} />
       </button>
       {open && (
         <div style={at} className="fixed z-40 w-72 rounded-xl border border-fg/10 bg-surface p-3 text-sm font-normal tracking-normal shadow-xl">

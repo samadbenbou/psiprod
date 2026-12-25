@@ -12,6 +12,8 @@ export const useT = translator({
   Previous: ["Précédent", "السابق"],
   Next: ["Suivant", "التالي"],
   "Previous month": ["Mois précédent", "الشهر السابق"],
+  "Previous year": ["Année précédente", "السنة السابقة"],
+  "Next year": ["Année suivante", "السنة التالية"],
   "Next month": ["Mois suivant", "الشهر التالي"],
   "all day": ["journée", "طوال اليوم"],
   "All day": ["Toute la journée", "طوال اليوم"],
