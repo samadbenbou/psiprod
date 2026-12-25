@@ -787,7 +787,7 @@ export const DATA_MIGRATIONS = [
     run: async (c) => {
       const { default: rows } = await import('./seed-page-seo.js');
       for (const [key, l, after, ...before] of rows) await c.query(`UPDATE texts SET ${l} = $1 WHERE "key" = $2 AND ${l} = ANY($3::text[])`, [after, key, before]);
-      },
+    },
   },
   {
     // First stages of the CRM. The team renames, adds and removes them in /admin/crm.
