@@ -14,6 +14,7 @@ import mail from "./i18n/mail.json";
 import clients from "./i18n/clients.json";
 import crm from "./i18n/crm.json";
 import accounting from "./i18n/accounting.json";
+import social from "./i18n/social.json";
 
 /**
  * Admin interface language (French, English or Arabic), chosen by each staff member and kept in this browser.
@@ -37,7 +38,7 @@ export const UI_LANGS: { code: UiLang; label: string; short: string; locale: str
 ];
 
 const KEY = "psi_admin_lang";
-const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, qr, verify, assistant, storage, calendar, mobile, offers, mail, clients, accounting, crm) as Record<string, Entry>;
+const DICT: Record<string, Entry> = Object.assign({}, core, content, modules, biz, qr, verify, assistant, storage, calendar, mobile, offers, mail, clients, accounting, crm, social) as Record<string, Entry>;
 
 function initial(): UiLang {
   try {

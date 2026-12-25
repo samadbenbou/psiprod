@@ -8,8 +8,9 @@
  *   accountant accounting, sales, purchases, statistics, staff and payslips; no stock, company settings or bookings
  *   commercial salesperson: sales, CRM, purchases, website messages and live chat, nothing else
  *   hr         recruitment (job openings, applications), staff, inbox
- *   editor     content writer: website content, blog, pages, texts
- *   marketing  content, blog, website texts & pages, SEO, marketing tools, CRM, offers, analytics
+ *   marketing_director  everything of marketing, and the social network accounts themselves (connect, remove)
+ *   editor     content writer: website content, blog, pages, texts, social posts
+ *   marketing  digital marketer: social posts, content, blog, website texts & pages, SEO, marketing tools, CRM, offers, analytics
  *
  * The commercial module has four sections: "biz" (sales and purchases), "stock" (catalogue and stock),
  * "reports" (statistics, revenue and profit) and "bizsettings" (company settings and templates).
@@ -19,7 +20,7 @@
  */
 import { HttpError } from './http.js';
 
-export const ROLES = /** @type {const} */ (['admin', 'finance', 'accountant', 'commercial', 'hr', 'editor', 'marketing']);
+export const ROLES = /** @type {const} */ (['admin', 'finance', 'accountant', 'commercial', 'hr', 'marketing_director', 'editor', 'marketing']);
 
 /** @type {Record<string, string[]>} */
 export const ROLE_SECTIONS = {
@@ -28,8 +29,9 @@ export const ROLE_SECTIONS = {
   accountant: ['accounting', 'biz', 'reports', 'staff', 'media'],
   commercial: ['biz', 'crm', 'inbox'],
   hr: ['careers', 'staff', 'inbox', 'tickets', 'chatbot', 'media'],
-  editor: ['content', 'blog', 'website', 'media'],
-  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'crm', 'orders', 'analytics'],
+  marketing_director: ['content', 'blog', 'website', 'media', 'marketing', 'crm', 'orders', 'analytics', 'social', 'socialaccounts'],
+  editor: ['content', 'blog', 'website', 'media', 'social'],
+  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'crm', 'orders', 'analytics', 'social'],
 };
 
 /** Sections every signed-in user can use. */
@@ -72,6 +74,7 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   tickets: 'tickets',
   faqs: 'website',
   qr: 'marketing',
+  social: 'social',
   'staff-files': 'staff',
   'mail-accounts': 'users',
 });
@@ -98,6 +101,8 @@ export function sectionOf(seg, method = 'GET') {
   if (first === 'biz' && seg[2] === 'items' && (method !== 'GET' || seg[3])) return 'stock';
   if (first === 'biz' && seg[2] === 'settings' && method !== 'GET') return 'bizsettings';
   if (first === 'biz' && seg[2] === 'stats') return 'reports';
+  // Writing posts is open to the marketing team; connecting and removing the accounts is not.
+  if (first === 'social' && (seg[2] === 'connect' || seg[2] === 'accounts')) return 'socialaccounts';
   if (first === 'chat' && ['settings', 'unanswered', 'test'].includes(seg[2])) return 'chatbot';
   // Reading the media library is needed by every role that picks an image.
   return SECTION_OF[first] || 'admin';
@@ -116,4 +121,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'crm', 'accounting', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers', 'tickets'];
+export const FEATURES = ['roles', 'biz', 'crm', 'accounting', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers', 'tickets', 'social'];

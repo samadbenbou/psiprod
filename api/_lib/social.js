@@ -1,0 +1,406 @@
+// @ts-check
+/**
+ * Social networks: PSIPROD's accounts, posts written once and published on several networks, now or at a chosen time.
+ * What is said to each network is in social-networks.js.
+ *
+ *   admin   GET    /api/admin/social                       { networks, accounts, posts, connect }
+ *           GET    /api/admin/social/posts/:id             one post (also moves the queue on)
+ *           POST   /api/admin/social/posts                 { title, body, media[], accounts[], when: 'draft' | 'now' | ms }
+ *           PUT    /api/admin/social/posts/:id             same, while nothing is published
+ *           DELETE /api/admin/social/posts/:id             removed here only, never at the network
+ *           POST   /api/admin/social/posts/:id/retry       the networks that failed, again
+ *           GET    /api/admin/social/results               likes, comments, shares, views and followers, read again every hour
+ *           POST   /api/admin/social/connect/:provider     { url }: consent page of the network
+ *           POST   /api/admin/social/connect/finish        { code, state }: { accounts } to choose from
+ *           PUT    /api/admin/social/accounts              { keep: [id] }: the ones to use, the other new ones are forgotten
+ *           DELETE /api/admin/social/accounts/:id
+ *   public  POST   /api/social/due                         publishes what is due: { next } (ms) is when to ask again
+ *
+ * Nothing runs on its own on Vercel: the Worker "psiprod-clock" (cloudflare/clock-worker.js) calls /api/social/due when
+ * the next post is due. The open admin does the same, so a post still leaves if the Worker is off.
+ */
+import { waitUntil } from '@vercel/functions';
+import { logActivity } from './activity.js';
+import { one, query, rows } from './db.js';
+import { HttpError, fail, jsonBody, originOf, sendJson, str } from './http.js';
+import { pushToAdmins } from './push.js';
+import { can } from './roles.js';
+import { seal, unseal } from './security.js';
+import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf } from './social-networks.js';
+
+/** @typedef {import('./social-networks.js').Network} Network */
+/** @typedef {import('./social-networks.js').Provider} Provider */
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+/** Longer than a function can live: whoever held the work is gone. */
+const HELD = 6 * MINUTE;
+const MAX_AHEAD = 365 * 24 * HOUR;
+const CLOCK = 'https://psiprod-clock.shy-sound-d094.workers.dev';
+
+const clip = (/** @type {unknown} */ s, /** @type {number} */ n) => [...str(s)].slice(0, n).join('');
+const json = (/** @type {unknown} */ s, /** @type {any} */ or) => {
+  try {
+    return JSON.parse(str(s)) ?? or;
+  } catch {
+    return or;
+  }
+};
+
+/* ============================================================ accounts */
+
+/** An account with a token that works now. @param {any} row social_accounts */
+async function opened(row) {
+  let access = await unseal(row.token);
+  if (Number(row.expires_at) && Number(row.expires_at) < Date.now() + 5 * MINUTE) {
+    const t = await renew(row.network, await unseal(row.refresh_token));
+    access = t.access;
+    // The same sign-in can serve several accounts (LinkedIn pages): each keeps its own copy.
+    await query('UPDATE social_accounts SET token = $2, refresh_token = $3, expires_at = $4 WHERE id = $1', [row.id, await seal(t.access), t.refresh ? await seal(t.refresh) : '', t.expires_at]);
+  }
+  if (!access) throw new NetworkError('expired', { reconnect: true });
+  return { network: /** @type {Network} */ (row.network), external_id: str(row.external_id), token: access };
+}
+
+/** @param {any} a */
+const accountOut = (a) => ({
+  id: a.id, network: a.network, name: a.name, handle: a.handle, avatar: a.avatar, followers: a.followers, connected_by: a.connected_by, connected_at: a.connected_at,
+  // Without a way to renew it, the day the access ends is known: LinkedIn, 60 days.
+  ends_at: !a.refresh_token && Number(a.expires_at) ? Number(a.expires_at) : null, status: a.status === 'ok' && !a.refresh_token && Number(a.expires_at) && Number(a.expires_at) < Date.now() ? 'reconnect' : a.status,
+});
+const accountsAll = async () => (await rows(`SELECT * FROM social_accounts WHERE status <> 'new' ORDER BY network, name, id`)).map(accountOut);
+
+/** @param {import('node:http').IncomingMessage} req */
+const redirectUri = (req) => `${originOf(req)}/admin/social/connect`;
+
+/** @param {{ id: number, name: string }} me @param {import('node:http').IncomingMessage} req @param {Record<string, any>} input */
+async function finishConnect(me, req, input) {
+  /** @type {any} */
+  const state = json(await unseal(input.state), null);
+  // The answer must belong to a request made by this person, on this address, a few minutes ago.
+  if (!state || state.u !== me.id || state.r !== redirectUri(req) || state.t < Date.now()) fail(422, 'social_expired');
+  if (!input.code) fail(422, 'social_refused');
+  let found;
+  try {
+    found = await accountsOf(state.p, str(input.code), state.r);
+  } catch (e) {
+    if (!(e instanceof NetworkError)) throw e;
+    console.error('PSIPROD social connection failed:', state.p, e.message);
+    return fail(422, e.message === 'permissions' ? 'social_permissions' : 'social_failed', { detail: clip(e.message, 200) });
+  }
+  if (!found.length) fail(422, 'social_nothing');
+  await query(`DELETE FROM social_accounts WHERE status = 'new'`);
+  const ids = [];
+  for (const f of found) {
+    const r = await query(
+      `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'new',$10)
+       ON CONFLICT (network, external_id) DO UPDATE SET name = EXCLUDED.name, handle = EXCLUDED.handle, avatar = EXCLUDED.avatar, followers = EXCLUDED.followers, token = EXCLUDED.token,
+         refresh_token = EXCLUDED.refresh_token, expires_at = EXCLUDED.expires_at, status = 'ok', connected_by = EXCLUDED.connected_by, connected_at = LOCALTIMESTAMP(0) RETURNING id`,
+      [f.network, clip(f.external_id, 190), clip(f.name, 190), clip(f.handle, 190), f.avatar, f.followers, await seal(f.tokens.access), f.tokens.refresh ? await seal(f.tokens.refresh) : '', f.tokens.expires_at, clip(me.name, 120)],
+    );
+    ids.push(r.rows[0].id);
+  }
+  await logActivity(me, 'updated', 'social', null, [...new Set(found.map((f) => f.network))].join(', '));
+  return { accounts: (await rows('SELECT * FROM social_accounts WHERE id = ANY($1) ORDER BY network, name', [ids])).map((a) => ({ ...accountOut(a), is_new: a.status === 'new' })) };
+}
+
+/* ============================================================ posts */
+
+const POSTS = `SELECT p.*, COALESCE((SELECT json_agg(json_build_object('id', t.id, 'account_id', t.account_id, 'network', t.network, 'name', t.account_name, 'status', t.status, 'permalink', t.permalink, 'error', t.error,
+    'likes', t.likes, 'comments', t.comments, 'shares', t.shares, 'views', t.views) ORDER BY t.id) FROM social_targets t WHERE t.post_id = p.id), '[]') AS targets FROM social_posts p`;
+/** @param {any} p */
+const postOut = (p) => ({ ...p, media: json(p.media, []), scheduled_at: p.scheduled_at === null ? null : Number(p.scheduled_at), published_at: p.published_at === null ? null : Number(p.published_at) });
+/** @param {number} id */
+const postOne = async (id) => {
+  const p = await one(`${POSTS} WHERE p.id = $1`, [id]);
+  return p ? postOut(p) : fail(404, 'not_found');
+};
+
+/** What the form sent, checked against the rules of each network. @param {Record<string, any>} input */
+async function readPost(input) {
+  /** @type {import('./social-networks.js').Media[]} */
+  const media = (Array.isArray(input.media) ? input.media : []).slice(0, 35).map((m) => ({ path: clip(m?.path, 500), mime: clip(m?.mime, 60), width: Number(m?.width) || 0, height: Number(m?.height) || 0 }));
+  // Only files of our own library: this server reads them and sends them to the networks.
+  const known = new Set((await rows('SELECT path FROM media WHERE path = ANY($1)', [media.map((m) => m.path)])).map((m) => m.path));
+  if (media.some((m) => !known.has(m.path) || !/^(image\/jpeg|video\/(mp4|webm))$/.test(m.mime))) fail(422, 'social_file');
+  const post = { title: clip(input.title, 100).trim(), body: clip(input.body, 60000).trim(), media };
+  const ids = (Array.isArray(input.accounts) ? input.accounts : []).map(Number).filter(Boolean);
+  const accounts = (await rows(`SELECT * FROM social_accounts WHERE id = ANY($1) AND status <> 'new' ORDER BY id`, [ids])).map(accountOut);
+  const when = input.when === 'now' || input.when === 'draft' ? input.when : Number(input.when);
+  if (when !== 'draft') {
+    if (!accounts.length) fail(422, 'social_no_account');
+    const problems = accounts.map((a) => ({ network: a.network, name: a.name, code: a.status === 'ok' ? problemOf(a.network, post) : 'reconnect' })).filter((x) => x.code);
+    if (problems.length) fail(422, 'social_problems', { problems });
+    if (when !== 'now' && !(when > Date.now() && when < Date.now() + MAX_AHEAD)) fail(422, 'social_time');
+  } else if (!post.body && !post.media.length && !post.title) fail(422, 'social_empty');
+  return { post, accounts, when };
+}
+
+/** @param {{ id: number, name: string }} me @param {number | null} id @param {Record<string, any>} input */
+async function savePost(me, id, input) {
+  const { post, accounts, when } = await readPost(input);
+  const status = when === 'draft' ? 'draft' : when === 'now' ? 'publishing' : 'scheduled';
+  const at = when === 'draft' ? null : when === 'now' ? Date.now() : when;
+  const values = [post.title, post.body, JSON.stringify(post.media), status, at];
+  const targets = JSON.stringify(accounts.map((a) => ({ id: a.id, network: a.network, name: a.name })));
+  // One statement: the queue never sees a post without its networks. A post already leaving is not touched.
+  const add = `INSERT INTO social_targets (post_id, account_id, network, account_name) SELECT p.id, t.id, t.network, t.name FROM p, json_to_recordset($6::json) AS t(id int, network text, name text)`;
+  let saved = id;
+  if (id) {
+    const r = await query(
+      `WITH p AS (UPDATE social_posts SET title = $1, body = $2, media = $3, status = $4, scheduled_at = $5, updated_at = LOCALTIMESTAMP(0) WHERE id = $7 AND status IN ('draft', 'scheduled', 'failed') RETURNING id),
+            gone AS (DELETE FROM social_targets WHERE post_id IN (SELECT id FROM p)), added AS (${add}) SELECT id FROM p`,
+      [...values, targets, id],
+    );
+    if (!r.rowCount) fail((await one('SELECT 1 AS found FROM social_posts WHERE id = $1', [id])) ? 409 : 404, 'social_already_out');
+  } else {
+    const r = await query(`WITH p AS (INSERT INTO social_posts (title, body, media, status, scheduled_at, author_id, author_name) VALUES ($1,$2,$3,$4,$5,$7,$8) RETURNING id), added AS (${add}) SELECT id FROM p`, [...values, targets, me.id, clip(me.name, 120)]);
+    saved = r.rows[0].id;
+  }
+  await logActivity(me, when === 'draft' ? (id ? 'updated' : 'created') : when === 'now' ? 'sent' : 'scheduled', 'social', saved, clip(post.title || post.body, 120));
+  if (when === 'now') later();
+  else if (when !== 'draft') await wakeAt(/** @type {number} */ (at));
+  return postOne(/** @type {number} */ (saved));
+}
+
+/* ============================================================ queue */
+
+/** Asks the clock to call /api/social/due at that time. The clock keeps the earliest one. @param {number} at */
+async function wakeAt(at) {
+  if (process.env.VERCEL_ENV !== 'production') return;
+  await fetch(`${CLOCK}/wake`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ at }), signal: AbortSignal.timeout(5000) })
+    .then((r) => !r.ok && console.error('PSIPROD clock refused:', r.status))
+    .catch((e) => console.error('PSIPROD clock not reached:', e?.message));
+}
+
+/** Publishes what is due after the answer is sent. */
+function later() {
+  waitUntil(
+    runDue()
+      .then((next) => (next ? wakeAt(next) : undefined))
+      .catch((e) => console.error('PSIPROD social queue failed:', e?.message)),
+  );
+}
+
+/** @param {any} t social_targets joined to its post and account */
+async function runTarget(t) {
+  let step = json(t.step, {});
+  const set = (/** @type {Record<string, any>} */ v) => {
+    const keys = Object.keys(v);
+    return query(`UPDATE social_targets SET ${keys.map((k, i) => `${k} = $${i + 2}`).join(', ')} WHERE id = $1`, [t.id, ...Object.values(v)]);
+  };
+  const failed = (/** @type {string} */ error) => set({ status: 'failed', error: clip(error, 500), step: '{}', claimed_at: 0 });
+  // The run before this one stopped while the network was making the post public: it may be there.
+  if (step.sending) return failed('unsure');
+  if (!t.token) return failed('account_removed');
+  let sending = false;
+  try {
+    const account = await opened({ ...t, id: t.account_id });
+    const out = await publish(account, { title: t.title, body: t.body, media: json(t.media, []) }, step, async (s) => {
+      sending = true;
+      step = s;
+      await set({ step: JSON.stringify({ ...s, sending: true }) });
+    });
+    if (out.state === 'working') {
+      if (Date.now() - Number(t.scheduled_at) > 3 * HOUR) return failed('timeout');
+      return set({ status: 'working', step: JSON.stringify(out.step), claimed_at: 0, next_at: Date.now() + 20_000 });
+    }
+    return set({ status: out.state, external_id: clip(out.id, 190), permalink: clip(out.permalink, 500), error: '', step: '{}', claimed_at: 0 });
+  } catch (e) {
+    const err = e instanceof NetworkError ? e : null;
+    if (!err) console.error('PSIPROD social post failed:', t.network, /** @type {Error} */ (e)?.message);
+    if (err?.reconnect) {
+      await query(`UPDATE social_accounts SET status = 'reconnect' WHERE id = $1`, [t.account_id]);
+      return failed('reconnect');
+    }
+    const passing = !err || err.message === 'unreachable' || err.status === 429 || err.status >= 500;
+    if (sending && passing && err?.status !== 429) return failed('unsure');
+    if (passing && t.attempts < 3) return set({ status: 'waiting', attempts: t.attempts + 1, step: JSON.stringify(step), claimed_at: 0, next_at: Date.now() + [1, 5, 15][t.attempts] * MINUTE });
+    return failed(err?.message || 'failed');
+  }
+}
+
+/** Closes the posts whose networks have all answered, and tells their author. */
+async function closePosts() {
+  const list = await rows(
+    `UPDATE social_posts p SET status = s.status, published_at = CASE WHEN s.status = 'failed' THEN NULL ELSE $1::bigint END
+       FROM (SELECT post_id, CASE WHEN bool_and(status <> 'failed') THEN 'done' WHEN bool_or(status <> 'failed') THEN 'partial' ELSE 'failed' END AS status
+               FROM social_targets GROUP BY post_id HAVING bool_and(status IN ('published', 'inbox', 'failed'))) s
+      WHERE s.post_id = p.id AND p.status = 'publishing' RETURNING p.id, p.title, p.body, p.status, p.author_id`,
+    [Date.now()],
+  );
+  for (const p of list) {
+    if (!p.author_id) continue;
+    pushToAdmins('social', p.status === 'done' ? 'social_done' : 'social_failed', { name: '', text: clip(p.title || p.body, 140), url: `/admin/social/${p.id}`, tag: `social-${p.id}`, only: p.author_id });
+  }
+}
+
+/** Publishes what is due. @returns {Promise<number | null>} when to come back (ms) */
+export async function runDue() {
+  const now = Date.now();
+  await query(`UPDATE social_posts SET status = 'publishing' WHERE status = 'scheduled' AND scheduled_at <= $1`, [now]);
+  // Each network of a post is claimed by one run only.
+  const claimed = await rows(
+    `UPDATE social_targets SET claimed_at = $1 WHERE id IN (
+       SELECT t.id FROM social_targets t JOIN social_posts p ON p.id = t.post_id
+        WHERE p.status = 'publishing' AND t.status IN ('waiting', 'working') AND t.next_at <= $1 AND t.claimed_at < $2 ORDER BY p.scheduled_at, t.id LIMIT 10 FOR UPDATE OF t SKIP LOCKED) RETURNING id`,
+    [now, now - HELD],
+  );
+  if (claimed.length) {
+    const list = await rows(
+      `SELECT t.id, t.account_id, t.network, t.step, t.attempts, p.title, p.body, p.media, p.scheduled_at, a.external_id, a.token, a.refresh_token, a.expires_at
+         FROM social_targets t JOIN social_posts p ON p.id = t.post_id LEFT JOIN social_accounts a ON a.id = t.account_id WHERE t.id = ANY($1)`,
+      [claimed.map((c) => c.id)],
+    );
+    await Promise.all(list.map((t) => runTarget(t).catch((e) => console.error('PSIPROD social target failed:', t.id, e?.message))));
+  }
+  await closePosts();
+  const next = await one(
+    `SELECT LEAST((SELECT MIN(scheduled_at) FROM social_posts WHERE status = 'scheduled'),
+                  (SELECT MIN(GREATEST(t.next_at, CASE WHEN t.claimed_at > 0 THEN t.claimed_at + $1 ELSE 0 END)) FROM social_targets t JOIN social_posts p ON p.id = t.post_id WHERE p.status = 'publishing' AND t.status IN ('waiting', 'working'))) AS at`,
+    [HELD],
+  );
+  return next?.at ? Math.max(Number(next.at), Date.now() + 15_000) : null;
+}
+
+let looked = 0;
+/** While the admin is open: what is due leaves even if the clock is off. At most twice a minute. */
+export function socialTick() {
+  if (Date.now() - looked < 30_000) return;
+  looked = Date.now();
+  waitUntil(
+    (async () => {
+      const due = await one(
+        `SELECT 1 AS yes WHERE EXISTS (SELECT 1 FROM social_posts WHERE status = 'scheduled' AND scheduled_at <= $1) OR EXISTS (SELECT 1 FROM social_posts WHERE status = 'publishing')`,
+        [Date.now()],
+      );
+      if (due) await runDue();
+    })().catch((e) => console.error('PSIPROD social queue failed:', e?.message)),
+  );
+}
+
+/**
+ * Called by the clock, without a password: it only publishes what somebody of the team has already scheduled for now.
+ * @param {import('node:http').ServerResponse} res @param {string[]} seg @param {string} method
+ */
+export async function socialPublicRoute(res, seg, method) {
+  if (seg[1] !== 'due') fail(404, 'not_found');
+  if (method !== 'POST') fail(405, 'method_not_allowed');
+  return sendJson(res, 200, { next: await runDue() });
+}
+
+/* ============================================================ results */
+
+/** Reads the results again at the networks: posts of the last 60 days, at most once an hour. */
+async function readResults() {
+  const now = Date.now();
+  const stale = now - HOUR;
+  const accounts = await rows(`SELECT * FROM social_accounts WHERE status = 'ok'`);
+  const posts = await rows(
+    `SELECT t.id, t.account_id, t.external_id FROM social_targets t JOIN social_posts p ON p.id = t.post_id
+      WHERE t.status = 'published' AND t.external_id <> '' AND t.stats_at < $1 AND p.published_at > $2 AND t.network IN ('facebook', 'instagram', 'youtube') ORDER BY t.stats_at, t.id DESC LIMIT 60`,
+    [stale, now - 60 * 24 * HOUR],
+  );
+  await Promise.all(
+    accounts.map(async (row) => {
+      const mine = posts.filter((p) => p.account_id === row.id);
+      if (!mine.length && Number(row.stats_at) > stale) return;
+      try {
+        const a = await opened(row);
+        if (Number(row.stats_at) <= stale) {
+          const today = await accountToday(a);
+          await query('UPDATE social_accounts SET stats_at = $2, followers = COALESCE($3, followers), avatar = COALESCE(NULLIF($4, \'\'), avatar) WHERE id = $1', [row.id, now, today?.followers ?? null, today?.avatar ?? '']);
+        }
+        for (const p of mine) {
+          // A post removed at the network keeps its last numbers.
+          const r = await resultsOf(a, p.external_id).catch((e) => {
+            if (e instanceof NetworkError && e.reconnect) throw e;
+            return null;
+          });
+          await query('UPDATE social_targets SET stats_at = $2, likes = COALESCE($3, likes), comments = COALESCE($4, comments), shares = COALESCE($5, shares), views = COALESCE($6, views) WHERE id = $1', [p.id, now, r?.likes ?? null, r?.comments ?? null, r?.shares ?? null, r?.views ?? null]);
+        }
+      } catch (e) {
+        if (e instanceof NetworkError && e.reconnect) await query(`UPDATE social_accounts SET status = 'reconnect' WHERE id = $1`, [row.id]);
+        else console.error('PSIPROD social results failed:', row.network, /** @type {Error} */ (e)?.message);
+      }
+    }),
+  );
+}
+
+/* ============================================================ routes */
+
+/**
+ * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
+ * @param {{ id: number, name: string, role?: string }} me @param {string[]} seg @param {string} method
+ */
+export async function socialAdminRoute(req, res, me, seg, method) {
+  const part = seg[2] || '';
+  const id = /^\d+$/.test(seg[3] || '') ? Number(seg[3]) : null;
+
+  if (!part && method === 'GET') {
+    socialTick();
+    const posts = (await rows(`${POSTS} ORDER BY COALESCE(p.published_at, p.scheduled_at, EXTRACT(EPOCH FROM p.updated_at)::bigint * 1000) DESC, p.id DESC LIMIT 300`)).map(postOut);
+    return sendJson(res, 200, {
+      rules: RULES, accounts: await accountsAll(), posts, connect: can(me.role, 'socialaccounts'),
+      providers: Object.entries(PROVIDERS).map(([k, p]) => ({ id: k, networks: p.networks, ready: configured(/** @type {Provider} */ (k)), keys: p.keys })),
+    });
+  }
+
+  if (part === 'posts') {
+    if (method === 'GET' && id) {
+      const p = await postOne(id);
+      if (p.status === 'publishing' || (p.status === 'scheduled' && /** @type {number} */ (p.scheduled_at) <= Date.now())) later();
+      return sendJson(res, 200, { item: p });
+    }
+    if (method === 'POST' && seg[4] === 'retry' && id) {
+      // Not the ones that may already be public: the person looks first, then writes a new post if needed.
+      const r = await query(
+        `WITH p AS (UPDATE social_posts SET status = 'publishing', scheduled_at = $2 WHERE id = $1 AND status IN ('failed', 'partial') AND EXISTS (SELECT 1 FROM social_targets WHERE post_id = $1 AND status = 'failed' AND error <> 'unsure') RETURNING id)
+         UPDATE social_targets SET status = 'waiting', error = '', step = '{}', attempts = 0, claimed_at = 0, next_at = 0 WHERE post_id IN (SELECT id FROM p) AND status = 'failed' AND error <> 'unsure'`,
+        [id, Date.now()],
+      );
+      if (!r.rowCount) fail(409, 'social_already_out');
+      later();
+      return sendJson(res, 200, { item: await postOne(id) });
+    }
+    if (method === 'POST' && !seg[3]) return sendJson(res, 201, { item: await savePost(me, null, await jsonBody(req)) });
+    if (method === 'PUT' && id) return sendJson(res, 200, { item: await savePost(me, id, await jsonBody(req)) });
+    if (method === 'DELETE' && id) {
+      const gone = await one(`DELETE FROM social_posts WHERE id = $1 AND status <> 'publishing' RETURNING title, body`, [id]);
+      if (!gone) fail(409, 'social_already_out');
+      await logActivity(me, 'deleted', 'social', id, clip(gone.title || gone.body, 120));
+      return sendJson(res, 200, { ok: true });
+    }
+  }
+
+  if (part === 'results' && method === 'GET') {
+    await readResults();
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (part === 'connect' && method === 'POST') {
+    if (seg[3] === 'finish') return sendJson(res, 200, await finishConnect(me, req, await jsonBody(req)));
+    const p = seg[3] || '';
+    if (!isProvider(p)) fail(404, 'not_found');
+    if (!configured(/** @type {Provider} */ (p))) fail(503, 'social_not_configured');
+    const r = redirectUri(req);
+    const state = await seal(JSON.stringify({ u: me.id, p, r, t: Date.now() + 15 * MINUTE }));
+    return sendJson(res, 200, { url: consentUrl(/** @type {Provider} */ (p), r, state) });
+  }
+
+  if (part === 'accounts') {
+    if (method === 'PUT' && !seg[3]) {
+      const { keep } = await jsonBody(req);
+      await query(`UPDATE social_accounts SET status = 'ok' WHERE status = 'new' AND id = ANY($1)`, [(Array.isArray(keep) ? keep : []).map(Number).filter(Boolean)]);
+      await query(`DELETE FROM social_accounts WHERE status = 'new'`);
+      return sendJson(res, 200, { accounts: await accountsAll() });
+    }
+    if (method === 'DELETE' && id) {
+      const gone = await one('DELETE FROM social_accounts WHERE id = $1 RETURNING network, name', [id]);
+      if (!gone) fail(404, 'not_found');
+      await logActivity(me, 'deleted', 'social', null, `${gone.network} ${gone.name}`);
+      return sendJson(res, 200, { accounts: await accountsAll() });
+    }
+  }
+  throw new HttpError(405, 'method_not_allowed');
+}

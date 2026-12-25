@@ -12,6 +12,7 @@
  *          GET  /api/doc/<token>    shared commercial document (read-only link)
  *          /api/calendar/...        calendar app, booking pages, .ics feeds (_lib/calendar.js)
  *          /api/push                notifications of this device, for the sessions open on it (_lib/push.js)
+ *          POST /api/social/due     publishes the social posts that are due (_lib/social.js)
  *          GET  /sitemap.xml
  * Auth:    POST /api/auth/login | /api/auth/logout, GET /api/auth/me, two-step codes, passkeys,
  *          forgot / reset password (_lib/security.js)
@@ -49,6 +50,7 @@ import { leadsAdminRoute, popupRoute, unsubscribeRoute } from './_lib/promo-lead
 import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
 import { INDEXED, announceChanges, sitemapPages } from './_lib/sitemap.js';
 import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
+import { socialAdminRoute, socialPublicRoute, socialTick } from './_lib/social.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
 
 /** Route path without the /api/ prefix, e.g. "admin/projects/3". */
@@ -133,6 +135,7 @@ async function route(req, res) {
   if (seg[0] === 'tickets') return ticketsPublicRoute(req, res, seg, method);
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
+  if (seg[0] === 'social') return socialPublicRoute(res, seg, method);
   if (seg[0] === 'calendar') return calendarRoute(req, res, seg, method);
   // Uploaded files on S3-compatible storage: /api/media/f/<key> (pictures, or a signed redirect).
   if (seg[0] === 'media' && seg[1] === 'f') return s3FileRoute(req, res, seg.slice(2).join('/'));
@@ -224,12 +227,16 @@ async function route(req, res) {
     if (res2 === 'tickets') return ticketsAdminRoute(req, res, me, seg, method);
     if (res2 === 'account') return accountRoute(req, res, me, seg, method);
     if (res2 === 'users') return usersRoute(req, res, me, seg, method);
-    if (res2 === 'notifications' && method === 'GET') return notificationsRoute(req, res, me);
+    if (res2 === 'notifications' && method === 'GET') {
+      socialTick(); // the open admin asks every 20 seconds
+      return notificationsRoute(req, res, me);
+    }
     if (res2 === 'ai' && seg[2] === 'check' && !seg[3]) return aiCheckRoute(req, res, me, method);
     if (res2 === 'ai' && !seg[2]) return aiRoute(req, res, me, method);
     if (res2 === 'production_videos' && (seg[2] === 'import' || seg[2] === 'oembed')) return videosAdminRoute(req, res, me, seg, method);
     if (res2 === 'qr') return qrAdminRoute(req, res, me, seg, method);
     if (res2 === 'assistant') return assistantRoute(req, res, me, seg, method);
+    if (res2 === 'social') return socialAdminRoute(req, res, me, seg, method);
     if (res2 === 'staff-files') return staffFilesRoute(req, res, me, seg, method);
     if (res2 === 'calendar') return calendarAdminRoute(req, res, me, seg, method);
     if (res2 === 'mail-accounts') return mailAccountsRoute(req, res, seg, method);
@@ -257,7 +264,7 @@ async function route(req, res) {
           invoice: 'biz', quote: 'biz', credit: 'biz', delivery: 'biz', purchase: 'biz', payment: 'biz', expense: 'biz',
           client: 'biz', supplier: 'biz', item: 'stock', stock: 'stock', biz_settings: 'bizsettings', email: 'biz', staff: 'staff', job: 'careers', application: 'careers', user: 'users',
           contract: 'biz', hr_document: 'staff', hr_settings: 'staff', qr: 'marketing', staff_file: 'staff', meeting: 'biz', accounting: 'accounting', contact: 'crm', deal: 'crm',
-          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'tickets',
+          order: 'orders', coupon: 'marketing', lead: 'marketing', referral: 'marketing', ticket: 'tickets', social: 'social',
         };
         const list = (await recentActivity(60)).filter((a) => can(me.role, sectionOfEntity[a.entity] || 'content')).slice(0, 25);
         return sendJson(res, 200, { items: list });

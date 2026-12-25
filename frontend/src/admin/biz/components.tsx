@@ -74,7 +74,7 @@ export function SearchInput({ value, onChange, placeholder = "Rechercher…", cl
   return (
     <div className={cn("relative", className)}>
       <Icon name="search" className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg/35" />
-      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="ps-9" type="search" />
+      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={tr(placeholder)} className="ps-9" type="search" />
     </div>
   );
 }

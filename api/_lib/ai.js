@@ -82,6 +82,9 @@ function fieldRules(/** @type {string} */ field, /** @type {string} */ resource)
   if (f === 'description' && resource === 'biz_catalog') {
     rules.push('A product or service line printed on quotes and invoices: 1-2 factual sentences (max ~200 characters) saying what is included. No prices, no marketing superlatives.');
   }
+  if (f === 'social_post') {
+    rules.push('A social media post for the networks named in the item: a strong first line, short paragraphs, a call to action, then 3 to 6 relevant hashtags on the last line. A few emojis are welcome. Plain text, no Markdown. Keep every link, date and price exactly as given; never invent one.');
+  }
   if (f === 'chat_reply') {
     rules.push(
       "A reply from the PSIPROD team to the visitor's latest message in the website live chat (see the conversation in the item): in the visitor's language, friendly and human, 1-4 short sentences, no greeting if the conversation already started. Never promise prices, dates or availability that are not in the conversation; offer a next step (a call, a quote, an e-mail) instead. If the editor already typed a draft, improve that draft.",
