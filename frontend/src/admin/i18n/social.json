@@ -973,5 +973,40 @@
   "fr": "En attente de la connexion…",
   "en": "Waiting for the sign-in…",
   "ar": "في انتظار تسجيل الدخول…"
+ },
+ "Brouillon enregistré à {time}": {
+  "fr": "Brouillon enregistré à {time}",
+  "en": "Draft saved at {time}",
+  "ar": "حُفظت المسودة على الساعة {time}"
+ },
+ "Brouillon non enregistré : {error}": {
+  "fr": "Brouillon non enregistré : {error}",
+  "en": "Draft not saved: {error}",
+  "ar": "لم تُحفظ المسودة: {error}"
+ },
+ "{n} brouillon à terminer": {
+  "fr": "{n} brouillon à terminer",
+  "en": "{n} draft to finish",
+  "ar": "{n} مسودة للإكمال"
+ },
+ "{n} brouillons à terminer": {
+  "fr": "{n} brouillons à terminer",
+  "en": "{n} drafts to finish",
+  "ar": "{n} مسودات للإكمال"
+ },
+ "Cette vidéo sortira en Short.": {
+  "fr": "Cette vidéo sortira en Short.",
+  "en": "This video will come out as a Short.",
+  "ar": "سيُنشر هذا الفيديو كـ Short."
+ },
+ "Cette vidéo sortira en vidéo classique, pas en Short.": {
+  "fr": "Cette vidéo sortira en vidéo classique, pas en Short.",
+  "en": "This video will come out as an ordinary video, not a Short.",
+  "ar": "سيُنشر هذا الفيديو كفيديو عادي وليس كـ Short."
+ },
+ "YouTube a supprimé les stories : les Shorts les remplacent. Une vidéo verticale ou carrée de 3 minutes au plus devient un Short toute seule.": {
+  "fr": "YouTube a supprimé les stories : les Shorts les remplacent. Une vidéo verticale ou carrée de 3 minutes au plus devient un Short toute seule.",
+  "en": "YouTube removed stories: Shorts replace them. A vertical or square video of 3 minutes or less becomes a Short by itself.",
+  "ar": "ألغى يوتيوب القصص وحلّت محلها Shorts. كل فيديو عمودي أو مربع لا يتجاوز 3 دقائق يصبح Short تلقائياً."
  }
 }

@@ -1,5 +1,5 @@
 /** What helps to write a post: hashtags and their saved groups, emojis, a text per network, and what each network offers more. */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { socialLabel } from "../../components/Icons";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
@@ -245,6 +245,7 @@ export function More({ networks, rules, zernio, media, options, onChange, jpeg }
             </div>
           </Field>
         )}
+        {youtube && <YoutubeKind video={media.find(isVideo)} />}
         {youtube && (
           <Field label="Visibilité sur YouTube" htmlFor="sp-visibility">
             <Select id="sp-visibility" value={options.visibility} onChange={(e) => onChange({ visibility: e.target.value as Options["visibility"] })} className="sm:w-60">
@@ -257,6 +258,34 @@ export function More({ networks, rules, zernio, media, options, onChange, jpeg }
       </div>
       <MediaPicker open={picker} onClose={() => setPicker(false)} kind="image" onPick={(p) => void jpeg(p[0]).then((cover) => cover && onChange({ cover }))} />
     </Card>
+  );
+}
+
+/** YouTube has no stories any more. It decides by itself between a Short and an ordinary video, from the shape and the length. */
+function YoutubeKind({ video }: { video?: Media }) {
+  const [short, setShort] = useState<boolean | null>(null);
+  const path = video?.path;
+  useEffect(() => {
+    setShort(null);
+    if (!path) return;
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.muted = true;
+    v.onloadedmetadata = () => v.videoWidth && setShort(v.videoHeight >= v.videoWidth && v.duration <= 180);
+    v.src = path;
+    return () => {
+      v.onloadedmetadata = null;
+      v.removeAttribute("src");
+    };
+  }, [path]);
+  return (
+    <div className="flex items-start gap-2.5 text-sm">
+      <NetworkIcon network="youtube" className="h-5 w-5" />
+      <div>
+        {short !== null && <p className="font-medium">{tr(short ? "Cette vidéo sortira en Short." : "Cette vidéo sortira en vidéo classique, pas en Short.")}</p>}
+        <p className="text-xs leading-relaxed text-fg/55">{tr("YouTube a supprimé les stories : les Shorts les remplacent. Une vidéo verticale ou carrée de 3 minutes au plus devient un Short toute seule.")}</p>
+      </div>
+    </div>
   );
 }
 

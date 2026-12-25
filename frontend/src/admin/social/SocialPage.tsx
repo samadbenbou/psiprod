@@ -7,10 +7,11 @@ import { isNative, opensOutside } from "../../lib/app-mode";
 import { cn, menuLine } from "../../lib/utils";
 import { Alert, Tabs, Toolbar } from "../biz/components";
 import { useAdmin } from "../context";
-import { tr, uiLocale } from "../i18n";
+import { tr, trn, uiLocale } from "../i18n";
 import { MediaThumb } from "../media";
 import { useRowSelect } from "../select";
 import { Button, Card, Empty, Icon, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, formatDate, useFeedback, useLoad } from "../ui";
+import { draftSaved } from "./autosave";
 import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";
@@ -26,6 +27,16 @@ export default function SocialPage() {
   const wanted = sp.get("tab");
   const tab = TABS.some((t) => t.id === wanted) ? (wanted as Tab) : "posts";
   const { data, loading, reload } = useLoad<Overview>("admin/social");
+  // The draft of the page that was just left may still be on its way.
+  useEffect(() => {
+    let here = true;
+    void draftSaved().then(() => {
+      if (here) void reload();
+    });
+    return () => {
+      here = false;
+    };
+  }, [reload]);
   // What is leaving now changes by itself.
   const busy = !!data?.posts.some((p) => p.status === "publishing" || (p.status === "scheduled" && (p.scheduled_at ?? 0) < Date.now()));
   useEffect(() => {
@@ -71,6 +82,7 @@ function Posts({ data, reload }: { data: Overview; reload: () => Promise<void> }
   const navigate = useNavigate();
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
+  const drafts = data.posts.filter(FILTERS.draft.has).length;
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     return data.posts.filter((p) => FILTERS[filter].has(p) && (!s || `${p.title} ${p.body} ${p.author_name}`.toLowerCase().includes(s)));
@@ -89,6 +101,13 @@ function Posts({ data, reload }: { data: Overview; reload: () => Promise<void> }
           ))}
         </Select>
       </Toolbar>
+      {filter === "all" && drafts > 0 && (
+        <button type="button" onClick={() => setFilter("draft")} className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-fg/[0.07] bg-surface px-4 py-3 text-start text-sm font-medium hover:border-brand/40">
+          <Icon name="edit" className="h-[18px] w-[18px] text-brand" />
+          <span className="flex-1">{trn(drafts, "{n} brouillon à terminer", "{n} brouillons à terminer")}</span>
+          <Icon name="chevronRight" className="h-4 w-4 text-fg/40 rtl:rotate-180" />
+        </button>
+      )}
       {!list.length ? (
         <Empty icon="share" title={data.posts.length ? "Rien ici pour le moment" : "Aucune publication"} text={data.accounts.length ? undefined : "Commencez par connecter vos comptes dans l’onglet Comptes. Vous pouvez déjà préparer des brouillons."} />
       ) : (
