@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { setNotices } from "../lib/badges";
 import { cn } from "../lib/utils";
+import { swipeAway } from "../lib/swipe-away";
 import { enablePush, pushEnabled, pushSupported } from "../lib/push";
 import { I } from "./icons";
 import { LOCALES, useLang } from "./lang";
@@ -166,7 +167,7 @@ export function NoticeBell() {
       {popups.length > 0 && !open && (
         <div className="fixed end-4 top-[4.5rem] z-[55] w-[min(22rem,calc(100vw-2rem))] space-y-2" role="status">
           {popups.map((n) => (
-            <div key={n.id} className="flex items-start gap-2 rounded-2xl border border-fg/[0.14] bg-raised p-3 shadow-2xl">
+            <div key={n.id} {...swipeAway(() => setPopups((x) => x.filter((y) => y.id !== n.id)))} className="flex items-start gap-2 rounded-2xl border border-fg/[0.14] bg-raised p-3 shadow-2xl">
               <button type="button" onClick={() => go(n)} className="flex min-w-0 flex-1 items-start gap-3 text-start">
                 <I n="bell" className="mt-0.5 h-5 w-5 text-brand-600" />
                 <span className="min-w-0 flex-1">{line(n)}</span>

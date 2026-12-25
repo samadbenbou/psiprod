@@ -17,6 +17,7 @@ import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { ApiError, api } from "../lib/api";
 import { setMyAdmin } from "../lib/my-admin";
 import { syncPush } from "../lib/push";
+import { NotificationsPrompt } from "./NotificationsCard";
 import { useSplash } from "../lib/splash";
 import { cn } from "../lib/utils";
 import type { ListState } from "../webmail/types";
@@ -123,6 +124,7 @@ export default function Home() {
           </div>
 
           <UpdateNotice />
+          {(suite || admin) && <NotificationsPrompt />}
           <FaceIdCard accounts={[...(suite ? ["mail" as const] : []), ...(admin ? ["admin" as const] : [])]} />
 
           {(business === "error" || office === "error") && (

@@ -129,6 +129,16 @@
   "en": "Quotes, website messages and applications",
   "ar": "عروض الأسعار ورسائل الموقع وطلبات التوظيف"
  },
+ "Les notifications ne sont pas activées sur ce téléphone": {
+  "fr": "Les notifications ne sont pas activées sur ce téléphone",
+  "en": "Notifications are off on this phone",
+  "ar": "الإشعارات غير مفعّلة على هذا الهاتف"
+ },
+ "Activez-les pour voir les e-mails, devis, réservations et chats sur l'écran verrouillé, même quand l'application est fermée.": {
+  "fr": "Activez-les pour voir les e-mails, devis, réservations et chats sur l'écran verrouillé, même quand l'application est fermée.",
+  "en": "Turn them on to see e-mails, quotes, bookings and chats on the lock screen, even when the app is closed.",
+  "ar": "فعّلها لرؤية الرسائل وعروض الأسعار والحجوزات والمحادثات على شاشة القفل، حتى عندما يكون التطبيق مغلقًا."
+ },
  "Activer les notifications": {
   "fr": "Activer les notifications",
   "en": "Turn on notifications",

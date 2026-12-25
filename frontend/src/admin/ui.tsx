@@ -16,6 +16,7 @@ import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
 import type { Lang } from "../lib/types";
 import { useMove } from "../lib/motion";
+import { swipeAway } from "../lib/swipe-away";
 import { cn } from "../lib/utils";
 import { PhoneInput, type PhoneInputProps } from "../components/PhoneInput";
 import { Spokes } from "../components/Spokes";
@@ -520,10 +521,11 @@ export function FeedbackProvider({ children, onUnauthorized }: { children: React
               exit={{ opacity: 0, y: -16, scale: 0.96 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               className={cn(
-                "pointer-events-auto flex max-w-sm items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-xl",
+                "pointer-events-auto flex max-w-sm cursor-pointer items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-xl",
                 t.tone === "success" ? "bg-ink text-white" : "bg-brand text-white",
               )}
               role="status"
+              {...swipeAway(() => setToasts((all) => all.filter((x) => x.id !== t.id)), { tap: true })}
             >
               <Icon name={t.tone === "success" ? "check" : "x"} className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{tr(t.text)}</span>
