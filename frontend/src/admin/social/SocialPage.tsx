@@ -13,7 +13,8 @@ import { useRowSelect } from "../select";
 import { Button, Card, Empty, Icon, IconButton, Input, Loading, Modal, PageHeader, SearchInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { draftSaved } from "./autosave";
 import { CHOOSE_TEXT, CHOOSE_TITLE, ChooseAccounts, keepAccounts } from "./ChooseAccounts";
-import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type Overview, type SocialPost, type Target } from "./shared";
+import { ClientSwitch, clientName, useClient } from "./clients";
+import { AccountPicture, CONNECTING, NetworkIcon, PostStatusPill, compact, dateOf, isVideo, whenText, type Account, type ClientId, type Overview, type SocialPost, type Target } from "./shared";
 
 type Tab = "posts" | "calendar" | "results" | "accounts";
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -27,7 +28,10 @@ export default function SocialPage() {
   const [sp, setSp] = useSearchParams();
   const wanted = sp.get("tab");
   const tab = TABS.some((t) => t.id === wanted) ? (wanted as Tab) : "posts";
-  const { data, loading, reload } = useLoad<Overview>("admin/social");
+  const { data: all, loading, reload } = useLoad<Overview>("admin/social");
+  const [client, setClient] = useClient(all?.clients);
+  // One client at a time: accounts, posts and numbers of the others stay out of sight.
+  const data = useMemo(() => all && { ...all, accounts: all.accounts.filter((a) => a.client_id === client), posts: all.posts.filter((p) => p.client_id === client) }, [all, client]);
   // The draft of the page that was just left may still be on its way.
   useEffect(() => {
     let here = true;
@@ -39,14 +43,14 @@ export default function SocialPage() {
     };
   }, [reload]);
   // What is leaving now changes by itself.
-  const busy = !!data?.posts.some((p) => p.status === "publishing" || (p.status === "scheduled" && (p.scheduled_at ?? 0) < Date.now()));
+  const busy = !!all?.posts.some((p) => p.status === "publishing" || (p.status === "scheduled" && (p.scheduled_at ?? 0) < Date.now()));
   useEffect(() => {
     if (!busy) return;
     const t = window.setInterval(() => void reload(), 6000);
     return () => window.clearInterval(t);
   }, [busy, reload]);
 
-  const lost = data?.accounts.filter((a) => a.status === "reconnect") ?? [];
+  const lost = all?.accounts.filter((a) => a.status === "reconnect") ?? [];
   return (
     <>
       <PageHeader
@@ -58,13 +62,14 @@ export default function SocialPage() {
           </Link>
         }
       />
+      {all && <ClientSwitch clients={all.clients} value={client} onChange={setClient} edit={all.connect} reload={reload} className="mb-4" />}
       <Tabs tabs={TABS} value={tab} onChange={(t) => setSp(t === "posts" ? {} : { tab: t }, { replace: true })} className="mb-6" />
       {tab !== "accounts" && lost.length > 0 && (
-        <Alert tone="amber" title={tr("À reconnecter : {names}", { names: lost.map((a) => `${a.name} (${socialLabel(a.network)})`).join(", ") })}>
+        <Alert tone="amber" title={tr("À reconnecter : {names}", { names: lost.map((a) => `${a.name} (${socialLabel(a.network)}${a.client_id === client ? "" : `, ${clientName(all!.clients, a.client_id)}`})`).join(", ") })}>
           {data?.connect ? "Ouvrez l’onglet Comptes." : "Demandez au directeur marketing ou à un administrateur."}
         </Alert>
       )}
-      {!data ? loading && <Loading /> : tab === "posts" ? <Posts data={data} reload={reload} /> : tab === "calendar" ? <Month posts={data.posts} /> : tab === "results" ? <Results data={data} reload={reload} /> : <Accounts data={data} reload={reload} />}
+      {!data ? loading && <Loading /> : tab === "posts" ? <Posts data={data} reload={reload} /> : tab === "calendar" ? <Month posts={data.posts} /> : tab === "results" ? <Results data={data} reload={reload} /> : <Accounts key={client ?? 0} data={data} client={client} reload={reload} />}
     </>
   );
 }
@@ -540,7 +545,7 @@ function ConnectBeside({ to, onClose, onDone, onAgain }: { to: Beside; onClose: 
   );
 }
 
-function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void> }) {
+function Accounts({ data, client, reload }: { data: Overview; client: ClientId; reload: () => Promise<void> }) {
   const fb = useFeedback();
   const { can } = useAdmin();
   const [busy, setBusy] = useState("");
@@ -566,7 +571,7 @@ function Accounts({ data, reload }: { data: Overview; reload: () => Promise<void
   const connect = async (id: string, pages = false) => {
     setBusy(id);
     try {
-      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: { app: opensOutside, pages } });
+      const { url, state } = await api<{ url: string; state?: string }>(`admin/social/connect/${id}`, { method: "POST", json: { app: opensOutside, pages, client_id: client } });
       if (opensOutside && state) {
         setWhich("");
         setBeside({ id, network: tr(CONNECT[id].label), url, state });

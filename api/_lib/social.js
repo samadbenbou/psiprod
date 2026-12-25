@@ -3,9 +3,9 @@
  * Social networks: PSIPROD's accounts, posts written once and published on several networks, now or at a chosen time.
  * What is said to each network is in social-networks.js, or in social-zernio.js for the accounts connected through Zernio.
  *
- *   admin   GET    /api/admin/social                       { rules, accounts, posts, groups, providers, redirect, connect }
+ *   admin   GET    /api/admin/social                       { rules, clients, accounts, posts, groups, providers, connect }. client_id: whose account or post it is, null for PSIPROD
  *           GET    /api/admin/social/posts/:id             one post (also moves the queue on)
- *           POST   /api/admin/social/posts                 { title, body, media[], options, accounts[], when: 'draft' | 'now' | ms, auto? }; `auto`: saved while writing, only a draft
+ *           POST   /api/admin/social/posts                 { client_id, title, body, media[], options, accounts[], when: 'draft' | 'now' | ms, auto? }; `auto`: saved while writing, only a draft
  *           PUT    /api/admin/social/posts/:id             same, while nothing is published
  *           DELETE /api/admin/social/posts/:id             removed here only, never at the network
  *           POST   /api/admin/social/posts/:id/retry       the networks that failed, again
@@ -15,6 +15,7 @@
  *           POST   /api/admin/social/connect/:provider     { app? }: { url, state? }, consent page of the network. `state` only through Zernio: the page keeps it for the end. `app`: the sign-in opens beside the app
  *           POST   /api/admin/social/connect/key           { key }: Zernio's key, administrators only; never sent back
  *           POST   /api/admin/social/connect/finish        { code, state, wait? }: { accounts } to choose from, or { pending } with `wait` while the person signs in beside the app
+ *           POST   /api/admin/social/clients               { name }: a client PSIPROD publishes for; PUT and DELETE /clients/:id. Deleting needs its accounts removed first, and takes its posts
  *           PUT    /api/admin/social/accounts              { keep: [id] }: the ones to use, the other new ones are forgotten
  *           DELETE /api/admin/social/accounts/:id
  *   public  POST   /api/social/due                         publishes what is due: { next } (ms) is when to ask again
@@ -71,11 +72,20 @@ async function opened(row) {
 
 /** @param {any} a */
 const accountOut = (a) => ({
-  id: a.id, network: a.network, name: a.name, handle: a.handle, avatar: a.avatar, followers: a.followers, connected_by: a.connected_by, connected_at: a.connected_at,
+  id: a.id, client_id: a.client_id, network: a.network, name: a.name, handle: a.handle, avatar: a.avatar, followers: a.followers, connected_by: a.connected_by, connected_at: a.connected_at,
   // Without a way to renew it, the day the access ends is known: LinkedIn, 60 days.
   ends_at: !a.refresh_token && Number(a.expires_at) ? Number(a.expires_at) : null, status: a.status === 'ok' && !a.refresh_token && Number(a.expires_at) && Number(a.expires_at) < Date.now() ? 'reconnect' : a.status,
 });
 const accountsAll = async () => (await rows(`SELECT * FROM social_accounts WHERE status <> 'new' ORDER BY network, name, id`)).map(accountOut);
+
+const clientsAll = () => rows('SELECT id, name FROM social_clients ORDER BY LOWER(name), id');
+/** The client named in a request, null for PSIPROD itself. @param {unknown} v @returns {Promise<number | null>} */
+async function clientOf(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const id = Number(v);
+  if (!Number.isInteger(id) || !(await one('SELECT 1 AS found FROM social_clients WHERE id = $1', [id]))) fail(422, 'social_client_gone');
+  return id;
+}
 
 /** @param {import('node:http').IncomingMessage} req */
 const redirectUri = (req) => `${originOf(req)}/admin/social/connect`;
@@ -118,19 +128,21 @@ async function finishConnect(me, req, input) {
   }
   if (zernio) found = found.filter((f) => Object.hasOwn(RULES, f.network));
   if (!found.length) fail(422, 'social_nothing');
+  const client = await clientOf(state.k);
   const ids = [];
   for (const f of found) {
     const r = await query(
-      `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'new',$10)
+      `INSERT INTO social_accounts (network, external_id, name, handle, avatar, followers, token, refresh_token, expires_at, status, connected_by, client_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'new',$10,$11)
        ON CONFLICT (network, external_id) DO UPDATE SET name = EXCLUDED.name, handle = EXCLUDED.handle, avatar = EXCLUDED.avatar, followers = EXCLUDED.followers, token = EXCLUDED.token,
-         refresh_token = EXCLUDED.refresh_token, expires_at = EXCLUDED.expires_at, status = CASE WHEN social_accounts.status = 'new' THEN 'new' ELSE 'ok' END, connected_by = EXCLUDED.connected_by, connected_at = LOCALTIMESTAMP(0) RETURNING id`,
-      [f.network, clip(f.external_id, 190), clip(f.name, 190), clip(f.handle, 190), f.avatar, f.followers, await seal(f.tokens.access), f.tokens.refresh ? await seal(f.tokens.refresh) : '', f.tokens.expires_at, clip(me.name, 120)],
+         refresh_token = EXCLUDED.refresh_token, expires_at = EXCLUDED.expires_at, status = CASE WHEN social_accounts.status = 'new' THEN 'new' ELSE 'ok' END,
+         client_id = CASE WHEN social_accounts.status = 'new' THEN EXCLUDED.client_id ELSE social_accounts.client_id END, connected_by = EXCLUDED.connected_by, connected_at = LOCALTIMESTAMP(0) RETURNING id`,
+      [f.network, clip(f.external_id, 190), clip(f.name, 190), clip(f.handle, 190), f.avatar, f.followers, await seal(f.tokens.access), f.tokens.refresh ? await seal(f.tokens.refresh) : '', f.tokens.expires_at, clip(me.name, 120), client],
     );
     ids.push(r.rows[0].id);
   }
   await forgetUnchosen(me, ids);
   // New ones wait, unseen, until the person says which to use.
-  const accounts = (await rows('SELECT * FROM social_accounts WHERE id = ANY($1) ORDER BY network, name', [ids])).map((a) => ({ ...accountOut(a), is_new: a.status === 'new' }));
+  const accounts = (await rows('SELECT a.*, c.name AS client_name FROM social_accounts a LEFT JOIN social_clients c ON c.id = a.client_id WHERE a.id = ANY($1) ORDER BY a.network, a.name', [ids])).map((a) => ({ ...accountOut(a), is_new: a.status === 'new', client_name: a.client_name || 'PSIPROD' }));
   const again = accounts.filter((a) => !a.is_new);
   if (again.length) await logActivity(me, 'updated', 'social', null, again.map((a) => `${a.network} ${a.name}`).join(', '));
   return { accounts };
@@ -185,7 +197,10 @@ async function readPost(input) {
   if (files.some((m) => !known.has(m.path) || !/^(image\/jpeg|video\/(mp4|webm))$/.test(m.mime)) || (options.cover && options.cover.mime !== 'image/jpeg')) fail(422, 'social_file');
   const post = { title: clip(input.title, 100).trim(), body: clip(input.body, 60000).trim(), media, options };
   const ids = (Array.isArray(input.accounts) ? input.accounts : []).map(Number).filter(Boolean);
+  const client = await clientOf(input.client_id);
   const accounts = (await rows(`SELECT * FROM social_accounts WHERE id = ANY($1) AND status <> 'new' ORDER BY id`, [ids])).map(accountOut);
+  // A client's post never leaves on the account of another.
+  if (accounts.some((a) => a.client_id !== client)) fail(422, 'social_other_client');
   const when = input.when === 'now' || input.when === 'draft' ? input.when : Number(input.when);
   if (when !== 'draft') {
     if (!accounts.length) fail(422, 'social_no_account');
@@ -193,12 +208,12 @@ async function readPost(input) {
     if (problems.length) fail(422, 'social_problems', { problems });
     if (when !== 'now' && !(when > Date.now() && when < Date.now() + MAX_AHEAD)) fail(422, 'social_time');
   } else if (!post.body && !post.media.length && !post.title && !options.hashtags.length && !Object.values(options.texts).some(Boolean)) fail(422, 'social_empty');
-  return { post, accounts, when };
+  return { post, accounts, when, client };
 }
 
 /** @param {{ id: number, name: string }} me @param {number | null} id @param {Record<string, any>} input */
 async function savePost(me, id, input) {
-  const { post, accounts, when } = await readPost(input);
+  const { post, accounts, when, client } = await readPost(input);
   // Saved while writing: never takes back a post that was scheduled or sent meanwhile.
   const auto = !!input.auto && when === 'draft';
   const status = when === 'draft' ? 'draft' : when === 'now' ? 'publishing' : 'scheduled';
@@ -211,13 +226,13 @@ async function savePost(me, id, input) {
   let saved = id;
   if (id) {
     const r = await query(
-      `WITH p AS (UPDATE social_posts SET title = $1, body = $2, media = $3, status = $4, scheduled_at = $5, options = $8, updated_at = LOCALTIMESTAMP(0) WHERE id = $7 AND status = ANY($9) RETURNING id),
+      `WITH p AS (UPDATE social_posts SET title = $1, body = $2, media = $3, status = $4, scheduled_at = $5, options = $8, client_id = $10, updated_at = LOCALTIMESTAMP(0) WHERE id = $7 AND status = ANY($9) RETURNING id),
             gone AS (DELETE FROM social_targets WHERE post_id IN (SELECT id FROM p)), added AS (${add}) SELECT id FROM p`,
-      [...values, targets, id, options, auto ? ['draft'] : ['draft', 'scheduled', 'failed']],
+      [...values, targets, id, options, auto ? ['draft'] : ['draft', 'scheduled', 'failed'], client],
     );
     if (!r.rowCount) fail((await one('SELECT 1 AS found FROM social_posts WHERE id = $1', [id])) ? 409 : 404, 'social_already_out');
   } else {
-    const r = await query(`WITH p AS (INSERT INTO social_posts (title, body, media, status, scheduled_at, author_id, author_name, options) VALUES ($1,$2,$3,$4,$5,$7,$8,$9) RETURNING id), added AS (${add}) SELECT id FROM p`, [...values, targets, me.id, clip(me.name, 120), options]);
+    const r = await query(`WITH p AS (INSERT INTO social_posts (title, body, media, status, scheduled_at, author_id, author_name, options, client_id) VALUES ($1,$2,$3,$4,$5,$7,$8,$9,$10) RETURNING id), added AS (${add}) SELECT id FROM p`, [...values, targets, me.id, clip(me.name, 120), options, client]);
     saved = r.rows[0].id;
   }
   if (!auto || !id) await logActivity(me, when === 'draft' ? (id ? 'updated' : 'created') : when === 'now' ? 'sent' : 'scheduled', 'social', saved, clip(post.title || post.body, 120));
@@ -414,7 +429,7 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     const posts = (await rows(`${POSTS} ORDER BY COALESCE(p.published_at, p.scheduled_at, EXTRACT(EPOCH FROM p.updated_at)::bigint * 1000) DESC, p.id DESC LIMIT 300`)).map(postOut);
     const zernio = await zernioOn();
     return sendJson(res, 200, {
-      rules: rulesNow(zernio), accounts: await accountsAll(), posts, groups: await groupsAll(), connect: can(me.role, 'socialaccounts'), zernio,
+      rules: rulesNow(zernio), clients: await clientsAll(), accounts: await accountsAll(), posts, groups: await groupsAll(), connect: can(me.role, 'socialaccounts'), zernio,
       // Through Zernio one sign-in per network; without it, the networks whose own app is set up.
       providers: zernio ? Object.keys(RULES).map((n) => ({ id: n, networks: [n] })) : Object.entries(PROVIDERS).filter(([k]) => configured(/** @type {Provider} */ (k))).map(([k, p]) => ({ id: k, networks: p.networks })),
     });
@@ -443,6 +458,28 @@ export async function socialAdminRoute(req, res, me, seg, method) {
       const gone = await one(`DELETE FROM social_posts WHERE id = $1 AND status <> 'publishing' RETURNING title, body`, [id]);
       if (!gone) fail(409, 'social_already_out');
       await logActivity(me, 'deleted', 'social', id, clip(gone.title || gone.body, 120));
+      return sendJson(res, 200, { ok: true });
+    }
+  }
+
+  if (part === 'clients') {
+    if ((method === 'POST' && !seg[3]) || (method === 'PUT' && id)) {
+      const name = clip((await jsonBody(req)).name, 120).trim();
+      if (!name) fail(422, 'validation', { field: 'name' });
+      const same = await one('SELECT id FROM social_clients WHERE LOWER(name) = LOWER($1) AND id <> $2', [name, id || 0]);
+      if (same || name.toLowerCase() === 'psiprod') fail(422, 'social_client_exists');
+      const c = await one(id ? 'UPDATE social_clients SET name = $1 WHERE id = $2 RETURNING id, name' : 'INSERT INTO social_clients (name) VALUES ($1) RETURNING id, name', id ? [name, id] : [name]);
+      if (!c) fail(404, 'not_found');
+      await logActivity(me, id ? 'updated' : 'created', 'social', null, name);
+      return sendJson(res, 200, { client: c });
+    }
+    if (method === 'DELETE' && id) {
+      await forgetUnchosen(me);
+      if (await one('SELECT 1 AS found FROM social_accounts WHERE client_id = $1', [id])) fail(409, 'social_client_accounts');
+      if (await one(`SELECT 1 AS found FROM social_posts WHERE client_id = $1 AND status IN ('scheduled', 'publishing')`, [id])) fail(409, 'social_client_busy');
+      const gone = await one('DELETE FROM social_clients WHERE id = $1 RETURNING name', [id]);
+      if (!gone) fail(404, 'not_found');
+      await logActivity(me, 'deleted', 'social', null, gone.name);
       return sendJson(res, 200, { ok: true });
     }
   }
@@ -486,9 +523,10 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     const p = seg[3] || '';
     if ((await zernioOn()) && Object.hasOwn(RULES, p)) {
       try {
-        const { app, pages } = await jsonBody(req);
+        const { app, pages, client_id } = await jsonBody(req);
+        const k = await clientOf(client_id);
         const c = await openConnection(/** @type {Network} */ (p), { redirectUrl: app ? undefined : redirectUri(req), pages: !!pages });
-        return sendJson(res, 200, { url: c.url, state: await seal(JSON.stringify({ u: me.id, p: 'zernio', c: c.id, r: redirectUri(req), t: Date.now() + HOUR })) });
+        return sendJson(res, 200, { url: c.url, state: await seal(JSON.stringify({ u: me.id, k, p: 'zernio', c: c.id, r: redirectUri(req), t: Date.now() + HOUR })) });
       } catch (e) {
         if (!(e instanceof NetworkError)) throw e;
         console.error('PSIPROD Zernio connection failed:', p, e.message);
@@ -498,7 +536,7 @@ export async function socialAdminRoute(req, res, me, seg, method) {
     if (!isProvider(p)) fail(404, 'not_found');
     if (!configured(/** @type {Provider} */ (p))) fail(503, 'social_not_configured');
     const r = redirectUri(req);
-    const state = await seal(JSON.stringify({ u: me.id, p, r, t: Date.now() + 15 * MINUTE }));
+    const state = await seal(JSON.stringify({ u: me.id, k: await clientOf((await jsonBody(req)).client_id), p, r, t: Date.now() + 15 * MINUTE }));
     return sendJson(res, 200, { url: consentUrl(/** @type {Provider} */ (p), r, state) });
   }
 

@@ -47,7 +47,7 @@ export function ChooseAccounts({ found, onDone, onNone }: { found: Account[]; on
                 <span className="block truncate text-xs text-fg/50">
                   {socialLabel(a.network)}
                   {a.handle && <> · <bdi>@{a.handle}</bdi></>}
-                  {!a.is_new && ` · ${tr("déjà connecté")}`}
+                  {!a.is_new && ` · ${tr("déjà connecté")} (${a.client_name})`}
                 </span>
               </span>
             </label>

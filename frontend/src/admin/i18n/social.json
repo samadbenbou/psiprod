@@ -1073,5 +1073,60 @@
   "fr": "Continuer",
   "en": "Continue",
   "ar": "متابعة"
+ },
+ "Renommer": {
+  "fr": "Renommer",
+  "en": "Rename",
+  "ar": "إعادة التسمية"
+ },
+ "Renommer le client": {
+  "fr": "Renommer le client",
+  "en": "Rename the client",
+  "ar": "إعادة تسمية العميل"
+ },
+ "Nom du client": {
+  "fr": "Nom du client",
+  "en": "Client’s name",
+  "ar": "اسم العميل"
+ },
+ "Supprimer {name} ?": {
+  "fr": "Supprimer {name} ?",
+  "en": "Delete {name}?",
+  "ar": "حذف {name}؟"
+ },
+ "Ses comptes, publications et résultats restent séparés de ceux des autres.": {
+  "fr": "Ses comptes, publications et résultats restent séparés de ceux des autres.",
+  "en": "Its accounts, posts and results stay separate from those of the others.",
+  "ar": "تبقى حساباته ومنشوراته ونتائجه منفصلة عن بقية العملاء."
+ },
+ "Ses brouillons et l’historique de ses publications sont supprimés de PSIPROD. Rien n’est supprimé sur les réseaux.": {
+  "fr": "Ses brouillons et l’historique de ses publications sont supprimés de PSIPROD. Rien n’est supprimé sur les réseaux.",
+  "en": "Its drafts and the history of its posts are deleted from PSIPROD. Nothing is deleted on the networks.",
+  "ar": "تُحذف مسوداته وسجل منشوراته من PSIPROD. لا يُحذف أي شيء على الشبكات."
+ },
+ "Ce client n’existe plus. Choisissez-en un autre.": {
+  "fr": "Ce client n’existe plus. Choisissez-en un autre.",
+  "en": "This client no longer exists. Choose another one.",
+  "ar": "هذا العميل لم يعد موجودًا. اختر عميلًا آخر."
+ },
+ "Ce client existe déjà.": {
+  "fr": "Ce client existe déjà.",
+  "en": "This client already exists.",
+  "ar": "هذا العميل موجود بالفعل."
+ },
+ "Retirez d’abord les comptes de ce client, dans l’onglet Comptes.": {
+  "fr": "Retirez d’abord les comptes de ce client, dans l’onglet Comptes.",
+  "en": "First remove this client’s accounts, in the Accounts tab.",
+  "ar": "أزل أولًا حسابات هذا العميل من تبويب الحسابات."
+ },
+ "Ce client a encore des publications programmées. Supprimez-les d’abord.": {
+  "fr": "Ce client a encore des publications programmées. Supprimez-les d’abord.",
+  "en": "This client still has scheduled posts. Delete them first.",
+  "ar": "لا تزال لهذا العميل منشورات مجدولة. احذفها أولًا."
+ },
+ "Un des comptes choisis appartient à un autre client. Rien n’a été publié.": {
+  "fr": "Un des comptes choisis appartient à un autre client. Rien n’a été publié.",
+  "en": "One of the chosen accounts belongs to another client. Nothing was published.",
+  "ar": "أحد الحسابات المختارة يخص عميلًا آخر. لم يُنشر أي شيء."
  }
 }

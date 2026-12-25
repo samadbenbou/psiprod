@@ -442,6 +442,10 @@ export const SOCIAL_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_social_posts_due ON social_posts (status, scheduled_at)`,
   `CREATE TABLE IF NOT EXISTS social_targets (id SERIAL PRIMARY KEY, post_id INT NOT NULL REFERENCES social_posts (id) ON DELETE CASCADE, account_id INT NULL REFERENCES social_accounts (id) ON DELETE SET NULL, network VARCHAR(20) NOT NULL, account_name ${V(190)}, status VARCHAR(20) NOT NULL DEFAULT 'waiting', step TEXT NOT NULL DEFAULT '{}', attempts INT NOT NULL DEFAULT 0, claimed_at BIGINT NOT NULL DEFAULT 0, next_at BIGINT NOT NULL DEFAULT 0, external_id ${V(190)}, permalink ${V(500)}, error ${V(500)}, likes INT NULL, comments INT NULL, shares INT NULL, views BIGINT NULL, stats_at BIGINT NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS idx_social_targets_post ON social_targets (post_id)`,
+  // The clients PSIPROD publishes for. An account or a post without one is PSIPROD's own.
+  `CREATE TABLE IF NOT EXISTS social_clients (id SERIAL PRIMARY KEY, name VARCHAR(120) NOT NULL UNIQUE, created_at ${TS})`,
+  `ALTER TABLE social_accounts ADD COLUMN IF NOT EXISTS client_id INT NULL REFERENCES social_clients (id) ON DELETE RESTRICT`,
+  `ALTER TABLE social_posts ADD COLUMN IF NOT EXISTS client_id INT NULL REFERENCES social_clients (id) ON DELETE CASCADE`,
 ];
 
 export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...CRM_DDL, ...SOCIAL_DDL];
