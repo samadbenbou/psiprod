@@ -1,0 +1,887 @@
+{
+ "Prospect": {
+  "fr": "Prospect",
+  "en": "Lead",
+  "ar": "عميل محتمل"
+ },
+ "Sociétés": {
+  "fr": "Sociétés",
+  "en": "Companies",
+  "ar": "الشركات"
+ },
+ "La liste se fait toute seule, à partir de la société écrite sur chaque contact et des fiches clients.": {
+  "fr": "La liste se fait toute seule, à partir de la société écrite sur chaque contact et des fiches clients.",
+  "en": "This list builds itself from the company written on each contact and from the client files.",
+  "ar": "تُنشأ هذه القائمة تلقائيًا من الشركة المكتوبة في كل جهة اتصال ومن ملفات العملاء."
+ },
+ "Société, ville ou contact…": {
+  "fr": "Société, ville ou contact…",
+  "en": "Company, city or contact…",
+  "ar": "شركة أو مدينة أو جهة اتصال…"
+ },
+ "Aucune société pour le moment": {
+  "fr": "Aucune société pour le moment",
+  "en": "No companies yet",
+  "ar": "لا توجد شركات بعد"
+ },
+ "{n} contact": {
+  "fr": "{n} contact",
+  "en": "{n} contact",
+  "ar": "{n} جهة اتصال"
+ },
+ "{n} contacts": {
+  "fr": "{n} contacts",
+  "en": "{n} contacts",
+  "ar": "{n} جهات اتصال"
+ },
+ "Contacts": {
+  "fr": "Contacts",
+  "en": "Contacts",
+  "ar": "جهات الاتصال"
+ },
+ "Gagné": {
+  "fr": "Gagné",
+  "en": "Won",
+  "ar": "مربوحة"
+ },
+ "Dernière activité": {
+  "fr": "Dernière activité",
+  "en": "Last activity",
+  "ar": "آخر نشاط"
+ },
+ "Contact introuvable": {
+  "fr": "Contact introuvable",
+  "en": "Contact not found",
+  "ar": "جهة الاتصال غير موجودة"
+ },
+ "Supprimer ce contact ?": {
+  "fr": "Supprimer ce contact ?",
+  "en": "Delete this contact?",
+  "ar": "حذف جهة الاتصال هذه؟"
+ },
+ "Son historique est supprimé. Ses affaires, sa fiche client et ses devis sont conservés.": {
+  "fr": "Son historique est supprimé. Ses affaires, sa fiche client et ses devis sont conservés.",
+  "en": "Their history is deleted. Their deals, client file and quotes are kept.",
+  "ar": "سيُحذف سجلها. تبقى الصفقات وملف العميل وعروض الأسعار محفوظة."
+ },
+ "Contact supprimé.": {
+  "fr": "Contact supprimé.",
+  "en": "Contact deleted.",
+  "ar": "تم حذف جهة الاتصال."
+ },
+ "Fiche client prête.": {
+  "fr": "Fiche client prête.",
+  "en": "Client file ready.",
+  "ar": "ملف العميل جاهز."
+ },
+ "Nouvelle affaire": {
+  "fr": "Nouvelle affaire",
+  "en": "New deal",
+  "ar": "صفقة جديدة"
+ },
+ "Affaires": {
+  "fr": "Affaires",
+  "en": "Deals",
+  "ar": "الصفقات"
+ },
+ "Appeler": {
+  "fr": "Appeler",
+  "en": "Call",
+  "ar": "اتصال"
+ },
+ "L’historique est supprimé. Les affaires, les fiches clients et les devis sont conservés.": {
+  "fr": "L’historique est supprimé. Les affaires, les fiches clients et les devis sont conservés.",
+  "en": "The history is deleted. Deals, client files and quotes are kept.",
+  "ar": "سيُحذف السجل. تبقى الصفقات وملفات العملاء وعروض الأسعار محفوظة."
+ },
+ "Clients et prospects au même endroit. Ceux qui écrivent ou réservent sur le site s’ajoutent tout seuls.": {
+  "fr": "Clients et prospects au même endroit. Ceux qui écrivent ou réservent sur le site s’ajoutent tout seuls.",
+  "en": "Clients and leads in one place. People who write or book on the website are added by themselves.",
+  "ar": "العملاء والعملاء المحتملون في مكان واحد. من يراسلكم أو يحجز عبر الموقع يُضاف تلقائيًا."
+ },
+ "Origine": {
+  "fr": "Origine",
+  "en": "Source",
+  "ar": "المصدر"
+ },
+ "Responsable commercial": {
+  "fr": "Responsable commercial",
+  "en": "Owner",
+  "ar": "المسؤول التجاري"
+ },
+ "En cours (MAD)": {
+  "fr": "En cours (MAD)",
+  "en": "Open (MAD)",
+  "ar": "جارية (درهم)"
+ },
+ "Gagné (MAD)": {
+  "fr": "Gagné (MAD)",
+  "en": "Won (MAD)",
+  "ar": "مربوحة (درهم)"
+ },
+ "Nouveau contact": {
+  "fr": "Nouveau contact",
+  "en": "New contact",
+  "ar": "جهة اتصال جديدة"
+ },
+ "Prospects": {
+  "fr": "Prospects",
+  "en": "Leads",
+  "ar": "عملاء محتملون"
+ },
+ "Qualifiés": {
+  "fr": "Qualifiés",
+  "en": "Qualified",
+  "ar": "مؤهلون"
+ },
+ "Inactifs": {
+  "fr": "Inactifs",
+  "en": "Inactive",
+  "ar": "غير نشطين"
+ },
+ "Nom, société, e-mail ou téléphone…": {
+  "fr": "Nom, société, e-mail ou téléphone…",
+  "en": "Name, company, email or phone…",
+  "ar": "الاسم أو الشركة أو البريد أو الهاتف…"
+ },
+ "Toutes les origines": {
+  "fr": "Toutes les origines",
+  "en": "All sources",
+  "ar": "كل المصادر"
+ },
+ "Aucun contact pour le moment": {
+  "fr": "Aucun contact pour le moment",
+  "en": "No contacts yet",
+  "ar": "لا توجد جهات اتصال بعد"
+ },
+ "{n} contacts affichés sur {total}. Utilisez la recherche pour trouver les autres.": {
+  "fr": "{n} contacts affichés sur {total}. Utilisez la recherche pour trouver les autres.",
+  "en": "{n} of {total} contacts shown. Use the search to find the others.",
+  "ar": "تُعرض {n} من أصل {total} جهة اتصال. استعملوا البحث للعثور على الباقي."
+ },
+ "Relance": {
+  "fr": "Relance",
+  "en": "Follow-up",
+  "ar": "متابعة"
+ },
+ "Affaire introuvable": {
+  "fr": "Affaire introuvable",
+  "en": "Deal not found",
+  "ar": "الصفقة غير موجودة"
+ },
+ "Affaire gagnée, bravo !": {
+  "fr": "Affaire gagnée, bravo !",
+  "en": "Deal won, well done!",
+  "ar": "تم الفوز بالصفقة، أحسنتم!"
+ },
+ "Ajoutez d’abord un contact à cette affaire.": {
+  "fr": "Ajoutez d’abord un contact à cette affaire.",
+  "en": "Add a contact to this deal first.",
+  "ar": "أضيفوا جهة اتصال إلى هذه الصفقة أولًا."
+ },
+ "Supprimer cette affaire ?": {
+  "fr": "Supprimer cette affaire ?",
+  "en": "Delete this deal?",
+  "ar": "حذف هذه الصفقة؟"
+ },
+ "Le contact et le devis sont conservés, l’historique de l’affaire est supprimé.": {
+  "fr": "Le contact et le devis sont conservés, l’historique de l’affaire est supprimé.",
+  "en": "The contact and the quote are kept, the deal’s history is deleted.",
+  "ar": "تبقى جهة الاتصال وعرض السعر محفوظين، ويُحذف سجل الصفقة."
+ },
+ "Affaire supprimée.": {
+  "fr": "Affaire supprimée.",
+  "en": "Deal deleted.",
+  "ar": "تم حذف الصفقة."
+ },
+ "Perdu": {
+  "fr": "Perdu",
+  "en": "Lost",
+  "ar": "خاسرة"
+ },
+ "Créer un devis": {
+  "fr": "Créer un devis",
+  "en": "Create a quote",
+  "ar": "إنشاء عرض سعر"
+ },
+ "Montant à définir": {
+  "fr": "Montant à définir",
+  "en": "Amount to be set",
+  "ar": "المبلغ غير محدد"
+ },
+ "Raison": {
+  "fr": "Raison",
+  "en": "Reason",
+  "ar": "السبب"
+ },
+ "Signature prévue": {
+  "fr": "Signature prévue",
+  "en": "Expected close",
+  "ar": "التوقيع المتوقع"
+ },
+ "Terminée le": {
+  "fr": "Terminée le",
+  "en": "Closed on",
+  "ar": "أُغلقت في"
+ },
+ "Créée le": {
+  "fr": "Créée le",
+  "en": "Created on",
+  "ar": "أُنشئت في"
+ },
+ "Ajouter un contact": {
+  "fr": "Ajouter un contact",
+  "en": "Add a contact",
+  "ar": "إضافة جهة اتصال"
+ },
+ "Supprimer cette relance ?": {
+  "fr": "Supprimer cette relance ?",
+  "en": "Delete this follow-up?",
+  "ar": "حذف هذه المتابعة؟"
+ },
+ "Relance supprimée.": {
+  "fr": "Relance supprimée.",
+  "en": "Follow-up deleted.",
+  "ar": "تم حذف المتابعة."
+ },
+ "Terminées": {
+  "fr": "Terminées",
+  "en": "Done",
+  "ar": "المنجزة"
+ },
+ "Relances": {
+  "fr": "Relances",
+  "en": "Follow-ups",
+  "ar": "المتابعات"
+ },
+ "Les personnes à rappeler ou à recontacter. La cloche vous prévient le jour venu, quand l’admin est ouvert.": {
+  "fr": "Les personnes à rappeler ou à recontacter. La cloche vous prévient le jour venu, quand l’admin est ouvert.",
+  "en": "People to call or write to again. The bell tells you on the day, while the admin is open.",
+  "ar": "الأشخاص الذين يجب الاتصال بهم أو مراسلتهم مجددًا. ينبهكم الجرس في اليوم المحدد عندما تكون لوحة الإدارة مفتوحة."
+ },
+ "Nouvelle relance": {
+  "fr": "Nouvelle relance",
+  "en": "New follow-up",
+  "ar": "متابعة جديدة"
+ },
+ "À faire": {
+  "fr": "À faire",
+  "en": "To do",
+  "ar": "للإنجاز"
+ },
+ "Aucune relance terminée": {
+  "fr": "Aucune relance terminée",
+  "en": "No completed follow-ups",
+  "ar": "لا توجد متابعات منجزة"
+ },
+ "Aucune relance prévue": {
+  "fr": "Aucune relance prévue",
+  "en": "No follow-ups planned",
+  "ar": "لا توجد متابعات مبرمجة"
+ },
+ "Ajoutez une relance sur un contact ou une affaire pour ne rien oublier.": {
+  "fr": "Ajoutez une relance sur un contact ou une affaire pour ne rien oublier.",
+  "en": "Add a follow-up to a contact or a deal so nothing is forgotten.",
+  "ar": "أضيفوا متابعة إلى جهة اتصال أو صفقة حتى لا يُنسى شيء."
+ },
+ "Relance terminée.": {
+  "fr": "Relance terminée.",
+  "en": "Follow-up completed.",
+  "ar": "تمت المتابعة."
+ },
+ "Déplacer vers « {stage} »": {
+  "fr": "Déplacer vers « {stage} »",
+  "en": "Move to “{stage}”",
+  "ar": "نقل إلى «{stage}»"
+ },
+ "Pipeline": {
+  "fr": "Pipeline",
+  "en": "Pipeline",
+  "ar": "مسار المبيعات"
+ },
+ "Vos affaires, du premier contact à la signature. Les demandes du site, les réservations et les devis arrivent ici tout seuls.": {
+  "fr": "Vos affaires, du premier contact à la signature. Les demandes du site, les réservations et les devis arrivent ici tout seuls.",
+  "en": "Your deals, from first contact to signature. Website requests, bookings and quotes arrive here by themselves.",
+  "ar": "صفقاتكم من أول تواصل إلى التوقيع. طلبات الموقع والحجوزات وعروض الأسعار تصل إلى هنا تلقائيًا."
+ },
+ "Affaires en cours": {
+  "fr": "Affaires en cours",
+  "en": "Open deals",
+  "ar": "الصفقات الجارية"
+ },
+ "Prévision": {
+  "fr": "Prévision",
+  "en": "Forecast",
+  "ar": "التوقعات"
+ },
+ "Montants selon la probabilité": {
+  "fr": "Montants selon la probabilité",
+  "en": "Amounts weighted by probability",
+  "ar": "المبالغ حسب الاحتمال"
+ },
+ "Gagné ce mois-ci": {
+  "fr": "Gagné ce mois-ci",
+  "en": "Won this month",
+  "ar": "مربوحة هذا الشهر"
+ },
+ "Sans relance prévue": {
+  "fr": "Sans relance prévue",
+  "en": "No follow-up planned",
+  "ar": "بدون متابعة مبرمجة"
+ },
+ "{n} affaire à ne pas oublier": {
+  "fr": "{n} affaire à ne pas oublier",
+  "en": "{n} deal not to forget",
+  "ar": "{n} صفقة يجب ألا تُنسى"
+ },
+ "{n} affaires à ne pas oublier": {
+  "fr": "{n} affaires à ne pas oublier",
+  "en": "{n} deals not to forget",
+  "ar": "{n} صفقات يجب ألا تُنسى"
+ },
+ "Affaire, contact, société, devis…": {
+  "fr": "Affaire, contact, société, devis…",
+  "en": "Deal, contact, company, quote…",
+  "ar": "صفقة أو جهة اتصال أو شركة أو عرض سعر…"
+ },
+ "Colonnes": {
+  "fr": "Colonnes",
+  "en": "Columns",
+  "ar": "أعمدة"
+ },
+ "Liste": {
+  "fr": "Liste",
+  "en": "List",
+  "ar": "قائمة"
+ },
+ "Aucune affaire pour le moment": {
+  "fr": "Aucune affaire pour le moment",
+  "en": "No deals yet",
+  "ar": "لا توجد صفقات بعد"
+ },
+ "Ajoutez votre première affaire. Les demandes de devis du site apparaîtront aussi ici.": {
+  "fr": "Ajoutez votre première affaire. Les demandes de devis du site apparaîtront aussi ici.",
+  "en": "Add your first deal. Quote requests from the website will also show up here.",
+  "ar": "أضيفوا أول صفقة. ستظهر هنا أيضًا طلبات عروض الأسعار من الموقع."
+ },
+ "Aucune affaire à cette étape": {
+  "fr": "Aucune affaire à cette étape",
+  "en": "No deals at this stage",
+  "ar": "لا توجد صفقات في هذه المرحلة"
+ },
+ "Affaire": {
+  "fr": "Affaire",
+  "en": "Deal",
+  "ar": "الصفقة"
+ },
+ "Sans responsable": {
+  "fr": "Sans responsable",
+  "en": "No owner",
+  "ar": "بدون مسؤول"
+ },
+ "Rapports CRM": {
+  "fr": "Rapports CRM",
+  "en": "CRM reports",
+  "ar": "تقارير CRM"
+ },
+ "Montants convertis en dirhams.": {
+  "fr": "Montants convertis en dirhams.",
+  "en": "Amounts converted to dirhams.",
+  "ar": "المبالغ محولة إلى الدرهم."
+ },
+ "Affaires gagnées": {
+  "fr": "Affaires gagnées",
+  "en": "Deals won",
+  "ar": "الصفقات المربوحة"
+ },
+ "Taux de réussite": {
+  "fr": "Taux de réussite",
+  "en": "Win rate",
+  "ar": "نسبة النجاح"
+ },
+ "Gagnées parmi les affaires terminées": {
+  "fr": "Gagnées parmi les affaires terminées",
+  "en": "Won among closed deals",
+  "ar": "المربوحة من بين الصفقات المغلقة"
+ },
+ "Signature en {n} jour en moyenne": {
+  "fr": "Signature en {n} jour en moyenne",
+  "en": "Signed in {n} day on average",
+  "ar": "التوقيع خلال {n} يوم في المتوسط"
+ },
+ "Signature en {n} jours en moyenne": {
+  "fr": "Signature en {n} jours en moyenne",
+  "en": "Signed in {n} days on average",
+  "ar": "التوقيع خلال {n} أيام في المتوسط"
+ },
+ "Affaires en cours par étape": {
+  "fr": "Affaires en cours par étape",
+  "en": "Open deals by stage",
+  "ar": "الصفقات الجارية حسب المرحلة"
+ },
+ "Gagné et perdu par mois": {
+  "fr": "Gagné et perdu par mois",
+  "en": "Won and lost by month",
+  "ar": "المربوحة والخاسرة حسب الشهر"
+ },
+ "Affaires gagnées par origine": {
+  "fr": "Affaires gagnées par origine",
+  "en": "Deals won by source",
+  "ar": "الصفقات المربوحة حسب المصدر"
+ },
+ "Affaires gagnées par responsable": {
+  "fr": "Affaires gagnées par responsable",
+  "en": "Deals won by owner",
+  "ar": "الصفقات المربوحة حسب المسؤول"
+ },
+ "Raisons des affaires perdues": {
+  "fr": "Raisons des affaires perdues",
+  "en": "Why deals were lost",
+  "ar": "أسباب خسارة الصفقات"
+ },
+ "Appel": {
+  "fr": "Appel",
+  "en": "Call",
+  "ar": "مكالمة"
+ },
+ "E-mail envoyé": {
+  "fr": "E-mail envoyé",
+  "en": "Email sent",
+  "ar": "بريد مُرسل"
+ },
+ "Réunion": {
+  "fr": "Réunion",
+  "en": "Meeting",
+  "ar": "اجتماع"
+ },
+ "Message du site": {
+  "fr": "Message du site",
+  "en": "Website message",
+  "ar": "رسالة من الموقع"
+ },
+ "Chat en direct": {
+  "fr": "Chat en direct",
+  "en": "Live chat",
+  "ar": "دردشة مباشرة"
+ },
+ "Inscription sur le site": {
+  "fr": "Inscription sur le site",
+  "en": "Website sign-up",
+  "ar": "تسجيل في الموقع"
+ },
+ "Écrivez une note pour l’équipe…": {
+  "fr": "Écrivez une note pour l’équipe…",
+  "en": "Write a note for the team…",
+  "ar": "اكتبوا ملاحظة للفريق…"
+ },
+ "Résumé de l’appel…": {
+  "fr": "Résumé de l’appel…",
+  "en": "What was said on the call…",
+  "ar": "ملخص المكالمة…"
+ },
+ "Résumé de l’échange WhatsApp…": {
+  "fr": "Résumé de l’échange WhatsApp…",
+  "en": "What was said on WhatsApp…",
+  "ar": "ملخص محادثة واتساب…"
+ },
+ "Compte rendu de la réunion…": {
+  "fr": "Compte rendu de la réunion…",
+  "en": "Meeting summary…",
+  "ar": "ملخص الاجتماع…"
+ },
+ "Supprimer cette ligne de l’historique ?": {
+  "fr": "Supprimer cette ligne de l’historique ?",
+  "en": "Delete this line of the history?",
+  "ar": "حذف هذا السطر من السجل؟"
+ },
+ "Historique": {
+  "fr": "Historique",
+  "en": "History",
+  "ar": "السجل"
+ },
+ "Rien pour le moment": {
+  "fr": "Rien pour le moment",
+  "en": "Nothing yet",
+  "ar": "لا شيء بعد"
+ },
+ "Les notes, appels, messages et devis apparaîtront ici.": {
+  "fr": "Les notes, appels, messages et devis apparaîtront ici.",
+  "en": "Notes, calls, messages and quotes will show up here.",
+  "ar": "ستظهر هنا الملاحظات والمكالمات والرسائل وعروض الأسعار."
+ },
+ "CRM": {
+  "fr": "CRM",
+  "en": "CRM",
+  "ar": "CRM"
+ },
+ "Remettre à faire": {
+  "fr": "Remettre à faire",
+  "en": "Mark as not done",
+  "ar": "إعادة إلى المهام"
+ },
+ "Marquer comme faite": {
+  "fr": "Marquer comme faite",
+  "en": "Mark as done",
+  "ar": "تحديد كمنجزة"
+ },
+ "Toute l’équipe": {
+  "fr": "Toute l’équipe",
+  "en": "Whole team",
+  "ar": "الفريق كله"
+ },
+ "Contact enregistré.": {
+  "fr": "Contact enregistré.",
+  "en": "Contact saved.",
+  "ar": "تم حفظ جهة الاتصال."
+ },
+ "Ce contact existe déjà": {
+  "fr": "Ce contact existe déjà",
+  "en": "This contact already exists",
+  "ar": "جهة الاتصال هذه موجودة"
+ },
+ "Une fiche porte déjà cette adresse e-mail. L’utiliser ?": {
+  "fr": "Une fiche porte déjà cette adresse e-mail. L’utiliser ?",
+  "en": "A contact already has this email address. Use it?",
+  "ar": "توجد جهة اتصال بهذا البريد الإلكتروني. هل تريدون استعمالها؟"
+ },
+ "Utiliser cette fiche": {
+  "fr": "Utiliser cette fiche",
+  "en": "Use this contact",
+  "ar": "استعمال جهة الاتصال هذه"
+ },
+ "Modifier le contact": {
+  "fr": "Modifier le contact",
+  "en": "Edit contact",
+  "ar": "تعديل جهة الاتصال"
+ },
+ "Affaire enregistrée.": {
+  "fr": "Affaire enregistrée.",
+  "en": "Deal saved.",
+  "ar": "تم حفظ الصفقة."
+ },
+ "Affaire créée.": {
+  "fr": "Affaire créée.",
+  "en": "Deal created.",
+  "ar": "تم إنشاء الصفقة."
+ },
+ "Modifier l’affaire": {
+  "fr": "Modifier l’affaire",
+  "en": "Edit deal",
+  "ar": "تعديل الصفقة"
+ },
+ "Ex. Film institutionnel pour un hôtel": {
+  "fr": "Ex. Film institutionnel pour un hôtel",
+  "en": "E.g. Corporate film for a hotel",
+  "ar": "مثال: فيلم مؤسسي لفندق"
+ },
+ "Montant du devis {number} : il se modifie dans le devis.": {
+  "fr": "Montant du devis {number} : il se modifie dans le devis.",
+  "en": "Amount of quote {number}: change it in the quote.",
+  "ar": "مبلغ عرض السعر {number}: يُعدَّل من عرض السعر."
+ },
+ "Signature prévue le": {
+  "fr": "Signature prévue le",
+  "en": "Expected close date",
+  "ar": "تاريخ التوقيع المتوقع"
+ },
+ "Service demandé": {
+  "fr": "Service demandé",
+  "en": "Requested service",
+  "ar": "الخدمة المطلوبة"
+ },
+ "Affaire perdue": {
+  "fr": "Affaire perdue",
+  "en": "Deal lost",
+  "ar": "صفقة خاسرة"
+ },
+ "Marquer comme perdue": {
+  "fr": "Marquer comme perdue",
+  "en": "Mark as lost",
+  "ar": "تحديد كخاسرة"
+ },
+ "Choisissez un contact.": {
+  "fr": "Choisissez un contact.",
+  "en": "Choose a contact.",
+  "ar": "اختاروا جهة اتصال."
+ },
+ "Relance enregistrée.": {
+  "fr": "Relance enregistrée.",
+  "en": "Follow-up saved.",
+  "ar": "تم حفظ المتابعة."
+ },
+ "Dans 3 jours": {
+  "fr": "Dans 3 jours",
+  "en": "In 3 days",
+  "ar": "بعد 3 أيام"
+ },
+ "Dans 1 semaine": {
+  "fr": "Dans 1 semaine",
+  "en": "In 1 week",
+  "ar": "بعد أسبوع"
+ },
+ "Dans 1 mois": {
+  "fr": "Dans 1 mois",
+  "en": "In 1 month",
+  "ar": "بعد شهر"
+ },
+ "Modifier la relance": {
+  "fr": "Modifier la relance",
+  "en": "Edit follow-up",
+  "ar": "تعديل المتابعة"
+ },
+ "Ex. Rappeler pour le devis": {
+  "fr": "Ex. Rappeler pour le devis",
+  "en": "E.g. Call back about the quote",
+  "ar": "مثال: معاودة الاتصال بشأن عرض السعر"
+ },
+ "E-mail envoyé.": {
+  "fr": "E-mail envoyé.",
+  "en": "Email sent.",
+  "ar": "تم إرسال البريد."
+ },
+ "Envoyer un e-mail": {
+  "fr": "Envoyer un e-mail",
+  "en": "Send an email",
+  "ar": "إرسال بريد إلكتروني"
+ },
+ "À": {
+  "fr": "À",
+  "en": "To",
+  "ar": "إلى"
+ },
+ "Le message part de {from} ; la réponse arrive dans cette boîte.": {
+  "fr": "Le message part de {from} ; la réponse arrive dans cette boîte.",
+  "en": "The message leaves from {from}; replies arrive in that mailbox.",
+  "ar": "تُرسل الرسالة من {from}، وتصل الردود إلى هذا الصندوق."
+ },
+ "Bleu": {
+  "fr": "Bleu",
+  "en": "Blue",
+  "ar": "أزرق"
+ },
+ "Violet": {
+  "fr": "Violet",
+  "en": "Purple",
+  "ar": "بنفسجي"
+ },
+ "Orange": {
+  "fr": "Orange",
+  "en": "Orange",
+  "ar": "برتقالي"
+ },
+ "Vert": {
+  "fr": "Vert",
+  "en": "Green",
+  "ar": "أخضر"
+ },
+ "Gris": {
+  "fr": "Gris",
+  "en": "Grey",
+  "ar": "رمادي"
+ },
+ "Étapes enregistrées.": {
+  "fr": "Étapes enregistrées.",
+  "en": "Stages saved.",
+  "ar": "تم حفظ المراحل."
+ },
+ "Étapes du pipeline": {
+  "fr": "Étapes du pipeline",
+  "en": "Pipeline stages",
+  "ar": "مراحل المبيعات"
+ },
+ "La probabilité sert à calculer la prévision. Une étape qui contient des affaires ne peut pas être supprimée.": {
+  "fr": "La probabilité sert à calculer la prévision. Une étape qui contient des affaires ne peut pas être supprimée.",
+  "en": "The probability is used for the forecast. A stage that holds deals cannot be deleted.",
+  "ar": "يُستعمل الاحتمال لحساب التوقعات. لا يمكن حذف مرحلة تحتوي على صفقات."
+ },
+ "Couleur": {
+  "fr": "Couleur",
+  "en": "Color",
+  "ar": "اللون"
+ },
+ "Probabilité": {
+  "fr": "Probabilité",
+  "en": "Probability",
+  "ar": "الاحتمال"
+ },
+ "Formulaire du site": {
+  "fr": "Formulaire du site",
+  "en": "Website form",
+  "ar": "نموذج الموقع"
+ },
+ "Popup d’offre": {
+  "fr": "Popup d’offre",
+  "en": "Offer popup",
+  "ar": "نافذة العرض"
+ },
+ "Parrainage": {
+  "fr": "Parrainage",
+  "en": "Referral",
+  "ar": "الإحالة"
+ },
+ "Fiche client": {
+  "fr": "Fiche client",
+  "en": "Client file",
+  "ar": "ملف العميل"
+ },
+ "Devis existant": {
+  "fr": "Devis existant",
+  "en": "Existing quote",
+  "ar": "عرض سعر موجود"
+ },
+ "Appel téléphonique": {
+  "fr": "Appel téléphonique",
+  "en": "Phone call",
+  "ar": "مكالمة هاتفية"
+ },
+ "Instagram": {
+  "fr": "Instagram",
+  "en": "Instagram",
+  "ar": "إنستغرام"
+ },
+ "Facebook": {
+  "fr": "Facebook",
+  "en": "Facebook",
+  "ar": "فيسبوك"
+ },
+ "Salon ou événement": {
+  "fr": "Salon ou événement",
+  "en": "Fair or event",
+  "ar": "معرض أو فعالية"
+ },
+ "Prospection": {
+  "fr": "Prospection",
+  "en": "Outreach",
+  "ar": "التنقيب عن العملاء"
+ },
+ "Prospect qualifié": {
+  "fr": "Prospect qualifié",
+  "en": "Qualified lead",
+  "ar": "عميل محتمل مؤهل"
+ },
+ "Inactif": {
+  "fr": "Inactif",
+  "en": "Inactive",
+  "ar": "غير نشط"
+ },
+ "Prix trop élevé": {
+  "fr": "Prix trop élevé",
+  "en": "Price too high",
+  "ar": "السعر مرتفع"
+ },
+ "Choix d’un concurrent": {
+  "fr": "Choix d’un concurrent",
+  "en": "Chose a competitor",
+  "ar": "اختيار منافس"
+ },
+ "Projet annulé": {
+  "fr": "Projet annulé",
+  "en": "Project cancelled",
+  "ar": "إلغاء المشروع"
+ },
+ "Pas de réponse": {
+  "fr": "Pas de réponse",
+  "en": "No answer",
+  "ar": "لا يوجد رد"
+ },
+ "Délai trop court": {
+  "fr": "Délai trop court",
+  "en": "Deadline too short",
+  "ar": "المهلة قصيرة جدًا"
+ },
+ "Hors de nos services": {
+  "fr": "Hors de nos services",
+  "en": "Outside our services",
+  "ar": "خارج خدماتنا"
+ },
+ "En retard de {n} j": {
+  "fr": "En retard de {n} j",
+  "en": "{n} d late",
+  "ar": "متأخرة بـ {n} يوم"
+ },
+ "Dans {n} j": {
+  "fr": "Dans {n} j",
+  "en": "In {n} d",
+  "ar": "بعد {n} يوم"
+ },
+ "Aucune relance": {
+  "fr": "Aucune relance",
+  "en": "No follow-up",
+  "ar": "بدون متابعة"
+ },
+ "{n} affaire": {
+  "fr": "{n} affaire",
+  "en": "{n} deal",
+  "ar": "{n} صفقة"
+ },
+ "{n} affaires": {
+  "fr": "{n} affaires",
+  "en": "{n} deals",
+  "ar": "{n} صفقات"
+ },
+ "À moi": {
+  "fr": "À moi",
+  "en": "Mine",
+  "ar": "الخاصة بي"
+ },
+ "Relance à faire": {
+  "fr": "Relance à faire",
+  "en": "Follow-up due",
+  "ar": "متابعة مستحقة"
+ },
+ "Un contact porte déjà cette adresse e-mail.": {
+  "fr": "Un contact porte déjà cette adresse e-mail.",
+  "en": "A contact already has this email address.",
+  "ar": "توجد جهة اتصال بهذا البريد الإلكتروني."
+ },
+ "Cette étape contient des affaires : déplacez-les d’abord.": {
+  "fr": "Cette étape contient des affaires : déplacez-les d’abord.",
+  "en": "This stage holds deals: move them first.",
+  "ar": "تحتوي هذه المرحلة على صفقات: انقلوها أولًا."
+ },
+ "Gardez au moins une étape en cours, ainsi que « Gagné » et « Perdu ».": {
+  "fr": "Gardez au moins une étape en cours, ainsi que « Gagné » et « Perdu ».",
+  "en": "Keep at least one open stage, plus “Won” and “Lost”.",
+  "ar": "احتفظوا بمرحلة جارية واحدة على الأقل، مع «مربوحة» و«خاسرة»."
+ },
+ "Contacté": {
+  "fr": "Contacté",
+  "en": "Contacted",
+  "ar": "تم التواصل"
+ },
+ "Besoin défini": {
+  "fr": "Besoin défini",
+  "en": "Need defined",
+  "ar": "الحاجة محددة"
+ },
+ "Devis envoyé": {
+  "fr": "Devis envoyé",
+  "en": "Quote sent",
+  "ar": "عرض السعر مُرسل"
+ },
+ "Négociation": {
+  "fr": "Négociation",
+  "en": "Negotiation",
+  "ar": "تفاوض"
+ },
+ "Rendez-vous (singulier)": {
+  "fr": "Rendez-vous",
+  "en": "Meeting",
+  "ar": "موعد"
+ },
+ "Only sales, CRM, purchases, website messages and live chat.": {
+  "fr": "Uniquement les ventes, le CRM, les achats, les messages du site et le live chat.",
+  "en": "Only sales, CRM, purchases, website messages and live chat.",
+  "ar": "فقط المبيعات وCRM والمشتريات ورسائل الموقع والدردشة المباشرة."
+ },
+ "Accounting, sales, CRM, purchases, stock, payments, online bookings, statistics and staff.": {
+  "fr": "Comptabilité, ventes, CRM, achats, stock, paiements, réservations en ligne, statistiques et personnel.",
+  "en": "Accounting, sales, CRM, purchases, stock, payments, online bookings, statistics and staff.",
+  "ar": "المحاسبة والمبيعات وCRM والمشتريات والمخزون والمدفوعات والحجوزات عبر الإنترنت والإحصائيات والموظفون."
+ },
+ "depuis {n} j": {
+  "fr": "depuis {n} j",
+  "en": "for {n} d",
+  "ar": "منذ {n} يوم"
+ }
+}

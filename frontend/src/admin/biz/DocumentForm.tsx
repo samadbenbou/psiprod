@@ -185,7 +185,7 @@ export function DocumentForm({ type }: { type: DocType }) {
             invoice_id: null,
             date,
             due_date: type === "delivery" || type === "credit" ? "" : addDays(date, type === "quote" ? biz.quote_validity : biz.payment_terms),
-            subject: "",
+            subject: sp.get("subject")?.slice(0, 190) ?? "",
             po_number: "",
             payment_method: type === "delivery" || type === "credit" ? "" : "transfer",
             currency: biz.currency,
@@ -353,6 +353,8 @@ export function DocumentForm({ type }: { type: DocType }) {
         number: editNumber || editId ? form.number : "",
         due_date: showDue ? form.due_date : "",
         lines: form.lines.map(({ _k, ...l }) => l),
+        // Quote made from a deal of the CRM: the deal follows it.
+        ...(type === "quote" && !editId && Number(sp.get("deal")) ? { deal_id: Number(sp.get("deal")) } : {}),
       };
       const r = editId
         ? await api<{ item: BizDoc }>(`admin/biz/documents/${editId}`, { method: "PUT", json: body })

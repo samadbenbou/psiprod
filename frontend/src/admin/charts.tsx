@@ -401,7 +401,7 @@ export function StatTile({ label, value, sub, icon, delta, upIsGood = true, tren
         </span>
         {trend && <Sparkline values={trend} color={tone === "brand" ? "#ffffff" : undefined} />}
       </div>
-      <p className="mt-4 truncate text-[26px] font-bold leading-tight tabular-nums">{value}</p>
+      <p className="mt-4 truncate text-[20px] font-bold sm:text-[26px] leading-tight tabular-nums">{value}</p>
       <div className={cn("mt-1 flex flex-wrap items-center gap-x-2 text-sm", tone === "brand" ? "text-white/80" : "text-fg/50")}>
         <span>{tr(label)}</span>
         {delta != null && Number.isFinite(delta) && (

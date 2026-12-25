@@ -4,13 +4,13 @@
  * Keep in sync with frontend/src/admin/roles.ts.
  *
  *   admin      everything, including users
- *   finance    commercial module (sales, purchases, stock, payments, statistics, settings), accounting, staff
+ *   finance    commercial module (sales, CRM, purchases, stock, payments, statistics, settings), accounting, staff
  *   accountant accounting, sales, purchases, statistics, staff and payslips; no stock, company settings or bookings
- *   commercial salesperson: sales, purchases, website messages and live chat, nothing else
+ *   commercial salesperson: sales, CRM, purchases, website messages and live chat, nothing else
  *   hr         recruitment (job openings, applications), staff, inbox
  *   marketing_director  everything of marketing, and the social network accounts themselves (connect, remove)
  *   editor     content writer: website content, blog, pages, texts, social posts
- *   marketing  digital marketer: social posts, content, blog, website texts & pages, SEO, marketing tools, offers, analytics
+ *   marketing  digital marketer: social posts, content, blog, website texts & pages, SEO, marketing tools, CRM, offers, analytics
  *
  * The commercial module has four sections: "biz" (sales and purchases), "stock" (catalogue and stock),
  * "reports" (statistics, revenue and profit) and "bizsettings" (company settings and templates).
@@ -25,13 +25,13 @@ export const ROLES = /** @type {const} */ (['admin', 'finance', 'accountant', 'c
 /** @type {Record<string, string[]>} */
 export const ROLE_SECTIONS = {
   admin: ['*'],
-  finance: ['accounting', 'biz', 'stock', 'reports', 'bizsettings', 'orders', 'staff', 'media'],
+  finance: ['accounting', 'biz', 'crm', 'stock', 'reports', 'bizsettings', 'orders', 'staff', 'media'],
   accountant: ['accounting', 'biz', 'reports', 'staff', 'media'],
-  commercial: ['biz', 'inbox'],
+  commercial: ['biz', 'crm', 'inbox'],
   hr: ['careers', 'staff', 'inbox', 'tickets', 'chatbot', 'media'],
-  marketing_director: ['content', 'blog', 'website', 'media', 'marketing', 'orders', 'analytics', 'social', 'socialaccounts'],
+  marketing_director: ['content', 'blog', 'website', 'media', 'marketing', 'crm', 'orders', 'analytics', 'social', 'socialaccounts'],
   editor: ['content', 'blog', 'website', 'media', 'social'],
-  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'orders', 'analytics', 'social'],
+  marketing: ['content', 'blog', 'website', 'media', 'marketing', 'crm', 'orders', 'analytics', 'social'],
 };
 
 /** Sections every signed-in user can use. */
@@ -56,6 +56,7 @@ const SECTION_OF = /** @type {Record<string, string>} */ ({
   messages: 'inbox',
   users: 'users',
   biz: 'biz',
+  crm: 'crm',
   accounting: 'accounting',
   calendar: 'biz',
   jobs: 'careers',
@@ -120,4 +121,4 @@ export function requireSection(user, seg, method) {
 }
 
 /** Modules this API implements: the admin hides the others (the PHP API has none of them). */
-export const FEATURES = ['roles', 'biz', 'accounting', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers', 'tickets', 'social'];
+export const FEATURES = ['roles', 'biz', 'crm', 'accounting', 'careers', 'analytics', 'marketing', 'seo', 'chat', 'security', 'ai', 'qr', 'assistant', 'mail', 'calendar', 'offers', 'tickets', 'social'];
