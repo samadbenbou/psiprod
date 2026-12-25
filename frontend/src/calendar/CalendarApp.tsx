@@ -113,7 +113,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const [params, setParams] = useSearchParams();
   const [now, setNow] = useState(() => toWall(Date.now(), tz));
   const asked = params.get("view");
-  const viewOf = (v: string | null): View => VIEWS.find(([x]) => x === v)?.[0] ?? (window.innerWidth < 640 && s.default_view === "week" ? "day" : s.default_view);
+  const viewOf = (v: string | null): View => VIEWS.find(([x]) => x === v)?.[0] ?? (window.innerWidth < 1024 && s.default_view === "week" ? "month" : s.default_view);
   const [view, setViewState] = useState<View>(() => viewOf(asked));
   // The Calendar and Tasks buttons of the mobile app change the address while this page stays open.
   const [seen, setSeen] = useState(asked);
@@ -247,7 +247,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
   const boss = !!me.user.boss;
   // The others only receive their own tasks: there is nothing to choose.
   const [mine, setMine] = useState(() => boss && taskPrefs().mine);
-  const step = (n: number) => setAnchor((a) => (view === "month" ? addMonths(startOfMonth(a), n) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
+  // Another month opens on its first day, the current one on today.
+  const monthDay = (m: number) => (m === startOfMonth(now) ? startOfDay(now) : m);
+  const step = (n: number) => setAnchor((a) => (view === "month" ? monthDay(addMonths(startOfMonth(a), n)) : a + n * DAY * (view === "day" ? 1 : view === "week" ? 7 : AGENDA_DAYS)));
   const today = () => setAnchor(startOfDay(toWall(Date.now(), tz)));
   const openDay = (d: number) => {
     setAnchor(d);
@@ -259,8 +261,8 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
     if (start === undefined) {
       // Next half hour today, or the start of the working day of the period shown.
       const next = Math.ceil(now / (30 * MINUTE)) * 30 * MINUTE;
-      const inPeriod = view === "tasks" || (now >= from && now < from + days * DAY);
-      start = inPeriod ? next : parseWall(`${dateText(view === "month" ? startOfMonth(anchor) : from)}T${s.work_start}`);
+      const inPeriod = view === "tasks" || (view === "month" ? anchor === startOfDay(now) : now >= from && now < from + days * DAY);
+      start = inPeriod ? next : parseWall(`${dateText(view === "month" ? anchor : from)}T${s.work_start}`);
     }
     const end = b === undefined || b === start ? start + s.default_duration * MINUTE : b;
     // A task lasts a day unless a time was picked on the grid.
@@ -434,9 +436,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className={cn(MAIN, view === "month" && "pb-20 lg:pb-24")} aria-busy={state === "loading"}>
-          <section className={cn(cardCls, CARD, "flex flex-col")}>
-          {!wide && view !== "tasks" && (
+        <main className={MAIN} aria-busy={state === "loading"}>
+          <section className={cn(view !== "month" && cardCls, CARD, "flex flex-col")}>
+          {!wide && view !== "tasks" && view !== "month" && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-fg/[0.07] py-2 pe-2 ps-4 text-base font-semibold">
               <div className="min-w-0">{period}</div>
               <Steps onStep={step} onToday={today} />
@@ -455,7 +457,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           {view === "tasks" ? (
             <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onEdit={edit} onChanged={refresh} />
           ) : view === "month" ? (
-            <MonthView anchor={anchor} weekStart={s.week_start} items={placed} now={now} onCreate={(d) => newEvent(parseWall(`${dateText(d)}T${s.work_start}`))} onOpen={(e) => setDialog({ type: "open", e })} onDay={openDay} />
+            <MonthView day={anchor} weekStart={s.week_start} items={placed} calendars={me.calendars} now={now} loading={state === "loading"} onStep={step} onCreate={(d) => (d === startOfDay(now) ? newEvent() : newEvent(parseWall(`${dateText(d)}T${s.work_start}`)))} onOpen={(e) => setDialog({ type: "open", e })} onDay={setAnchor} onChanged={refresh} />
           ) : view === "agenda" ? (
             state === "loading" && !placed.length ? <div className="grid flex-1 place-items-center"><Spinner /></div> : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
           ) : (

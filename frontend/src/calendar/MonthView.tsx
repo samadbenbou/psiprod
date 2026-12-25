@@ -1,115 +1,212 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { cn } from "../lib/utils";
+import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
-import { Modal } from "../suite/ui";
-import { dayBars, isLong, touches, type Placed } from "./layout";
+import { useSuite } from "../suite/session";
+import { errorText } from "./form";
+import { CalIcon } from "./icons";
+import { isLong, touches, type Placed } from "./layout";
 import { useT } from "./strings";
-import { EventBar } from "./TimeGrid";
-import { DAY, fmt, startOfDay, startOfMonth, startOfWeek } from "./time";
+import { eventTitle } from "./TimeGrid";
+import { DAY, dateText, fmt, hm, startOfDay, startOfMonth, startOfWeek } from "./time";
+import type { Calendar } from "./types";
 
-export function MonthView({ anchor, weekStart, items, now, onCreate, onOpen, onDay }: { anchor: number; weekStart: number; items: Placed[]; now: number; onCreate: (day: number) => void; onOpen: (e: Placed) => void; onDay: (day: number) => void }) {
+/** A finger that goes this far sideways over the month changes it. */
+const SWIPE_PX = 50;
+/** Dots under a day on phones, names inside a day on computers. */
+const DOTS = 3;
+const NAMES = 2;
+
+/** The month, and what is planned on the chosen day: under it on phones, beside it on computers. */
+export function MonthView({ day, weekStart, items, calendars, now, loading, onDay, onStep, onCreate, onOpen, onChanged }: { day: number; weekStart: number; items: Placed[]; calendars: Calendar[]; now: number; loading: boolean; onDay: (day: number) => void; onStep: (n: number) => void; onCreate: (day: number) => void; onOpen: (e: Placed) => void; onChanged: () => void }) {
   const t = useT();
-  const locale = LOCALES[useLang()];
-  const month = new Date(anchor).getUTCMonth();
-  const first = startOfWeek(startOfMonth(anchor), weekStart);
-  const weeks = useMemo(() => {
-    const out: number[] = [];
-    for (let w = first; out.length < 4 || (new Date(w).getUTCMonth() === month && out.length < 6); w += 7 * DAY) out.push(w);
-    return out;
-  }, [first, month]);
+  const lang = useLang();
+  const locale = LOCALES[lang];
+  const chosen = startOfDay(day);
   const today = startOfDay(now);
-  const box = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState(3);
-  const [more, setMore] = useState<number | null>(null);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const o = new ResizeObserver(() => setRoom(Math.max(1, Math.floor((el.clientHeight / weeks.length - 34) / 23))));
-    o.observe(el);
-    return () => o.disconnect();
-  }, [weeks.length]);
+  const month = startOfMonth(chosen);
+  const first = startOfWeek(month, weekStart);
+  const days = useMemo(() => {
+    const out: { d: number; list: Placed[] }[] = [];
+    for (let d = first; out.length % 7 || startOfMonth(d) <= month; d += DAY) out.push({ d, list: startOfMonth(d) === month ? items.filter((e) => touches(e, d)) : [] });
+    return out;
+  }, [first, month, items]);
+  const list = useMemo(() => items.filter((e) => touches(e, chosen)).sort((a, b) => Number(isLong(b)) - Number(isLong(a)) || a.from - b.from), [items, chosen]);
+
+  const finger = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const drop = (e: PointerEvent) => {
+    const f = finger.current;
+    finger.current = null;
+    if (!f) return;
+    const dx = e.clientX - f.x;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(e.clientY - f.y) * 1.3) return;
+    swiped.current = true;
+    onStep((dx < 0 ? 1 : -1) * (lang === "ar" ? -1 : 1));
+  };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="grid grid-cols-7 border-b border-fg/[0.1]">
-        {Array.from({ length: 7 }, (_, i) => (
-          <div key={i} className="py-2.5 text-center text-xs font-medium text-fg/60">
-            {fmt(first + i * DAY, locale, { weekday: "short" })}
-          </div>
-        ))}
-      </div>
-      <div ref={box} className="grid min-h-0 flex-1" style={{ gridTemplateRows: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
-        {weeks.map((w) => {
-          // Bars first (several days), then the timed events of each day, in the free lanes.
-          const bars = dayBars(items, w, 7);
-          const full = (d: number) => bars.filter((b) => b.first <= d && b.first + b.span > d);
-          return (
-            <div key={w} className="relative grid min-h-0 grid-cols-7 border-b border-fg/[0.08]">
-              {Array.from({ length: 7 }, (_, i) => {
-                const d = w + i * DAY;
-                const count = full(i).length;
-                const limit = count > room ? room - 1 : room;
-                const hidden = full(i).filter((b) => b.lane >= limit).length;
-                const outside = new Date(d).getUTCMonth() !== month;
-                return (
-                  <div key={d} onClick={() => onCreate(d)} className={cn("relative min-w-0 cursor-pointer border-s border-fg/[0.07] hover:bg-fg/[0.02]", [0, 6].includes(new Date(d).getUTCDay()) && "bg-fg/[0.03]")}>
-                    <button
-                      type="button"
-                      onClick={(ev) => {
-                        ev.stopPropagation();
-                        onDay(d);
-                      }}
-                      aria-label={fmt(d, locale, { dateStyle: "full" })}
-                      aria-current={d === today ? "date" : undefined}
-                      className={cn("m-1 grid h-6 min-w-6 place-items-center rounded-md px-1 text-xs tabular-nums hover:bg-fg/[0.08]", d === today ? "bg-brand font-semibold text-white" : outside ? "text-fg/40" : "text-fg/85")}
-                    >
-                      {new Date(d).getUTCDate()}
-                    </button>
-                    {hidden > 0 && (
-                      <button
-                        type="button"
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          setMore(d);
-                        }}
-                        className="absolute inset-x-1 truncate rounded text-start text-[11px] font-semibold text-fg/65 hover:text-fg"
-                        style={{ top: 32 + limit * 23 }}
-                      >
-                        {t("+{n} more", { n: hidden })}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-              {bars.map((b) => {
-                const limit = Math.min(...Array.from({ length: b.span }, (_, k) => (full(b.first + k).length > room ? room - 1 : room)));
-                if (b.lane >= limit) return null;
-                return <EventBar key={b.e.key} e={b.e} onOpen={onOpen} time={!isLong(b.e)} className="absolute h-[21px]" style={{ insetInlineStart: `calc(${(b.first / 7) * 100}% + 3px)`, width: `calc(${(b.span / 7) * 100}% - 6px)`, top: 32 + b.lane * 23 }} />;
-              })}
+    <div className="min-h-0 flex-1 overflow-y-auto pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:gap-6 lg:overflow-visible lg:pb-0">
+      <section className={cn("lg:flex lg:min-h-0 lg:flex-col lg:p-5", WIDE_CARD)}>
+        <div className="mb-3 flex items-center justify-between lg:hidden">
+          <Round icon="chevronLeft" label={t("Previous month")} onClick={() => onStep(-1)} />
+          <h2 className="text-lg font-semibold first-letter:uppercase" aria-live="polite">
+            {fmt(month, locale, { month: "long", year: "numeric" })}
+          </h2>
+          <Round icon="chevronRight" label={t("Next month")} onClick={() => onStep(1)} />
+        </div>
+        <div className="grid grid-cols-7">
+          {days.slice(0, 7).map(({ d }) => (
+            <div key={d} className="py-1.5 text-center text-xs font-medium text-fg/60">
+              {fmt(d, locale, { weekday: "short" })}
             </div>
-          );
-        })}
-      </div>
-      {more !== null && (
-        <Modal title={fmt(more, locale, { weekday: "long", day: "numeric", month: "long" })} onClose={() => setMore(null)}>
-          <div className="space-y-1">
-            {items
-              .filter((e) => touches(e, more))
-              .map((e) => (
-                <EventBar
-                  key={e.key}
-                  e={e}
-                  time={!isLong(e)}
-                  className="h-9 w-full text-sm"
-                  onOpen={(x) => {
-                    setMore(null);
-                    onOpen(x);
-                  }}
-                />
-              ))}
-          </div>
-        </Modal>
-      )}
+          ))}
+        </div>
+        <div
+          className="grid touch-pan-y grid-cols-7 lg:min-h-0 lg:flex-1 lg:auto-rows-[minmax(6rem,1fr)] lg:overflow-y-auto"
+          onPointerDown={(e) => {
+            swiped.current = false;
+            finger.current = e.pointerType === "mouse" || !e.isPrimary ? null : { x: e.clientX, y: e.clientY };
+          }}
+          onPointerUp={drop}
+          onPointerCancel={() => (finger.current = null)}
+          onClickCapture={(e) => {
+            if (swiped.current) e.stopPropagation();
+            swiped.current = false;
+          }}
+        >
+          {days.map(({ d, list: l }) => {
+            if (startOfMonth(d) !== month) return <span key={d} className="lg:border-t lg:border-fg/[0.07]" />;
+            const on = d === chosen;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => onDay(d)}
+                aria-label={[fmt(d, locale, { dateStyle: "full" }), l.length ? t("{n} planned", { n: l.length }) : ""].filter(Boolean).join(", ")}
+                aria-pressed={on}
+                aria-current={d === today ? "date" : undefined}
+                className={cn("group flex min-w-0 flex-col items-center pb-1 pt-0.5 outline-none lg:items-stretch lg:gap-0.5 lg:border-t lg:border-fg/[0.07] lg:p-1.5", on ? "lg:bg-brand/[0.07]" : "lg:hover:bg-fg/[0.03]")}
+              >
+                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full text-base tabular-nums ring-inset group-focus-visible:ring-2 group-focus-visible:ring-brand lg:h-8 lg:w-8 lg:text-sm", on ? "bg-brand font-semibold text-white" : d === today ? "font-semibold text-brand-600 ring-1 ring-brand" : "group-active:bg-fg/[0.08]")}>{new Date(d).getUTCDate()}</span>
+                <span className="mt-1 flex h-1.5 gap-1 lg:hidden" aria-hidden="true">
+                  {l.slice(0, DOTS).map((e) => (
+                    <span key={e.key} className={cn("h-1.5 w-1.5 rounded-full", e.done && "opacity-40")} style={{ background: e.tint }} />
+                  ))}
+                </span>
+                {l.slice(0, l.length > NAMES + 1 ? NAMES : NAMES + 1).map((e) => (
+                  <span key={e.key} className={cn("hidden min-w-0 items-center gap-1.5 text-start text-xs leading-[18px] lg:flex", e.done && "text-fg/50 line-through")} aria-hidden="true">
+                    <span className="h-3 w-[3px] shrink-0 rounded-full" style={{ background: e.tint }} />
+                    <span className="truncate">{eventTitle(e, t)}</span>
+                  </span>
+                ))}
+                {l.length > NAMES + 1 && <span className="hidden text-start text-[11px] font-semibold text-fg/60 lg:block" aria-hidden="true">{t("+{n} more", { n: l.length - NAMES })}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className={cn("mt-3 border-t border-fg/[0.08] pt-4 lg:mt-0 lg:flex lg:min-h-0 lg:flex-col lg:p-5", WIDE_CARD)}>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="min-w-0 text-[15px] font-medium text-fg/70 first-letter:uppercase">{fmt(chosen, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</h2>
+          <button type="button" onClick={() => onCreate(chosen)} aria-label={t("Add event")} title={t("Add event")} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-white hover:bg-brand-600">
+            <I n="plus" className="h-5 w-5" />
+          </button>
+        </div>
+        <ul className="space-y-3 lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-20">
+          {list.map((e) => (
+            <li key={e.key}>
+              <DayCard e={e} day={chosen} calendar={calendars.find((c) => c.id === e.calendar_id)} onOpen={() => onOpen(e)} onChanged={onChanged} />
+            </li>
+          ))}
+          {!list.length && <li className="py-8 text-center text-sm text-fg/60">{loading ? <span className="mx-auto block h-20 animate-pulse rounded-2xl bg-fg/[0.05]" /> : t("Nothing planned on this day")}</li>}
+        </ul>
+      </section>
     </div>
+  );
+}
+
+/** Computers show the month and the day as two cards; phones show them straight on the page. */
+const WIDE_CARD = "lg:rounded-2xl lg:border lg:border-fg/[0.07] lg:bg-surface";
+
+function Round({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-11 w-11 place-items-center rounded-full bg-brand/12 text-brand-600 active:bg-brand/25">
+      <I n={icon} className="h-5 w-5 rtl:rotate-180" />
+    </button>
+  );
+}
+
+const KIND_ICON: Record<string, string> = { meeting: "users", focus: "clock" };
+
+function DayCard({ e, day, calendar, onOpen, onChanged }: { e: Placed; day: number; calendar?: Calendar; onOpen: () => void; onChanged: () => void }) {
+  const t = useT();
+  const { call, toast } = useSuite();
+  const [busy, setBusy] = useState(false);
+  const steps = e.checklist ?? [];
+  const ticked = steps.filter((s) => s.done).length;
+  // Same rule as on the Tasks page: the steps finish their task, and a series is not ticked as a whole.
+  const canFinish = e.kind === "task" && !!e.can_check && !e.recurring && !steps.length;
+  const name = eventTitle({ ...e, checklist: [] }, t);
+  const note = [e.client_name, e.location].filter(Boolean).join(" · ") || e.description?.trim();
+  const starts = e.from >= day;
+  const ends = e.to <= day + DAY;
+  const when = isLong(e) && (e.all_day || (!starts && !ends)) ? t("All day") : `${starts ? hm(e.from) : dateText(e.from).slice(5).split("-").reverse().join("/")} – ${ends ? hm(e.to) : dateText(e.to).slice(5).split("-").reverse().join("/")}`;
+  const check = async () => {
+    setBusy(true);
+    try {
+      await call(`calendar/events/${e.id}/check`, { method: "POST", json: { done: !e.done } });
+      if (!e.done) toast(t("Task done"));
+      onChanged();
+    } catch (x) {
+      toast(errorText(x, t), "err");
+    }
+    setBusy(false);
+  };
+  const round = "grid h-7 w-7 place-items-center rounded-full";
+  return (
+    <article onClick={onOpen} style={{ "--tint": e.tint } as CSSProperties} className={cn("relative flex cursor-pointer gap-3 rounded-2xl border border-fg/[0.07] bg-surface p-3.5 ps-5 lg:bg-raised", e.ghost && "border-dashed border-fg/25")}>
+      <span className="absolute inset-y-3 start-2 w-1 rounded-full bg-(--tint)" aria-hidden="true" />
+      {canFinish ? (
+        <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy} onClick={(ev) => (ev.stopPropagation(), void check())} className="-m-2 grid h-11 w-11 shrink-0 place-items-center disabled:opacity-50">
+          <span className={cn(round, e.done ? "bg-[#0f7a4f] text-white" : "border-2 border-fg/35 text-transparent")}>
+            <I n="check" className="h-4 w-4" />
+          </span>
+        </button>
+      ) : (
+        <span className={cn(round, "shrink-0", e.done ? "bg-[#0f7a4f] text-white" : "bg-[color-mix(in_srgb,var(--tint)_18%,transparent)] text-fg")} aria-hidden="true">
+          {e.done ? <I n="check" className="h-4 w-4" /> : e.kind === "task" ? <CalIcon n="tasks" className="h-4 w-4" /> : <I n={KIND_ICON[e.kind] ?? "calendar"} className="h-4 w-4" />}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        {/* The whole card opens the event; this button is for the keyboard. */}
+        <button type="button" className="block w-full text-start">
+          <span className={cn("block break-words text-base font-semibold leading-6", (e.done || e.my_status === "declined") && "text-fg/55 line-through")}>{name}</span>
+        </button>
+        {note && <p className="truncate text-sm text-fg/60">{note}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-fg/65">
+          {calendar && (
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tint)_16%,transparent)] px-2.5 py-0.5 font-medium text-fg">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-(--tint)" />
+              <span className="truncate">{calendar.name}</span>
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 tabular-nums">
+            <I n="clock" className="h-3.5 w-3.5" /> <span dir={e.all_day ? undefined : "ltr"}>{when}</span>
+          </span>
+          {steps.length > 0 && (
+            <span className="ms-auto inline-flex items-center gap-1.5 font-medium tabular-nums">
+              <span dir="ltr">{ticked}/{steps.length}</span> <CalIcon n="tasks" className="h-3.5 w-3.5" />
+            </span>
+          )}
+        </div>
+        {steps.length > 0 && (
+          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-fg/10" aria-hidden="true">
+            <div className="h-full rounded-full bg-(--tint)" style={{ width: `${(ticked / steps.length) * 100}%` }} />
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
