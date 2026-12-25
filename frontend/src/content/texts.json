@@ -216,6 +216,8 @@
   {"key":"blog.copy_link","group":"Blog","label":"Copy link button","en":"Copy link","fr":"Copier le lien","ar":"نسخ الرابط"},
   {"key":"blog.copied","group":"Blog","label":"Link copied message","en":"Link copied","fr":"Lien copié","ar":"تم نسخ الرابط"},
   {"key":"blog.related","group":"Blog","label":"Related articles title","en":"Related articles","fr":"Articles similaires","ar":"مقالات ذات صلة"},
+  {"key":"blog.text_error","group":"Blog","label":"Article text could not be loaded","en":"The text of this article could not be loaded.","fr":"Le texte de cet article n'a pas pu être chargé.","ar":"تعذر تحميل نص هذا المقال."},
+  {"key":"blog.text_retry","group":"Blog","label":"Article text, reload link","en":"Try again","fr":"Réessayer","ar":"أعد المحاولة"},
   {"key":"blog.cta_title","group":"Blog","label":"Quote box under articles, title","en":"Do you have a project like this?","fr":"Vous avez un projet de ce type ?","ar":"هل لديك مشروع مشابه؟"},
   {"key":"blog.cta_text","group":"Blog","label":"Quote box under articles, text","en":"Tell us your goal, your date and your city or country. You get clear questions, then an itemised quote.","fr":"Dites-nous votre objectif, votre date et votre ville ou pays. Vous recevez des questions claires, puis un devis détaillé.","ar":"أخبرنا بهدفك وتاريخك ومدينتك أو بلدك. ستتلقى أسئلة واضحة ثم عرض سعر مفصلاً."},
   {"key":"blog.cta_button","group":"Blog","label":"Quote box under articles, button","en":"Ask for a quote","fr":"Demander un devis","ar":"اطلب عرض سعر"},

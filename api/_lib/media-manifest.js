@@ -49,8 +49,20 @@ export default [
   "size": 27024
  },
  {
+  "path": "/media/blog/lieu-mariage-marrakech-riad-villa-agafay.webp",
+  "size": 26618
+ },
+ {
+  "path": "/media/blog/mariage-etrangers-marrakech-formalites.webp",
+  "size": 37966
+ },
+ {
   "path": "/media/blog/motion-design-maroc.webp",
   "size": 29154
+ },
+ {
+  "path": "/media/blog/organiser-mariage-marrakech.webp",
+  "size": 69356
  },
  {
   "path": "/media/blog/organiser-seminaire-marrakech.webp",
@@ -59,6 +71,10 @@ export default [
  {
   "path": "/media/blog/photographe-videaste-evenement-marrakech.webp",
   "size": 53386
+ },
+ {
+  "path": "/media/blog/photographe-videaste-mariage-marrakech.webp",
+  "size": 31294
  },
  {
   "path": "/media/blog/prix-video-professionnelle-marrakech.webp",

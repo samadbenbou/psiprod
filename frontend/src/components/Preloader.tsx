@@ -4,6 +4,8 @@ import { LogoMark } from "./Logo";
 import { IS_TOUCH, prefersReducedMotion } from "../lib/utils";
 
 const EASE = [0.76, 0, 0.24, 1] as const;
+/** Phones: the same movement, twice as short, so that the page is there sooner. */
+const PACE = IS_TOUCH ? 0.5 : 1;
 
 /** First-visit loader: counter + logo, then a two-layer curtain lifts. */
 export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => void }) {
@@ -26,10 +28,10 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
   useEffect(() => {
     if (!ready || !min) return;
     const c = animate(count, 100, {
-      duration: 0.5,
+      duration: 0.5 * PACE,
       ease: "easeOut",
       onUpdate: (v) => setCount(Math.round(v)),
-      onComplete: () => setTimeout(() => setShow(false), 150),
+      onComplete: () => setTimeout(() => setShow(false), 150 * PACE),
     });
     return () => c.stop();
   }, [ready, min]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -37,12 +39,12 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
   return (
     <AnimatePresence onExitComplete={onDone}>
       {show && (
-        <motion.div key="pre" className="fixed inset-0 z-[150]" exit={{ pointerEvents: "none" }} transition={{ duration: 1.2 }}>
-          <motion.div className="absolute inset-0 bg-brand" exit={{ y: "-100%" }} transition={{ duration: 1, ease: EASE, delay: 0.15 }} />
+        <motion.div key="pre" className="fixed inset-0 z-[150]" exit={{ pointerEvents: "none" }} transition={{ duration: 1.2 * PACE }}>
+          <motion.div className="absolute inset-0 bg-brand" exit={{ y: "-100%" }} transition={{ duration: PACE, ease: EASE, delay: 0.15 * PACE }} />
           <motion.div
             className="absolute inset-0 flex flex-col items-center justify-center bg-ink"
             exit={{ y: "-100%" }}
-            transition={{ duration: 1, ease: EASE }}
+            transition={{ duration: PACE, ease: EASE }}
           >
             <motion.div
               initial={{ scale: 0.4, rotate: -120, opacity: 0 }}

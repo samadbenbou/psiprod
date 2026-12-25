@@ -256,6 +256,27 @@ export async function reorderRows(/** @type {string} */ resource, /** @type {unk
 }
 
 /** Everything the public website needs, in one payload. */
+/** Words of an article, for the "min read" of its card (the body itself is not in the payload). */
+const wordCount = (/** @type {unknown} */ body) => String(body ?? '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').trim().split(/\s+/).filter(Boolean).length;
+const BODY = /** @type {const} */ (['body_en', 'body_fr', 'body_ar']);
+
+/** Google texts are written in the page by api/render.js: the scripts of the website do not use them. */
+function withoutSeo(/** @type {Record<string, any>} */ row) {
+  return Object.fromEntries(Object.entries(row).filter(([k]) => !/^seo_(description|keywords)_/.test(k)));
+}
+
+/** Article for the lists: its text is asked for apart (publicPostBodies), it was two thirds of the payload. */
+function postSummary(/** @type {Record<string, any>} */ post) {
+  const { body_en, body_fr, body_ar, ...rest } = withoutSeo(post);
+  return { ...rest, words: { en: wordCount(body_en), fr: wordCount(body_fr || body_en), ar: wordCount(body_ar || body_en) } };
+}
+
+/** Texts of the published articles by slug: one article, or all of them (search of the blog page). */
+export async function publicPostBodies(/** @type {string | null} */ slug = null) {
+  const list = await rows(`SELECT slug, ${BODY.join(', ')} FROM posts WHERE active = true${slug === null ? '' : ' AND slug = $1'}`, slug === null ? [] : [slug]);
+  return Object.fromEntries(list.map((p) => [p.slug, Object.fromEntries(BODY.map((k) => [k, p[k] ?? '']))]));
+}
+
 export async function publicSitePayload() {
   const settings = await settingsAll();
   delete settings.notify_email;
@@ -290,5 +311,8 @@ export async function publicSitePayload() {
       published_at: v.published_at || String(v.created_at || '').slice(0, 10) || null, featured: v.featured, sort: v.sort,
       ...Object.fromEntries(tr('title', 'description').map((k) => [k, v[k] ?? ''])),
     }));
-  return { settings, texts, services, projects, clients, milestones, team, testimonials, productions, artists, posts, pages, jobs, faqs, production_videos };
+  return {
+    settings, texts, services: services.map(withoutSeo), projects: projects.map(withoutSeo), clients, milestones, team, testimonials,
+    productions: productions.map(withoutSeo), artists, posts: posts.map(postSummary), pages: pages.map(withoutSeo), jobs: jobs.map(withoutSeo), faqs, production_videos,
+  };
 }

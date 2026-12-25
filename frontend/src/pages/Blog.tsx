@@ -10,6 +10,7 @@ import { useLenis } from "../components/SmoothScroll";
 import { ShareButtons } from "../components/marketing/Share";
 import { articleBlocks, stripInline } from "../lib/article";
 import { useI18n } from "../lib/i18n";
+import { useAllPostBodies, usePostBody } from "../lib/post-body";
 import { useSiteData } from "../lib/site";
 import type { Lang, Post } from "../lib/types";
 import { cn, formatDate, IS_TOUCH } from "../lib/utils";
@@ -20,7 +21,7 @@ import NotFound from "./NotFound";
 /** Minutes to read the article body (≈ 200 words a minute). */
 export function readingTime(post: Post, lang: Lang) {
   const text = stripInline(String(post[`body_${lang}`] || post.body_en || ""));
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const words = post.words?.[lang] ?? text.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
 
@@ -110,12 +111,13 @@ export default function Blog() {
   const categories = useMemo(() => services.filter((s) => posts.some((p) => p.service_id === s.id)), [services, posts]);
   const needle = fold(q.trim());
   const searching = !!needle || filter !== null;
+  const bodies = useAllPostBodies(!!needle);
   const featured = !searching && posts.length > 2 ? posts.find((p) => p.featured) ?? posts[0] : undefined;
   const list = posts.filter((p) => {
     if (p === featured) return false;
     if (filter && p.service_id !== filter) return false;
     if (!needle) return true;
-    return fold([tf(p, "title"), tf(p, "excerpt"), p.tags || "", p.author || "", String(p[`body_${lang}`] || "")].join(" ")).includes(needle);
+    return fold([tf(p, "title"), tf(p, "excerpt"), p.tags || "", p.author || "", String(p[`body_${lang}`] || bodies[p.slug]?.[`body_${lang}`] || "")].join(" ")).includes(needle);
   });
 
   return (
@@ -221,11 +223,13 @@ export function BlogPost() {
   const articleRef = useRef<HTMLElement>(null);
   const post = posts.find((p) => p.slug === slug);
   useTitle(post ? tf(post, "title") : undefined, post?.[`seo_title_${lang}`]);
+  const loaded = usePostBody(post);
   if (!post) return <NotFound />;
 
+  const body = typeof loaded === "object" ? loaded : undefined;
   const title = tf(post, "title");
   const service = services.find((s) => s.id === post.service_id);
-  const blocks = articleBlocks(tf(post, "body"));
+  const blocks = articleBlocks(body?.[`body_${lang}`] || body?.body_en);
   const excerpt = tf(post, "excerpt");
   const firstP = blocks.find((b) => b.type === "p");
   const showExcerpt = excerpt && (!firstP || firstP.text !== excerpt);
@@ -288,70 +292,82 @@ export function BlogPost() {
             </div>
           </FadeUp>
         )}
-        <div className={cn("container-x py-16 sm:py-24", headings.length >= 2 ? "grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16" : "max-w-3xl")}>
-          {headings.length >= 2 && (
-            <nav aria-label={t("blog.toc")} className="lg:order-2">
-              <div className="rounded-[22px] border border-white/10 p-6 lg:sticky lg:top-28">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("blog.toc")}</p>
-                <ol className="mt-4 space-y-3 text-sm">
-                  {headings.map((h, i) => (
-                    <li key={h.id} className="flex gap-3">
-                      <span className="tabular-nums text-brand">{String(i + 1).padStart(2, "0")}</span>
-                      <a
-                        href={`#${h.id}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          jump(h.id);
-                        }}
-                        className="text-white/70 transition-colors hover:text-white"
-                      >
-                        {h.text}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </nav>
-          )}
-          <div className="min-w-0 max-w-3xl space-y-6">
-            {showExcerpt && (
-              <FadeUp>
-                <p className="text-[clamp(1.3rem,2vw,1.8rem)] font-medium leading-snug">{excerpt}</p>
-              </FadeUp>
+        {!loaded ? (
+          <div className="min-h-screen" aria-busy="true" />
+        ) : (
+          <div className={cn("container-x py-16 sm:py-24", headings.length >= 2 ? "grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16" : "max-w-3xl")}>
+            {headings.length >= 2 && (
+              <nav aria-label={t("blog.toc")} className="lg:order-2">
+                <div className="rounded-[22px] border border-white/10 p-6 lg:sticky lg:top-28">
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-white/40">{t("blog.toc")}</p>
+                  <ol className="mt-4 space-y-3 text-sm">
+                    {headings.map((h, i) => (
+                      <li key={h.id} className="flex gap-3">
+                        <span className="tabular-nums text-brand">{String(i + 1).padStart(2, "0")}</span>
+                        <a
+                          href={`#${h.id}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            jump(h.id);
+                          }}
+                          className="text-white/70 transition-colors hover:text-white"
+                        >
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </nav>
             )}
-            {blocks.map((b, i) => {
-              if (b.type !== "p")
+            <div className="min-w-0 max-w-3xl space-y-6">
+              {showExcerpt && (
+                <FadeUp>
+                  <p className="text-[clamp(1.3rem,2vw,1.8rem)] font-medium leading-snug">{excerpt}</p>
+                </FadeUp>
+              )}
+              {blocks.map((b, i) => {
+                if (b.type !== "p")
+                  return (
+                    <FadeUp key={i}>
+                      <ArticleBlockView block={b} id={`section-${i}`} />
+                    </FadeUp>
+                  );
+                const lead = firstParagraph;
+                firstParagraph = false;
                 return (
-                  <FadeUp key={i}>
-                    <ArticleBlockView block={b} id={`section-${i}`} />
+                  <FadeUp key={i} delay={Math.min(0.05 * i, 0.3)}>
+                    <ArticleBlockView block={b} lead={lead} />
                   </FadeUp>
                 );
-              const lead = firstParagraph;
-              firstParagraph = false;
-              return (
-                <FadeUp key={i} delay={Math.min(0.05 * i, 0.3)}>
-                  <ArticleBlockView block={b} lead={lead} />
-                </FadeUp>
-              );
-            })}
+              })}
 
-            <QuoteBox whatsapp={settings.whatsapp} />
+              {loaded === "error" && (
+                <p className="text-white/70">
+                  {t("blog.text_error")}{" "}
+                  <button type="button" onClick={() => window.location.reload()} className="font-semibold text-white underline underline-offset-4">
+                    {t("blog.text_retry")}
+                  </button>
+                </p>
+              )}
+              <QuoteBox whatsapp={settings.whatsapp} />
 
-            {tags.length > 0 && (
-              <div className="pt-8">
-                <p className="sr-only">{t("blog.tags")}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <li key={tag} className="rounded-full bg-white/[0.06] px-3.5 py-1.5 text-sm text-white/70">
-                      #{tag}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <ShareButtons title={title} className="border-t border-white/10 pt-8" />
+              {tags.length > 0 && (
+                <div className="pt-8">
+                  <p className="sr-only">{t("blog.tags")}</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {tags.map((tag) => (
+                      <li key={tag} className="rounded-full bg-white/[0.06] px-3.5 py-1.5 text-sm text-white/70">
+                        #{tag}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <ShareButtons title={title} className="border-t border-white/10 pt-8" />
+            </div>
           </div>
-        </div>
+        )}
       </article>
 
       {related.length > 0 && (

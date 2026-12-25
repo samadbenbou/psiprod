@@ -126,6 +126,23 @@ competitors cover. They appear on the blog only: on 2026-12-25 Samad asked for n
 To check over time: drone rules (a 2025 draft decree was not in force in December 2026), and the dates of Ramadan and GITEX Africa
 2027 in the seminar article.
 
+### Wedding articles, Marrakech (December 2026)
+
+Samad asked on 2026-12-25 to compete with the wedding agencies of Marrakech. Four articles FR/EN/AR in
+`api/_lib/seed-blog-weddings/`, inserted once by the migration `blog_wedding_articles`. Blog only, like the other Marrakech
+articles.
+
+| Article | Main searches | Competitors seen on the subject |
+| --- | --- | --- |
+| `organiser-mariage-marrakech` | wedding planner, agence mariage, organisation mariage Marrakech | mariage-marrakech-maroc.com, maroc-sensations.com, weddingsmarrakech.com |
+| `lieu-mariage-marrakech-riad-villa-agafay` | lieu / prix mariage Marrakech, mariage Agafay, wedding venues | mariage-marrakech-maroc.com, marrakechprivate.com |
+| `photographe-videaste-mariage-marrakech` | photographe / vidéaste mariage Marrakech | thechihab.com, lesgarssympas.com, akariweddings.com |
+| `mariage-etrangers-marrakech-formalites` | destination wedding, cérémonie symbolique, mariage mixte | amelie.wedding, weddings-design.com |
+
+No wedding project, price or partner is claimed: none is published. The covers are drawings; replace them with PSIPROD's own
+wedding photos when there are some (with the couple's agreement). The marriage rules are general and come from pages about
+consular requirements (netherlandsworldwide.nl, demarchesmaroc.com): recheck them, and the 2027 religious dates, over time.
+
 ### How Google reads the pages
 
 - `robots.txt` must keep `Allow: /api/site`: the pages get their text from that address. While it was blocked, Google saw
