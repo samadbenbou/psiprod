@@ -662,7 +662,7 @@ const TABLES = {
     order: 'name ASC',
     required: ['name'],
     fields: {
-      code: ['str', 30], type: ['str', 20, ['company', 'individual']], name: ['str', 190], contact_name: ['str', 190], email: ['str', 190],
+      code: ['str', 30], type: ['str', 20, ['company', 'individual']], name: ['str', 190], contact_name: ['str', 190], email: ['str', 190], website: ['str', 190],
       phone: ['str', 60], address: ['text'], city: ['str', 120], country: ['str', 120], ice: ['str', 30], rc: ['str', 40], if_number: ['str', 40],
       legal_form: ['str', 60], capital: ['str', 60], rc_court: ['str', 120], tp_number: ['str', 40], cnss_number: ['str', 40], vat_number: ['str', 40], site_number: ['str', 40], activity: ['str', 255],
       currency: ['str', 3, CURRENCIES], payment_terms: ['int'], notes: ['text'], active: ['bool'],

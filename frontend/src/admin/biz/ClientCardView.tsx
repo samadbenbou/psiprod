@@ -1,7 +1,7 @@
 /** Client card on A4 paper: company identity, legal identifiers, contact details, and the QR code when the card is shared. */
 import { forwardRef, type CSSProperties } from "react";
 import { QrSvg } from "./AuthQr";
-import { CONTACT_FIELDS, fieldLabel, legalFields, type ClientField, type ClientInfo } from "./client-fields";
+import { CONTACT_FIELDS, fieldLabel, legalFields, type ClientField, type ClientInfo, websiteText } from "./client-fields";
 import { countryName, formatId, idFields } from "./company-ids";
 import { dateL, isRtl, type DocLang } from "./doc-i18n";
 import { Caption, INK, LINE, Letterhead, MUTED, PaperFooter, paperFont, paperStyle, type PaperBiz } from "./paper";
@@ -38,7 +38,7 @@ export const ClientCardView = forwardRef<HTMLDivElement, { client: ClientInfo; b
               <tr key={k}>
                 <td style={{ width: "36%", padding: "8px 0", borderBottom: `1px solid ${LINE}`, color: MUTED, verticalAlign: "top" }}>{fieldLabel(client, k, lang)}</td>
                 <td style={{ padding: "8px 0", borderBottom: `1px solid ${LINE}`, fontWeight: 600 }}>
-                  <bdi>{k === "country" ? country : client[k]}</bdi>
+                  <bdi>{k === "country" ? country : k === "website" ? websiteText(client.website!) : client[k]}</bdi>
                 </td>
               </tr>
             ))}

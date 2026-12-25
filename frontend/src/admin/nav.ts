@@ -158,6 +158,7 @@ export const NAV: NavGroup[] = [
 export const QUICK_CREATE: NavItem[] = [
   { to: "/admin/sales/invoices/new", label: "Nouvelle facture", icon: "invoice", section: "biz", feature: "biz" },
   { to: "/admin/sales/quotes/new", label: "Nouveau devis", icon: "quote", section: "biz", feature: "biz" },
+  { to: "/admin/sales/clients?new=1", label: "Nouveau client", icon: "clients", section: "biz", feature: "biz" },
   { to: "/admin/purchases/expenses?new=1", label: "Nouvelle dépense", icon: "receipt", section: "biz", feature: "biz" },
   { to: "/admin/sales/payments?new=1", label: "Enregistrer un paiement", icon: "wallet", section: "biz", feature: "biz" },
   { to: "/admin/meetings?new=1", label: "Nouveau rendez-vous", icon: "calendar", section: "biz", feature: "calendar" },

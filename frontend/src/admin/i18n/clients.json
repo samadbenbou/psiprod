@@ -39,10 +39,10 @@
   "en": "PNG image",
   "ar": "صورة PNG"
  },
- "Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone et e-mail. Les factures, soldes et notes internes n’y sont jamais.": {
-  "fr": "Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone et e-mail. Les factures, soldes et notes internes n’y sont jamais.",
-  "en": "Anyone who scans this QR code sees this card: identifiers, address, phone and e-mail. Invoices, balances and internal notes are never on it.",
-  "ar": "كل من يمسح رمز QR يرى هذه البطاقة: المعرفات والعنوان والهاتف والبريد الإلكتروني. الفواتير والأرصدة والملاحظات الداخلية لا تظهر فيها أبدا."
+ "Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone, e-mail et site web. Les factures, soldes et notes internes n’y sont jamais.": {
+  "fr": "Toute personne qui scanne ce QR code voit cette fiche : identifiants, adresse, téléphone, e-mail et site web. Les factures, soldes et notes internes n’y sont jamais.",
+  "en": "Anyone who scans this QR code sees this card: identifiers, address, phone, e-mail and website. Invoices, balances and internal notes are never on it.",
+  "ar": "كل من يمسح رمز QR يرى هذه البطاقة: المعرفات والعنوان والهاتف والبريد الإلكتروني والموقع. الفواتير والأرصدة والملاحظات الداخلية لا تظهر فيها أبدا."
  },
  "Seules les {n} premières pages sont lues.": {
   "fr": "Seules les {n} premières pages sont lues.",

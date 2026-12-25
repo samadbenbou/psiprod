@@ -98,6 +98,8 @@ export type Party = {
   cnss_number?: string;
   vat_number?: string;
   site_number?: string;
+  /** Clients only, as typed: "example.com" or a full address. */
+  website?: string;
   activity?: string;
   /** Public card behind the QR code; null when it is not shared. */
   card_token?: string | null;

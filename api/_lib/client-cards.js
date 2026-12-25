@@ -28,7 +28,7 @@ const LANG_NAME = /** @type {Record<string, string>} */ ({ fr: 'French', en: 'En
 const FORM_DAYS = 14;
 /** Fields of a shared card and of the client's form. Balances, notes and payment terms are never public. */
 const PUBLIC_FIELDS = /** @type {Record<string, number>} */ ({
-  type: 20, name: 190, contact_name: 190, email: 190, phone: 60, address: 500, city: 120, country: 120, ice: 30, rc: 40, rc_court: 120, if_number: 40,
+  type: 20, name: 190, contact_name: 190, email: 190, website: 190, phone: 60, address: 500, city: 120, country: 120, ice: 30, rc: 40, rc_court: 120, if_number: 40,
   tp_number: 40, cnss_number: 40, vat_number: 40, site_number: 40, legal_form: 60, capital: 60, activity: 255,
 });
 const PUBLIC_COLUMNS = Object.keys(PUBLIC_FIELDS).join(', ');
@@ -66,6 +66,7 @@ const SCAN_PROPS = /** @type {Record<string, any>} */ ({
   contact_name: S('Name of the manager (gérant, président, director) or of the merchant.'),
   phone: S('Phone number, if printed.'),
   email: S('E-mail address, if printed.'),
+  website: S('Website of the company, if printed, e.g. "www.example.com".'),
 });
 const SCAN_SCHEMA = { type: 'object', properties: SCAN_PROPS, required: Object.keys(SCAN_PROPS), additionalProperties: false };
 const MAX_PAGES = 3;
@@ -84,12 +85,14 @@ function toFields(out) {
   const city = read('city').split(',')[0].trim();
   const address = read('address', 500);
   const email = read('email');
+  const website = read('website', 190);
   /** @type {Record<string, string>} */
   const all = {
     name: read('name'), legal_form: read('legal_form'), capital: read('capital'), activity: read('activity'), phone: read('phone'), city,
     address: city && address.toLowerCase().endsWith(city.toLowerCase()) ? address.slice(0, -city.length).replace(/[\s,]+$/, '') : address,
     contact_name: read('contact_name').replace(/^(M\.|Mr\.?|Mme\.?|Mlle\.?|Monsieur|Madame)\s+/i, ''),
     email: isEmail(email) ? email : '',
+    website: /^(https?:\/\/)?[^\s@/]+\.[^\s@]+$/i.test(website) ? website : '',
     ice: digits('ice'), tp_number: digits('tp_number'), cnss_number: digits('cnss_number'),
     rc: digits('siren') || read('state_file_number') || register,
     rc_court: read('us_state') || read('register_city').replace(/^(greffe du )?tribunal de (commerce|première instance) d(e |')/i, ''),
