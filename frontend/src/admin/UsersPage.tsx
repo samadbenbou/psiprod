@@ -6,7 +6,7 @@ import { useAdmin } from "./context";
 import { installSignature } from "./mail/install-signature";
 import { ROLES, roleLabel } from "./roles";
 import { Avatar, PasswordStrength, generatePassword } from "./security-ui";
-import { Badge, Button, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, PhoneField, Select, Toggle, formatDate, useFeedback, useLoad } from "./ui";
+import { Badge, Button, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, PhoneField, Select, formatDate, useFeedback, useLoad } from "./ui";
 import { tr, trNode, uiLang } from "./i18n";
 
 type UserRow = {
@@ -73,16 +73,21 @@ export function UsersPage() {
   const [form, setForm] = useState<Form>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState("");
-  // The mailbox of a new user. Address and sign-in e-mail follow the name until they are typed.
-  const [withMailbox, setWithMailbox] = useState(true);
+  // A new user signs in with their mailbox. Its address follows the name until it is typed.
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
   const [address, setAddress] = useState<string | null>(null);
-  const [email, setEmail] = useState<string | null>(null);
+  const withMailbox = has("mail");
+  const setName = (name: string) => {
+    const [f = "", ...rest] = name.trim().split(/\s+/);
+    setFirst(f);
+    setLast(rest.join(" "));
+  };
 
   const open = (u: UserRow | "new") => {
     setEditing(u);
-    setWithMailbox(has("mail"));
+    setName("");
     setAddress(null);
-    setEmail(null);
     setForm(u === "new" ? EMPTY : { ...EMPTY, name: u.name, email: u.email, role: u.role || "admin", avatar: u.avatar || "", password: "", team_id: u.team_id ?? null });
   };
 
@@ -94,19 +99,23 @@ export function UsersPage() {
     setParams({}, { replace: true });
     if (!p) return;
     open("new");
-    setForm({ ...EMPTY, name: p.name, team_id: p.id });
+    setName(p.name);
+    setForm({ ...EMPTY, team_id: p.id });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted, data]);
 
-  const box = address ?? suggestAddress(form.name, data?.mailboxes ?? []);
-  const newEmail = email ?? (withMailbox && box ? `${box}@psiprod.com` : "");
+  const newName = `${first.trim()} ${last.trim()}`.trim();
+  const box = address ?? suggestAddress(newName, data?.mailboxes ?? []);
+  const newEmail = withMailbox ? box && `${box}@psiprod.com` : form.email;
+  // Someone who already has a mailbox only needs the account.
+  const boxExists = withMailbox && !!data?.mailboxes?.includes(newEmail);
 
   const save = async () => {
     if (!editing) return;
     setSaving(true);
     try {
       if (editing === "new") {
-        const r = await api<{ item: UserRow; mailbox: { id: number; email: string } | null }>("admin/users", { method: "POST", json: { ...form, email: newEmail, mailbox: withMailbox ? box : "" } });
+        const r = await api<{ item: UserRow; mailbox: { id: number; email: string } | null }>("admin/users", { method: "POST", json: { ...form, name: newName, email: newEmail, mailbox: withMailbox && !boxExists ? box : "" } });
         if (r.mailbox) {
           const signed = await installSignature(r.mailbox.id, r.item.id);
           fb.success(
@@ -114,10 +123,10 @@ export function UsersPage() {
               signed
                 ? "Le compte de {name} et sa boîte {email} sont créés, avec la signature. Transmettez-lui son mot de passe de façon privée."
                 : "Le compte de {name} et sa boîte {email} sont créés. La signature se fera à la première ouverture de la boîte. Transmettez-lui son mot de passe de façon privée.",
-              { name: form.name, email: r.mailbox.email },
+              { name: newName, email: r.mailbox.email },
             ),
           );
-        } else fb.success(tr("{name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.", { name: form.name }));
+        } else fb.success(tr("{name} peut maintenant se connecter. Transmettez-lui son mot de passe de façon privée.", { name: newName }));
       } else {
         const json: Partial<Form> = { name: form.name, email: form.email, team_id: form.team_id };
         // Only a new choice: it also changes the Team page.
@@ -279,7 +288,7 @@ export function UsersPage() {
         footer={
           <>
             <Button onClick={() => setEditing(null)}>{tr("Annuler")}</Button>
-            <Button variant="primary" loading={saving} onClick={() => void save()} disabled={!form.name.trim() || !(isNew ? newEmail : form.email).trim() || (isNew && withMailbox && !box) || (isNew ? form.password.length < 8 : !!form.password && form.password.length < 8)}>
+            <Button variant="primary" loading={saving} onClick={() => void save()} disabled={(isNew ? !first.trim() || !last.trim() || !newEmail.trim() : !form.name.trim() || !form.email.trim()) || (isNew ? form.password.length < 8 : !!form.password && form.password.length < 8)}>
               {isNew ? tr("Créer l'utilisateur") : tr("Enregistrer")}
             </Button>
           </>
@@ -292,47 +301,62 @@ export function UsersPage() {
             void save();
           }}
         >
-          {secure && <AvatarField name={form.name} value={form.avatar} onChange={(avatar) => setForm({ ...form, avatar })} />}
+          {secure && <AvatarField name={isNew ? newName : form.name} value={form.avatar} onChange={(avatar) => setForm({ ...form, avatar })} />}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={tr("Nom")} required>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus={isNew} />
-            </Field>
-            <Field label={tr(isNew ? "E-mail de connexion" : "E-mail")} required>
-              <Input type="email" value={isNew ? newEmail : form.email} onChange={(e) => (isNew ? setEmail(e.target.value) : setForm({ ...form, email: e.target.value }))} autoComplete="off" />
-            </Field>
+            {isNew ? (
+              <>
+                <Field label={tr("Prénom")} required>
+                  <Input value={first} onChange={(e) => setFirst(e.target.value)} maxLength={60} autoFocus autoComplete="off" />
+                </Field>
+                <Field label={tr("Nom de famille")} required>
+                  <Input value={last} onChange={(e) => setLast(e.target.value)} maxLength={59} autoComplete="off" />
+                </Field>
+              </>
+            ) : (
+              <Field label={tr("Nom")} required>
+                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              </Field>
+            )}
+            {!(isNew && withMailbox) && (
+              <Field label={tr("E-mail")} required>
+                <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="off" />
+              </Field>
+            )}
           </div>
-          {isNew && has("mail") && (
-            <div className="space-y-4 rounded-xl border border-fg/[0.08] p-4">
-              <Toggle checked={withMailbox} onChange={setWithMailbox} label={tr("Créer sa boîte @psiprod.com")} hint={tr("Avec le même mot de passe et la signature PSIPROD déjà prête.")} />
-              {withMailbox && (
-                <>
-                  <Field label={tr("Adresse e-mail")} required>
-                    <div className="relative" dir="ltr">
-                      <Input
-                        value={box}
-                        onChange={(e) => setAddress(e.target.value.toLowerCase().replace(/\s+/g, "").replace(/@.*$/, ""))}
-                        className="pe-[118px]"
-                        dir="ltr"
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        autoComplete="off"
-                      />
-                      <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-sm text-fg/40">@psiprod.com</span>
-                    </div>
-                  </Field>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label={tr("Téléphone")}>
-                      <PhoneField value={form.phone} onChange={(phone) => setForm((f) => ({ ...f, phone }))} aria-label={tr("Téléphone")} />
-                    </Field>
-                    <Field label={tr("Fonction")}>
-                      <Input value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} maxLength={120} dir="auto" autoComplete="off" />
-                    </Field>
-                  </div>
-                  <p className="text-xs text-fg/45">{tr("Le téléphone, la fonction et la photo apparaissent dans la signature. Sans fonction, celle de la page Équipe est utilisée.")}</p>
-                </>
-              )}
-            </div>
+          {isNew && withMailbox && (
+            <>
+              <Field
+                label={tr("Adresse e-mail")}
+                required
+                hint={tr(
+                  boxExists
+                    ? "Cette boîte existe déjà : elle est gardée avec son mot de passe, seul le compte est créé."
+                    : "Sa boîte est créée avec le compte, la signature est prête. La même adresse et le même mot de passe servent à se connecter.",
+                )}
+              >
+                <div className="relative" dir="ltr">
+                  <Input
+                    value={box}
+                    onChange={(e) => setAddress(e.target.value.toLowerCase().replace(/\s+/g, "").replace(/@.*$/, ""))}
+                    className="pe-[118px]"
+                    dir="ltr"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    autoComplete="off"
+                  />
+                  <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-sm text-fg/40">@psiprod.com</span>
+                </div>
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={tr("Téléphone")}>
+                  <PhoneField value={form.phone} onChange={(phone) => setForm((f) => ({ ...f, phone }))} aria-label={tr("Téléphone")} />
+                </Field>
+                <Field label={tr("Fonction")}>
+                  <Input value={form.job_title} onChange={(e) => setForm({ ...form, job_title: e.target.value })} maxLength={120} dir="auto" autoComplete="off" />
+                </Field>
+              </div>
+            </>
           )}
           {!!data?.team?.length && (
             <Field label={tr("Profil de la page Équipe")} hint={tr("La photo de ce profil est aussi celle du compte et de l'e-mail. Dans le live chat, le client voit son nom, son poste et sa photo.")}>
@@ -340,6 +364,7 @@ export function UsersPage() {
                 value={form.team_id ?? ""}
                 onChange={(e) => {
                   const p = data.team?.find((x) => x.id === Number(e.target.value));
+                  if (isNew && p && !newName) setName(p.name);
                   setForm({ ...form, team_id: p?.id ?? null, name: form.name.trim() || p?.name || "" });
                 }}
               >
