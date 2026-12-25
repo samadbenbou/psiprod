@@ -8,7 +8,8 @@ import { AiAssist } from "../ai";
 import { Pill } from "../biz/components";
 import { tr, uiLang, uiLocale } from "../i18n";
 import { MediaPicker, MediaThumb, jpegCopy } from "../media";
-import { Button, Card, Empty, Field, Icon, IconButton, Input, Loading, PageHeader, Spinner, Textarea, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { Button, Card, Empty, Field, Icon, IconButton, Input, Loading, PageHeader, Spinner, Textarea, errorMessage, useFeedback, useLoad, useUnsavedWarning } from "../ui";
+import { useAutosave } from "./autosave";
 import { AltText, Emojis, Hashtags, More, TextTabs } from "./Tools";
 import { AccountPicture, NO_OPTIONS, NetworkIcon, PostStatusPill, dateOf, failureText, isVideo, problemOf, problemText, textFor, whenText, type Account, type Media, type Network, type Options, type Overview, type SocialPost, type Target } from "./shared";
 
@@ -29,7 +30,8 @@ export default function ComposePage() {
   const { id = "new" } = useParams();
   const fb = useFeedback();
   const { data } = useLoad<Overview>("admin/social");
-  const copy = (useLocation().state as { copy?: SocialPost } | null)?.copy ?? null;
+  const location = useLocation();
+  const copy = (location.state as { copy?: SocialPost } | null)?.copy ?? null;
   const [post, setPost] = useState<SocialPost | null>(null);
   const [missing, setMissing] = useState(false);
   const read = useCallback(() => api<{ item: SocialPost }>(`admin/social/posts/${id}`).then((r) => setPost(r.item)), [id]);
@@ -50,7 +52,7 @@ export default function ComposePage() {
   if (missing) return <Empty icon="share" title="Cette publication n’existe plus" />;
   if (!data || (id !== "new" && !post)) return <Loading />;
   if (post && ["publishing", "done", "partial"].includes(post.status)) return <Sent post={post} data={data} onChange={setPost} />;
-  return <Editor key={post ? `${post.id}-${post.status}` : `new-${copy?.id ?? ""}`} data={data} post={post} copy={copy} onSaved={setPost} />;
+  return <Editor key={post ? `${post.id}-${post.status}` : `new-${location.key}`} data={data} post={post} copy={copy} onSaved={setPost} />;
 }
 
 /* ============================================================== writing */
@@ -68,7 +70,10 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
   const [picker, setPicker] = useState(false);
   const [preparing, setPreparing] = useState(0);
   const sent = useRef(false);
-  useUnsavedWarning(JSON.stringify(d) !== first && !sent.current);
+  // A scheduled or failed post stays as it is until the person confirms; everything else is kept while writing.
+  const keeps = !post || post.status === "draft";
+  const draft = useAutosave({ title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts }, post?.id ?? null, keeps);
+  useUnsavedWarning(JSON.stringify(d) !== first && !sent.current && (!keeps || !!draft.error));
   const set = (v: Partial<Draft>) => setD((o) => ({ ...o, ...v }));
   const setOptions = (v: Partial<Options>) => setD((o) => ({ ...o, options: { ...o.options, ...v } }));
 
@@ -124,7 +129,8 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
     setBusy(how);
     try {
       const when = how === "draft" ? "draft" : d.later ? new Date(d.at).getTime() : "now";
-      const { item } = await api<{ item: SocialPost }>(post ? `admin/social/posts/${post.id}` : "admin/social/posts", { method: post ? "PUT" : "POST", json: { title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts, when } });
+      const id = await draft.stop();
+      const { item } = await api<{ item: SocialPost }>(id ? `admin/social/posts/${id}` : "admin/social/posts", { method: id ? "PUT" : "POST", json: { title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts, when } });
       sent.current = true;
       fb.success(how === "draft" ? "Brouillon enregistré" : d.later ? tr("Programmée pour {date}", { date: whenText(when as number) }) : "Publication en cours d’envoi");
       if (how === "send" && !d.later) {
@@ -132,17 +138,19 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
         if (!post) navigate(`/admin/social/${item.id}`, { replace: true });
       } else navigate("/admin/social", { replace: true });
     } catch (e) {
+      draft.resume();
       fb.error(e);
       setBusy("");
     }
   };
   const remove = async () => {
-    if (!post || !(await fb.confirm({ title: "Supprimer cette publication ?", confirmLabel: "Supprimer", danger: true }))) return;
+    if (!draft.id || !(await fb.confirm({ title: "Supprimer cette publication ?", confirmLabel: "Supprimer", danger: true }))) return;
     try {
-      await api(`admin/social/posts/${post.id}`, { method: "DELETE" });
+      await api(`admin/social/posts/${await draft.stop()}`, { method: "DELETE" });
       sent.current = true;
       navigate("/admin/social", { replace: true });
     } catch (e) {
+      draft.resume();
       fb.error(e);
     }
   };
@@ -153,10 +161,10 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
         title={post ? "Modifier la publication" : "Nouvelle publication"}
         back="/admin/social"
         actions={
-          post && (
+          draft.id && (
             <>
-              <PostStatusPill post={post} />
-              <DuplicateButton post={post} />
+              {post && <PostStatusPill post={post} />}
+              {post && <DuplicateButton post={post} />}
               <IconButton icon="trash" label="Supprimer" onClick={() => void remove()} className="hover:text-brand" />
             </>
           )
@@ -278,7 +286,13 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
               ))}
             </ul>
           )}
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {keeps && (draft.error || draft.savedAt) && (
+              <p role="status" className={cn("me-auto flex items-center gap-1.5 text-xs", draft.error ? "font-medium text-brand-600" : "text-fg/55")}>
+                <Icon name={draft.error ? "alert" : "check"} className="h-4 w-4 shrink-0" />
+                {draft.error ? tr("Brouillon non enregistré : {error}", { error: errorMessage(draft.error) }) : tr("Brouillon enregistré à {time}", { time: new Date(draft.savedAt!).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" }) })}
+              </p>
+            )}
             <Button loading={busy === "draft"} disabled={!!busy || preparing > 0} onClick={() => void send("draft")}>
               {tr("Enregistrer le brouillon")}
             </Button>

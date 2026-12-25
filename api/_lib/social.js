@@ -5,7 +5,7 @@
  *
  *   admin   GET    /api/admin/social                       { rules, accounts, posts, groups, providers, redirect, connect }
  *           GET    /api/admin/social/posts/:id             one post (also moves the queue on)
- *           POST   /api/admin/social/posts                 { title, body, media[], options, accounts[], when: 'draft' | 'now' | ms }
+ *           POST   /api/admin/social/posts                 { title, body, media[], options, accounts[], when: 'draft' | 'now' | ms, auto? }; `auto`: saved while writing, only a draft
  *           PUT    /api/admin/social/posts/:id             same, while nothing is published
  *           DELETE /api/admin/social/posts/:id             removed here only, never at the network
  *           POST   /api/admin/social/posts/:id/retry       the networks that failed, again
@@ -182,6 +182,8 @@ async function readPost(input) {
 /** @param {{ id: number, name: string }} me @param {number | null} id @param {Record<string, any>} input */
 async function savePost(me, id, input) {
   const { post, accounts, when } = await readPost(input);
+  // Saved while writing: never takes back a post that was scheduled or sent meanwhile.
+  const auto = !!input.auto && when === 'draft';
   const status = when === 'draft' ? 'draft' : when === 'now' ? 'publishing' : 'scheduled';
   const at = when === 'draft' ? null : when === 'now' ? Date.now() : when;
   const values = [post.title, post.body, JSON.stringify(post.media), status, at];
@@ -192,16 +194,16 @@ async function savePost(me, id, input) {
   let saved = id;
   if (id) {
     const r = await query(
-      `WITH p AS (UPDATE social_posts SET title = $1, body = $2, media = $3, status = $4, scheduled_at = $5, options = $8, updated_at = LOCALTIMESTAMP(0) WHERE id = $7 AND status IN ('draft', 'scheduled', 'failed') RETURNING id),
+      `WITH p AS (UPDATE social_posts SET title = $1, body = $2, media = $3, status = $4, scheduled_at = $5, options = $8, updated_at = LOCALTIMESTAMP(0) WHERE id = $7 AND status = ANY($9) RETURNING id),
             gone AS (DELETE FROM social_targets WHERE post_id IN (SELECT id FROM p)), added AS (${add}) SELECT id FROM p`,
-      [...values, targets, id, options],
+      [...values, targets, id, options, auto ? ['draft'] : ['draft', 'scheduled', 'failed']],
     );
     if (!r.rowCount) fail((await one('SELECT 1 AS found FROM social_posts WHERE id = $1', [id])) ? 409 : 404, 'social_already_out');
   } else {
     const r = await query(`WITH p AS (INSERT INTO social_posts (title, body, media, status, scheduled_at, author_id, author_name, options) VALUES ($1,$2,$3,$4,$5,$7,$8,$9) RETURNING id), added AS (${add}) SELECT id FROM p`, [...values, targets, me.id, clip(me.name, 120), options]);
     saved = r.rows[0].id;
   }
-  await logActivity(me, when === 'draft' ? (id ? 'updated' : 'created') : when === 'now' ? 'sent' : 'scheduled', 'social', saved, clip(post.title || post.body, 120));
+  if (!auto || !id) await logActivity(me, when === 'draft' ? (id ? 'updated' : 'created') : when === 'now' ? 'sent' : 'scheduled', 'social', saved, clip(post.title || post.body, 120));
   if (when === 'now') later();
   else if (when !== 'draft') await wakeAt(/** @type {number} */ (at));
   return postOne(/** @type {number} */ (saved));

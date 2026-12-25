@@ -132,7 +132,7 @@ function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boo
     search("");
     onNavigate?.();
   };
-  const list = useKeptScroll<HTMLElement>("admin", !searching);
+  const list = useKeptScroll<HTMLElement>("admin", !searching, location.pathname + location.hash);
   const toggleGroup = (id: string) => setClosed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   return (
