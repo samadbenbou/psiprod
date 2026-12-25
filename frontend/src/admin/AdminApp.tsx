@@ -6,6 +6,8 @@ import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { OptionalPart } from "../components/PageError";
 import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
+import { useBadges } from "../lib/badges";
+import { useTeamUnread } from "../lib/team-unread";
 import { leavePush, syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
@@ -28,8 +30,8 @@ import { CHAT_ROUTES } from "./chat/routes";
 import { CRM_ROUTES } from "./crm/routes";
 import { QR_ROUTES } from "./qr/routes";
 import { SOCIAL_ROUTES } from "./social/routes";
-import { NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
-import { CommandPalette, CreateMenu, Dropdown, useSearchEntries, useVisibleNav } from "./shell-parts";
+import { isOutside, NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
+import { CommandPalette, CreateMenu, Dropdown, openPage, useSearchEntries, useVisibleNav } from "./shell-parts";
 import { Dashboard } from "./DashboardPage";
 import { LoginPage } from "./LoginPage";
 import { Avatar } from "./security-ui";
@@ -63,12 +65,16 @@ function isCurrent(it: NavItem, loc: { pathname: string; hash: string }) {
 
 function NavRow({ it, collapsed, picked, onNavigate }: { it: NavItem; collapsed: boolean; picked?: boolean; onNavigate?: () => void }) {
   const isActive = isCurrent(it, useLocation());
-  const count = useNavBadges()(it.badge);
-  const urgent = !!it.badge && URGENT_BADGES.includes(it.badge);
+  const team = it.to === "/chat";
+  const teamUnread = useBadges().chat;
+  const waitingIn = useNavBadges();
+  const count = team ? teamUnread : waitingIn(it.badge);
+  const urgent = team || (!!it.badge && URGENT_BADGES.includes(it.badge));
   const waiting = count > 0 ? tr("{n} à traiter", { n: count }) : undefined;
   return (
     <Link
       to={it.to}
+      reloadDocument={!inApp && isOutside(it.to)}
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       title={collapsed ? [tr(it.label), waiting].filter(Boolean).join(" · ") : waiting}
@@ -112,6 +118,7 @@ function SidebarResults({ entries, index, onNavigate }: { entries: (NavItem & { 
 }
 
 function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boolean; onToggle?: () => void; onSearch?: () => void; onNavigate?: () => void }) {
+  useTeamUnread();
   const nav = useVisibleNav();
   // The account is in the top bar's menu only (the searches still find it).
   const groups = nav.map((g) => ({ ...g, items: g.items.filter((it) => it.to !== "/admin/account") })).filter((g) => g.items.length);
@@ -165,7 +172,7 @@ function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boo
                 e.preventDefault();
                 setIndex((i) => Math.max(0, Math.min(results.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))));
               } else if (e.key === "Enter" && results[index]) {
-                navigate(results[index].to);
+                openPage(navigate, results[index].to);
                 leave();
               } else if (e.key === "Escape") search("");
             }}

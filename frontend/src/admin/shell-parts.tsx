@@ -4,11 +4,15 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { ClearSearch } from "../components/ClearSearch";
 import { CreateButton } from "../components/CreateButton";
+import { inApp } from "../lib/app-mode";
 import { cn, menuLine } from "../lib/utils";
 import { useAdmin } from "./context";
 import { tr, uiLang } from "./i18n";
-import { NAV, QUICK_CREATE, searchNav } from "./nav";
+import { isOutside, NAV, QUICK_CREATE, searchNav } from "./nav";
 import { Icon } from "./ui";
+
+/** Opens a page of the searches; on the web, those outside of the admin are loaded. */
+export const openPage = (navigate: (to: string) => unknown, to: string) => void (!inApp && isOutside(to) ? window.location.assign(to) : navigate(to));
 
 /** Nav groups filtered by role and by the modules the API implements. */
 export function useVisibleNav() {
@@ -54,7 +58,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   const go = (to: string) => {
     onClose();
-    navigate(to);
+    openPage(navigate, to);
   };
 
   return (

@@ -317,6 +317,21 @@ export async function pushToMailbox(accountId, note, section) {
   await deliver(devices.filter((d) => !(section && d.role && can(d.role, section))), () => note);
 }
 
+/**
+ * Devices of colleagues, for the chat of the team. `not`: keys of the author ("u5", "m3"), whose own devices stay quiet.
+ * @param {{ users: number[], accounts: number[], not: string[] }} to @param {(lang: Device['lang']) => Note} noteFor
+ */
+export async function pushToTeam({ users, accounts, not }, noteFor) {
+  const devices = await rows(
+    `SELECT d.*, u.id AS u, a.id AS a FROM push_devices d LEFT JOIN users u ON u.id = d.user_id AND d.user_key = ${USER_KEY('u')}
+       LEFT JOIN mail_accounts a ON a.id = d.account_id AND a.is_active AND d.account_key = md5(a.password_hash)
+      WHERE u.id = ANY($1::int[]) OR a.id = ANY($2::int[]) ORDER BY d.id DESC LIMIT 200`,
+    [users, accounts],
+  );
+  // On a device with two people signed in, the admin user is the one who holds it.
+  await deliver(devices.filter((d) => !not.includes(d.u ? `u${d.u}` : `m${d.a}`)), noteFor);
+}
+
 const LABEL = {
   answer: { fr: 'Un client a répondu par e-mail', en: 'A client answered by e-mail', ar: 'عميل رد عبر البريد الإلكتروني' },
   mail: { fr: 'E-mail reçu à contact@psiprod.com', en: 'E-mail received at contact@psiprod.com', ar: 'بريد جديد في contact@psiprod.com' },

@@ -4,10 +4,10 @@ import { useSyncExternalStore } from "react";
  * Red circles of the mobile app's tab bar: unread mail, what colleagues added to the calendar or to the tasks since
  * the tab was last opened, and who is waiting in the admin. Each app writes its count here as soon as it knows it.
  */
-export type BadgeTab = "mail" | "calendar" | "tasks" | "admin";
+export type BadgeTab = "mail" | "chat" | "calendar" | "tasks" | "admin";
 export type TabNotice = { id: number; kind: string; unseen: boolean };
 
-let counts: Record<BadgeTab, number> = { mail: 0, calendar: 0, tasks: 0, admin: 0 };
+let counts: Record<BadgeTab, number> = { mail: 0, chat: 0, calendar: 0, tasks: 0, admin: 0 };
 const listeners = new Set<() => void>();
 
 export function setBadge(tab: BadgeTab, n: number) {

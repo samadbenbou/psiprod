@@ -9,7 +9,8 @@ import { isLong, touches, type Placed } from "./layout";
 import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, dateText, fmt, hm, startOfDay, startOfMonth, startOfWeek } from "./time";
-import type { Calendar } from "./types";
+import { Faces, whoOf } from "./People";
+import type { Calendar, Person } from "./types";
 
 /** A finger that goes this far sideways over the month changes it. */
 const SWIPE_PX = 50;
@@ -18,7 +19,7 @@ const DOTS = 3;
 const NAMES = 2;
 
 /** The month, and what is planned on the chosen day: under it on phones, beside it on computers. */
-export function MonthView({ day, weekStart, items, calendars, now, loading, onDay, onStep, onCreate, onOpen, onChanged }: { day: number; weekStart: number; items: Placed[]; calendars: Calendar[]; now: number; loading: boolean; onDay: (day: number) => void; onStep: (n: number) => void; onCreate: (day: number) => void; onOpen: (e: Placed) => void; onChanged: () => void }) {
+export function MonthView({ day, weekStart, items, calendars, people, now, loading, onDay, onStep, onCreate, onOpen, onChanged }: { day: number; weekStart: number; items: Placed[]; calendars: Calendar[]; people: Person[]; now: number; loading: boolean; onDay: (day: number) => void; onStep: (n: number) => void; onCreate: (day: number) => void; onOpen: (e: Placed) => void; onChanged: () => void }) {
   const t = useT();
   const lang = useLang();
   const locale = LOCALES[lang];
@@ -76,7 +77,7 @@ export function MonthView({ day, weekStart, items, calendars, now, loading, onDa
           }}
         >
           {days.map(({ d, list: l }) => {
-            if (startOfMonth(d) !== month) return <span key={d} className="lg:border-t lg:border-fg/[0.07]" />;
+            if (startOfMonth(d) !== month) return <span key={d} aria-hidden="true" className="flex justify-center pt-0.5 lg:block lg:border-t lg:border-fg/[0.07]"><span className="day-off h-10 w-10 rounded-full lg:hidden" /></span>;
             const on = d === chosen;
             return (
               <button
@@ -86,9 +87,9 @@ export function MonthView({ day, weekStart, items, calendars, now, loading, onDa
                 aria-label={[fmt(d, locale, { dateStyle: "full" }), l.length ? t("{n} planned", { n: l.length }) : ""].filter(Boolean).join(", ")}
                 aria-pressed={on}
                 aria-current={d === today ? "date" : undefined}
-                className={cn("group flex min-w-0 flex-col items-center pb-1 pt-0.5 outline-none lg:items-stretch lg:gap-0.5 lg:border-t lg:border-fg/[0.07] lg:p-1.5", on ? "lg:bg-brand/[0.07]" : "lg:hover:bg-fg/[0.03]")}
+                className={cn("group flex min-w-0 flex-col items-center pb-1.5 pt-0.5 outline-none lg:items-stretch lg:gap-0.5 lg:border-t lg:border-fg/[0.07] lg:p-1.5", on ? "lg:bg-brand/[0.07]" : "lg:hover:bg-fg/[0.03]")}
               >
-                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full text-base tabular-nums ring-inset group-focus-visible:ring-2 group-focus-visible:ring-brand lg:h-8 lg:w-8 lg:text-sm", on ? "bg-brand font-semibold text-white" : d === today ? "font-semibold text-brand-600 ring-1 ring-brand" : "group-active:bg-fg/[0.08]")}>{new Date(d).getUTCDate()}</span>
+                <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full text-base tabular-nums ring-inset group-focus-visible:ring-2 group-focus-visible:ring-brand lg:h-8 lg:w-8 lg:text-sm", on ? "bg-brand font-semibold text-white" : d === today ? "bg-fg font-semibold text-surface" : l.length ? "bg-[color-mix(in_srgb,var(--day)_26%,transparent)] font-semibold" : "max-lg:bg-fg/[0.045] group-active:bg-fg/[0.08]")} style={l.length ? ({ "--day": l[0].tint } as CSSProperties) : undefined}>{new Date(d).getUTCDate()}</span>
                 <span className="mt-1 flex h-1.5 gap-1 lg:hidden" aria-hidden="true">
                   {l.slice(0, DOTS).map((e) => (
                     <span key={e.key} className={cn("h-1.5 w-1.5 rounded-full", e.done && "opacity-40")} style={{ background: e.tint }} />
@@ -117,7 +118,7 @@ export function MonthView({ day, weekStart, items, calendars, now, loading, onDa
         <ul className="space-y-3 lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-20">
           {list.map((e) => (
             <li key={e.key}>
-              <DayCard e={e} day={chosen} calendar={calendars.find((c) => c.id === e.calendar_id)} onOpen={() => onOpen(e)} onChanged={onChanged} />
+              <DayCard e={e} people={people} day={chosen} calendar={calendars.find((c) => c.id === e.calendar_id)} onOpen={() => onOpen(e)} onChanged={onChanged} />
             </li>
           ))}
           {!list.length && <li className="py-8 text-center text-sm text-fg/60">{loading ? <span className="mx-auto block h-20 animate-pulse rounded-2xl bg-fg/[0.05]" /> : t("Nothing planned on this day")}</li>}
@@ -140,7 +141,7 @@ function Round({ icon, label, onClick }: { icon: string; label: string; onClick:
 
 const KIND_ICON: Record<string, string> = { meeting: "users", focus: "clock" };
 
-function DayCard({ e, day, calendar, onOpen, onChanged }: { e: Placed; day: number; calendar?: Calendar; onOpen: () => void; onChanged: () => void }) {
+function DayCard({ e, people, day, calendar, onOpen, onChanged }: { e: Placed; people: Person[]; day: number; calendar?: Calendar; onOpen: () => void; onChanged: () => void }) {
   const t = useT();
   const { call, toast } = useSuite();
   const [busy, setBusy] = useState(false);
@@ -150,6 +151,8 @@ function DayCard({ e, day, calendar, onOpen, onChanged }: { e: Placed; day: numb
   const canFinish = e.kind === "task" && !!e.can_check && !e.recurring && !steps.length;
   const name = eventTitle({ ...e, checklist: [] }, t);
   const note = [e.client_name, e.location].filter(Boolean).join(" · ") || e.description?.trim();
+  const who = whoOf(e, people);
+  const percent = steps.length ? Math.round((ticked / steps.length) * 100) : 0;
   const starts = e.from >= day;
   const ends = e.to <= day + DAY;
   const when = isLong(e) && (e.all_day || (!starts && !ends)) ? t("All day") : `${starts ? hm(e.from) : dateText(e.from).slice(5).split("-").reverse().join("/")} – ${ends ? hm(e.to) : dateText(e.to).slice(5).split("-").reverse().join("/")}`;
@@ -201,9 +204,13 @@ function DayCard({ e, day, calendar, onOpen, onChanged }: { e: Placed; day: numb
             </span>
           )}
         </div>
+        {who.length > 0 && <Faces people={who} className="mt-2.5" />}
         {steps.length > 0 && (
-          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-fg/10" aria-hidden="true">
-            <div className="h-full rounded-full bg-(--tint)" style={{ width: `${(ticked / steps.length) * 100}%` }} />
+          <div className="mt-2.5 flex items-center gap-3">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/10" aria-hidden="true">
+              <div className="h-full rounded-full bg-(--tint)" style={{ width: `${percent}%` }} />
+            </div>
+            <span className="text-xs font-medium tabular-nums text-fg/60" dir="ltr">{percent}%</span>
           </div>
         )}
       </div>
