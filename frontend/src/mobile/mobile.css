@@ -120,6 +120,23 @@ html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
   html.in-app:has(.app-bar-plain) .app-status { background: var(--color-canvas); }
 }
 
+/* While a list is scrolled (scroll-away.ts): the bars leave, and "Create" is a round icon at the bottom. */
+@media (max-width: 1023px) {
+  html.in-app :is(.app-head, .app-bar, .app-tabs, .app-shell, .app-home, .app-fold, .create-button, .create-pill, .create-label) {
+    transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), margin 0.26s cubic-bezier(0.32, 0.72, 0, 1), padding 0.26s cubic-bezier(0.32, 0.72, 0, 1), height 0.26s cubic-bezier(0.32, 0.72, 0, 1), grid-template-columns 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s;
+  }
+  html.app-away .app-head { margin-top: calc(-1 * var(--app-head, 0px)); }
+  html.app-away :is(.app-head, .app-shell, .app-home) > .app-bar { transform: translateY(-100%); }
+  html.app-away :is(.app-shell, .app-home) { padding-top: 0; }
+  html.app-away .app-fold { height: 0; padding-bottom: 0; overflow: hidden; opacity: 0; }
+  html.app-away .app-tabs { transform: translateY(calc(100% + var(--app-tabs-gap) + 4px)); }
+  html.app-away .create-button { transform: translateY(calc(3.625rem + 14px)); }
+  html.app-away .create-pill:not([aria-expanded="true"]) { padding-inline: 14px; }
+  html.app-away .create-pill:not([aria-expanded="true"]) .create-label { grid-template-columns: 0fr; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.in-app :is(.app-head, .app-bar, .app-tabs, .app-shell, .app-home, .app-fold, .create-button, .create-pill, .create-label) { transition: none; }
+}
 /* Loading icon that comes down when the page is pulled ; PullToRefresh.tsx sets its place above the page. */
 .app-pull { position: fixed; top: 0; left: 50%; z-index: 29; opacity: 0; transform: translate(-50%, 0); pointer-events: none; }
 .app-home { position: fixed; inset: var(--app-top) 0 0; }

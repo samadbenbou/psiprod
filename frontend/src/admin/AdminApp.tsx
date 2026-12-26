@@ -13,6 +13,7 @@ import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
 import { useSplash } from "../lib/splash";
 import { setMyAdmin } from "../lib/my-admin";
+import { SideDrawer } from "../components/SideDrawer";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { useMove } from "../lib/motion";
@@ -45,7 +46,7 @@ import { can as roleCan, roleLabel, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
 import { useStoredState, useTheme } from "./theme";
 import { FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
-import { applyUiLang, setUiLangGuard, tr, uiDir, uiLang, useUiLang } from "./i18n";
+import { applyUiLang, setUiLangGuard, tr, uiLang, useUiLang } from "./i18n";
 
 const MODULE_ROUTES: AdminRoute[] = [...BIZ_ROUTES, ...CRM_ROUTES, ...ACCOUNTING_ROUTES, ...CAREERS_ROUTES, ...MARKETING_ROUTES, ...OFFERS_ROUTES, ...CHAT_ROUTES, ...QR_ROUTES, ...CALENDAR_ROUTES, ...SOCIAL_ROUTES];
 const AssistantPanel = lazy(() => import("./assistant/AssistantPanel"));
@@ -330,7 +331,7 @@ function AccountBar() {
   return (
     <header className="app-bar app-bar-plain sticky top-0 z-30 flex h-16 items-center bg-canvas px-4 text-fg lg:hidden">
       <Link to={inSection ? "/admin/account" : pageBefore("/admin")} aria-label={tr("Retour")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
-        <Icon name="back" className="h-6 w-6" /> {inSection && tr("Mon compte")}
+        <Icon name="back" className="h-6 w-6" /> {inSection && tr("Paramètres")}
       </Link>
     </header>
   );
@@ -367,6 +368,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   useTheme();
   const [unread, setUnread] = useState(0);
   const [menu, setMenu] = useState(false);
+  const shell = useRef<HTMLDivElement>(null);
   const [palette, setPalette] = useState(false);
   const [collapsed, setCollapsed] = useStoredState("psi_admin_sidebar_collapsed", false);
 
@@ -437,7 +439,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   return (
     <AdminCtx.Provider value={ctx}>
       <NotificationsProvider>
-      <div className="app-shell app-bar-space min-h-screen">
+      <div ref={shell} className="app-shell app-bar-space min-h-screen">
         <aside className={cn("fixed inset-y-0 start-0 z-30 hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} />
         </aside>
@@ -462,16 +464,9 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
             />
           </header>
         )}
-        <AnimatePresence>
-          {menu && (
-            <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <div className="absolute inset-0 bg-ink/50" onClick={() => setMenu(false)} />
-              <motion.div className="absolute inset-y-0 start-0 w-72 max-w-[85vw]" initial={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} animate={{ x: 0 }} exit={{ x: uiDir() === "rtl" ? "100%" : "-100%" }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
-                <Sidebar collapsed={false} onNavigate={() => setMenu(false)} />
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <SideDrawer open={menu} onOpen={setMenu} page={shell} on={!account} closeLabel={tr("Fermer")}>
+          <Sidebar collapsed={false} onNavigate={() => setMenu(false)} />
+        </SideDrawer>
         <CommandPalette open={palette} onClose={() => setPalette(false)} />
         {creating && <CreateMenu />}
         {/* The app has its own, on every tab (mobile/AppAssistant.tsx). */}

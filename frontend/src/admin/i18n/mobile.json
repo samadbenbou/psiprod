@@ -418,5 +418,100 @@
   "fr": "Test envoyé. Il doit apparaître dans quelques secondes. Sinon, autorisez PSIPROD dans les réglages de notifications du téléphone.",
   "en": "Test sent. It should appear within a few seconds. If not, allow PSIPROD in the phone's notification settings.",
   "ar": "تم إرسال التجربة. ستظهر خلال ثوانٍ. وإلا فاسمح لتطبيق PSIPROD من إعدادات إشعارات الهاتف."
+ },
+ "Affichage": {
+  "fr": "Affichage",
+  "en": "Display",
+  "ar": "العرض"
+ },
+ "Mail, calendrier et tâches": {
+  "fr": "Mail, calendrier et tâches",
+  "en": "Mail, calendar and tasks",
+  "ar": "البريد والتقويم والمهام"
+ },
+ "Signatures, affichage et sécurité": {
+  "fr": "Signatures, affichage et sécurité",
+  "en": "Signatures, display and security",
+  "ar": "التوقيعات والعرض والأمان"
+ },
+ "Devis, factures et contrats": {
+  "fr": "Devis, factures et contrats",
+  "en": "Quotes, invoices and contracts",
+  "ar": "عروض الأسعار والفواتير والعقود"
+ },
+ "Coordonnées, réseaux sociaux et vidéos": {
+  "fr": "Coordonnées, réseaux sociaux et vidéos",
+  "en": "Contact details, social networks and videos",
+  "ar": "بيانات الاتصال والشبكات الاجتماعية والفيديوهات"
+ },
+ "TVA et plan comptable": {
+  "fr": "TVA et plan comptable",
+  "en": "VAT and chart of accounts",
+  "ar": "الضريبة على القيمة المضافة ودليل الحسابات"
+ },
+ "Tous les paramètres": {
+  "fr": "Tous les paramètres",
+  "en": "All settings",
+  "ar": "كل الإعدادات"
+ },
+ "Aspect des documents": {
+  "fr": "Aspect des documents",
+  "en": "Look of the documents",
+  "ar": "شكل المستندات"
+ },
+ "Numéros et montants": {
+  "fr": "Numéros et montants",
+  "en": "Numbers and amounts",
+  "ar": "الأرقام والمبالغ"
+ },
+ "E-mails et contrats": {
+  "fr": "E-mails et contrats",
+  "en": "E-mails and contracts",
+  "ar": "الرسائل والعقود"
+ },
+ "Nom, langue et e-mail des messages": {
+  "fr": "Nom, langue et e-mail des messages",
+  "en": "Name, language and e-mail of the messages",
+  "ar": "الاسم واللغة وبريد الرسائل"
+ },
+ "Téléphones, WhatsApp et adresse": {
+  "fr": "Téléphones, WhatsApp et adresse",
+  "en": "Phones, WhatsApp and address",
+  "ar": "الهواتف وواتساب والعنوان"
+ },
+ "Liens affichés sur le site": {
+  "fr": "Liens affichés sur le site",
+  "en": "Links shown on the website",
+  "ar": "الروابط المعروضة في الموقع"
+ },
+ "Page d'accueil": {
+  "fr": "Page d'accueil",
+  "en": "Home page",
+  "ar": "الصفحة الرئيسية"
+ },
+ "Showreel et vidéo de fond": {
+  "fr": "Showreel et vidéo de fond",
+  "en": "Showreel and background video",
+  "ar": "الشوريل وفيديو الخلفية"
+ },
+ "Régime et déclarations": {
+  "fr": "Régime et déclarations",
+  "en": "Scheme and returns",
+  "ar": "النظام والتصريحات"
+ },
+ "Date de début, banque et caisse": {
+  "fr": "Date de début, banque et caisse",
+  "en": "Start date, bank and cash",
+  "ar": "تاريخ البداية والبنك والصندوق"
+ },
+ "Tous les comptes, et les vôtres": {
+  "fr": "Tous les comptes, et les vôtres",
+  "en": "All accounts, and yours",
+  "ar": "كل الحسابات وحساباتكم"
+ },
+ "Taux par an": {
+  "fr": "Taux par an",
+  "en": "Rate per year",
+  "ar": "النسبة السنوية"
  }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { edgeX } from "../lib/edge";
 import { TOUCH_APP, useSwipeFrames, type SwipeAction } from "../lib/swipe";
 import { cn } from "../lib/utils";
 import { CATEGORIES, FOLDER_COLOR } from "./colors";
@@ -110,7 +111,7 @@ export function MessageList({
         </div>
       )}
       {/* Under the title: what the list shows. On computers the selection is here too; on phones it takes the top bar. */}
-      <div className="flex h-10 shrink-0 items-center gap-1 pb-2 ps-1">
+      <div className="app-fold flex h-10 shrink-0 items-center gap-1 pb-2 ps-1">
         {wide && <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => onCheck(new Set(all || some ? [] : messages.map((m) => m.id)))} aria-label={t("Select all messages on this page")} title={t("Select all")} className="me-2 ms-2 h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />}
         {wide && some ? (
           <>
@@ -269,7 +270,8 @@ function useRowTouch(picking: boolean, onPick: () => void, can: { left: boolean;
       touch.current = e.pointerType === "touch";
       from.current = null;
       if (!touch.current || picking || busy.current || !e.isPrimary) return;
-      from.current = { x: e.clientX, y: e.clientY };
+      // The side of the screen opens the menu.
+      if (!edgeX(e.clientX)) from.current = { x: e.clientX, y: e.clientY };
       const timer = window.setTimeout(() => {
         hold.current = null;
         swallow.current = true;

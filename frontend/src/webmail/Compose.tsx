@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { blobToBase64 } from "../admin/assistant/image";
 import { GRIP, useDragDown } from "../lib/drag-down";
 import { useMove } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -6,15 +7,19 @@ import { I } from "../suite/icons";
 import { useSuite } from "../suite/session";
 import { Button, IconButton, Notice, useDismiss } from "../suite/ui";
 import { errorText } from "./errors";
-import { EMAIL_RE, escapeHtml, splitList, textToHtml } from "./format";
+import { EMAIL_RE, escapeHtml, formatBytes, splitList, textToHtml } from "./format";
 import { MeetModal, type Meeting } from "./MeetModal";
 import { RichEditor } from "./RichEditor";
 import { isEmptyHtml, sanitizeHtml } from "./sanitize";
 import { ScheduleModal } from "./ScheduleModal";
 import { useT } from "./strings";
-import type { ComposeDraft, ContactList, Signature } from "./types";
+import type { ComposeDraft, ContactList, MailAttachment, Signature } from "./types";
 
 const MAX = 5;
+const MAX_FILES = 10;
+const MAX_FILES_SIZE = 25_000_000;
+/** Part of a file sent in one request. A multiple of 3, so that the parts join without padding. */
+const PART = 2_700_000;
 const okList = (s: string) => splitList(s).length <= MAX && splitList(s).every((a) => EMAIL_RE.test(a));
 
 /** Text, then signature, then the quoted message. */
@@ -64,6 +69,10 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
   const [ai, setAi] = useState<string | null>(null);
   const [busy, setBusy] = useState<"" | "send" | "ai">("");
   const [error, setError] = useState("");
+  const [files, setFiles] = useState<MailAttachment[]>(draft.files ?? []);
+  const [uploading, setUploading] = useState<{ key: number; name: string; done: number }[]>([]);
+  const uploads = useRef(0);
+  const picker = useRef<HTMLInputElement>(null);
   const [saved, setSaved] = useState<"" | "saving" | "saved">("");
 
   const id = useRef(draft.id);
@@ -152,7 +161,59 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
     onClose();
   };
 
-  const valid = splitList(to).length > 0 && okList(to) && okList(cc) && okList(bcc) && !!subject.trim() && hasBody;
+  /** The files go up as soon as they are chosen, one after the other, and stay in the draft. */
+  const attach = async (list: FileList | null) => {
+    const chosen = [...(list ?? [])].filter((f) => f.size);
+    // An empty file, or one the phone cannot give (kept in the cloud, for example).
+    setError(chosen.length < (list?.length ?? 0) ? t("This file could not be read.") : "");
+    if (!chosen.length) return;
+    const total = [...files, ...chosen.map((f) => ({ size_bytes: f.size }))].reduce((n, f) => n + f.size_bytes, 0);
+    if (total > MAX_FILES_SIZE) return setError(t("The files are too large: 25 MB at most for one message."));
+    if (files.length + chosen.length > MAX_FILES) return setError(t("Up to 10 files per message."));
+    const waiting = chosen.map((f) => ({ key: ++uploads.current, name: f.name, done: 0 }));
+    setUploading((u) => [...u, ...waiting]);
+    try {
+      dirty.current = true;
+      await save();
+      if (!id.current) throw new Error("draft");
+      for (const [i, f] of chosen.entries()) {
+        let made: MailAttachment | undefined;
+        try {
+          for (let at = 0; at < f.size; at += PART) {
+            const data = await blobToBase64(f.slice(at, at + PART));
+            made = (await call<{ file: MailAttachment }>(`mail/drafts/${id.current}/files`, { method: "POST", json: { name: f.name, mime: f.type, data, file: made?.id } })).file;
+            setUploading((u) => u.map((x) => (x.key === waiting[i].key ? { ...x, done: Math.min(1, (at + PART) / f.size) } : x)));
+          }
+        } catch (e) {
+          // Half a file is worth nothing.
+          if (made) await call(`mail/drafts/${id.current}/files/${made.id}`, { method: "DELETE" }).catch(() => {});
+          throw e;
+        }
+        if (made) setFiles((now) => [...now, made!]);
+        setUploading((u) => u.filter((x) => x.key !== waiting[i].key));
+      }
+    } catch (e) {
+      setError(e instanceof DOMException ? t("This file could not be read.") : errorText(e, t));
+    }
+    setUploading((u) => u.filter((x) => !waiting.some((w) => w.key === x.key)));
+  };
+  const detach = async (f: MailAttachment) => {
+    setFiles((now) => now.filter((x) => x.id !== f.id));
+    try {
+      await call(`mail/drafts/${id.current}/files/${f.id}`, { method: "DELETE" });
+    } catch (e) {
+      setFiles((now) => [...now, f]);
+      setError(errorText(e, t));
+    }
+  };
+  const choose = (images: boolean) => {
+    const input = picker.current;
+    if (!input) return;
+    input.accept = images ? "image/*" : "";
+    input.click();
+  };
+
+  const valid = splitList(to).length > 0 && okList(to) && okList(cc) && okList(bcc) && !!subject.trim() && (hasBody || files.length > 0) && !uploading.length;
   const problem = !okList(to) || !okList(cc) || !okList(bcc) ? t("Use up to {n} valid addresses per field, separated by commas.", { n: MAX }) : "";
 
   const send = async (at?: Date) => {
@@ -207,6 +268,13 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
     touch();
   };
 
+  const attachButtons = (cls: string) => (
+    <>
+      <IconButton icon="paperclip" label={t("Attach files")} onClick={() => choose(false)} disabled={busy === "send"} className={cls} />
+      <IconButton icon="image" label={t("Attach photos")} onClick={() => choose(true)} disabled={busy === "send"} className={cls} />
+    </>
+  );
+
   const panel = useMove<HTMLDivElement>();
   useDragDown(panel, () => busy !== "send" && void close());
   return (
@@ -215,6 +283,8 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
         <header className={cn("flex h-12 shrink-0 items-center gap-1 border-b border-fg/[0.08] pe-2 ps-4", GRIP)}>
           <h2 className="flex-1 truncate text-sm font-semibold">{subject || t("New message")}</h2>
           <span className="me-2 text-xs text-fg/55" role="status">{saved && t(saved === "saving" ? "Saving…" : "Draft saved")}</span>
+          {/* Phones: beside the title, as in the Gmail app. Computers: beside "Send". */}
+          {attachButtons("sm:hidden")}
           <IconButton icon="columns" label={t(big ? "Smaller window" : "Larger window")} onClick={() => setBig(!big)} className="hidden sm:grid" />
           <IconButton icon="x" label={t("Save and close")} onClick={() => void close()} disabled={busy === "send"} />
         </header>
@@ -252,9 +322,30 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
               <Button type="submit" variant="primary" disabled={!!busy}>{t(busy === "ai" ? "Writing…" : "Write")}</Button>
             </form>
           )}
+          {(files.length > 0 || uploading.length > 0) && (
+            <ul aria-label={t("Attachments")} className="flex max-h-32 shrink-0 flex-wrap gap-2 overflow-y-auto">
+              {files.map((f) => (
+                <li key={f.id} className="flex h-10 max-w-full items-center gap-2 rounded-xl border border-fg/[0.14] ps-3 text-sm">
+                  <I n={f.mime_type.startsWith("image/") ? "image" : "file"} className="h-4 w-4 shrink-0 text-brand-600" />
+                  <a href={`/api/mail/attachments/${f.id}`} target="_blank" rel="noreferrer" className="min-w-0 max-w-48 truncate" dir="auto">{f.filename}</a>
+                  <span className="shrink-0 text-xs text-fg/55" dir="ltr">{formatBytes(f.size_bytes)}</span>
+                  <IconButton icon="x" label={t("Remove {name}", { name: f.filename })} onClick={() => void detach(f)} disabled={busy === "send"} />
+                </li>
+              ))}
+              {uploading.map((f) => (
+                <li key={f.key} role="status" className="relative flex h-10 max-w-full items-center gap-2 overflow-hidden rounded-xl border border-fg/[0.14] px-3 text-sm text-fg/65">
+                  <I n="paperclip" className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 max-w-48 truncate" dir="auto">{f.name}</span>
+                  <span className="shrink-0 text-xs" dir="ltr">{Math.round(f.done * 100)}%</span>
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand transition-transform rtl:origin-right" style={{ transform: `scaleX(${f.done})` }} />
+                </li>
+              ))}
+            </ul>
+          )}
           {(error || problem) && <Notice>{error || problem}</Notice>}
         </div>
 
+        <input ref={picker} type="file" multiple hidden onChange={(e) => (void attach(e.target.files), (e.target.value = ""))} />
         <footer className="flex shrink-0 items-center gap-1 border-t border-fg/[0.08] p-3">
           <div className="flex">
             <Button variant="primary" className="rounded-e-none" disabled={!valid || !!busy} onClick={() => void send()}>
@@ -280,6 +371,7 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
               {signatures.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           )}
+          {attachButtons("max-sm:hidden")}
           <IconButton icon="video" label={t("Add a Google Meet link")} onClick={() => setMeet(true)} disabled={!!busy} />
           {aiEnabled && <IconButton icon="sparkles" label={t("Write with AI")} active={ai !== null} onClick={() => setAi(ai === null ? "" : null)} />}
           <IconButton icon="trash" label={t("Discard draft")} onClick={() => void discard()} disabled={busy === "send"} className="ms-auto" />

@@ -128,7 +128,7 @@ export default function Home() {
       ) : (
         <Bar>{suite ? <Shortcuts to="/mail/settings" name={suite.name} onSearch={() => void navigate("/mail", { state: { search: true } })} /> : undefined}</Bar>
       )}
-      <ion-content class="flex-1">
+      <ion-content class="flex-1" scroll-events="true">
         <ion-refresher slot="fixed" onionRefresh={(e) => void load().finally(() => e.detail.complete())}>
           <ion-refresher-content />
         </ion-refresher>

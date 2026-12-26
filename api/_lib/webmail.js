@@ -456,7 +456,7 @@ export async function mailRoute(req, res, seg, method) {
   }
   if (action === 'attachments' && method === 'GET') return attachmentRoute(res, account, seg[2] || '');
   if (action === 'folders') return foldersRoute(req, res, account, seg, method);
-  if (action === 'drafts') return draftsRoute(req, res, account, method);
+  if (action === 'drafts') return draftsRoute(req, res, account, seg, method);
   if (action === 'scheduled') return scheduledRoute(req, res, account, seg, method);
   if (action === 'subscriptions') return subscriptionsRoute(req, res, account, method);
   if (action === 'contacts') return contactsRoute(req, res, account, seg, method);

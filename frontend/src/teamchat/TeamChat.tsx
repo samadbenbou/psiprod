@@ -264,7 +264,7 @@ function PhoneList({ team, onRoom, onPerson, onChannel, onMessage, hidden }: Lis
   const card = "divide-y divide-fg/[0.06] overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface";
   return (
     <div className="flex min-w-0 flex-1 flex-col" inert={hidden}>
-      <header className="app-bar-space shrink-0">
+      <header className="app-head app-bar-space shrink-0">
         <div className={phoneBarCls}>
           {searching ? (
             <>

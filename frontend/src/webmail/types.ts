@@ -55,4 +55,4 @@ export type Signature = { id: number; name: string; html_content: string; is_def
 export type Contact = { id: number; name: string; email: string; phone: string; company: string; notes: string };
 export type ContactList = { items: Contact[]; suggestions: { email: string; messages: number }[] };
 
-export type ComposeDraft = { id?: number; to: string; cc: string; bcc: string; subject: string; html: string; inReplyTo?: string; signed?: boolean };
+export type ComposeDraft = { id?: number; to: string; cc: string; bcc: string; subject: string; html: string; inReplyTo?: string; signed?: boolean; files?: MailAttachment[] };

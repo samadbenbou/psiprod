@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { edgeX } from "./edge";
 import { inApp } from "./app-mode";
 import { IS_TOUCH, cn } from "./utils";
 
@@ -129,7 +130,7 @@ export function useSwipeFrames() {
       const aside = at.current?.el === el ? at.current.x : 0;
       gesture.current = null;
       if (off || e.pointerType === "mouse" || !e.isPrimary || (e.target as Element).closest("input, select, textarea, [contenteditable], .touch-none")) return;
-      if (!aside && (e.clientX <= EDGE_PX || e.clientX >= window.innerWidth - EDGE_PX)) return;
+      if (!aside && (edgeX(e.clientX) || e.clientX <= EDGE_PX || e.clientX >= window.innerWidth - EDGE_PX)) return;
       gesture.current = { el, x: e.clientX, y: e.clientY, from: aside, can, on: false };
     },
     onPointerMove: slide,

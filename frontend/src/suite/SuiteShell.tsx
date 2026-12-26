@@ -3,13 +3,13 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useStoredState } from "../admin/theme";
 import { inApp } from "../lib/app-mode";
 import { useMyAdmin, useMyPhoto } from "../lib/my-admin";
-import { keepPage, pageBefore } from "../lib/phone-settings";
+import { SideDrawer } from "../components/SideDrawer";
+import { isPhoneSettings, keepPage, settingsBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
 import { OptionalPart } from "../components/PageError";
 import { CreateButton } from "../components/CreateButton";
 import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { useTeamUnread } from "../lib/team-unread";
-import { useMove } from "../lib/motion";
 import { cn, menuLine } from "../lib/utils";
 import { Logo, LogoMark } from "../components/Logo";
 import { Photo, initialsOf } from "../components/Photo";
@@ -37,7 +37,7 @@ export function SettingsBar({ inSection }: { inSection: boolean }) {
   return (
     <header className="app-bar-space shrink-0">
       <div className="app-bar app-bar-plain flex h-16 items-center bg-canvas px-4">
-        <Link to={inSection ? "/mail/settings" : pageBefore(HREF.mail)} aria-label={t("Back")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
+        <Link to={inSection ? "/mail/settings" : settingsBefore(HREF.mail)} aria-label={t("Back")} className="-ms-2 flex h-11 min-w-11 items-center gap-2 rounded-full px-2 text-base font-semibold active:bg-brand/10">
           <I n="back" className="h-6 w-6" /> {inSection && t("Settings")}
         </Link>
       </div>
@@ -58,27 +58,21 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
   const assistant = !!useMyAdmin()?.features.includes("assistant");
   const location = useLocation();
   useEffect(() => keepPage(location), [location]);
-  useEffect(() => {
-    if (!open) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  }, [open]);
+  const t = useSuiteT();
+  const page = useRef<HTMLDivElement>(null);
   const frame = "flex h-full flex-col border-e border-fg/[0.07] bg-surface text-fg";
   return (
-    <div className="flex h-dvh overflow-hidden bg-canvas text-fg">
+    <div ref={page} className="flex h-dvh overflow-hidden bg-canvas text-fg">
       <aside className={cn("relative z-30 hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
         <SidebarCtx.Provider value={{ collapsed, toggle: () => setCollapsed((c) => !c) }}>
           <div className={frame}>{sidebar(() => {})}</div>
         </SidebarCtx.Provider>
       </aside>
-      {open && (
-        <Drawer onClose={() => setOpen(false)}>
-          <SidebarCtx.Provider value={{ collapsed: false, close: () => setOpen(false) }}>
-            <div className={frame}>{sidebar(() => setOpen(false))}</div>
-          </SidebarCtx.Provider>
-        </Drawer>
-      )}
+      <SideDrawer open={open} onOpen={setOpen} page={page} on={!isPhoneSettings(location.pathname)} closeLabel={t("Close")}>
+        <SidebarCtx.Provider value={{ collapsed: false, close: () => setOpen(false) }}>
+          <div className={frame}>{sidebar(() => setOpen(false))}</div>
+        </SidebarCtx.Provider>
+      </SideDrawer>
       <div className="flex min-w-0 flex-1 flex-col">
         {header(() => setOpen(true))}
         {children}
@@ -91,19 +85,6 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
           </OptionalPart>
         </Suspense>
       )}
-    </div>
-  );
-}
-
-/** Phones: the menu, over the page. */
-function Drawer({ onClose, children }: { onClose: () => void; children: ReactNode }) {
-  const t = useSuiteT();
-  return (
-    <div ref={useMove<HTMLDivElement>()} className="fixed inset-0 z-50 lg:hidden">
-      <button type="button" data-move="fade" aria-label={t("Close")} className="absolute inset-0 bg-ink/50" onClick={onClose} />
-      <aside data-move="side" className="absolute inset-y-0 start-0 w-72 max-w-[85vw]">
-        {children}
-      </aside>
     </div>
   );
 }
@@ -334,7 +315,7 @@ export function SuiteHeader({
     onSearchClose?.();
   };
   return (
-    <header className="app-bar-space shrink-0">
+    <header className="app-head app-bar-space shrink-0">
       <div className={wide ? "flex h-16 items-center gap-2 border-b border-fg/[0.07] bg-canvas px-10" : phoneBarCls}>
         {searchOpen ? (
           <div ref={search} role="search" onKeyDown={(e) => e.key === "Escape" && closeSearch()} className="flex min-w-0 flex-1 items-center gap-1">

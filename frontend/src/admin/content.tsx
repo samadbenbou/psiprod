@@ -1,3 +1,4 @@
+import { SettingsFrame } from "./SettingsFrame";
 import { useEffect, useMemo, useState } from "react";
 import { SOCIAL_ORDER, SocialIcon, socialLabel } from "../components/Icons";
 import { api } from "../lib/api";
@@ -202,6 +203,19 @@ function toForm(s: Record<string, unknown>): SettingsForm {
   };
 }
 
+const SITE_GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
+  { title: "Général", items: [{ key: "general", title: "General", icon: "settings", hint: "Nom, langue et e-mail des messages" }] },
+  {
+    title: "Contact",
+   
+    items: [
+      { key: "contact", title: "Contact details", icon: "idcard", hint: "Téléphones, WhatsApp et adresse" },
+      { key: "social", title: "Social networks", icon: "share", hint: "Liens affichés sur le site" },
+    ],
+  },
+  { title: "Page d'accueil", items: [{ key: "videos", title: "Videos", icon: "video", hint: "Showreel et vidéo de fond" }] },
+];
+
 export function SettingsPage() {
   const fb = useFeedback();
   const { data, loading } = useLoad<{ settings: Record<string, unknown> }>("admin/settings");
@@ -251,84 +265,91 @@ export function SettingsPage() {
           </Button>
         }
       />
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Card title={tr("Contact details")} description={tr("Shown on the Contact page and in the footer.")}>
-          <div className="space-y-5">
-            <Field label={tr("Public e-mail")}>
-              <Input type="email" value={form.contact_email} onChange={(e) => set("contact_email", e.target.value)} />
-            </Field>
-            <Field label={tr("Phone numbers")}>
-              <div className="space-y-2">
-                {form.phones.map((p, i) => (
-                  <div key={i} className="flex gap-2">
-                    <PhoneField value={p} onChange={(v) => set("phones", form.phones.map((x, k) => (k === i ? v : x)))} aria-label={tr("Phone numbers")} className="flex-1" />
-                    <IconButton icon="trash" label={tr("Remove number")} className="h-10 w-10" onClick={() => set("phones", form.phones.filter((_, k) => k !== i))} />
-                  </div>
-                ))}
-                <Button size="sm" icon="plus" onClick={() => set("phones", [...form.phones, ""])}>
-                  {tr("Add a number")}
-                </Button>
-              </div>
-            </Field>
-            <Field label={tr("WhatsApp number")} hint={tr("Leave empty to hide the WhatsApp button.")} htmlFor="site-whatsapp">
-              <PhoneField id="site-whatsapp" value={form.whatsapp} onChange={(v) => set("whatsapp", v)} />
-            </Field>
-            {ADMIN_LANGS.map((l) => (
-              <Field key={l.code} label={`Address — ${trNode(l.label)}`}>
-                <Input value={form.address[l.code]} dir={l.code === "ar" ? "rtl" : "ltr"} onChange={(e) => set("address", { ...form.address, [l.code]: e.target.value })} />
-              </Field>
-            ))}
-            <Field label={tr("Google Maps search")} hint={tr("Address used for the map on the Contact page.")}>
-              <Input value={form.map_query} onChange={(e) => set("map_query", e.target.value)} />
-            </Field>
-          </div>
-        </Card>
-
-        <div className="space-y-6">
-          <Card title={tr("Social networks")} description={tr("Leave a field empty to hide that network.")}>
-            <div className="space-y-3">
-              <Field label={tr("Handle")} hint={tr("Displayed next to the icons.")}>
-                <Input value={form.social_handle} onChange={(e) => set("social_handle", e.target.value)} placeholder={tr("@psiprodofficial")} />
-              </Field>
-              {SOCIAL_ORDER.map((k) => (
-                <div key={k} className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-ink text-white">
-                    <SocialIcon name={k} className="h-4 w-4" />
-                  </span>
-                  <Input value={form.socials[k] ?? ""} onChange={(e) => set("socials", { ...form.socials, [k]: e.target.value })} placeholder={`${socialLabel(k)} URL`} aria-label={socialLabel(k)} type="url" />
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card title={tr("General")}>
-            <div className="space-y-5">
-              <Field label={tr("Site name")}>
-                <Input value={form.site_name} onChange={(e) => set("site_name", e.target.value)} />
-              </Field>
-              <Field label={tr("Default language")} hint={tr("Used when the visitor's browser language is not English, French or Arabic.")}>
-                <Select value={form.default_lang} onChange={(e) => set("default_lang", e.target.value as Lang)}>
+      <SettingsFrame groups={SITE_GROUPS}>
+        {(section) => (
+          <>
+            {section === "contact" && (
+              <Card title={tr("Contact details")} description={tr("Shown on the Contact page and in the footer.")}>
+                <div className="space-y-5">
+                  <Field label={tr("Public e-mail")}>
+                    <Input type="email" value={form.contact_email} onChange={(e) => set("contact_email", e.target.value)} />
+                  </Field>
+                  <Field label={tr("Phone numbers")}>
+                    <div className="space-y-2">
+                      {form.phones.map((p, i) => (
+                        <div key={i} className="flex gap-2">
+                          <PhoneField value={p} onChange={(v) => set("phones", form.phones.map((x, k) => (k === i ? v : x)))} aria-label={tr("Phone numbers")} className="flex-1" />
+                          <IconButton icon="trash" label={tr("Remove number")} className="h-10 w-10" onClick={() => set("phones", form.phones.filter((_, k) => k !== i))} />
+                        </div>
+                      ))}
+                      <Button size="sm" icon="plus" onClick={() => set("phones", [...form.phones, ""])}>
+                        {tr("Add a number")}
+                      </Button>
+                    </div>
+                  </Field>
+                  <Field label={tr("WhatsApp number")} hint={tr("Leave empty to hide the WhatsApp button.")} htmlFor="site-whatsapp">
+                    <PhoneField id="site-whatsapp" value={form.whatsapp} onChange={(v) => set("whatsapp", v)} />
+                  </Field>
                   {ADMIN_LANGS.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {trNode(l.label)}
-                    </option>
+                    <Field key={l.code} label={`Address — ${trNode(l.label)}`}>
+                      <Input value={form.address[l.code]} dir={l.code === "ar" ? "rtl" : "ltr"} onChange={(e) => set("address", { ...form.address, [l.code]: e.target.value })} />
+                    </Field>
                   ))}
-                </Select>
-              </Field>
-              <Field label={tr("Notification e-mail")} hint={tr("Messages sent through the contact form are forwarded to this address. They are always saved in the Messages inbox too.")}>
-                <Input type="email" value={form.notify_email} onChange={(e) => set("notify_email", e.target.value)} />
-              </Field>
-            </div>
-          </Card>
-        </div>
-
-        <Card title={tr("Videos")} description={tr("Upload MP4 files in Media, or paste a YouTube / Vimeo link.")} className="xl:col-span-2">
-          <div className="grid gap-6 md:grid-cols-2">
-            <MediaField label={tr("Showreel (Play button on the home page)")} kind="video" value={form.showreel_url} onChange={(v) => set("showreel_url", v)} hint={tr("YouTube, Vimeo or MP4. Leave empty to hide the Play showreel button.")} />
-            <MediaField label={tr("Home hero background video")} kind="video" value={form.hero_video} onChange={(v) => set("hero_video", v)} hint={tr("Optional short, muted MP4 loop (under 10 MB) played behind the home title.")} />
-          </div>
-        </Card>
-      </div>
+                  <Field label={tr("Google Maps search")} hint={tr("Address used for the map on the Contact page.")}>
+                    <Input value={form.map_query} onChange={(e) => set("map_query", e.target.value)} />
+                  </Field>
+                </div>
+              </Card>
+            )}
+            {section === "social" && (
+              <Card title={tr("Social networks")} description={tr("Leave a field empty to hide that network.")}>
+                <div className="space-y-3">
+                  <Field label={tr("Handle")} hint={tr("Displayed next to the icons.")}>
+                    <Input value={form.social_handle} onChange={(e) => set("social_handle", e.target.value)} placeholder={tr("@psiprodofficial")} />
+                  </Field>
+                  {SOCIAL_ORDER.map((k) => (
+                    <div key={k} className="flex items-center gap-3">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-ink text-white">
+                        <SocialIcon name={k} className="h-4 w-4" />
+                      </span>
+                      <Input value={form.socials[k] ?? ""} onChange={(e) => set("socials", { ...form.socials, [k]: e.target.value })} placeholder={`${socialLabel(k)} URL`} aria-label={socialLabel(k)} type="url" />
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
+            {section === "general" && (
+              <Card title={tr("General")}>
+                <div className="space-y-5">
+                  <Field label={tr("Site name")}>
+                    <Input value={form.site_name} onChange={(e) => set("site_name", e.target.value)} />
+                  </Field>
+                  <Field label={tr("Default language")} hint={tr("Used when the visitor's browser language is not English, French or Arabic.")}>
+                    <Select value={form.default_lang} onChange={(e) => set("default_lang", e.target.value as Lang)}>
+                      {ADMIN_LANGS.map((l) => (
+                        <option key={l.code} value={l.code}>
+                          {trNode(l.label)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label={tr("Notification e-mail")} hint={tr("Messages sent through the contact form are forwarded to this address. They are always saved in the Messages inbox too.")}>
+                    <Input type="email" value={form.notify_email} onChange={(e) => set("notify_email", e.target.value)} />
+                  </Field>
+                </div>
+              </Card>
+            )}
+            {section === "videos" && (
+              <Card title={tr("Videos")} description={tr("Upload MP4 files in Media, or paste a YouTube / Vimeo link.")}>
+                <div className="grid gap-6 md:grid-cols-2">
+                  <MediaField label={tr("Showreel (Play button on the home page)")} kind="video" value={form.showreel_url} onChange={(v) => set("showreel_url", v)} hint={tr("YouTube, Vimeo or MP4. Leave empty to hide the Play showreel button.")} />
+                  <MediaField label={tr("Home hero background video")} kind="video" value={form.hero_video} onChange={(v) => set("hero_video", v)} hint={tr("Optional short, muted MP4 loop (under 10 MB) played behind the home title.")} />
+                </div>
+              </Card>
+            )}
+          </>
+        )}
+      </SettingsFrame>
       <SaveBar dirty={dirty} saving={saving} onSave={() => void save()} onReset={() => setForm(JSON.parse(saved))} />
       <p className="mt-6 text-xs text-fg/40">
         {tr("Tip: languages, page titles and Google descriptions are edited in")} <Badge>{tr("Website texts → SEO")}</Badge>.
