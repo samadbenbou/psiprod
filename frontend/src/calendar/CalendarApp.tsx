@@ -377,7 +377,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
-            bare={simple}
+            bare={inApp}
             reading={inYears}
             cta={view === "tasks" ? {
               label: t("New task"),
@@ -403,10 +403,16 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             actions={
               !wide ? view === "month" && (
                 <>
-                  {!inYears && <span className="text-[15px] font-medium uppercase text-fg/60" aria-live="polite">{fmt(anchor, locale, { month: "short", year: "numeric" })}</span>}
+                  {!inYears && <span className="text-[15px] font-medium uppercase text-fg/60 max-[359px]:hidden" aria-live="polite">{fmt(anchor, locale, { month: "short", year: "numeric" })}</span>}
                   <button type="button" aria-expanded={inYears} aria-label={t("Choose a month")} title={t("Choose a month")} onClick={() => setYears(!years)} className={cn("ms-1 grid h-11 w-11 place-items-center rounded-full", inYears ? "bg-brand text-white" : "bg-fg/[0.08] text-fg active:bg-fg/[0.14]")}>
                     <I n="calendar" className="h-5 w-5" />
                   </button>
+                  {/* The app has no bar above the title: the calendars and the settings are behind this one. */}
+                  {inApp && (
+                    <button type="button" aria-label={t("Menu")} title={t("Menu")} onClick={openMenu} className="ms-1 grid h-11 w-11 place-items-center rounded-full bg-fg/[0.08] text-fg active:bg-fg/[0.14]">
+                      <I n="menu" className="h-5 w-5" />
+                    </button>
+                  )}
                 </>
               ) : (
                 <>
