@@ -394,7 +394,7 @@ function TargetList({ targets, text }: { targets: Target[]; text?: string }) {
                 <span className="truncate"><bdi>{t.name}</bdi></span>
                 <Pill tone={TARGET[t.status].tone}>{TARGET[t.status].label}</Pill>
               </p>
-              {t.status === "inbox" && <p className="mt-1 text-xs text-fg/55">{tr("Ouvrez l’application TikTok : la notification mène au brouillon. Vérifiez-le, puis publiez-le.")}</p>}
+              {t.status === "inbox" && <p className="mt-1 text-xs text-fg/55">{tr("Sur le téléphone, ouvrez TikTok avec ce compte : Boîte de réception > Notifications système. La notification mène à la vidéo ; vérifiez-la, puis publiez-la. TikTok ne laisse pas PSIPROD le faire à votre place.")}</p>}
               {t.status === "inbox" && text && (
                 <button type="button" onClick={() => void navigator.clipboard.writeText(text).then(() => fb.success("Texte copié"), fb.error)} className="mt-1.5 text-xs font-medium text-brand hover:text-brand-600">
                   {tr("Copier le texte pour TikTok")}

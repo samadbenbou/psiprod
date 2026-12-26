@@ -619,10 +619,10 @@
   "en": "The network is preparing the video",
   "ar": "الشبكة تجهز الفيديو"
  },
- "Ouvrez l’application TikTok : la notification mène au brouillon. Vérifiez-le, puis publiez-le.": {
-  "fr": "Ouvrez l’application TikTok : la notification mène au brouillon. Vérifiez-le, puis publiez-le.",
-  "en": "Open the TikTok app: the notification leads to the draft. Check it, then publish it.",
-  "ar": "افتح تطبيق تيك توك: الإشعار يوصلك إلى المسودة. راجعها ثم انشرها."
+ "Sur le téléphone, ouvrez TikTok avec ce compte : Boîte de réception > Notifications système. La notification mène à la vidéo ; vérifiez-la, puis publiez-la. TikTok ne laisse pas PSIPROD le faire à votre place.": {
+  "fr": "Sur le téléphone, ouvrez TikTok avec ce compte : Boîte de réception > Notifications système. La notification mène à la vidéo ; vérifiez-la, puis publiez-la. TikTok ne laisse pas PSIPROD le faire à votre place.",
+  "en": "On the phone, open TikTok with this account: Inbox > System notifications. The notification leads to the video; check it, then post it. TikTok does not let PSIPROD do it for you.",
+  "ar": "على الهاتف، افتح TikTok بهذا الحساب: صندوق الوارد > إشعارات النظام. يقودك الإشعار إلى الفيديو؛ راجعه ثم انشره. لا يسمح TikTok لـ PSIPROD بفعل ذلك بدلاً منك."
  },
  "Réessayer les échecs": {
   "fr": "Réessayer les échecs",
