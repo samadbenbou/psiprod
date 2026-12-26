@@ -154,6 +154,10 @@
   :lang(fr) .display { line-height: 1.04; }
   [dir="rtl"] .display { line-height: 1.32; text-transform: none; }
 
+  /* A number that changes drops into place; only the tile that changed moves. */
+  .countdown-digit { animation: countdown-digit 0.28s var(--ease-expo); }
+  @keyframes countdown-digit { from { transform: translateY(-45%); opacity: 0.2; } }
+
   .eyebrow {
     @apply inline-flex items-center gap-2.5 text-[12px] font-medium uppercase tracking-[0.22em] text-mute;
   }

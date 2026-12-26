@@ -304,10 +304,20 @@
   "en": "Expired",
   "ar": "منتهي"
  },
- "For a client or a lead. The same person always gets the same link.": {
-  "fr": "Pour un client ou un prospect. La même personne reçoit toujours le même lien.",
-  "en": "For a client or a lead. The same person always gets the same link.",
-  "ar": "لعميل أو عميل محتمل. يحصل الشخص نفسه دائماً على الرابط نفسه."
+ "Link valid (days)": {
+  "fr": "Validité du lien (jours)",
+  "en": "Link valid (days)",
+  "ar": "صلاحية الرابط (أيام)"
+ },
+ "Shown to the friend as a countdown. Applies to new links, and to a link created again after it expired.": {
+  "fr": "Affichée à l'ami sous forme de compte à rebours. S'applique aux nouveaux liens et à un lien recréé après son expiration.",
+  "en": "Shown to the friend as a countdown. Applies to new links, and to a link created again after it expired.",
+  "ar": "تظهر للصديق كعد تنازلي. تطبق على الروابط الجديدة وعلى الرابط الذي يُنشأ من جديد بعد انتهائه."
+ },
+ "For a client or a lead. The same person always gets the same link; if it expired, it works again.": {
+  "fr": "Pour un client ou un prospect. La même personne reçoit toujours le même lien ; s'il a expiré, il fonctionne à nouveau.",
+  "en": "For a client or a lead. The same person always gets the same link; if it expired, it works again.",
+  "ar": "لعميل أو عميل محتمل. يحصل الشخص نفسه دائماً على الرابط نفسه، وإذا انتهت صلاحيته فإنه يعمل من جديد."
  },
  "Friend": {
   "fr": "Ami",

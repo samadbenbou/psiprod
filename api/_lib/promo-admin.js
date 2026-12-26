@@ -129,13 +129,20 @@ export async function couponsAdminRoute(req, res, me, seg, method) {
 
 /* ------------------------------------------------------------ referrals */
 
-/** The link of a person; the same one every time. @param {{ email: string, name: string, lang: string, ip: string }} p */
+const LEFT = 'GREATEST(EXTRACT(EPOCH FROM expires_at - LOCALTIMESTAMP), 0)::int';
+const PERIOD = 'LOCALTIMESTAMP(0) + make_interval(days => (SELECT link_valid_days FROM referral_settings WHERE id = 1))';
+
+/**
+ * The link of a person; the same one every time. Its period starts again only once it is over, so that a countdown a friend
+ * already saw never moves back. @param {{ email: string, name: string, lang: string, ip: string }} p
+ */
 async function referrerOf(p) {
   const key = emailKey(p.email);
   for (;;) {
-    const found = await one('SELECT * FROM referrers WHERE email_key = $1', [key]);
+    await query(`UPDATE referrers SET expires_at = ${PERIOD} WHERE email_key = $1 AND active AND (expires_at IS NULL OR expires_at <= LOCALTIMESTAMP)`, [key]);
+    const found = await one(`SELECT *, ${LEFT} AS left FROM referrers WHERE email_key = $1`, [key]);
     if (found) return found;
-    await query('INSERT INTO referrers (email, email_key, name, lang, code, ip) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING', [p.email, key, p.name, p.lang, randomCode('', 8), p.ip]);
+    await query(`INSERT INTO referrers (email, email_key, name, lang, code, ip, expires_at) VALUES ($1,$2,$3,$4,$5,$6,${PERIOD}) ON CONFLICT DO NOTHING`, [p.email, key, p.name, p.lang, randomCode('', 8), p.ip]);
   }
 }
 const inviteUrl = (/** @type {Req} */ req, /** @type {any} */ r) => `${originOf(req)}/${r.lang}?invite=${r.code}`;
@@ -146,9 +153,11 @@ export async function referralPublicRoute(req, res, seg, method) {
   const ip = clientIp(req);
   if (seg[1] && method === 'GET') {
     if (!(await rateLimit('invite', ip, 60, 600))) fail(429, 'too_many_requests');
-    const r = s.enabled ? await one('SELECT name FROM referrers WHERE code = $1 AND active', [normalizeCode(seg[1])]) : null;
+    const r = s.enabled ? await one(`SELECT name, ${LEFT} AS left FROM referrers WHERE code = $1 AND active`, [normalizeCode(seg[1])]) : null;
     if (!r) fail(404, 'not_found');
-    return sendJson(res, 200, { name: str(r.name).split(' ')[0], friend_percent: s.friend_percent });
+    const name = str(r.name).split(' ')[0];
+    if (!r.left) fail(410, 'referral_expired', { name });
+    return sendJson(res, 200, { name, friend_percent: s.friend_percent, left: r.left, days: s.link_valid_days });
   }
   if (seg[1] || method !== 'POST') fail(seg[1] ? 404 : 405, seg[1] ? 'not_found' : 'method_not_allowed');
   const input = await jsonBody(req);
@@ -162,7 +171,7 @@ export async function referralPublicRoute(req, res, seg, method) {
   await saveLead(db, { email, name, lang, source: 'referral', consent: false, ip });
   const r = await referrerOf({ email, name, lang, ip });
   if (!r.active) fail(403, 'referral_disabled');
-  return sendJson(res, 201, { url: inviteUrl(req, { ...r, lang }), code: r.code });
+  return sendJson(res, 201, { url: inviteUrl(req, { ...r, lang }), code: r.code, left: r.left, days: s.link_valid_days });
 }
 
 /** @param {Req} req @param {Res} res @param {{ id: number, name: string }} me @param {string[]} seg @param {string} method */
@@ -170,7 +179,7 @@ export async function referralsAdminRoute(req, res, me, seg, method) {
   const sub = seg[2] || '';
   if (!sub && method === 'GET') {
     const board = await rows(
-      `SELECT r.id, r.email, r.name, r.lang, r.code, r.active, r.created_at, COUNT(f.id) FILTER (WHERE f.status <> 'cancelled') AS friends, COUNT(f.id) FILTER (WHERE f.status = 'completed') AS completed,
+      `SELECT r.id, r.email, r.name, r.lang, r.code, r.active, r.created_at, r.expires_at, r.expires_at <= LOCALTIMESTAMP AS expired, COUNT(f.id) FILTER (WHERE f.status <> 'cancelled') AS friends, COUNT(f.id) FILTER (WHERE f.status = 'completed') AS completed,
               COALESCE(SUM(o.total) FILTER (WHERE f.status = 'completed'), 0) AS revenue
          FROM referrers r LEFT JOIN referrals f ON f.referrer_id = r.id LEFT JOIN service_orders o ON o.id = f.order_id
         GROUP BY r.id ORDER BY completed DESC, friends DESC, r.id DESC LIMIT 500`,
@@ -189,8 +198,8 @@ export async function referralsAdminRoute(req, res, me, seg, method) {
       if (!(n >= min && n <= 100)) fail(422, 'validation', { field: k });
       return n;
     };
-    await query('UPDATE referral_settings SET enabled = $1, friend_percent = $2, reward_percent = $3, reward_valid_days = $4, updated_at = LOCALTIMESTAMP(0) WHERE id = 1', [
-      s.enabled === true, pct('friend_percent', 1), pct('reward_percent', 0), int(s.reward_valid_days, 1, 3650, 'reward_valid_days'),
+    await query('UPDATE referral_settings SET enabled = $1, friend_percent = $2, reward_percent = $3, reward_valid_days = $4, link_valid_days = $5, updated_at = LOCALTIMESTAMP(0) WHERE id = 1', [
+      s.enabled === true, pct('friend_percent', 1), pct('reward_percent', 0), int(s.reward_valid_days, 1, 3650, 'reward_valid_days'), int(s.link_valid_days, 1, 365, 'link_valid_days'),
     ]);
     await logActivity(me, 'updated', 'referral', null, 'Parrainage');
     return sendJson(res, 200, { settings: { ...(await referralSettings(db)), id: undefined } });

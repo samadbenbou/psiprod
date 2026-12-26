@@ -5,8 +5,8 @@ import { Badge, Button, Card, Empty, Field, IconButton, Input, Loading, PageHead
 import { tr } from "../i18n";
 import { Table, useSettings } from "./shared";
 
-type Settings = { enabled: boolean; friend_percent: number; reward_percent: number; reward_valid_days: number };
-type Referrer = { id: number; email: string; name: string; active: boolean; url: string; friends: number; completed: number; revenue: number };
+type Settings = { enabled: boolean; friend_percent: number; reward_percent: number; reward_valid_days: number; link_valid_days: number };
+type Referrer = { id: number; email: string; name: string; active: boolean; expires_at: string | null; expired: boolean; url: string; friends: number; completed: number; revenue: number };
 type Entry = {
   id: number;
   status: "pending" | "completed" | "cancelled";
@@ -68,9 +68,12 @@ export default function ReferralsPage() {
             <Card title="Programme">
               <div className="space-y-5">
                 <Toggle checked={form.enabled} onChange={(v) => set("enabled", v)} label="Programme open" hint="Shows “Refer a friend” in the footer and after a booking. When it is off, existing links give no discount; rewards already earned stay valid." />
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Friend's discount (%)">
                     <Input type="number" min={1} max={100} value={form.friend_percent} onChange={(e) => set("friend_percent", Number(e.target.value))} />
+                  </Field>
+                  <Field label="Link valid (days)" hint="Shown to the friend as a countdown. Applies to new links, and to a link created again after it expired.">
+                    <Input type="number" min={1} max={365} value={form.link_valid_days} onChange={(e) => set("link_valid_days", Number(e.target.value))} />
                   </Field>
                   <Field label="Reward (%)">
                     <Input type="number" min={0} max={100} value={form.reward_percent} onChange={(e) => set("reward_percent", Number(e.target.value))} />
@@ -81,7 +84,7 @@ export default function ReferralsPage() {
                 </div>
               </div>
             </Card>
-            <Card title="Create a link for someone" description="For a client or a lead. The same person always gets the same link.">
+            <Card title="Create a link for someone" description="For a client or a lead. The same person always gets the same link; if it expired, it works again.">
               <form onSubmit={create} className="grid gap-4 sm:grid-cols-2">
                 <Field label="E-mail" required>
                   <Input type="email" required value={person.email} onChange={(e) => setPerson({ ...person, email: e.target.value })} />
@@ -100,7 +103,7 @@ export default function ReferralsPage() {
             {!data.board.length ? (
               <Empty icon="share" title="Nobody has a link yet" />
             ) : (
-              <Table head={["", "Person", "Friends who booked", "Completed", "Revenue brought", "Link", ""]}>
+              <Table head={["", "Person", "Friends who booked", "Completed", "Revenue brought", "Valid until", "Link", ""]}>
                 {data.board.map((r, i) => (
                   <tr key={r.id} className={r.active ? "" : "opacity-50"}>
                     <td className="font-semibold tabular-nums text-fg/40">{i + 1}</td>
@@ -111,6 +114,7 @@ export default function ReferralsPage() {
                     <td className="tabular-nums">{r.friends}</td>
                     <td className="tabular-nums">{r.completed}</td>
                     <td className="tabular-nums">{money(r.revenue)}</td>
+                    <td className="whitespace-nowrap">{r.expired ? <Badge tone="neutral">Expired</Badge> : r.expires_at ? formatDate(r.expires_at, false) : "—"}</td>
                     <td className="max-w-[220px] truncate text-xs text-fg/50" dir="ltr">
                       {r.url}
                     </td>

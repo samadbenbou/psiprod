@@ -96,7 +96,7 @@ export async function publicPromo() {
 /* ------------------------------------------------------------ discounts */
 
 /**
- * @typedef {{ source: '' | 'coupon' | 'referral', type: string, value: number, min: number, code: string }} Offer
+ * @typedef {{ source: '' | 'coupon' | 'referral', type: string, value: number, min: number, code: string, left?: number | null }} Offer left: seconds before it expires, null = never
  * @type {Offer}
  */
 export const NO_OFFER = { source: '', type: '', value: 0, min: 0, code: '' };
@@ -113,7 +113,7 @@ export function discountOf(subtotal, offer) {
  * @param {Db} db @param {string} code @param {string} key email key of the customer ('' = not known yet) @param {number | null} subtotal null = on quote
  */
 export async function findCoupon(db, code, key, subtotal, lock = false) {
-  const c = isCode(code) ? (await db.query(`SELECT *, expires_on < ${TODAY} AS expired FROM coupons WHERE code = $1${lock ? ' FOR UPDATE' : ''}`, [code])).rows[0] : null;
+  const c = isCode(code) ? (await db.query(`SELECT *, expires_on < ${TODAY} AS expired, FLOOR(EXTRACT(EPOCH FROM (expires_on + 1)::timestamp - (now() AT TIME ZONE 'Africa/Casablanca')))::int AS left FROM coupons WHERE code = $1${lock ? ' FOR UPDATE' : ''}`, [code])).rows[0] : null;
   if (!c || !c.active) fail(422, 'coupon_invalid');
   if (c.email_key && c.email_key !== key) fail(422, 'coupon_other_email');
   if (c.expired) fail(422, 'coupon_expired');
@@ -122,7 +122,7 @@ export async function findCoupon(db, code, key, subtotal, lock = false) {
   if (c.max_uses !== null && c.used_count + open.reserved >= c.max_uses) fail(422, 'coupon_used_up');
   if (subtotal !== null && subtotal < c.min_order) fail(422, 'coupon_min_order', { min_order: c.min_order });
   /** @type {Offer} */
-  const offer = { source: 'coupon', type: c.discount_type, value: c.discount_value, min: c.min_order, code: c.code };
+  const offer = { source: 'coupon', type: c.discount_type, value: c.discount_value, min: c.min_order, code: c.code, left: c.left };
   return { id: Number(c.id), offer };
 }
 
