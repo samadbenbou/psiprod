@@ -1,5 +1,5 @@
-import { edgeX } from "../lib/edge";
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from "react";
+import { edgeX } from "../lib/edge";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -11,6 +11,7 @@ import { useT } from "./strings";
 import { eventTitle } from "./TimeGrid";
 import { DAY, dateText, fmt, hm, startOfDay, startOfMonth, startOfWeek } from "./time";
 import { Faces, whoOf } from "./People";
+import { StepsRing, TimeTile } from "./TaskParts";
 import type { Calendar, Person } from "./types";
 import { YearView, type YearSteps } from "./YearView";
 
@@ -169,10 +170,12 @@ function DayCard({ e, people, day, calendar, onOpen, onChanged }: { e: Placed; p
   const name = eventTitle({ ...e, checklist: [] }, t);
   const note = [e.client_name, e.location].filter(Boolean).join(" · ") || e.description?.trim();
   const who = whoOf(e, people);
-  const percent = steps.length ? Math.round((ticked / steps.length) * 100) : 0;
   const starts = e.from >= day;
   const ends = e.to <= day + DAY;
-  const when = isLong(e) && (e.all_day || (!starts && !ends)) ? t("All day") : `${starts ? hm(e.from) : dateText(e.from).slice(5).split("-").reverse().join("/")} – ${ends ? hm(e.to) : dateText(e.to).slice(5).split("-").reverse().join("/")}`;
+  const whole = isLong(e) && (e.all_day || (!starts && !ends));
+  const other = (at: number) => dateText(at).slice(5).split("-").reverse().join("/");
+  const left = starts ? hm(e.from) : other(e.from);
+  const right = ends ? hm(e.to) : other(e.to);
   const check = async () => {
     setBusy(true);
     try {
@@ -186,51 +189,38 @@ function DayCard({ e, people, day, calendar, onOpen, onChanged }: { e: Placed; p
   };
   const round = "grid h-7 w-7 place-items-center rounded-full";
   return (
-    <article onClick={onOpen} style={{ "--tint": e.tint } as CSSProperties} className={cn("relative flex cursor-pointer gap-3 rounded-2xl border border-fg/[0.07] bg-surface px-5 py-3.5 lg:bg-raised", e.ghost && "border-dashed border-fg/25")}>
-      <span className="absolute inset-y-3 start-2 w-1 rounded-full bg-(--tint)" aria-hidden="true" />
-      {canFinish ? (
-        <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy} onClick={(ev) => (ev.stopPropagation(), void check())} className="-m-2 grid h-11 w-11 shrink-0 place-items-center disabled:opacity-50">
+    <article onClick={onOpen} style={{ "--tint": e.tint } as CSSProperties} className={cn("relative flex cursor-pointer items-center gap-3 rounded-2xl border border-fg/[0.07] bg-surface p-3 lg:bg-raised", e.ghost && "border-dashed border-fg/25")}>
+      <TimeTile from={whole ? t("All day") : left} to={whole ? undefined : right} />
+      <div className="min-w-0 flex-1">
+        {/* The whole card opens the event; this button is for the keyboard. */}
+        <button type="button" className="block w-full text-start">
+          <span className="sr-only">{whole ? t("All day") : `${left} – ${right}`} </span>
+          <span className={cn("block break-words text-base font-semibold leading-6", (e.done || e.my_status === "declined") && "text-fg/55 line-through")}>{name}</span>
+        </button>
+        {note && <p className="truncate text-sm text-fg/60">{note}</p>}
+        {calendar && (
+          <div className="mt-1.5 flex text-[13px]">
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tint)_16%,transparent)] px-2.5 py-0.5 font-medium text-fg">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-(--tint)" />
+              <span className="truncate">{calendar.name}</span>
+            </span>
+          </div>
+        )}
+        {who.length > 0 && <Faces people={who} className="mt-2.5" />}
+      </div>
+      {steps.length > 0 ? (
+        <StepsRing done={ticked} total={steps.length} />
+      ) : canFinish ? (
+        <button type="button" role="checkbox" aria-checked={e.done} aria-label={t("Mark “{name}” as done", { name })} disabled={busy} onClick={(ev) => (ev.stopPropagation(), void check())} className="grid h-11 w-11 shrink-0 place-items-center disabled:opacity-50">
           <span className={cn(round, e.done ? "bg-[#0f7a4f] text-white" : "border-2 border-fg/35 text-transparent")}>
             <I n="check" className="h-4 w-4" />
           </span>
         </button>
       ) : (
-        <span className={cn(round, "shrink-0", e.done ? "bg-[#0f7a4f] text-white" : "bg-[color-mix(in_srgb,var(--tint)_18%,transparent)] text-fg")} aria-hidden="true">
+        <span className={cn(round, "mx-2 shrink-0", e.done ? "bg-[#0f7a4f] text-white" : "bg-[color-mix(in_srgb,var(--tint)_18%,transparent)] text-fg")} aria-hidden="true">
           {e.done ? <I n="check" className="h-4 w-4" /> : e.kind === "task" ? <CalIcon n="tasks" className="h-4 w-4" /> : <I n={KIND_ICON[e.kind] ?? "calendar"} className="h-4 w-4" />}
         </span>
       )}
-      <div className="min-w-0 flex-1">
-        {/* The whole card opens the event; this button is for the keyboard. */}
-        <button type="button" className="block w-full text-start">
-          <span className={cn("block break-words text-base font-semibold leading-6", (e.done || e.my_status === "declined") && "text-fg/55 line-through")}>{name}</span>
-        </button>
-        {note && <p className="truncate text-sm text-fg/60">{note}</p>}
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-fg/65">
-          {calendar && (
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--tint)_16%,transparent)] px-2.5 py-0.5 font-medium text-fg">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-(--tint)" />
-              <span className="truncate">{calendar.name}</span>
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5 tabular-nums">
-            <I n="clock" className="h-3.5 w-3.5" /> <span dir={e.all_day ? undefined : "ltr"}>{when}</span>
-          </span>
-          {steps.length > 0 && (
-            <span className="ms-auto inline-flex items-center gap-1.5 font-medium tabular-nums">
-              <span dir="ltr">{ticked}/{steps.length}</span> <CalIcon n="tasks" className="h-3.5 w-3.5" />
-            </span>
-          )}
-        </div>
-        {who.length > 0 && <Faces people={who} className="mt-2.5" />}
-        {steps.length > 0 && (
-          <div className="mt-2.5 flex items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/10" aria-hidden="true">
-              <div className="h-full rounded-full bg-(--tint)" style={{ width: `${percent}%` }} />
-            </div>
-            <span className="text-xs font-medium tabular-nums text-fg/60" dir="ltr">{percent}%</span>
-          </div>
-        )}
-      </div>
     </article>
   );
 }

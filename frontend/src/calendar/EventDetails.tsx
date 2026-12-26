@@ -6,6 +6,7 @@ import { useSuite } from "../suite/session";
 import { Button, Modal } from "../suite/ui";
 import type { Scope } from "./EventModal";
 import { ChecklistView } from "./Checklist";
+import { StepsRing } from "./TaskParts";
 import { Check, errorText, leadText } from "./form";
 import { PeopleLine } from "./People";
 import { CalIcon } from "./icons";
@@ -79,6 +80,10 @@ export function EventDetails({ e, people, calendar, mail, onClose, onEdit, onCha
         </Line>
         {steps.length > 0 && (
           <Line icon="tasks">
+            <p className="mb-1 flex items-center justify-between gap-3 font-medium">
+              {t("Checklist")}
+              <StepsRing done={steps.filter((s) => s.done).length} total={steps.length} />
+            </p>
             <ChecklistView people={people} steps={steps} canCheck={!!e.can_check} busy={ticking} me={user.id} onCheck={(s) => void check(s, !s.done)} />
           </Line>
         )}
