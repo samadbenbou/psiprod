@@ -51,7 +51,7 @@ export function SideDrawer({ open, onOpen, page, on = true, closeLabel, children
       const { clientX: x, clientY: y } = e.touches[0];
       const opening = !live.current.open;
       if (opening) {
-        if (edgeX(x) === null || target.closest('[role="dialog"], [aria-modal="true"]')) return;
+        if (edgeX(x) === null || target.closest('[role="dialog"], [aria-modal="true"], [data-swipe-back]')) return;
         // A line that is already scrolled sideways goes back first.
         for (let at: Element | null = target; at && at !== el; at = at.parentElement) if (at.scrollLeft) return;
         // iPhones take a swipe from the very edge as "previous page", unless the touch is refused at once.

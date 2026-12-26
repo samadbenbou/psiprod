@@ -57,7 +57,7 @@ export function useScrollAway(page: string) {
     let timer = 0;
     const check = () => {
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => (!list?.isConnected || list.scrollTop <= 8) && set(false), 700);
+      timer = window.setTimeout(() => (!list?.isConnected || list.scrollTop <= 8 || getComputedStyle(list).visibility === "hidden") && set(false), 700);
     };
     document.addEventListener("scroll", scroll, { capture: true, passive: true });
     document.addEventListener("ionScroll", scroll);

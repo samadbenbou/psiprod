@@ -5,6 +5,7 @@ import { ApiError } from "../lib/api";
 import { uploadSignature, type SignaturePerson } from "../lib/signature-art";
 import { setBadge } from "../lib/badges";
 import { useRefresh } from "../lib/refresh";
+import { phoneBarCls } from "../components/PhoneBar";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
@@ -18,12 +19,13 @@ import { errorText } from "./errors";
 import { escapeHtml, formatFull, splitList, textToHtml, utcDate } from "./format";
 import { MessageList } from "./MessageList";
 import { MessageView } from "./MessageView";
-import { PhoneSelection } from "./Selection";
+import { PhoneSelection, ReaderTools } from "./Selection";
 import { ScheduleModal } from "./ScheduleModal";
 import { SettingsPage } from "./SettingsPage";
 import { SubscriptionsPage } from "./SubscriptionsPage";
 import { useT } from "./strings";
-import { EMPTY_SEARCH, type Category, type ComposeDraft, type ContactList, type EmailFull, type EmailRow, type Filter, type Folder, type FolderState, type ListState, type MailAction, type MailFolder, type Place, type Search, type Signature } from "./types";
+import { useSwipeBack } from "../lib/swipe-back";
+import { EMPTY_SEARCH, type Category, type ComposeDraft, type ContactList, type EmailFull, type EmailRow, type Folder, type FolderState, type ListState, type MailAction, type MailFolder, type Place, type Search, type Signature } from "./types";
 
 const FOLDERS: { id: Exclude<MailFolder, "custom">; label: string; icon: string }[] = [
   { id: "inbox", label: "Inbox", icon: "inbox" },
@@ -70,8 +72,6 @@ export function Mailbox() {
 
   const [place, setPlace] = useState<Place>({ folder: "inbox" });
   const [tab, setTab] = useState<Category>("primary");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [sort, setSort] = useState<"desc" | "asc">("desc");
   const [pageNo, setPageNo] = useState(1);
   const [search, setSearch] = useState<Search>(EMPTY_SEARCH);
   const [words, setWords] = useState("");
@@ -104,13 +104,13 @@ export function Mailbox() {
   /* ------------------------------------------------------------ list */
 
   const listQuery = useCallback(() => {
-    const qs = new URLSearchParams({ folder: place.folder, filter, sort, page: String(pageNo) });
+    const qs = new URLSearchParams({ folder: place.folder, page: String(pageNo) });
     if (place.id) qs.set("folder_id", String(place.id));
     if (category) qs.set("category", category);
     if (threads) qs.set("threads", "1");
     for (const [k, v] of Object.entries(search)) if (v) qs.set(k, v);
     return qs;
-  }, [place, category, filter, sort, pageNo, search, threads]);
+  }, [place, category, pageNo, search, threads]);
   const load = useCallback(
     async (quiet = false) => {
       const n = ++seq.current;
@@ -134,7 +134,7 @@ export function Mailbox() {
   useEffect(() => {
     setEverything(null);
     void loadRef.current();
-  }, [place, category, filter, sort, pageNo, search, threads]);
+  }, [place, category, pageNo, search, threads]);
   useEffect(() => {
     const tick = () => document.visibilityState === "visible" && void loadRef.current(true);
     const timer = window.setInterval(tick, 45_000);
@@ -183,7 +183,6 @@ export function Mailbox() {
   const go = (p: Place) => {
     setPlace(p);
     setTab("primary");
-    setFilter("all");
     setPageNo(1);
     setChecked(new Set());
     setSearch(EMPTY_SEARCH);
@@ -340,7 +339,21 @@ export function Mailbox() {
   /* ------------------------------------------------------------ screen */
 
   const label = place.folder === "custom" ? folders.folders.find((f) => f.id === place.id)?.name ?? "" : t(FOLDERS.find((f) => f.id === place.folder)!.label);
-  const showList = !open || column;
+  // An open message lies over the list, which stays where it was scrolled. On phones a swipe takes the message away.
+  const list = useRef<HTMLElement>(null);
+  const reader = useRef<HTMLElement>(null);
+  const area = useRef<HTMLElement>(null);
+  const reading = !!open && page === "mail";
+  useSwipeBack({ area, page: reader, behind: list, below: column ? 768 : 1024, on: reading, onBack: closeMessage });
+  const tools = open && {
+    // Opening a message reads it.
+    rows: [{ ...open.row, is_read: true, thread_unread: undefined }],
+    place,
+    category: place.folder === "inbox" && open.row.direction === "inbound" ? ((open.email?.category || (open.email ? "primary" : category)) as Category | undefined) : undefined,
+    folders: folders.folders,
+    onAction: (a: MailAction, id?: number) => void act([open.row], a, id),
+    onBack: closeMessage,
+  };
 
   return (
     <>
@@ -408,53 +421,63 @@ export function Mailbox() {
             onAction={actChecked}
           />
         ) : (
-          <SuiteHeader
-            title={page === "contacts" ? t("Contacts") : page === "subscriptions" ? t("Subscriptions") : page === "settings" ? t("Settings") : label}
-            onMenu={openMenu}
-            cta={{ label: t("New message"), icon: "pencil", onClick: () => startCompose({}) }}
-            reading={page === "mail" && !!open}
-            actions={
-              page === "mail" && (
-                <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden h-10 w-10 rounded-xl border border-fg/10 bg-surface md:grid" />
-              )
-            }
-            settings={{
-              onAllSettings: () => goTo("/mail/settings"),
-              onConnect: () => goTo("/mail/settings/connect"),
-              children: (
-                <>
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{t("Layout")}</p>
-                  {(["row", "column"] as const).map((l) => (
-                    <label key={l} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-fg/[0.05]">
-                      <input type="radio" name="layout" checked={settings.layout === l} onChange={() => void saveSettings({ layout: l }).catch((e) => toast(errorText(e, t), "err"))} className="h-4 w-4 accent-brand" />
-                      <span className="flex-1">{t(l === "row" ? "Row" : "Column")}</span>
-                      <LayoutPreview column={l === "column"} active={settings.layout === l} />
-                    </label>
-                  ))}
-                  <QuickToggle icon="threads" label={t("Conversation view")} checked={threads} onChange={(v) => (closeMessage(), setPageNo(1), void saveSettings({ conversation_view: v }).catch((e) => toast(errorText(e, t), "err")))} />
-                  {place.folder === "trash" && data && data.total > 0 && <QuickRow icon="trash" label={t("Trash")}><Button variant="danger" className="h-8 px-2" onClick={() => setEmptying(true)}>{t("Empty trash")}</Button></QuickRow>}
-                </>
-              ),
-            }}
-            onSearchClose={() => {
-              setContactQuery("");
-              if (words || Object.values(search).some(Boolean)) {
-                closeMessage();
-                setSearch(EMPTY_SEARCH);
-                setWords("");
-                setPageNo(1);
-              }
-            }}
-          >
-            {page === "mail" && <SearchBar words={words} search={search} onWords={setWords} onSearch={(s) => (closeMessage(), setSearch(s), setWords(s.q), setPageNo(1))} />}
-            {(page === "contacts" || page === "subscriptions") && (
-              <div className="relative w-full">
-                <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/50" />
-                <input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} aria-label={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} className={cn(searchCls, "pe-10")} />
-                <ClearSearch value={contactQuery} onClear={() => setContactQuery("")} lang={lang} className="absolute end-0 top-0 h-10 w-10" />
-              </div>
+          <>
+            {reading && !wide && tools && (
+              <header data-swipe-back className="app-bar-space shrink-0">
+                <div className={phoneBarCls}><ReaderTools {...tools} /></div>
+              </header>
             )}
-          </SuiteHeader>
+            {/* Kept while a message is open, with the search it was found by. */}
+            <div className={reading && !wide ? "hidden" : "contents"}>
+              <SuiteHeader
+                title={page === "contacts" ? t("Contacts") : page === "subscriptions" ? t("Subscriptions") : page === "settings" ? t("Settings") : label}
+                onMenu={openMenu}
+                cta={{ label: t("New message"), icon: "pencil", onClick: () => startCompose({}) }}
+                reading={page === "mail" && !!open}
+                actions={
+                  page === "mail" && (
+                    <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden h-10 w-10 rounded-xl border border-fg/10 bg-surface md:grid" />
+                  )
+                }
+                settings={{
+                  onAllSettings: () => goTo("/mail/settings"),
+                  onConnect: () => goTo("/mail/settings/connect"),
+                  children: (
+                    <>
+                      <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-fg/50">{t("Layout")}</p>
+                      {(["row", "column"] as const).map((l) => (
+                        <label key={l} className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-fg/[0.05]">
+                          <input type="radio" name="layout" checked={settings.layout === l} onChange={() => void saveSettings({ layout: l }).catch((e) => toast(errorText(e, t), "err"))} className="h-4 w-4 accent-brand" />
+                          <span className="flex-1">{t(l === "row" ? "Row" : "Column")}</span>
+                          <LayoutPreview column={l === "column"} active={settings.layout === l} />
+                        </label>
+                      ))}
+                      <QuickToggle icon="threads" label={t("Conversation view")} checked={threads} onChange={(v) => (closeMessage(), setPageNo(1), void saveSettings({ conversation_view: v }).catch((e) => toast(errorText(e, t), "err")))} />
+                      {place.folder === "trash" && data && data.total > 0 && <QuickRow icon="trash" label={t("Trash")}><Button variant="danger" className="h-8 px-2" onClick={() => setEmptying(true)}>{t("Empty trash")}</Button></QuickRow>}
+                    </>
+                  ),
+                }}
+                onSearchClose={() => {
+                  setContactQuery("");
+                  if (words || Object.values(search).some(Boolean)) {
+                    closeMessage();
+                    setSearch(EMPTY_SEARCH);
+                    setWords("");
+                    setPageNo(1);
+                  }
+                }}
+              >
+                {page === "mail" && <SearchBar words={words} search={search} onWords={setWords} onSearch={(s) => (closeMessage(), setSearch(s), setWords(s.q), setPageNo(1))} />}
+                {(page === "contacts" || page === "subscriptions") && (
+                  <div className="relative w-full">
+                    <I n="search" className="pointer-events-none absolute start-3.5 top-3 h-4 w-4 text-fg/50" />
+                    <input value={contactQuery} onChange={(e) => setContactQuery(e.target.value)} placeholder={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} aria-label={t(page === "contacts" ? "Search contacts" : "Search subscriptions")} className={cn(searchCls, "pe-10")} />
+                    <ClearSearch value={contactQuery} onClear={() => setContactQuery("")} lang={lang} className="absolute end-0 top-0 h-10 w-10" />
+                  </div>
+              )}
+            </SuiteHeader>
+            </div>
+          </>
         )}
       >
         {page === "contacts" ? (
@@ -464,32 +487,28 @@ export function Mailbox() {
         ) : page === "settings" ? (
           <SettingsPage section={path[1]} signatures={signatures} onSignatures={loadSignatures} />
         ) : (
-          <main className={cn("mx-4 flex min-h-0 flex-1 gap-4 lg:mx-10", !open && "under-tabs")}>
-            {showList && (
-              <section aria-label={t("Messages")} className={cn("min-w-0 flex-col", column ? "w-full md:flex md:w-[340px] md:shrink-0 xl:w-[380px]" : "flex flex-1", column && (open ? "hidden" : "flex"))}>
-                <MessageList
-                  data={data} place={place} category={category} onCategory={(c) => (closeMessage(), check(new Set()), setTab(c), setPageNo(1))} error={error} compact={column} selectedId={open?.row.id ?? null} checked={checked} filter={filter} sort={sort} searching={searching}
-                  onFilter={(f) => (setFilter(f), setPageNo(1))}
-                  onSort={() => (setSort(sort === "desc" ? "asc" : "desc"), setPageNo(1))}
-                  onPage={setPageNo}
-                  onCheck={check}
-                  everything={everything?.total ?? null}
-                  onEverything={() => void selectEverything()}
-                  onOpen={(m) => void openRow(m)}
-                  onStar={(m) => void star(m)}
-                  onAction={actChecked}
-                  onSwipe={async (m, action) => {
-                    if (action !== "delete") return act([m], action);
-                    check(new Set([m.id]));
-                    setConfirming("delete");
-                  }}
-                  onRetry={() => void load()}
-                  onEmptyTrash={() => setEmptying(true)}
-                />
-              </section>
-            )}
+          <main ref={area} data-swipe-back={open ? "" : undefined} className={cn("relative flex min-h-0 flex-1 gap-4 px-4 lg:px-10", !open && "under-tabs")}>
+            <section ref={list} aria-label={t("Messages")} className={cn("flex min-w-0 flex-col", column ? "w-full md:w-[340px] md:shrink-0 xl:w-[380px]" : "flex-1", open && (column ? "max-md:invisible" : "invisible"), /* The title is not there now: the list keeps its place. */ open && !wide && "pt-[4.25rem]")}>
+              <MessageList
+                data={data} place={place} category={category} onCategory={(c) => (closeMessage(), check(new Set()), setTab(c), setPageNo(1))} error={error} compact={column} selectedId={open?.row.id ?? null} checked={checked} searching={searching}
+                onPage={setPageNo}
+                onCheck={check}
+                everything={everything?.total ?? null}
+                onEverything={() => void selectEverything()}
+                onOpen={(m) => void openRow(m)}
+                onStar={(m) => void star(m)}
+                onAction={actChecked}
+                onSwipe={async (m, action) => {
+                  if (action !== "delete") return act([m], action);
+                  check(new Set([m.id]));
+                  setConfirming("delete");
+                }}
+                onRetry={() => void load()}
+                onEmptyTrash={() => setEmptying(true)}
+              />
+            </section>
             {(open || column) && (
-              <section aria-label={t("Message")} className={cn(cardCls, "mb-4 min-w-0 flex-1 flex-col overflow-hidden lg:mb-8", open ? "flex" : "hidden md:flex")}>
+              <section ref={reader} aria-label={t("Message")} className={cn(cardCls, "mb-4 min-w-0 flex-1 flex-col overflow-hidden lg:mb-8", open ? cn("z-10 flex", column ? "max-md:absolute max-md:inset-x-2 max-md:inset-y-0" : "absolute inset-x-2 inset-y-0 lg:inset-x-10") : "hidden md:flex")}>
                 {!open ? (
                   <p className="m-auto p-8 text-center text-sm text-fg/60">{t("Select a message to read")}</p>
                 ) : !open.email ? (
@@ -497,10 +516,8 @@ export function Mailbox() {
                 ) : (
                   <MessageView
                     key={open.email.id}
-                    email={open.email} thread={open.thread} place={place} folders={folders.folders} showBack={!column}
-                    onBack={closeMessage}
+                    email={open.email} thread={open.thread} tools={wide && tools ? <ReaderTools {...tools} onBack={column ? undefined : closeMessage} /> : null}
                     onReply={reply}
-                    onAction={(a, id) => void act([open.row], a, id)}
                     onStar={(m) => void star(m)}
                     onUnsubscribe={(m) => (setContactQuery(m.from_address), goTo("/mail/subscriptions"))}
                     onCancelSchedule={() => open.email && void cancelSchedule(open.email)}

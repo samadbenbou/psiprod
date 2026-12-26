@@ -79,9 +79,11 @@ export function startNative(go: (to: string) => void) {
   window.print = () => window.alert(tr("Pour imprimer depuis l'application, téléchargez le PDF puis choisissez Imprimer dans le menu de partage."));
 
   void App.addListener("backButton", () => {
+    const back = [...document.querySelectorAll<HTMLElement>("[data-back]")].find((x) => x.offsetParent);
     if (document.querySelector('[role="dialog"], [aria-modal="true"]')) {
       (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    } else if ((window.history.state as { idx?: number } | null)?.idx) window.history.back();
+    } else if (back) back.click(); // an open message goes back to its list
+    else if ((window.history.state as { idx?: number } | null)?.idx) window.history.back();
     else if (/^\/(app|mail|admin)\/?$/.test(window.location.pathname)) void App.minimizeApp();
     else go("/app");
   });

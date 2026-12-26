@@ -35,10 +35,10 @@ export function Menu({ icon, label, items, active }: { icon: string; label: stri
 type Selected = { rows: EmailRow[]; place: Place; /** Tab on screen, in the inbox only. */ category?: Category; folders: Folder[]; onAction: (action: MailAction, folderId?: number) => void };
 
 /** Put away, delete, read or unread; the other actions and the folders are in the menu. */
-export function SelectionActions({ rows, place, category, folders, onAction }: Selected) {
+export function SelectionActions({ rows, place, category, folders, onAction, without }: Selected & { /** An action that is not offered. */ without?: MailAction }) {
   const t = useT();
   const skip = rows.some(unreadOf) ? "unread" : "read";
-  const actions = actionsFor(place).filter(([a]) => a !== skip);
+  const actions = actionsFor(place).filter(([a]) => a !== skip && a !== without);
   const icons = [["archive", "inbox", "not_spam", "restore"], ["trash", "delete"], ["read", "unread"]].flatMap((names) => actions.filter(([a]) => names.includes(a)));
   const movable = !["drafts", "scheduled", "trash", "spam"].includes(place.folder);
   const more: Item[] = [
@@ -74,5 +74,19 @@ export function PhoneSelection({ count, all, onAll, onClose, ...actions }: Selec
         </button>
       </div>
     </header>
+  );
+}
+
+/** Above an open message, as in Gmail: the way back on one side; put away, delete, unread and the menu on the other. */
+export function ReaderTools({ onBack, ...actions }: Selected & { onBack?: () => void }) {
+  const t = useT();
+  return (
+    <>
+      {onBack && <IconButton icon="back" data-back label={t("Back to messages")} onClick={onBack} className="max-lg:h-12 max-lg:w-12 max-lg:bg-fg/[0.08] max-lg:text-fg" />}
+      <div className="ms-auto flex items-center max-lg:h-12 max-lg:rounded-full max-lg:bg-fg/[0.08] max-lg:px-2.5">
+        {/* Spam is sorted on arrival; what it misses is reported from the list, by selecting the message. */}
+        <SelectionActions {...actions} without="spam" />
+      </div>
+    </>
   );
 }
