@@ -292,7 +292,7 @@ export function SuiteHeader({
   /** The search was closed on a phone: clears what it was looking for. */
   onSearchClose?: () => void;
   actions?: ReactNode;
-  /** <HeaderTabs>, shown on phones only. */
+  /** <SlideTabs>, shown on phones only. */
   tabs?: ReactNode;
   settings: QuickSettingsProps;
 }) {
@@ -358,21 +358,6 @@ export function SuiteHeader({
       </div>
       {cta && (wide || !reading) && <Create cta={cta} />}
     </header>
-  );
-}
-
-/** Views or filters of a page, under its title on phones. */
-export function HeaderTabs<T extends string>({ label, tabs, value, onChange, className }: { label: string; tabs: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void; className?: string }) {
-  return (
-    <div className={cn("-mx-4 flex w-screen max-w-none overflow-x-auto px-4", className)}>
-      <div role="group" aria-label={label} className="flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1">
-        {tabs.map(([id, text]) => (
-          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className={cn("h-8 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium", menuLine(value === id))}>
-            {text}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
 

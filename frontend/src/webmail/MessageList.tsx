@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { inApp } from "../lib/app-mode";
 import { edgeX } from "../lib/edge";
 import { TOUCH_APP, useSwipeFrames, type SwipeAction } from "../lib/swipe";
 import { cn } from "../lib/utils";
@@ -11,6 +12,8 @@ import { formatFull, formatTime, splitList } from "./format";
 import { Menu, SelectionActions } from "./Selection";
 import { useT } from "./strings";
 import type { Category, EmailRow, Filter, Folder, ListState, MailAction, Place } from "./types";
+
+const AppNotices = lazy(() => import("../mobile/AppNotices"));
 
 export const FILTERS: [Filter, string][] = [["all", "All mail"], ["unread", "Unread"], ["read", "Read"], ["starred", "Starred"]];
 export const unreadOf = (m: EmailRow) => m.thread_unread ?? !m.is_read;
@@ -157,6 +160,11 @@ export function MessageList({
       )}
 
       <div className="under-tabs-scroll min-h-0 flex-1 overflow-y-auto pb-24">
+        {inApp && place.folder === "inbox" && (
+          <Suspense>
+            <AppNotices />
+          </Suspense>
+        )}
         {error ? (
           <div className="px-5 py-12 text-center text-sm text-fg/70">
             <p className="mb-3">{error}</p>

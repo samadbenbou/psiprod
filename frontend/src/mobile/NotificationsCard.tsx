@@ -27,7 +27,7 @@ const turnOnError = (e: unknown) =>
 const LATER_KEY = "psi_push_later";
 const LATER_MS = 7 * 86_400_000;
 
-/** On Home while this phone receives nothing: the button that turns notifications on. "Later" hides it for a week. */
+/** On the first pages of the app while this phone receives nothing: the button that turns notifications on. "Later" hides it for a week. */
 export function NotificationsPrompt() {
   const [state, setState] = usePushState();
   const [busy, setBusy] = useState(false);

@@ -29,21 +29,6 @@
   "en": "Busy",
   "ar": "مشغول"
  },
- "Prochains rendez-vous": {
-  "fr": "Prochains rendez-vous",
-  "en": "Next events",
-  "ar": "المواعيد القادمة"
- },
- "Rien de prévu dans les 7 prochains jours.": {
-  "fr": "Rien de prévu dans les 7 prochains jours.",
-  "en": "Nothing planned in the next 7 days.",
-  "ar": "لا شيء مخطط خلال الأيام السبعة القادمة."
- },
- "Aucun message.": {
-  "fr": "Aucun message.",
-  "en": "No messages.",
-  "ar": "لا توجد رسائل."
- },
  "(sans objet)": {
   "fr": "(sans objet)",
   "en": "(no subject)",
@@ -73,11 +58,6 @@
   "fr": "Connexion impossible. Vérifiez votre réseau.",
   "en": "No connection. Check your network.",
   "ar": "تعذّر الاتصال. تحقّق من الشبكة."
- },
- "Messages du site": {
-  "fr": "Messages du site",
-  "en": "Website messages",
-  "ar": "رسائل الموقع"
  },
  "non lu": {
   "fr": "non lu",
@@ -244,25 +224,10 @@
   "en": "Face ID or fingerprint",
   "ar": "Face ID أو البصمة"
  },
- "La prochaine fois, connectez-vous sans mot de passe.": {
-  "fr": "La prochaine fois, connectez-vous sans mot de passe.",
-  "en": "Next time, sign in without a password.",
-  "ar": "في المرة القادمة، سجّل الدخول دون كلمة مرور."
- },
  "Mail et calendrier": {
   "fr": "Mail et calendrier",
   "en": "Mail and calendar",
   "ar": "البريد والتقويم"
- },
- "Activation annulée. Vérifiez que le verrouillage de l'écran est activé sur ce téléphone, puis réessayez.": {
-  "fr": "Activation annulée. Vérifiez que le verrouillage de l'écran est activé sur ce téléphone, puis réessayez.",
-  "en": "Not turned on. Check that this phone has a screen lock, then try again.",
-  "ar": "لم يتم التفعيل. تأكد من تفعيل قفل الشاشة على هذا الهاتف ثم حاول مجددًا."
- },
- "L'activation n'a pas fonctionné. Vérifiez votre connexion et réessayez.": {
-  "fr": "L'activation n'a pas fonctionné. Vérifiez votre connexion et réessayez.",
-  "en": "It could not be turned on. Check your connection and try again.",
-  "ar": "تعذّر التفعيل. تحقق من الاتصال وحاول مجددًا."
  },
  "La connexion n'a pas abouti. Réessayez ou utilisez votre mot de passe.": {
   "fr": "La connexion n'a pas abouti. Réessayez ou utilisez votre mot de passe.",
@@ -333,21 +298,6 @@
   "fr": "Mettez à jour l'application PSIPROD pour utiliser Face ID ou l'empreinte.",
   "en": "Update the PSIPROD app to use Face ID or fingerprint.",
   "ar": "حدّث تطبيق PSIPROD لاستخدام Face ID أو البصمة."
- },
- "Ce navigateur ne permet pas Face ID ou l'empreinte. Ouvrez PSIPROD dans Safari ou Chrome.": {
-  "fr": "Ce navigateur ne permet pas Face ID ou l'empreinte. Ouvrez PSIPROD dans Safari ou Chrome.",
-  "en": "This browser cannot use Face ID or fingerprint. Open PSIPROD in Safari or Chrome.",
-  "ar": "هذا المتصفح لا يدعم Face ID أو البصمة. افتح PSIPROD في Safari أو Chrome."
- },
- "Activez d'abord Face ID, l'empreinte ou un code dans les réglages de ce téléphone, puis rouvrez l'application.": {
-  "fr": "Activez d'abord Face ID, l'empreinte ou un code dans les réglages de ce téléphone, puis rouvrez l'application.",
-  "en": "First turn on Face ID, fingerprint or a screen lock in this phone's settings, then reopen the app.",
-  "ar": "فعّل أولًا Face ID أو البصمة أو رمز القفل في إعدادات هذا الهاتف، ثم أعد فتح التطبيق."
- },
- "Connectez-vous une fois avec votre mot de passe, puis activez-le ici.": {
-  "fr": "Connectez-vous une fois avec votre mot de passe, puis activez-le ici.",
-  "en": "Sign in once with your password, then turn it on here.",
-  "ar": "سجّل الدخول مرة واحدة بكلمة المرور، ثم فعّله هنا."
  },
  "Une dernière fois, la page de téléchargement va s'ouvrir. Ensuite, les mises à jour s'installeront depuis l'application.": {
   "fr": "Une dernière fois, la page de téléchargement va s'ouvrir. Ensuite, les mises à jour s'installeront depuis l'application.",
@@ -513,5 +463,10 @@
   "fr": "Taux par an",
   "en": "Rate per year",
   "ar": "النسبة السنوية"
+ },
+ "Bienvenue": {
+  "fr": "Bienvenue",
+  "en": "Welcome",
+  "ar": "مرحبًا"
  }
 }
