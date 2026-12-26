@@ -1,3 +1,4 @@
+import { SlideTabs } from "../components/SlideTabs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ClearSearch } from "../components/ClearSearch";
@@ -7,7 +8,7 @@ import { cn, menuLine } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { SuiteGate, useSuite } from "../suite/session";
-import { HeaderTabs, QuickLink, QuickRow, SuiteHeader, SuiteShell, SuiteSidebar, useWide } from "../suite/SuiteShell";
+import { QuickLink, QuickRow, SuiteHeader, SuiteShell, SuiteSidebar, useWide } from "../suite/SuiteShell";
 import { Button, IconButton, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { AGENDA_DAYS, AgendaView } from "./AgendaView";
 import { BookingLinksModal } from "./BookingLinks";
@@ -407,9 +408,9 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             }
             tabs={
               simple ? boss && (
-                <HeaderTabs label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => setMine(v === "mine")} />
+                <SlideTabs className="h-12 w-full text-[15px]" label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => setMine(v === "mine")} />
               ) : !inApp && (
-                <HeaderTabs label={t("View")} tabs={pages} value={view === "tasks" ? view : "month"} onChange={setView} />
+                <SlideTabs className="h-12 w-full text-[15px]" label={t("View")} tabs={pages} value={view === "tasks" ? view : "month"} onChange={setView} />
               )
             }
             settings={{

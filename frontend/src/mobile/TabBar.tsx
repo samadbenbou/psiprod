@@ -4,7 +4,6 @@ import { useBadges, type BadgeTab } from "../lib/badges";
 
 /** Drawn twice: as lines, and filled (`lines` cut out of `body`) for the open tab. */
 const TABS = [
-  { id: "app", root: "/app", label: "Accueil", body: "M3 11 12 3l9 8v10H3z", lines: "M9.5 21v-6h5v6" },
   { id: "mail", root: "/mail", label: "Mail", body: "M3 5h18v14H3z", lines: "M3 7l9 6 9-6" },
   { id: "chat", root: "/chat", label: "Chat", body: "M21 11.5a8.5 8.500 0 0 1-12.300 7.600L3 21l1.900-5.700A8.500 8.500 0 1 1 21 11.500z", lines: "M8.500 11.500h.01M12.500 11.500h.01M16.500 11.500h.01" },
   { id: "calendar", root: "/calendar", label: "Calendrier", body: "M3 5h18v16H3z", lines: "M3 10h18", over: "M16 3v4M8 3v4" },
@@ -53,7 +52,7 @@ export function TabBar({ current, onOpen }: { current: string; onOpen: (tab: Tab
                 </span>
               )}
             </span>
-            <span className="sr-only">{tr(t.label)}</span>
+            <span className="app-tab-name">{tr(t.label)}</span>
           </button>
         );
       })}

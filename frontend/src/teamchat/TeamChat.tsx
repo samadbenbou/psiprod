@@ -274,7 +274,7 @@ function PhoneList({ team, onRoom, onPerson, onChannel, onMessage, hidden }: Lis
           ) : (
             <PhoneBar
               start={
-                <Go to={inApp ? "/app" : team.me[0] === "u" ? "/admin" : "/mail"} title="PSIPROD" className="grid h-10 w-10 shrink-0 place-items-center">
+                <Go to={team.me[0] === "u" ? "/admin" : "/mail"} title="PSIPROD" className="grid h-10 w-10 shrink-0 place-items-center">
                   <LogoMark className="h-7 w-7" />
                 </Go>
               }

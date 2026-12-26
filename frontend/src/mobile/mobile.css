@@ -4,7 +4,7 @@ html.in-app {
   --app-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   /* The tab bar floats: its height, what is left under it, and a little air above. */
   --app-tabs-gap: calc(var(--app-bottom) * 0.6 + 8px);
-  --app-tabs: calc(3.625rem + var(--app-tabs-gap) + 6px);
+  --app-tabs: calc(3.875rem + var(--app-tabs-gap) + 6px);
   --ion-font-family: inherit;
   --ion-background-color: var(--color-canvas);
   --ion-text-color: var(--color-fg);
@@ -16,7 +16,7 @@ html.in-app.app-typing { --app-tabs: 0px; }
 html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs); overscroll-behavior-y: none; }
 
 .app-status { position: fixed; inset: 0 0 auto; z-index: 45; height: var(--app-top); background: var(--color-surface); }
-/* Glass, all rounded, white in light mode and black in dark mode; the pages of the admin and Home go on behind it. */
+/* Glass, all rounded, white in light mode and black in dark mode; the pages go on behind it. */
 .app-tabs {
   --pad: 5px;
   --glass: rgb(255 255 255 / 0.72);
@@ -33,7 +33,7 @@ html.in-app body { padding-top: var(--app-top); padding-bottom: var(--app-tabs);
   z-index: 35;
   display: flex;
   max-width: 30rem;
-  height: 3.625rem;
+  height: 3.875rem;
   margin-inline: auto;
   padding: var(--pad);
   border-radius: 999px;
@@ -58,7 +58,7 @@ html.app-typing .app-tabs { display: none; }
   position: absolute;
   inset-block: var(--pad);
   inset-inline-start: var(--pad);
-  width: calc((100% - 2 * var(--pad)) / 6);
+  width: calc((100% - 2 * var(--pad)) / 5);
   border-radius: 999px;
   background: var(--frame);
   box-shadow: inset 0 0 0 1px var(--frame-edge);
@@ -66,9 +66,10 @@ html.app-typing .app-tabs { display: none; }
   transition: transform 0.42s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.2s;
 }
 html[dir="rtl"] .app-tab-frame { transform: translateX(calc(var(--at) * -100%)); }
-.app-tab { position: relative; display: flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: center; border-radius: 999px; }
+.app-tab { position: relative; display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 999px; }
 .app-tab[data-on] { color: var(--on); }
-.app-tab svg { display: block; width: 26px; height: 26px; }
+.app-tab svg { display: block; width: 23px; height: 23px; }
+.app-tab-name { font-size: 11px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
 /* The open tab: its icon fills from the middle. */
 .app-tab-fill, .app-tab-cut { opacity: 0; transition: opacity 0.16s; }
 .app-tab-fill { transform: scale(0.2); transform-box: fill-box; transform-origin: center; transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s; }
@@ -78,7 +79,7 @@ html[dir="rtl"] .app-tab-frame { transform: translateX(calc(var(--at) * -100%));
 .app-tab-count {
   position: absolute;
   top: -6px;
-  inset-inline-start: 15px;
+  inset-inline-start: 13px;
   display: grid;
   place-items: center;
   min-width: 18px;
@@ -130,7 +131,7 @@ html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
   html.app-away :is(.app-shell, .app-home) { padding-top: 0; }
   html.app-away .app-fold { height: 0; padding-bottom: 0; overflow: hidden; opacity: 0; }
   html.app-away .app-tabs { transform: translateY(calc(100% + var(--app-tabs-gap) + 4px)); }
-  html.app-away .create-button { transform: translateY(calc(3.625rem + 14px)); }
+  html.app-away .create-button { transform: translateY(calc(3.875rem + 14px)); }
   html.app-away .create-pill:not([aria-expanded="true"]) { padding-inline: 14px; }
   html.app-away .create-pill:not([aria-expanded="true"]) .create-label { grid-template-columns: 0fr; opacity: 0; }
 }

@@ -19,6 +19,7 @@ import { Badge, Card, Empty, Icon, PageHeader, formatDate } from "./ui";
 import { tr, trn, trNode, uiLocale } from "./i18n";
 import { useRowSelect } from "./select";
 
+const AppNotices = lazy(() => import("../mobile/AppNotices"));
 const Statistics = lazy(() => import("./biz/Statistics").then((m) => ({ default: m.Statistics })));
 
 type DocSlim = { id: number; type: DocType; number: string; party_name: string; date: string; due_date: string | null; total: number; currency: string; remaining: number; days_overdue: number; effective_status: string };
@@ -122,9 +123,14 @@ export function Dashboard() {
 
   return (
     <>
-      {/* In the app the greeting is on the home page. */}
+      {/* In the app: the name of the tab. */}
       {inApp ? (
-        <h1 className="mb-5 text-[32px] font-bold leading-10 tracking-tight lg:mb-8">{tr("Admin")}</h1>
+        <>
+          <h1 className="mb-5 text-[32px] font-bold leading-10 tracking-tight lg:mb-8">{tr("Admin")}</h1>
+          <Suspense>
+            <AppNotices />
+          </Suspense>
+        </>
       ) : (
         <PageHeader
           title={tr("{hello}, {name}", { hello, name: user?.name?.split(" ")[0] || "" })}

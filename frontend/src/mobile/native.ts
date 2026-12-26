@@ -81,8 +81,8 @@ export function startNative(go: (to: string) => void) {
   void App.addListener("backButton", () => {
     if (document.querySelector('[role="dialog"], [aria-modal="true"]')) {
       (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    } else if (/^\/app\/?$/.test(window.location.pathname)) void App.minimizeApp();
-    else if ((window.history.state as { idx?: number } | null)?.idx) window.history.back();
+    } else if ((window.history.state as { idx?: number } | null)?.idx) window.history.back();
+    else if (/^\/(app|mail|admin)\/?$/.test(window.location.pathname)) void App.minimizeApp();
     else go("/app");
   });
 

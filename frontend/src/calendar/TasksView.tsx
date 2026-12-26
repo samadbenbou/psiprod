@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SlideTabs } from "../components/SlideTabs";
 import { TOUCH_APP, both, useSwipeFrames } from "../lib/swipe";
-import { cn, menuLine } from "../lib/utils";
+import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
@@ -157,13 +158,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={cn("flex shrink-0 flex-wrap items-center gap-2 pb-4", !onMine && (mayDelete.length > 0 && !picked ? "max-sm:hidden" : "hidden"))}>
         {onMine && (
-          <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 p-1">
-            {[false, true].map((m) => (
-              <button key={String(m)} type="button" aria-pressed={mine === m} onClick={() => onMine(m)} className={cn("h-full px-3 text-[13px] font-medium", menuLine(mine === m))}>
-                {t(m ? "For me" : "All tasks")}
-              </button>
-            ))}
-          </div>
+          <SlideTabs label={t("Tasks")} tabs={[["all", t("All tasks")], ["mine", t("For me")]] as const} value={mine ? "mine" : "all"} onChange={(v) => onMine(v === "mine")} className="h-10 text-[13px] max-sm:w-full" />
         )}
         {mayDelete.length > 0 && !picked && (
           <Button variant="ghost" onClick={() => setPicked(new Set())} className="ms-auto max-sm:hidden">
