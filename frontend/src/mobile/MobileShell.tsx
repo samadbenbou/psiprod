@@ -23,8 +23,8 @@ export default function MobileShell() {
   const current = surface === "calendar" && new URLSearchParams(location.search).get("view") === "tasks" ? "tasks" : surface;
   useTabCounts(current);
   useScrollAway(location.pathname + location.search);
-  // The settings and an open conversation take the whole screen on phones (mobile.css).
-  const full = isPhoneSettings(location.pathname) || /^\/chat\/\d/.test(location.pathname);
+  // The introduction, the sign-in, the settings and an open conversation take the whole screen on phones (mobile.css).
+  const full = surface === "app" || isPhoneSettings(location.pathname) || /^\/chat\/\d/.test(location.pathname);
   // A tab opens where it was left; touching the open tab goes back to its first page.
   const last = useRef<Record<string, string>>({});
   useEffect(() => {

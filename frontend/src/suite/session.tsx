@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Navigate, useLocation } from "react-router";
 import { readThemePref } from "../admin/theme";
 import { ApiError, api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { syncPush } from "../lib/push";
-import { SIGNED_OUT, signOut } from "../lib/sign-in";
+import { SIGNED_OUT, appSignIn, signOut } from "../lib/sign-in";
 import { useSplash } from "../lib/splash";
 import { swipeAway } from "../lib/swipe-away";
 import { cn } from "../lib/utils";
@@ -76,6 +77,7 @@ window.addEventListener(SIGNED_OUT, () => void (known = null));
 /** Shared shell of Mail and Calendar: session, sign-in (with 2FA), language, theme and preferences. */
 export function SuiteGate({ app, children }: { app: SuiteApp; children: ReactNode }) {
   const { theme, setTheme } = useSuiteTheme();
+  const { pathname, search } = useLocation();
   const [account, setAccount] = useState<Account | null | undefined>(known ?? undefined);
   useEffect(() => {
     if (account !== undefined) known = account;
@@ -180,6 +182,7 @@ export function SuiteGate({ app, children }: { app: SuiteApp; children: ReactNod
       </div>
     );
   }
+  if (!value && inApp) return <Navigate to={appSignIn("mail", pathname + search)} replace />;
   return (
     <LangProvider value={lang}>
       {!value ? (

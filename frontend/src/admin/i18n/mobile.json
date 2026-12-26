@@ -454,11 +454,6 @@
   "en": "Welcome",
   "ar": "مرحبًا"
  },
- "Une seule connexion ouvre vos e-mails, votre calendrier et l'administration.": {
-  "fr": "Une seule connexion ouvre vos e-mails, votre calendrier et l'administration.",
-  "en": "One sign-in opens your e-mails, your calendar and the admin.",
-  "ar": "تسجيل دخول واحد يفتح بريدك وتقويمك ولوحة الإدارة."
- },
  "Avec la boîte mail": {
   "fr": "Avec la boîte mail",
   "en": "With the mailbox",
@@ -489,14 +484,69 @@
   "en": "Your mailbox is open",
   "ar": "صندوق بريدك مفتوح"
  },
- "Ce mot de passe est celui de la boîte mail. L'admin en a un autre : choisissez-en un nouveau avec « Mot de passe oublié ».": {
-  "fr": "Ce mot de passe est celui de la boîte mail. L'admin en a un autre : choisissez-en un nouveau avec « Mot de passe oublié ».",
-  "en": "This is the password of the mailbox. The admin has another one: choose a new one with “Forgot password”.",
-  "ar": "هذه كلمة مرور صندوق البريد. للوحة الإدارة كلمة أخرى: اختر واحدة جديدة عبر «نسيت كلمة المرور»."
- },
  "Ouvrir la boîte mail": {
   "fr": "Ouvrir la boîte mail",
   "en": "Open the mailbox",
   "ar": "افتح صندوق البريد"
+ },
+ "Une seule connexion ouvre Mail, le chat, le calendrier, les tâches et l'administration.": {
+  "fr": "Une seule connexion ouvre Mail, le chat, le calendrier, les tâches et l'administration.",
+  "en": "One sign-in opens Mail, the chat, the calendar, the tasks and the admin.",
+  "ar": "تسجيل دخول واحد يفتح البريد والدردشة والتقويم والمهام ولوحة الإدارة."
+ },
+ "Ajoutez l'administration": {
+  "fr": "Ajoutez l'administration",
+  "en": "Add the admin",
+  "ar": "أضف لوحة الإدارة"
+ },
+ "Ajoutez votre boîte mail": {
+  "fr": "Ajoutez votre boîte mail",
+  "en": "Add your mailbox",
+  "ar": "أضف صندوق بريدك"
+ },
+ "Tapez une seule fois l'adresse et le mot de passe de l'admin. Ensuite, une seule connexion ouvrira tout sur cet appareil.": {
+  "fr": "Tapez une seule fois l'adresse et le mot de passe de l'admin. Ensuite, une seule connexion ouvrira tout sur cet appareil.",
+  "en": "Type the address and password of the admin just once. After that, one sign-in opens everything on this device.",
+  "ar": "اكتب عنوان لوحة الإدارة وكلمة مرورها مرة واحدة فقط. بعد ذلك يفتح تسجيل دخول واحد كل شيء على هذا الجهاز."
+ },
+ "Tapez une seule fois l'adresse et le mot de passe de la boîte mail. Ensuite, une seule connexion ouvrira tout sur cet appareil.": {
+  "fr": "Tapez une seule fois l'adresse et le mot de passe de la boîte mail. Ensuite, une seule connexion ouvrira tout sur cet appareil.",
+  "en": "Type the address and password of the mailbox just once. After that, one sign-in opens everything on this device.",
+  "ar": "اكتب عنوان صندوق البريد وكلمة مروره مرة واحدة فقط. بعد ذلك يفتح تسجيل دخول واحد كل شيء على هذا الجهاز."
+ },
+ "Continuer sans l'administration": {
+  "fr": "Continuer sans l'administration",
+  "en": "Continue without the admin",
+  "ar": "المتابعة بدون لوحة الإدارة"
+ },
+ "Continuer sans boîte mail": {
+  "fr": "Continuer sans boîte mail",
+  "en": "Continue without a mailbox",
+  "ar": "المتابعة بدون صندوق بريد"
+ },
+ "Saisissez le code à 6 chiffres de votre application d'authentification, ou un code de secours.": {
+  "fr": "Saisissez le code à 6 chiffres de votre application d'authentification, ou un code de secours.",
+  "en": "Enter the 6-digit code from your authenticator app, or a recovery code.",
+  "ar": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد."
+ },
+ "Mot de passe de l'admin oublié ?": {
+  "fr": "Mot de passe de l'admin oublié ?",
+  "en": "Forgot the admin password?",
+  "ar": "نسيت كلمة مرور لوحة الإدارة؟"
+ },
+ "Ouvrir ensuite {email} et l'admin avec une seule connexion. Décochez sur un ordinateur partagé.": {
+  "fr": "Ouvrir ensuite {email} et l'admin avec une seule connexion. Décochez sur un ordinateur partagé.",
+  "en": "From now on, open {email} and the admin with one sign-in. Untick on a shared computer.",
+  "ar": "فتح {email} ولوحة الإدارة لاحقًا بتسجيل دخول واحد. ألغِ التحديد على حاسوب مشترك."
+ },
+ "Ce mot de passe est celui de la boîte mail. L'admin en a un autre : tapez-le une fois, et une seule connexion ouvrira ensuite les deux sur cet appareil.": {
+  "fr": "Ce mot de passe est celui de la boîte mail. L'admin en a un autre : tapez-le une fois, et une seule connexion ouvrira ensuite les deux sur cet appareil.",
+  "en": "This is the password of the mailbox. The admin has another one: type it once, and one sign-in will then open both on this device.",
+  "ar": "هذه كلمة مرور صندوق البريد. للوحة الإدارة كلمة أخرى: اكتبها مرة واحدة، ثم يفتح تسجيل دخول واحد الاثنين على هذا الجهاز."
+ },
+ "Se connecter à l'admin": {
+  "fr": "Se connecter à l'admin",
+  "en": "Sign in to the admin",
+  "ar": "الدخول إلى لوحة الإدارة"
  }
 }

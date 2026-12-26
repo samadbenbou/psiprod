@@ -16,7 +16,7 @@
  *          /api/push                notifications of this device, for the sessions open on it (_lib/push.js)
  *          POST /api/social/due     publishes the social posts that are due (_lib/social.js)
  *          GET  /sitemap.xml
- *          POST /api/auth|mail/continue and /logout   one sign-in for the admin and Mail (_lib/one-login.js)
+ *          POST /api/auth|mail/continue and /logout, POST /api/auth/pair   one sign-in for the admin and Mail (_lib/one-login.js)
  * Auth:    POST /api/auth/login, GET /api/auth/me, two-step codes, passkeys,
  *          forgot / reset password (_lib/security.js)
  * Admin:   /api/admin/...           (session cookie + X-Requested-With: psiprod)

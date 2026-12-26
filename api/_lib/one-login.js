@@ -4,21 +4,25 @@
  * of one opens the other when both belong to the same person:
  *  - the admin user and the mailbox have the same address, or
  *  - both were once signed in on the same device under the same name (team_chat_links).
- * contact@psiprod.com is opened by several people: it never opens the admin, nor the other way round.
+ *  - or this device was told that they do, after both passwords were typed on it (the cookie psi_pair).
+ * contact@psiprod.com is opened by several people: it opens the admin only on a device that was told so.
  *
  * POST /api/auth/continue   opens the admin with the session of the mailbox
  * POST /api/mail/continue   opens the mailbox with the session of the admin
  *   => the same answer as a sign-in, or { two_factor, token } when that account asks for its own code.
  * POST /api/auth/logout | /api/mail/logout   ends both sessions when they belong to the same person: { ok, both }
+ *   { all: true } ends both in any case (the app).
+ * POST /api/auth/pair   both are open, and one password was just typed: this device opens them together from now on.
  *
  * A password that is right for both accounts of an address opens both at once, contact@ included (alsoAdmin, alsoMailbox).
  *
  * An account does not open with a sign-in that is older than its last password change or "sign out everywhere"
  * (relogin_after), nor with one older than 30 days.
  */
+import crypto from 'node:crypto';
 import { adminSession, endSession } from './auth.js';
-import { NOW, one, query } from './db.js';
-import { fail, header, sendJson } from './http.js';
+import { NOW, getSessionSecret, one, query } from './db.js';
+import { cookies, fail, header, isHttps, jsonBody, sendJson } from './http.js';
 import { colleagues } from './people.js';
 import { WEBSITE_MAILBOX, endMailSession, mailSession, openMailbox } from './webmail.js';
 import { openAdmin } from './security.js';
@@ -26,6 +30,42 @@ import { openAdmin } from './security.js';
 const MAX_AGE = 30 * 24 * 3600; // seconds since the person last typed a password, a code or used Face ID
 
 const low = (/** @type {unknown} */ s) => String(s ?? '').trim().toLowerCase();
+
+const PAIR = 'psi_pair';
+const PAIR_AGE = 400 * 24 * 3600; // seconds, the longest a browser keeps a cookie
+const JUST_NOW = 15 * 60; // seconds
+const seconds = () => Math.floor(Date.now() / 1000);
+
+/** @typedef {{ user: number, account: number, at: number }} Pair */
+const signPair = async (/** @type {string} */ payload) => crypto.createHmac('sha256', await getSessionSecret()).update(`pair:${payload}`).digest();
+
+/** The two accounts this device opens together. @param {import('node:http').IncomingMessage} req @returns {Promise<Pair | null>} */
+async function readPair(req) {
+  const [payload, mac] = (cookies(req)[PAIR] ?? '').split('.', 2);
+  if (!payload || !mac) return null;
+  const [given, expected] = [Buffer.from(mac, 'base64url'), await signPair(payload)];
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+  try {
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+/** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {Pair} pair */
+async function writePair(req, res, pair) {
+  const payload = Buffer.from(JSON.stringify(pair)).toString('base64url');
+  const cookie = [`${PAIR}=${payload}.${(await signPair(payload)).toString('base64url')}`, 'Path=/api', 'HttpOnly', 'SameSite=Strict', `Max-Age=${PAIR_AGE}`, ...(isHttps(req) ? ['Secure'] : [])].join('; ');
+  const prev = res.getHeader('Set-Cookie');
+  res.setHeader('Set-Cookie', [...(Array.isArray(prev) ? prev : prev ? [String(prev)] : []), cookie]);
+}
+
+/** A new password, or "sign out everywhere", on either side: the device has to be told again. @param {Pair | null} pair */
+async function validPair(pair) {
+  if (!pair) return null;
+  const row = await one('SELECT u.relogin_after AS u, a.relogin_after AS a FROM users u, mail_accounts a WHERE u.id = $1 AND a.id = $2 AND a.is_active', [pair.user, pair.account]);
+  return row && pair.at >= Number(row.u) && pair.at >= Number(row.a) ? pair : null;
+}
 
 /** @param {{ id: number, email: string }} user @returns {Promise<number | null>} */
 async function mailboxOf(user) {
@@ -85,18 +125,30 @@ export const onePassword = (email) => low(email) !== WEBSITE_MAILBOX;
 const fresh = (since, after) => since >= after && Date.now() / 1000 - since <= MAX_AGE;
 
 /**
- * Answers /continue and /logout; false for every other route.
+ * Answers /continue, /pair and /logout; false for every other route.
  * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
  * @param {string[]} seg @param {string} method
  */
 export async function oneLoginRoute(req, res, seg, method) {
   const action = seg[1];
-  if (method !== 'POST' || seg[2] || (action !== 'continue' && action !== 'logout')) return false;
+  if (method !== 'POST' || seg[2] || !['continue', 'logout', 'pair'].includes(action)) return false;
   if (header(req, 'x-requested-with') !== 'psiprod') fail(403, 'csrf_check_failed');
   const [admin, mail] = [await adminSession(req, res), await mailSession(req, res)];
 
+  if (action === 'pair') {
+    if (seg[0] !== 'auth') return false;
+    if (!admin || !mail) return fail(401, 'unauthorized');
+    if (Math.max(admin.since, mail.since) < seconds() - JUST_NOW) fail(403, 'password_needed');
+    await writePair(req, res, { user: Number(admin.user.id), account: Number(mail.account.id), at: seconds() });
+    sendJson(res, 200, { ok: true });
+    return true;
+  }
+  const pair = await validPair(await readPair(req));
+
   if (action === 'logout') {
-    const both = !!admin && !!mail && (low(admin.user.email) === low(mail.account.email) || (await mailboxOf(admin.user)) === mail.account.id || (await userOf(mail.account)) === admin.user.id || (await samePerson(admin.user, mail.account)));
+    const all = (await jsonBody(req))?.all === true;
+    const paired = !!pair && pair.user === Number(admin?.user.id) && pair.account === Number(mail?.account.id);
+    const both = all || (!!admin && !!mail && (paired || low(admin.user.email) === low(mail.account.email) || (await mailboxOf(admin.user)) === mail.account.id || (await userOf(mail.account)) === admin.user.id || (await samePerson(admin.user, mail.account))));
     if (both || seg[0] === 'auth') endSession(req, res);
     if (both || seg[0] === 'mail') endMailSession(req, res);
     sendJson(res, 200, { ok: true, both });
@@ -105,14 +157,14 @@ export async function oneLoginRoute(req, res, seg, method) {
 
   if (seg[0] === 'auth') {
     if (admin) fail(409, 'already_signed_in');
-    const id = mail && (await userOf(mail.account));
+    const id = mail && (pair?.account === Number(mail.account.id) ? pair.user : await userOf(mail.account));
     const user = id ? await one('SELECT * FROM users WHERE id = $1', [id]) : null;
     if (!mail || !user || !fresh(mail.since, Number(user.relogin_after))) return fail(401, 'unauthorized');
     await openAdmin(req, res, user, mail.since);
     return true;
   }
   if (mail) fail(409, 'already_signed_in');
-  const id = admin && (await mailboxOf(admin.user));
+  const id = admin && (pair?.user === Number(admin.user.id) ? pair.account : await mailboxOf(admin.user));
   const account = id ? await one('SELECT id, email, display_name, role, password_hash, is_active, totp_enabled, relogin_after FROM mail_accounts WHERE id = $1', [id]) : null;
   if (!admin || !account || !fresh(admin.since, Number(account.relogin_after))) return fail(401, 'unauthorized');
   await openMailbox(req, res, account, admin.since);
