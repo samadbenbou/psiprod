@@ -21,6 +21,7 @@ export const useT = translator({
   "+{n} more": ["+{n} autres", "+{n} أخرى"],
   "Add an all-day event on {date}": ["Ajouter un événement d’une journée le {date}", "إضافة حدث ليوم كامل في {date}"],
   "Nothing planned on this day": ["Rien de prévu ce jour-là", "لا شيء مخطط له في هذا اليوم"],
+  "Choose a month": ["Choisir un mois", "اختيار الشهر"],
   "{n} planned": ["{n} prévus", "{n} مخطط لها"],
   "Nothing planned in these 30 days": ["Rien de prévu sur ces 30 jours", "لا شيء مخطط له خلال هذه الأيام الثلاثين"],
   "Search events, people, places": ["Rechercher un événement, une personne, un lieu", "ابحث عن حدث أو شخص أو مكان"],
