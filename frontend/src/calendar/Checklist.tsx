@@ -125,34 +125,25 @@ export const progress = (steps: Step[] | undefined) => (steps?.length ? `${steps
 /** The steps of an open task: everyone of the team ticks what is done. */
 export function ChecklistView({ steps, people, canCheck, busy, me, onCheck }: { steps: Step[]; people: Person[]; canCheck: boolean; busy: number | null; me: number; onCheck: (s: Step) => void }) {
   const t = useT();
-  const done = steps.filter((s) => s.done).length;
   const doer = (s: Step) => people.find((p) => p.id === s.assignee_id);
   return (
-    <div>
-      <div className="mb-2 flex items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fg/[0.09]" role="progressbar" aria-label={t("Checklist")} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
-          <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${(done / steps.length) * 100}%` }} />
-        </div>
-        <span className="text-xs font-semibold tabular-nums text-fg/65">{progress(steps)}</span>
-      </div>
-      <ul>
-        {steps.map((s) => (
-          <li key={s.id}>
-            <label className={cn("flex items-start gap-3 rounded-lg px-1 py-2", canCheck && "cursor-pointer hover:bg-fg/[0.04]")}>
-              <input type="checkbox" checked={s.done} disabled={!canCheck || busy === s.id} onChange={() => onCheck(s)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
-              <span className="min-w-0 flex-1">
-                <span className={cn("block break-words", s.done && "text-fg/55 line-through")}>{s.text}</span>
-                {(s.assignee || (s.done && s.done_by)) && (
-                  <span className={cn("block text-xs", s.assignee_id === me && !s.done ? "font-semibold text-brand-600" : "text-fg/60")}>
-                    {s.done && s.done_by ? t("Done by {name}", { name: s.done_by }) : s.assignee_id === me ? t("For you") : s.assignee}
-                  </span>
-                )}
-              </span>
-              {doer(s) && <PersonPhoto person={doer(s)!} className="h-6 w-6 text-[11px]" />}
-            </label>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul>
+      {steps.map((s) => (
+        <li key={s.id}>
+          <label className={cn("flex items-start gap-3 rounded-lg px-1 py-2", canCheck && "cursor-pointer hover:bg-fg/[0.04]")}>
+            <input type="checkbox" checked={s.done} disabled={!canCheck || busy === s.id} onChange={() => onCheck(s)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
+            <span className="min-w-0 flex-1">
+              <span className={cn("block break-words", s.done && "text-fg/55 line-through")}>{s.text}</span>
+              {(s.assignee || (s.done && s.done_by)) && (
+                <span className={cn("block text-xs", s.assignee_id === me && !s.done ? "font-semibold text-brand-600" : "text-fg/60")}>
+                  {s.done && s.done_by ? t("Done by {name}", { name: s.done_by }) : s.assignee_id === me ? t("For you") : s.assignee}
+                </span>
+              )}
+            </span>
+            {doer(s) && <PersonPhoto person={doer(s)!} className="h-6 w-6 text-[11px]" />}
+          </label>
+        </li>
+      ))}
+    </ul>
   );
 }
