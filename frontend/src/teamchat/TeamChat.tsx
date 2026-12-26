@@ -7,13 +7,14 @@ import { FeedbackProvider, IconButton, Spinner, useFeedback } from "../admin/ui"
 import { Logo, LogoMark } from "../components/Logo";
 import { ClearSearch } from "../components/ClearSearch";
 import { phoneBarCls } from "../components/PhoneBar";
-import { api } from "../lib/api";
+import { ApiError, api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { useGoBack } from "../lib/go-back";
 import { appSignIn } from "../lib/sign-in";
 import { useMyAdmin } from "../lib/my-admin";
 import { useSplash } from "../lib/splash";
 import { cn, menuLine } from "../lib/utils";
+import { openCall } from "../lib/ring";
 import { useWide } from "../suite/SuiteShell";
 import { Conversation } from "./Conversation";
 import { Details, Found, SearchIn, Shared, Stars, useFound } from "./Details";
@@ -23,7 +24,7 @@ import { Frame } from "./Frame";
 import { useHold } from "./hold";
 import { Menu, type Spot } from "./Menu";
 import { timeOf } from "./MessageRow";
-import { Face, RoomIcon, fileWord, isMe, nameOf, otherOf, personOf, glance, roomName, titleOf } from "./people";
+import { Face, RoomIcon, callWord, fileWord, isMe, nameOf, otherOf, personOf, glance, roomName, titleOf } from "./people";
 import type { Message, Room, Team } from "./types";
 import { useTeam } from "./useTeam";
 import { Viewer } from "./Viewer";
@@ -94,9 +95,24 @@ function Page() {
     setDialog("");
     visit(id ? `/chat/${id}` : "/chat");
   };
+  const roomWith = async (person: string) => (await api<{ id: number }>("team-chat/direct", { method: "POST", json: { person } })).id;
+  /** `who`: the conversation, or a colleague. */
+  const call = async (who: Room | string, video: boolean) => {
+    if (typeof who !== "string" && who.kind !== "direct") {
+      const n = who.kind === "public" ? team.people.length : who.members.length;
+      if (!(await fb.confirm({ title: tr("Appeler #{name} ?", { name: roomName(team, who) }), text: tr("Le téléphone de {n} membres va sonner.", { n: n - 1 }), confirmLabel: "Appeler" }))) return;
+    }
+    try {
+      const id = typeof who === "string" ? await roomWith(who) : who.id;
+      const { code } = await api<{ code: string }>(`team-chat/rooms/${id}/call`, { method: "POST", json: { video } });
+      openCall(code, video, id);
+    } catch (e) {
+      fb.error(e instanceof ApiError && e.status === 409 ? new Error("Personne à appeler ici.") : e);
+    }
+  };
   const direct = async (person: string) => {
     try {
-      const { id } = await api<{ id: number }>("team-chat/direct", { method: "POST", json: { person } });
+      const id = await roomWith(person);
       await load();
       go(id);
     } catch (e) {
@@ -143,6 +159,7 @@ function Page() {
           onGoal={setGoal}
           onThread={(id) => (id ? setParams({ thread: String(id) }) : setParams({}, { replace: true }))}
           onBack={() => go(0)}
+          onCall={(video) => void call(shown, video)}
           onView={(v) => visit(`/chat/${shown.id}/${v}`)}
           onPerson={(k) => visit(`/chat/${shown.id}/info/${personOf(team, k)?.key ?? k}`)}
           onForward={(items, done) => setForward({ items, done })}
@@ -163,6 +180,7 @@ function Page() {
             onBack={back}
             onPerson={(k) => visit(`/chat/${shown.id}/info/${k}`)}
             onMessage={(k) => void direct(k)}
+            onCall={(k, video) => void call(k || shown, video)}
             onRoom={go}
             onChanged={load}
             onClear={clear}
@@ -390,6 +408,8 @@ function Count({ room }: { room: Room }) {
 
 function preview(team: Team, r: Room) {
   if (!r.last) return r.about || tr("Aucun message pour l'instant");
+  const c = r.last.call;
+  if (c) return `${c.video ? "🎥" : "📞"} ${callWord(c, isMe(team, r.last.person)).title}`;
   const what = r.last.deleted ? tr("Message supprimé") : glance(team, r.last.body) || fileWord({ name: r.last.file, mime: r.last.mime });
   const who = isMe(team, r.last.person) ? tr("Vous") : r.kind === "direct" ? "" : nameOf(team, r.last.person).split(" ")[0];
   return who ? `${who}${tr(" : ")}${what}` : what;

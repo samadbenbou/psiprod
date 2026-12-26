@@ -11,6 +11,8 @@ type Config = { public_key: string; firebase: boolean; apple?: boolean };
 const SW = "/mail-sw.js";
 /** First version of the Android app that contains the Firebase file: registering without it would close the app. */
 const NATIVE_SINCE = "1.2.0";
+/** First version of the Android app with the ringtone of calls. */
+const RINGS_SINCE = "1.3.15";
 const NATIVE_KEY = "psi_push_token";
 /** The person turned the notifications of this browser on. iPhones sometimes lose the subscription without telling: it is then renewed. */
 const WANTED_KEY = "psi_push_on";
@@ -44,11 +46,17 @@ export async function pushEnabled() {
 }
 
 /** `gone`: the push service told the server that this address no longer exists. */
-const save = (address: { endpoint: string; p256dh: string; auth: string } | { token: string; platform: string }) => api<{ gone?: boolean }>("push", { method: "POST", json: { ...address, app: inApp, lang: uiLang() } });
+const save = (address: { endpoint: string; p256dh: string; auth: string } | { token: string; platform: string; rings: boolean }) => api<{ gone?: boolean }>("push", { method: "POST", json: { ...address, app: inApp, lang: uiLang() } });
 
 async function saveNative(token: string) {
   const { Capacitor } = await import("@capacitor/core");
-  await save({ token, platform: Capacitor.getPlatform() });
+  await save({ token, platform: Capacitor.getPlatform(), rings: await hasRingtone() });
+}
+
+/** The page is always the latest one, the app around it may be older. */
+async function hasRingtone() {
+  const [{ Capacitor }, { App }, { isNewer }] = await Promise.all([import("@capacitor/core"), import("@capacitor/app"), import("../mobile/release")]);
+  return Capacitor.getPlatform() === "android" && !isNewer(RINGS_SINCE, (await App.getInfo()).version);
 }
 
 function saveWeb(sub: PushSubscription) {
@@ -84,6 +92,8 @@ async function createChannels() {
   const names = { chat: "Live chat", mail: "E-mails", calendar: "Calendrier", site: "Devis, messages du site et candidatures" };
   // Importance 4: rings and slides over the screen. An existing channel keeps the person's choices, only its name follows the language.
   await Promise.all(Object.entries(names).map(([id, name]) => PushNotifications.createChannel({ id, name: tr(name), importance: 4, vibration: true, lights: true })));
+  // The sound of a category can never be changed: it is made only where the file exists (res/raw/ring.ogg).
+  if (await hasRingtone()) await PushNotifications.createChannel({ id: "calls", name: tr("Appels"), importance: 5, sound: "ring", vibration: true, lights: true, visibility: 1 });
 }
 
 /** Must run from a click. Throws Error("denied") when the phone or the browser blocks notifications. */

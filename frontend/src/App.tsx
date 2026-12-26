@@ -17,6 +17,7 @@ import Blog, { BlogPost } from "./pages/Blog";
 import CustomPage from "./pages/CustomPage";
 import { inApp } from "./lib/app-mode";
 import { movePages } from "./lib/page-move";
+import { RingWatch } from "./lib/RingWatch";
 import { surface, surfaceOf } from "./lib/surface";
 
 const loadMail = () => import("./webmail/WebmailApp");
@@ -148,8 +149,14 @@ const createRouter = () =>
       ]);
 
 // The apps move from screen to screen; the website has its own way.
-const router = ["app", "admin", "mail", "calendar", "chat"].includes(surface) ? movePages(createRouter) : createRouter();
+const team = ["app", "admin", "mail", "calendar", "chat"].includes(surface);
+const router = team ? movePages(createRouter) : createRouter();
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <>
+      <RouterProvider router={router} />
+      {team && <RingWatch />}
+    </>
+  );
 }

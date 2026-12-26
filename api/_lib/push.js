@@ -21,12 +21,14 @@ import { can } from './roles.js';
 /**
  * `tag`: a newer note with the same tag replaces the older one. `channel`: the Android category, created by
  * frontend/src/lib/push.ts, so that each person chooses the sound of each one in the phone's settings.
- * @typedef {{ title: string, body: string, url: string, tag: string, channel: 'chat' | 'mail' | 'calendar' | 'site' }} Note
+ * @typedef {{ title: string, body: string, url: string, tag: string, channel: 'chat' | 'mail' | 'calendar' | 'site', call?: { id: number, answer: string, decline: string } }} Note `call`: somebody is calling; the note is worth nothing a minute later
  */
-/** @typedef {{ id: number, kind: 'web' | 'fcm' | 'apn', address: string, p256dh: string, auth: string, lang: 'fr' | 'en' | 'ar', in_app: boolean }} Device */
+/** @typedef {{ id: number, kind: 'web' | 'fcm' | 'apn', address: string, p256dh: string, auth: string, lang: 'fr' | 'en' | 'ar', in_app: boolean, rings: boolean }} Device `rings`: the app has the ringtone of calls */
 
 const DEVICES_EACH = 20;
 const TIMEOUT = 8000;
+/** A call reaches a phone within this time, or not at all. */
+const CALL_SECONDS = 50;
 const b64 = (/** @type {unknown} */ o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const clip = (/** @type {string} */ s, /** @type {number} */ n) => {
   const t = [...str(s).replace(/\s+/g, ' ').trim()];
@@ -76,10 +78,10 @@ export function encryptPush(text, to) {
 }
 
 /**
- * @param {string} endpoint @param {Buffer} [body] encrypted note; without it the service worker reads the news itself
+ * @param {string} endpoint @param {Buffer} [body] encrypted note; without it the service worker reads the news itself @param {number} [ttl] seconds
  * @returns {Promise<boolean | 'refused'>} false when the subscription no longer exists
  */
-export async function sendWebPush(endpoint, body) {
+export async function sendWebPush(endpoint, body, ttl = 86400) {
   if (!validEndpoint(endpoint)) return true;
   const { publicKey, privateKey } = await vapidKeys();
   const unsigned = `${b64({ typ: 'JWT', alg: 'ES256' })}.${b64({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://www.psiprod.com' })}`;
@@ -87,7 +89,7 @@ export async function sendWebPush(endpoint, body) {
   const r = await fetch(endpoint, {
     method: 'POST',
     redirect: 'error',
-    headers: { Authorization: `vapid t=${jwt}, k=${publicKey}`, TTL: '86400', Urgency: 'high', ...(body ? { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' } : { 'Content-Length': '0' }) },
+    headers: { Authorization: `vapid t=${jwt}, k=${publicKey}`, TTL: String(ttl), Urgency: 'high', ...(body ? { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' } : { 'Content-Length': '0' }) },
     ...(body ? { body: new Uint8Array(body) } : {}),
     signal: AbortSignal.timeout(TIMEOUT),
   });
@@ -185,8 +187,8 @@ async function firebaseStatus() {
   }
 }
 
-/** @param {string} token @param {Note} note @returns {Promise<boolean | 'refused'>} false when the app was removed from the phone */
-async function sendFirebase(token, note) {
+/** @param {string} token @param {Note} note @param {boolean} rings @returns {Promise<boolean | 'refused'>} false when the app was removed from the phone */
+async function sendFirebase(token, note, rings) {
   const { project, token: bearer } = await firebase();
   const r = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(project)}/messages:send`, {
     method: 'POST',
@@ -196,7 +198,7 @@ async function sendFirebase(token, note) {
         token,
         notification: { title: note.title, body: note.body },
         data: { url: note.url },
-        android: { priority: 'HIGH', ttl: '86400s', notification: { channel_id: note.channel, tag: note.tag, notification_priority: 'PRIORITY_HIGH', default_sound: true, default_vibrate_timings: true } },
+        android: { priority: 'HIGH', ttl: note.call ? `${CALL_SECONDS}s` : '86400s', notification: { channel_id: note.call && rings ? 'calls' : note.channel, tag: note.tag, notification_priority: 'PRIORITY_HIGH', default_sound: true, default_vibrate_timings: true } },
       },
     }),
     signal: AbortSignal.timeout(TIMEOUT),
@@ -239,7 +241,7 @@ async function sendApple(token, note) {
     'apns-topic': APP_ID,
     'apns-push-type': 'alert',
     'apns-priority': '10',
-    'apns-expiration': String(Math.floor(Date.now() / 1000) + 86400),
+    'apns-expiration': String(Math.floor(Date.now() / 1000) + (note.call ? CALL_SECONDS : 86400)),
     'apns-collapse-id': note.tag.slice(0, 64),
   };
   /** @type {{ status: number, text: string }} */
@@ -283,7 +285,7 @@ async function deliver(devices, noteFor) {
       const raw = noteFor(d.lang);
       const note = { ...raw, title: clip(raw.title, 120), body: raw.body.split('\n').map((l) => clip(l, 180)).filter(Boolean).slice(0, 4).join('\n') };
       try {
-        const exists = d.kind === 'fcm' ? await sendFirebase(d.address, note) : d.kind === 'apn' ? await sendApple(d.address, note) : await sendWebPush(d.address, encryptPush(JSON.stringify({ ...note, app: d.in_app }), d));
+        const exists = d.kind === 'fcm' ? await sendFirebase(d.address, note, d.rings) : d.kind === 'apn' ? await sendApple(d.address, note) : await sendWebPush(d.address, encryptPush(JSON.stringify({ ...note, app: d.in_app }), d), note.call && CALL_SECONDS);
         if (exists === 'refused') return;
         if (exists) sent++;
         else {
@@ -411,12 +413,12 @@ export async function pushRoute(req, res, seg, method, sessions) {
   if (kind === 'web' && (await one(`SELECT 1 AS ok FROM push_devices WHERE address = $1 AND kind = 'web' AND p256dh = ''`, [address]))) return sendJson(res, 200, { ok: false, gone: true });
   const lang = ['fr', 'en', 'ar'].includes(str(input.lang)) ? str(input.lang) : 'fr';
   await query(
-    `INSERT INTO push_devices (kind, address, p256dh, auth, lang, in_app, account_id, account_key, user_id, user_key)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE((SELECT md5(password_hash) FROM mail_accounts WHERE id = $7), ''), $8, COALESCE((SELECT ${USER_KEY('users')} FROM users WHERE id = $8), ''))
-     ON CONFLICT (address) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang, in_app = EXCLUDED.in_app,
+    `INSERT INTO push_devices (kind, address, p256dh, auth, lang, in_app, account_id, account_key, user_id, user_key, rings)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE((SELECT md5(password_hash) FROM mail_accounts WHERE id = $7), ''), $8, COALESCE((SELECT ${USER_KEY('users')} FROM users WHERE id = $8), ''), $9)
+     ON CONFLICT (address) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, lang = EXCLUDED.lang, in_app = EXCLUDED.in_app, rings = EXCLUDED.rings,
        account_id = COALESCE(EXCLUDED.account_id, push_devices.account_id), account_key = CASE WHEN EXCLUDED.account_id IS NULL THEN push_devices.account_key ELSE EXCLUDED.account_key END,
        user_id = COALESCE(EXCLUDED.user_id, push_devices.user_id), user_key = CASE WHEN EXCLUDED.user_id IS NULL THEN push_devices.user_key ELSE EXCLUDED.user_key END`,
-    [kind, address, p256dh, auth, lang, input.app === true, account?.id ?? null, admin?.id ?? null],
+    [kind, address, p256dh, auth, lang, input.app === true, account?.id ?? null, admin?.id ?? null, input.rings === true],
   );
   // The same browser subscribed before devices existed: one notification is enough.
   await query('DELETE FROM mail_push_subscriptions WHERE endpoint = $1', [address]);

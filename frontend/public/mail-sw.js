@@ -24,9 +24,9 @@ self.addEventListener("push", (event) => {
         note = event.data?.json();
       } catch {}
       note ??= await latest();
-      const { title, body, tag, url, app } = note;
+      const { title, body, tag, url, app, call } = note;
       // renotify: a second chat message rings again even though it replaces the first one.
-      await self.registration.showNotification(title, { body: body || "(no subject)", icon: ICON, tag, renotify: true, data: { url, app } });
+      await self.registration.showNotification(title, { body: body || "(no subject)", icon: ICON, tag, renotify: true, data: { url, app, call }, ...(call && { requireInteraction: true, vibrate: [500, 250, 500, 250, 500, 250, 500], actions: [{ action: "decline", title: call.decline }, { action: "answer", title: call.answer }] }) });
       // An open chat of the team shows the message at once.
       if (tag?.startsWith("team-")) for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) c.postMessage({ teamChat: true });
       await badge();
@@ -64,7 +64,10 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     (async () => {
       await badge();
-      const { url = "/mail", app } = event.notification.data || {};
+      let { url = "/mail", app, call } = event.notification.data || {};
+      // Somebody of the team is calling (api/_lib/team-calls.js).
+      if (call && event.action === "decline") return fetch(`/api/team-chat/calls/${call.id}/answer`, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-requested-with": "psiprod" }, body: '{"accept":false}' }).catch(() => {});
+      if (call && event.action === "answer") url += `?answer=${call.id}`;
       if (app) return (await openInApp(url)) || self.clients.openWindow(url);
       // An event opens in its own tab, so that a message being written is not lost.
       if (url !== "/mail") return self.clients.openWindow(url);

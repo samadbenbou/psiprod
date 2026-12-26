@@ -728,5 +728,90 @@
   "fr": "Réagir",
   "en": "React",
   "ar": "تفاعل"
+ },
+ "Appel audio": {
+  "fr": "Appel audio",
+  "en": "Audio call",
+  "ar": "مكالمة صوتية"
+ },
+ "Appels": {
+  "fr": "Appels",
+  "en": "Calls",
+  "ar": "المكالمات"
+ },
+ "{name} vous appelle": {
+  "fr": "{name} vous appelle",
+  "en": "{name} is calling you",
+  "ar": "{name} يتصل بك"
+ },
+ "L'appel est terminé": {
+  "fr": "L'appel est terminé",
+  "en": "The call has ended",
+  "ar": "انتهت المكالمة"
+ },
+ "Appel vidéo entrant": {
+  "fr": "Appel vidéo entrant",
+  "en": "Incoming video call",
+  "ar": "مكالمة فيديو واردة"
+ },
+ "Appel audio entrant": {
+  "fr": "Appel audio entrant",
+  "en": "Incoming audio call",
+  "ar": "مكالمة صوتية واردة"
+ },
+ "Refuser": {
+  "fr": "Refuser",
+  "en": "Decline",
+  "ar": "رفض"
+ },
+ "Appeler #{name} ?": {
+  "fr": "Appeler #{name} ?",
+  "en": "Call #{name}?",
+  "ar": "الاتصال بـ #{name}؟"
+ },
+ "Le téléphone de {n} membres va sonner.": {
+  "fr": "Le téléphone de {n} membres va sonner.",
+  "en": "The phones of {n} members will ring.",
+  "ar": "سترن هواتف {n} أعضاء."
+ },
+ "Personne à appeler ici.": {
+  "fr": "Personne à appeler ici.",
+  "en": "Nobody to call here.",
+  "ar": "لا يوجد من تتصل به هنا."
+ },
+ "Appel vidéo manqué": {
+  "fr": "Appel vidéo manqué",
+  "en": "Missed video call",
+  "ar": "مكالمة فيديو فائتة"
+ },
+ "Appel audio manqué": {
+  "fr": "Appel audio manqué",
+  "en": "Missed audio call",
+  "ar": "مكالمة صوتية فائتة"
+ },
+ "Appel entrant…": {
+  "fr": "Appel entrant…",
+  "en": "Incoming call…",
+  "ar": "مكالمة واردة…"
+ },
+ "Ça sonne…": {
+  "fr": "Ça sonne…",
+  "en": "Ringing…",
+  "ar": "يرن…"
+ },
+ "Touchez pour rappeler": {
+  "fr": "Touchez pour rappeler",
+  "en": "Tap to call back",
+  "ar": "اضغط لمعاودة الاتصال"
+ },
+ "Décrocher": {
+  "fr": "Décrocher",
+  "en": "Answer",
+  "ar": "رد"
+ },
+ "Appel en cours": {
+  "fr": "Appel en cours",
+  "en": "Ongoing call",
+  "ar": "مكالمة جارية"
  }
 }

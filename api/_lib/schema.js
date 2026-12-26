@@ -330,6 +330,8 @@ export const PUSH_DDL = [
   // One row per device. account_id: mailbox, user_id: admin user signed in on it. *_key: fingerprint of their password.
   `CREATE TABLE IF NOT EXISTS push_devices (id SERIAL PRIMARY KEY, kind VARCHAR(3) NOT NULL, address TEXT NOT NULL UNIQUE, p256dh ${V(120)}, auth ${V(40)}, lang VARCHAR(2) NOT NULL DEFAULT 'fr', in_app BOOLEAN NOT NULL DEFAULT false, account_id INT NULL REFERENCES mail_accounts (id) ON DELETE SET NULL, account_key ${V(32)}, user_id INT NULL REFERENCES users (id) ON DELETE SET NULL, user_key ${V(32)}, created_at ${TS})`,
   `CREATE INDEX IF NOT EXISTS idx_push_devices_account ON push_devices (account_id)`,
+  // The installed app has the ringtone of calls.
+  ...addCols('push_devices', ['rings BOOLEAN NOT NULL DEFAULT false']),
 ];
 
 /* ------------------------------------------------------------ calendar (calendar.psiprod.com): layers, events, invitations, rooms, booking links */
@@ -486,6 +488,9 @@ export const TEAM_CHAT_DDL = [
   ...addCols('team_chat_seen', ['typing BIGINT NOT NULL DEFAULT 0']),
   `CREATE TABLE IF NOT EXISTS team_chat_marks (message_id INT NOT NULL REFERENCES team_chat_messages (id) ON DELETE CASCADE, person VARCHAR(12) NOT NULL, starred BIGINT NOT NULL DEFAULT 0, hidden BOOLEAN NOT NULL DEFAULT false, PRIMARY KEY (message_id, person))`,
   `CREATE INDEX IF NOT EXISTS idx_team_chat_messages_file ON team_chat_messages (file_id) WHERE file_id IS NOT NULL`,
+  // Calls (team-calls.js), each with its line in the conversation. "people": who took part; "asked": when the room was last asked.
+  `CREATE TABLE IF NOT EXISTS team_chat_calls (id SERIAL PRIMARY KEY, code VARCHAR(12) NOT NULL, room_id INT NOT NULL REFERENCES team_chat_rooms (id) ON DELETE CASCADE, message_id INT NOT NULL UNIQUE REFERENCES team_chat_messages (id) ON DELETE CASCADE, caller VARCHAR(12) NOT NULL, video BOOLEAN NOT NULL DEFAULT false, status VARCHAR(10) NOT NULL DEFAULT 'ringing', people TEXT[] NOT NULL DEFAULT '{}', declined TEXT[] NOT NULL DEFAULT '{}', at BIGINT NOT NULL, answered_at BIGINT NOT NULL DEFAULT 0, ended_at BIGINT NOT NULL DEFAULT 0, asked BIGINT NOT NULL DEFAULT 0)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_team_chat_calls_open ON team_chat_calls (room_id) WHERE status IN ('ringing', 'live')`,
 ];
 
 /** PSIPROD Meet (meet.js). Meetings of the calendar have no row in meet_rooms: their event has the link. Times in ms. */

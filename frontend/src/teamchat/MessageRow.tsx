@@ -7,8 +7,8 @@ import { cn } from "../lib/utils";
 import { under, type MenuItem, type Spot } from "./Menu";
 import { MessageMenu } from "./MessageMenu";
 import { useHold } from "./hold";
-import { Face, Rich, fileWord, glance, isMe, nameOf, personOf, plainText, withMentions } from "./people";
-import type { ChatFile, Message, Team } from "./types";
+import { Face, Rich, callWord, fileWord, glance, isMe, nameOf, personOf, plainText, withMentions } from "./people";
+import type { Call, ChatFile, Message, Team } from "./types";
 
 export const timeOf = (at: number) => new Date(at).toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit" });
 
@@ -25,6 +25,7 @@ export type RowActions = {
   onDelete: (m: Message) => void;
   onOpen: (m: Message) => void;
   onPerson: (key: string) => void;
+  onCall: (video: boolean) => void;
   onGo: (id: number) => void;
   onLoaded: () => void;
 };
@@ -137,7 +138,7 @@ export function MessageRow({ team, m, joined, threaded, direct, way, chosen, act
   const bubble = useRef<HTMLDivElement>(null);
   const choosing = chosen !== undefined;
   const hold = useHold((at) => !choosing && !editing && setMenu(at));
-  const swipe = useReplySwipe(!m.deleted && !choosing && !editing && actions.onQuote ? () => actions.onQuote?.(m) : undefined);
+  const swipe = useReplySwipe(!m.deleted && !m.call && !choosing && !editing && actions.onQuote ? () => actions.onQuote?.(m) : undefined);
   const author = personOf(team, m.person);
   const mine = isMe(team, m.person);
   const name = nameOf(team, m.person);
@@ -149,7 +150,8 @@ export function MessageRow({ team, m, joined, threaded, direct, way, chosen, act
 
   const items: MenuItem[] = [];
   const can = (on: unknown, icon: string, label: string, run: () => void, red?: boolean) => void (on && items.push({ icon, label: tr(label), run, red }));
-  const live = !m.deleted;
+  /** A call is only a line: it can be deleted, not answered nor sent on. */
+  const live = !m.deleted && !m.call;
   can(live && actions.onQuote, "reply", "Répondre", () => actions.onQuote?.(m));
   can(live && !direct && !threaded && actions.onThread, "chat", "Répondre dans un fil", () => actions.onThread?.(m));
   can(live, "forward", "Transférer", () => actions.onForward(m));
@@ -234,6 +236,7 @@ export function MessageRow({ team, m, joined, threaded, direct, way, chosen, act
                 )}
                 {m.quote && <Quote team={team} quote={m.quote} onClick={() => m.quote && actions.onGo(m.quote.id)} className="-mx-1.5 mb-1 mt-0.5 w-[calc(100%+0.75rem)] min-w-44" />}
                 {f && <FileView m={m} f={f} actions={actions} />}
+                {m.call && <CallView c={m.call} mine={mine} onCall={actions.onCall} />}
                 {/* The time goes on the last line when it fits, else under it. */}
                 <div className={cn("flex flex-wrap items-end gap-x-2.5", media && "mt-1")}>
                   {m.body && (
@@ -273,6 +276,23 @@ export function MessageRow({ team, m, joined, threaded, direct, way, chosen, act
 
       {menu && <MessageMenu at={menu} bubble={bubble.current} items={items} reactions={m.reactions.filter(([, p]) => isMe(team, p)).map(([e]) => e)} onReact={live ? (e) => actions.onReact(m, e) : undefined} onClose={() => setMenu(null)} />}
     </div>
+  );
+}
+
+/** A call: what became of it, and the way back into it, or to call again. */
+function CallView({ c, mine, onCall }: { c: Call; mine: boolean; onCall: (video: boolean) => void }) {
+  const w = callWord(c, mine);
+  return (
+    <button type="button" onClick={() => onCall(c.video)} aria-label={`${w.title}, ${w.note}`} className="-mx-1.5 mt-0.5 flex min-w-52 max-w-[calc(100%+0.75rem)] items-center gap-3 rounded-[14px] bg-fg/[0.06] px-2.5 py-2 text-start hover:bg-fg/[0.09]">
+      <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", w.lost ? "bg-brand text-white" : w.join ? "bg-[#12803c] text-white" : "bg-fg/10")}>
+        <Icon name={c.video ? "video" : "phone"} className="h-[18px] w-[18px]" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={cn("block truncate text-[15px] font-semibold leading-5", w.lost && "text-brand-600")}>{w.title}</span>
+        <span className="block truncate text-[13px] tabular-nums text-fg/65">{w.note}</span>
+      </span>
+      {w.join && <span className="shrink-0 rounded-full bg-[#12803c] px-3 py-1.5 text-[13px] font-semibold text-white">{tr("Rejoindre")}</span>}
+    </button>
   );
 }
 

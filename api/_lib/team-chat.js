@@ -7,8 +7,8 @@
  * same address, or once somebody was signed in to both and they carry the same name: a name alone proves nothing, since
  * it would open the private messages of somebody else.
  *
- *   GET    /api/team-chat                      ?room=<id> the one on the screen: { me, people, rooms }
- *   GET    /api/team-chat/summary              { unread }: the red circle
+ *   GET    /api/team-chat                      ?room=<id> the one on the screen: { me, people, rooms, ring }
+ *   GET    /api/team-chat/summary              { unread, ring }: the red circle
  *   POST   /api/team-chat/rooms                { name, about, private, people }
  *   PATCH  /api/team-chat/rooms/<id>           { name, about, add, remove }, and for this person alone { muted, pinned, archived, unread }
  *   DELETE /api/team-chat/rooms/<id>           by its author or an administrator
@@ -28,6 +28,7 @@
  *   POST   /api/team-chat/hide                 { ids }: deleted for this person alone
  *   POST   /api/team-chat/forward              { ids, rooms, people }
  *   GET    /api/team-chat/files/<id>
+ *   Calls: team-calls.js. `ring`, in the first two answers, is the call that rings for this person.
  */
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
@@ -38,6 +39,7 @@ import { USER_PHOTO, colleagues } from './people.js';
 import { samePerson } from './one-login.js';
 import { pushToTeam } from './push.js';
 import { presignUrl, s3Bucket, s3Config, s3EnsureCors, s3Request } from './s3.js';
+import { CALL_OF, callsRoute, ringing, startCall } from './team-calls.js';
 import { WEBSITE_MAILBOX, currentAccount } from './webmail.js';
 
 /** @typedef {{ key: string, keys: string[], admin: boolean }} Me `keys`: every key this person may have written with */
@@ -74,7 +76,7 @@ const SHOWN = /** @type {Record<string, (b: Buffer) => boolean>} */ ({
 
 const low = (/** @type {unknown} */ s) => str(s).trim().toLowerCase();
 const clean = (/** @type {unknown} */ v, /** @type {number} */ n) => [...str(v).trim()].slice(0, n).join('');
-const NEXT_REV = "nextval('team_chat_rev')";
+export const NEXT_REV = "nextval('team_chat_rev')";
 
 /* ============================================================ people */
 
@@ -143,7 +145,7 @@ async function seen(me, room) {
 /* ============================================================ rooms */
 
 /** Rooms this person may open: SQL condition on `r`, with their keys as parameter $1. */
-const MINE = `(r.kind = 'public' OR EXISTS (SELECT 1 FROM team_chat_members x WHERE x.room_id = r.id AND x.person = ANY($1)))`;
+export const MINE = `(r.kind = 'public' OR EXISTS (SELECT 1 FROM team_chat_members x WHERE x.room_id = r.id AND x.person = ANY($1)))`;
 /** Messages `m` this person has not deleted for themselves, with their keys as parameter $1. */
 const KEPT = `NOT EXISTS (SELECT 1 FROM team_chat_marks k WHERE k.message_id = m.id AND k.person = ANY($1) AND k.hidden)
   AND m.id > COALESCE((SELECT MAX(cleared) FROM team_chat_members x WHERE x.room_id = m.room_id AND x.person = ANY($1)), 0)`;
@@ -152,18 +154,19 @@ const NEW = `m.room_id = r.id AND NOT m.deleted AND NOT (m.person = ANY($1)) AND
 const UNREAD = `GREATEST((SELECT COUNT(*) FROM team_chat_messages m WHERE ${NEW}), (SELECT COUNT(*) FROM team_chat_members x WHERE x.room_id = r.id AND x.person = ($1::text[])[1] AND x.marked))`;
 
 /** @param {Me} me @param {string | undefined} id */
-async function roomOf(me, id) {
+export async function roomOf(me, id) {
   const r = /^\d{1,9}$/.test(id || '') ? await one(`SELECT r.* FROM team_chat_rooms r WHERE r.id = $2 AND ${MINE}`, [me.keys, Number(id)]) : null;
   if (!r) fail(404, 'not_found');
   return r;
 }
 
-/** Needs the keys of the reader as $1. */
-const FIELDS = `m.id, m.rev, m.room_id, m.person, m.body, m.parent_id, m.at, m.edited, m.deleted, m.forwarded, m.pinned_at, m.file_id, f.name AS file_name, f.mime AS file_mime, f.size AS file_size, f.seconds AS file_seconds,
+/** Needs the keys of the reader as $1. A function: team-calls.js and this file read each other. */
+const FIELDS = () => `m.id, m.rev, m.room_id, m.person, m.body, m.parent_id, m.at, m.edited, m.deleted, m.forwarded, m.pinned_at, m.file_id, f.name AS file_name, f.mime AS file_mime, f.size AS file_size, f.seconds AS file_seconds,
   EXISTS (SELECT 1 FROM team_chat_marks k WHERE k.message_id = m.id AND k.person = ANY($1) AND k.starred > 0) AS starred,
   (SELECT json_build_object('id', q.id, 'person', q.person, 'body', CASE WHEN q.deleted THEN '' ELSE LEFT(q.body, 300) END, 'deleted', q.deleted, 'file', CASE WHEN qf.id IS NULL THEN NULL ELSE json_build_object('id', qf.id, 'name', qf.name, 'mime', qf.mime) END)
      FROM team_chat_messages q LEFT JOIN team_chat_files qf ON qf.id = q.file_id WHERE q.id = m.quote_id) AS quote,
   (SELECT json_agg(json_build_array(x.emoji, x.person) ORDER BY x.id) FROM team_chat_reactions x WHERE x.message_id = m.id) AS reactions,
+  ${CALL_OF} AS call,
   (SELECT json_agg(a.person ORDER BY a.id) FROM team_chat_messages a WHERE a.parent_id = m.id AND NOT a.deleted) AS answers`;
 const FROM = 'FROM team_chat_messages m LEFT JOIN team_chat_files f ON f.id = m.file_id';
 
@@ -182,6 +185,7 @@ const messageOut = (/** @type {any} */ m) => ({
   pinned: m.deleted ? 0 : Number(m.pinned_at),
   starred: m.starred && !m.deleted,
   file: m.file_id && !m.deleted ? { id: m.file_id, name: m.file_name, mime: m.file_mime, size: m.file_size, seconds: m.file_seconds } : null,
+  call: m.deleted ? null : m.call,
   reactions: m.deleted ? [] : m.reactions || [],
   answers: m.answers || [],
 });
@@ -195,9 +199,9 @@ async function roomList(me) {
           AND (m.body LIKE '%<@all>%' OR EXISTS (SELECT 1 FROM unnest($1::text[]) k WHERE POSITION('<@' || k || '>' IN m.body) > 0))) AS mentions,
         COALESCE(${mine('BOOL_OR(muted)')}, false) AS muted, COALESCE(${mine('BOOL_OR(archived)')}, false) AS archived, COALESCE(${mine('MAX(pinned_at)')}, 0) AS pinned, COALESCE(${mine('MAX(cleared)')}, 0) AS cleared,
         (SELECT json_agg(x.person) FROM team_chat_members x WHERE x.room_id = r.id) AS members,
-        l.id AS last_id, l.person AS last_person, l.body AS last_body, l.at AS last_at, l.deleted AS last_deleted, f.mime AS last_mime, f.name AS last_file
+        l.id AS last_id, l.person AS last_person, l.body AS last_body, l.at AS last_at, l.deleted AS last_deleted, f.mime AS last_mime, f.name AS last_file, l.call AS last_call
        FROM team_chat_rooms r
-       LEFT JOIN LATERAL (SELECT * FROM team_chat_messages m WHERE m.room_id = r.id AND ${KEPT} ORDER BY m.id DESC LIMIT 1) l ON true
+       LEFT JOIN LATERAL (SELECT m.*, ${CALL_OF} AS call FROM team_chat_messages m WHERE m.room_id = r.id AND ${KEPT} ORDER BY m.id DESC LIMIT 1) l ON true
        LEFT JOIN team_chat_files f ON f.id = l.file_id
       WHERE ${MINE} ORDER BY COALESCE(l.at, r.at) DESC`,
     [me.keys],
@@ -216,7 +220,7 @@ async function roomList(me) {
     // Deleted by this person, and nobody has written since.
     gone: r.kind === 'direct' && r.cleared > 0 && !r.last_id,
     members: r.kind === 'public' ? [] : r.members || [],
-    last: r.last_id ? { id: r.last_id, person: r.last_person, body: r.last_body, at: Number(r.last_at), mime: r.last_mime || '', file: r.last_file || '', deleted: r.last_deleted } : null,
+    last: r.last_id ? { id: r.last_id, person: r.last_person, body: r.last_body, at: Number(r.last_at), mime: r.last_mime || '', file: r.last_file || '', call: r.last_deleted ? null : r.last_call, deleted: r.last_deleted } : null,
   }));
 }
 
@@ -333,12 +337,12 @@ async function messageOf(me, id) {
   if (!m) fail(404, 'not_found');
   return m;
 }
-const again = async (/** @type {Me} */ me, /** @type {number} */ id) => messageOut(await one(`SELECT ${FIELDS} ${FROM} WHERE m.id = $2`, [me.keys, id]));
+const again = async (/** @type {Me} */ me, /** @type {number} */ id) => messageOut(await one(`SELECT ${FIELDS()} ${FROM} WHERE m.id = $2`, [me.keys, id]));
 /** Numbers of messages sent by the page. @param {unknown} input @param {number} max */
 const idsOf = (input, max) => [...new Set((Array.isArray(input) ? input : []).map(Number))].filter((n) => Number.isInteger(n) && n > 0 && n < 2 ** 31).slice(0, max);
 
 /** @param {Me} me @param {any} room @param {{ body: string, parent?: number | null, quote?: number | null, file?: { id: number, name: string, mime: string } | null, forwarded?: boolean, quiet?: boolean }} m */
-async function write(me, room, m) {
+export async function write(me, room, m) {
   const made = await one(
     `INSERT INTO team_chat_messages (room_id, person, body, parent_id, quote_id, file_id, forwarded, at, rev) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, ${NEXT_REV}) RETURNING *`,
     [room.id, me.key, m.body, m.parent ?? null, m.quote ?? null, m.file?.id ?? null, !!m.forwarded, Date.now()],
@@ -367,10 +371,10 @@ export async function teamChatRoute(req, res, seg, method) {
   if (method === 'GET' && !what) {
     const open = str(queryOf(req).room);
     await seen(me, /^\d{1,9}$/.test(open) ? Number(open) : 0);
-    const [people, list, state] = await Promise.all([directory(), roomList(me), rows('SELECT person, at FROM team_chat_seen')]);
+    const [people, list, state, ring] = await Promise.all([directory(), roomList(me), rows('SELECT person, at FROM team_chat_seen'), ringing(me)]);
     const now = Date.now();
     const at = (/** @type {Person} */ p) => Math.max(0, ...state.filter((s) => p.keys.includes(s.person)).map((s) => Number(s.at)));
-    return sendJson(res, 200, { me: me.key, admin: me.admin, people: people.map((p) => ({ ...p, seen: at(p), online: now - at(p) < ONLINE_MS })), rooms: list });
+    return sendJson(res, 200, { me: me.key, admin: me.admin, people: people.map((p) => ({ ...p, seen: at(p), online: now - at(p) < ONLINE_MS })), rooms: list, ring });
   }
   if (method === 'GET' && what === 'summary') {
     // Asked by the other pages: the person is there, with no room open.
@@ -379,7 +383,7 @@ export async function teamChatRoute(req, res, seg, method) {
       `SELECT COALESCE(SUM(${UNREAD}), 0) AS unread FROM team_chat_rooms r WHERE ${MINE} AND NOT EXISTS (SELECT 1 FROM team_chat_members x WHERE x.room_id = r.id AND x.person = ANY($1) AND x.muted)`,
       [me.keys],
     );
-    return sendJson(res, 200, { unread: Number(r.unread) });
+    return sendJson(res, 200, { unread: Number(r.unread), ring: await ringing(me) });
   }
 
   if (what === 'files' && method === 'GET') {
@@ -424,7 +428,7 @@ export async function teamChatRoute(req, res, seg, method) {
     if (what === 'search' && words.length < 2) return sendJson(res, 200, { items: [] });
     const like = `%${words.replace(/[\\%_]/g, '\\$&')}%`;
     const list = await rows(
-      `SELECT ${FIELDS} ${FROM} JOIN team_chat_rooms r ON r.id = m.room_id WHERE NOT m.deleted AND ($2 = 0 OR m.room_id = $2) AND ${MINE} AND ${KEPT}
+      `SELECT ${FIELDS()} ${FROM} JOIN team_chat_rooms r ON r.id = m.room_id WHERE NOT m.deleted AND ($2 = 0 OR m.room_id = $2) AND ${MINE} AND ${KEPT}
         AND ${what === 'search' ? '(m.body ILIKE $3 OR (f.name ILIKE $3 AND f.seconds = 0))' : `$3 <> '' AND EXISTS (SELECT 1 FROM team_chat_marks k WHERE k.message_id = m.id AND k.person = ANY($1) AND k.starred > 0)`} ORDER BY m.id DESC LIMIT ${what === 'search' ? 80 : 300}`,
       [me.keys, room, like],
     );
@@ -432,6 +436,8 @@ export async function teamChatRoute(req, res, seg, method) {
   }
 
   const input = method === 'GET' ? {} : await jsonBody(req);
+
+  if (what === 'calls') return callsRoute(res, me, id, sub, method, input);
 
   if (what === 'hide' && method === 'POST') {
     await query(
@@ -445,7 +451,7 @@ export async function teamChatRoute(req, res, seg, method) {
   if (what === 'forward' && method === 'POST') {
     if (!(await rateLimit('team_chat_forward', me.key, 20, 60))) fail(429, 'too_many_requests');
     const list = await rows(
-      `SELECT m.body, m.person, m.forwarded, f.id AS file_id, f.name AS file_name, f.mime AS file_mime FROM team_chat_messages m JOIN team_chat_rooms r ON r.id = m.room_id LEFT JOIN team_chat_files f ON f.id = m.file_id WHERE m.id = ANY($2) AND NOT m.deleted AND ${MINE} AND ${KEPT} ORDER BY m.id`,
+      `SELECT m.body, m.person, m.forwarded, f.id AS file_id, f.name AS file_name, f.mime AS file_mime FROM team_chat_messages m JOIN team_chat_rooms r ON r.id = m.room_id LEFT JOIN team_chat_files f ON f.id = m.file_id WHERE m.id = ANY($2) AND NOT m.deleted AND (m.body <> '' OR m.file_id IS NOT NULL) AND ${MINE} AND ${KEPT} ORDER BY m.id`,
       [me.keys, idsOf(input.ids, 30)],
     );
     const people = await directory();
@@ -523,6 +529,7 @@ export async function teamChatRoute(req, res, seg, method) {
       await dropFiles(files.map((f) => f.id));
       return sendJson(res, 200, { ok: true });
     }
+    if (sub === 'call' && method === 'POST') return startCall(res, me, room, input);
     if (sub === 'typing' && method === 'POST') {
       const now = Date.now();
       await query('INSERT INTO team_chat_seen (person, at, room_id, typing) VALUES ($1, $2, $3, $2) ON CONFLICT (person) DO UPDATE SET at = $2, room_id = $3, typing = $2', [me.key, now, room.id]);
@@ -546,7 +553,7 @@ export async function teamChatRoute(req, res, seg, method) {
       return sendJson(res, 200, { key, url: presignUrl(cfg, { method: 'PUT', bucket, key, contentType, expires: 900 }), headers: { 'Content-Type': contentType } });
     }
     if (sub === 'media' && method === 'GET') {
-      const list = await rows(`SELECT ${FIELDS} ${FROM} WHERE m.room_id = $2 AND NOT m.deleted AND ${KEPT} AND ((m.file_id IS NOT NULL AND f.seconds = 0) OR m.body ~ 'https?://') ORDER BY m.id DESC LIMIT 600`, [me.keys, room.id]);
+      const list = await rows(`SELECT ${FIELDS()} ${FROM} WHERE m.room_id = $2 AND NOT m.deleted AND ${KEPT} AND ((m.file_id IS NOT NULL AND f.seconds = 0) OR m.body ~ 'https?://') ORDER BY m.id DESC LIMIT 600`, [me.keys, room.id]);
       return sendJson(res, 200, { items: list.map(messageOut) });
     }
     if (sub === 'read' && method === 'POST') {
@@ -564,24 +571,26 @@ export async function teamChatRoute(req, res, seg, method) {
       const thread = n(q.thread);
       const before = n(q.before);
       await seen(me, room.id);
+      // A call that has just ended here: its line changes.
+      if (str(q.since)) await ringing(me);
       const reads = (await rows('SELECT person, last_read FROM team_chat_members WHERE room_id = $1', [room.id])).map((r) => [r.person, r.last_read]);
       const typing = (await rows('SELECT person FROM team_chat_seen WHERE room_id = $1 AND typing > $2 AND NOT (person = ANY($3))', [room.id, Date.now() - TYPING_MS, me.keys])).map((r) => r.person);
       if (str(q.since)) {
         // Changes of the whole room, its threads included. Numbers may be written out of order: the page asks again for the last ones.
-        const list = await rows(`SELECT ${FIELDS} ${FROM} WHERE m.room_id = $2 AND m.rev > $3 AND ${KEPT} ORDER BY m.rev LIMIT 300`, [me.keys, room.id, n(q.since)]);
+        const list = await rows(`SELECT ${FIELDS()} ${FROM} WHERE m.room_id = $2 AND m.rev > $3 AND ${KEPT} ORDER BY m.rev LIMIT 300`, [me.keys, room.id, n(q.since)]);
         return sendJson(res, 200, { items: list.map(messageOut), reads, typing });
       }
       if (thread) {
-        const list = await rows(`SELECT ${FIELDS} ${FROM} WHERE m.room_id = $2 AND (m.id = $3 OR m.parent_id = $3) AND ${KEPT} ORDER BY m.id LIMIT 500`, [me.keys, room.id, thread]);
+        const list = await rows(`SELECT ${FIELDS()} ${FROM} WHERE m.room_id = $2 AND (m.id = $3 OR m.parent_id = $3) AND ${KEPT} ORDER BY m.id LIMIT 500`, [me.keys, room.id, thread]);
         return sendJson(res, 200, { items: list.map(messageOut), reads });
       }
       const older = `m.room_id = $2 AND m.parent_id IS NULL AND ($3 = 0 OR m.id < $3) AND ${KEPT}`;
       // To an old message that somebody wants to see: everything down to it, and a little before.
       const from = n(q.from);
       const many = from ? Math.min(3000, PAGE + Number((await one(`SELECT COUNT(*) AS n FROM team_chat_messages m WHERE ${older} AND m.id >= $4`, [me.keys, room.id, before, from])).n)) : PAGE;
-      const list = await rows(`SELECT ${FIELDS} ${FROM} WHERE ${older} ORDER BY m.id DESC LIMIT ${many + 1}`, [me.keys, room.id, before]);
+      const list = await rows(`SELECT ${FIELDS()} ${FROM} WHERE ${older} ORDER BY m.id DESC LIMIT ${many + 1}`, [me.keys, room.id, before]);
       const rev = await one('SELECT COALESCE(MAX(rev), 0) AS rev, COALESCE(MAX(id), 0) AS last FROM team_chat_messages WHERE room_id = $1', [room.id]);
-      const pins = before ? [] : await rows(`SELECT ${FIELDS} ${FROM} WHERE m.room_id = $2 AND m.pinned_at > 0 AND NOT m.deleted AND ${KEPT} ORDER BY m.id`, [me.keys, room.id]);
+      const pins = before ? [] : await rows(`SELECT ${FIELDS()} ${FROM} WHERE m.room_id = $2 AND m.pinned_at > 0 AND NOT m.deleted AND ${KEPT} ORDER BY m.id`, [me.keys, room.id]);
       return sendJson(res, 200, { items: list.slice(0, many).reverse().map(messageOut), more: list.length > many, rev: Number(rev.rev), last: rev.last, reads, typing, pins: pins.map(messageOut) });
     }
     if (sub === 'messages' && method === 'POST') {

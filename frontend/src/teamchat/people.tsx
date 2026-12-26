@@ -3,7 +3,7 @@ import { tr, uiLang, uiLocale } from "../admin/i18n";
 import { Icon } from "../admin/icons";
 import { Avatar } from "../admin/security-ui";
 import { cn } from "../lib/utils";
-import type { Person, Room, Team } from "./types";
+import type { Call, Person, Room, Team } from "./types";
 
 export const personOf = (team: Team, key: string) => team.people.find((p) => p.keys.includes(key));
 export const nameOf = (team: Team, key: string) => personOf(team, key)?.name ?? tr("Ancien membre");
@@ -118,6 +118,25 @@ export function Rich({ team, body }: { team: Team; body: string }): ReactNode {
       </bdi>
     );
   });
+}
+
+/** What a call became, as the person who reads sees it. `lost`: they did not answer. */
+export function callWord(c: Call, mine: boolean) {
+  const lost = !mine && ["missed", "cancelled"].includes(c.status);
+  const two = (n: number) => String(Math.floor(n)).padStart(2, "0");
+  const time = `${c.seconds >= 3600 ? `${Math.floor(c.seconds / 3600)}:${two((c.seconds / 60) % 60)}` : Math.floor(c.seconds / 60)}:${two(c.seconds % 60)}`;
+  return {
+    lost,
+    title: tr(lost ? (c.video ? "Appel vidéo manqué" : "Appel audio manqué") : c.video ? "Appel vidéo" : "Appel audio"),
+    note:
+      c.status === "ringing" ? tr(mine ? "Ça sonne…" : "Appel entrant…")
+      : c.status === "live" ? tr("Appel en cours")
+      : c.status === "ended" ? time
+      : mine ? tr(c.status === "missed" ? "Pas de réponse" : c.status === "declined" ? "Refusé" : "Annulé")
+      : tr("Touchez pour rappeler"),
+    /** It goes on: the way in. */
+    join: c.status === "live" || (c.status === "ringing" && !mine),
+  };
 }
 
 /** What a file is, in a word, with its sign: under a name in the list, in an answer. */

@@ -1,3 +1,5 @@
+import type { Ring } from "../lib/ring";
+
 /** Chat between colleagues; shapes of api/_lib/team-chat.js. */
 export type Person = {
   key: string;
@@ -29,8 +31,10 @@ export type Room = {
   /** Deleted by this person, and nobody has written since. */
   gone: boolean;
   members: string[];
-  last: { id: number; person: string; body: string; at: number; mime: string; file: string; deleted: boolean } | null;
+  last: { id: number; person: string; body: string; at: number; mime: string; file: string; call: Call | null; deleted: boolean } | null;
 };
+/** A call and what became of it (api/_lib/team-calls.js). `people`: who took part. */
+export type Call = { id: number; video: boolean; status: "ringing" | "live" | "ended" | "missed" | "cancelled" | "declined"; people: string[]; seconds: number };
 export type ChatFile = { id: number; name: string; mime: string; size: number; seconds: number };
 export type Message = {
   id: number;
@@ -49,11 +53,12 @@ export type Message = {
   /** For the reader alone. */
   starred: boolean;
   file: ChatFile | null;
+  call: Call | null;
   reactions: [emoji: string, person: string][];
   /** Who answered, one entry per answer. */
   answers: string[];
 };
-export type Team = { me: string; admin: boolean; people: Person[]; rooms: Room[] };
+export type Team = { me: string; admin: boolean; people: Person[]; rooms: Room[]; ring: Ring | null };
 /** A file is sent in the request (`data`), or before it when it is too large (`blob`). `url`: its picture on this device. */
 export type OutFile = { name: string; mime: string; data?: string; blob?: Blob; seconds?: number; url?: string };
 export type Outgoing = { body: string; file?: OutFile };
