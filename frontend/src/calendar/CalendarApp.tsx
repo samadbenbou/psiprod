@@ -376,6 +376,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         header={(openMenu) => (
           <SuiteHeader
             onMenu={openMenu}
+            bare={simple}
             reading={inYears}
             cta={view === "tasks" ? {
               label: t("New task"),

@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
-import { applyUiLang, tr, uiLocale, useUiLang } from "../admin/i18n";
+import { applyUiLang, tr, uiLang, uiLocale, useUiLang } from "../admin/i18n";
 import { Icon } from "../admin/icons";
 import { useTheme } from "../admin/theme";
-import { FeedbackProvider, SearchInput, Spinner, useFeedback } from "../admin/ui";
+import { FeedbackProvider, Spinner, useFeedback } from "../admin/ui";
 import { Logo, LogoMark } from "../components/Logo";
+import { ClearSearch } from "../components/ClearSearch";
 import { phoneBarCls } from "../components/PhoneBar";
 import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
@@ -209,6 +210,17 @@ function Chats({ team, open, onRoom, onPerson, q, filter }: { team: Team; open?:
   );
 }
 
+/** Long round search, as at the top of Mail (components/PhoneBar.tsx). */
+function Search({ value, onChange, className }: { value: string; onChange: (v: string) => void; className: string }) {
+  return (
+    <label className={cn("flex min-w-0 flex-1 items-center rounded-full bg-fg/[0.08] ps-4 pe-1.5 text-fg/65 focus-within:ring-2 focus-within:ring-brand", className)}>
+      <Icon name="search" className="h-[18px] w-[18px] shrink-0" />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={tr("Rechercher")} aria-label={tr("Rechercher")} className="h-full min-w-0 flex-1 bg-transparent px-3 text-base text-fg outline-none placeholder:text-fg/65 lg:text-sm" />
+      <ClearSearch value={value} onClear={() => onChange("")} lang={uiLang()} className="h-9 w-9" />
+    </label>
+  );
+}
+
 const newChatCls = "grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-white active:bg-brand-600";
 
 function Count({ room }: { room: Room }) {
@@ -257,7 +269,7 @@ function SideList({ team, open, onRoom, onPerson, onMessage }: ListProps) {
         ))}
       </nav>
       <div className="flex items-center gap-2 px-3 pb-3">
-        <SearchInput value={q} onChange={setQ} placeholder={tr("Rechercher…")} aria-label={tr("Rechercher")} className="flex-1" />
+        <Search value={q} onChange={setQ} className="h-10" />
         <button type="button" onClick={onMessage} aria-label={tr("Nouveau message")} title={tr("Nouveau message")} className={newChatCls}>
           <Icon name="plus" className="h-5 w-5" />
         </button>
@@ -287,8 +299,8 @@ function PhoneList({ team, onRoom, onPerson, onMessage, hidden }: ListProps & { 
               <LogoMark className="h-7 w-7" />
             </Go>
           )}
-          <SearchInput value={q} onChange={setQ} placeholder={tr("Rechercher")} aria-label={tr("Rechercher")} className="flex-1 [&>svg]:start-4 [&>svg]:h-[18px] [&>svg]:w-[18px]" inputClassName="h-11 rounded-full border-transparent bg-fg/[0.08] ps-11 text-base" />
-          <button type="button" onClick={onMessage} aria-label={tr("Nouveau message")} className={cn(newChatCls, "h-11 w-11")}>
+          <Search value={q} onChange={setQ} className="h-12" />
+          <button type="button" onClick={onMessage} aria-label={tr("Nouveau message")} className={cn(newChatCls, "h-12 w-12")}>
             <Icon name="plus" className="h-6 w-6" />
           </button>
         </div>
