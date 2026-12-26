@@ -4,6 +4,7 @@ export const useSuiteT = translator({
   Mail: ["Mail", "البريد"],
   Calendar: ["Agenda", "التقويم"],
   "Team chat": ["Chat de l'équipe", "دردشة الفريق"],
+  "Video meetings": ["Réunions vidéo", "اجتماعات الفيديو"],
   Contacts: ["Contacts", "جهات الاتصال"],
   Close: ["Fermer", "إغلاق"],
   Cancel: ["Annuler", "إلغاء"],

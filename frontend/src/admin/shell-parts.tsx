@@ -8,11 +8,11 @@ import { inApp } from "../lib/app-mode";
 import { cn, menuLine } from "../lib/utils";
 import { useAdmin } from "./context";
 import { tr, uiLang } from "./i18n";
-import { isOutside, NAV, QUICK_CREATE, searchNav } from "./nav";
+import { isAlone, isOutside, NAV, QUICK_CREATE, searchNav } from "./nav";
 import { Icon } from "./ui";
 
 /** Opens a page of the searches; on the web, those outside of the admin are loaded. */
-export const openPage = (navigate: (to: string) => unknown, to: string) => void (!inApp && isOutside(to) ? window.location.assign(to) : navigate(to));
+export const openPage = (navigate: (to: string) => unknown, to: string) => void (isAlone(to) || (!inApp && isOutside(to)) ? window.location.assign(to) : navigate(to));
 
 /** Nav groups filtered by role and by the modules the API implements. */
 export function useVisibleNav() {

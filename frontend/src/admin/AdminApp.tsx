@@ -33,7 +33,7 @@ import { CHAT_ROUTES } from "./chat/routes";
 import { CRM_ROUTES } from "./crm/routes";
 import { QR_ROUTES } from "./qr/routes";
 import { SOCIAL_ROUTES } from "./social/routes";
-import { isOutside, NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
+import { isAlone, isOutside, NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
 import { CommandPalette, CreateMenu, openPage, useSearchEntries, useVisibleNav } from "./shell-parts";
 import { Dashboard } from "./DashboardPage";
 import { LoginPage } from "./LoginPage";
@@ -78,7 +78,7 @@ function NavRow({ it, collapsed, picked, onNavigate }: { it: NavItem; collapsed:
   return (
     <Link
       to={it.to}
-      reloadDocument={!inApp && isOutside(it.to)}
+      reloadDocument={isAlone(it.to) || (!inApp && isOutside(it.to))}
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       title={collapsed ? [tr(it.label), waiting].filter(Boolean).join(" · ") : waiting}

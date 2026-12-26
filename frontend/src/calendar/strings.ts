@@ -89,7 +89,6 @@ export const useT = translator({
   "New meeting": ["Nouvelle réunion", "اجتماع جديد"],
   "New task": ["Nouvelle tâche", "مهمة جديدة"],
   "On your calendar": ["Dans votre calendrier", "في تقويمك"],
-  "With guests and a Google Meet link": ["Avec des invités et un lien Google Meet", "مع مدعوين ورابط Google Meet"],
   "With guests and a video link": ["Avec des invités et un lien vidéo", "مع مدعوين ورابط فيديو"],
   "For you or for the team, with a checklist": ["Pour vous ou pour l’équipe, avec une checklist", "لك أو للفريق، مع قائمة خطوات"],
   "To do, with a checklist": ["À faire, avec une checklist", "عمل للإنجاز مع قائمة خطوات"],
@@ -216,7 +215,6 @@ export const useT = translator({
   Location: ["Lieu", "المكان"],
   "Video call": ["Appel vidéo", "مكالمة فيديو"],
   "Video call link": ["Lien de l’appel vidéo", "رابط مكالمة الفيديو"],
-  "A link is created when you save": ["Un lien est créé à l’enregistrement", "يتم إنشاء رابط عند الحفظ"],
   "Add link": ["Ajouter un lien", "إضافة رابط"],
   Remove: ["Retirer", "إزالة"],
   "Rooms and equipment": ["Salles et matériel", "القاعات والمعدات"],
@@ -287,7 +285,7 @@ export const useT = translator({
 
   // Google account
   "PSIPROD Google account": ["Compte Google de PSIPROD", "حساب Google الخاص بـ PSIPROD"],
-  "New video call links are created on Google Meet from this account, and its Google Calendar is shown here.": ["Les nouveaux liens d’appel vidéo sont créés sur Google Meet avec ce compte, et son Google Agenda s’affiche ici.", "يتم إنشاء روابط المكالمات الجديدة على Google Meet من هذا الحساب، ويظهر تقويم Google الخاص به هنا."],
+  "Google Meet links are created from this account when you ask for one, and its Google Calendar is shown here.": ["Les liens Google Meet sont créés avec ce compte quand vous en demandez un, et son Google Agenda s’affiche ici.", "يتم إنشاء روابط Google Meet من هذا الحساب عندما تطلبها، ويظهر تقويم Google الخاص به هنا."],
   "Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel first. The steps are in docs/VERCEL-SETUP.md.": ["Ajoutez d’abord GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET dans Vercel. Les étapes sont dans docs/VERCEL-SETUP.md.", "أضف أولا GOOGLE_CLIENT_ID وGOOGLE_CLIENT_SECRET في Vercel. الخطوات في docs/VERCEL-SETUP.md."],
   "Connect Google": ["Connecter Google", "ربط Google"],
   "Connect again": ["Reconnecter", "إعادة الربط"],
@@ -303,6 +301,9 @@ export const useT = translator({
   "Google could not be connected. Try again.": ["Google n’a pas pu être connecté. Réessayez.", "تعذر ربط Google. أعد المحاولة."],
   "Google did not answer. Please try again.": ["Google n’a pas répondu. Réessayez.", "لم يستجب Google. أعد المحاولة."],
   "A Google Meet link is created when you save": ["Un lien Google Meet est créé à l’enregistrement", "يتم إنشاء رابط Google Meet عند الحفظ"],
+  "A PSIPROD Meet link is created when you save": ["Un lien PSIPROD Meet est créé à l’enregistrement", "يتم إنشاء رابط PSIPROD Meet عند الحفظ"],
+  "Use Google Meet instead": ["Utiliser plutôt Google Meet", "استعمال Google Meet بدلا منه"],
+  "Use PSIPROD Meet instead": ["Utiliser plutôt PSIPROD Meet", "استعمال PSIPROD Meet بدلا منه"],
   "Open in Google Calendar": ["Ouvrir dans Google Agenda", "فتح في تقويم Google"],
 
   // Settings and rooms
@@ -313,7 +314,7 @@ export const useT = translator({
   "Working day starts at": ["Début de la journée de travail", "بداية يوم العمل"],
   "Working day ends at": ["Fin de la journée de travail", "نهاية يوم العمل"],
   "My video call link": ["Mon lien d’appel vidéo", "رابط مكالماتي المرئية"],
-  "Your permanent Zoom, Meet or Teams link. Without it, a new link is created for each call.": ["Votre lien permanent Zoom, Meet ou Teams. Sans lui, un nouveau lien est créé pour chaque appel.", "رابطك الدائم على Zoom أو Meet أو Teams. بدونه يتم إنشاء رابط جديد لكل مكالمة."],
+  "Your permanent Zoom, Meet or Teams link. Without it, each call has its own PSIPROD Meet link.": ["Votre lien permanent Zoom, Meet ou Teams. Sans lui, chaque appel a son propre lien PSIPROD Meet.", "رابطك الدائم على Zoom أو Meet أو Teams. بدونه يكون لكل مكالمة رابط PSIPROD Meet خاص بها."],
   "Reminders of new events": ["Rappels des nouveaux événements", "تذكيرات الأحداث الجديدة"],
   "Notifications on this device": ["Notifications sur cet appareil", "الإشعارات على هذا الجهاز"],
   "Reminders appear while the calendar is open in a tab.": ["Les rappels s’affichent quand le calendrier est ouvert dans un onglet.", "تظهر التذكيرات عندما يكون التقويم مفتوحا في علامة تبويب."],

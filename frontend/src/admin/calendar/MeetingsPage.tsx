@@ -454,7 +454,7 @@ function MeetingModal({ meeting, setup, onClose, onSaved }: { meeting: Partial<M
             </Select>
           </Field>
           {f.where === "video" ? (
-            <Field label={tr("Lien vidéo")} hint={tr("Vide : un lien est créé automatiquement.")} htmlFor="mt-video">
+            <Field label={tr("Lien vidéo")} hint={tr("Vide : un lien PSIPROD Meet est créé automatiquement.")} htmlFor="mt-video">
               <Input id="mt-video" value={f.video} onChange={(e) => set({ video: e.target.value })} placeholder="https://" dir="ltr" />
             </Field>
           ) : (

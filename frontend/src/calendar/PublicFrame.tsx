@@ -41,7 +41,7 @@ export function PublicFrame({ children, preferred }: { children: ReactNode; pref
   return (
     <LangProvider value={lang}>
       <div className="flex min-h-dvh flex-col bg-canvas text-fg">
-        <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6">
           <a href="https://psiprod.com" aria-label="PSIPROD">
             <Logo className="h-9 w-auto text-fg" />
           </a>

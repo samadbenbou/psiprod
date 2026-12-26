@@ -171,10 +171,27 @@ signed in on `mail.psiprod.com` signs in once more on `calendar.psiprod.com`.
   calendar. Two-way CalDAV is not included.
 - **Client meetings** are in **/admin → Rendez-vous**: the shared "Client meetings" calendar, meetings linked to a client and
   bookings. Personal events are never shown there.
-- **Video links** created automatically are Google Meet links once the Google account below is connected. Before that they
-  are rooms on meet.jit.si, where the first person may have to sign in. A permanent link can also be saved in the
-  calendar settings.
+- **Video links** created automatically are rooms of PSIPROD Meet (below). A Google Meet link can be chosen instead once the
+  Google account is connected, and a permanent link can be saved in the calendar settings.
 - Dates of Moroccan religious holidays are estimates.
+
+### PSIPROD Meet: video meetings
+
+Meetings at `/meet/<code>`, without Google Meet: camera, microphone, screen, messages, a waiting room for clients (they need no
+account), and a report in points at the end (PDF, French, English, Arabic). The person who creates the meeting is its organiser.
+
+- **Nothing to set in Vercel.** The rooms are a Cloudflare Worker, `psiprod-meet` (`cloudflare/meet-worker.js`), on PSIPROD's
+  account. It accepts only the production site (Vercel's identity token), so meetings do not open on previews.
+- Sound and pictures go through **Cloudflare Realtime** (an SFU app and a TURN key, both named `psiprod-meet`). Free up to
+  1,000 GB a month, then $0.05 per GB. Two people with their cameras use about 1 GB an hour, five people about 4 to 7 GB.
+- What is said is written down by each person's own browser (Chrome and Edge on a computer: the recognition of Google or
+  Microsoft), or by the free AI (Whisper, about 47 neurons a minute of speech, from the 10,000 free ones of the day). It is
+  weak in Darija: the report keeps the words so that they can be checked. The team can turn it off in the room.
+- What was said stays 30 days on Cloudflare, and with the report in the database. The sound and the picture are not recorded.
+- To deploy the Worker again after a change: `npx wrangler deploy --config cloudflare/meet.jsonc` (the secrets `SFU_APP`,
+  `SFU_SECRET`, `TURN_KEY` and `TURN_SECRET` stay). For another Worker, in tests: `MEET_WORKER_URL` and `MEET_WORKER_TOKEN`
+  on the site, the same token as `SITE_TOKEN` in the Worker.
+- The team chat makes its calls with `createCall`, `callState` and `endCall` (`api/_lib/meet.js`).
 
 ### Google account: Meet links and Google Calendar
 
@@ -271,6 +288,7 @@ Tokens are encrypted with the session secret: after changing `SESSION_SECRET`, c
 | `/book/<name>` | Booking link: a client chooses a free time |
 | `/booking/<token>` | The client's own booking: move or cancel |
 | `/rsvp/<token>` | Answer to an invitation |
+| `/meet/<code>` | Video meeting (PSIPROD Meet) |
 | `/api/media/f/<file>` | Files stored in the S3-compatible storage |
 
 These pages are never indexed by search engines (`X-Robots-Tag: noindex`).

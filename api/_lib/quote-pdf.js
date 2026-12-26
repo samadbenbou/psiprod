@@ -4,9 +4,9 @@
  * Same content and figures as frontend/src/admin/biz/DocumentView.tsx, which stays the reference layout: the admin, the
  * share page and its download button use that one. The authenticity QR is only on the shared page.
  */
-import fs from 'node:fs';
 import { computeTotals } from './business.js';
 import { str } from './http.js';
+import { ASSETS, textWriter } from './pdf-text.js';
 
 const MM = 72 / 25.4;
 const W = 210 * MM;
@@ -17,16 +17,6 @@ const INNER = W - 2 * PAD;
 const INK = '#111114';
 const MUTED = '#6b6b73';
 const LINE = '#e6e6ea';
-const ARABIC = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFEFF]/;
-
-// One literal URL per file: Vercel's bundler finds the assets by reading these lines.
-const ASSETS = {
-  regular: () => fs.readFileSync(new URL('./assets/ibm-plex-sans-latin-400-normal.woff', import.meta.url)),
-  bold: () => fs.readFileSync(new URL('./assets/ibm-plex-sans-latin-700-normal.woff', import.meta.url)),
-  arRegular: () => fs.readFileSync(new URL('./assets/ibm-plex-sans-arabic-arabic-400-normal.woff', import.meta.url)),
-  arBold: () => fs.readFileSync(new URL('./assets/ibm-plex-sans-arabic-arabic-700-normal.woff', import.meta.url)),
-  logo: () => fs.readFileSync(new URL('./assets/logo.png', import.meta.url)),
-};
 
 const nf = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const amount = (/** @type {number} */ v) => nf.format(v || 0).replace(/[\u202f\u00a0 ]/g, '\u00a0');
@@ -125,69 +115,8 @@ export async function quotePdf({ doc, party, biz, origin }) {
     pdf.on('end', () => resolve(null));
     pdf.on('error', reject);
   });
-  for (const name of /** @type {const} */ (['regular', 'bold', 'arRegular', 'arBold'])) pdf.registerFont(name, /** @type {any} */ (ASSETS[name]()));
 
-  /**
-   * Text with Arabic in it. pdfkit places words from left to right, so each line is laid out here, word by word:
-   * from the right when it starts in Arabic, each word in the font that has its letters.
-   * @param {string} s @param {number} x @param {number} y @param {{ w?: number, size?: number, bold?: boolean, color?: string, align?: string, gap?: number, dry?: boolean }} o
-   */
-  const arabicText = (s, x, y, o) => {
-    const size = o.size || 8.6;
-    const width = o.w ?? INNER;
-    const setFont = (/** @type {string} */ w) => pdf.font(ARABIC.test(w) ? (o.bold ? 'arBold' : 'arRegular') : o.bold ? 'bold' : 'regular').fontSize(size);
-    const measure = (/** @type {string} */ w) => setFont(w).widthOfString(w);
-    const space = size * 0.26;
-    const step = size * 1.5 + (o.gap ?? 1.2);
-    let height = 0;
-    for (const paragraph of s.split('\n')) {
-      /** @type {Array<Array<{ w: string, width: number }>>} */
-      const lines = [[]];
-      let used = 0;
-      for (const w of paragraph.split(/\s+/).filter(Boolean)) {
-        const n = measure(w);
-        if (used && used + space + n > width) {
-          lines.push([]);
-          used = 0;
-        }
-        used += (used ? space : 0) + n;
-        lines[lines.length - 1].push({ w, width: n });
-      }
-      const rtl = ARABIC.test(lines[0][0]?.w || '');
-      for (const line of lines) {
-        const total = line.reduce((sum, p) => sum + p.width, 0) + space * Math.max(0, line.length - 1);
-        let at = x + (o.align === 'right' ? width - total : o.align === 'center' ? (width - total) / 2 : 0);
-        // Neighbouring words of the other direction keep their own order.
-        /** @type {Array<typeof line>} */
-        const runs = [];
-        line.forEach((p, i) => {
-          if (i && ARABIC.test(line[i - 1].w) === ARABIC.test(p.w)) runs[runs.length - 1].push(p);
-          else runs.push([p]);
-        });
-        const ordered = (rtl ? runs.reverse() : runs).flatMap((r) => (ARABIC.test(r[0].w) ? r.reverse() : r));
-        for (const p of ordered) {
-          if (!o.dry) setFont(p.w).fillColor(o.color || INK).text(p.w, at, y + height, { lineBreak: false });
-          at += p.width + space;
-        }
-        height += step;
-      }
-    }
-    return height;
-  };
-  /**
-   * Text block; returns its height.
-   * @param {unknown} value @param {number} x @param {number} y @param {{ w?: number, size?: number, bold?: boolean, color?: string, align?: 'left' | 'right' | 'center', gap?: number, dry?: boolean, spacing?: number }} [o]
-   */
-  const text = (value, x, y, o = {}) => {
-    const s = str(value).replace(/\u202f/g, '\u00a0').trim();
-    if (!s) return 0;
-    if (ARABIC.test(s)) return arabicText(s, x, y, o);
-    pdf.font(o.bold ? 'bold' : 'regular').fontSize(o.size || 8.6).fillColor(o.color || INK);
-    const opts = { width: o.w ?? INNER, align: o.align || 'left', lineGap: o.gap ?? 1.2, characterSpacing: o.spacing || 0 };
-    const h = pdf.heightOfString(s, opts);
-    if (!o.dry) pdf.text(s, x, y, opts);
-    return h;
-  };
+  const text = textWriter(pdf, INNER);
   const rule = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, color = LINE) => pdf.moveTo(x, y).lineTo(x + w, y).lineWidth(0.7).strokeColor(color).stroke();
   const box = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, dash = false) => {
     pdf.roundedRect(x, y, w, h, 6).lineWidth(0.7).strokeColor(LINE);

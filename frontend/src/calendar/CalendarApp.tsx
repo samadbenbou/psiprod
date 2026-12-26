@@ -395,7 +395,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
               icon: "plus",
               menu: [
                 { label: t("Event"), hint: t("On your calendar"), icon: "calendar", onClick: () => newEvent(undefined, undefined, false, "event") },
-                { label: t("Meeting"), hint: t(me.google.connected ? "With guests and a Google Meet link" : "With guests and a video link"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "meeting") },
+                { label: t("Meeting"), hint: t("With guests and a video link"), icon: "users", onClick: () => newEvent(undefined, undefined, false, "meeting") },
                 { label: t("Task"), hint: t(boss ? "For you or for the team, with a checklist" : "To do, with a checklist"), icon: "check", onClick: () => newEvent(undefined, undefined, false, "task") },
               ],
             }}

@@ -356,6 +356,17 @@ export default async function handler(req, res) {
     return;
   }
 
+  // ---- PSIPROD Meet (/meet on any domain): clients open it from a link sent on WhatsApp or by e-mail.
+  if (segments[0] === 'meet') {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.end(html.replace(/<title>[\s\S]*?<\/title>/, '').replace('<!--psi-head-->', '<title>PSIPROD Meet</title><meta name="robots" content="noindex, nofollow"><meta property="og:title" content="PSIPROD Meet"><meta property="og:description" content="Rejoindre la réunion · Join the meeting · انضم إلى الاجتماع">'));
+    return;
+  }
+
   // ---- Chat of the team (/chat on any domain).
   if (segments[0] === 'chat') {
     res.statusCode = 200;

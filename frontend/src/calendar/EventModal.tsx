@@ -264,9 +264,14 @@ export default function EventModal({ me, prefill, event, scope = "all", onClose,
           </Field>
           <Group label={t("Video call")}>
             <div className="flex gap-2">
-              <Input value={video === "auto" ? t(me.google.connected ? "A Google Meet link is created when you save" : "A link is created when you save") : video} readOnly={video === "auto"} onChange={(e) => setVideo(e.target.value)} placeholder="https://" aria-label={t("Video call link")} dir={video === "auto" ? undefined : "ltr"} />
+              <Input value={video === "auto" ? t("A PSIPROD Meet link is created when you save") : video === "meet" ? t("A Google Meet link is created when you save") : video} readOnly={video === "auto" || video === "meet"} onChange={(e) => setVideo(e.target.value)} placeholder="https://" aria-label={t("Video call link")} dir={video === "auto" || video === "meet" ? undefined : "ltr"} />
               <Button onClick={() => setVideo(video ? "" : s.video_link || "auto")}>{video ? t("Remove") : t("Add link")}</Button>
             </div>
+            {me.google.connected && (video === "auto" || video === "meet") && (
+              <button type="button" onClick={() => setVideo(video === "auto" ? "meet" : "auto")} className="mt-1.5 text-xs font-medium text-brand-600 hover:underline">
+                {t(video === "auto" ? "Use Google Meet instead" : "Use PSIPROD Meet instead")}
+              </button>
+            )}
           </Group>
         </div>
         {me.resources.length > 0 && (

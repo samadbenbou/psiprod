@@ -42,7 +42,7 @@ function withMeeting(html: string, m: Meeting) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const div = doc.createElement("div");
   const url = escapeHtml(m.url);
-  div.innerHTML = `<div><br></div><div><b>${escapeHtml(m.title)}</b></div><div>${escapeHtml(m.when)}</div><div>Google Meet: <a href="${url}">${url}</a></div><div><br></div>`;
+  div.innerHTML = `<div><br></div><div><b>${escapeHtml(m.title)}</b></div><div>${escapeHtml(m.when)}</div><div>${m.url.includes("/meet.google.com/") ? "Google Meet" : "PSIPROD Meet"}: <a href="${url}">${url}</a></div><div><br></div>`;
   const next = doc.querySelector("[data-signature],[data-quote]");
   if (next) next.before(...div.childNodes);
   else doc.body.append(...div.childNodes);
@@ -372,7 +372,7 @@ export function Compose({ draft, contacts, signatures, aiEnabled, onClose, onCha
             </select>
           )}
           {attachButtons("max-sm:hidden")}
-          <IconButton icon="video" label={t("Add a Google Meet link")} onClick={() => setMeet(true)} disabled={!!busy} />
+          <IconButton icon="video" label={t("Add a video meeting")} onClick={() => setMeet(true)} disabled={!!busy} />
           {aiEnabled && <IconButton icon="sparkles" label={t("Write with AI")} active={ai !== null} onClick={() => setAi(ai === null ? "" : null)} />}
           <IconButton icon="trash" label={t("Discard draft")} onClick={() => void discard()} disabled={busy === "send"} className="ms-auto" />
         </footer>
