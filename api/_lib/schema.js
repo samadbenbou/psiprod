@@ -73,7 +73,7 @@ export const PROMO_DDL = [
   // categories: tracking tag => analytics | marketing.
   `CREATE TABLE IF NOT EXISTS cookie_settings (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), enabled BOOLEAN NOT NULL DEFAULT true, position VARCHAR(10) NOT NULL DEFAULT 'corner', color_bg VARCHAR(7) NOT NULL DEFAULT '#141416', color_text VARCHAR(7) NOT NULL DEFAULT '#ffffff', color_button VARCHAR(7) NOT NULL DEFAULT '#ed2123', copy JSONB NOT NULL DEFAULT '{}'::jsonb, categories JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at ${TS})`,
   `INSERT INTO cookie_settings (id) VALUES (1) ON CONFLICT DO NOTHING`,
-  `CREATE TABLE IF NOT EXISTS popup_settings (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), enabled BOOLEAN NOT NULL DEFAULT false, trigger VARCHAR(10) NOT NULL DEFAULT 'delay', delay_seconds INT NOT NULL DEFAULT 5, scroll_percent INT NOT NULL DEFAULT 50, discount_type VARCHAR(10) NOT NULL DEFAULT 'percent', discount_value NUMERIC(14,2) NOT NULL DEFAULT 10, min_order ${MONEY}, valid_days INT NOT NULL DEFAULT 60, copy JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at ${TS})`,
+  `CREATE TABLE IF NOT EXISTS popup_settings (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), enabled BOOLEAN NOT NULL DEFAULT false, trigger VARCHAR(10) NOT NULL DEFAULT 'delay', delay_seconds INT NOT NULL DEFAULT 5, scroll_percent INT NOT NULL DEFAULT 50, discount_type VARCHAR(10) NOT NULL DEFAULT 'percent', discount_value NUMERIC(14,2) NOT NULL DEFAULT 10, min_order ${MONEY}, valid_days INT NOT NULL DEFAULT 7, copy JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at ${TS})`,
   `INSERT INTO popup_settings (id) VALUES (1) ON CONFLICT DO NOTHING`,
   `CREATE TABLE IF NOT EXISTS referral_settings (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), enabled BOOLEAN NOT NULL DEFAULT false, friend_percent NUMERIC(5,2) NOT NULL DEFAULT 20, reward_percent NUMERIC(5,2) NOT NULL DEFAULT 20, reward_valid_days INT NOT NULL DEFAULT 180, updated_at ${TS})`,
   `INSERT INTO referral_settings (id) VALUES (1) ON CONFLICT DO NOTHING`,
@@ -853,5 +853,10 @@ export const DATA_MIGRATIONS = [
     // Links shared before they had an end date get a full period from now.
     id: 'referral_link_expiry',
     run: (c) => c.query('UPDATE referrers SET expires_at = LOCALTIMESTAMP(0) + make_interval(days => (SELECT link_valid_days FROM referral_settings WHERE id = 1)) WHERE expires_at IS NULL'),
+  },
+  {
+    // The welcome code lasts a week at most. Codes already sent keep the date written in their e-mail.
+    id: 'welcome_code_7_days',
+    run: (c) => c.query('UPDATE popup_settings SET valid_days = 7 WHERE id = 1 AND valid_days > 7'),
   },
 ];

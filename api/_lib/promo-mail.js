@@ -5,11 +5,12 @@
  */
 import { one, query, settingsAll } from './db.js';
 import { escapeHtml, isEmail, str } from './http.js';
+import { bizSettings } from './business.js';
 import { DEFAULT_AVAILABILITY } from './calendar-booking.js';
 import { teamCalendar } from './calendar-store.js';
 import { mailConfigured, sendMail } from './mail.js';
 
-/** @typedef {{ to: string, subject: string, text: string, html: string, unsubscribe?: string, attachment?: { filename: string, content: Buffer } }} Mail */
+/** @typedef {{ to: string, subject: string, text: string, html: string, lang?: string, unsubscribe?: string, attachment?: { filename: string, content: Buffer } }} Mail */
 
 const resendKey = () => (process.env.RESEND_API_KEY || '').trim();
 export const promoMailReady = () => !!resendKey() || mailConfigured();
@@ -31,6 +32,7 @@ export async function promoSender() {
  */
 export async function deliverAll(mails) {
   const from = await promoSender();
+  mails = await signed(mails);
   const headers = (/** @type {Mail} */ m) => (m.unsubscribe ? { 'List-Unsubscribe': `<${m.unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined);
   const key = resendKey();
   const resend = async (/** @type {string} */ path, /** @type {unknown} */ body) => {
@@ -70,6 +72,40 @@ export async function deliverAll(mails) {
     console.error('PSIPROD offer mail failed:', /** @type {Error} */ (e)?.message);
     return mails.map(() => false);
   }
+}
+
+/* ------------------------------------------------------------ company details */
+
+/** Pictures and links in an e-mail need a public address. */
+const SITE = 'https://psiprod.com';
+const PICTURES = `${SITE}/media/brand/email`;
+const SOCIALS = { instagram: 'Instagram', facebook: 'Facebook', linkedin: 'LinkedIn', tiktok: 'TikTok', youtube: 'YouTube', x: 'X', pinterest: 'Pinterest' };
+/** Where layout() leaves room for the company details. */
+const FOOTER = '<!--company-->';
+
+/** Adds the company details of the website settings to the foot of each message. @param {Mail[]} mails */
+async function signed(mails) {
+  const [settings, biz] = await Promise.all([settingsAll(), bizSettings()]);
+  const email = str(settings.contact_email).trim();
+  const phones = (Array.isArray(settings.phones) ? settings.phones : []).map((p) => str(p).trim()).filter(Boolean);
+  const whatsapp = str(settings.whatsapp).replace(/\D/g, '');
+  const socials = Object.entries(SOCIALS).filter(([k]) => /^https:\/\//.test(str(settings.socials?.[k])));
+  const legal = [str(biz.company.name), biz.legal.ice && `ICE ${biz.legal.ice}`, biz.legal.rc && `RC ${biz.legal.rc}`].filter(Boolean).join(' · ');
+  const a = (/** @type {string} */ href, /** @type {string} */ label) => `<a href="${escapeHtml(href)}" style="color:#17181b;text-decoration:none"><span dir="ltr">${escapeHtml(label)}</span></a>`;
+  return mails.map((m) => {
+    if (!m.html.includes(FOOTER)) return m;
+    const address = str(settings.address?.[m.lang || 'fr'] || settings.address?.fr).trim();
+    const lines = [
+      address && `<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(`PSIPROD, ${str(settings.map_query) || address}`)}" style="color:#17181b;text-decoration:none">${escapeHtml(address)}</a>`,
+      phones.map((p) => a(`tel:${p.replace(/\(0\)/g, '').replace(/[^\d+]/g, '')}`, p)).join(' &nbsp;·&nbsp; '),
+      [whatsapp && a(`https://wa.me/${whatsapp}`, 'WhatsApp'), email && a(`mailto:${email}`, email)].filter(Boolean).join(' &nbsp;·&nbsp; '),
+      a(SITE, 'psiprod.com'),
+    ].filter(Boolean);
+    const icons = socials.map(([k, label]) => `<a href="${escapeHtml(str(settings.socials[k]))}" style="display:inline-block;margin:0 4px;text-decoration:none"><img src="${PICTURES}/${k}.png" width="32" height="32" alt="${label}" style="display:block;border:0;width:32px;height:32px"></a>`).join('');
+    const html = `<div style="padding:22px 28px 26px;border-top:1px solid #ececef;text-align:center;font-size:13px;line-height:1.5;color:#17181b">${icons ? `<div style="margin:0 0 14px">${icons}</div>` : ''}${lines.map((l) => `<div style="margin:0 0 6px">${l}</div>`).join('')}${legal ? `<div style="margin:12px 0 0;font-size:11px;color:#74747c">${escapeHtml(legal)}</div>` : ''}</div>`;
+    const text = ['', '--', legal, address, phones.join(' / '), [email, SITE].filter(Boolean).join(' / '), ...socials.map(([k, label]) => `${label}: ${settings.socials[k]}`)].filter((l, i) => l || !i).join('\n');
+    return { ...m, html: m.html.replace(FOOTER, () => html), text: `${m.text}\n${text}` };
+  });
 }
 
 /* ------------------------------------------------------------ templates */
@@ -115,7 +151,8 @@ export const offText = (/** @type {string} */ type, /** @type {number} */ value,
 const dateText = (/** @type {string} */ d, /** @type {string} */ lang) => new Intl.DateTimeFormat(LOCALES[lang] || 'fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' }).format(new Date(`${d}T00:00:00Z`));
 
 /**
- * One layout for every e-mail.
+ * One layout for every e-mail. The header is a picture, because mail programs recolour text and backgrounds in dark mode;
+ * deliverAll() fills in the company details at the foot.
  * @param {{ lang: string, name?: string, to: string, subject: string, body: string, code?: string, notes?: string[], facts?: Array<[string, string]>, link?: string, buttons?: Array<{ label: string, href: string, color: string }>, unsubscribe?: string }} m
  * @returns {Mail}
  */
@@ -133,16 +170,19 @@ export function layout(m) {
   ].join('\n');
   const p = 'margin:0 0 16px;font-size:15px;line-height:1.6;white-space:pre-line';
   const html = `<!doctype html><html lang="${m.lang}" dir="${m.lang === 'ar' ? 'rtl' : 'ltr'}"><body style="margin:0;background:#f4f4f5;padding:24px 12px;font-family:'IBM Plex Sans',Segoe UI,Helvetica,Arial,sans-serif;color:#17181b">
-<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;padding:28px;border-top:4px solid #ed2123">
-<p style="margin:0 0 22px;font-weight:700;letter-spacing:.02em">PSIPROD</p>
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden">
+<a href="${SITE}/${m.lang}" style="display:block;background:#0b0b0c;color:#ffffff;font-size:22px;font-weight:700;text-decoration:none"><img src="${PICTURES}/header.jpg" width="560" alt="PSIPROD" style="display:block;width:100%;height:auto;border:0"></a>
+<div style="padding:28px">
 <p style="${p}">${escapeHtml(hello)}</p><p style="${p}">${escapeHtml(m.body)}</p>
 ${m.facts?.length ? `<table role="presentation" style="border-collapse:collapse;font-size:14px;line-height:1.5;margin:0 0 18px">${m.facts.map(([k, v]) => `<tr><td style="padding:3px 0;padding-inline-end:18px;color:#74747c">${escapeHtml(k)}</td><td style="padding:3px 0;font-weight:600">${escapeHtml(v)}</td></tr>`).join('')}</table>` : ''}
 ${m.code ? `<div style="margin:6px 0 18px;padding:18px;border:2px dashed #ed2123;border-radius:12px;text-align:center"><div style="font-size:12px;color:#74747c">${escapeHtml(t.code)}</div><div dir="ltr" style="margin-top:4px;font-size:24px;font-weight:700;letter-spacing:.08em">${escapeHtml(m.code)}</div>${notes.map((n) => `<div style="margin-top:6px;font-size:12px;color:#74747c">${escapeHtml(n)}</div>`).join('')}</div>` : ''}
 ${m.link ? `<p style="margin:0"><a href="${escapeHtml(m.link)}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#ed2123;color:#ffffff;font-weight:600;text-decoration:none">${escapeHtml(t.book)}</a></p>` : ''}
 ${(m.buttons || []).map((b) => `<p style="margin:0 0 10px"><a href="${escapeHtml(b.href)}" style="display:block;padding:13px 22px;border-radius:999px;background:${b.color};color:#ffffff;font-weight:600;font-size:15px;text-align:center;text-decoration:none">${escapeHtml(b.label)}</a></p>`).join('')}
 ${m.unsubscribe ? `<p style="margin:26px 0 0;padding-top:16px;border-top:1px solid #ececef;font-size:12px;line-height:1.5;color:#74747c">${escapeHtml(t.unsub)} <a href="${escapeHtml(m.unsubscribe)}" style="color:#74747c">${escapeHtml(t.unsubLink)}</a></p>` : ''}
+</div>
+${FOOTER}
 </div></body></html>`;
-  return { to: m.to, subject: m.subject.replace(/[\r\n]+/g, ' ').slice(0, 240), text, html, unsubscribe: m.unsubscribe };
+  return { to: m.to, subject: m.subject.replace(/[\r\n]+/g, ' ').slice(0, 240), text, html, lang: m.lang, unsubscribe: m.unsubscribe };
 }
 
 /** @param {any} coupon @param {string} lang */

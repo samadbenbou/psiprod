@@ -76,7 +76,7 @@ export async function popupRoute(req, res, method) {
     if (!known) await forgetWelcome(c, key);
     const had = known && (await c.query(`SELECT 1 FROM coupons WHERE email_key = $1 AND source = 'welcome' UNION ALL SELECT 1 FROM service_orders WHERE email_key = $1 AND status <> 'cancelled' LIMIT 1`, [key])).rows.length;
     if (had) return { lead: l, coupon: null };
-    const issued = await issueCoupon(c, { prefix: 'WELCOME-', type: p.discount_type, value: p.discount_value, min: p.min_order, days: p.valid_days, email, source: 'welcome', description: 'Offre de bienvenue' });
+    const issued = await issueCoupon(c, { type: p.discount_type, value: p.discount_value, min: p.min_order, days: p.valid_days, email, source: 'welcome', description: 'Offre de bienvenue' });
     await c.query('UPDATE leads SET coupon_id = $2 WHERE id = $1', [l.id, issued.id]);
     return { lead: l, coupon: issued };
   }, 'already_subscribed');

@@ -203,7 +203,7 @@ async function complete(c, o) {
   let coupon = null;
   if (ref.reward_percent > 0) {
     const { reward_valid_days: days } = await referralSettings(c);
-    coupon = await issueCoupon(c, { prefix: 'MERCI-', type: 'percent', value: ref.reward_percent, days, email: ref.email, source: 'referral', description: `Parrainage : ${ref.friend_name}`.slice(0, 190) });
+    coupon = await issueCoupon(c, { type: 'percent', value: ref.reward_percent, days, email: ref.email, source: 'referral', description: `Parrainage : ${ref.friend_name}`.slice(0, 190) });
   }
   await c.query(`UPDATE referrals SET status = 'completed', completed_at = LOCALTIMESTAMP(0), discount_applied = $2, reward_coupon_id = $3 WHERE id = $1`, [ref.id, o.discount_source === 'referral' ? o.discount : 0, coupon?.id ?? null]);
   return coupon ? { referrer: { email: ref.email, name: ref.name, lang: ref.lang }, friend: str(ref.friend_name).split(' ')[0], coupon } : null;
