@@ -16,6 +16,7 @@
  *   POST   /api/mail/scheduled/<id>/cancel    stop a scheduled message and put it back in the drafts
  *   POST   /api/mail/scheduled/<id>/reschedule { scheduled_at }
  */
+import { findCode } from './mail-codes.js';
 import { one, query, rateLimit, rows, scalar } from './db.js';
 import { fail, isEmail, jsonBody, queryOf, sendJson, str } from './http.js';
 
@@ -197,7 +198,13 @@ async function listMessages(req, res, account) {
     : await rows(`SELECT ${LIST_COLS} FROM mail_messages WHERE ${cond} ${tail}`, params);
   // First file of each message, shown under its text.
   const files = await rows(`SELECT message_id, (ARRAY_AGG(filename ORDER BY id))[1] AS name, (ARRAY_AGG(mime_type ORDER BY id))[1] AS type, COUNT(*)::int AS count FROM mail_attachments WHERE message_id = ANY($1::int[]) GROUP BY message_id`, [messages.map((m) => m.id)]);
-  for (const m of messages) m.file = files.find((/** @type {any} */ x) => x.message_id === m.id) || null;
+  // Sign-in codes, copied from the list. Not for spam: such a code can be a trap.
+  const texts = folder === 'spam' ? [] : await rows(`SELECT id, COALESCE(subject, '') AS subject, LEFT(body_text, 4000) AS text FROM mail_messages WHERE id = ANY($1::int[]) AND direction = 'inbound' AND body_text <> ''`, [messages.map((m) => m.id)]);
+  const codes = new Map(texts.map((x) => [x.id, findCode(x.subject, x.text)]));
+  for (const m of messages) {
+    m.file = files.find((/** @type {any} */ x) => x.message_id === m.id) || null;
+    m.code = codes.get(m.id) || null;
+  }
   return sendJson(res, 200, { folder, messages, total, page, pages, latest: qs.category === 'primary' ? await latestOfTabs(account.id) : [], ...(await folderCounts(account.id)) });
 }
 

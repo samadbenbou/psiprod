@@ -1,28 +1,24 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
-import { Avatar, Button, IconButton } from "../suite/ui";
+import { Avatar, Button } from "../suite/ui";
 import { detectDates, type FoundDate } from "./dates";
 import { EventModal } from "./EventModal";
 import { formatBytes, formatFull, utcDate } from "./format";
 import { HtmlBody, TextBody } from "./MessageBody";
-import { ActionButtons, MoveSelect, actionsFor } from "./MessageList";
 import { useT } from "./strings";
 import { TranslateBar, type Translation } from "./TranslateBar";
-import type { Category, EmailFull, Folder, MailAction, Place } from "./types";
+import type { EmailFull } from "./types";
 
 export function MessageView({
-  email, thread, place, folders, showBack, onBack, onReply, onAction, onStar, onUnsubscribe, onCancelSchedule, onReschedule,
+  email, thread, tools, onReply, onStar, onUnsubscribe, onCancelSchedule, onReschedule,
 }: {
   email: EmailFull;
   thread: EmailFull[];
-  place: Place;
-  folders: Folder[];
-  showBack: boolean;
-  onBack: () => void;
+  /** Way back and actions, above the message on computers. On phones they are the top bar. */
+  tools: ReactNode;
   onReply: (m: EmailFull, all: boolean) => void;
-  onAction: (a: MailAction, folderId?: number) => void;
   onStar: (m: EmailFull) => void;
   onUnsubscribe: (m: EmailFull) => void;
   onCancelSchedule: () => void;
@@ -34,16 +30,10 @@ export function MessageView({
   const [opened, setOpened] = useState<Set<number>>(new Set());
   const last = thread[thread.length - 1];
   const lastIn = [...thread].reverse().find((m) => m.direction === "inbound") ?? last;
-  const movable = !["trash", "spam", "scheduled", "drafts"].includes(place.folder);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 flex-wrap items-center border-b border-fg/[0.06] px-2 py-1.5 md:px-4">
-        <IconButton icon="back" label={t("Back to messages")} onClick={onBack} className={showBack ? undefined : "md:hidden"} />
-        <ActionButtons actions={actionsFor(place).filter(([a]) => a !== "read")} onAction={onAction} />
-        {movable && <MoveSelect folders={folders.filter((f) => f.id !== place.id)} category={place.folder === "inbox" && email.direction === "inbound" ? ((email.category || "primary") as Category) : undefined} onMove={(id) => onAction("move", id)} onCategory={onAction} />}
-      </div>
-
+      {tools && <div className="flex shrink-0 items-center border-b border-fg/[0.06] px-4 py-1.5">{tools}</div>}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-5 md:px-6 lg:pb-24">
         <div className="mx-auto max-w-4xl">
           <h1 className="text-xl font-bold tracking-tight" dir="auto">{email.subject || t("(no subject)")}</h1>

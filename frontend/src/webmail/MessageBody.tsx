@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FRAME_READY } from "../lib/swipe-back";
 import { cn } from "../lib/utils";
 import { useDark } from "../suite/theme";
 import { darken } from "./darken";
@@ -55,6 +56,7 @@ export function HtmlBody({ html, base, title, onDate }: { html: string; base: Da
       doc.body.dataset.dates = "1";
       if (dark) darken(doc);
       markDates(doc, new Date(at), (d) => cb.current(d));
+      ref.current?.dispatchEvent(new Event(FRAME_READY, { bubbles: true }));
     }
     measure();
   }, [measure, at, dark]);
@@ -72,6 +74,7 @@ export function HtmlBody({ html, base, title, onDate }: { html: string; base: Da
 
   return (
     <>
+    <div className="relative">
     <iframe
       key={String(dark)}
       ref={ref}
@@ -82,6 +85,9 @@ export function HtmlBody({ html, base, title, onDate }: { html: string; base: Da
       className={cn("block w-full rounded-xl border-0", dark ? "bg-surface" : "bg-white")}
       style={{ height }}
     />
+    {/* Safari tells the page nothing about a finger on the frame: its sides stay free for the swipe back. */}
+    {["start-0", "end-0"].map((side) => <span key={side} aria-hidden="true" className={cn("absolute inset-y-0 w-5 [@media(hover:hover)]:hidden", side)} />)}
+    </div>
     {darkMode && <button type="button" onClick={() => setOriginal(!original)} className="mt-2 text-xs text-fg/60 underline-offset-2 hover:text-fg hover:underline">{t(original ? "Show in dark colors" : "Show original colors")}</button>}
     </>
   );

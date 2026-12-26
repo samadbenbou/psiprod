@@ -20,6 +20,8 @@ export type EmailRow = {
   has_attachments: boolean;
   /** First file, and how many there are. */
   file?: { name: string; type: string; count: number } | null;
+  /** Sign-in or confirmation code written in the message. */
+  code?: string | null;
   thread_count?: number;
   thread_unread?: boolean;
   thread_ids?: number[];
@@ -27,7 +29,7 @@ export type EmailRow = {
 
 export type MailAttachment = { id: number; filename: string; mime_type: string; size_bytes: number; available: boolean };
 
-export type EmailFull = Omit<EmailRow, "preview" | "has_attachments" | "file"> & {
+export type EmailFull = Omit<EmailRow, "preview" | "has_attachments" | "file" | "code"> & {
   bcc_addresses: string;
   category: string;
   /** The sender announced a way to unsubscribe. */
@@ -45,7 +47,6 @@ export type ListState = FolderState & { messages: EmailRow[]; total: number; pag
 
 /** Tabs of the inbox. */
 export type Category = "primary" | "promotions" | "social";
-export type Filter = "all" | "unread" | "read" | "starred";
 export type Search = { q: string; from: string; to: string; subject: string; after: string; before: string; has_attachment: string };
 export const EMPTY_SEARCH: Search = { q: "", from: "", to: "", subject: "", after: "", before: "", has_attachment: "" };
 

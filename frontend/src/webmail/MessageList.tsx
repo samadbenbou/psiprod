@@ -7,15 +7,15 @@ import { CATEGORIES, FOLDER_COLOR } from "./colors";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useWide } from "../suite/SuiteShell";
+import { useSuite } from "../suite/session";
 import { Avatar, Button, IconButton, Spinner } from "../suite/ui";
 import { formatFull, formatTime, splitList } from "./format";
-import { Menu, SelectionActions } from "./Selection";
+import { SelectionActions } from "./Selection";
 import { useT } from "./strings";
-import type { Category, EmailRow, Filter, Folder, ListState, MailAction, Place } from "./types";
+import type { Category, EmailRow, ListState, MailAction, Place } from "./types";
 
 const AppNotices = lazy(() => import("../mobile/AppNotices"));
 
-export const FILTERS: [Filter, string][] = [["all", "All mail"], ["unread", "Unread"], ["read", "Read"], ["starred", "Starred"]];
 export const unreadOf = (m: EmailRow) => m.thread_unread ?? !m.is_read;
 
 /** Actions offered for a selection, depending on the folder. */
@@ -33,38 +33,9 @@ export function actionsFor(place: Place): [MailAction, string, string][] {
 /** An action has the colour of the folder where it puts the message. */
 export const ACTION_COLOR: Partial<Record<MailAction, string>> = { archive: FOLDER_COLOR.archive, spam: FOLDER_COLOR.spam, trash: FOLDER_COLOR.trash, delete: FOLDER_COLOR.trash, inbox: FOLDER_COLOR.inbox };
 
-/** The actions as icons. Those in `named` are also written out, so that they are easy to find. */
-export function ActionButtons({ actions, onAction, named = ["spam", "not_spam"] }: { actions: [MailAction, string, string][]; onAction: (a: MailAction) => void; named?: MailAction[] }) {
-  const t = useT();
-  return actions.map(([a, icon, label]) =>
-    named.includes(a) ? (
-      <Button key={a} variant="ghost" className="h-9 gap-1.5 px-2.5 text-[13px]" onClick={() => onAction(a)}><I n={icon} className={cn("h-[18px] w-[18px]", ACTION_COLOR[a])} />{t(a === "trash" && label === "Move to trash" ? "Delete" : label)}</Button>
-    ) : (
-      <IconButton key={a} icon={icon} label={t(label)} className={ACTION_COLOR[a]} onClick={() => onAction(a)} />
-    ),
-  );
-}
-
-/** Moves to a folder or, in the inbox, to another tab. */
-export function MoveSelect({ folders, category, onMove, onCategory }: { folders: Folder[]; category?: Category; onMove: (id: number) => void; onCategory: (c: Category) => void }) {
-  const t = useT();
-  const tabs = category ? CATEGORIES.filter((c) => c.id !== category) : [];
-  if (!folders.length && !tabs.length) return null;
-  return (
-    <span className="relative grid h-9 w-9 place-items-center rounded-full text-fg/65 hover:bg-brand/10 hover:text-fg" title={t("Move to folder")}>
-      <I n="folder" />
-      <select aria-label={t("Move to folder")} value="" onChange={(e) => (Number(e.target.value) ? onMove(Number(e.target.value)) : e.target.value && onCategory(e.target.value as Category))} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
-        <option value="">{t("Move to folder")}</option>
-        {tabs.map((c) => <option key={c.id} value={c.id}>{t(c.label)}</option>)}
-        {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-      </select>
-    </span>
-  );
-}
-
 export function MessageList({
-  data, place, category, onCategory, error, compact, selectedId, checked, filter, sort, searching,
-  everything, onEverything, onFilter, onSort, onPage, onCheck, onOpen, onStar, onAction, onSwipe, onRetry, onEmptyTrash,
+  data, place, category, onCategory, error, compact, selectedId, checked, searching,
+  everything, onEverything, onPage, onCheck, onOpen, onStar, onAction, onSwipe, onRetry, onEmptyTrash,
 }: {
   data: ListState | null;
   place: Place;
@@ -76,14 +47,10 @@ export function MessageList({
   compact: boolean;
   selectedId: number | null;
   checked: Set<number>;
-  filter: Filter;
-  sort: "desc" | "asc";
   searching: boolean;
   /** Number of conversations when all pages are selected. */
   everything: number | null;
   onEverything: () => void;
-  onFilter: (f: Filter) => void;
-  onSort: () => void;
   onPage: (p: number) => void;
   onCheck: (ids: Set<number>) => void;
   onOpen: (m: EmailRow) => void;
@@ -101,10 +68,9 @@ export function MessageList({
   useEffect(() => {
     if (master.current) master.current.indeterminate = some && !all;
   }, [some, all]);
-  const reading = !["drafts", "scheduled"].includes(place.folder);
   const wide = useWide();
   const tab = CATEGORIES.find((c) => c.id === category);
-  const latest = category === "primary" && filter === "all" && data?.page === 1 ? data.latest ?? [] : [];
+  const latest = category === "primary" && data?.page === 1 ? data.latest ?? [] : [];
   return (
     <>
       {place.folder === "trash" && messages.length > 0 && !some && (
@@ -126,18 +92,7 @@ export function MessageList({
             {tab && tab.id !== "primary" && <IconButton icon="chevronLeft" label={t("Back to Primary")} onClick={() => onCategory("primary")} className="-ms-1 rtl:rotate-180" />}
             <h2 className="me-auto truncate text-sm font-medium text-fg/70">
               {t(tab ? tab.label : "Messages")}
-              {filter !== "all" && ` · ${t(FILTERS.find(([id]) => id === filter)![1])}`}
             </h2>
-            <Menu
-              icon="filter"
-              label={t("Filter and order")}
-              active={filter !== "all" || sort === "asc"}
-              items={[
-                ...(reading ? FILTERS.map(([id, label]) => ({ key: id, label: t(label), on: filter === id, run: () => onFilter(id) })) : []),
-                { key: "desc", label: t("Newest first"), on: sort === "desc", line: reading, run: () => sort === "asc" && onSort() },
-                { key: "asc", label: t("Oldest first"), on: sort === "asc", run: () => sort === "desc" && onSort() },
-              ]}
-            />
           </>
         )}
         {data && data.pages > 1 && !(compact && some) && (
@@ -174,8 +129,8 @@ export function MessageList({
           <div className="flex justify-center py-14"><Spinner /></div>
         ) : !messages.length && !latest.length ? (
           <div className="px-5 py-16 text-center">
-            <p className="text-sm font-semibold">{t(searching || filter !== "all" ? "No messages match" : "Nothing here yet")}</p>
-            <p className="mt-1 text-sm text-fg/60">{t(searching || filter !== "all" ? "Try other words or remove a filter." : EMPTY[category && category !== "primary" ? category : place.folder] || "Messages you move here will appear in this folder.")}</p>
+            <p className="text-sm font-semibold">{t(searching ? "No messages match" : "Nothing here yet")}</p>
+            <p className="mt-1 text-sm text-fg/60">{t(searching ? "Try other words." : EMPTY[category && category !== "primary" ? category : place.folder] || "Messages you move here will appear in this folder.")}</p>
           </div>
         ) : (
           <ul className="space-y-[3px]">
@@ -391,40 +346,70 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
             </span>
           </button>
           {!compact && star("hidden lg:mt-1.5 lg:grid")}
-          <button type="button" onClick={onOpen} {...on} className="min-w-0 flex-1 touch-pan-y pe-3.5 text-start touch:select-none touch:[-webkit-touch-callout:none]">
-            <span className={cn("block py-3 leading-5", narrow)}>
-              <span className="flex items-baseline gap-2">
-                <span className={cn("flex min-w-0 flex-1 text-[15px]", unread ? "font-bold" : "text-fg/80")}><span className="truncate">{who}</span>{count}</span>
-                <span className={cn("shrink-0 text-xs", unread ? "font-bold" : "text-fg/65")}>{when}</span>
-              </span>
-              <span className="flex items-center gap-2 text-sm">
-                <span className={cn("min-w-0 flex-1 truncate rtl:text-right", unread ? "font-bold" : "text-fg/75")} dir="auto">{subject}</span>
-                {failed}
-              </span>
-              <span className="block pe-8"><span className="block truncate text-sm text-fg/60 rtl:text-right" dir="auto">{m.preview || "\u00a0"}</span></span>
-              {file && <span className="block pt-2">{file}</span>}
-            </span>
-            {!compact && (
-              <span className="hidden lg:block">
-                <span className="flex h-12 items-center gap-3 text-sm">
-                  <span className={cn("flex w-52 shrink-0 xl:w-64", unread ? "font-bold" : "text-fg/75")}><span className="truncate">{who}</span>{count}</span>
-                  <span className="min-w-0 flex-1 truncate rtl:text-right" dir="auto">
-                    <span className={unread ? "font-bold" : "text-fg/80"}>{subject}</span>
-                    <span className="text-fg/55">{m.preview && `  ${m.preview}`}</span>
-                  </span>
-                  {failed}
-                  <span className={cn("shrink-0 text-[13px]", unread ? "font-bold" : "text-fg/65")}>{when}</span>
+          <div className="min-w-0 flex-1">
+            <button type="button" onClick={onOpen} {...on} className="block w-full touch-pan-y pe-3.5 text-start touch:select-none touch:[-webkit-touch-callout:none]">
+              <span className={cn("block py-3 leading-5", narrow)}>
+                <span className="flex items-baseline gap-2">
+                  <span className={cn("flex min-w-0 flex-1 text-[15px]", unread ? "font-bold" : "text-fg/80")}><span className="truncate">{who}</span>{count}</span>
+                  <span className={cn("shrink-0 text-xs", unread ? "font-bold" : "text-fg/65")}>{when}</span>
                 </span>
-                {file && <span className="block pb-2.5 ps-[220px] xl:ps-[268px]">{file}</span>}
+                <span className="flex items-center gap-2 text-sm">
+                  <span className={cn("min-w-0 flex-1 truncate rtl:text-right", unread ? "font-bold" : "text-fg/75")} dir="auto">{subject}</span>
+                  {failed}
+                </span>
+                <span className="block pe-8"><span className="block truncate text-sm text-fg/60 rtl:text-right" dir="auto">{m.preview || "\u00a0"}</span></span>
+                {file && <span className="block pt-2">{file}</span>}
               </span>
-            )}
-            {unread && <span className="sr-only">{t("Unread")}</span>}
-          </button>
+              {!compact && (
+                <span className="hidden lg:block">
+                  <span className="flex h-12 items-center gap-3 text-sm">
+                    <span className={cn("flex w-52 shrink-0 xl:w-64", unread ? "font-bold" : "text-fg/75")}><span className="truncate">{who}</span>{count}</span>
+                    <span className="min-w-0 flex-1 truncate rtl:text-right" dir="auto">
+                      <span className={unread ? "font-bold" : "text-fg/80"}>{subject}</span>
+                      <span className="text-fg/55">{m.preview && `  ${m.preview}`}</span>
+                    </span>
+                    {failed}
+                    <span className={cn("shrink-0 text-[13px]", unread ? "font-bold" : "text-fg/65")}>{when}</span>
+                  </span>
+                  {file && <span className="block pb-2.5 ps-[220px] xl:ps-[268px]">{file}</span>}
+                </span>
+              )}
+              {unread && <span className="sr-only">{t("Unread")}</span>}
+            </button>
+            {m.code && <CopyCode code={m.code} className={cn("mb-3", !compact && "lg:mb-2.5 lg:ms-[220px] xl:ms-[268px]")} />}
+          </div>
           {star(cn("absolute end-1.5 top-[45px] grid", narrow))}
         </div>
       </div>
       {frames.frames}
     </li>
+  );
+}
+
+/** Copies the code of a message without opening it. */
+function CopyCode({ code, className }: { code: string; className?: string }) {
+  const t = useT();
+  const { toast } = useSuite();
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      return toast(t("Could not copy. The code is {code}", { code }), "err");
+    }
+    navigator.vibrate?.(10);
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <button type="button" onClick={() => void copy()} className={cn("relative flex h-9 max-w-full items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors", copied ? "border-emerald-600/50 text-emerald-700 dark:text-emerald-400" : "border-fg/20 text-brand-600 hover:bg-brand/10", className)}>
+      <I n={copied ? "check" : "copy"} className="h-4 w-4 shrink-0" />
+      <span role="status">{t(copied ? "Copied" : "Copy code")}</span>
+      <span dir="ltr" className="truncate tabular-nums text-fg">{code}</span>
+    </button>
   );
 }
 
