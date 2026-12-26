@@ -155,6 +155,8 @@ export const SECURITY_DDL = [
     'recovery_codes TEXT NULL',
     `webauthn_handle ${V(64)}`,
     'password_changed_at TIMESTAMP(0) NULL',
+    // Unix time: the session of the mailbox opens the admin only if it is newer (one-login.js). The same for mailboxes below.
+    'relogin_after INT NOT NULL DEFAULT 0',
     // For the contact card (team-card.js). NULL: never saved by the user.
     'phone VARCHAR(60) NULL',
     'job_title VARCHAR(120) NULL',
@@ -302,7 +304,7 @@ export const MAIL_DDL = [
   // Webmail: two-step verification (secrets are encrypted, see webmail-2fa.js).
   ...addCols('mail_accounts', ['totp_enabled BOOLEAN NOT NULL DEFAULT false', 'totp_secret TEXT', 'totp_pending TEXT', 'totp_last_step INT NOT NULL DEFAULT 0', 'recovery_codes TEXT']),
   // Webmail: Face ID, fingerprint and other passkeys, as user_passkeys for the admin.
-  ...addCols('mail_accounts', [`webauthn_handle ${V(64)}`]),
+  ...addCols('mail_accounts', [`webauthn_handle ${V(64)}`, 'relogin_after INT NOT NULL DEFAULT 0']),
   `CREATE TABLE IF NOT EXISTS mail_passkeys (id SERIAL PRIMARY KEY, account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, credential_id VARCHAR(1400) NOT NULL UNIQUE, public_key TEXT NOT NULL, alg INT NOT NULL DEFAULT -7, sign_count BIGINT NOT NULL DEFAULT 0, transports ${V(120)}, name ${V(120)}, created_at ${TS}, last_used_at TIMESTAMP(0) NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_mail_passkeys_account ON mail_passkeys (account_id)`,
   // Webmail: senders reported as spam / not spam, contacts, browsers that receive notifications.

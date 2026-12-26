@@ -25,6 +25,7 @@ import { currentUser } from './auth.js';
 import { one, query, rateLimit, rows } from './db.js';
 import { fail, header, jsonBody, queryOf, sendJson, str } from './http.js';
 import { USER_PHOTO, colleagues } from './people.js';
+import { samePerson } from './one-login.js';
 import { pushToTeam } from './push.js';
 import { WEBSITE_MAILBOX, currentAccount } from './webmail.js';
 
@@ -63,10 +64,7 @@ async function whoIs(req, res) {
   if (user) {
     const boxes = await rows('SELECT a.id FROM mail_accounts a WHERE lower(a.email) = lower($1) OR a.id IN (SELECT account_id FROM team_chat_links WHERE user_id = $2)', [user.email, user.id]);
     const keys = [`u${user.id}`, ...boxes.map((b) => `m${b.id}`)];
-    if (account && account.email !== WEBSITE_MAILBOX && !keys.includes(`m${account.id}`) && low((await colleagues()).get(account.id)?.name) === low(user.name)) {
-      await query('INSERT INTO team_chat_links (account_id, user_id) VALUES ($1, $2) ON CONFLICT (account_id) DO NOTHING', [account.id, user.id]);
-      if (await one('SELECT 1 AS ok FROM team_chat_links WHERE account_id = $1 AND user_id = $2', [account.id, user.id])) keys.push(`m${account.id}`);
-    }
+    if (account && !keys.includes(`m${account.id}`) && (await samePerson(/** @type {any} */ (user), account))) keys.push(`m${account.id}`);
     return { key: keys[0], keys, admin: user.role === 'admin' };
   }
   // The mailbox of the agency is opened by several people: it is nobody in particular.

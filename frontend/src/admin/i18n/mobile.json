@@ -34,25 +34,10 @@
   "en": "(no subject)",
   "ar": "(بدون موضوع)"
  },
- "Boîte mail et calendrier": {
-  "fr": "Boîte mail et calendrier",
-  "en": "Mailbox and calendar",
-  "ar": "البريد والتقويم"
- },
- "Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous.": {
-  "fr": "Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous.",
-  "en": "Sign in with your @psiprod.com address to see your emails and events.",
-  "ar": "سجّل الدخول بعنوانك ‎@psiprod.com لرؤية رسائلك ومواعيدك."
- },
  "Administration": {
   "fr": "Administration",
   "en": "Administration",
   "ar": "الإدارة"
- },
- "Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures.": {
-  "fr": "Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures.",
-  "en": "Sign in to the admin to see sales, messages and applications.",
-  "ar": "سجّل الدخول إلى الإدارة لرؤية المبيعات والرسائل وطلبات التوظيف."
  },
  "Connexion impossible. Vérifiez votre réseau.": {
   "fr": "Connexion impossible. Vérifiez votre réseau.",
@@ -468,5 +453,50 @@
   "fr": "Bienvenue",
   "en": "Welcome",
   "ar": "مرحبًا"
+ },
+ "Une seule connexion ouvre vos e-mails, votre calendrier et l'administration.": {
+  "fr": "Une seule connexion ouvre vos e-mails, votre calendrier et l'administration.",
+  "en": "One sign-in opens your e-mails, your calendar and the admin.",
+  "ar": "تسجيل دخول واحد يفتح بريدك وتقويمك ولوحة الإدارة."
+ },
+ "Avec la boîte mail": {
+  "fr": "Avec la boîte mail",
+  "en": "With the mailbox",
+  "ar": "عبر صندوق البريد"
+ },
+ "Changer aussi le mot de passe de l'admin": {
+  "fr": "Changer aussi le mot de passe de l'admin",
+  "en": "Also change the admin password",
+  "ar": "غيّر أيضًا كلمة مرور لوحة الإدارة"
+ },
+ "Changer aussi le mot de passe de la boîte mail": {
+  "fr": "Changer aussi le mot de passe de la boîte mail",
+  "en": "Also change the mailbox password",
+  "ar": "غيّر أيضًا كلمة مرور صندوق البريد"
+ },
+ "Attention : toutes les personnes qui utilisent contact@psiprod.com pourront alors entrer dans l'admin.": {
+  "fr": "Attention : toutes les personnes qui utilisent contact@psiprod.com pourront alors entrer dans l'admin.",
+  "en": "Careful: everyone who uses contact@psiprod.com will then be able to enter the admin.",
+  "ar": "انتبه: كل من يستعمل contact@psiprod.com سيتمكن من دخول لوحة الإدارة."
+ },
+ "{email} a une boîte mail et un compte admin : un seul mot de passe pour les deux.": {
+  "fr": "{email} a une boîte mail et un compte admin : un seul mot de passe pour les deux.",
+  "en": "{email} has a mailbox and an admin account: one password for both.",
+  "ar": "لدى {email} صندوق بريد وحساب إدارة: كلمة مرور واحدة للاثنين."
+ },
+ "Votre boîte mail est ouverte": {
+  "fr": "Votre boîte mail est ouverte",
+  "en": "Your mailbox is open",
+  "ar": "صندوق بريدك مفتوح"
+ },
+ "Ce mot de passe est celui de la boîte mail. L'admin en a un autre : choisissez-en un nouveau avec « Mot de passe oublié ».": {
+  "fr": "Ce mot de passe est celui de la boîte mail. L'admin en a un autre : choisissez-en un nouveau avec « Mot de passe oublié ».",
+  "en": "This is the password of the mailbox. The admin has another one: choose a new one with “Forgot password”.",
+  "ar": "هذه كلمة مرور صندوق البريد. للوحة الإدارة كلمة أخرى: اختر واحدة جديدة عبر «نسيت كلمة المرور»."
+ },
+ "Ouvrir la boîte mail": {
+  "fr": "Ouvrir la boîte mail",
+  "en": "Open the mailbox",
+  "ar": "افتح صندوق البريد"
  }
 }

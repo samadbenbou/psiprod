@@ -49,11 +49,11 @@ function setCookie(req, res, value, maxAge) {
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
  * @param {{ id: number, password_hash: string, session_epoch?: number | null }} user
- * @param {{ issuedAt?: number, remember?: boolean }} [opts]
+ * @param {{ issuedAt?: number, remember?: boolean, since?: number }} [opts] since: when the person last proved who they are, if the session of their mailbox opened this one
  */
 export async function startSession(req, res, user, opts = {}) {
   const remember = opts.remember ?? false;
-  const data = { uid: user.id, pv: passwordVersion(user.password_hash, Number(user.session_epoch) || 0), iat: opts.issuedAt ?? now(), seen: now(), ...(remember ? { rem: 1 } : {}) };
+  const data = { uid: user.id, pv: passwordVersion(user.password_hash, Number(user.session_epoch) || 0), iat: opts.issuedAt ?? now(), seen: now(), ...(remember ? { rem: 1 } : {}), ...(opts.since ? { since: opts.since } : {}) };
   const payload = b64(JSON.stringify(data));
   setCookie(req, res, `${payload}.${await sign(payload)}`, remember ? REMEMBER : undefined);
 }
@@ -61,7 +61,7 @@ export async function startSession(req, res, user, opts = {}) {
 /**
  * The verified cookie payload, or null (no database lookup).
  * @param {import('node:http').IncomingMessage} req
- * @returns {Promise<{ uid: number, pv: string, iat: number, seen: number, rem?: number } | null>}
+ * @returns {Promise<{ uid: number, pv: string, iat: number, seen: number, rem?: number, since?: number } | null>}
  */
 async function readSession(req) {
   const raw = cookies(req)[COOKIE];
@@ -114,9 +114,19 @@ export async function currentUser(req, res) {
     endSession(req, res);
     return null;
   }
-  if (t - data.seen > REFRESH_AFTER) await startSession(req, res, user, { issuedAt: data.iat, remember: !!data.rem });
+  if (t - data.seen > REFRESH_AFTER) await startSession(req, res, user, { issuedAt: data.iat, remember: !!data.rem, since: data.since });
   const { password_hash: _hash, session_epoch: _epoch, ...safe } = user;
   return safe;
+}
+
+/**
+ * The signed-in user, and when they last proved who they are (one-login.js).
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
+ */
+export async function adminSession(req, res) {
+  const user = await currentUser(req, res);
+  const data = user && (await readSession(req));
+  return data ? { user: /** @type {any} */ (user), since: data.since ?? data.iat } : null;
 }
 
 /**

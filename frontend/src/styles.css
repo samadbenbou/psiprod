@@ -385,3 +385,14 @@ body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-butto
 
 /* Calendar on phones: days of the other months, hatched. */
 .day-off { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-fg) 11%, transparent) 0 1px, transparent 1px 5px); }
+
+/* Fields filled in by the phone or the browser: a light green in place of the yellow of Safari, with the text and icons of the theme. */
+@supports selector(:autofill) {
+  html:is(.admin-mode, .webmail-mode) :is(input, select, textarea):autofill {
+    -webkit-text-fill-color: var(--color-fg);
+    caret-color: var(--color-fg);
+    /* Opaque: the yellow is behind it. */
+    border-color: color-mix(in oklab, #10b981 45%, var(--color-surface)) !important;
+    box-shadow: inset 0 0 0 100px color-mix(in oklab, #10b981 14%, var(--color-surface)) !important;
+  }
+}

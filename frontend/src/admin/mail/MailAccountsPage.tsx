@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ApiError, api } from "../../lib/api";
 import { tr } from "../i18n";
+import { BothPasswords, bothByDefault } from "../BothPasswords";
 import { Avatar, PasswordStrength, generatePassword } from "../security-ui";
 import { Badge, Button, Field, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, Select, formatDate, useFeedback, useLoad } from "../ui";
 import { CheckCard } from "./CheckCard";
@@ -11,6 +12,8 @@ import { TeamSignatures } from "./TeamSignatures";
 type MailRole = "admin" | "user";
 
 type Mailbox = {
+  /** The admin has a user with this address. */
+  admin_user?: boolean;
   id: number;
   email: string;
   display_name: string;
@@ -36,6 +39,7 @@ export default function MailAccountsPage() {
   const { data, loading, reload } = useLoad<{ items: Mailbox[] }>("admin/mail-accounts");
   const [editing, setEditing] = useState<Mailbox | "new" | null>(null);
   const [form, setForm] = useState(EMPTY);
+  const [both, setBoth] = useState(false);
   const [saving, setSaving] = useState(false);
   const [signatures, setSignatures] = useState(false);
 
@@ -45,6 +49,7 @@ export default function MailAccountsPage() {
 
   const open = (m: Mailbox | "new") => {
     setEditing(m);
+    setBoth(m !== "new" && bothByDefault(m.email));
     setForm(
       m === "new"
         ? EMPTY
@@ -70,7 +75,7 @@ export default function MailAccountsPage() {
         fb.success(tr("Compte {email} créé. Transmettez le mot de passe de façon privée.", { email: r.item.email }));
       } else {
         const json: Record<string, unknown> = { display_name: form.display_name };
-        if (form.password) json.password = form.password;
+        if (form.password) Object.assign(json, { password: form.password, both: both && editing.admin_user });
         if (form.is_active !== editing.is_active) json.is_active = form.is_active;
         if (form.role !== editing.role) json.role = form.role;
         await api(`admin/mail-accounts/${editing.id}`, { method: "PATCH", json });
@@ -297,6 +302,7 @@ export default function MailAccountsPage() {
               <PasswordStrength value={form.password} />
             </div>
           </Field>
+          {target?.admin_user && form.password && <BothPasswords email={target.email} of="admin" checked={both} onChange={setBoth} />}
           {target && (
             <Field label={tr("Statut")} hint={target.is_active ? tr("Désactivé, le compte ne peut plus se connecter et les nouveaux messages sont ignorés.") : tr("Réactivé, le compte reçoit à nouveau les messages qui lui sont adressés.")}>
               <div className="flex items-center gap-3">

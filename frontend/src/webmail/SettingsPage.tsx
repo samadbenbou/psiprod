@@ -7,6 +7,7 @@ import { I } from "../suite/icons";
 import { LANG_LABELS, type Lang } from "../suite/lang";
 import { useSuite, type SuiteSettings } from "../suite/session";
 import { UserAvatar, useWide } from "../suite/SuiteShell";
+import { useSuiteT } from "../suite/strings";
 import type { Theme } from "../suite/theme";
 import { Button, Field, Input, Modal, Notice, Spinner, Toggle, cardCls, fieldCls } from "../suite/ui";
 import { errorText } from "./errors";
@@ -36,7 +37,8 @@ const IDS = GROUPS.flatMap((g) => g.items.map(([id]) => id));
 /** The sections in groups. On phones the first line shows whose mailbox it is. */
 function Menu({ side, current }: { side?: boolean; current?: string | null }) {
   const t = useT();
-  const { user, settings } = useSuite();
+  const suite = useSuiteT();
+  const { user, settings, logout } = useSuite();
   const name = user.display_name || user.email.split("@")[0];
   const theme = { system: "System", dark: "Dark", light: "Light" }[settings.theme];
   const hints: Record<string, string> = {
@@ -50,7 +52,7 @@ function Menu({ side, current }: { side?: boolean; current?: string | null }) {
       side={side}
       label={t("Settings")}
       current={current}
-      groups={GROUPS.map((g) => ({
+      groups={[...GROUPS.map((g) => ({
         title: t(g.title),
         items: g.items.map(([id, label, icon]) => ({
           key: id,
@@ -60,7 +62,7 @@ function Menu({ side, current }: { side?: boolean; current?: string | null }) {
           hint: side ? undefined : hints[id],
           picture: id === "identity" && !side ? <UserAvatar name={name} className="h-9 w-9 rounded-full text-sm" /> : undefined,
         })),
-      }))}
+      })), { title: "", items: [{ key: "logout", icon: "logout", title: suite("Sign out"), danger: true, onClick: () => void logout() }] }]}
     />
   );
 }

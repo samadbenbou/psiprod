@@ -2,7 +2,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "../components/Logo";
-import { api } from "../lib/api";
+import { api, takeCode, type Account } from "../lib/api";
+import { sendCode, signIn, type Step } from "../lib/sign-in";
 import type { AdminUser } from "./context";
 import { Avatar, CodeInput, PasswordStrength, readLastAccount, writeLastAccount, type LastAccount } from "./security-ui";
 import { Button, Field, Icon, Input, PasswordInput, Spinner, errorMessage } from "./ui";
@@ -12,8 +13,8 @@ import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 
 type Options = { forgot: boolean; mail: boolean; passkeys: boolean; remember: boolean };
-type Mode = "signin" | "mfa" | "forgot" | "forgot-sent" | "reset" | "reset-done" | "reset-invalid";
-type LoginResult = { user?: AdminUser; features?: string[]; two_factor?: boolean; token?: string };
+type Mode = "signin" | "mailbox" | "mfa" | "forgot" | "forgot-sent" | "reset" | "reset-done" | "reset-invalid";
+type LoginResult = { user?: AdminUser; features?: string[] };
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -43,13 +44,16 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
 
   const [opts, setOpts] = useState<Options | null>(null);
   const [last, setLast] = useState<LastAccount | null>(readLastAccount);
-  const [mode, setMode] = useState<Mode>(resetToken ? "reset" : "signin");
+  // The mailbox is open on this device, and the admin of the same person only asks for its code.
+  const [mfaToken, setMfaToken] = useState(() => (resetToken ? "" : takeCode("admin")));
+  /** The account whose code is asked. */
+  const [codeOf, setCodeOf] = useState<Account>("admin");
+  const [mode, setMode] = useState<Mode>(resetToken ? "reset" : mfaToken ? "mfa" : "signin");
   const [email, setEmail] = useState(last?.email ?? "");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(!!last);
   const [code, setCode] = useState("");
   const [useRecovery, setUseRecovery] = useState(false);
-  const [mfaToken, setMfaToken] = useState("");
   const [newPw, setNewPw] = useState("");
   const [confirmPw, setConfirmPw] = useState("");
   const [resetFor, setResetFor] = useState<{ name: string; email: string } | null>(null);
@@ -82,18 +86,22 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
     onLogin(r.user, r.features ?? []);
   };
 
-  const signIn = async (e: FormEvent) => {
+  const next = (step: Step<"admin">) => {
+    if ("done" in step) return finish(step.done);
+    if ("elsewhere" in step) return go("mailbox");
+    setCodeOf(step.of);
+    setMfaToken(step.code);
+    setCode("");
+    setUseRecovery(false);
+    go("mfa");
+  };
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy("password");
     setError("");
     try {
-      const r = await api<LoginResult>("auth/login", { method: "POST", json: { email, password, remember } });
-      if (r.two_factor && r.token) {
-        setMfaToken(r.token);
-        setCode("");
-        setUseRecovery(false);
-        go("mfa");
-      } else finish(r);
+      next(await signIn("admin", email, password, remember));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -106,7 +114,7 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
     setBusy("code");
     setError("");
     try {
-      finish(await api<LoginResult>("auth/2fa", { method: "POST", json: { token: mfaToken, code: value } }));
+      next(await sendCode("admin", codeOf, mfaToken, value));
     } catch (err) {
       const msg = errorMessage(err);
       setError(msg);
@@ -180,7 +188,7 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
   let body: ReactNode;
   if (mode === "signin") {
     body = (
-      <form onSubmit={signIn}>
+      <form onSubmit={submit}>
         <Heading title={tr("Connexion")} text={tr("Gérez psiprod.com, les ventes, le recrutement et le marketing.")} />
         {lastActive && last ? (
           <div className="mt-8 flex items-center gap-3 rounded-2xl border border-fg/10 bg-fg/[0.02] p-3">
@@ -324,6 +332,18 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
         <Heading title={tr("Vérifiez votre boîte mail")} text={<>{tr("Si un compte existe pour")} <strong className="text-fg">{email}</strong>{tr(", un e-mail avec un lien de réinitialisation vient d'être envoyé. Le lien est valable 1 heure. Pensez à vérifier les spams.")}</>} />
         <Button type="button" onClick={backToSignIn} className="mt-8 h-11 w-full">
           {tr("Retour à la connexion")}
+        </Button>
+      </div>
+    );
+  } else if (mode === "mailbox") {
+    body = (
+      <div>
+        <Heading title={tr("Votre boîte mail est ouverte")} text={tr("Ce mot de passe est celui de la boîte mail. L'admin en a un autre : choisissez-en un nouveau avec « Mot de passe oublié ».")} />
+        <Button type="button" variant="primary" onClick={() => navigate("/mail")} className="mt-8 h-11 w-full">
+          {tr("Ouvrir la boîte mail")}
+        </Button>
+        <Button type="button" onClick={() => go("forgot")} className="mt-3 h-11 w-full">
+          {tr("Mot de passe oublié ?")}
         </Button>
       </div>
     );
