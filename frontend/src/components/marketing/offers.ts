@@ -47,14 +47,20 @@ export function popupClosed(lang: Lang) {
 
 /* ------------------------------------------------------------ invitations */
 
-export type Invite = { code: string; name: string; percent: number; t: number };
+/** until: when the link expires, in ms; days: whole length of the offer. Invitations saved before links expired have neither. */
+export type Invite = { code: string; name: string; percent: number; t: number; until?: number; days?: number };
 const INVITE_KEY = "psi_invite";
 const INVITE_DAYS = 60;
 
-export const saveInvite = (i: Omit<Invite, "t">) => write(INVITE_KEY, { ...i, t: Date.now() });
+/** The pages that show the invitation follow this event. */
+export const INVITE_EVENT = "psi:invite";
+export function saveInvite(i: Omit<Invite, "t">) {
+  write(INVITE_KEY, { ...i, t: Date.now() });
+  window.dispatchEvent(new Event(INVITE_EVENT));
+}
 export function readInvite(): Invite | null {
   const i = read<Invite>(INVITE_KEY);
-  return i?.code && Date.now() - i.t < INVITE_DAYS * 86_400_000 ? i : null;
+  return i?.code && Date.now() < (i.until ?? i.t + INVITE_DAYS * 86_400_000) ? i : null;
 }
 export function forgetInvite() {
   try {
@@ -62,6 +68,7 @@ export function forgetInvite() {
   } catch {
     /* private mode */
   }
+  window.dispatchEvent(new Event(INVITE_EVENT));
 }
 
 /* ------------------------------------------------------------ referral window */

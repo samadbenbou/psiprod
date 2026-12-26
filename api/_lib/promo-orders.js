@@ -32,14 +32,15 @@ import { quotePdf } from './quote-pdf.js';
 const db = { query };
 
 /**
- * Invitation this customer may use, or null: the programme is on, the link is not their own, and they never booked before.
+ * Invitation this customer may use, or null: the programme is on, the link is not their own, and it has not expired, and
+ * they never booked before.
  * The answer does not say which rule failed, so that nobody can test whether an address is a customer.
  * @param {Db} d @param {string} code @param {string} key email key, '' when not typed yet @param {string} phone phone key
  */
 async function findInvite(d, code, key, phone) {
   const settings = await referralSettings(d);
   if (!settings.enabled || !code) return null;
-  const referrer = (await d.query('SELECT * FROM referrers WHERE code = $1 AND active', [code])).rows[0];
+  const referrer = (await d.query('SELECT *, EXTRACT(EPOCH FROM expires_at - LOCALTIMESTAMP)::int AS left FROM referrers WHERE code = $1 AND active AND expires_at > LOCALTIMESTAMP', [code])).rows[0];
   if (!referrer || referrer.email_key === key) return null;
   if (phone) {
     const own = (await d.query(`SELECT 1 FROM service_orders WHERE email_key = $1 AND phone_key = $2 UNION ALL SELECT 1 FROM leads WHERE email_key = $1 AND right(regexp_replace(phone, '\\D', '', 'g'), 9) = $2 LIMIT 1`, [referrer.email_key, phone])).rows.length;
@@ -48,7 +49,7 @@ async function findInvite(d, code, key, phone) {
   const known = (await d.query(`SELECT 1 FROM service_orders WHERE status <> 'cancelled' AND (email_key = $1 OR (phone_key <> '' AND phone_key = $2)) LIMIT 1`, [key, phone])).rows.length;
   if (key && known) return null;
   /** @type {Offer} */
-  const offer = { source: 'referral', type: 'percent', value: settings.friend_percent, min: 0, code: '' };
+  const offer = { source: 'referral', type: 'percent', value: settings.friend_percent, min: 0, code: '', left: referrer.left };
   return { referrer, offer, reward_percent: settings.reward_percent };
 }
 
@@ -69,7 +70,7 @@ async function priceOf(d, input, lock) {
   const offer = coupon?.offer || invite?.offer || NO_OFFER;
   const discount = subtotal === null ? 0 : discountOf(subtotal, offer);
   const total = subtotal === null ? null : round2(subtotal - discount);
-  const quote = { subtotal, discount, total, currency: 'MAD', offer: offer.source ? { source: offer.source, type: offer.type, value: offer.value, code: offer.code, min_order: offer.min } : null };
+  const quote = { subtotal, discount, total, currency: 'MAD', offer: offer.source ? { source: offer.source, type: offer.type, value: offer.value, code: offer.code, min_order: offer.min, left: offer.left ?? null } : null };
   return { service, email, key, coupon, invite, offer, quote };
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { PageHero, useTitle } from "../components/Common";
+import { Countdown } from "../components/marketing/Countdown";
 import { CouponBox, type CouponError } from "../components/marketing/CouponBox";
 import { closePopupForGood, fill, forgetInvite, isEmail, moneyMad, offText, openReferral, readInvite } from "../components/marketing/offers";
 import { PHONE_FIELD, PhoneInput } from "../components/PhoneInput";
@@ -14,8 +15,9 @@ type Quote = {
   subtotal: number | null;
   discount: number;
   total: number | null;
-  offer: { source: "coupon" | "referral"; type: string; value: number; code: string } | null;
+  offer: { source: "coupon" | "referral"; type: string; value: number; code: string; /** Seconds before it expires; null = never. */ left?: number | null; /** The same moment on this device's clock. */ until?: number } | null;
 };
+const timed = (q: Quote): Quote => (q.offer?.left ? { ...q, offer: { ...q.offer, until: Date.now() + q.offer.left * 1000 } } : q);
 type Booked = { id: number; service: string; total: number | null; /** The quote is being e-mailed. */ quoted?: boolean };
 
 const COUPON_ERROR = /^(coupon_|offer_already_used)/;
@@ -50,7 +52,7 @@ export default function Order() {
       try {
         const q = await check(coupon);
         if (!alive) return;
-        setQuote(q);
+        setQuote(timed(q));
         if (coupon) setCouponError(null);
       } catch (e) {
         if (!alive) return;
@@ -104,7 +106,7 @@ export default function Order() {
       setStatus("error");
       if (!(err instanceof ApiError)) return;
       if (code === "price_changed") {
-        setQuote(err.data.quote as Quote);
+        setQuote(timed(err.data.quote as Quote));
         setStatus("changed");
       } else if (COUPON_ERROR.test(code) && coupon) {
         setCouponError({ code, min: Number(err.data.min_order ?? 0) });
@@ -221,6 +223,7 @@ export default function Order() {
                 </>
               )}
             </dl>
+            {!!offer?.until && <Countdown until={offer.until} className="mt-6" />}
             {offer && quote?.subtotal === null && <p className="mt-4 text-sm text-white/55">{t("order.on_quote_note")}</p>}
             {offer?.source === "coupon" && !!quote?.subtotal && <p className="mt-4 text-sm text-white/55">{t("order.quote_note")}</p>}
             <div className="mt-7 border-t border-white/10 pt-6">

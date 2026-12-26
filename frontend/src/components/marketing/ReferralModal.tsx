@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError, api } from "../../lib/api";
 import { useI18n } from "../../lib/i18n";
+import { Countdown } from "./Countdown";
 import { CopyField } from "./CopyField";
 import { Dialog, inputClass } from "./Dialog";
 import { fill, isEmail } from "./offers";
@@ -12,6 +13,7 @@ export function ReferralModal({ friend, reward }: { friend: number; reward: numb
   const [form, setForm] = useState({ name: "", email: "", website: "" });
   const [state, setState] = useState<"idle" | "sending" | "invalid" | "failed" | "many">("idle");
   const [url, setUrl] = useState("");
+  const [valid, setValid] = useState({ until: 0, days: 0 });
 
   useEffect(() => {
     const show = () => setOpen(true);
@@ -25,7 +27,9 @@ export function ReferralModal({ friend, reward }: { friend: number; reward: numb
     if (!isEmail(form.email)) return setState("invalid");
     setState("sending");
     try {
-      setUrl((await api<{ url: string }>("referral", { method: "POST", json: { ...form, lang } })).url);
+      const r = await api<{ url: string; left: number; days: number }>("referral", { method: "POST", json: { ...form, lang } });
+      setValid({ until: Date.now() + r.left * 1000, days: r.days });
+      setUrl(r.url);
       setState("idle");
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
@@ -35,7 +39,8 @@ export function ReferralModal({ friend, reward }: { friend: number; reward: numb
 
   const vars = { friend: `${friend}%`, reward: `${reward}%` };
   const title = fill(t("referral.title"), vars);
-  const message = `${fill(t("referral.share_text"), vars)} ${url}`;
+  const date = new Intl.DateTimeFormat(lang === "ar" ? "ar-MA-u-nu-latn" : lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long" }).format(valid.until);
+  const message = `${fill(t("referral.share_text"), vars)} ${url}\n${fill(t("referral.share_until"), { date })}`;
   const share = "flex h-12 flex-1 items-center justify-center rounded-full border border-white/20 px-4 text-sm font-semibold transition-colors hover:border-white hover:bg-white hover:text-ink";
   return (
     <Dialog open={open} onClose={() => setOpen(false)} label={title}>
@@ -45,6 +50,8 @@ export function ReferralModal({ friend, reward }: { friend: number; reward: numb
         <div className="mt-7" role="status">
           <p className="mb-3 text-sm text-white/50">{t("referral.ready")}</p>
           <CopyField value={url} className="text-sm" />
+          <Countdown until={valid.until} total={valid.days * 86_400_000} className="mt-5" />
+          <p className="mt-3 text-sm text-white/60">{t("referral.hurry")}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className={share}>
               WhatsApp

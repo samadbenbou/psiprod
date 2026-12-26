@@ -103,6 +103,9 @@ export const PROMO_DDL = [
   `CREATE TABLE IF NOT EXISTS referrers (id SERIAL PRIMARY KEY, email VARCHAR(190) NOT NULL, email_key VARCHAR(190) NOT NULL UNIQUE, name ${V(190)}, lang VARCHAR(5) NOT NULL DEFAULT 'fr', code VARCHAR(20) NOT NULL UNIQUE, active BOOLEAN NOT NULL DEFAULT true, ip ${V(45)}, created_at ${TS})`,
   // status: pending | completed | cancelled. flagged: booked from the address that created the link, to be checked by the team.
   `CREATE TABLE IF NOT EXISTS referrals (id SERIAL PRIMARY KEY, referrer_id INT NOT NULL REFERENCES referrers (id) ON DELETE CASCADE, order_id INT NOT NULL UNIQUE REFERENCES service_orders (id) ON DELETE CASCADE, friend_email VARCHAR(190) NOT NULL, friend_email_key VARCHAR(190) NOT NULL, friend_name ${V(190)}, status VARCHAR(10) NOT NULL DEFAULT 'pending', discount_applied ${MONEY}, reward_percent NUMERIC(5,2) NOT NULL DEFAULT 20, reward_coupon_id INT NULL REFERENCES coupons (id) ON DELETE SET NULL, flagged BOOLEAN NOT NULL DEFAULT false, created_at ${TS}, completed_at TIMESTAMP(0) NULL)`,
+  // A personal link works until expires_at; asking for it again afterwards starts a new period.
+  ...addCols('referral_settings', ['link_valid_days INT NOT NULL DEFAULT 7']),
+  ...addCols('referrers', ['expires_at TIMESTAMP(0) NULL']),
   `CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals (referrer_id)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS uq_referrals_friend ON referrals (friend_email_key) WHERE status <> 'cancelled'`,
 ];
@@ -845,5 +848,10 @@ export const DATA_MIGRATIONS = [
       ];
       for (const [i, s] of stages.entries()) await c.query('INSERT INTO crm_stages (key, name, kind, probability, tone, sort) VALUES ($1,$2,$3,$4,$5,$6)', [...s, i + 1]);
     },
+  },
+  {
+    // Links shared before they had an end date get a full period from now.
+    id: 'referral_link_expiry',
+    run: (c) => c.query('UPDATE referrers SET expires_at = LOCALTIMESTAMP(0) + make_interval(days => (SELECT link_valid_days FROM referral_settings WHERE id = 1)) WHERE expires_at IS NULL'),
   },
 ];
