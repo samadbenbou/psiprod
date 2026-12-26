@@ -25,7 +25,8 @@ import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { one, query, rateLimit, rows } from './db.js';
 import { clientIp, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
-import { requireAccount } from './webmail.js';
+import { WEBSITE_MAILBOX, requireAccount } from './webmail.js';
+import { ownMailbox } from './one-login.js';
 import { currentUser } from './auth.js';
 import { colleagues } from './people.js';
 import { logActivity } from './activity.js';
@@ -68,7 +69,8 @@ export async function calendarRoute(req, res, seg, method) {
   if (method !== 'GET' && header(req, 'x-requested-with') !== 'psiprod') fail(403, 'csrf_check_failed');
   const me = /** @type {Account} */ (await requireAccount(req, res));
   // Team tasks belong to administrators: of the mailboxes, or signed in to /admin on the same device.
-  me.boss = me.role === 'admin' || (await currentUser(req, res))?.role === 'admin';
+  const user = await currentUser(req, res);
+  me.boss = me.role === 'admin' || user?.role === 'admin';
   waitUntil(tellSnoozed().catch((e) => console.error('PSIPROD snoozed mail failed:', e?.message)));
   waitUntil(runReminders().catch((e) => console.error('PSIPROD reminders failed:', e?.message)));
 
@@ -80,7 +82,7 @@ export async function calendarRoute(req, res, seg, method) {
       if (method === 'PATCH') return settingsRoute(req, res, me);
       break;
     case 'events':
-      return eventsRoute(req, res, me, seg, method);
+      return eventsRoute(req, res, me, seg, method, user);
     case 'tasks':
       if (method === 'GET') return sendJson(res, 200, { items: await listTasks(me) });
       break;
@@ -112,8 +114,8 @@ export async function calendarRoute(req, res, seg, method) {
   fail(405, 'method_not_allowed');
 }
 
-/** The name colleagues know. @param {Account} me */
-const nameOf = async (me) => (await colleagues()).get(me.id)?.name || me.email;
+/** The name colleagues know. @param {{ id: number, email?: string }} me */
+const nameOf = async (me) => (await colleagues()).get(me.id)?.name || me.email || '';
 
 /** @param {number} id */
 async function settingsOf(id) {
@@ -229,8 +231,18 @@ function ownTask(input, me) {
   if (input.team !== undefined) input.team = false;
 }
 
-/** @param {Req} req @param {Res} res @param {Account} me @param {string[]} seg @param {string} method */
-async function eventsRoute(req, res, me, seg, method) {
+/**
+ * The organiser of what this person creates: their own mailbox, else the shared one with their name.
+ * @param {{ id: number, email: string, name: string }} user @returns {Promise<{ id: number, email: string, hostName: string } | null>}
+ */
+async function hostFor(user) {
+  const own = await ownMailbox(user);
+  const box = await one('SELECT id, email FROM mail_accounts WHERE is_active AND (id = $1 OR ($1::int IS NULL AND email = $2))', [own, WEBSITE_MAILBOX]);
+  return box && { ...box, hostName: own ? '' : user.name };
+}
+
+/** @param {Req} req @param {Res} res @param {Account} me @param {string[]} seg @param {string} method @param {{ id: number, email: string, name: string } | null} user signed in to /admin on the same device */
+async function eventsRoute(req, res, me, seg, method, user) {
   const id = /^\d+$/.test(seg[2] || '') ? Number(seg[2]) : null;
 
   if (method === 'GET' && id === null) {
@@ -247,8 +259,10 @@ async function eventsRoute(req, res, me, seg, method) {
     ownTask(input, me);
     if (input.client_id !== undefined) delete input.client_id; // clients are linked from /admin
     if (input.source_message_id && !(await one('SELECT id FROM mail_messages WHERE id = $1 AND account_id = $2', [Number(input.source_message_id) || 0, me.id]))) delete input.source_message_id;
-    const event = await createEvent({ accountId: me.id, calendarId: /** @type {any} */ (calendar).id, input, source: input.source === 'mail' ? 'mail' : 'manual' });
-    announce(event.id, { accountId: me.id, name: await nameOf(me) });
+    // Several people use contact@: the organiser is the one who is signed in, not the owner of the address.
+    const host = (me.email === WEBSITE_MAILBOX && user && input.kind !== 'task' && (await hostFor(user))) || { id: me.id, hostName: '' };
+    const event = await createEvent({ accountId: host.id, hostName: host.hostName, calendarId: /** @type {any} */ (calendar).id, input, source: input.source === 'mail' ? 'mail' : 'manual' });
+    announce(event.id, { accountId: me.id, name: host.hostName || (await nameOf(host)) });
     const mail = input.notify && event.attendees.length ? await invite(event, 'invite', req, me) : null;
     return sendJson(res, 201, { item: itemOf(event, me, 'owner'), mail });
   }
@@ -586,7 +600,14 @@ async function resourcesRoute(req, res, seg, method, manager) {
 /** What the admin sees: the team calendar, meetings linked to a client and bookings. Personal events stay private. */
 const MEETINGS = `(e.calendar_id = (SELECT id FROM cal_calendars WHERE kind = 'team') OR e.client_id IS NOT NULL OR e.source = 'booking')`;
 
-/** @param {Req} req @param {Res} res @param {{ id: number, name: string, role?: string }} user @param {string[]} seg ['admin', 'calendar', ...] @param {string} method */
+/** The organiser chosen in the form; none, or 0, is the person who is signed in. @param {unknown} id @param {{ id: number, email: string, name: string }} user @returns {ReturnType<typeof hostFor>} */
+async function chosenHost(id, user) {
+  if (!Number(id)) return hostFor(user);
+  const box = await one('SELECT id, email FROM mail_accounts WHERE id = $1 AND is_active', [Number(id)]);
+  return box && { ...box, hostName: '' };
+}
+
+/** @param {Req} req @param {Res} res @param {{ id: number, email: string, name: string, role?: string }} user @param {string[]} seg ['admin', 'calendar', ...] @param {string} method */
 export async function calendarAdminRoute(req, res, user, seg, method) {
   const part = seg[2] || '';
   const id = /^\d+$/.test(seg[3] || '') ? Number(seg[3]) : null;
@@ -594,11 +615,15 @@ export async function calendarAdminRoute(req, res, user, seg, method) {
   if (part === 'resources') return resourcesRoute(req, res, seg, method, true);
 
   if (part === 'setup' && method === 'GET') {
-    const [hosts, resources, pages] = await Promise.all([
-      rows('SELECT id, email, display_name, role FROM mail_accounts WHERE is_active ORDER BY (role = \'admin\') DESC, email'),
+    const [team, mine, resources, pages] = await Promise.all([
+      colleagues(),
+      hostFor(user),
       rows('SELECT id, name, kind, capacity, location FROM cal_resources WHERE active ORDER BY sort, id'),
       rows('SELECT p.id, p.slug, p.title, p.duration, p.active, a.display_name AS host FROM cal_booking_pages p JOIN mail_accounts a ON a.id = p.account_id ORDER BY p.id'),
     ]);
+    // The person who is signed in comes first: they are the organiser unless they choose a colleague. Id 0: the shared mailbox, with their name.
+    const hosts = [...team.values()].filter((p) => p.active && (p.id !== mine?.id || mine.hostName)).map((p) => ({ id: p.id, email: p.email, name: p.name }));
+    if (mine) hosts.unshift(mine.hostName ? { id: 0, email: mine.email, name: mine.hostName } : { id: mine.id, email: mine.email, name: team.get(mine.id)?.name || mine.email });
     return sendJson(res, 200, { hosts, resources, pages, mail: calendarMailReady() });
   }
 
@@ -622,7 +647,7 @@ export async function calendarAdminRoute(req, res, user, seg, method) {
 
   if (method === 'POST' && id === null) {
     const input = await jsonBody(req);
-    const host = await one('SELECT id, email, display_name FROM mail_accounts WHERE id = $1 AND is_active', [Number(input.host_id) || 0]);
+    const host = await chosenHost(input.host_id, user);
     if (!host) fail(422, 'validation', { fields: { host_id: 'required' } });
     if (input.client_id && !(await one('SELECT id FROM biz_clients WHERE id = $1', [Number(input.client_id) || 0]))) fail(422, 'validation', { fields: { client_id: 'invalid' } });
     if (!input.force) {
@@ -630,7 +655,7 @@ export async function calendarAdminRoute(req, res, user, seg, method) {
       const conflicts = await findConflicts(seriesOf(columns), [host.email], [], [], '');
       if (conflicts.length) fail(409, 'host_busy', { conflicts });
     }
-    const event = await createEvent({ accountId: host.id, calendarId: (await teamCalendar()).id, input: { ...input, kind: 'meeting' }, source: 'admin' });
+    const event = await createEvent({ accountId: host.id, hostName: host.hostName, calendarId: (await teamCalendar()).id, input: { ...input, kind: 'meeting' }, source: 'admin' });
     announce(event.id, { name: user.name });
     const mail = input.notify && event.attendees.length ? await invite(event, 'invite', req, host) : null;
     await logActivity(user, 'created', 'meeting', event.id, `${event.title}${event.client_name ? ` — ${event.client_name}` : ''}`);
@@ -644,6 +669,15 @@ export async function calendarAdminRoute(req, res, user, seg, method) {
 
   if (method === 'PATCH') {
     const input = await jsonBody(req);
+    if (input.host_id !== undefined) {
+      const next = await chosenHost(input.host_id, user);
+      if (!next) return fail(422, 'validation', { fields: { host_id: 'required' } });
+      // The whole series has one organiser.
+      const series = row.recurring_id || row.id;
+      await query('UPDATE cal_events SET account_id = $2, host_name = $3 WHERE id = $1 OR recurring_id = $1', [series, next.id, clip(next.hostName, 190)]);
+      Object.assign(row, { account_id: next.id, host_name: clip(next.hostName, 190) });
+      host.id = next.id;
+    }
     const { event, changed } = await changeEvent(row, input);
     if (changed) announce(event.id, { name: user.name }, 'changed');
     const mail = input.notify && event.attendees.length ? await invite(event, 'update', req, host) : null;

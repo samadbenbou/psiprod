@@ -139,7 +139,7 @@ const publicFields = (/** @type {any} */ p) => ({ slug: p.slug, title: p.title, 
 
 /** Message to the mailbox owner about a booking. @param {any} event @param {any} booking @param {'host' | 'hostCancel' | 'hostMoved'} kind */
 async function tellHost(event, booking, kind) {
-  const sender = await senderOf(event.account_id);
+  const sender = await senderOf(event.account_id, event.host_name);
   const at = (/** @type {string} */ v) => Date.parse(`${v.replace(' ', 'T')}Z`);
   const m = renderMail({
     kind, lang: sender.lang, title: event.title, host: sender.name, when: whenText({ start: at(event.start_at), end: at(event.end_at), all_day: false }, event.start_wall, event.end_wall, event.timezone, sender.lang), location: event.location, video: event.video_url,
@@ -270,7 +270,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
       guest.comment = clip(input.comment, 500);
       await query('UPDATE cal_attendees SET status = $2, comment = $3, responded_at = LOCALTIMESTAMP(0) WHERE id = $1', [guest.id, guest.status, guest.comment]);
     } else if (method !== 'GET') fail(405, 'method_not_allowed');
-    const { lang } = await senderOf(event.account_id);
+    const { lang } = await senderOf(event.account_id, event.host_name);
     return sendJson(res, 200, {
       event: { title: event.title, description: event.description || '', location: event.location, video_url: event.video_url, all_day: event.all_day, timezone: event.timezone, start: event.all_day ? event.start_wall.slice(0, 10) : `${event.start_at.replace(' ', 'T')}Z`, end: event.all_day ? event.end_wall.slice(0, 10) : `${event.end_at.replace(' ', 'T')}Z`, recurring: !!event.rrule, cancelled: event.status === 'cancelled', host: event.organizer?.name || 'PSIPROD' },
       guest: { email: guest.email, name: guest.name, status: guest.status, comment: guest.comment },
@@ -282,7 +282,7 @@ export async function publicCalendarRoute(req, res, seg, method) {
 
 /** @param {any} event @param {any} booking @param {'booked' | 'moved'} kind @param {string} origin */
 async function confirmGuest(event, booking, kind, origin) {
-  const sender = await senderOf(event.account_id);
+  const sender = await senderOf(event.account_id, event.host_name);
   const lang = mailLang(booking.lang);
   const start = Date.parse(`${event.start_at.replace(' ', 'T')}Z`);
   const end = Date.parse(`${event.end_at.replace(' ', 'T')}Z`);
