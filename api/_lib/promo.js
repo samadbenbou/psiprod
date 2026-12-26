@@ -127,15 +127,25 @@ export async function findCoupon(db, code, key, subtotal, lock = false) {
 }
 
 /**
- * New coupon with a random code. @param {Db} db
- * @param {{ prefix: string, type: string, value: number, min?: number, days: number, email: string, source: string, description: string }} o
+ * Short code of a personal coupon, easy to type: PSI + two digits + a letter (PSI47K). It can stay this short because only the
+ * address it was sent to can use it. Once many are taken, it gets longer. @param {number} attempt
+ */
+function shortCode(attempt) {
+  const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+  const pick = (/** @type {string} */ abc, /** @type {number} */ n) => Array.from({ length: n }, () => abc[crypto.randomInt(abc.length)]).join('');
+  return `PSI${pick('0123456789', attempt < 6 ? 2 : 4)}${pick(letters, attempt < 6 ? 1 : 2)}`;
+}
+
+/**
+ * New personal coupon with a short random code. @param {Db} db
+ * @param {{ type: string, value: number, min?: number, days: number, email: string, source: string, description: string }} o
  */
 export async function issueCoupon(db, o) {
-  for (;;) {
+  for (let attempt = 0; ; attempt++) {
     const r = await db.query(
       `INSERT INTO coupons (code, description, discount_type, discount_value, min_order, max_uses, expires_on, email, email_key, source)
        VALUES ($1,$2,$3,$4,$5,1,${TODAY} + $6::int,$7,$8,$9) ON CONFLICT (code) DO NOTHING RETURNING *`,
-      [randomCode(o.prefix), o.description, o.type, o.value, o.min || 0, o.days, o.email, emailKey(o.email), o.source],
+      [shortCode(attempt), o.description, o.type, o.value, o.min || 0, o.days, o.email, emailKey(o.email), o.source],
     );
     if (r.rows[0]) return r.rows[0];
   }

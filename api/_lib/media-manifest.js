@@ -125,6 +125,38 @@ export default [
   "size": 37963
  },
  {
+  "path": "/media/brand/email/facebook.png",
+  "size": 3330
+ },
+ {
+  "path": "/media/brand/email/header.jpg",
+  "size": 16177
+ },
+ {
+  "path": "/media/brand/email/instagram.png",
+  "size": 4356
+ },
+ {
+  "path": "/media/brand/email/linkedin.png",
+  "size": 3673
+ },
+ {
+  "path": "/media/brand/email/pinterest.png",
+  "size": 5353
+ },
+ {
+  "path": "/media/brand/email/tiktok.png",
+  "size": 3895
+ },
+ {
+  "path": "/media/brand/email/x.png",
+  "size": 5023
+ },
+ {
+  "path": "/media/brand/email/youtube.png",
+  "size": 3879
+ },
+ {
   "path": "/media/brand/founder.webp",
   "size": 23686
  },
