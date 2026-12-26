@@ -11,6 +11,7 @@ import { PushNotifications } from "@capacitor/push-notifications";
 import { Share } from "@capacitor/share";
 import { blobToBase64 } from "../admin/biz/pdf";
 import { tr } from "../admin/i18n";
+import { TEAM_NEWS } from "../lib/ring";
 
 const APP_PATH = /^\/(app|admin|mail|calendar|chat|meet)(\/|$)/;
 
@@ -96,6 +97,10 @@ export function startNative(show: (to: string) => void) {
   });
 
   if (Capacitor.isPluginAvailable("PushNotifications")) {
+    // While the app is open: a call rings at once.
+    void PushNotifications.addListener("pushNotificationReceived", ({ data }) => {
+      if (String((data as { url?: unknown } | undefined)?.url).startsWith("/chat/")) window.dispatchEvent(new Event(TEAM_NEWS));
+    });
     void PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
       const url = (notification.data as { url?: unknown } | undefined)?.url;
       if (typeof url === "string" && APP_PATH.test(url.split("?")[0])) go(url);

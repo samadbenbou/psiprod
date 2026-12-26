@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../lib/api";
 import { setBadge } from "../lib/badges";
+import { TEAM_NEWS, setRing } from "../lib/ring";
 import type { Team } from "./types";
 
 /** Between two questions to the server: often while people write, then less and less. `idle`: time since the last news. */
@@ -34,11 +35,13 @@ export function usePoll(ask: () => Promise<unknown>, wait: () => number) {
     timer = window.setTimeout(back, fn.current.wait());
     document.addEventListener("visibilitychange", back);
     navigator.serviceWorker?.addEventListener("message", news);
+    window.addEventListener(TEAM_NEWS, back);
     return () => {
       alive = false;
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", back);
       navigator.serviceWorker?.removeEventListener("message", news);
+      window.removeEventListener(TEAM_NEWS, back);
     };
   }, []);
 }
@@ -53,6 +56,7 @@ export function useTeam(room: number) {
       api<Team>(`team-chat${open.current ? `?room=${open.current}` : ""}`).then(
         (t) => {
           setTeam(t);
+          setRing(t.ring);
           setBadge("chat", t.rooms.reduce((n, r) => n + (r.muted || r.id === open.current ? 0 : r.unread), 0));
         },
         (e) => setTeam((old) => (e instanceof ApiError && e.status === 401 ? null : e instanceof ApiError && e.status === 403 ? "shared" : old || "error")),

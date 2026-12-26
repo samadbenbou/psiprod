@@ -99,6 +99,8 @@ type RoomActions = {
   onBack: () => void;
   onPerson: (key: string) => void;
   onMessage: (key: string) => void;
+  /** A colleague of the channel, or "" for the conversation itself. */
+  onCall: (key: string, video: boolean) => void;
   onRoom: (id: number) => void;
   onChanged: () => Promise<unknown>;
   onClear: (room: Room) => void;
@@ -157,8 +159,9 @@ export function Details({ team, room, person, wide, ...on }: { team: Team; room:
 
         <div className="flex gap-2">
           {person && !me && <Act icon="chat" label={tr("Message")} onClick={() => on.onMessage(person.key)} />}
+          {!me && <Act icon="phone" label={tr("Appeler")} onClick={() => on.onCall(person?.key ?? "", false)} />}
+          {!me && <Act icon="video" label={tr("Vidéo")} onClick={() => on.onCall(person?.key ?? "", true)} />}
           {!person && <Act icon="search" label={tr("Rechercher")} onClick={() => on.onView("search")} />}
-          {!person && <Act icon={room.muted ? "volumeOff" : "bell"} label={tr(room.muted ? "Son coupé" : "Notifications")} onClick={() => void change({ muted: !room.muted })} />}
           {p && !me && <Act icon="mail" label={tr("E-mail")} onClick={write} />}
         </div>
 

@@ -15,6 +15,7 @@ import type { Message, Outgoing, Person, Room, Team } from "./types";
 import { usePoll, waitFor } from "./useTeam";
 import { Viewer } from "./Viewer";
 
+const CALL = "h-11 w-10 shrink-0 rounded-full lg:w-11 [&_svg]:h-[21px] [&_svg]:w-[21px]";
 /** The same person goes on within this time: one photo for all. */
 const JOIN_MS = 5 * 60_000;
 /** Changes asked again each time: two of them may have been written in the other order. */
@@ -35,6 +36,7 @@ type Props = {
   onThread: (id: number) => void;
   onBack: () => void;
   onView: (view: string) => void;
+  onCall: (video: boolean) => void;
   onPerson: (key: string) => void;
   onForward: (items: Message[], done: () => void) => void;
   onClear: (room: Room) => void;
@@ -43,7 +45,7 @@ type Props = {
   onRead: () => void;
 };
 
-export function Conversation({ team, room, thread, wide, goal, onGoal, onThread, onBack, onView, onPerson, onForward, onClear, onChanged, onGone, onRead }: Props) {
+export function Conversation({ team, room, thread, wide, goal, onGoal, onThread, onBack, onView, onCall, onPerson, onForward, onClear, onChanged, onGone, onRead }: Props) {
   const fb = useFeedback();
   const base = `team-chat/rooms/${room.id}`;
   const [all, setAll] = useState<Map<number, Message>>(new Map());
@@ -275,6 +277,7 @@ export function Conversation({ team, room, thread, wide, goal, onGoal, onThread,
     onDelete: (m) => setDeleting([m]),
     onOpen: (m) => setOpen(m.id),
     onPerson,
+    onCall,
     onGo: onGoal,
     onLoaded: () => window.dispatchEvent(new Event("team-chat-grown")),
   };
@@ -357,9 +360,11 @@ export function Conversation({ team, room, thread, wide, goal, onGoal, onThread,
                 <span className={cn("block truncate text-[13px]", writing.length ? "font-medium text-brand-600" : "text-fg/60")}>{sub}</span>
               </span>
             </button>
-            {room.muted && <Icon name="volumeOff" className="h-4 w-4 shrink-0 text-fg/50" />}
+            {room.muted && <Icon name="volumeOff" className="h-4 w-4 shrink-0 text-fg/50 max-sm:hidden" />}
+            <IconButton icon="phone" label={tr("Appel audio")} onClick={() => onCall(false)} className={CALL} />
+            <IconButton icon="video" label={tr("Appel vidéo")} onClick={() => onCall(true)} className={CALL} />
             {wide && <IconButton icon="search" label={tr("Rechercher")} onClick={() => onView("search")} className="h-11 w-11 shrink-0 rounded-full" />}
-            <IconButton icon="more" label={tr("Plus")} aria-haspopup="menu" onClick={(e) => setMenu(under(e.currentTarget))} className="h-11 w-11 shrink-0 rounded-full" />
+            <IconButton icon="more" label={tr("Plus")} aria-haspopup="menu" onClick={(e) => setMenu(under(e.currentTarget))} className="h-11 w-9 shrink-0 rounded-full lg:w-11" />
           </header>
         )}
         {menu && (
@@ -438,12 +443,12 @@ export function Conversation({ team, room, thread, wide, goal, onGoal, onThread,
             {(
               [
                 ["trash", "Supprimer", () => setDeleting(picked)],
-                ["star", "Marquer comme important", () => (setChosen(null), void Promise.all(picked.filter((m) => !m.starred && !m.deleted).map(star)))],
+                ["star", "Marquer comme important", () => (setChosen(null), void Promise.all(picked.filter((m) => !m.starred && !m.deleted && !m.call).map(star)))],
                 ["copy", "Copier le texte", () => (setChosen(null), void navigator.clipboard?.writeText(picked.map((m) => plainText(team, m.body)).filter(Boolean).join("\n")))],
-                ["forward", "Transférer", () => onForward(picked.filter((m) => !m.deleted), () => setChosen(null))],
+                ["forward", "Transférer", () => onForward(picked.filter((m) => !m.deleted && !m.call), () => setChosen(null))],
               ] as const
             ).map(([icon, label, run]) => (
-              <IconButton key={icon} icon={icon} label={tr(label)} disabled={!picked.length || (icon !== "trash" && picked.every((m) => m.deleted))} onClick={run} className="h-12 w-12 rounded-full disabled:opacity-40 [&_svg]:h-6 [&_svg]:w-6" />
+              <IconButton key={icon} icon={icon} label={tr(label)} disabled={!picked.length || (icon !== "trash" && picked.every((m) => m.deleted || m.call))} onClick={run} className="h-12 w-12 rounded-full disabled:opacity-40 [&_svg]:h-6 [&_svg]:w-6" />
             ))}
           </div>
         ) : (
