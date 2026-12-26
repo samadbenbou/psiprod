@@ -218,6 +218,16 @@ export function Mailbox() {
     setCompose({ key: Date.now(), draft: { to: "", cc: "", bcc: "", subject: "", html: "", ...draft } });
   };
 
+  // From somebody's profile in the team chat: /mail?write=name@psiprod.com
+  const { pathname: here, search: asked } = useLocation();
+  useEffect(() => {
+    const to = new URLSearchParams(asked).get("write");
+    if (!to) return;
+    void navigate(here, { replace: true });
+    if (/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(to)) startCompose({ to });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked]);
+
   const openRow = async (row: EmailRow) => {
     const n = ++openSeq.current;
     setOriginal(false);

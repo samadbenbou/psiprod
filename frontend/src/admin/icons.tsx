@@ -34,6 +34,13 @@ export const ICON_PATHS: Record<string, string> = {
   video: "M23 7l-7 5 7 5V7zM1 5h15v14H1z",
   file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6",
   reply: "M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2",
+  forward: "M15 17l5-5-5-5M20 12H9a5 5 0 0 0-5 5v2",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01",
+  pushpin: "M12 16v6M9 3h6l-.8 7 3.300 3v3h-11v-3l3.300-3z",
+  archive: "M3 4h18v4H3zM5 8v12h14V8M10 12h4",
+  smile: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.500 14a4 4 0 0 0 7 0M9 9.500h.01M15 9.500h.01",
+  camera: "M4 7h3.500L9 4.500h6L16.500 7H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7Z",
+  checkCircle: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8 12.200l2.800 2.800L16 9.500",
   eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
   eyeOff: "M17.9 17.9A10.1 10.1 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22M14.1 14.1a3 3 0 1 1-4.2-4.2",
   up: "M18 15l-6-6-6 6",
@@ -113,7 +120,7 @@ export const ICON_PATHS: Record<string, string> = {
 };
 
 /** Icons that point "forward" or "back": mirrored when the admin is in Arabic (right to left). */
-const MIRRORED = new Set(["back", "chevronRight", "reply", "collapse", "expand", "logout", "convert"]);
+const MIRRORED = new Set(["back", "chevronRight", "reply", "forward", "collapse", "expand", "logout", "convert"]);
 
 export function Icon({ name, className = "h-[18px] w-[18px]" }: { name: string; className?: string }) {
   return (

@@ -474,6 +474,18 @@ export const TEAM_CHAT_DDL = [
   `CREATE TABLE IF NOT EXISTS team_chat_reactions (id SERIAL PRIMARY KEY, message_id INT NOT NULL REFERENCES team_chat_messages (id) ON DELETE CASCADE, person VARCHAR(12) NOT NULL, emoji VARCHAR(40) NOT NULL, UNIQUE (message_id, person, emoji))`,
   `CREATE TABLE IF NOT EXISTS team_chat_seen (person VARCHAR(12) PRIMARY KEY, at BIGINT NOT NULL, room_id INT NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS team_chat_links (account_id INT PRIMARY KEY REFERENCES mail_accounts (id) ON DELETE CASCADE, user_id INT NOT NULL REFERENCES users (id) ON DELETE CASCADE)`,
+  ...addCols('team_chat_messages', [
+    'quote_id INT NULL REFERENCES team_chat_messages (id) ON DELETE SET NULL',
+    'forwarded BOOLEAN NOT NULL DEFAULT false',
+    'pinned_at BIGINT NOT NULL DEFAULT 0',
+  ]),
+  // Files over the limit of a request are in the object storage: `store` is their key, `data` is then empty.
+  ...addCols('team_chat_files', [`store ${V(120)}`]),
+  // `cleared`: last message of a conversation this person has deleted for themselves. `marked`: put back to "unread" by hand.
+  ...addCols('team_chat_members', ['cleared INT NOT NULL DEFAULT 0', 'archived BOOLEAN NOT NULL DEFAULT false', 'pinned_at BIGINT NOT NULL DEFAULT 0', 'marked BOOLEAN NOT NULL DEFAULT false']),
+  ...addCols('team_chat_seen', ['typing BIGINT NOT NULL DEFAULT 0']),
+  `CREATE TABLE IF NOT EXISTS team_chat_marks (message_id INT NOT NULL REFERENCES team_chat_messages (id) ON DELETE CASCADE, person VARCHAR(12) NOT NULL, starred BIGINT NOT NULL DEFAULT 0, hidden BOOLEAN NOT NULL DEFAULT false, PRIMARY KEY (message_id, person))`,
+  `CREATE INDEX IF NOT EXISTS idx_team_chat_messages_file ON team_chat_messages (file_id) WHERE file_id IS NOT NULL`,
 ];
 
 export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...CRM_DDL, ...SOCIAL_DDL, ...TEAM_CHAT_DDL];

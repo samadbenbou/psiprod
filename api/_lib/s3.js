@@ -81,9 +81,9 @@ const objectPath = (bucket, key) => `/${rfc3986(bucket)}${key ? `/${encodeKey(ke
 /**
  * Presigned URL (query-string signature) for GET / PUT / HEAD / DELETE of one object.
  * @param {S3Config} cfg
- * @param {{ method: string, bucket: string, key: string, expires?: number, contentType?: string, date?: Date }} o
+ * @param {{ method: string, bucket: string, key: string, expires?: number, contentType?: string, date?: Date, query?: Record<string, string> }} o `query`: e.g. the name of a download.
  */
-export function presignUrl(cfg, { method, bucket, key, expires = 900, contentType, date = new Date() }) {
+export function presignUrl(cfg, { method, bucket, key, expires = 900, contentType, date = new Date(), query: more = {} }) {
   const { amzDate, date: day } = stamps(date);
   const scope = `${day}/${cfg.region}/s3/aws4_request`;
   /** @type {Record<string, string>} */
@@ -92,6 +92,7 @@ export function presignUrl(cfg, { method, bucket, key, expires = 900, contentTyp
   const signedHeaders = Object.keys(headers).sort().join(';');
   /** @type {Record<string, string>} */
   const params = {
+    ...more,
     'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
     'X-Amz-Credential': `${cfg.accessKeyId}/${scope}`,
     'X-Amz-Date': amzDate,
