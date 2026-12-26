@@ -5,10 +5,10 @@ import { Pill } from "../biz/components";
 import { tr, uiLocale } from "../i18n";
 
 export type Network = "facebook" | "instagram" | "youtube" | "linkedin" | "tiktok";
-export type Media = { path: string; mime: string; width: number; height: number; alt?: string };
+export type Media = { path: string; mime: string; width: number; height: number; alt?: string; /** The same photo in a shape Instagram accepts. */ frame?: { path: string; width: number; height: number } };
 export type Options = { hashtags: string[]; texts: Partial<Record<Network, string>>; stories: Network[]; comment: string; collaborators: string[]; cover: Media | null; visibility: "public" | "unlisted" | "private" };
 export type HashtagGroup = { id: number; name: string; hashtags: string[] };
-export type Rule = { text: number; tags: number; story: boolean; comment: boolean; images: number; video: boolean; mix: boolean; needs: "" | "media" | "video"; title: boolean; ratio?: [number, number] };
+export type Rule = { text: number; tags: number; story: boolean; comment: boolean; images: number; video: boolean; mix: boolean; needs: "" | "media"; title: boolean; ratio?: [number, number] };
 /** `null` stands for PSIPROD itself. */
 export type ClientId = number | null;
 export type SocialClient = { id: number; name: string };
@@ -41,34 +41,36 @@ export function textFor(network: Network, r: Rule, p: Written) {
   return [text, tags.map((t) => `#${t}`).join(" ")].filter(Boolean).join("\n\n");
 }
 
-/** Why this network would refuse the post, or "". Same checks as problemOf in api/_lib/social-networks.js, which decides. */
+/** Why this network would refuse the post, or "". Same checks as problemOf in api/_lib/social-networks.js, which decides, except the shape of photos, which `framed` solves. */
 export function problemOf(network: Network, r: Rule, p: Written): string {
   const videos = p.media.filter(isVideo);
   const images = p.media.length - videos.length;
   if (r.story && p.options.stories.includes(network)) return p.media.length !== 1 ? "story_one" : videos.some((v) => v.mime !== "video/mp4") ? "mp4_only" : "";
   const text = textFor(network, r, p);
   if (!text && !p.media.length) return "empty";
-  if (r.needs === "video" && !videos.length) return "needs_video";
   if (r.needs === "media" && !p.media.length) return "needs_media";
-  if (r.title && !p.title.trim()) return "needs_title";
   if ([...text].length > r.text) return "text_too_long";
-  if (images && !r.images) return "no_images";
   if (!r.mix && videos.length && images) return "no_mix";
   if (!r.mix && videos.length > 1) return "one_video";
   if (p.media.length > Math.max(1, r.images)) return "too_many";
   if (videos.some((v) => v.mime !== "video/mp4")) return "mp4_only";
-  if (r.ratio && p.media.some((m) => !isVideo(m) && m.width && m.height && (m.width / m.height < r.ratio![0] - 0.01 || m.width / m.height > r.ratio![1] + 0.01))) return "ratio";
   return "";
 }
+
+/** Instagram wants photos between two shapes. */
+export const wantsFrame = (r: Rule, m: Media) => !!r.ratio && !isVideo(m) && !m.frame && m.width > 0 && m.height > 0 && (m.width / m.height < r.ratio[0] - 0.01 || m.width / m.height > r.ratio[1] + 0.01);
+
+/** Without a video, YouTube gets a post of the Community, which the person finishes there. */
+export const isCommunity = (network: Network, media: Media[]) => network === "youtube" && !media.some(isVideo);
+
+/** The title YouTube gets when none is written: the first line of its text. Same as forNetwork in api/_lib/social-networks.js. */
+export const titleOf = (p: Written) => p.title.trim() || [...((p.options.texts.youtube ?? p.body).split("\n").map((l) => l.trim()).find(Boolean) ?? "")].slice(0, 100).join("");
 
 const PROBLEMS: Record<string, string> = {
   story_one: "Une story, c’est une seule photo ou vidéo.",
   empty: "Écrivez un texte ou ajoutez une photo.",
-  needs_video: "Il faut une vidéo.",
   needs_media: "Il faut une photo ou une vidéo.",
-  needs_title: "Il faut un titre.",
   text_too_long: "Le texte est trop long ({n} caractères au maximum).",
-  no_images: "Les photos ne sont pas acceptées, seulement une vidéo.",
   no_mix: "Photos et vidéo ne peuvent pas aller ensemble.",
   one_video: "Une seule vidéo par publication.",
   too_many: "Trop de fichiers ({n} au maximum).",
@@ -102,9 +104,10 @@ const STATUS: Record<PostStatus, { label: string; tone: "neutral" | "amber" | "g
   partial: { label: "Publiée en partie", tone: "amber" },
   failed: { label: "Échec", tone: "red" },
 };
-/** Everything went to TikTok's drafts: nothing is public yet. */
+export const toFinish = (networks: Network[]) => (networks.every((n) => n === "tiktok") ? "À finir dans TikTok" : networks.every((n) => n === "youtube") ? "À finir dans YouTube" : "À finir à la main");
+/** Everything waits for the person, in TikTok or YouTube: nothing is public yet. */
 const onlyDrafts = (p: SocialPost) => p.status === "done" && p.targets.length > 0 && p.targets.every((t) => t.status === "inbox");
-export const PostStatusPill = ({ post }: { post: SocialPost }) => (onlyDrafts(post) ? <Pill tone="amber">À finir dans TikTok</Pill> : <Pill tone={STATUS[post.status].tone}>{STATUS[post.status].label}</Pill>);
+export const PostStatusPill = ({ post }: { post: SocialPost }) => (onlyDrafts(post) ? <Pill tone="amber">{toFinish(post.targets.map((t) => t.network))}</Pill> : <Pill tone={STATUS[post.status].tone}>{STATUS[post.status].label}</Pill>);
 
 const COLOR: Record<Network, string> = { facebook: "bg-[#1877f2]", instagram: "bg-[linear-gradient(45deg,#f58529,#dd2a7b_50%,#8134af)]", youtube: "bg-[#ff0033]", linkedin: "bg-[#0a66c2]", tiktok: "bg-black dark:ring-1 dark:ring-white/25" };
 export function NetworkIcon({ network, className = "h-6 w-6" }: { network: Network; className?: string }) {

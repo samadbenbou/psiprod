@@ -4,6 +4,7 @@ import { cn } from "../lib/utils";
 import { youtubeThumb } from "../lib/video";
 import { Button, Empty, Field, Icon, IconButton, Input, Loading, Modal, SearchInput, errorMessage, formatBytes, useFeedback } from "./ui";
 import { tr } from "./i18n";
+import { photoInFrame } from "./convert";
 import { useRowSelect } from "./select";
 
 export type MediaItem = {
@@ -146,6 +147,14 @@ const fileSlug = (name: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60) || "file";
 
+/** The photo in a shape Instagram accepts, added to the library. */
+export async function uploadInFrame(path: string, shape: [number, number]): Promise<MediaItem> {
+  // How files are uploaded is known once the library has been opened: asked for here when it was not.
+  if (uploadMode === "server") setUploadMode((await api<{ upload?: { mode?: string } }>("admin/media")).upload?.mode);
+  const { file, width, height } = await photoInFrame(path, shape);
+  return uploadFile(file, () => {}, { width, height });
+}
+
 /** Upload one file with progress reporting. `ready`: a picture already prepared, kept as it is. */
 async function uploadFile(file: File, onProgress: (p: number) => void, ready?: { width: number; height: number }): Promise<MediaItem> {
   if (uploadMode === "server") {
@@ -220,14 +229,14 @@ async function uploadFile(file: File, onProgress: (p: number) => void, ready?: {
 }
 
 /**
- * A JPEG copy of a picture of the library, at most 1920 px wide, on white where it was transparent: social networks do not take
- * WebP. The library has been opened just before, so the kind of storage is known.
+ * A JPEG copy of a picture of the library, at most 1080 px on its short side and 1920 on the other (TikTok refuses larger ones),
+ * on white where it was transparent: social networks do not take WebP. The library has been opened just before, so the kind of storage is known.
  */
 export async function jpegCopy(path: string): Promise<MediaItem> {
   const res = await fetch(path);
   if (!res.ok) throw new Error("Network error during upload.");
   const bmp = await createImageBitmap(await res.blob());
-  const scale = Math.min(1, 1920 / bmp.width);
+  const scale = Math.min(1, 1080 / Math.min(bmp.width, bmp.height), 1920 / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bmp.width * scale);
   canvas.height = Math.round(bmp.height * scale);
