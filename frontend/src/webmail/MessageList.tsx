@@ -111,7 +111,7 @@ export function MessageList({
         </div>
       )}
       {/* Under the title: what the list shows. On computers the selection is here too; on phones it takes the top bar. */}
-      <div className="flex h-10 shrink-0 items-center gap-1 pb-2 ps-1">
+      <div className="app-fold flex h-10 shrink-0 items-center gap-1 pb-2 ps-1">
         {wide && <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => onCheck(new Set(all || some ? [] : messages.map((m) => m.id)))} aria-label={t("Select all messages on this page")} title={t("Select all")} className="me-2 ms-2 h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />}
         {wide && some ? (
           <>

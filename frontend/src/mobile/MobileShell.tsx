@@ -8,6 +8,7 @@ import "./ionic";
 import "./mobile.css";
 import { AppAssistant } from "./AppAssistant";
 import { PullToRefresh } from "./PullToRefresh";
+import { useScrollAway } from "./scroll-away";
 import { TabBar } from "./TabBar";
 import { useTabCounts } from "./tab-counts";
 import { UpdatePopup } from "./UpdatePopup";
@@ -21,6 +22,7 @@ export default function MobileShell() {
   // The tasks are a view of the calendar, with their own tab.
   const current = surface === "calendar" && new URLSearchParams(location.search).get("view") === "tasks" ? "tasks" : surface;
   useTabCounts(current);
+  useScrollAway(location.pathname + location.search);
   // The settings and an open conversation take the whole screen on phones (mobile.css).
   const full = isPhoneSettings(location.pathname) || /^\/chat\/\d/.test(location.pathname);
   // A tab opens where it was left; touching the open tab goes back to its first page.

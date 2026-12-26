@@ -33,10 +33,15 @@ export function CreateButton({ icon, label, title, onClick, menu }: { icon: Reac
           aria-expanded={menu && open}
           aria-haspopup={menu && "menu"}
           title={title}
-          className="flex h-12 items-center gap-2 rounded-full bg-brand pe-6 ps-5 text-[17px] font-semibold text-white shadow-lg shadow-ink/30 active:bg-brand-600"
+          className="create-pill flex h-12 items-center rounded-full bg-brand pe-6 ps-5 text-[17px] font-semibold text-white shadow-lg shadow-ink/30 active:bg-brand-600"
         >
           <span className={cn("transition-transform duration-200", open && "rotate-45")}>{icon}</span>
-          {label}
+          {/* Folded while a list is scrolled in the app (mobile/scroll-away.ts). */}
+          <span className="create-label grid grid-cols-[1fr]">
+            <span className="min-w-0 overflow-hidden whitespace-nowrap">
+              <span className="ps-2">{label}</span>
+            </span>
+          </span>
         </button>
       </div>
     </>,

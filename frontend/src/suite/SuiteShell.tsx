@@ -315,7 +315,7 @@ export function SuiteHeader({
     onSearchClose?.();
   };
   return (
-    <header className="app-bar-space shrink-0">
+    <header className="app-head app-bar-space shrink-0">
       <div className={wide ? "flex h-16 items-center gap-2 border-b border-fg/[0.07] bg-canvas px-10" : phoneBarCls}>
         {searchOpen ? (
           <div ref={search} role="search" onKeyDown={(e) => e.key === "Escape" && closeSearch()} className="flex min-w-0 flex-1 items-center gap-1">
