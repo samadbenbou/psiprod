@@ -321,7 +321,7 @@ async function runTarget(t) {
     return set({ status: out.state, external_id: clip(out.id, 190), permalink: clip(out.permalink, 500), error: out.note || '', step: '{}', claimed_at: 0 });
   } catch (e) {
     const err = e instanceof NetworkError ? e : null;
-    if (!err) console.error('PSIPROD social post failed:', t.network, /** @type {Error} */ (e)?.message);
+    console.error('PSIPROD social post failed:', t.network, err?.status || '', err?.code || '', clip(/** @type {Error} */ (e)?.message, 200));
     if (err?.reconnect) {
       await query(`UPDATE social_accounts SET status = 'reconnect' WHERE id = $1`, [t.account_id]);
       return failed('reconnect');
