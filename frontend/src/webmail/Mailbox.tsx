@@ -18,6 +18,7 @@ import { errorText } from "./errors";
 import { escapeHtml, formatFull, splitList, textToHtml, utcDate } from "./format";
 import { MessageList } from "./MessageList";
 import { MessageView } from "./MessageView";
+import { PhoneSelection } from "./Selection";
 import { ScheduleModal } from "./ScheduleModal";
 import { SettingsPage } from "./SettingsPage";
 import { SubscriptionsPage } from "./SubscriptionsPage";
@@ -397,7 +398,16 @@ export function Mailbox() {
             </nav>
           </SuiteSidebar>
         )}
-        header={(openMenu) => page === "settings" && !wide ? <SettingsBar inSection={!!path[1]} /> : (
+        header={(openMenu) => page === "settings" && !wide ? <SettingsBar inSection={!!path[1]} /> : page === "mail" && !wide && checked.size > 0 ? (
+          <PhoneSelection
+            count={everything?.total ?? checked.size}
+            rows={(data?.messages ?? []).filter((m) => checked.has(m.id))} place={place} category={category} folders={folders.folders}
+            all={checked.size === data?.messages.length}
+            onAll={() => check(new Set(checked.size === data?.messages.length ? [] : data?.messages.map((m) => m.id)))}
+            onClose={() => check(new Set())}
+            onAction={actChecked}
+          />
+        ) : (
           <SuiteHeader
             title={page === "contacts" ? t("Contacts") : page === "subscriptions" ? t("Subscriptions") : page === "settings" ? t("Settings") : label}
             onMenu={openMenu}

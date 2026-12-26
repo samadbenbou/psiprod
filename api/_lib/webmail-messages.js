@@ -193,8 +193,19 @@ async function listMessages(req, res, account) {
         params,
       )
     : await rows(`SELECT ${LIST_COLS} FROM mail_messages WHERE ${cond} ${tail}`, params);
-  return sendJson(res, 200, { folder, messages, total, page, pages, ...(await folderCounts(account.id)) });
+  // First file of each message, shown under its text.
+  const files = await rows(`SELECT message_id, (ARRAY_AGG(filename ORDER BY id))[1] AS name, (ARRAY_AGG(mime_type ORDER BY id))[1] AS type, COUNT(*)::int AS count FROM mail_attachments WHERE message_id = ANY($1::int[]) GROUP BY message_id`, [messages.map((m) => m.id)]);
+  for (const m of messages) m.file = files.find((/** @type {any} */ x) => x.message_id === m.id) || null;
+  return sendJson(res, 200, { folder, messages, total, page, pages, latest: qs.category === 'primary' ? await latestOfTabs(account.id) : [], ...(await folderCounts(account.id)) });
 }
+
+/** Newest message of Promotions and of Social, for their lines above the primary messages. @param {number} accountId */
+const latestOfTabs = (accountId) =>
+  rows(
+    `SELECT DISTINCT ON (category) category, from_address, ${FROM_NAME}, subject FROM mail_messages
+      WHERE account_id = $1 AND ${folderWhere('inbox')} AND category IN ('promotions', 'social') ORDER BY category, created_at DESC, id DESC`,
+    [accountId],
+  );
 
 const FULL_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_addresses, bcc_addresses, subject, body_html, body_text, is_read, is_starred, is_deleted, is_spam,
   folder, folder_id, category, (unsub_url <> '' OR unsub_mail <> '') AS can_unsubscribe, message_id, in_reply_to, resend_id, created_at, scheduled_send_at, send_error`;
