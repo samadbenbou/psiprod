@@ -450,9 +450,8 @@ export function AccountPage() {
   const passkeyOk = passkeysSupported();
 
   type Item = Omit<SettingsGroup["items"][number], "to">;
-  const group = (title: string, tone: SettingsGroup["tone"], items: (Item | false | undefined)[]): SettingsGroup => ({
+  const group = (title: string, items: (Item | false | undefined)[]): SettingsGroup => ({
     title: tr(title),
-    tone,
     items: items.filter((x) => !!x).map((x) => ({ ...x, title: tr(x.title), to: `/admin/account?s=${x.key}` })),
   });
   const pages = OTHER_PAGES.flatMap(([to, hint]) => {
@@ -460,28 +459,28 @@ export function AccountPage() {
     return it && can(it.section) && has(it.feature) ? [{ key: to, to, icon: it.icon, title: tr(to === "/admin/settings" ? "Site web" : it.label), hint: tr(hint) }] : [];
   });
   const groups: SettingsGroup[] = [
-    group("Compte", "red", [
+    group("Compte", [
       { key: "profile", icon: "idcard", title: "Profil", hint: tr("Photo, nom et contact") },
       { key: "card", icon: "qr", title: "Carte de visite", hint: tr("QR code à montrer au client") },
     ]),
-    group("Notifications", "red", [inApp && { key: "notifications", icon: "bell", title: "Notifications", hint: tr("Sur ce téléphone") }]),
+    group("Notifications", [inApp && { key: "notifications", icon: "bell", title: "Notifications", hint: tr("Sur ce téléphone") }]),
     // On the website the mailbox is another page, with its own menu.
-    { title: tr("Mail et calendrier"), tone: "blue", items: inApp ? [{ key: "mail", to: "/mail/settings", icon: "mail", title: tr("Mail, calendrier et tâches"), hint: tr("Signatures, affichage et sécurité"), onClick: () => openedFrom("/admin/account") }] : [] },
-    group("Affichage", "green", [
+    { title: tr("Mail et calendrier"), items: inApp ? [{ key: "mail", to: "/mail/settings", icon: "mail", title: tr("Mail, calendrier et tâches"), hint: tr("Signatures, affichage et sécurité"), onClick: () => openedFrom("/admin/account") }] : [] },
+    group("Affichage", [
       { key: "language", icon: "globe", title: "Langue de l'interface", hint: UI_LANGS.find((l) => l.code === uiLang())!.label },
       { key: "theme", icon: theme.dark ? "moon" : "sun", title: "Apparence", hint: tr(THEMES.find((x) => x.value === theme.pref)!.label) },
     ]),
-    group("Sécurité", "orange", [
+    group("Sécurité", [
       { key: "password", icon: "key", title: "Mot de passe", hint: tr("Changer le mot de passe") },
       secure && { key: "security", icon: "shield", title: "Sécurité de connexion", hint: tr("Code, Face ID et appareils") },
       secure && { key: "activity", icon: "history", title: "Activité de connexion", hint: tr("Vos dernières connexions") },
     ]),
-    group("Assistant", "violet", [
+    group("Assistant", [
       has("assistant") && { key: "assistant", icon: "sparkles", title: "PSI Assistant", hint: tr("Afficher ou masquer le bouton") },
       has("ai") && user?.role === "admin" && { key: "ai", icon: "activity", title: "IA gratuite", hint: tr("Vérifier qu'elle répond") },
     ]),
-    { title: tr("Administration"), tone: "blue", items: pages },
-    group("Application", "grey", [inApp && { key: "about", icon: "idcard", title: "À propos de l'application", hint: tr("Présentation et confidentialité") }]),
+    { title: tr("Administration"), items: pages },
+    group("Application", [inApp && { key: "about", icon: "idcard", title: "À propos de l'application", hint: tr("Présentation et confidentialité") }]),
   ];
   // Phones show who is signed in on the first line.
   const phoneGroups = groups.map((g, i) => (i ? g : { ...g, items: g.items.map((x) => (x.key === "profile" ? { ...x, title: user?.name || x.title, hint: <bdi>{user?.email}</bdi>, picture: <Avatar name={user?.name ?? ""} src={user?.avatar} size={36} /> } : x)) }));

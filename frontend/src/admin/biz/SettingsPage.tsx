@@ -17,7 +17,7 @@ import { tr, trNode } from "../i18n";
 const GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
   {
     title: "Entreprise",
-    tone: "red",
+   
     items: [
       { key: "company", title: "Coordonnées & Contact", icon: "idcard", hint: "Raison sociale, adresse, téléphones" },
       { key: "legal", title: "Identifiants fiscaux & légaux", icon: "shield", hint: "ICE, RC, IF, TP, CNSS, banque" },
@@ -25,7 +25,7 @@ const GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
   },
   {
     title: "Aspect des documents",
-    tone: "green",
+   
     items: [
       { key: "branding", title: "Logos, filigrane, cachet & couleurs", icon: "palette", hint: "Identité visuelle des documents" },
       { key: "columns", title: "Colonnes du tableau PDF", icon: "columns", hint: "Afficher, renommer, réordonner" },
@@ -35,7 +35,7 @@ const GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
   },
   {
     title: "Numéros et montants",
-    tone: "orange",
+   
     items: [
       { key: "numbering", title: "Structure & numérotation", icon: "hash", hint: "Préfixes, compteurs, mode de prix" },
       { key: "tax", title: "Devises & TVA", icon: "percent", hint: "Devise, taux par défaut, taux de change" },
@@ -43,7 +43,7 @@ const GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
   },
   {
     title: "E-mails et contrats",
-    tone: "blue",
+   
     items: [
       { key: "email", title: "E-mail & dépenses", icon: "mail", hint: "Modèle d’envoi, catégories" },
       { key: "contracts", title: "Contrats", icon: "stamp", hint: "Signataire, conditions, bibliothèque de clauses FR / AR / EN" },

@@ -1,6 +1,6 @@
 import { addPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
-import { SettingsMenu, type SettingsGroup } from "../components/SettingsMenu";
+import { SettingsMenu } from "../components/SettingsMenu";
 import { cn } from "../lib/utils";
 import { qrSvgPath } from "../admin/qr";
 import { I } from "../suite/icons";
@@ -23,13 +23,13 @@ const CalendarSettings = lazy(() => import("../calendar/Settings").then((m) => (
 const TaskSettings = lazy(() => import("../calendar/Settings").then((m) => ({ default: m.TaskSettings })));
 
 /** Title and color of each group, with its sections: id, label, icon. */
-const GROUPS: { title: string; tone: SettingsGroup["tone"]; items: [id: string, label: string, icon: string][] }[] = [
-  { title: "Account", tone: "red", items: [["identity", "Sender name and Bcc", "user"]] },
-  { title: "Notifications", tone: "red", items: [["notifications", "Notifications", "bell"]] },
-  { title: "Apps", tone: "blue", items: [["calendar", "Calendar", "calendar"], ["tasks", "Tasks", "check"], ["connect", "Connect apps & devices", "devices"]] },
-  { title: "Display", tone: "green", items: [["general", "Theme and language", "globe"], ["layout", "Layout", "columns"]] },
-  { title: "Writing", tone: "orange", items: [["signatures", "Signatures", "pencil"]] },
-  { title: "Security", tone: "violet", items: [["security", "Password and 2FA", "shield"]] },
+const GROUPS: { title: string; items: [id: string, label: string, icon: string][] }[] = [
+  { title: "Account", items: [["identity", "Sender name and Bcc", "user"]] },
+  { title: "Notifications", items: [["notifications", "Notifications", "bell"]] },
+  { title: "Apps", items: [["calendar", "Calendar", "calendar"], ["tasks", "Tasks", "check"], ["connect", "Connect apps & devices", "devices"]] },
+  { title: "Display", items: [["general", "Theme and language", "globe"], ["layout", "Layout", "columns"]] },
+  { title: "Writing", items: [["signatures", "Signatures", "pencil"]] },
+  { title: "Security", items: [["security", "Password and 2FA", "shield"]] },
 ];
 const IDS = GROUPS.flatMap((g) => g.items.map(([id]) => id));
 
@@ -52,7 +52,6 @@ function Menu({ side, current }: { side?: boolean; current?: string | null }) {
       current={current}
       groups={GROUPS.map((g) => ({
         title: t(g.title),
-        tone: g.tone,
         items: g.items.map(([id, label, icon]) => ({
           key: id,
           to: `/mail/settings/${id}`,

@@ -15,7 +15,7 @@ type Data = { settings: Settings; accounts: Account[]; categories: string[]; sal
 const GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
   {
     title: "Général",
-    tone: "red",
+   
     items: [
       { key: "vat", title: "TVA", icon: "percent", hint: "Régime et déclarations" },
       { key: "start", title: "Démarrage et trésorerie", icon: "wallet", hint: "Date de début, banque et caisse" },
@@ -23,14 +23,14 @@ const GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
   },
   {
     title: "Comptes",
-    tone: "green",
+   
     items: [
       { key: "categories", title: "Compte de chaque catégorie de dépense", icon: "receipt" },
       { key: "sales", title: "Comptes de vente et d’achat", icon: "cart" },
       { key: "chart", title: "Plan comptable", icon: "columns", hint: "Tous les comptes, et les vôtres" },
     ],
   },
-  { title: "Immobilisations", tone: "orange", items: [{ key: "depreciation", title: "Amortissements", icon: "chart", hint: "Taux par an" }] },
+  { title: "Immobilisations", items: [{ key: "depreciation", title: "Amortissements", icon: "chart", hint: "Taux par an" }] },
 ];
 
 export default function SettingsPage() {

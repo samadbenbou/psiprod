@@ -204,16 +204,16 @@ function toForm(s: Record<string, unknown>): SettingsForm {
 }
 
 const SITE_GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
-  { title: "Général", tone: "red", items: [{ key: "general", title: "General", icon: "settings", hint: "Nom, langue et e-mail des messages" }] },
+  { title: "Général", items: [{ key: "general", title: "General", icon: "settings", hint: "Nom, langue et e-mail des messages" }] },
   {
     title: "Contact",
-    tone: "green",
+   
     items: [
       { key: "contact", title: "Contact details", icon: "idcard", hint: "Téléphones, WhatsApp et adresse" },
       { key: "social", title: "Social networks", icon: "share", hint: "Liens affichés sur le site" },
     ],
   },
-  { title: "Page d'accueil", tone: "orange", items: [{ key: "videos", title: "Videos", icon: "video", hint: "Showreel et vidéo de fond" }] },
+  { title: "Page d'accueil", items: [{ key: "videos", title: "Videos", icon: "video", hint: "Showreel et vidéo de fond" }] },
 ];
 
 export function SettingsPage() {
