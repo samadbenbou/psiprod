@@ -1,0 +1,1 @@
+function e(e=`auto`){(document.querySelector(`html.in-app .app-scroll`)??window).scrollTo({top:0,behavior:e})}export{e as t};
