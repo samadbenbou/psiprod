@@ -18,6 +18,8 @@ export type EmailRow = {
   send_error: string;
   preview: string;
   has_attachments: boolean;
+  /** First file, and how many there are. */
+  file?: { name: string; type: string; count: number } | null;
   thread_count?: number;
   thread_unread?: boolean;
   thread_ids?: number[];
@@ -25,7 +27,7 @@ export type EmailRow = {
 
 export type MailAttachment = { id: number; filename: string; mime_type: string; size_bytes: number; available: boolean };
 
-export type EmailFull = Omit<EmailRow, "preview" | "has_attachments"> & {
+export type EmailFull = Omit<EmailRow, "preview" | "has_attachments" | "file"> & {
   bcc_addresses: string;
   category: string;
   /** The sender announced a way to unsubscribe. */
@@ -39,7 +41,7 @@ export type EmailFull = Omit<EmailRow, "preview" | "has_attachments"> & {
 
 export type Folder = { id: number; name: string; unread: number };
 export type FolderState = { counts: { inbox: number; promotions: number; social: number; spam: number; drafts: number; scheduled: number }; folders: Folder[] };
-export type ListState = FolderState & { messages: EmailRow[]; total: number; page: number; pages: number };
+export type ListState = FolderState & { messages: EmailRow[]; total: number; page: number; pages: number; /** Newest message of the other tabs of the inbox. */ latest?: { category: Category; from_address: string; from_name: string; subject: string | null }[] };
 
 /** Tabs of the inbox. */
 export type Category = "primary" | "promotions" | "social";

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { TOUCH_APP, useSwipeFrames, type SwipeAction } from "../lib/swipe";
-import { cn, menuLine } from "../lib/utils";
+import { cn } from "../lib/utils";
 import { CATEGORIES, FOLDER_COLOR } from "./colors";
 import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
-import { Button, IconButton, Spinner } from "../suite/ui";
-import { formatFull, formatTime } from "./format";
+import { useWide } from "../suite/SuiteShell";
+import { Avatar, Button, IconButton, Spinner } from "../suite/ui";
+import { formatFull, formatTime, splitList } from "./format";
+import { Menu, SelectionActions } from "./Selection";
 import { useT } from "./strings";
 import type { Category, EmailRow, Filter, Folder, ListState, MailAction, Place } from "./types";
 
@@ -21,11 +23,11 @@ export function actionsFor(place: Place): [MailAction, string, string][] {
   const base: [MailAction, string, string][] = [["read", "mailOpen", "Mark as read"], ["unread", "mail", "Mark as unread"]];
   if (f === "spam") return [...base, ["not_spam", "shield", "Not spam"], ["trash", "trash", "Move to trash"]];
   if (f === "sent") return [["trash", "trash", "Move to trash"]];
-  return [...base, f === "archive" || f === "custom" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
+  return [...base, f === "archive" || f === "custom" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Move to archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
 }
 
 /** An action has the colour of the folder where it puts the message. */
-const ACTION_COLOR: Partial<Record<MailAction, string>> = { archive: FOLDER_COLOR.archive, spam: FOLDER_COLOR.spam, trash: FOLDER_COLOR.trash, delete: FOLDER_COLOR.trash, inbox: FOLDER_COLOR.inbox };
+export const ACTION_COLOR: Partial<Record<MailAction, string>> = { archive: FOLDER_COLOR.archive, spam: FOLDER_COLOR.spam, trash: FOLDER_COLOR.trash, delete: FOLDER_COLOR.trash, inbox: FOLDER_COLOR.inbox };
 
 /** The actions as icons. Those in `named` are also written out, so that they are easy to find. */
 export function ActionButtons({ actions, onAction, named = ["spam", "not_spam"] }: { actions: [MailAction, string, string][]; onAction: (a: MailAction) => void; named?: MailAction[] }) {
@@ -95,16 +97,10 @@ export function MessageList({
   useEffect(() => {
     if (master.current) master.current.indeterminate = some && !all;
   }, [some, all]);
-  const pick = (which: string) => {
-    const test: Record<string, (m: EmailRow) => boolean> = { all: () => true, none: () => false, read: (m) => !unreadOf(m), unread: unreadOf, starred: (m) => m.is_starred, unstarred: (m) => !m.is_starred };
-    if (test[which]) onCheck(new Set(messages.filter(test[which]).map((m) => m.id)));
-  };
   const reading = !["drafts", "scheduled"].includes(place.folder);
-
-  const counts = data?.counts;
-  const inTab = (c: Category) => (!counts ? 0 : c === "primary" ? counts.inbox - counts.promotions - counts.social : counts[c]);
-  /** Shown on the "Unread" button; the archive, sent messages and the trash have no count. */
-  const unread = category ? inTab(category) : place.folder === "custom" ? data?.folders.find((f) => f.id === place.id)?.unread ?? 0 : place.folder === "spam" ? counts?.spam ?? 0 : 0;
+  const wide = useWide();
+  const tab = CATEGORIES.find((c) => c.id === category);
+  const latest = category === "primary" && filter === "all" && data?.page === 1 ? data.latest ?? [] : [];
   return (
     <>
       {place.folder === "trash" && messages.length > 0 && !some && (
@@ -113,67 +109,46 @@ export function MessageList({
           <button type="button" className="h-8 rounded-full px-3 font-semibold text-brand-600 hover:bg-brand/10" onClick={onEmptyTrash}>{t("Empty trash now")}</button>
         </div>
       )}
-      {/* One line, right under the title: selection, order, filters, and the pages when there are several. */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-1 pb-3 pe-1 ps-[13px] md:ps-[21px] lg:gap-x-2">
-        <span className="flex items-center">
-          <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
-          {!some && !compact && <button type="button" disabled={!messages.length} onClick={() => pick("all")} className="h-8 ps-2 text-[13px] font-medium text-fg/70 hover:text-fg disabled:opacity-40 max-lg:hidden">{t("Select all")}</button>}
-          <span className="relative grid h-8 w-6 place-items-center text-fg/65">
-            <I n="chevronDown" className="h-4 w-4" />
-            <select aria-label={t("Select")} value="" onChange={(e) => pick(e.target.value)} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
-              <option value="">{t("Select")}</option>
-              {[["all", "All"], ["none", "None"], ["read", "Read"], ["unread", "Unread"], ["starred", "Starred"], ["unstarred", "Not starred"]].map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
-            </select>
-          </span>
-        </span>
-        <IconButton icon="sort" label={t(sort === "desc" ? "Newest first. Show oldest first" : "Oldest first. Show newest first")} active={sort === "asc"} onClick={onSort} className="max-lg:w-8" />
-        {some ? (
-          <div className={cn("order-last flex min-w-0 flex-1 basis-full flex-wrap items-center", !compact && "md:order-none md:basis-0")}>
-            <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: everything ?? checked.size })}</span>
-            <ActionButtons actions={actionsFor(place)} onAction={onAction} named={["spam", "not_spam", "trash", "delete"]} />
-            {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} category={category} onMove={(id) => onAction("move", id)} onCategory={onAction} />}
-          </div>
+      {/* Under the title: what the list shows. On computers the selection is here too; on phones it takes the top bar. */}
+      <div className="flex h-10 shrink-0 items-center gap-1 pb-2 ps-1">
+        {wide && <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => onCheck(new Set(all || some ? [] : messages.map((m) => m.id)))} aria-label={t("Select all messages on this page")} title={t("Select all")} className="me-2 ms-2 h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />}
+        {wide && some ? (
+          <>
+            <span className="me-auto truncate text-sm font-semibold" role="status">{compact ? everything ?? checked.size : t("{n} selected", { n: everything ?? checked.size })}</span>
+            <SelectionActions rows={messages.filter((m) => checked.has(m.id))} place={place} category={category} folders={data?.folders ?? []} onAction={onAction} />
+          </>
         ) : (
-          <div className={cn("flex min-w-0 flex-1 overflow-x-auto rounded-full [scrollbar-width:none]", compact && "md:order-last md:basis-full")}>
-            {reading && (
-              <div role="group" aria-label={t("Messages")} className="inline-flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1">
-                {FILTERS.map(([id, label]) => (
-                  <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("flex h-8 shrink-0 items-center gap-1 whitespace-nowrap px-2 text-[13px] font-medium md:px-3 lg:h-7", menuLine(filter === id))}>
-                    {t(label)}
-                    {id === "unread" && unread > 0 && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-white">{unread > 99 ? "99+" : unread}</span>}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <>
+            {tab && tab.id !== "primary" && <IconButton icon="chevronLeft" label={t("Back to Primary")} onClick={() => onCategory("primary")} className="-ms-1 rtl:rotate-180" />}
+            <h2 className="me-auto truncate text-sm font-medium text-fg/70">
+              {t(tab ? tab.label : "Messages")}
+              {filter !== "all" && ` · ${t(FILTERS.find(([id]) => id === filter)![1])}`}
+            </h2>
+            <Menu
+              icon="filter"
+              label={t("Filter and order")}
+              active={filter !== "all" || sort === "asc"}
+              items={[
+                ...(reading ? FILTERS.map(([id, label]) => ({ key: id, label: t(label), on: filter === id, run: () => onFilter(id) })) : []),
+                { key: "desc", label: t("Newest first"), on: sort === "desc", line: reading, run: () => sort === "asc" && onSort() },
+                { key: "asc", label: t("Oldest first"), on: sort === "asc", run: () => sort === "desc" && onSort() },
+              ]}
+            />
+          </>
         )}
-        {data && data.pages > 1 && (
-          <div className="ms-auto flex shrink-0 items-center">
+        {data && data.pages > 1 && !(compact && some) && (
+          <div className="flex shrink-0 items-center">
             <IconButton icon="chevronLeft" label={t("Previous page")} disabled={data.page <= 1} onClick={() => onPage(data.page - 1)} className="max-lg:w-7 rtl:rotate-180" />
             <span className="min-w-8 text-center text-xs tabular-nums text-fg/65" dir="ltr">{`${data.page}/${data.pages}`}</span>
             <IconButton icon="chevronRight" label={t("Next page")} disabled={data.page >= data.pages} onClick={() => onPage(data.page + 1)} className="max-lg:w-7 rtl:rotate-180" />
           </div>
         )}
       </div>
-      {category && (
-        <div role="group" aria-label={t("Inbox")} className="mb-3 flex shrink-0 gap-1">
-          {CATEGORIES.map((c) => {
-            const n = inTab(c.id);
-            return (
-              <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => onCategory(c.id)} className={cn("flex h-10 min-w-0 flex-auto items-center justify-center gap-1.5 px-1.5 text-[13px] font-medium", !compact && "md:max-w-52", menuLine(category === c.id))}>
-                <I n={c.icon} className={cn("h-[18px] w-[18px] shrink-0", compact && "md:max-xl:hidden", c.color)} />
-                <span className="truncate">{t(c.label)}</span>
-                {n > 0 && <span className={cn("shrink-0 text-xs font-bold tabular-nums", c.color)}>{n > 99 ? "99+" : n}</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
 
       {all && data && data.pages > 1 && (
         <div className="mb-2 shrink-0 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
           {everything !== null ? (
-            <>{t("All {n} messages are selected.", { n: everything })} <button type="button" className="font-semibold text-brand-600 hover:underline" onClick={() => pick("none")}>{t("Clear selection")}</button></>
+            <>{t("All {n} messages are selected.", { n: everything })} <button type="button" className="font-semibold text-brand-600 hover:underline" onClick={() => onCheck(new Set())}>{t("Clear selection")}</button></>
           ) : (
             <>{t("All messages on this page are selected.")} <button type="button" className="font-semibold text-brand-600 hover:underline" onClick={onEverything}>{t("Select all {n} messages", { n: data.total })}</button></>
           )}
@@ -188,13 +163,17 @@ export function MessageList({
           </div>
         ) : !data ? (
           <div className="flex justify-center py-14"><Spinner /></div>
-        ) : !messages.length ? (
+        ) : !messages.length && !latest.length ? (
           <div className="px-5 py-16 text-center">
             <p className="text-sm font-semibold">{t(searching || filter !== "all" ? "No messages match" : "Nothing here yet")}</p>
             <p className="mt-1 text-sm text-fg/60">{t(searching || filter !== "all" ? "Try other words or remove a filter." : EMPTY[category && category !== "primary" ? category : place.folder] || "Messages you move here will appear in this folder.")}</p>
           </div>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-[3px]">
+            {CATEGORIES.map((c) => {
+              const last = latest.find((x) => x.category === c.id);
+              return last && <TabRow key={c.id} tab={c} last={last} news={data.counts[c.id as "promotions" | "social"]} onOpen={() => onCategory(c.id)} />;
+            })}
             {messages.map((m) => (
               <Row key={m.id} m={m} compact={compact} place={place} selected={selectedId === m.id} checked={checked.has(m.id)} picking={some} onSwipe={(a) => onSwipe(m, a)} onOpen={() => onOpen(m)} onStar={() => onStar(m)}
                 onCheck={() => {
@@ -361,28 +340,25 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
   const subject = m.subject || t("(no subject)");
   const when = place.folder === "scheduled" && m.scheduled_send_at ? formatFull(m.scheduled_send_at, locale) : formatTime(m.created_at, locale);
   const count = (m.thread_count ?? 1) > 1 && <span className="ms-1.5 shrink-0 text-xs font-normal text-fg/60">{m.thread_count}</span>;
-  const extras = (
-    <>
-      {m.send_error && <span className="shrink-0 rounded bg-danger/15 px-1.5 text-xs font-medium text-danger">{t("Not delivered")}</span>}
-      {m.has_attachments && <I n="paperclip" className="h-3.5 w-3.5 shrink-0 text-fg/55" />}
-    </>
-  );
-  const stacked = (
-    <span className="block min-w-0 flex-1 py-2.5">
-      <span className="flex items-baseline gap-2">
-        <span className={cn("flex min-w-0 flex-1 text-sm", unread ? "font-semibold" : "text-fg/75")}><span className="truncate">{who}</span>{count}</span>
-        <span className="shrink-0 text-xs text-fg/60">{when}</span>
+  const failed = m.send_error && <span className="shrink-0 rounded bg-danger/15 px-1.5 text-xs font-medium text-danger">{t("Not delivered")}</span>;
+  const person = m.direction === "inbound" ? m.from_address : splitList(m.to_addresses)[0] ?? "";
+  const file = m.file && (
+    <span className="flex items-center gap-2 text-xs text-fg/65">
+      <span className="flex h-8 min-w-0 max-w-[230px] items-center gap-2 rounded-lg border border-fg/20 px-2">
+        {m.file.type === "application/pdf" ? <span className="rounded-[3px] bg-brand px-0.5 text-[8px] font-bold leading-4 text-white">PDF</span> : <I n={m.file.type.startsWith("image/") ? "image" : "file"} className="h-4 w-4 shrink-0 text-brand-600" />}
+        <span className="truncate" dir="auto">{m.file.name}</span>
       </span>
-      <span className="mt-0.5 flex items-center gap-2 text-[13px]">
-        <span className={cn("min-w-0 flex-1 truncate", "rtl:text-right", unread ? "font-medium" : "text-fg/70")} dir="auto">{subject}</span>
-        {extras}
-        {unread && <Dot label={t("Unread")} />}
-      </span>
-      <span className="mt-0.5 block truncate text-xs text-fg/55 rtl:text-right" dir="auto">{m.preview || "\u00a0"}</span>
+      {m.file.count > 1 && <span dir="ltr">+{m.file.count - 1}</span>}
     </span>
   );
+  const star = (cls: string) => (
+    <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("h-9 w-9 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg", cls)}>
+      <I n="star" className="h-[18px] w-[18px]" fill={m.is_starred ? "currentColor" : "none"} />
+    </button>
+  );
+  const narrow = compact ? "" : "lg:hidden";
   return (
-    <li className="relative overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface">
+    <li className={cn("relative overflow-hidden bg-surface", checked ? "rounded-3xl" : rowShape)}>
       {swipe && (
         <span aria-hidden="true" className={cn("absolute inset-0 flex items-center gap-2 px-5 text-sm font-semibold text-white", side === "left" ? "justify-end bg-brand" : "bg-emerald-600")} dir="ltr">
           <I n={swipe[1]} className="h-5 w-5" />
@@ -390,26 +366,51 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
         </span>
       )}
       <div ref={card} {...(TOUCH_APP ? frames.row({ left: frame("left"), right: frame("right") }, picking) : {})} className="relative bg-surface">
-        <div className={cn("flex items-center gap-2 px-3 transition-colors hover:bg-fg/[0.04] md:px-5", selected && "bg-fg/[0.08]", checked && "bg-brand/10")}>
-          <input type="checkbox" checked={checked} onChange={onCheck} aria-label={t("Select: {subject}", { subject })} className="h-[18px] w-[18px] shrink-0 cursor-pointer accent-brand" />
-          <button type="button" onClick={onStar} aria-label={t(m.is_starred ? "Remove star" : "Add star")} aria-pressed={m.is_starred} className={cn("grid h-8 w-7 shrink-0 place-items-center", m.is_starred ? "text-amber-400" : "text-fg/45 hover:text-fg")}>
-            <I n="star" className="h-4 w-4" fill={m.is_starred ? "currentColor" : "none"} />
+        <div className={cn("relative flex items-start transition-colors", checked ? "bg-brand/15 dark:bg-brand/30" : selected ? "bg-fg/[0.08]" : "hover:bg-fg/[0.04]")}>
+          {/* The picture of the sender selects the message. */}
+          <button type="button" role="checkbox" aria-checked={checked} onClick={onCheck} aria-label={t("Select: {subject}", { subject })} title={t("Select")} className={cn("group/pick shrink-0 py-3 pe-3 ps-3.5", !compact && "lg:py-2 lg:pe-1")}>
+            <span className={cn("relative grid h-10 w-10 place-items-center", !compact && "lg:h-8 lg:w-8")}>
+              {checked ? (
+                <span className="grid h-full w-full place-items-center rounded-full bg-brand text-white"><I n="check" className="h-5 w-5" /></span>
+              ) : (
+                <>
+                  <Avatar email={person} name={m.direction === "inbound" ? m.from_name : undefined} plain={place.folder === "spam"} className={cn("h-10 w-10 text-lg", !compact && "lg:h-8 lg:w-8 lg:text-sm")} />
+                  <span className="absolute inset-0 hidden place-items-center rounded-full bg-black/55 text-white [@media(hover:hover)]:group-hover/pick:grid"><I n="check" className="h-4 w-4" /></span>
+                </>
+              )}
+            </span>
           </button>
-          <button type="button" onClick={onOpen} {...on} className="flex min-w-0 flex-1 touch-pan-y text-start touch:select-none touch:[-webkit-touch-callout:none]">
-            <span className={cn("flex min-w-0 flex-1", !compact && "lg:hidden")}>{stacked}</span>
+          {!compact && star("hidden lg:mt-1.5 lg:grid")}
+          <button type="button" onClick={onOpen} {...on} className="min-w-0 flex-1 touch-pan-y pe-3.5 text-start touch:select-none touch:[-webkit-touch-callout:none]">
+            <span className={cn("block py-3 leading-5", narrow)}>
+              <span className="flex items-baseline gap-2">
+                <span className={cn("flex min-w-0 flex-1 text-[15px]", unread ? "font-bold" : "text-fg/80")}><span className="truncate">{who}</span>{count}</span>
+                <span className={cn("shrink-0 text-xs", unread ? "font-bold" : "text-fg/65")}>{when}</span>
+              </span>
+              <span className="flex items-center gap-2 text-sm">
+                <span className={cn("min-w-0 flex-1 truncate rtl:text-right", unread ? "font-bold" : "text-fg/75")} dir="auto">{subject}</span>
+                {failed}
+              </span>
+              <span className="block pe-8"><span className="block truncate text-sm text-fg/60 rtl:text-right" dir="auto">{m.preview || "\u00a0"}</span></span>
+              {file && <span className="block pt-2">{file}</span>}
+            </span>
             {!compact && (
-              <span className="hidden h-12 min-w-0 flex-1 items-center gap-3 text-sm lg:flex">
-                <span className={cn("flex w-52 shrink-0 xl:w-64", unread ? "font-semibold" : "text-fg/70")}><span className="truncate">{who}</span>{count}</span>
-                <span className="grid w-3 shrink-0 place-items-center">{unread && <Dot label={t("Unread")} />}</span>
-                <span className="min-w-0 flex-1 truncate rtl:text-right" dir="auto">
-                  <span className={unread ? "font-semibold" : "text-fg/75"}>{subject}</span>
-                  <span className="text-fg/50">{m.preview && `  ${m.preview}`}</span>
+              <span className="hidden lg:block">
+                <span className="flex h-12 items-center gap-3 text-sm">
+                  <span className={cn("flex w-52 shrink-0 xl:w-64", unread ? "font-bold" : "text-fg/75")}><span className="truncate">{who}</span>{count}</span>
+                  <span className="min-w-0 flex-1 truncate rtl:text-right" dir="auto">
+                    <span className={unread ? "font-bold" : "text-fg/80"}>{subject}</span>
+                    <span className="text-fg/55">{m.preview && `  ${m.preview}`}</span>
+                  </span>
+                  {failed}
+                  <span className={cn("shrink-0 text-[13px]", unread ? "font-bold" : "text-fg/65")}>{when}</span>
                 </span>
-                {extras}
-                <span className="shrink-0 text-[13px] text-fg/60">{when}</span>
+                {file && <span className="block pb-2.5 ps-[220px] xl:ps-[268px]">{file}</span>}
               </span>
             )}
+            {unread && <span className="sr-only">{t("Unread")}</span>}
           </button>
+          {star(cn("absolute end-1.5 top-[45px] grid", narrow))}
         </div>
       </div>
       {frames.frames}
@@ -417,4 +418,27 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
   );
 }
 
-const Dot = ({ label }: { label: string }) => <span role="img" aria-label={label} className="h-2 w-2 shrink-0 rounded-full bg-brand" />;
+/** The lines of a list are one block: only its ends are round, and a selected line. */
+const rowShape = "rounded-md first:rounded-t-3xl last:rounded-b-3xl";
+
+/** Promotions and Social, as lines above the primary messages. */
+function TabRow({ tab, last, news, onOpen }: { tab: (typeof CATEGORIES)[number]; last: NonNullable<ListState["latest"]>[number]; news: number; onOpen: () => void }) {
+  const t = useT();
+  return (
+    <li className={cn("overflow-hidden bg-surface", rowShape)}>
+      <button type="button" onClick={onOpen} className="flex w-full items-center gap-3 px-3.5 py-3 text-start transition-colors hover:bg-fg/[0.04]">
+        <span className={cn("grid h-10 w-10 shrink-0 place-items-center", tab.color)}><I n={tab.icon} className="h-6 w-6" /></span>
+        <span className={cn("min-w-0 flex-1 leading-5", news > 0 && "font-bold")}>
+          <span className="block truncate text-[15px]">{t(tab.label)}</span>
+          <span className={cn("block truncate text-sm rtl:text-right", !news && "text-fg/60")} dir="auto">{`${last.from_name || last.from_address} – ${last.subject || t("(no subject)")}`}</span>
+        </span>
+        {news > 0 && (
+          <span className={cn("relative shrink-0 overflow-hidden rounded-full px-2.5 py-1 text-xs font-medium", tab.color)}>
+            <span aria-hidden="true" className="absolute inset-0 bg-current opacity-15" />
+            {news === 1 ? t("1 new") : t("{n} new", { n: news > 99 ? "99+" : news })}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+}
