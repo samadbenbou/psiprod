@@ -52,7 +52,7 @@ export function YearView({ value, now, first, steps, onPick }: { value: number; 
 
   return (
     // The months reach 6 px past their column when pressed: without this room an iPhone lets the page slide sideways.
-    <div ref={box} onScroll={(e) => height && setNear(Math.round(e.currentTarget.scrollTop / height))} className="relative -mx-1.5 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-1.5">
+    <div ref={box} onScroll={(e) => height && setNear(Math.round(e.currentTarget.scrollTop / height))} className="under-tabs-scroll relative -mx-1.5 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-1.5">
       {Array.from({ length: BEFORE + AFTER + 1 }, (_, i) => {
         const year = from + i;
         const close = Math.abs(i - near) < 2;

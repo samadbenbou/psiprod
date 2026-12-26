@@ -18,7 +18,7 @@ export function ContactsPage({ data, query, onReload, onWrite }: { data: Contact
   const items = data.items.filter((c) => !q || `${c.name} ${c.email} ${c.company} ${c.phone}`.toLowerCase().includes(q));
   const suggestions = data.suggestions.filter((s) => !q || s.email.includes(q)).slice(0, 30);
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-24 lg:px-10">
+    <div className="under-tabs under-tabs-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-24 lg:px-10">
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className="text-sm text-fg/65">{data.items.length === 1 ? t("1 contact") : t("{n} contacts", { n: data.items.length })}</p>

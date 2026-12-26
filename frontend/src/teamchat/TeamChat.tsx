@@ -291,7 +291,7 @@ function PhoneList({ team, onRoom, onPerson, onChannel, onMessage, hidden }: Lis
           )}
         </div>
       </header>
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-28 pt-4">
+      <main className="under-tabs under-tabs-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-28 pt-4">
         <h1 className="text-[32px] font-bold leading-10 tracking-tight">{tr("Chat")}</h1>
         {!searching && crew.length > 0 && <Crew people={crew} onPerson={onPerson} className="mt-4" />}
         {channels.length > 0 && <h2 className="mb-2 mt-6 font-semibold">{tr("Canaux")}</h2>}

@@ -10,13 +10,13 @@ import { I } from "../suite/icons";
 import { LOCALES, useLang } from "../suite/lang";
 import { useSuite } from "../suite/session";
 import { FOLDER_COLOR, labelColor } from "./colors";
-import { HeaderTabs, QuickRow, QuickToggle, SettingsBar, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar, useWide } from "../suite/SuiteShell";
+import { QuickRow, QuickToggle, SettingsBar, SidebarItem, SidebarTitle, SuiteHeader, SuiteShell, SuiteSidebar, useWide } from "../suite/SuiteShell";
 import { Button, Field, IconButton, Input, Modal, Notice, Spinner, cardCls, useDismiss } from "../suite/ui";
 import { Compose } from "./Compose";
 import { ContactsPage } from "./ContactsPage";
 import { errorText } from "./errors";
 import { escapeHtml, formatFull, splitList, textToHtml, utcDate } from "./format";
-import { FILTERS, MessageList } from "./MessageList";
+import { MessageList } from "./MessageList";
 import { MessageView } from "./MessageView";
 import { ScheduleModal } from "./ScheduleModal";
 import { SettingsPage } from "./SettingsPage";
@@ -408,11 +408,6 @@ export function Mailbox() {
                 <IconButton icon={column ? "rows" : "columns"} label={t(column ? "Switch to row view" : "Switch to column view")} onClick={() => void saveSettings({ layout: column ? "row" : "column" }).catch((e) => toast(errorText(e, t), "err"))} className="hidden h-10 w-10 rounded-xl border border-fg/10 bg-surface md:grid" />
               )
             }
-            tabs={
-              page === "mail" && showList && !["drafts", "scheduled"].includes(place.folder) && (
-                <HeaderTabs label={t("Messages")} tabs={FILTERS.map(([id, l]) => [id, t(l)] as const)} value={filter} onChange={(f) => (setFilter(f), setPageNo(1))} className={cn(open && "max-md:hidden")} />
-              )
-            }
             settings={{
               onAllSettings: () => goTo("/mail/settings"),
               onConnect: () => goTo("/mail/settings/connect"),
@@ -459,7 +454,7 @@ export function Mailbox() {
         ) : page === "settings" ? (
           <SettingsPage section={path[1]} onSection={(s) => navigate(`/mail/settings/${s}`)} signatures={signatures} onSignatures={loadSignatures} />
         ) : (
-          <main className={"mx-4 mb-4 flex min-h-0 flex-1 gap-4 lg:mx-10 lg:mb-8"}>
+          <main className={cn("mx-4 flex min-h-0 flex-1 gap-4 lg:mx-10", !open && "under-tabs")}>
             {showList && (
               <section aria-label={t("Messages")} className={cn("min-w-0 flex-col", column ? "w-full md:flex md:w-[340px] md:shrink-0 xl:w-[380px]" : "flex flex-1", column && (open ? "hidden" : "flex"))}>
                 <MessageList
@@ -484,7 +479,7 @@ export function Mailbox() {
               </section>
             )}
             {(open || column) && (
-              <section aria-label={t("Message")} className={cn(cardCls, "min-w-0 flex-1 flex-col overflow-hidden", open ? "flex" : "hidden md:flex")}>
+              <section aria-label={t("Message")} className={cn(cardCls, "mb-4 min-w-0 flex-1 flex-col overflow-hidden lg:mb-8", open ? "flex" : "hidden md:flex")}>
                 {!open ? (
                   <p className="m-auto p-8 text-center text-sm text-fg/60">{t("Select a message to read")}</p>
                 ) : !open.email ? (

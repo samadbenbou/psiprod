@@ -34,7 +34,7 @@ import { useReminders } from "./useReminders";
 const KEYS: Record<string, View> = { d: "day", w: "week", m: "month", a: "agenda" };
 
 /** Same margins as the messages of Mail, so that nothing moves between the two apps. */
-const MAIN = "flex min-h-0 flex-1 flex-col px-4 pb-4 lg:px-10 lg:pb-8";
+const MAIN = "flex min-h-0 flex-1 flex-col px-4 lg:px-10";
 const CARD = "relative min-h-0 flex-1 overflow-hidden";
 
 export type Dialog =
@@ -75,7 +75,7 @@ function Loader() {
       sidebar={() => <SuiteSidebar view="calendar" />}
       header={(openMenu) => <SuiteHeader onMenu={openMenu} cta={{ label: t("Create"), icon: "plus", menu: [] }} title={t("Calendar")} settings={{ onAllSettings: () => {}, onConnect: () => {} }} />}
     >
-      <main className={MAIN}>
+      <main className={cn(MAIN, "pb-4 lg:pb-8")}>
       <section className={cn(cardCls, CARD, "grid place-items-center")}>
       {failed ? (
         <div className="text-center">
@@ -443,7 +443,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           </SuiteHeader>
         )}
       >
-        <main className={MAIN} aria-busy={state === "loading"}>
+        <main className={cn(MAIN, view === "tasks" ? "under-tabs" : view === "month" ? "under-tabs lg:pb-8" : "pb-4 lg:pb-8")} aria-busy={state === "loading"}>
           <section className={cn(view !== "month" && view !== "tasks" && cardCls, CARD, "flex flex-col")}>
           {state === "error" && (
             <div className="p-3">
