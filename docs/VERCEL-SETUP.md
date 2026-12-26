@@ -228,6 +228,8 @@ the same everywhere: `https://psiprod.com/admin/social/connect` (without www). A
 
 - **YouTube** uses the Google client of the calendar (`GOOGLE_CLIENT_ID`). In the same Google Cloud project: enable **YouTube
   Data API v3** and add the redirect address to the client. Videos are public, 100 a day at most.
+  A photo or a text alone is a Community post: Google keeps that API for a few partners until 2027, so the post page gives the
+  text, the photos and the link to finish it on YouTube.
 - **Facebook and Instagram**: [developers.facebook.com](https://developers.facebook.com) → create an app of type *Business* →
   add *Facebook Login* and the redirect address → copy the App ID and secret → fill in the privacy policy address → switch the
   app to **Live** (in Development mode, posts are only seen by the people of the app). No App Review for pages managed by
@@ -253,6 +255,7 @@ What the page adds to a post, by network:
 | Story | yes | yes | – | – | – |
 | Cover of the video | with Zernio | Reels | channel verified by phone | yes | – |
 | Description of a photo | yes | yes | – | with several photos | – |
+| Photo too tall or too wide | as it is | on a blurred background, nothing cut | as it is | as it is | as it is |
 | Collaborators | – | 3 at most | – | – | – |
 
 Scheduled posts leave on time thanks to a small Cloudflare Worker, `psiprod-clock` (`cloudflare/clock-worker.js`), deployed with

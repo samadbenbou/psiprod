@@ -246,7 +246,7 @@ export function More({ networks, rules, zernio, media, options, onChange, jpeg }
           </Field>
         )}
         {youtube && <YoutubeKind video={media.find(isVideo)} />}
-        {youtube && (
+        {youtube && video && (
           <Field label="Visibilité sur YouTube" htmlFor="sp-visibility">
             <Select id="sp-visibility" value={options.visibility} onChange={(e) => onChange({ visibility: e.target.value as Options["visibility"] })} className="sm:w-60">
               <option value="public">{tr("Publique")}</option>
@@ -283,7 +283,8 @@ function YoutubeKind({ video }: { video?: Media }) {
       <NetworkIcon network="youtube" className="h-5 w-5" />
       <div>
         {short !== null && <p className="font-medium">{tr(short ? "Cette vidéo sortira en Short." : "Cette vidéo sortira en vidéo classique, pas en Short.")}</p>}
-        <p className="text-xs leading-relaxed text-fg/55">{tr("YouTube a supprimé les stories : les Shorts les remplacent. Une vidéo verticale ou carrée de 3 minutes au plus devient un Short toute seule.")}</p>
+        {!video && <p className="font-medium">{tr("Sans vidéo, c’est un post de la Communauté.")}</p>}
+        <p className="text-xs leading-relaxed text-fg/55">{tr(!video ? "YouTube ne laisse pas encore les applications y publier : après « Publier », PSIPROD vous donne le texte, les photos et le lien de YouTube pour finir." : "YouTube a supprimé les stories : les Shorts les remplacent. Une vidéo verticale ou carrée de 3 minutes au plus devient un Short toute seule.")}</p>
       </div>
     </div>
   );

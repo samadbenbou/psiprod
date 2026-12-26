@@ -7,12 +7,12 @@ import { cn } from "../../lib/utils";
 import { AiAssist } from "../ai";
 import { Pill } from "../biz/components";
 import { tr, uiLang, uiLocale } from "../i18n";
-import { MediaPicker, MediaThumb, jpegCopy } from "../media";
+import { MediaPicker, MediaThumb, jpegCopy, uploadInFrame } from "../media";
 import { Button, Card, Empty, Field, Icon, IconButton, Input, Loading, PageHeader, Spinner, Textarea, errorMessage, useFeedback, useLoad, useUnsavedWarning } from "../ui";
 import { useAutosave } from "./autosave";
 import { ClientSwitch, clientName, useClient } from "./clients";
 import { AltText, Emojis, Hashtags, More, TextTabs } from "./Tools";
-import { AccountPicture, NO_OPTIONS, NetworkIcon, PostStatusPill, dateOf, failureText, isVideo, problemOf, problemText, textFor, whenText, type Account, type ClientId, type Media, type Network, type Options, type Overview, type SocialPost, type Target } from "./shared";
+import { AccountPicture, NO_OPTIONS, NetworkIcon, PostStatusPill, dateOf, failureText, isCommunity, isVideo, problemOf, problemText, textFor, titleOf, toFinish, wantsFrame, whenText, type Account, type ClientId, type Media, type Network, type Options, type Overview, type SocialPost, type Target } from "./shared";
 
 type Draft = { client_id: ClientId; title: string; body: string; media: Media[]; options: Options; accounts: number[]; later: boolean; at: string };
 
@@ -102,7 +102,7 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
     setText(text.slice(0, at) + e + text.slice(area.current?.selectionEnd ?? at));
     requestAnimationFrame(() => area.current?.setSelectionRange(at + e.length, at + e.length));
   };
-  const wantsTitle = chosen.some((a) => data.rules[a.network].title) || !!d.title;
+  const wantsTitle = chosen.some((a) => data.rules[a.network].title && !isCommunity(a.network, d.media)) || !!d.title;
 
   /** The networks want JPEG. */
   const jpeg = async (path: string): Promise<Media | null> => {
@@ -123,6 +123,16 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
       if (m) setD((o) => ({ ...o, media: [...o.media, m] }));
     }
   };
+  /** The photos, each with a copy in a shape Instagram accepts when it needs one. */
+  const framed = async (): Promise<Media[]> => {
+    if (!networks.includes("instagram") || d.options.stories.includes("instagram")) return d.media;
+    const media: Media[] = [];
+    for (const m of d.media) {
+      const f = wantsFrame(data.rules.instagram, m) && (await uploadInFrame(m.path, data.rules.instagram.ratio!));
+      media.push(f ? { ...m, frame: { path: f.path, width: f.width, height: f.height } } : m);
+    }
+    return media;
+  };
   const move = (i: number, by: number) => {
     const media = [...d.media];
     [media[i], media[i + by]] = [media[i + by], media[i]];
@@ -133,9 +143,11 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
     if (how === "send" && !d.later && !(await fb.confirm({ title: "Publier maintenant ?", text: `${clientName(data.clients, d.client_id)} : ${chosen.map((a) => `${a.name} (${socialLabel(a.network)})`).join(", ")}`, confirmLabel: "Publier" }))) return;
     setBusy(how);
     try {
+      const media = how === "draft" ? d.media : await framed();
+      set({ media });
       const when = how === "draft" ? "draft" : d.later ? new Date(d.at).getTime() : "now";
       const id = await draft.stop();
-      const { item } = await api<{ item: SocialPost }>(id ? `admin/social/posts/${id}` : "admin/social/posts", { method: id ? "PUT" : "POST", json: { client_id: d.client_id, title: d.title, body: d.body, media: d.media, options: d.options, accounts: d.accounts, when } });
+      const { item } = await api<{ item: SocialPost }>(id ? `admin/social/posts/${id}` : "admin/social/posts", { method: id ? "PUT" : "POST", json: { client_id: d.client_id, title: d.title, body: d.body, media, options: d.options, accounts: d.accounts, when } });
       sent.current = true;
       fb.success(how === "draft" ? "Brouillon enregistré" : d.later ? tr("Programmée pour {date}", { date: whenText(when as number) }) : "Publication en cours d’envoi");
       if (how === "send" && !d.later) {
@@ -219,8 +231,8 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
           <Card title="Contenu">
             <div className="space-y-5">
               {wantsTitle && (
-                <Field label="Titre" hint="Pour YouTube. Facebook et LinkedIn l’affichent aussi sur une vidéo." htmlFor="sp-title">
-                  <Input id="sp-title" value={d.title} maxLength={100} dir="auto" onChange={(e) => set({ title: e.target.value })} />
+                <Field label="Titre" hint="Pour YouTube. Vide, c’est la première ligne du texte. Facebook et LinkedIn l’affichent aussi sur une vidéo." htmlFor="sp-title">
+                  <Input id="sp-title" value={d.title} placeholder={titleOf(d)} maxLength={100} dir="auto" onChange={(e) => set({ title: e.target.value })} />
                 </Field>
               )}
               <Field
@@ -341,7 +353,7 @@ function Editor({ data, post, copy, onSaved }: { data: Overview; post: SocialPos
 
 /** Roughly what people will see; each network has its own layout. */
 function Preview({ account, rules, written }: { account?: Account; rules: Overview["rules"]; written: Pick<Draft, "title" | "body" | "media" | "options"> }) {
-  const { title, media, options } = written;
+  const { media, options } = written;
   const n = account?.network ?? "facebook";
   const story = options.stories.includes(n) && rules[n].story;
   const body = story ? "" : textFor(n, rules[n], written);
@@ -358,7 +370,7 @@ function Preview({ account, rules, written }: { account?: Account; rules: Overvi
         </div>
       )}
       <div className="px-4 py-3 text-sm" dir="auto">
-        {title && rules[n].title && <p className="font-semibold">{title}</p>}
+        {rules[n].title && !isCommunity(n, media) && <p className="font-semibold">{titleOf(written)}</p>}
         <p className="whitespace-pre-wrap break-words">{body || <span className="text-fg/35">{tr(story ? "Story : la photo ou la vidéo seule." : "Votre texte s’affichera ici.")}</span>}</p>
         {options.comment && rules[n].comment && !story && (
           <p className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-fg/[0.05] px-3 py-2 text-xs">
@@ -377,12 +389,50 @@ const TARGET: Record<Target["status"], { label: string; tone: "neutral" | "amber
   waiting: { label: "En attente", tone: "neutral" },
   working: { label: "Le réseau prépare la vidéo", tone: "amber" },
   published: { label: "Publiée", tone: "green" },
-  inbox: { label: "À finir dans TikTok", tone: "amber" },
+  inbox: { label: "À finir à la main", tone: "amber" },
   failed: { label: "Échec", tone: "red" },
 };
 
-function TargetList({ targets, text }: { targets: Target[]; text?: string }) {
+/** What is left to do on YouTube: paste the text and add the photos there. */
+function Community({ post, text, channel }: { post: SocialPost; text: string; channel: string }) {
   const fb = useFeedback();
+  return (
+    <div className="mt-1 space-y-2.5">
+      <p className="text-xs leading-relaxed text-fg/55">{tr("YouTube ne laisse pas encore les applications publier dans la Communauté. Copiez le texte, enregistrez les photos, puis ouvrez YouTube : collez, ajoutez les photos et publiez.")}</p>
+      {post.media.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {post.media.map((m, i) => (
+            <a key={`${m.path}-${i}`} href={m.path} download={`photo-${i + 1}.jpg`} aria-label={tr("Enregistrer la photo {n}", { n: i + 1 })} title={tr("Enregistrer la photo {n}", { n: i + 1 })} className="relative overflow-hidden rounded-xl border border-fg/10 hover:border-brand">
+              <MediaThumb path={m.path} mime={m.mime} className="h-16 w-16" />
+              <span className="absolute bottom-1 end-1 grid h-6 w-6 place-items-center rounded-full bg-ink/70 text-white">
+                <Icon name="download" className="h-3.5 w-3.5" />
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {text && (
+          <Button size="sm" icon="copy" onClick={() => void navigator.clipboard.writeText(text).then(() => fb.success("Texte copié"), fb.error)}>
+            {tr("Copier le texte")}
+          </Button>
+        )}
+        <a href={channel} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-1 text-sm font-medium text-brand hover:text-brand-600">
+          {tr("Ouvrir la Communauté")} <Icon name="external" className="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function TargetList({ targets, post, data }: { targets: Target[]; post?: SocialPost; data?: Overview }) {
+  const fb = useFeedback();
+  const textOf = (n: Network) => (post && data ? textFor(n, data.rules[n], post) : "");
+  /** Where a channel writes its posts; YouTube's home when the channel has no name of its own. */
+  const channel = (t: Target) => {
+    const name = data?.accounts.find((a) => a.id === t.account_id)?.handle.replace(/^@/, "");
+    return name ? `https://www.youtube.com/@${encodeURIComponent(name)}/community?show_create_dialog=1` : "https://www.youtube.com/";
+  };
   return (
     <Card title="Par compte" padded={false}>
       <ul>
@@ -392,11 +442,12 @@ function TargetList({ targets, text }: { targets: Target[]; text?: string }) {
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                 <span className="truncate"><bdi>{t.name}</bdi></span>
-                <Pill tone={TARGET[t.status].tone}>{TARGET[t.status].label}</Pill>
+                <Pill tone={TARGET[t.status].tone}>{t.status === "inbox" ? toFinish([t.network]) : TARGET[t.status].label}</Pill>
               </p>
-              {t.status === "inbox" && <p className="mt-1 text-xs text-fg/55">{tr("Sur le téléphone, ouvrez TikTok avec ce compte : Boîte de réception > Notifications système. La notification mène à la vidéo ; vérifiez-la, puis publiez-la. TikTok ne laisse pas PSIPROD le faire à votre place.")}</p>}
-              {t.status === "inbox" && text && (
-                <button type="button" onClick={() => void navigator.clipboard.writeText(text).then(() => fb.success("Texte copié"), fb.error)} className="mt-1.5 text-xs font-medium text-brand hover:text-brand-600">
+              {t.status === "inbox" && t.network === "youtube" && post && <Community post={post} text={textOf("youtube")} channel={channel(t)} />}
+              {t.status === "inbox" && t.network === "tiktok" && <p className="mt-1 text-xs text-fg/55">{tr("Sur le téléphone, ouvrez TikTok avec ce compte : Boîte de réception > Notifications système. La notification mène à la vidéo ; vérifiez-la, puis publiez-la. TikTok ne laisse pas PSIPROD le faire à votre place.")}</p>}
+              {t.status === "inbox" && t.network === "tiktok" && textOf("tiktok") && (
+                <button type="button" onClick={() => void navigator.clipboard.writeText(textOf("tiktok")).then(() => fb.success("Texte copié"), fb.error)} className="mt-1.5 text-xs font-medium text-brand hover:text-brand-600">
                   {tr("Copier le texte pour TikTok")}
                 </button>
               )}
@@ -443,7 +494,7 @@ function Sent({ post, data, onChange }: { post: SocialPost; data: Overview; onCh
       <PageHeader title="Publication" description={[data.clients.length > 0 && clientName(data.clients, post.client_id), dateOf(post) && whenText(dateOf(post)!), post.author_name].filter(Boolean).join(" · ")} back="/admin/social" actions={<><PostStatusPill post={post} /><DuplicateButton post={post} /></>} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <div className="min-w-0 space-y-4">
-          <TargetList targets={post.targets} text={textFor("tiktok", data.rules.tiktok, post)} />
+          <TargetList targets={post.targets} post={post} data={data} />
           {again && (
             <Button icon="refresh" loading={busy} onClick={() => void retry()}>
               {tr("Réessayer les échecs")}

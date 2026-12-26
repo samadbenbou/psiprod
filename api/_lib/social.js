@@ -33,7 +33,7 @@ import { HttpError, fail, jsonBody, originOf, sendJson, str } from './http.js';
 import { pushToAdmins } from './push.js';
 import { can } from './roles.js';
 import { seal, unseal } from './security.js';
-import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, checkMeta, configured, consentUrl, isProvider, problemOf, publish, renew, resultsOf, textFor, useApps } from './social-networks.js';
+import { NetworkError, PROVIDERS, RULES, accountToday, accountsOf, byHand, checkMeta, configured, consentUrl, forNetwork, isProvider, problemOf, publish, renew, resultsOf, useApps } from './social-networks.js';
 import { connectedAccounts, connecting, disconnect, isZernio, openConnection, publishZernio, resultsZernio, saveKey, todayZernio, zernioOn } from './social-zernio.js';
 
 /** @typedef {import('./social-networks.js').Network} Network */
@@ -198,7 +198,7 @@ const hashtagsOf = (list) => {
   return [...out.values()].slice(0, 30);
 };
 /** @param {any} m @returns {import('./social-networks.js').Media} */
-const mediaOf = (m) => ({ path: clip(m?.path, 500), mime: clip(m?.mime, 60), width: Number(m?.width) || 0, height: Number(m?.height) || 0, alt: clip(m?.alt, 1000).trim() });
+const mediaOf = (m) => ({ path: clip(m?.path, 500), mime: clip(m?.mime, 60), width: Number(m?.width) || 0, height: Number(m?.height) || 0, alt: clip(m?.alt, 1000).trim(), ...(m?.frame?.path ? { frame: { path: clip(m.frame.path, 500), width: Number(m.frame.width) || 0, height: Number(m.frame.height) || 0 } } : {}) });
 /** @param {any} o @returns {import('./social-networks.js').Options} */
 function readOptions(o) {
   const networks = /** @type {Network[]} */ (Object.keys(RULES));
@@ -218,7 +218,7 @@ async function readPost(input) {
   /** @type {import('./social-networks.js').Media[]} */
   const media = (Array.isArray(input.media) ? input.media : []).slice(0, 35).map(mediaOf);
   const options = readOptions(input.options);
-  const files = options.cover ? [...media, options.cover] : media;
+  const files = [...media, ...media.flatMap((m) => (m.frame ? { ...m.frame, mime: 'image/jpeg' } : [])), ...(options.cover ? [options.cover] : [])];
   // Only files of our own library: this server reads them and sends them to the networks.
   const known = new Set((await rows('SELECT path FROM media WHERE path = ANY($1)', [files.map((m) => m.path)])).map((m) => m.path));
   if (files.some((m) => !known.has(m.path) || !/^(image\/jpeg|video\/(mp4|webm))$/.test(m.mime)) || (options.cover && options.cover.mime !== 'image/jpeg')) fail(422, 'social_file');
@@ -303,9 +303,12 @@ async function runTarget(t) {
   let sending = false;
   try {
     const account = await opened({ ...t, id: t.account_id });
-    const post = { title: t.title, body: t.body, media: json(t.media, []), options: optionsOf(t.options) };
-    const out = isZernio(account.token)
-      ? await publishZernio(account, { ...post, body: textFor(account.network, post) }, step, async (s) => {
+    const post = forNetwork(account.network, { title: t.title, body: t.body, media: json(t.media, []), options: optionsOf(t.options) }, t.account_name);
+    /** @type {import('./social-networks.js').Outcome} */
+    const out = byHand(account.network, post)
+      ? { state: 'inbox', id: '' }
+      : isZernio(account.token)
+      ? await publishZernio(account, post, step, async (s) => {
           step = s;
           await set({ step: JSON.stringify(s) });
         })
@@ -321,7 +324,7 @@ async function runTarget(t) {
     return set({ status: out.state, external_id: clip(out.id, 190), permalink: clip(out.permalink, 500), error: out.note || '', step: '{}', claimed_at: 0 });
   } catch (e) {
     const err = e instanceof NetworkError ? e : null;
-    if (!err) console.error('PSIPROD social post failed:', t.network, /** @type {Error} */ (e)?.message);
+    console.error('PSIPROD social post failed:', t.network, err?.status || '', err?.code || '', clip(/** @type {Error} */ (e)?.message, 200));
     if (err?.reconnect) {
       await query(`UPDATE social_accounts SET status = 'reconnect' WHERE id = $1`, [t.account_id]);
       return failed('reconnect');
@@ -363,7 +366,7 @@ export async function runDue() {
   );
   if (claimed.length) {
     const list = await rows(
-      `SELECT t.id, t.account_id, t.network, t.step, t.attempts, p.title, p.body, p.media, p.options, p.scheduled_at, a.external_id, a.token, a.refresh_token, a.expires_at
+      `SELECT t.id, t.account_id, t.account_name, t.network, t.step, t.attempts, p.title, p.body, p.media, p.options, p.scheduled_at, a.external_id, a.token, a.refresh_token, a.expires_at
          FROM social_targets t JOIN social_posts p ON p.id = t.post_id LEFT JOIN social_accounts a ON a.id = t.account_id WHERE t.id = ANY($1)`,
       [claimed.map((c) => c.id)],
     );

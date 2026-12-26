@@ -16,7 +16,7 @@ import { str } from './http.js';
 
 /** @typedef {'facebook' | 'instagram' | 'youtube' | 'linkedin' | 'tiktok'} Network */
 /** @typedef {'meta' | 'youtube' | 'linkedin' | 'tiktok'} Provider */
-/** @typedef {{ path: string, mime: string, width: number, height: number, alt?: string }} Media  `alt`: what the picture shows, for blind people */
+/** @typedef {{ path: string, mime: string, width: number, height: number, alt?: string, frame?: { path: string, width: number, height: number } }} Media  `alt`: what the picture shows, for blind people; `frame`: the same photo in a shape Instagram accepts */
 /**
  * What goes with a post, besides its text and files.
  * @typedef {{ hashtags: string[], texts: Partial<Record<Network, string>>, stories: Network[], comment: string, collaborators: string[], cover: Media | null, visibility: 'public' | 'unlisted' | 'private' }} Options
@@ -44,10 +44,10 @@ const LINKEDIN_VERSION = '202611';
 const MB = 1024 * 1024;
 
 /** What each network accepts. Also sent to the admin, which checks while the person is writing. `tags`: most hashtags in a text. */
-export const RULES = /** @type {Record<Network, { text: number, tags: number, images: number, video: boolean, mix: boolean, needs: '' | 'media' | 'video', title: boolean, story: boolean, comment: boolean, ratio?: [number, number] }>} */ ({
+export const RULES = /** @type {Record<Network, { text: number, tags: number, images: number, video: boolean, mix: boolean, needs: '' | 'media', title: boolean, story: boolean, comment: boolean, ratio?: [number, number] }>} */ ({
   facebook: { text: 60000, tags: 30, images: 10, video: true, mix: false, needs: '', title: false, story: true, comment: true },
   instagram: { text: 2200, tags: 5, images: 10, video: true, mix: true, needs: 'media', title: false, story: true, comment: true, ratio: [0.8, 1.91] },
-  youtube: { text: 4900, tags: 15, images: 0, video: true, mix: false, needs: 'video', title: true, story: false, comment: false },
+  youtube: { text: 4900, tags: 15, images: 10, video: true, mix: false, needs: '', title: true, story: false, comment: false },
   linkedin: { text: 3000, tags: 30, images: 20, video: true, mix: false, needs: '', title: false, story: false, comment: false },
   tiktok: { text: 2200, tags: 30, images: 35, video: true, mix: false, needs: 'media', title: false, story: false, comment: false },
 });
@@ -64,6 +64,18 @@ export function textFor(network, p) {
   return [text, tags.map((t) => `#${t}`).join(' ')].filter(Boolean).join('\n\n');
 }
 
+/**
+ * The post as this network gets it: the text, the files made for it, and on YouTube, which wants a title, the first line of the
+ * text or the name of the account. @param {Network} network @param {Post} p @param {string} name @returns {Post}
+ */
+export function forNetwork(network, p, name) {
+  const body = textFor(network, p);
+  if (network === 'instagram' && !isStory(network, p)) return { ...p, body, media: p.media.map((m) => ({ ...m, ...m.frame })) };
+  if (network !== 'youtube') return { ...p, body };
+  const line = (p.options.texts.youtube ?? p.body).split('\n').map((l) => l.trim()).find(Boolean) || name;
+  return { ...p, body, title: p.title.trim() || [...line].slice(0, 100).join('') };
+}
+
 /** Why this network would refuse the post, or ''. Same checks as problemOf in frontend/src/admin/social/shared.tsx. @param {Network} network @param {Post} p */
 export function problemOf(network, p) {
   const r = RULES[network];
@@ -72,16 +84,13 @@ export function problemOf(network, p) {
   if (isStory(network, p)) return p.media.length !== 1 ? 'story_one' : videos.some((v) => v.mime !== 'video/mp4') ? 'mp4_only' : '';
   const text = textFor(network, p);
   if (!text && !p.media.length) return 'empty';
-  if (r.needs === 'video' && !videos.length) return 'needs_video';
   if (r.needs === 'media' && !p.media.length) return 'needs_media';
-  if (r.title && !p.title.trim()) return 'needs_title';
   if ([...text].length > r.text) return 'text_too_long';
-  if (images && !r.images) return 'no_images';
   if (!r.mix && videos.length && images) return 'no_mix';
   if (!r.mix && videos.length > 1) return 'one_video';
   if (p.media.length > Math.max(1, r.images)) return 'too_many';
   if (videos.some((v) => v.mime !== 'video/mp4')) return 'mp4_only';
-  if (r.ratio && p.media.some((m) => !isVideo(m) && m.width && m.height && (m.width / m.height < /** @type {any} */ (r.ratio)[0] - 0.01 || m.width / m.height > /** @type {any} */ (r.ratio)[1] + 0.01))) return 'ratio';
+  if (r.ratio && p.media.some((m) => !isVideo(m) && !m.frame && m.width && m.height && (m.width / m.height < /** @type {any} */ (r.ratio)[0] - 0.01 || m.width / m.height > /** @type {any} */ (r.ratio)[1] + 0.01))) return 'ratio';
   return '';
 }
 
@@ -307,7 +316,6 @@ export async function accountsOf(p, code, redirect_uri) {
  * @returns {Promise<Outcome>}
  */
 export async function publish(a, post, step, sending) {
-  post = { ...post, body: textFor(a.network, post) };
   switch (a.network) {
     case 'facebook':
       return facebook(a, post, sending);
@@ -410,6 +418,13 @@ async function instagram(a, post, step, sending) {
   }
   return { state: 'working', step };
 }
+
+/**
+ * YouTube without a video is a post of the Community. Its API is reserved for a few partners until 2027
+ * (developers.google.com/youtube/data/reference/rest/v3/posts): the person finishes it by hand, with the text and the photos.
+ * @param {Network} network @param {Post} post
+ */
+export const byHand = (network, post) => network === 'youtube' && !post.media.some(isVideo);
 
 /** @param {Account} a @param {Post} post @param {(step: Step) => Promise<void>} sending @returns {Promise<Outcome>} */
 async function youtube(a, post, sending) {

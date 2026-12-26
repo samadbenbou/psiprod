@@ -559,11 +559,6 @@
   "en": "No account connected. Ask the marketing director or an administrator.",
   "ar": "لا يوجد حساب مرتبط. اطلب ذلك من مدير التسويق أو من مسؤول."
  },
- "Pour YouTube. Facebook et LinkedIn l’affichent aussi sur une vidéo.": {
-  "fr": "Pour YouTube. Facebook et LinkedIn l’affichent aussi sur une vidéo.",
-  "en": "For YouTube. Facebook and LinkedIn also show it on a video.",
-  "ar": "من أجل يوتيوب. يعرضه فيسبوك ولينكدإن أيضاً على الفيديو."
- },
  "Photos et vidéo": {
   "fr": "Photos et vidéo",
   "en": "Photos and video",
@@ -634,30 +629,15 @@
   "en": "Write a text or add a photo.",
   "ar": "اكتب نصاً أو أضف صورة."
  },
- "Il faut une vidéo.": {
-  "fr": "Il faut une vidéo.",
-  "en": "A video is needed.",
-  "ar": "يلزم فيديو."
- },
  "Il faut une photo ou une vidéo.": {
   "fr": "Il faut une photo ou une vidéo.",
   "en": "A photo or a video is needed.",
   "ar": "تلزم صورة أو فيديو."
  },
- "Il faut un titre.": {
-  "fr": "Il faut un titre.",
-  "en": "A title is needed.",
-  "ar": "يلزم عنوان."
- },
  "Le texte est trop long ({n} caractères au maximum).": {
   "fr": "Le texte est trop long ({n} caractères au maximum).",
   "en": "The text is too long ({n} characters at most).",
   "ar": "النص طويل جداً ({n} حرف كحد أقصى)."
- },
- "Les photos ne sont pas acceptées, seulement une vidéo.": {
-  "fr": "Les photos ne sont pas acceptées, seulement une vidéo.",
-  "en": "Photos are not accepted, only a video.",
-  "ar": "الصور غير مقبولة، فيديو فقط."
  },
  "Photos et vidéo ne peuvent pas aller ensemble.": {
   "fr": "Photos et vidéo ne peuvent pas aller ensemble.",
@@ -1228,5 +1208,50 @@
   "fr": "Pour publier, choisissez au moins un compte dans « Où publier ? ».",
   "en": "To publish, choose at least one account under “Where to publish?”.",
   "ar": "للنشر، اختر حساباً واحداً على الأقل في « أين تريد النشر؟ »."
+ },
+ "Pour YouTube. Vide, c’est la première ligne du texte. Facebook et LinkedIn l’affichent aussi sur une vidéo.": {
+  "fr": "Pour YouTube. Vide, c’est la première ligne du texte. Facebook et LinkedIn l’affichent aussi sur une vidéo.",
+  "en": "For YouTube. If empty, the first line of the text is used. Facebook and LinkedIn also show it on a video.",
+  "ar": "ليوتيوب. إذا تركته فارغاً يُستعمل السطر الأول من النص. يعرضه فيسبوك ولينكدإن أيضاً مع الفيديو."
+ },
+ "À finir dans YouTube": {
+  "fr": "À finir dans YouTube",
+  "en": "To finish in YouTube",
+  "ar": "للإكمال في يوتيوب"
+ },
+ "À finir à la main": {
+  "fr": "À finir à la main",
+  "en": "To finish by hand",
+  "ar": "للإكمال يدوياً"
+ },
+ "YouTube ne laisse pas encore les applications publier dans la Communauté. Copiez le texte, enregistrez les photos, puis ouvrez YouTube : collez, ajoutez les photos et publiez.": {
+  "fr": "YouTube ne laisse pas encore les applications publier dans la Communauté. Copiez le texte, enregistrez les photos, puis ouvrez YouTube : collez, ajoutez les photos et publiez.",
+  "en": "YouTube does not let applications publish in the Community yet. Copy the text, save the photos, then open YouTube: paste, add the photos and publish.",
+  "ar": "لا يسمح يوتيوب للتطبيقات بالنشر في المنتدى بعد. انسخ النص واحفظ الصور ثم افتح يوتيوب: الصق النص وأضف الصور وانشر."
+ },
+ "Enregistrer la photo {n}": {
+  "fr": "Enregistrer la photo {n}",
+  "en": "Save photo {n}",
+  "ar": "حفظ الصورة {n}"
+ },
+ "Copier le texte": {
+  "fr": "Copier le texte",
+  "en": "Copy the text",
+  "ar": "نسخ النص"
+ },
+ "Ouvrir la Communauté": {
+  "fr": "Ouvrir la Communauté",
+  "en": "Open the Community",
+  "ar": "فتح المنتدى"
+ },
+ "Sans vidéo, c’est un post de la Communauté.": {
+  "fr": "Sans vidéo, c’est un post de la Communauté.",
+  "en": "Without a video, it is a Community post.",
+  "ar": "بدون فيديو يكون منشوراً في المنتدى."
+ },
+ "YouTube ne laisse pas encore les applications y publier : après « Publier », PSIPROD vous donne le texte, les photos et le lien de YouTube pour finir.": {
+  "fr": "YouTube ne laisse pas encore les applications y publier : après « Publier », PSIPROD vous donne le texte, les photos et le lien de YouTube pour finir.",
+  "en": "YouTube does not let applications publish there yet: after “Publish”, PSIPROD gives you the text and the photos, and a link to YouTube to finish.",
+  "ar": "لا يسمح يوتيوب للتطبيقات بالنشر هناك بعد: بعد «نشر» يعطيك PSIPROD النص والصور ورابط يوتيوب للإكمال."
  }
 }
