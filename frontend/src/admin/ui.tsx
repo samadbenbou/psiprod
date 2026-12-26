@@ -15,6 +15,7 @@ import {
 import { Link } from "react-router";
 import { api, ApiError } from "../lib/api";
 import type { Lang } from "../lib/types";
+import { GRIP, useDragDown } from "../lib/drag-down";
 import { useMove } from "../lib/motion";
 import { swipeAway } from "../lib/swipe-away";
 import { cn } from "../lib/utils";
@@ -296,6 +297,8 @@ export function Modal({ open, ...p }: ModalProps & { open: boolean }) {
 
 function ModalBox({ onClose, title, children, footer, size = "md", center }: ModalProps) {
   const root = useMove<HTMLDivElement>();
+  const panel = useRef<HTMLDivElement>(null);
+  useDragDown(panel, onClose, !center);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -311,6 +314,7 @@ function ModalBox({ onClose, title, children, footer, size = "md", center }: Mod
     <div ref={root} data-fit="" className={cn("fixed inset-0 z-[100] flex justify-center sm:items-center sm:p-6", center ? "items-center p-5" : "items-end p-0")}>
       <div data-move="fade" className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <div
+        ref={panel}
         data-move="up"
         data-dialog={center ? "center" : ""}
         role="dialog"
@@ -324,7 +328,7 @@ function ModalBox({ onClose, title, children, footer, size = "md", center }: Mod
           size === "xl" && "sm:max-w-6xl",
         )}
       >
-        <header className="flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4">
+        <header className={cn("flex items-center justify-between gap-4 border-b border-fg/[0.06] px-5 py-4", !center && GRIP)}>
           <h3 className="font-semibold">{trNode(title)}</h3>
           <IconButton icon="x" label={tr("Close")} onClick={onClose} />
         </header>

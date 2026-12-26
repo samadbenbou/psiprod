@@ -105,31 +105,16 @@ export function MessageList({
   const inTab = (c: Category) => (!counts ? 0 : c === "primary" ? counts.inbox - counts.promotions - counts.social : counts[c]);
   /** Shown on the "Unread" button; the archive, sent messages and the trash have no count. */
   const unread = category ? inTab(category) : place.folder === "custom" ? data?.folders.find((f) => f.id === place.id)?.unread ?? 0 : place.folder === "spam" ? counts?.spam ?? 0 : 0;
-  const onePage = !data || data.pages <= 1;
   return (
     <>
-      {category && (
-        <div role="group" aria-label={t("Inbox")} className="flex shrink-0 gap-1 max-lg:mb-3">
-          {CATEGORIES.map((c) => {
-            const n = inTab(c.id);
-            return (
-              <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => onCategory(c.id)} className={cn("flex h-10 min-w-0 flex-auto items-center justify-center gap-1.5 px-1.5 text-[13px] font-medium", !compact && "md:max-w-52", menuLine(category === c.id))}>
-                <I n={c.icon} className={cn("h-[18px] w-[18px] shrink-0", compact && "md:max-xl:hidden", c.color)} />
-                <span className="truncate">{t(c.label)}</span>
-                {n > 0 && <span className={cn("shrink-0 text-xs font-bold tabular-nums", c.color)}>{n > 99 ? "99+" : n}</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
       {place.folder === "trash" && messages.length > 0 && !some && (
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
+        <div className="mb-3 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
           <span className="text-fg/75">{t("Messages stay in the trash until you delete them.")}</span>
           <button type="button" className="h-8 rounded-full px-3 font-semibold text-brand-600 hover:bg-brand/10" onClick={onEmptyTrash}>{t("Empty trash now")}</button>
         </div>
       )}
-      {/* One line: selection, order, filters, pages. On phones it is right under the title. */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-1 max-lg:order-first max-lg:pb-3 max-lg:pe-1 max-lg:ps-[13px] md:max-lg:ps-[21px] lg:gap-x-2 lg:px-[21px] lg:py-2">
+      {/* One line, right under the title: selection, order, filters, and the pages when there are several. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-1 pb-3 pe-1 ps-[13px] md:ps-[21px] lg:gap-x-2">
         <span className="flex items-center">
           <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
           {!some && !compact && <button type="button" disabled={!messages.length} onClick={() => pick("all")} className="h-8 ps-2 text-[13px] font-medium text-fg/70 hover:text-fg disabled:opacity-40 max-lg:hidden">{t("Select all")}</button>}
@@ -162,12 +147,28 @@ export function MessageList({
             )}
           </div>
         )}
-        <div className="ms-auto flex shrink-0 items-center">
-          <IconButton icon="chevronLeft" label={t("Previous page")} disabled={!data || data.page <= 1} onClick={() => data && onPage(data.page - 1)} className={cn("max-lg:w-7 rtl:rotate-180", onePage && "max-lg:hidden")} />
-          <span className="min-w-8 text-center text-xs tabular-nums text-fg/65" dir="ltr">{data ? `${data.page}/${data.pages}` : "–"}</span>
-          <IconButton icon="chevronRight" label={t("Next page")} disabled={!data || data.page >= data.pages} onClick={() => data && onPage(data.page + 1)} className={cn("max-lg:w-7 rtl:rotate-180", onePage && "max-lg:hidden")} />
-        </div>
+        {data && data.pages > 1 && (
+          <div className="ms-auto flex shrink-0 items-center">
+            <IconButton icon="chevronLeft" label={t("Previous page")} disabled={data.page <= 1} onClick={() => onPage(data.page - 1)} className="max-lg:w-7 rtl:rotate-180" />
+            <span className="min-w-8 text-center text-xs tabular-nums text-fg/65" dir="ltr">{`${data.page}/${data.pages}`}</span>
+            <IconButton icon="chevronRight" label={t("Next page")} disabled={data.page >= data.pages} onClick={() => onPage(data.page + 1)} className="max-lg:w-7 rtl:rotate-180" />
+          </div>
+        )}
       </div>
+      {category && (
+        <div role="group" aria-label={t("Inbox")} className="mb-3 flex shrink-0 gap-1">
+          {CATEGORIES.map((c) => {
+            const n = inTab(c.id);
+            return (
+              <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => onCategory(c.id)} className={cn("flex h-10 min-w-0 flex-auto items-center justify-center gap-1.5 px-1.5 text-[13px] font-medium", !compact && "md:max-w-52", menuLine(category === c.id))}>
+                <I n={c.icon} className={cn("h-[18px] w-[18px] shrink-0", compact && "md:max-xl:hidden", c.color)} />
+                <span className="truncate">{t(c.label)}</span>
+                {n > 0 && <span className={cn("shrink-0 text-xs font-bold tabular-nums", c.color)}>{n > 99 ? "99+" : n}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {all && data && data.pages > 1 && (
         <div className="mb-2 shrink-0 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
