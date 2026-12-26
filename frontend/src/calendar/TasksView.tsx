@@ -210,7 +210,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
           </div>
         </Modal>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-24">
+      <div className="under-tabs-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-24">
         {failed && (
           <div className="mb-4">
             <Notice>{t("The tasks could not be loaded.")}</Notice>

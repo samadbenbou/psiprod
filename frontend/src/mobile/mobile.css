@@ -107,6 +107,9 @@ html.in-app main .flex-1.overflow-y-auto { overscroll-behavior-y: none; }
  * Rules read in WebKit's code: https://github.com/rexdotsh/ios-pwa-top-blur
  */
 @media (max-width: 1023px) {
+  /* Mail, Tasks, Calendar and Chat: the list goes on behind the floating tab bar, and its end stops above it. */
+  html.in-app .h-dvh:has(.under-tabs) { height: calc(100dvh - var(--app-top)); margin-bottom: calc(var(--app-tabs) * -1); }
+  html.in-app .under-tabs-scroll { padding-bottom: calc(5rem + var(--app-tabs)); }
   html.in-app .app-bar { position: fixed; top: var(--app-top); left: 0; right: 0; z-index: 30; background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* Settings and Mon compte: no tab bar. */
   html.in-app.app-full:not(.app-typing) { --app-tabs: var(--app-bottom); }

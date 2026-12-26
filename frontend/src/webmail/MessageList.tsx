@@ -102,12 +102,63 @@ export function MessageList({
   const reading = !["drafts", "scheduled"].includes(place.folder);
 
   const counts = data?.counts;
+  const inTab = (c: Category) => (!counts ? 0 : c === "primary" ? counts.inbox - counts.promotions - counts.social : counts[c]);
+  /** Shown on the "Unread" button; the archive, sent messages and the trash have no count. */
+  const unread = category ? inTab(category) : place.folder === "custom" ? data?.folders.find((f) => f.id === place.id)?.unread ?? 0 : place.folder === "spam" ? counts?.spam ?? 0 : 0;
   return (
     <>
+      {place.folder === "trash" && messages.length > 0 && !some && (
+        <div className="mb-3 flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
+          <span className="text-fg/75">{t("Messages stay in the trash until you delete them.")}</span>
+          <button type="button" className="h-8 rounded-full px-3 font-semibold text-brand-600 hover:bg-brand/10" onClick={onEmptyTrash}>{t("Empty trash now")}</button>
+        </div>
+      )}
+      {/* One line, right under the title: selection, order, filters, and the pages when there are several. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-1 gap-y-1 pb-3 pe-1 ps-[13px] md:ps-[21px] lg:gap-x-2">
+        <span className="flex items-center">
+          <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
+          {!some && !compact && <button type="button" disabled={!messages.length} onClick={() => pick("all")} className="h-8 ps-2 text-[13px] font-medium text-fg/70 hover:text-fg disabled:opacity-40 max-lg:hidden">{t("Select all")}</button>}
+          <span className="relative grid h-8 w-6 place-items-center text-fg/65">
+            <I n="chevronDown" className="h-4 w-4" />
+            <select aria-label={t("Select")} value="" onChange={(e) => pick(e.target.value)} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
+              <option value="">{t("Select")}</option>
+              {[["all", "All"], ["none", "None"], ["read", "Read"], ["unread", "Unread"], ["starred", "Starred"], ["unstarred", "Not starred"]].map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
+            </select>
+          </span>
+        </span>
+        <IconButton icon="sort" label={t(sort === "desc" ? "Newest first. Show oldest first" : "Oldest first. Show newest first")} active={sort === "asc"} onClick={onSort} className="max-lg:w-8" />
+        {some ? (
+          <div className={cn("order-last flex min-w-0 flex-1 basis-full flex-wrap items-center", !compact && "md:order-none md:basis-0")}>
+            <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: everything ?? checked.size })}</span>
+            <ActionButtons actions={actionsFor(place)} onAction={onAction} named={["spam", "not_spam", "trash", "delete"]} />
+            {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} category={category} onMove={(id) => onAction("move", id)} onCategory={onAction} />}
+          </div>
+        ) : (
+          <div className={cn("flex min-w-0 flex-1 overflow-x-auto rounded-full [scrollbar-width:none]", compact && "md:order-last md:basis-full")}>
+            {reading && (
+              <div role="group" aria-label={t("Messages")} className="inline-flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1">
+                {FILTERS.map(([id, label]) => (
+                  <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("flex h-8 shrink-0 items-center gap-1 whitespace-nowrap px-2 text-[13px] font-medium md:px-3 lg:h-7", menuLine(filter === id))}>
+                    {t(label)}
+                    {id === "unread" && unread > 0 && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[11px] font-bold tabular-nums text-white">{unread > 99 ? "99+" : unread}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {data && data.pages > 1 && (
+          <div className="ms-auto flex shrink-0 items-center">
+            <IconButton icon="chevronLeft" label={t("Previous page")} disabled={data.page <= 1} onClick={() => onPage(data.page - 1)} className="max-lg:w-7 rtl:rotate-180" />
+            <span className="min-w-8 text-center text-xs tabular-nums text-fg/65" dir="ltr">{`${data.page}/${data.pages}`}</span>
+            <IconButton icon="chevronRight" label={t("Next page")} disabled={data.page >= data.pages} onClick={() => onPage(data.page + 1)} className="max-lg:w-7 rtl:rotate-180" />
+          </div>
+        )}
+      </div>
       {category && (
-        <div role="group" aria-label={t("Inbox")} className="flex shrink-0 gap-1">
+        <div role="group" aria-label={t("Inbox")} className="mb-3 flex shrink-0 gap-1">
           {CATEGORIES.map((c) => {
-            const n = !counts ? 0 : c.id === "primary" ? counts.inbox - counts.promotions - counts.social : counts[c.id];
+            const n = inTab(c.id);
             return (
               <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => onCategory(c.id)} className={cn("flex h-10 min-w-0 flex-auto items-center justify-center gap-1.5 px-1.5 text-[13px] font-medium", !compact && "md:max-w-52", menuLine(category === c.id))}>
                 <I n={c.icon} className={cn("h-[18px] w-[18px] shrink-0", compact && "md:max-xl:hidden", c.color)} />
@@ -118,47 +169,6 @@ export function MessageList({
           })}
         </div>
       )}
-      {place.folder === "trash" && messages.length > 0 && !some && (
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
-          <span className="text-fg/75">{t("Messages stay in the trash until you delete them.")}</span>
-          <button type="button" className="h-8 rounded-full px-3 font-semibold text-brand-600 hover:bg-brand/10" onClick={onEmptyTrash}>{t("Empty trash now")}</button>
-        </div>
-      )}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-[13px] py-2 md:px-[21px]">
-        <span className="flex items-center">
-          <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
-          {!some && !compact && <button type="button" disabled={!messages.length} onClick={() => pick("all")} className="h-8 ps-2 text-[13px] font-medium text-fg/70 hover:text-fg disabled:opacity-40">{t("Select all")}</button>}
-          <span className="relative grid h-8 w-6 place-items-center text-fg/65">
-            <I n="chevronDown" className="h-4 w-4" />
-            <select aria-label={t("Select")} value="" onChange={(e) => pick(e.target.value)} className="absolute inset-0 cursor-pointer bg-raised opacity-0">
-              <option value="">{t("Select")}</option>
-              {[["all", "All"], ["none", "None"], ["read", "Read"], ["unread", "Unread"], ["starred", "Starred"], ["unstarred", "Not starred"]].map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}
-            </select>
-          </span>
-        </span>
-        {some ? (
-          <div className={cn("order-last flex min-w-0 flex-1 basis-full flex-wrap items-center", !compact && "md:order-none md:basis-0")}>
-            <span className="me-2 whitespace-nowrap text-sm font-semibold" role="status">{t("{n} selected", { n: everything ?? checked.size })}</span>
-            <ActionButtons actions={actionsFor(place)} onAction={onAction} named={["spam", "not_spam", "trash", "delete"]} />
-            {reading && place.folder !== "trash" && place.folder !== "spam" && <MoveSelect folders={(data?.folders ?? []).filter((f) => f.id !== place.id)} category={category} onMove={(id) => onAction("move", id)} onCategory={onAction} />}
-          </div>
-        ) : (
-          <div className={cn("flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]", compact ? "order-last basis-full" : "order-last basis-full md:order-none md:basis-0", "max-lg:hidden")}>
-            {/* On phones they are under the title of the page. */}
-            {reading && <div className="inline-flex shrink-0 gap-0.5 rounded-full bg-fg/[0.05] p-1 max-lg:hidden">{FILTERS.map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)} className={cn("h-7 shrink-0 whitespace-nowrap px-3 text-[13px] font-medium", menuLine(filter === id))}>
-                {t(label)}
-              </button>
-            ))}</div>}
-          </div>
-        )}
-        <div className="ms-auto flex shrink-0 items-center">
-          <IconButton icon="sort" label={t(sort === "desc" ? "Newest first. Show oldest first" : "Oldest first. Show newest first")} active={sort === "asc"} onClick={onSort} />
-          <IconButton icon="chevronLeft" label={t("Previous page")} disabled={!data || data.page <= 1} onClick={() => data && onPage(data.page - 1)} className="rtl:rotate-180" />
-          <span className="min-w-8 text-center text-xs tabular-nums text-fg/65" dir="ltr">{data ? `${data.page}/${data.pages}` : "–"}</span>
-          <IconButton icon="chevronRight" label={t("Next page")} disabled={!data || data.page >= data.pages} onClick={() => data && onPage(data.page + 1)} className="rtl:rotate-180" />
-        </div>
-      </div>
 
       {all && data && data.pages > 1 && (
         <div className="mb-2 shrink-0 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
@@ -170,7 +180,7 @@ export function MessageList({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-20">
+      <div className="under-tabs-scroll min-h-0 flex-1 overflow-y-auto pb-24">
         {error ? (
           <div className="px-5 py-12 text-center text-sm text-fg/70">
             <p className="mb-3">{error}</p>

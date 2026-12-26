@@ -68,7 +68,7 @@ export function MonthView({ day, weekStart, items, calendars, people, now, loadi
     );
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:gap-6 lg:overflow-visible lg:pb-0">
+    <div className="under-tabs-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-24 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:gap-6 lg:overflow-visible lg:pb-0">
       <section className={cn("lg:flex lg:min-h-0 lg:flex-col lg:p-5", WIDE_CARD)}>
         {bar}
         <div className="grid grid-cols-7">
