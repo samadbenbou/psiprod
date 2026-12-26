@@ -105,7 +105,7 @@ export function MessageList({
   return (
     <>
       {category && (
-        <div role="group" aria-label={t("Inbox")} className="flex shrink-0 gap-1 border-b border-fg/[0.06] p-1.5">
+        <div role="group" aria-label={t("Inbox")} className="flex shrink-0 gap-1">
           {CATEGORIES.map((c) => {
             const n = !counts ? 0 : c.id === "primary" ? counts.inbox - counts.promotions - counts.social : counts[c.id];
             return (
@@ -119,12 +119,12 @@ export function MessageList({
         </div>
       )}
       {place.folder === "trash" && messages.length > 0 && !some && (
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-fg/[0.06] bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
           <span className="text-fg/75">{t("Messages stay in the trash until you delete them.")}</span>
           <button type="button" className="h-8 rounded-full px-3 font-semibold text-brand-600 hover:bg-brand/10" onClick={onEmptyTrash}>{t("Empty trash now")}</button>
         </div>
       )}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-fg/[0.06] px-3 py-2 md:px-5">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-[13px] py-2 md:px-[21px]">
         <span className="flex items-center">
           <input ref={master} type="checkbox" checked={all} disabled={!messages.length} onChange={() => pick(all || some ? "none" : "all")} aria-label={t("Select all messages on this page")} className="h-[18px] w-[18px] cursor-pointer accent-brand" />
           {!some && !compact && <button type="button" disabled={!messages.length} onClick={() => pick("all")} className="h-8 ps-2 text-[13px] font-medium text-fg/70 hover:text-fg disabled:opacity-40">{t("Select all")}</button>}
@@ -161,7 +161,7 @@ export function MessageList({
       </div>
 
       {all && data && data.pages > 1 && (
-        <div className="shrink-0 border-b border-fg/[0.06] bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
+        <div className="mb-2 shrink-0 rounded-2xl bg-brand/[0.06] px-4 py-2 text-center text-[13px]">
           {everything !== null ? (
             <>{t("All {n} messages are selected.", { n: everything })} <button type="button" className="font-semibold text-brand-600 hover:underline" onClick={() => pick("none")}>{t("Clear selection")}</button></>
           ) : (
@@ -184,7 +184,7 @@ export function MessageList({
             <p className="mt-1 text-sm text-fg/60">{t(searching || filter !== "all" ? "Try other words or remove a filter." : EMPTY[category && category !== "primary" ? category : place.folder] || "Messages you move here will appear in this folder.")}</p>
           </div>
         ) : (
-          <ul>
+          <ul className="space-y-2">
             {messages.map((m) => (
               <Row key={m.id} m={m} compact={compact} place={place} selected={selectedId === m.id} checked={checked.has(m.id)} picking={some} onSwipe={(a) => onSwipe(m, a)} onOpen={() => onOpen(m)} onStar={() => onStar(m)}
                 onCheck={() => {
@@ -372,7 +372,7 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
     </span>
   );
   return (
-    <li className="relative overflow-hidden border-b border-fg/[0.05]">
+    <li className="relative overflow-hidden rounded-2xl border border-fg/[0.07] bg-surface">
       {swipe && (
         <span aria-hidden="true" className={cn("absolute inset-0 flex items-center gap-2 px-5 text-sm font-semibold text-white", side === "left" ? "justify-end bg-brand" : "bg-emerald-600")} dir="ltr">
           <I n={swipe[1]} className="h-5 w-5" />

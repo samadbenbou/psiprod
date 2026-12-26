@@ -444,7 +444,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
         )}
       >
         <main className={MAIN} aria-busy={state === "loading"}>
-          <section className={cn(view !== "month" && cardCls, CARD, "flex flex-col")}>
+          <section className={cn(view !== "month" && view !== "tasks" && cardCls, CARD, "flex flex-col")}>
           {state === "error" && (
             <div className="p-3">
               <Notice>

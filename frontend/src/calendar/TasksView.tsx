@@ -154,7 +154,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className={cn("flex shrink-0 flex-wrap items-center gap-2 border-b border-fg/[0.07] p-3 md:px-6", !onMine && (mayDelete.length > 0 && !picked ? "max-sm:hidden" : "hidden"))}>
+      <div className={cn("flex shrink-0 flex-wrap items-center gap-2 pb-4", !onMine && (mayDelete.length > 0 && !picked ? "max-sm:hidden" : "hidden"))}>
         {onMine && (
           <div role="group" aria-label={t("Tasks")} className="flex h-10 items-center gap-0.5 rounded-full border border-fg/10 p-1">
             {[false, true].map((m) => (
@@ -171,7 +171,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
         )}
       </div>
       {!mine && others.length > 0 && (
-        <div className="shrink-0 border-b border-fg/[0.07] px-3 py-2.5 md:px-6">
+        <div className="shrink-0 pb-4">
           <PersonFilter people={others} value={person?.id ?? null} counts={counts} total={left.length} onChange={(v) => (setPicked(null), setWho(v))} />
         </div>
       )}
@@ -210,7 +210,7 @@ export function TasksView({ mine, onMine, people, calendars, tz, now, version, b
           </div>
         </Modal>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3 pb-24 md:p-6 md:pb-24">
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-24">
         {failed && (
           <div className="mb-4">
             <Notice>{t("The tasks could not be loaded.")}</Notice>
@@ -361,7 +361,7 @@ function TaskCard({ e, people, now, late, me, busy, picked, onPick, onDelete, on
           {t(touch.side === "left" ? "Delete" : "Finish")}
         </span>
       )}
-      <article ref={touch.card} {...(aside ? both(aside, touch.on) : touch.on)} className={cn("relative touch-pan-y rounded-2xl border border-fg/10 bg-surface px-5 py-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-brand", picked === false && !e.can_edit && "opacity-50")}>
+      <article ref={touch.card} {...(aside ? both(aside, touch.on) : touch.on)} className={cn("relative touch-pan-y rounded-2xl border border-fg/10 bg-surface px-5 py-3.5 [-webkit-touch-callout:none] max-sm:select-none", picked && "ring-2 ring-inset ring-brand", picked === false && !e.can_edit && "opacity-50")}>
         {/* While selecting, the whole card is one tick box. */}
         {picked !== null && <button type="button" role="checkbox" aria-checked={picked} aria-label={t("Select “{name}”", { name })} onClick={onPick} className="absolute inset-0 z-10 rounded-2xl" />}
         <span className={cn("absolute inset-y-3 start-2 w-1 rounded-full", e.done ? "bg-[#0f7a4f]" : late ? "bg-brand" : day <= today ? "bg-[#f08c00]" : "bg-fg/25")} aria-hidden="true" />
