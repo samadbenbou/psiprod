@@ -353,5 +353,380 @@
   "fr": "Envoyé",
   "en": "Sent",
   "ar": "أُرسلت"
+ },
+ "Ce fichier est trop lourd (100 Mo au plus).": {
+  "fr": "Ce fichier est trop lourd (100 Mo au plus).",
+  "en": "This file is too large (100 MB at most).",
+  "ar": "هذا الملف كبير جدًا (100 ميغابايت كحد أقصى)."
+ },
+ "10 fichiers au plus à la fois.": {
+  "fr": "10 fichiers au plus à la fois.",
+  "en": "10 files at most at a time.",
+  "ar": "10 ملفات كحد أقصى في المرة الواحدة."
+ },
+ "Photos et vidéos": {
+  "fr": "Photos et vidéos",
+  "en": "Photos and videos",
+  "ar": "الصور والفيديوهات"
+ },
+ "Appareil photo": {
+  "fr": "Appareil photo",
+  "en": "Camera",
+  "ar": "الكاميرا"
+ },
+ "Ne plus répondre à ce message": {
+  "fr": "Ne plus répondre à ce message",
+  "en": "Stop replying to this message",
+  "ar": "إلغاء الرد على هذه الرسالة"
+ },
+ "Emoji": {
+  "fr": "Emoji",
+  "en": "Emoji",
+  "ar": "إيموجي"
+ },
+ "Ce message n'est plus disponible.": {
+  "fr": "Ce message n'est plus disponible.",
+  "en": "This message is no longer available.",
+  "ar": "هذه الرسالة لم تعد متاحة."
+ },
+ "écrit…": {
+  "fr": "écrit…",
+  "en": "typing…",
+  "ar": "يكتب…"
+ },
+ "{name} écrit…": {
+  "fr": "{name} écrit…",
+  "en": "{name} is typing…",
+  "ar": "{name} يكتب…"
+ },
+ "Déposez vos fichiers ici": {
+  "fr": "Déposez vos fichiers ici",
+  "en": "Drop your files here",
+  "ar": "أفلت ملفاتك هنا"
+ },
+ "{n} sélectionné": {
+  "fr": "{n} sélectionné",
+  "en": "{n} selected",
+  "ar": "{n} محددة"
+ },
+ "{n} sélectionnés": {
+  "fr": "{n} sélectionnés",
+  "en": "{n} selected",
+  "ar": "{n} محددة"
+ },
+ "Voir le profil": {
+  "fr": "Voir le profil",
+  "en": "View profile",
+  "ar": "عرض الملف الشخصي"
+ },
+ "Infos du canal": {
+  "fr": "Infos du canal",
+  "en": "Channel info",
+  "ar": "معلومات القناة"
+ },
+ "Médias, documents et liens": {
+  "fr": "Médias, documents et liens",
+  "en": "Media, documents and links",
+  "ar": "الوسائط والمستندات والروابط"
+ },
+ "Messages importants": {
+  "fr": "Messages importants",
+  "en": "Starred messages",
+  "ar": "الرسائل المهمة"
+ },
+ "Sélectionner des messages": {
+  "fr": "Sélectionner des messages",
+  "en": "Select messages",
+  "ar": "تحديد رسائل"
+ },
+ "Réactiver les notifications": {
+  "fr": "Réactiver les notifications",
+  "en": "Unmute notifications",
+  "ar": "إعادة تفعيل الإشعارات"
+ },
+ "Couper les notifications": {
+  "fr": "Couper les notifications",
+  "en": "Mute notifications",
+  "ar": "كتم الإشعارات"
+ },
+ "Supprimer la discussion": {
+  "fr": "Supprimer la discussion",
+  "en": "Delete chat",
+  "ar": "حذف المحادثة"
+ },
+ "Vider la discussion": {
+  "fr": "Vider la discussion",
+  "en": "Clear chat",
+  "ar": "إفراغ المحادثة"
+ },
+ "Marquer comme important": {
+  "fr": "Marquer comme important",
+  "en": "Star",
+  "ar": "تمييز كمهمة"
+ },
+ "Transférer": {
+  "fr": "Transférer",
+  "en": "Forward",
+  "ar": "إعادة توجيه"
+ },
+ "Supprimer {n} message ?": {
+  "fr": "Supprimer {n} message ?",
+  "en": "Delete {n} message?",
+  "ar": "حذف {n} رسالة؟"
+ },
+ "Supprimer {n} messages ?": {
+  "fr": "Supprimer {n} messages ?",
+  "en": "Delete {n} messages?",
+  "ar": "حذف {n} رسائل؟"
+ },
+ "Supprimer pour tout le monde": {
+  "fr": "Supprimer pour tout le monde",
+  "en": "Delete for everyone",
+  "ar": "حذف لدى الجميع"
+ },
+ "Supprimer pour moi": {
+  "fr": "Supprimer pour moi",
+  "en": "Delete for me",
+  "ar": "حذف لدي فقط"
+ },
+ "Lu par": {
+  "fr": "Lu par",
+  "en": "Read by",
+  "ar": "قرأها"
+ },
+ "Distribué à": {
+  "fr": "Distribué à",
+  "en": "Delivered to",
+  "ar": "وصلت إلى"
+ },
+ "Pas encore reçu": {
+  "fr": "Pas encore reçu",
+  "en": "Not delivered yet",
+  "ar": "لم تصل بعد"
+ },
+ "Qui l'a lu": {
+  "fr": "Qui l'a lu",
+  "en": "Who read it",
+  "ar": "من قرأها"
+ },
+ "L'envoi du fichier a échoué. Réessayez.": {
+  "fr": "L'envoi du fichier a échoué. Réessayez.",
+  "en": "The file could not be sent. Try again.",
+  "ar": "تعذّر إرسال الملف. حاول مجددًا."
+ },
+ "Voir la photo": {
+  "fr": "Voir la photo",
+  "en": "View photo",
+  "ar": "عرض الصورة"
+ },
+ "Jamais connecté au chat": {
+  "fr": "Jamais connecté au chat",
+  "en": "Never opened the chat",
+  "ar": "لم يفتح الدردشة بعد"
+ },
+ "Son coupé": {
+  "fr": "Son coupé",
+  "en": "Muted",
+  "ar": "مكتوم"
+ },
+ "Épingler en haut": {
+  "fr": "Épingler en haut",
+  "en": "Pin to top",
+  "ar": "تثبيت في الأعلى"
+ },
+ "Ajouter des membres": {
+  "fr": "Ajouter des membres",
+  "en": "Add members",
+  "ar": "إضافة أعضاء"
+ },
+ "{n} canal en commun": {
+  "fr": "{n} canal en commun",
+  "en": "{n} channel in common",
+  "ar": "{n} قناة مشتركة"
+ },
+ "{n} canaux en commun": {
+  "fr": "{n} canaux en commun",
+  "en": "{n} channels in common",
+  "ar": "{n} قنوات مشتركة"
+ },
+ "Quitter le canal": {
+  "fr": "Quitter le canal",
+  "en": "Leave channel",
+  "ar": "مغادرة القناة"
+ },
+ "Modifier le canal": {
+  "fr": "Modifier le canal",
+  "en": "Edit channel",
+  "ar": "تعديل القناة"
+ },
+ "Aucune photo ni vidéo.": {
+  "fr": "Aucune photo ni vidéo.",
+  "en": "No photos or videos.",
+  "ar": "لا توجد صور أو فيديوهات."
+ },
+ "Aucun document.": {
+  "fr": "Aucun document.",
+  "en": "No documents.",
+  "ar": "لا توجد مستندات."
+ },
+ "Aucun lien.": {
+  "fr": "Aucun lien.",
+  "en": "No links.",
+  "ar": "لا توجد روابط."
+ },
+ "Liens": {
+  "fr": "Liens",
+  "en": "Links",
+  "ar": "الروابط"
+ },
+ "Voir dans la conversation": {
+  "fr": "Voir dans la conversation",
+  "en": "Show in chat",
+  "ar": "عرض في المحادثة"
+ },
+ "Mot ou nom de fichier": {
+  "fr": "Mot ou nom de fichier",
+  "en": "Word or file name",
+  "ar": "كلمة أو اسم ملف"
+ },
+ "Cherchez dans les messages et les fichiers de cette conversation.": {
+  "fr": "Cherchez dans les messages et les fichiers de cette conversation.",
+  "en": "Search the messages and files of this chat.",
+  "ar": "ابحث في رسائل وملفات هذه المحادثة."
+ },
+ "Gardez un message ici : restez appuyé dessus, puis « Marquer comme important ».": {
+  "fr": "Gardez un message ici : restez appuyé dessus, puis « Marquer comme important ».",
+  "en": "Keep a message here: hold it, then choose “Star”.",
+  "ar": "احتفظ برسالة هنا: اضغط عليها مطولًا ثم اختر «تمييز كمهمة»."
+ },
+ "Retirer des importants": {
+  "fr": "Retirer des importants",
+  "en": "Unstar",
+  "ar": "إزالة من المهمة"
+ },
+ "Message transféré": {
+  "fr": "Message transféré",
+  "en": "Message forwarded",
+  "ar": "تمت إعادة التوجيه"
+ },
+ "Transférer {n} message": {
+  "fr": "Transférer {n} message",
+  "en": "Forward {n} message",
+  "ar": "إعادة توجيه {n} رسالة"
+ },
+ "Transférer {n} messages": {
+  "fr": "Transférer {n} messages",
+  "en": "Forward {n} messages",
+  "ar": "إعادة توجيه {n} رسائل"
+ },
+ "Envoyer à {n}": {
+  "fr": "Envoyer à {n}",
+  "en": "Send to {n}",
+  "ar": "إرسال إلى {n}"
+ },
+ "Autres réactions": {
+  "fr": "Autres réactions",
+  "en": "More reactions",
+  "ar": "تفاعلات أخرى"
+ },
+ "Distribué": {
+  "fr": "Distribué",
+  "en": "Delivered",
+  "ar": "وصلت"
+ },
+ "Répondre": {
+  "fr": "Répondre",
+  "en": "Reply",
+  "ar": "رد"
+ },
+ "Désépingler": {
+  "fr": "Désépingler",
+  "en": "Unpin",
+  "ar": "إلغاء التثبيت"
+ },
+ "Épingler": {
+  "fr": "Épingler",
+  "en": "Pin",
+  "ar": "تثبيت"
+ },
+ "Sélectionner": {
+  "fr": "Sélectionner",
+  "en": "Select",
+  "ar": "تحديد"
+ },
+ "Profil de {name}": {
+  "fr": "Profil de {name}",
+  "en": "{name}'s profile",
+  "ar": "الملف الشخصي لـ {name}"
+ },
+ "Vous avez supprimé ce message": {
+  "fr": "Vous avez supprimé ce message",
+  "en": "You deleted this message",
+  "ar": "لقد حذفت هذه الرسالة"
+ },
+ "Transféré": {
+  "fr": "Transféré",
+  "en": "Forwarded",
+  "ar": "معاد توجيهها"
+ },
+ "Ouvrir la vidéo": {
+  "fr": "Ouvrir la vidéo",
+  "en": "Open the video",
+  "ar": "فتح الفيديو"
+ },
+ "Supprimer la discussion ?": {
+  "fr": "Supprimer la discussion ?",
+  "en": "Delete this chat?",
+  "ar": "حذف المحادثة؟"
+ },
+ "Vider la discussion ?": {
+  "fr": "Vider la discussion ?",
+  "en": "Clear this chat?",
+  "ar": "إفراغ المحادثة؟"
+ },
+ "Ses messages disparaissent chez vous seulement. Si on vous écrit, elle revient vide.": {
+  "fr": "Ses messages disparaissent chez vous seulement. Si on vous écrit, elle revient vide.",
+  "en": "Its messages disappear for you only. If someone writes to you, it comes back empty.",
+  "ar": "تختفي الرسائل لديك فقط. إذا كتب لك أحد تعود المحادثة فارغة."
+ },
+ "Ses messages disparaissent chez vous seulement.": {
+  "fr": "Ses messages disparaissent chez vous seulement.",
+  "en": "Its messages disappear for you only.",
+  "ar": "تختفي الرسائل لديك فقط."
+ },
+ "Aucune conversation archivée.": {
+  "fr": "Aucune conversation archivée.",
+  "en": "No archived chats.",
+  "ar": "لا توجد محادثات مؤرشفة."
+ },
+ "Marquer comme non lue": {
+  "fr": "Marquer comme non lue",
+  "en": "Mark as unread",
+  "ar": "تمييز كغير مقروءة"
+ },
+ "Précédent": {
+  "fr": "Précédent",
+  "en": "Previous",
+  "ar": "السابق"
+ },
+ "Vu aujourd'hui à {time}": {
+  "fr": "Vu aujourd'hui à {time}",
+  "en": "Last seen today at {time}",
+  "ar": "آخر ظهور اليوم {time}"
+ },
+ "Vu hier à {time}": {
+  "fr": "Vu hier à {time}",
+  "en": "Last seen yesterday at {time}",
+  "ar": "آخر ظهور أمس {time}"
+ },
+ "Vu le {date}": {
+  "fr": "Vu le {date}",
+  "en": "Last seen on {date}",
+  "ar": "آخر ظهور {date}"
+ },
+ "Réagir": {
+  "fr": "Réagir",
+  "en": "React",
+  "ar": "تفاعل"
  }
 }

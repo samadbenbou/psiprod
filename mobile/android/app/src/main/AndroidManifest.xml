@@ -44,8 +44,11 @@
     <!-- Updates installed from inside the app (AppUpdatePlugin): Android still asks, at least the first time. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Photos for the team chat, and its calls: asked the first time the camera is used. -->
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- Voice for the assistant: asked the first time the microphone is used. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

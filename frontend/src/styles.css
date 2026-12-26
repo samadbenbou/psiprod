@@ -441,3 +441,6 @@ html[data-nav="back"]::view-transition-new(root) { animation-name: nav-under-in;
 @media (prefers-reduced-motion: reduce) {
   html[data-nav]::view-transition-group(*), html[data-nav]::view-transition-old(*), html[data-nav]::view-transition-new(*) { animation: none !important; }
 }
+
+/* Team chat in Arabic: a Latin name on its own line stays at the start of the line. */
+html[dir="rtl"] .team-chat bdi:is(.block, .flex-1) { text-align: right; }
