@@ -10,6 +10,8 @@
  *   POST   /api/mail/messages/actions         { ids, action, folder_id? }
  *   /api/mail/folders[/<id>]                  custom folders
  *   POST   /api/mail/drafts                   create or update a draft
+ *   POST   /api/mail/drafts/<id>/files        { name, mime, data, file? }: attaches a file, or adds the next part of `file`
+ *   DELETE /api/mail/drafts/<id>/files/<file>
  *   POST   /api/mail/send                     send now, or later with scheduled_at (kept by Resend, up to 30 days)
  *   POST   /api/mail/scheduled/<id>/cancel    stop a scheduled message and put it back in the drafts
  *   POST   /api/mail/scheduled/<id>/reschedule { scheduled_at }
@@ -244,7 +246,7 @@ export async function messagesRoute(req, res, account, seg, method) {
             [account.id, email.thread_key, id],
           )
         : [email];
-    const files = await rows(`SELECT id, message_id, filename, mime_type, size_bytes, provider_id <> '' AS available FROM mail_attachments WHERE message_id = ANY($1::int[]) ORDER BY id`, [thread.map((/** @type {any} */ m) => m.id)]);
+    const files = await rows(`SELECT id, message_id, filename, mime_type, size_bytes, (provider_id <> '' OR data IS NOT NULL OR EXISTS (SELECT 1 FROM mail_messages m WHERE m.id = mail_attachments.message_id AND m.direction = 'outbound' AND m.resend_id IS NOT NULL)) AS available FROM mail_attachments WHERE message_id = ANY($1::int[]) ORDER BY id`, [thread.map((/** @type {any} */ m) => m.id)]);
     const full = (/** @type {any} */ m) => ({ ...m, thread_key: undefined, attachments: files.filter((/** @type {any} */ f) => f.message_id === m.id) });
     return sendJson(res, 200, { email: full(email), thread: thread.map(full) });
   }
@@ -338,8 +340,9 @@ export async function foldersRoute(req, res, account, seg, method) {
 
 /* ============================================================ drafts */
 
-/** @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res @param {{ id: number, email: string }} account @param {string} method */
-export async function draftsRoute(req, res, account, method) {
+/** @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res @param {{ id: number, email: string }} account @param {string[]} seg @param {string} method */
+export async function draftsRoute(req, res, account, seg, method) {
+  if (seg[3] === 'files') return draftFilesRoute(req, res, account, seg, method);
   if (method !== 'POST') fail(405, 'method_not_allowed');
   const input = await jsonBody(req);
   const html = clip(str(input.html), MAX_BODY);
@@ -369,6 +372,47 @@ export async function draftsRoute(req, res, account, method) {
   return sendJson(res, 200, { ok: true, id: row.id });
 }
 
+const MAX_FILES = 10;
+/** Of all the files of a message: with their encoding, Resend takes 40 MB. */
+const MAX_FILES_SIZE = 25_000_000;
+
+/**
+ * Files of a draft, sent in parts because Vercel takes at most 4.5 MB per request.
+ * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
+ * @param {{ id: number }} account @param {string[]} seg @param {string} method
+ */
+async function draftFilesRoute(req, res, account, seg, method) {
+  const num = (/** @type {unknown} */ v) => (/^\d{1,9}$/.test(str(v)) ? Number(v) : 0);
+  const draft = await one(`SELECT id FROM mail_messages WHERE id = $1 AND account_id = $2 AND folder = 'drafts'`, [num(seg[2]), account.id]);
+  if (!draft) fail(404, 'not_found');
+  if (method === 'DELETE' && num(seg[4])) {
+    await query('DELETE FROM mail_attachments WHERE id = $1 AND message_id = $2', [num(seg[4]), draft.id]);
+    return sendJson(res, 200, { ok: true });
+  }
+  if (method !== 'POST' || seg[4]) fail(405, 'method_not_allowed');
+  if (!(await rateLimit('mail_file', String(account.id), 400, 3600))) fail(429, 'too_many_requests');
+  const input = await jsonBody(req);
+  const b64 = str(input.data);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) fail(422, 'file_unreadable');
+  const data = Buffer.from(b64, 'base64');
+  const kept = await one('SELECT COUNT(*)::int AS files, COALESCE(SUM(size_bytes), 0)::int AS size FROM mail_attachments WHERE message_id = $1', [draft.id]);
+  if (kept.size + data.length > MAX_FILES_SIZE) fail(413, 'files_too_large');
+  if (input.file === undefined && kept.files >= MAX_FILES) fail(422, 'too_many_files');
+  const mime = str(input.mime).toLowerCase();
+  const file =
+    input.file === undefined
+      ? await one('INSERT INTO mail_attachments (message_id, filename, mime_type, size_bytes, data) VALUES ($1, $2, $3, $4, $5) RETURNING id, filename, mime_type, size_bytes', [
+          draft.id,
+          clip(str(input.name).replace(/[\\/\u0000-\u001f]/g, ' ').trim(), 200) || 'file',
+          /^[a-z0-9.+-]+\/[a-z0-9.+-]{1,100}$/.test(mime) ? mime : 'application/octet-stream',
+          data.length,
+          data,
+        ])
+      : await one('UPDATE mail_attachments SET data = data || $3, size_bytes = size_bytes + $4 WHERE id = $1 AND message_id = $2 AND data IS NOT NULL RETURNING id, filename, mime_type, size_bytes', [num(input.file), draft.id, data, data.length]);
+  if (!file) fail(404, 'not_found');
+  return sendJson(res, 201, { file: { ...file, available: true } });
+}
+
 /* ============================================================ sending */
 
 /** Sender shown to recipients; without a name only the address is used. */
@@ -380,9 +424,9 @@ function fromHeader(/** @type {{ email: string, display_name: string }} */ accou
 
 /**
  * Call Resend. Throws send_failed with a readable message, or needs_full_access when the key may only send.
- * @param {string} method @param {string} path @param {unknown} [body]
+ * @param {string} method @param {string} path @param {unknown} [body] @param {number} [timeout]
  */
-async function resend(method, path, body) {
+async function resend(method, path, body, timeout = 20_000) {
   const apiKey = (process.env.RESEND_API_KEY || '').trim();
   if (!apiKey) fail(503, 'mail_not_configured');
   /** @type {Response} */
@@ -392,7 +436,7 @@ async function resend(method, path, body) {
       method,
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       ...(body ? { body: JSON.stringify(body) } : {}),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(timeout),
     });
   } catch (e) {
     console.error('PSIPROD Resend request failed:', e);
@@ -436,24 +480,27 @@ export async function sendRoute(req, res, account) {
   if (!subject) fields.subject = 'invalid';
   const html = clip(str(input.html), MAX_BODY);
   const text = clip(str(input.text), MAX_BODY) || htmlToText(html);
-  if (!text && !/<img\b/i.test(html)) fields.text = 'invalid';
+  const draftId = Number(input.draft_id) || 0;
+  const files = draftId ? await rows(`SELECT a.id, a.filename, a.mime_type, a.data FROM mail_attachments a JOIN mail_messages m ON m.id = a.message_id WHERE m.id = $1 AND m.account_id = $2 AND m.folder = 'drafts' AND a.data IS NOT NULL ORDER BY a.id`, [draftId, account.id]) : [];
+  if (!text && !files.length && !/<img\b/i.test(html)) fields.text = 'invalid';
   if (Object.keys(fields).length) fail(422, 'validation', { fields });
   const at = input.scheduled_at ? scheduleTime(input.scheduled_at) : null;
 
   const always = str(await scalar('SELECT always_bcc FROM mail_settings WHERE account_id = $1', [account.id]));
   if (always && ![...to, ...cc, ...bcc].includes(always)) bcc.push(always);
   const inReplyTo = clip(str(input.in_reply_to).replace(/[\r\n]/g, '').trim(), 500);
-  const sent = await deliver(account, { to, cc, bcc, subject, text, html, inReplyTo, at });
-  if (Number(input.draft_id)) await query(`DELETE FROM mail_messages WHERE id = $1 AND account_id = $2 AND folder = 'drafts'`, [Number(input.draft_id), account.id]);
+  const sent = await deliver(account, { to, cc, bcc, subject, text, html, inReplyTo, at, files });
+  if (draftId) await query(`DELETE FROM mail_messages WHERE id = $1 AND account_id = $2 AND folder = 'drafts'`, [draftId, account.id]);
   return sendJson(res, 201, { ok: true, id: sent.id, provider_id: sent.resendId, scheduled_at: at ? at.toISOString() : null });
 }
 
 /**
  * Sends a message whose fields are already checked, and keeps it in the Sent (or Scheduled) folder of the mailbox.
  * @param {{ id: number, email: string, display_name: string }} account
- * @param {{ to: string[], cc?: string[], bcc?: string[], subject: string, text: string, html: string, inReplyTo: string, at?: Date | null }} m
+ * @param {{ to: string[], cc?: string[], bcc?: string[], subject: string, text: string, html: string, inReplyTo: string, at?: Date | null, files?: { id: number, filename: string, mime_type: string, data: Buffer }[] }} m
+ *   files: those of the draft it was written in; they follow the message
  */
-export async function deliver(account, { to, cc = [], bcc = [], subject, text, html, inReplyTo, at = null }) {
+export async function deliver(account, { to, cc = [], bcc = [], subject, text, html, inReplyTo, at = null, files = [] }) {
   if (!(await rateLimit('mail_send', String(account.id), 60, 3600))) fail(429, 'too_many_requests');
   const data = await resend('POST', '', {
     from: fromHeader(account),
@@ -462,16 +509,20 @@ export async function deliver(account, { to, cc = [], bcc = [], subject, text, h
     ...(bcc.length ? { bcc } : {}),
     subject,
     text,
-    ...(html ? { html } : {}),
+    // Resend wants a body, even for a message that is only files.
+    ...(html || !text ? { html: html || '<br>' } : {}),
     ...(at ? { scheduled_at: at.toISOString() } : {}),
     ...(inReplyTo ? { headers: { 'In-Reply-To': inReplyTo, References: inReplyTo } } : {}),
-  });
+    ...(files.length ? { attachments: files.map((f) => ({ filename: f.filename, content: f.data.toString('base64'), content_type: f.mime_type })) } : {}),
+  }, files.length ? 50_000 : undefined);
   const resendId = str(data?.id) || null;
   const row = await one(
     `INSERT INTO mail_messages (account_id, direction, from_address, to_addresses, cc_addresses, bcc_addresses, subject, body_text, body_html, resend_id, in_reply_to, is_read, folder, scheduled_send_at)
      VALUES ($1, 'outbound', $2, $3, $4, $5, $6, $7, $8, $9, $10, true, $11, $12) RETURNING id`,
     [account.id, account.email, to.join(', '), cc.join(', '), bcc.join(', '), subject, text, html || null, resendId, inReplyTo || null, at ? 'scheduled' : 'sent', at ? utc(at) : null],
   );
+  // Resend keeps the files of a sent message; those of a scheduled one are needed again if it goes back to the drafts.
+  if (files.length) await query('UPDATE mail_attachments SET message_id = $1, data = CASE WHEN $3::boolean THEN data END WHERE id = ANY($2::int[])', [row.id, files.map((f) => f.id), !!at]);
   return { id: /** @type {number} */ (row.id), resendId };
 }
 
@@ -504,6 +555,7 @@ async function settleScheduled(accountId) {
       await query(`UPDATE mail_messages SET folder = 'drafts', scheduled_send_at = NULL, resend_id = NULL, send_error = $3 WHERE id = $1 AND account_id = $2 AND folder = 'scheduled'`, [m.id, accountId, event]);
     } else {
       await query(`UPDATE mail_messages SET folder = 'sent', created_at = scheduled_send_at WHERE id = $1 AND account_id = $2 AND folder = 'scheduled'`, [m.id, accountId]);
+      await query('UPDATE mail_attachments SET data = NULL WHERE message_id = $1 AND data IS NOT NULL', [m.id]);
     }
   }
 }

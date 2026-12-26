@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import { cn } from "../../lib/utils";
 import { MediaField } from "../media";
+import { SettingsFrame } from "../SettingsFrame";
 import { Button, Card, Field, Icon, IconButton, Input, PhoneField, PageHeader, SaveBar, Select, Textarea, Toggle, useFeedback, useUnsavedWarning } from "../ui";
 import { CURRENCY_LABEL, DOC_META, TAX_OPTIONS, computeTotals, formatNumber, today } from "./calc";
 import { Alert } from "./components";
@@ -13,22 +14,44 @@ import { VERIFY_DEFAULT_TYPES } from "./AuthQr";
 import { ContractsSection } from "./ContractSettings";
 import { tr, trNode } from "../i18n";
 
-type Section = "company" | "legal" | "branding" | "numbering" | "columns" | "footer" | "tax" | "email" | "contracts" | "verify";
-
-const SECTIONS: { id: Section; label: string; icon: string; hint: string }[] = [
-  { id: "company", label: "Coordonnées & Contact", icon: "idcard", hint: "Raison sociale, adresse, téléphones" },
-  { id: "legal", label: "Identifiants fiscaux & légaux", icon: "shield", hint: "ICE, RC, IF, TP, CNSS, banque" },
-  { id: "branding", label: "Logos, filigrane, cachet & couleurs", icon: "palette", hint: "Identité visuelle des documents" },
-  { id: "numbering", label: "Structure & numérotation", icon: "hash", hint: "Préfixes, compteurs, mode de prix" },
-  { id: "columns", label: "Colonnes du tableau PDF", icon: "columns", hint: "Afficher, renommer, réordonner" },
-  { id: "footer", label: "Pied de page & conditions", icon: "file", hint: "Conditions de règlement, mentions" },
-  { id: "tax", label: "Devises & TVA", icon: "percent", hint: "Devise, taux par défaut, taux de change" },
-  { id: "email", label: "E-mail & dépenses", icon: "mail", hint: "Modèle d’envoi, catégories" },
-  { id: "contracts", label: "Contrats", icon: "stamp", hint: "Signataire, conditions, bibliothèque de clauses FR / AR / EN" },
-  { id: "verify", label: "QR d’authenticité", icon: "qr", hint: "Vérification en ligne des documents émis" },
+const GROUPS: Parameters<typeof SettingsFrame>[0]["groups"] = [
+  {
+    title: "Entreprise",
+    tone: "red",
+    items: [
+      { key: "company", title: "Coordonnées & Contact", icon: "idcard", hint: "Raison sociale, adresse, téléphones" },
+      { key: "legal", title: "Identifiants fiscaux & légaux", icon: "shield", hint: "ICE, RC, IF, TP, CNSS, banque" },
+    ],
+  },
+  {
+    title: "Aspect des documents",
+    tone: "green",
+    items: [
+      { key: "branding", title: "Logos, filigrane, cachet & couleurs", icon: "palette", hint: "Identité visuelle des documents" },
+      { key: "columns", title: "Colonnes du tableau PDF", icon: "columns", hint: "Afficher, renommer, réordonner" },
+      { key: "footer", title: "Pied de page & conditions", icon: "file", hint: "Conditions de règlement, mentions" },
+      { key: "verify", title: "QR d’authenticité", icon: "qr", hint: "Vérification en ligne des documents émis" },
+    ],
+  },
+  {
+    title: "Numéros et montants",
+    tone: "orange",
+    items: [
+      { key: "numbering", title: "Structure & numérotation", icon: "hash", hint: "Préfixes, compteurs, mode de prix" },
+      { key: "tax", title: "Devises & TVA", icon: "percent", hint: "Devise, taux par défaut, taux de change" },
+    ],
+  },
+  {
+    title: "E-mails et contrats",
+    tone: "blue",
+    items: [
+      { key: "email", title: "E-mail & dépenses", icon: "mail", hint: "Modèle d’envoi, catégories" },
+      { key: "contracts", title: "Contrats", icon: "stamp", hint: "Signataire, conditions, bibliothèque de clauses FR / AR / EN" },
+    ],
+  },
 ];
 
-const PREVIEW_SECTIONS: Section[] = ["company", "legal", "branding", "numbering", "columns", "footer", "verify"];
+const PREVIEW_SECTIONS = ["company", "legal", "branding", "numbering", "columns", "footer", "verify"];
 
 const PRESETS: { name: string; primary: string; head_bg: string; head_text: string }[] = [
   { name: "Noir PSIPROD", primary: "#0b0b0c", head_bg: "#0b0b0c", head_text: "#ffffff" },
@@ -60,7 +83,6 @@ export function SettingsPage() {
   const { biz, defaults, meta, error } = useBiz();
   const [f, setF] = useState<BizSettings | null>(null);
   const [saving, setSaving] = useState(false);
-  const [section, setSection] = useState<Section>(() => (SECTIONS.some((s) => s.id === location.hash.slice(1)) ? (location.hash.slice(1) as Section) : "company"));
   const [previewType, setPreviewType] = useState<DocType>("invoice");
 
   useEffect(() => {
@@ -68,11 +90,6 @@ export function SettingsPage() {
   }, [biz, f]);
   const dirty = useMemo(() => !!f && !!biz && JSON.stringify(f) !== JSON.stringify(biz), [f, biz]);
   useUnsavedWarning(dirty);
-
-  const go = (s: Section) => {
-    setSection(s);
-    history.replaceState(null, "", `#${s}`);
-  };
 
   if (error) return <Alert title={tr("Paramètres indisponibles")}>{tr("Impossible de charger les paramètres commerciaux.")}</Alert>;
   if (!f || !defaults || !meta) return <div className="h-96 animate-pulse rounded-2xl bg-fg/[0.04]" />;
@@ -94,71 +111,53 @@ export function SettingsPage() {
     }
   };
 
-  const showPreview = PREVIEW_SECTIONS.includes(section);
-
   return (
     <div>
       <PageHeader title={tr("Paramètres & modèles")} description={tr("Ces réglages s’appliquent aux devis, factures, avoirs, bons de livraison et bons de commande — à l’écran, en PDF, à l’impression et sur les liens partagés.")} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <nav aria-label={tr("Sections des paramètres")} className="min-w-0 lg:sticky lg:top-20 lg:self-start">
-          <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-            {SECTIONS.map((s) => (
-              <li key={s.id} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => go(s.id)}
-                  aria-current={section === s.id ? "page" : undefined}
-                  className={cn("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start transition-colors", section === s.id ? "bg-surface shadow-sm ring-1 ring-fg/[0.07]" : "text-fg/60 hover:bg-fg/[0.04] hover:text-fg")}
-                >
-                  <Icon name={s.icon} className={cn("mt-0.5 h-[18px] w-[18px] shrink-0", section === s.id && "text-brand-600")} />
-                  <span className="min-w-0">
-                    <span className="block whitespace-nowrap text-sm font-medium lg:whitespace-normal">{trNode(s.label)}</span>
-                    <span className="hidden text-xs text-fg/45 lg:block">{trNode(s.hint)}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className={cn("grid min-w-0 gap-6", showPreview && "2xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]")}>
-          <div className="min-w-0 space-y-6">
-            {section === "company" && <CompanySection f={f} patch={patch} set={set} />}
-            {section === "legal" && <LegalSection f={f} patch={patch} />}
-            {section === "branding" && <BrandingSection f={f} patch={patch} defaults={defaults} />}
-            {section === "numbering" && <NumberingSection f={f} set={set} patch={patch} />}
-            {section === "columns" && <ColumnsSection f={f} set={set} defaults={defaults} />}
-            {section === "footer" && <FooterSection f={f} patch={patch} defaults={defaults} />}
-            {section === "tax" && <TaxSection f={f} set={set} meta={meta} />}
-            {section === "email" && <EmailSection f={f} patch={patch} set={set} mail={meta.mail} />}
-            {section === "contracts" && <ContractsSection f={f} set={set} />}
-            {section === "verify" && <VerifySection f={f} patch={patch} />}
-          </div>
-          {showPreview && (
-            <aside className="min-w-0 2xl:sticky 2xl:top-20 2xl:self-start">
-              <Card
-                title={tr("Aperçu en direct")}
-                description={tr("Exemple de document avec vos réglages non enregistrés.")}
-                actions={
-                  <Select value={previewType} onChange={(e) => setPreviewType(e.target.value as DocType)} className="h-8 w-auto text-[13px]" aria-label={tr("Type de document de l’aperçu")}>
-                    {(["invoice", "quote", "delivery", "credit", "purchase"] as DocType[]).map((t) => (
-                      <option key={t} value={t}>
-                        {tr(DOC_META[t].label)}
-                      </option>
-                    ))}
-                  </Select>
-                }
-              >
-                <div className="max-h-[78vh] overflow-auto rounded-xl bg-fg/[0.04] p-3">
-                  <ScaledPaper>
-                    <DocumentView data={sampleDoc(f, previewType)} />
-                  </ScaledPaper>
-                </div>
-              </Card>
-            </aside>
-          )}
-        </div>
-      </div>
+      <SettingsFrame groups={GROUPS}>
+        {(section) => {
+          const showPreview = PREVIEW_SECTIONS.includes(section);
+          return (
+            <div className={cn("grid min-w-0 gap-6", showPreview && "2xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)]")}>
+              <div className="min-w-0 space-y-6">
+                {section === "company" && <CompanySection f={f} patch={patch} set={set} />}
+                {section === "legal" && <LegalSection f={f} patch={patch} />}
+                {section === "branding" && <BrandingSection f={f} patch={patch} defaults={defaults} />}
+                {section === "numbering" && <NumberingSection f={f} set={set} patch={patch} />}
+                {section === "columns" && <ColumnsSection f={f} set={set} defaults={defaults} />}
+                {section === "footer" && <FooterSection f={f} patch={patch} defaults={defaults} />}
+                {section === "tax" && <TaxSection f={f} set={set} meta={meta} />}
+                {section === "email" && <EmailSection f={f} patch={patch} set={set} mail={meta.mail} />}
+                {section === "contracts" && <ContractsSection f={f} set={set} />}
+                {section === "verify" && <VerifySection f={f} patch={patch} />}
+              </div>
+              {showPreview && (
+                <aside className="min-w-0 2xl:sticky 2xl:top-20 2xl:self-start">
+                  <Card
+                    title={tr("Aperçu en direct")}
+                    description={tr("Exemple de document avec vos réglages non enregistrés.")}
+                    actions={
+                      <Select value={previewType} onChange={(e) => setPreviewType(e.target.value as DocType)} className="h-8 w-auto text-[13px]" aria-label={tr("Type de document de l’aperçu")}>
+                        {(["invoice", "quote", "delivery", "credit", "purchase"] as DocType[]).map((t) => (
+                          <option key={t} value={t}>
+                            {tr(DOC_META[t].label)}
+                          </option>
+                        ))}
+                      </Select>
+                    }
+                  >
+                    <div className="max-h-[78vh] overflow-auto rounded-xl bg-fg/[0.04] p-3">
+                      <ScaledPaper>
+                        <DocumentView data={sampleDoc(f, previewType)} />
+                      </ScaledPaper>
+                    </div>
+                  </Card>
+                </aside>
+              )}
+            </div>
+          );
+        }}
+      </SettingsFrame>
       <SaveBar dirty={dirty} saving={saving} onSave={save} onReset={() => biz && setF(clone(biz))} label={tr("Modifications non enregistrées")} />
     </div>
   );

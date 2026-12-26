@@ -158,13 +158,40 @@ export async function checkRoute(res, method, store) {
   });
 }
 
-/** GET /api/mail/attachments/<id>: opens the file, kept by Resend. @param {import('node:http').ServerResponse} res @param {{ id: number }} account @param {string} id */
+/** Files a browser shows by itself; the others are downloaded. */
+const SHOWN = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+
+/**
+ * GET /api/mail/attachments/<id>: opens the file, kept by Resend, or here until the message is sent.
+ * @param {import('node:http').ServerResponse} res @param {{ id: number }} account @param {string} id
+ */
 export async function attachmentRoute(res, account, id) {
   const a = /^\d{1,9}$/.test(id)
-    ? await one('SELECT a.provider_id, m.resend_id FROM mail_attachments a JOIN mail_messages m ON m.id = a.message_id WHERE a.id = $1 AND m.account_id = $2', [Number(id), account.id])
+    ? await one('SELECT a.id, a.message_id, a.filename, a.mime_type, a.provider_id, a.data, m.resend_id, m.direction FROM mail_attachments a JOIN mail_messages m ON m.id = a.message_id WHERE a.id = $1 AND m.account_id = $2', [Number(id), account.id])
     : null;
-  if (!a?.provider_id || !a.resend_id) fail(404, 'not_found');
-  const { data } = await resend('GET', `emails/receiving/${encodeURIComponent(a.resend_id)}/attachments/${encodeURIComponent(a.provider_id)}`);
+  if (a?.data) {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', SHOWN.includes(a.mime_type) ? a.mime_type : 'application/octet-stream');
+    res.setHeader('Content-Length', String(a.data.length));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    res.setHeader('Content-Disposition', `${SHOWN.includes(a.mime_type) ? 'inline' : 'attachment'}; filename="${a.filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\%]/g, '')}"; filename*=UTF-8''${encodeURIComponent(a.filename)}`);
+    // In pieces: Vercel refuses an answer of more than 4.5 MB in one go.
+    for (let i = 0; i < a.data.length; i += 1_000_000) if (!res.write(a.data.subarray(i, i + 1_000_000))) await new Promise((go) => res.once('drain', go).once('close', go));
+    return void res.end();
+  }
+  if (!a?.resend_id || (a.direction === 'inbound' && !a.provider_id)) fail(404, 'not_found');
+  /** @type {any} */
+  let data = {};
+  if (a.direction === 'inbound') data = (await resend('GET', `emails/receiving/${encodeURIComponent(a.resend_id)}/attachments/${encodeURIComponent(a.provider_id)}`)).data;
+  else {
+    // Sent files have no id of Resend here: found by name, and by their order when two have the same one.
+    const same = await rows('SELECT id FROM mail_attachments WHERE message_id = $1 AND filename = $2 ORDER BY id', [a.message_id, a.filename]);
+    const list = (await resend('GET', `emails/${encodeURIComponent(a.resend_id)}/attachments`)).data;
+    const named = (Array.isArray(list.data) ? list.data : []).filter((/** @type {any} */ x) => x.filename === a.filename);
+    data = named[same.findIndex((x) => x.id === a.id)] || named[0] || {};
+  }
   if (!/^https:\/\//.test(str(data.download_url))) fail(404, 'not_found');
   res.statusCode = 302;
   res.setHeader('Location', data.download_url);

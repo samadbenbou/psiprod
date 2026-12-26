@@ -210,7 +210,7 @@ export function Mailbox() {
       const r = await call<{ email: EmailFull; thread: EmailFull[] }>(`mail/messages/${row.id}${threads ? "?thread=1" : ""}`);
       if (n !== openSeq.current) return;
       const m = r.email;
-      if (m.folder === "drafts") return startCompose({ id: m.id, to: m.to_addresses, cc: m.cc_addresses, bcc: m.bcc_addresses, subject: m.subject || "", html: m.body_html || "", inReplyTo: m.in_reply_to || undefined, signed: true });
+      if (m.folder === "drafts") return startCompose({ id: m.id, to: m.to_addresses, cc: m.cc_addresses, bcc: m.bcc_addresses, subject: m.subject || "", html: m.body_html || "", inReplyTo: m.in_reply_to || undefined, signed: true, files: m.attachments });
       setOpen({ row, email: m, thread: r.thread });
       const unread = [...new Set([...r.thread.filter((x) => !x.is_read).map((x) => x.id), ...(row.thread_unread ? row.thread_ids ?? [] : [])])];
       if (unread.length) {
@@ -462,7 +462,7 @@ export function Mailbox() {
         ) : page === "subscriptions" ? (
           <SubscriptionsPage query={contactQuery} onChanged={() => void loadRef.current(true)} />
         ) : page === "settings" ? (
-          <SettingsPage section={path[1]} onSection={(s) => navigate(`/mail/settings/${s}`)} signatures={signatures} onSignatures={loadSignatures} />
+          <SettingsPage section={path[1]} signatures={signatures} onSignatures={loadSignatures} />
         ) : (
           <main className={cn("mx-4 flex min-h-0 flex-1 gap-4 lg:mx-10", !open && "under-tabs")}>
             {showList && (

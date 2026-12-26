@@ -1,6 +1,7 @@
 import { addPasskey, passkeyCancelled, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
-import { cn, menuLine } from "../lib/utils";
+import { SettingsMenu, type SettingsGroup } from "../components/SettingsMenu";
+import { cn } from "../lib/utils";
 import { qrSvgPath } from "../admin/qr";
 import { I } from "../suite/icons";
 import { LANG_LABELS, type Lang } from "../suite/lang";
@@ -21,71 +22,67 @@ import type { Signature } from "./types";
 const CalendarSettings = lazy(() => import("../calendar/Settings").then((m) => ({ default: m.CalendarSettings })));
 const TaskSettings = lazy(() => import("../calendar/Settings").then((m) => ({ default: m.TaskSettings })));
 
-/** Id, label, icon, and the group on phones. */
-const SECTIONS = [
-  ["general", "General", "settings", 0],
-  ["layout", "Layout", "columns", 0],
-  ["calendar", "Calendar", "calendar", 0],
-  ["tasks", "Tasks", "check", 0],
-  ["identity", "Sender name and Bcc", "user", 1],
-  ["signatures", "Signatures", "pencil", 1],
-  ["security", "Password and 2FA", "shield", 2],
-  ["notifications", "Notifications", "bell", 2],
-  ["connect", "Connect apps & devices", "devices", 2],
-] as const;
+/** Title and color of each group, with its sections: id, label, icon. */
+const GROUPS: { title: string; tone: SettingsGroup["tone"]; items: [id: string, label: string, icon: string][] }[] = [
+  { title: "Account", tone: "red", items: [["identity", "Sender name and Bcc", "user"]] },
+  { title: "Notifications", tone: "red", items: [["notifications", "Notifications", "bell"]] },
+  { title: "Apps", tone: "blue", items: [["calendar", "Calendar", "calendar"], ["tasks", "Tasks", "check"], ["connect", "Connect apps & devices", "devices"]] },
+  { title: "Display", tone: "green", items: [["general", "Theme and language", "globe"], ["layout", "Layout", "columns"]] },
+  { title: "Writing", tone: "orange", items: [["signatures", "Signatures", "pencil"]] },
+  { title: "Security", tone: "violet", items: [["security", "Password and 2FA", "shield"]] },
+];
+const IDS = GROUPS.flatMap((g) => g.items.map(([id]) => id));
 
-/** The menu on phones, like "My account" of the admin: whose mailbox it is, then the sections in groups. */
-function PhoneMenu({ onSection }: { onSection: (s: string) => void }) {
+/** The sections in groups. On phones the first line shows whose mailbox it is. */
+function Menu({ side, current }: { side?: boolean; current?: string | null }) {
   const t = useT();
-  const { user } = useSuite();
+  const { user, settings } = useSuite();
   const name = user.display_name || user.email.split("@")[0];
+  const theme = { system: "System", dark: "Dark", light: "Light" }[settings.theme];
+  const hints: Record<string, string> = {
+    identity: user.email,
+    general: `${t(theme)} · ${LANG_LABELS[settings.language]}`,
+    layout: t(settings.layout === "row" ? "Row" : "Column"),
+    connect: t("Google Meet and Google Calendar"),
+  };
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col items-center text-center">
-        <UserAvatar name={name} className="h-[104px] w-[104px] rounded-full text-4xl" />
-        <h1 className="mt-3 max-w-full truncate text-2xl font-bold tracking-tight">{name}</h1>
-        <p className="mt-0.5 max-w-full truncate text-sm text-fg/50" dir="ltr">{user.email}</p>
-      </div>
-      <nav aria-label={t("Settings")} className="space-y-6">
-        {[0, 1, 2].map((group) => (
-          <ul key={group} className="overflow-hidden rounded-3xl bg-surface">
-            {SECTIONS.filter((s) => s[3] === group).map(([id, label, icon], i) => (
-              <li key={id}>
-                <button type="button" onClick={() => onSection(id)} className="flex w-full items-center gap-4 ps-5 text-start active:bg-brand/10">
-                  <I n={icon} className="h-[22px] w-[22px] shrink-0 text-fg/80" />
-                  <span className={cn("flex min-h-14 min-w-0 flex-1 items-center gap-2 pe-4", i > 0 && "border-t border-fg/[0.08]")}>
-                    <span className="min-w-0 flex-1 text-base">{t(label)}</span>
-                    <I n="chevronRight" className="h-4 w-4 shrink-0 text-fg/35 rtl:rotate-180" />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))}
-      </nav>
-    </div>
+    <SettingsMenu
+      side={side}
+      label={t("Settings")}
+      current={current}
+      groups={GROUPS.map((g) => ({
+        title: t(g.title),
+        tone: g.tone,
+        items: g.items.map(([id, label, icon]) => ({
+          key: id,
+          to: `/mail/settings/${id}`,
+          icon,
+          title: id === "identity" && !side ? name : t(label),
+          hint: side ? undefined : hints[id],
+          picture: id === "identity" && !side ? <UserAvatar name={name} className="h-9 w-9 rounded-full text-sm" /> : undefined,
+        })),
+      }))}
+    />
   );
 }
 
-export function SettingsPage({ section, onSection, signatures, onSignatures }: { section?: string; onSection: (s: string) => void; signatures: Signature[] | null; onSignatures: () => Promise<void> }) {
+export function SettingsPage({ section, signatures, onSignatures }: { section?: string; signatures: Signature[] | null; onSignatures: () => Promise<void> }) {
   const t = useT();
   const wide = useWide();
-  const picked = SECTIONS.find(([id]) => id === section)?.[0];
+  const picked = IDS.find((id) => id === section);
   // Phones open on the menu, then show one section at a time. Computers always show a section beside the menu.
   const current = picked ?? (wide ? "general" : null);
   return (
     <div className="flex min-h-0 flex-1 gap-6 lg:px-10" data-no-pull="">
-      <nav aria-label={t("Settings")} className="flex w-64 shrink-0 flex-col gap-1 max-lg:hidden">
-        {SECTIONS.map(([id, label, icon]) => (
-          <button key={id} type="button" onClick={() => onSection(id)} aria-current={current === id ? "page" : undefined} className={cn("flex h-9 shrink-0 items-center gap-3 whitespace-nowrap px-4 text-sm", menuLine(current === id))}>
-            <I n={icon} />
-            {t(label)}
-          </button>
-        ))}
-      </nav>
+      {wide && <div className="w-64 shrink-0 overflow-y-auto pb-8 [scrollbar-width:none]"><Menu side current={current} /></div>}
       <div key={current} className="min-h-0 min-w-0 flex-1 overflow-y-auto pb-8 max-lg:px-4 max-lg:pt-2">
         <div className="mx-auto max-w-3xl space-y-5 lg:mx-0">
-          {!current && <PhoneMenu onSection={onSection} />}
+          {!current && (
+            <>
+              <h1 className="px-1 pb-2 text-[32px] font-bold leading-10 tracking-tight">{t("Settings")}</h1>
+              <Menu />
+            </>
+          )}
           {current === "general" && <General />}
           {current === "layout" && <Layout />}
           <Suspense fallback={<Spinner />}>
@@ -140,7 +137,7 @@ function General() {
   const save = useSave();
   return (
     <>
-      <Card title={t("General")}>
+      <Card title={t("Theme and language")}>
         <Field label={t("Theme")}>
           <select value={settings.theme} onChange={(e) => void save({ theme: e.target.value as Theme }, true)} className={cn(fieldCls, "cursor-pointer")}>
             <option value="system">{t("System")}</option>

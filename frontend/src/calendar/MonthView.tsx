@@ -1,3 +1,4 @@
+import { edgeX } from "../lib/edge";
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
@@ -82,7 +83,8 @@ export function MonthView({ day, weekStart, items, calendars, people, now, loadi
           className="grid touch-pan-y grid-cols-7 lg:min-h-0 lg:flex-1 lg:auto-rows-[minmax(6rem,1fr)] lg:overflow-y-auto"
           onPointerDown={(e) => {
             swiped.current = false;
-            finger.current = e.pointerType === "mouse" || !e.isPrimary ? null : { x: e.clientX, y: e.clientY };
+            // The side of the screen opens the menu.
+            finger.current = e.pointerType === "mouse" || !e.isPrimary || (edgeX(e.clientX) && window.innerWidth < 1024) ? null : { x: e.clientX, y: e.clientY };
           }}
           onPointerUp={drop}
           onPointerCancel={() => (finger.current = null)}

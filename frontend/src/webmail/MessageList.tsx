@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { edgeX } from "../lib/edge";
 import { TOUCH_APP, useSwipeFrames, type SwipeAction } from "../lib/swipe";
 import { cn } from "../lib/utils";
 import { CATEGORIES, FOLDER_COLOR } from "./colors";
@@ -269,7 +270,8 @@ function useRowTouch(picking: boolean, onPick: () => void, can: { left: boolean;
       touch.current = e.pointerType === "touch";
       from.current = null;
       if (!touch.current || picking || busy.current || !e.isPrimary) return;
-      from.current = { x: e.clientX, y: e.clientY };
+      // The side of the screen opens the menu.
+      if (!edgeX(e.clientX)) from.current = { x: e.clientX, y: e.clientY };
       const timer = window.setTimeout(() => {
         hold.current = null;
         swallow.current = true;
