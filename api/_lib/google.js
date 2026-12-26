@@ -1,8 +1,9 @@
 // @ts-check
 /**
  * The PSIPROD Google account (one for the whole team, connected by a calendar administrator).
- *   - Video calls: a new link is a Google Meet of that account. Each one needs an event in its Google Calendar, which
- *     follows the PSIPROD event when it is changed or deleted (syncGoogleEvents).
+ *   - Video calls: a Google Meet of that account, when somebody asks for one (the usual link is PSIPROD Meet, meet.js).
+ *     Each one needs an event in its Google Calendar, which follows the PSIPROD event when it is changed or deleted
+ *     (syncGoogleEvents).
  *   - Google calendars: the chosen ones are shown as read-only layers (kind "google"), read again every 5 minutes.
  * Needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, see docs/VERCEL-SETUP.md. Tokens are stored encrypted.
  */

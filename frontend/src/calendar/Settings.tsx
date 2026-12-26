@@ -115,7 +115,7 @@ function Form({ me }: { me: Me }) {
           <Input type="time" value={v.work_end} onChange={(e) => set({ work_end: e.target.value })} required />
         </Field>
         <div className="sm:col-span-2">
-          <Field label={t("My video call link")} hint={t("Your permanent Zoom, Meet or Teams link. Without it, a new link is created for each call.")}>
+          <Field label={t("My video call link")} hint={t("Your permanent Zoom, Meet or Teams link. Without it, each call has its own PSIPROD Meet link.")}>
             <Input value={v.video_link} onChange={(e) => set({ video_link: e.target.value })} placeholder="https://" dir="ltr" />
           </Field>
         </div>

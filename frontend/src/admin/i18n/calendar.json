@@ -254,10 +254,10 @@
   "en": "Video link",
   "ar": "رابط الفيديو"
  },
- "Vide : un lien est créé automatiquement.": {
-  "fr": "Vide : un lien est créé automatiquement.",
-  "en": "Empty: a link is created automatically.",
-  "ar": "فارغ: يتم إنشاء رابط تلقائيا."
+ "Vide : un lien PSIPROD Meet est créé automatiquement.": {
+  "fr": "Vide : un lien PSIPROD Meet est créé automatiquement.",
+  "en": "Empty: a PSIPROD Meet link is created automatically.",
+  "ar": "فارغ: يتم إنشاء رابط PSIPROD Meet تلقائيا."
  },
  "Adresse ou téléphone": {
   "fr": "Adresse ou téléphone",
@@ -298,5 +298,10 @@
   "fr": "Comptes mail",
   "en": "Mailboxes",
   "ar": "صناديق البريد"
+ },
+ "Réunions vidéo": {
+  "fr": "Réunions vidéo",
+  "en": "Video meetings",
+  "ar": "اجتماعات الفيديو"
  }
 }

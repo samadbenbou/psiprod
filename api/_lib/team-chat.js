@@ -78,8 +78,8 @@ const NEXT_REV = "nextval('team_chat_rev')";
 
 /* ============================================================ people */
 
-/** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @returns {Promise<Me>} */
-async function whoIs(req, res) {
+/** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {{ shared?: boolean }} [o] `shared`: the mailbox of the agency is accepted too @returns {Promise<Me>} */
+export async function whoIs(req, res, { shared = false } = {}) {
   const [user, account] = [await currentUser(req, res), await currentAccount(req, res)];
   if (!user && !account) fail(401, 'unauthorized');
   if (user) {
@@ -89,7 +89,7 @@ async function whoIs(req, res) {
     return { key: keys[0], keys, admin: user.role === 'admin' };
   }
   // The mailbox of the agency is opened by several people: it is nobody in particular.
-  if (account.email === WEBSITE_MAILBOX) fail(403, 'shared_mailbox');
+  if (account.email === WEBSITE_MAILBOX && !shared) fail(403, 'shared_mailbox');
   const owner = await one('SELECT u.id, u.role FROM users u WHERE lower(u.email) = lower($1) OR u.id = (SELECT user_id FROM team_chat_links WHERE account_id = $2) ORDER BY u.id LIMIT 1', [account.email, account.id]);
   return owner ? { key: `u${owner.id}`, keys: [`u${owner.id}`, `m${account.id}`], admin: false } : { key: `m${account.id}`, keys: [`m${account.id}`], admin: false };
 }
@@ -98,7 +98,7 @@ async function whoIs(req, res) {
 const titleOf = (/** @type {any} */ u, /** @type {string} */ lang) => str(u.job_title || u[`role_${lang}`] || u.role_fr || u.role_en);
 
 /** Everybody of the team, once each. @returns {Promise<Person[]>} */
-async function directory() {
+export async function directory() {
   const [users, boxes, links, used] = await Promise.all([
     rows(`SELECT u.id, u.name, u.email, u.phone, u.job_title, t.role_fr, t.role_en, t.role_ar, ${USER_PHOTO} AS photo FROM users u LEFT JOIN team t ON t.id = u.team_id ORDER BY u.name, u.id`),
     colleagues(),

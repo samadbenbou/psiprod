@@ -27,6 +27,9 @@ const CalendarApp = lazy(loadCalendar);
 const MobileShell = lazy(() => import("./mobile/MobileShell"));
 const MobileHome = lazy(() => import("./mobile/Home"));
 const TeamChat = lazy(() => import("./teamchat/TeamChat"));
+const MeetHome = lazy(() => import("./meet/Home"));
+const MeetReport = lazy(() => import("./meet/Home").then((m) => ({ default: m.ReportPage })));
+const Meeting = lazy(() => import("./meet/Meeting"));
 const DownloadPage = lazy(() => import("./mobile/DownloadPage"));
 const BookPage = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.BookPage })));
 const ManageBooking = lazy(() => import("./calendar/BookPage").then((m) => ({ default: m.ManageBooking })));
@@ -87,6 +90,13 @@ const createRouter = () =>
       ])
     : surface === "download"
     ? routerOf([{ path: "*", element: lazyPage(<DownloadPage />) }])
+    : surface === "meet"
+    ? // Video meetings, in the app too: a page of its own, without the tab bar.
+      routerOf([
+        { path: "/meet", element: lazyPage(<MeetHome />) },
+        { path: "/meet/:code", element: lazyPage(<Meeting />) },
+        { path: "/meet/:code/report", element: lazyPage(<MeetReport />) },
+      ])
     : surface === "booking"
     ? routerOf([
         { path: "/book/:slug", element: lazyPage(<BookPage />) },

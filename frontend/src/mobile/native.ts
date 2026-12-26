@@ -12,7 +12,7 @@ import { Share } from "@capacitor/share";
 import { blobToBase64 } from "../admin/biz/pdf";
 import { tr } from "../admin/i18n";
 
-const APP_PATH = /^\/(app|admin|mail|calendar)(\/|$)/;
+const APP_PATH = /^\/(app|admin|mail|calendar|chat|meet)(\/|$)/;
 
 /** Opens the phone's share sheet with the file: save it, print it, send it on WhatsApp… */
 async function shareFile(url: string, name?: string) {
@@ -41,6 +41,11 @@ function open(href: string, opts: { newTab: boolean; name?: string; go: (to: str
     void shareFile(url.href, opts.name);
     return true;
   }
+  // The links of meetings are always on psiprod.com. They have their own page, loaded in place of this one.
+  if (/^\/meet(\/|$)/.test(url.pathname) && /^(www\.)?psiprod\.com$|^localhost$/.test(url.hostname) && opts.name === undefined) {
+    window.location.assign(url.pathname + url.search);
+    return true;
+  }
   if (url.origin !== window.location.origin) return false; // the phone opens it in its own app or browser
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/uploads/") || opts.name !== undefined) {
     void shareFile(url.href, opts.name);
@@ -57,9 +62,11 @@ function open(href: string, opts: { newTab: boolean; name?: string; go: (to: str
 
 let started = false;
 
-export function startNative(go: (to: string) => void) {
+export function startNative(show: (to: string) => void) {
   if (started) return;
   started = true;
+  // From and to a meeting, the page is loaded again: it has its own router.
+  const go = (to: string) => (/^\/meet(\/|$)/.test(to) || /^\/meet(\/|$)/.test(window.location.pathname) ? window.location.assign(to) : show(to));
 
   const follow = (a: HTMLAnchorElement) =>
     open(a.href, { newTab: a.target === "_blank", name: a.hasAttribute("download") ? a.download || undefined : undefined, go });

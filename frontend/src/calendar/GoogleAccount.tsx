@@ -8,7 +8,7 @@ import type { Calendar, Me } from "./types";
 
 type Listed = { id: string; name: string; primary: boolean; shown: boolean };
 
-/** Connection of the team's Google account: Meet links and the Google calendars shown here (administrators). */
+/** Connection of the team's Google account: Google Meet links and the Google calendars shown here (administrators). */
 export function GoogleAccount({ me, onChange }: { me: Me; onChange: (p: { google?: Me["google"]; calendars?: Calendar[] }) => void }) {
   const t = useT();
   const { call } = useSuite();
@@ -50,7 +50,7 @@ export function GoogleAccount({ me, onChange }: { me: Me; onChange: (p: { google
   return (
     <section className="space-y-3">
       <h3 className="font-semibold">{t("PSIPROD Google account")}</h3>
-      <p className="text-sm text-fg/70">{t("New video call links are created on Google Meet from this account, and its Google Calendar is shown here.")}</p>
+      <p className="text-sm text-fg/70">{t("Google Meet links are created from this account when you ask for one, and its Google Calendar is shown here.")}</p>
       {bad && <Notice>{bad}</Notice>}
       {!configured ? (
         <Notice tone="info">{t("Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel first. The steps are in docs/VERCEL-SETUP.md.")}</Notice>

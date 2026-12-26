@@ -488,7 +488,17 @@ export const TEAM_CHAT_DDL = [
   `CREATE INDEX IF NOT EXISTS idx_team_chat_messages_file ON team_chat_messages (file_id) WHERE file_id IS NOT NULL`,
 ];
 
-export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...CRM_DDL, ...SOCIAL_DDL, ...TEAM_CHAT_DDL];
+/** PSIPROD Meet (meet.js). Meetings of the calendar have no row in meet_rooms: their event has the link. Times in ms. */
+export const MEET_DDL = [
+  `CREATE TABLE IF NOT EXISTS meet_rooms (code VARCHAR(12) PRIMARY KEY, title ${V(200)}, kind VARCHAR(10) NOT NULL DEFAULT 'meeting', host_key ${V(12)}, host_name ${V(190)}, people TEXT[] NOT NULL DEFAULT '{}', audio_only BOOLEAN NOT NULL DEFAULT false, created_at BIGINT NOT NULL)`,
+  // When somebody of the team last went into a room, to fetch what was said there.
+  `CREATE TABLE IF NOT EXISTS meet_visits (code VARCHAR(12) NOT NULL, person VARCHAR(12) NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (code, person))`,
+  // "keys": the team members who may read it. "points": the report by language, as JSON. "said": number of sentences and messages.
+  `CREATE TABLE IF NOT EXISTS meet_reports (id SERIAL PRIMARY KEY, code VARCHAR(12) NOT NULL, session BIGINT NOT NULL, title ${V(200)}, host_name ${V(190)}, keys TEXT[] NOT NULL DEFAULT '{}', people TEXT NOT NULL, lines TEXT NOT NULL, chat TEXT NOT NULL, said INT NOT NULL DEFAULT 0, points TEXT NOT NULL DEFAULT '{}', ended_at BIGINT NOT NULL DEFAULT 0, UNIQUE (code, session))`,
+  `CREATE INDEX IF NOT EXISTS idx_cal_events_video ON cal_events (video_url) WHERE video_url <> ''`,
+];
+
+export const EXTRA_DDL = [...BUSINESS_DDL, ...CLIENT_FILES_DDL, ...CAREERS_DDL, ...MARKETING_DDL, ...TEAM_DDL, ...CHAT_DDL, ...TICKETS_DDL, ...SECURITY_DDL, ...VIDEOS_DDL, ...CONTRACTS_HR_DDL, ...SEO_META_DDL, ...LANDING_DDL, ...QR_DDL, ...VERIFY_DDL, ...ASSISTANT_DDL, ...MAIL_DDL, ...PUSH_DDL, ...CALENDAR_DDL, ...PROMO_DDL, ...ACCOUNTING_DDL, ...CRM_DDL, ...SOCIAL_DDL, ...TEAM_CHAT_DDL, ...MEET_DDL];
 
 /** Texts of the offer popup, for a first booking. {off} is the discount set in /admin/popup. */
 const POPUP_COPY = {

@@ -15,6 +15,8 @@ export const waiting = (counts: Partial<Record<NavBadge, number>>) => URGENT_BAD
 
 /** Pages outside of the admin. On the web, they are not in its router. */
 export const isOutside = (to: string) => !to.startsWith("/admin");
+/** In the app too, the page of the video meetings has its own router. */
+export const isAlone = (to: string) => to === "/meet";
 
 export type NavItem = { to: string; label: string; icon: string; section: Section; end?: boolean; feature?: string; keywords?: string; badge?: NavBadge };
 export type NavGroup = { id: string; title?: string; items: NavItem[] };
@@ -25,6 +27,7 @@ export const NAV: NavGroup[] = [
     items: [
       { to: "/admin", label: "Tableau de bord", icon: "dashboard", section: "open", end: true, keywords: "dashboard home overview" },
       { to: "/chat", label: "Chat de l'équipe", icon: "chat", section: "open", keywords: "team chat messages channels canaux messagerie collègues clickup slack الفريق دردشة" },
+      { to: "/meet", label: "Réunions vidéo", icon: "video", section: "open", keywords: "meet video calls appel visio réunion compte rendu report zoom اجتماع فيديو" },
       { to: "/admin/analytics", label: "Analytics", icon: "activity", section: "analytics", feature: "analytics", keywords: "visitors traffic pageviews audience" },
       // Part of the dashboard page (DashboardPage.tsx).
       { to: "/admin#statistics", label: "Statistiques", icon: "bars", section: "reports", feature: "biz", keywords: "statistics reports revenue charts" },

@@ -11,6 +11,7 @@ import { fail, isEmail, str } from './http.js';
 import { DAY, DEFAULT_TZ, MINUTE, cleanRule, dbTime, expand, holidays, isTimeZone, isoWall, parseWall, ruleUntil, seriesEnd, utcToWall, wallMs, wallToUtc } from './calendar-time.js';
 import { buildIcs, downloadIcs, parseIcs } from './calendar-ics.js';
 import { meetReady, syncGoogle, syncGoogleEvents, useMeet } from './google.js';
+import { meetUrl, newCode } from './meet-link.js';
 import { calendarMailReady, deliver, mailLang, renderMail, whenText } from './calendar-mail.js';
 
 /** @typedef {{ id: number, email: string, display_name: string, role: string, boss?: boolean, staff?: number[] }} Account */
@@ -415,11 +416,11 @@ export function cleanReminders(v) {
     .slice(0, 5);
 }
 
-/** Video link: "auto" makes a new room (useMeet then replaces it by a Google Meet when the account is connected), anything else must be an https link. @param {unknown} v */
+/** Video link: "auto" makes a room of PSIPROD Meet (meet.js), anything else must be an https link. For a Google Meet ("meet"), see createEvent and changeEvent. @param {unknown} v */
 export function videoUrl(v) {
   const s = str(v).trim();
   if (!s) return '';
-  if (s === 'auto') return `https://meet.jit.si/PSIPROD-${crypto.randomBytes(9).toString('hex')}`;
+  if (s === 'auto') return meetUrl(newCode());
   try {
     const u = new URL(s);
     if (u.protocol === 'https:') return u.toString().slice(0, 500);
@@ -614,7 +615,7 @@ const guarded = (resources, fn) => (resources.length ? withLock('resources', fn)
  * @returns {Promise<any>} the event with details
  */
 export async function createEvent({ accountId, hostName = '', calendarId, input, source }) {
-  // "meet": only a Google Meet link will do (a link put in an e-mail), so there is no other room to fall back to.
+  // "meet": the person asked for Google Meet.
   const meetOnly = input.video_url === 'meet';
   if (meetOnly) {
     if (!(await meetReady())) fail(409, 'google_not_connected');
@@ -633,7 +634,7 @@ export async function createEvent({ accountId, hostName = '', calendarId, input,
     if (steps.length) await setChecklist(e, steps);
     return e;
   });
-  if (input.video_url === 'auto') await useMeet(row);
+  if (meetOnly) await useMeet(row);
   if (meetOnly && !row.video_url.startsWith('https://meet.google.com/')) {
     await query('DELETE FROM cal_events WHERE id = $1', [row.id]);
     fail(502, 'google_failed');
@@ -647,6 +648,11 @@ export async function createEvent({ accountId, hostName = '', calendarId, input,
  * @returns {Promise<{ event: any, removed: any[], changed: boolean }>} changed: its title, time, place or link, what a colleague needs to know
  */
 export async function changeEvent(row, input, calendarId) {
+  const google = input.video_url === 'meet';
+  if (google) {
+    if (!(await meetReady())) fail(409, 'google_not_connected');
+    input = { ...input, video_url: 'auto' };
+  }
   const guests = input.attendees !== undefined ? cleanGuests(input.attendees) : row.attendees.map((/** @type {any} */ a) => ({ email: a.email, name: a.name }));
   const resources = input.resources !== undefined ? ids(input.resources) : row.resources.map((/** @type {any} */ r) => r.id);
   const scope = str(input.scope) || 'all';
@@ -719,7 +725,8 @@ export async function changeEvent(row, input, calendarId) {
     await setResources(saved.id, resources);
     return { event: (await withDetails(await rows('SELECT * FROM cal_events WHERE id = $1', [saved.id])))[0], removed, changed };
   });
-  if (input.video_url === 'auto') await useMeet(done.event);
+  // When Google does not answer, the event keeps its PSIPROD Meet.
+  if (google) await useMeet(done.event);
   googleLater();
   return done;
 }

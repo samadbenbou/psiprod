@@ -1,5 +1,5 @@
 /** Which application of the site an address opens. The path wins over the host name, so /calendar also works on mail.psiprod.com. */
-export type Surface = "app" | "download" | "mail" | "calendar" | "chat" | "booking" | "admin" | "doc" | "site";
+export type Surface = "app" | "download" | "mail" | "calendar" | "chat" | "meet" | "booking" | "admin" | "doc" | "site";
 
 export function surfaceOf(host: string, path: string): Surface {
   const first = path.split("/")[1] || "";
@@ -9,6 +9,7 @@ export function surfaceOf(host: string, path: string): Surface {
   if (first === "app") return "app";
   if (first === "calendar") return "calendar";
   if (first === "chat") return "chat";
+  if (first === "meet") return "meet";
   if (first === "book" || first === "booking" || first === "rsvp") return "booking";
   if (first === "mail" || first === "webmail" || name.startsWith("mail.")) return "mail";
   if (name.startsWith("calendar.")) return "calendar";

@@ -181,6 +181,11 @@ export function SuiteSidebar({
             {unread > 0 && <span className={cn("grid place-items-center rounded-full bg-brand font-bold text-white", collapsed ? "absolute end-1.5 top-1.5 h-2 w-2" : "h-5 min-w-5 px-1.5 text-[11px] tabular-nums")}>{!collapsed && (unread > 99 ? "99+" : unread)}</span>}
           </Link>
         )}
+        {/* A page of its own (meet/): always loaded again. */}
+        <a href="/meet" title={collapsed ? t("Video meetings") : undefined} aria-label={t("Video meetings")} className={cn(rowCls(false, collapsed), !collapsed && "gap-3 px-3.5")}>
+          <I n="video" className="h-[18px] w-[18px]" />
+          {!collapsed && <span className="flex-1 truncate">{t("Video meetings")}</span>}
+        </a>
         <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3.5")}>
           <I n={CONTACTS.icon} className={cn("h-[18px] w-[18px]", view === "contacts" && "text-brand-600")} />
           {!collapsed && <span className="flex-1 truncate">{t(CONTACTS.label)}</span>}
