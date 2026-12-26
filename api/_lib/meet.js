@@ -10,7 +10,7 @@
  *   GET  /api/meet/<code>               { title, host, kind, me }
  *   POST /api/meet/<code>/join          { name, lang } -> { url, key }: address and key of the room
  *   GET  /api/meet/<code>/report        ?session=&lang=&format=pdf|text
- *   POST /api/meet/<code>/report        { session, lang } writes the points
+ *   POST /api/meet/<code>/report        { session, lang } writes the points; without lang, only what was said and the languages already written
  *
  * A code is good when an event of the calendar has it as its link, or when it was made here. The holder of a meeting is
  * the organiser of its event. For the other parts of the site: createCall, callState, endCall.
@@ -173,7 +173,7 @@ async function reportRoute(req, res, meet, me, method) {
   const row = await find();
   if (!row) fail(404, 'not_found');
   const points = JSON.parse(row.points);
-  if (!points[lang] && row.said) {
+  if (input.lang && !points[lang] && row.said) {
     if (!(await rateLimit('meet_report', me.key, 30, 3600))) fail(429, 'too_many_requests');
     points[lang] = await writePoints({ title: row.title, people: JSON.parse(row.people), lines: JSON.parse(row.lines), chat: JSON.parse(row.chat) }, lang);
     // Only if nothing more was said in the meantime.

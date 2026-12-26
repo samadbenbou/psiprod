@@ -13,7 +13,7 @@ import type { Report } from "./types";
 export function ReportView({ code, session }: { code: string; session: number }) {
   const t = useT();
   const page = useLang();
-  const [lang, setLang] = useState<Lang>(page);
+  const [lang, setLang] = useState<Lang | null>(null); // null: not chosen yet
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(true);
@@ -24,16 +24,19 @@ export function ReportView({ code, session }: { code: string; session: number })
     setError(null);
     try {
       const r = await api<{ report: Report }>(`meet/${code}/report`, { method: "POST", json: { session, lang } });
-      if (!cancelled()) setReport(r.report);
+      if (cancelled()) return;
+      setReport(r.report);
+      // Written before: it opens at once. Otherwise the person chooses.
+      if (!lang && r.report.langs.length) return setLang(r.report.langs.includes(page) ? page : r.report.langs[0]);
     } catch (e) {
       if (cancelled()) return;
       setError(e);
       // The points did not come, but what was said is there.
-      const r = await api<{ report: Report }>(`meet/${code}/report?session=${session}&lang=${lang}`).catch(() => null);
+      const r = await api<{ report: Report }>(`meet/${code}/report?session=${session}&lang=${lang ?? page}`).catch(() => null);
       if (!cancelled() && r) setReport(r.report);
     }
     if (!cancelled()) setBusy(false);
-  }, [code, session, lang]);
+  }, [code, session, lang, page]);
   useEffect(() => {
     let off = false;
     void write(() => off);
@@ -41,15 +44,15 @@ export function ReportView({ code, session }: { code: string; session: number })
   }, [write, asked]);
 
   if (!report) {
-    if (busy) return <Writing />;
+    if (busy) return <Writing reading />;
     // Nobody was heard and nobody wrote: there is no report.
     if (error instanceof ApiError && error.status === 404) return <p className="text-sm text-fg/60">{t("Nothing was written down in this meeting, so there is no report.")}</p>;
     return <Notice>{meetError(error, t)}</Notice>;
   }
   if (!report.said) return <p className="text-sm text-fg/60">{t("Nothing was written down in this meeting, so there is no report.")}</p>;
 
-  const p = report.lang === lang ? report.points : null;
-  const file = (format: "pdf" | "text") => `/api/meet/${code}/report?session=${report.session}&lang=${lang}&format=${format}`;
+  const p = lang && report.lang === lang ? report.points : null;
+  const file = (format: "pdf" | "text") => `/api/meet/${code}/report?session=${report.session}&lang=${lang ?? page}&format=${format}`;
   const plain = () => [report.title, "", p?.summary ?? "", ...(p?.topics ?? []).flatMap((x) => ["", x.title, ...x.points.map((y) => `- ${y}`)]), ...section(t("Decisions"), p?.decisions), ...section(t("To do"), p?.actions.map(line)), ...section(t("To confirm"), p?.questions)].join("\n").trim();
   const line = (a: { who: string; what: string; when: string }) => `${a.who ? `${a.who}: ` : ""}${a.what}${a.when ? ` (${a.when})` : ""}`;
   const button = "inline-flex h-10 items-center gap-2 rounded-lg border border-fg/10 px-3.5 text-sm font-medium hover:border-brand/30 hover:bg-brand/10";
@@ -61,21 +64,31 @@ export function ReportView({ code, session }: { code: string; session: number })
           <p className="truncate text-[13px] text-fg/55" dir="auto">{new Date(report.session).toLocaleDateString(page === "ar" ? "ar-MA" : page === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}, {clockOf(report.session, page)} · {report.people.map((x) => x.name).join(", ")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label={t("Language of the report")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} disabled={busy} className="h-10 rounded-lg border border-fg/10 bg-surface px-3 text-sm outline-none">
+          {lang && <select aria-label={t("Language of the report")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} disabled={busy} className="h-10 rounded-lg border border-fg/10 bg-surface px-3 text-sm outline-none">
             {Object.entries(LANG_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
+          </select>}
           {p && <button type="button" className={button} onClick={() => void copy(plain()).then((ok) => { setCopied(ok); window.setTimeout(() => setCopied(false), 2000); })}><I n={copied ? "check" : "copy"} />{t(copied ? "Copied" : "Copy")}</button>}
           <a href={file("text")} download className={button}><I n="file" />{t("Text")}</a>
           {p && <a href={file("pdf")} download className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-600"><I n="download" />{t("Download the PDF")}</a>}
         </div>
       </header>
       <div className="p-4 sm:p-6">
-        {busy ? <Writing /> : error ? (
+        {busy ? <Writing reading={!lang} /> : !lang && !error ? (
+          <div className="py-4 text-center">
+            <h3 className="font-semibold">{t("In which language do you want the report?")}</h3>
+            <p className="mt-1 text-sm text-fg/55">{t("Whatever was spoken in the meeting. You can change it afterwards.")}</p>
+            <div className="mx-auto mt-4 grid max-w-md gap-2 sm:grid-cols-3">
+              {(["ar", "fr", "en"] as const).map((k) => (
+                <button key={k} type="button" lang={k} onClick={() => setLang(k)} className="h-12 rounded-xl border border-fg/10 text-[15px] font-medium hover:border-brand/40 hover:bg-brand/10">{LANG_LABELS[k]}</button>
+              ))}
+            </div>
+          </div>
+        ) : error ? (
           <div className="space-y-3">
             <Notice>{meetError(error, t)}</Notice>
             <Button onClick={() => setAsked((n) => n + 1)}>{t("Try again")}</Button>
           </div>
-        ) : p && (
+        ) : p && lang && (
           <div className="space-y-6" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
             {p.summary && <p className="text-[15.5px] leading-relaxed">{p.summary}</p>}
             {p.topics.map((x, i) => <Points key={i} title={x.title} items={x.points} />)}
@@ -124,12 +137,13 @@ function Points({ title, items, icon }: { title: string; items: string[]; icon?:
   );
 }
 
-function Writing() {
+/** `reading`: what was said is fetched, nothing is being written yet. */
+function Writing({ reading }: { reading?: boolean }) {
   const t = useT();
   return (
     <div className="flex items-center gap-3 py-6 text-sm text-fg/60" role="status">
       <MeetIcon n="notes" className="h-5 w-5 animate-pulse text-brand-600" />
-      {t("The report is being written. It takes less than a minute.")}
+      {t(reading ? "One moment…" : "The report is being written. It takes less than a minute.")}
     </div>
   );
 }

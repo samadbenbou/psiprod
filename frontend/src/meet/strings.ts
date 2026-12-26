@@ -123,6 +123,8 @@ const DICT: Dict = {
   "Join again": ["Rejoindre de nouveau", "انضمام من جديد"],
 
   "Report of the meeting": ["Compte rendu de la réunion", "تقرير الاجتماع"],
+  "In which language do you want the report?": ["En quelle langue voulez-vous le compte rendu ?", "بأي لغة تريدون التقرير؟"],
+  "Whatever was spoken in the meeting. You can change it afterwards.": ["Quelle que soit la langue parlée pendant la réunion. Vous pourrez en changer ensuite.", "مهما كانت اللغة المستعملة في الاجتماع. يمكنكم تغييرها لاحقا."],
   "Language of the report": ["Langue du compte rendu", "لغة التقرير"],
   "Download the PDF": ["Télécharger le PDF", "تحميل PDF"],
   "Decisions": ["Décisions", "القرارات"],

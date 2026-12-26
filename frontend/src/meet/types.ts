@@ -1,3 +1,4 @@
+import type { Lang } from "../suite/lang";
 /** What the rooms of PSIPROD Meet send (cloudflare/meet-worker.js). */
 export type Kind = "audio" | "video" | "screen" | "screenAudio";
 export type Role = "host" | "team" | "guest";
@@ -27,5 +28,5 @@ export type Ticket = { url: string; voice: string; key: string };
 
 export type Points = { summary: string; topics: { title: string; points: string[] }[]; decisions: string[]; actions: { who: string; what: string; when: string }[]; questions: string[] };
 export type Said = { name: string; text: string; at: number };
-export type ReportSummary = { code: string; session: number; title: string; host: string; people: { name: string; guest: boolean }[]; endedAt: number | null; said: number; langs: string[] };
+export type ReportSummary = { code: string; session: number; title: string; host: string; people: { name: string; guest: boolean }[]; endedAt: number | null; said: number; langs: Lang[] };
 export type Report = ReportSummary & { lang: string; points: Points | null; lines: Said[]; chat: Said[] };
