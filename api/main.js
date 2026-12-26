@@ -244,7 +244,7 @@ async function route(req, res) {
     if (res2 === 'social') return socialAdminRoute(req, res, me, seg, method);
     if (res2 === 'staff-files') return staffFilesRoute(req, res, me, seg, method);
     if (res2 === 'calendar') return calendarAdminRoute(req, res, me, seg, method);
-    if (res2 === 'mail-accounts') return mailAccountsRoute(req, res, seg, method);
+    if (res2 === 'mail-accounts') return mailAccountsRoute(req, res, me, seg, method);
     const input = method === 'GET' || method === 'DELETE' || (res2 === 'media' && (seg[2] === 'local' || seg[2] === 's3-proxy')) ? {} : await jsonBody(req);
 
     switch (res2) {

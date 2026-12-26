@@ -11,11 +11,13 @@
  *   => the same answer as a sign-in, or { two_factor, token } when that account asks for its own code.
  * POST /api/auth/logout | /api/mail/logout   ends both sessions when they belong to the same person: { ok, both }
  *
+ * A password that is right for both accounts of an address opens both at once, contact@ included (alsoAdmin, alsoMailbox).
+ *
  * An account does not open with a sign-in that is older than its last password change or "sign out everywhere"
  * (relogin_after), nor with one older than 30 days.
  */
 import { adminSession, endSession } from './auth.js';
-import { one, query } from './db.js';
+import { NOW, one, query } from './db.js';
 import { fail, header, sendJson } from './http.js';
 import { colleagues } from './people.js';
 import { WEBSITE_MAILBOX, endMailSession, mailSession, openMailbox } from './webmail.js';
@@ -59,6 +61,26 @@ export async function samePerson(user, account) {
   return !!(await one('SELECT 1 AS ok FROM team_chat_links WHERE account_id = $1 AND user_id = $2', [account.id, user.id]));
 }
 
+/**
+ * Passwords are kept apart, but the same address has one: a new password is also that of the other account.
+ * @param {string} email @param {string} hash
+ */
+export async function alsoMailboxPassword(email, hash) {
+  const box = await one(`UPDATE mail_accounts SET password_hash = $1, relogin_after = ${NOW} WHERE lower(email) = lower($2) RETURNING id`, [hash, email]);
+  if (box) await query('DELETE FROM mail_passkeys WHERE account_id = $1', [box.id]); // as when the password of a mailbox is set in Comptes mail
+  return !!box;
+}
+
+/** @param {string} email @param {string} hash */
+export async function alsoUserPassword(email, hash) {
+  const user = await one(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE lower(email) = lower($2) RETURNING id`, [hash, email]);
+  if (user) await query(`DELETE FROM auth_tokens WHERE user_id = $1 AND kind IN ('reset', 'mfa')`, [user.id]);
+  return user ? Number(user.id) : null;
+}
+
+/** contact@ is used by several people: there the two passwords only change together when an administrator asks for it. @param {string} email */
+export const onePassword = (email) => low(email) !== WEBSITE_MAILBOX;
+
 /** @param {number} since @param {number} after */
 const fresh = (since, after) => since >= after && Date.now() / 1000 - since <= MAX_AGE;
 
@@ -74,7 +96,7 @@ export async function oneLoginRoute(req, res, seg, method) {
   const [admin, mail] = [await adminSession(req, res), await mailSession(req, res)];
 
   if (action === 'logout') {
-    const both = !!admin && !!mail && ((await mailboxOf(admin.user)) === mail.account.id || (await userOf(mail.account)) === admin.user.id || (await samePerson(admin.user, mail.account)));
+    const both = !!admin && !!mail && (low(admin.user.email) === low(mail.account.email) || (await mailboxOf(admin.user)) === mail.account.id || (await userOf(mail.account)) === admin.user.id || (await samePerson(admin.user, mail.account)));
     if (both || seg[0] === 'auth') endSession(req, res);
     if (both || seg[0] === 'mail') endMailSession(req, res);
     sendJson(res, 200, { ok: true, both });

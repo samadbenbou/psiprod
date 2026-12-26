@@ -5,6 +5,7 @@ import { AvatarField } from "./AccountPage";
 import { useAdmin } from "./context";
 import { installSignature } from "./mail/install-signature";
 import { ROLES, roleLabel } from "./roles";
+import { BothPasswords, bothByDefault } from "./BothPasswords";
 import { Avatar, PasswordStrength, generatePassword } from "./security-ui";
 import { Badge, Button, Field, Icon, IconButton, Input, Loading, Modal, PageHeader, PasswordInput, PhoneField, Select, formatDate, useFeedback, useLoad } from "./ui";
 import { tr, trNode, uiLang } from "./i18n";
@@ -84,8 +85,11 @@ export function UsersPage() {
     setLast(rest.join(" "));
   };
 
+  const [both, setBoth] = useState(false);
+  const hasBox = !!data?.mailboxes?.includes(form.email.trim().toLowerCase());
   const open = (u: UserRow | "new") => {
     setEditing(u);
+    setBoth(u !== "new" && bothByDefault(u.email));
     setName("");
     setAddress(null);
     setForm(u === "new" ? EMPTY : { ...EMPTY, name: u.name, email: u.email, role: u.role || "admin", avatar: u.avatar || "", password: "", team_id: u.team_id ?? null });
@@ -132,7 +136,7 @@ export function UsersPage() {
         // Only a new choice: it also changes the Team page.
         if (form.avatar !== (editing.avatar || "")) json.avatar = form.avatar;
         if (editing.id !== me?.id) json.role = form.role;
-        if (form.password) json.password = form.password;
+        if (form.password) Object.assign(json, { password: form.password, both: both && hasBox });
         const r = await api<{ item: UserRow }>(`admin/users/${editing.id}`, { method: "PUT", json });
         if (editing.id === me?.id && me) setUser({ ...me, name: r.item.name, email: r.item.email, avatar: r.item.avatar });
         fb.success(form.password ? `Mot de passe de ${form.name} modifié : ses autres sessions ont été fermées.` : "Utilisateur enregistré");
@@ -393,6 +397,7 @@ export function UsersPage() {
           >
             <NewPassword value={form.password} onChange={(password) => setForm({ ...form, password })} required={isNew} />
           </Field>
+          {!isNew && form.password && hasBox && <BothPasswords email={form.email} of="mail" checked={both} onChange={setBoth} />}
           {target && secure && (
             <div className="rounded-xl border border-fg/[0.08] p-4">
               <p className="flex items-center gap-2 text-sm font-semibold">

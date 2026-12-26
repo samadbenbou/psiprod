@@ -32,7 +32,8 @@ import { logActivity } from './activity.js';
 import { cardContent, cleanCardFields, saveCardFields, syncCard, teamCardRoute } from './team-card.js';
 import { newMailboxAddress, newMailboxRole } from './mailbox.js';
 import { USER_PHOTO, photoOf, savePhoto } from './people.js';
-import { mailSession } from './webmail.js';
+import { alsoMailbox, mailSession } from './webmail.js';
+import { alsoMailboxPassword, onePassword } from './one-login.js';
 
 const DOMAIN = 'psiprod.com';
 /**
@@ -159,6 +160,19 @@ async function completeLogin(req, res, user, method, remember, since) {
 export async function openAdmin(req, res, user, since) {
   if (user.totp_enabled) return sendJson(res, 200, { two_factor: true, token: await createToken('mfa', Number(user.id), { remember: false }, MFA_TTL) });
   return completeLogin(req, res, user, 'mailbox', false, since);
+}
+
+/**
+ * The password typed for a mailbox is also the one of the user with that address: opened too, unless it asks for a code.
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
+ * @param {string} email @param {string} password @param {boolean} remember
+ */
+export async function alsoAdmin(req, res, email, password, remember) {
+  const user = await one('SELECT * FROM users WHERE lower(email) = lower($1) AND NOT totp_enabled', [email]);
+  if (!user || !(await bcrypt.compare(password, user.password_hash))) return;
+  await query('UPDATE users SET last_login_at = LOCALTIMESTAMP(0) WHERE id = $1', [user.id]);
+  await recordLogin(req, Number(user.id), user.email, 'password', true);
+  await startSession(req, res, /** @type {any} */ (user), { remember });
 }
 
 /* ------------------------------------------------------------ TOTP (authenticator apps) */
@@ -690,6 +704,7 @@ export async function authRoute(req, res, seg, method) {
       const token = await createToken('mfa', Number(user.id), { remember }, MFA_TTL);
       return sendJson(res, 200, { two_factor: true, token });
     }
+    await alsoMailbox(req, res, user.email, password);
     return completeLogin(req, res, user, 'password', remember);
   }
 
@@ -775,7 +790,9 @@ export async function authRoute(req, res, seg, method) {
     const t = await takeToken('reset', str(input.token));
     const user = t ? await one('SELECT id, name, email FROM users WHERE id = $1', [t.user_id]) : null;
     if (!user) fail(410, 'link_expired');
-    await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [await bcrypt.hash(password, 12), user.id]);
+    const hash = await bcrypt.hash(password, 12);
+    await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [hash, user.id]);
+    if (onePassword(user.email)) await alsoMailboxPassword(user.email, hash);
     await query(`DELETE FROM auth_tokens WHERE user_id = $1 AND kind IN ('reset', 'mfa')`, [user.id]);
     await recordLogin(req, Number(user.id), user.email, 'reset', true);
     await logActivity(user, 'password_reset', 'user', Number(user.id), user.name);
@@ -858,7 +875,9 @@ export async function accountRoute(req, res, me, seg, method) {
     await saveCardFields(Number(me.id), input);
     await syncCard(Number(me.id));
     if (next !== '') {
-      await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [await bcrypt.hash(next, 12), me.id]);
+      const hash = await bcrypt.hash(next, 12);
+      await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [hash, me.id]);
+      if (onePassword(email)) await alsoMailboxPassword(email, hash);
       await renewSession(req, res, Number(me.id)); // other browsers are signed out
       notifyPasswordChanged(req, { name, email }, 'depuis Mon compte');
     }
@@ -1026,7 +1045,9 @@ export async function usersRoute(req, res, me, seg, method) {
     if (role !== target.role) await logActivity(me, 'role', 'user', id, `${name} → ${role}`);
     if (pw) {
       // The user's other sessions end (the cookie fingerprint includes the password hash).
-      await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [await bcrypt.hash(pw, 12), id]);
+      const hash = await bcrypt.hash(pw, 12);
+      await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [hash, id]);
+      if (input.both) await alsoMailboxPassword(email, hash);
       await query(`DELETE FROM auth_tokens WHERE user_id = $1 AND kind IN ('reset', 'mfa')`, [id]);
       await logActivity(me, 'password_set', 'user', id, name);
       if (id === Number(me.id)) await renewSession(req, res, id);

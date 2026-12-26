@@ -13,7 +13,7 @@ import { tr } from "./i18n";
 import { LangSwitch } from "./LangSwitch";
 
 type Options = { forgot: boolean; mail: boolean; passkeys: boolean; remember: boolean };
-type Mode = "signin" | "mfa" | "forgot" | "forgot-sent" | "reset" | "reset-done" | "reset-invalid";
+type Mode = "signin" | "mailbox" | "mfa" | "forgot" | "forgot-sent" | "reset" | "reset-done" | "reset-invalid";
 type LoginResult = { user?: AdminUser; features?: string[] };
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -88,7 +88,7 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
 
   const next = (step: Step<"admin">) => {
     if ("done" in step) return finish(step.done);
-    if ("elsewhere" in step) return void navigate("/mail", { replace: true });
+    if ("elsewhere" in step) return go("mailbox");
     setCodeOf(step.of);
     setMfaToken(step.code);
     setCode("");
@@ -332,6 +332,18 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
         <Heading title={tr("Vérifiez votre boîte mail")} text={<>{tr("Si un compte existe pour")} <strong className="text-fg">{email}</strong>{tr(", un e-mail avec un lien de réinitialisation vient d'être envoyé. Le lien est valable 1 heure. Pensez à vérifier les spams.")}</>} />
         <Button type="button" onClick={backToSignIn} className="mt-8 h-11 w-full">
           {tr("Retour à la connexion")}
+        </Button>
+      </div>
+    );
+  } else if (mode === "mailbox") {
+    body = (
+      <div>
+        <Heading title={tr("Votre boîte mail est ouverte")} text={tr("Ce mot de passe est celui de la boîte mail. L'admin en a un autre : choisissez-en un nouveau avec « Mot de passe oublié ».")} />
+        <Button type="button" variant="primary" onClick={() => navigate("/mail")} className="mt-8 h-11 w-full">
+          {tr("Ouvrir la boîte mail")}
+        </Button>
+        <Button type="button" onClick={() => go("forgot")} className="mt-3 h-11 w-full">
+          {tr("Mot de passe oublié ?")}
         </Button>
       </div>
     );
