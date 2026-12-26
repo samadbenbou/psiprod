@@ -33,6 +33,7 @@ import { DAY, DEFAULT_TZ, HOLIDAY_COUNTRIES, MINUTE, dbTime, expand, isTimeZone,
 import { buildIcs, calendarUrl, parseIcs } from './calendar-ics.js';
 import { chooseCalendars, consentUrl, disconnectGoogle, finishConsent, googleAccount, googleCalendars, googleConfigured, meetReady, syncGoogle } from './google.js';
 import { announce, announceRemoval, markSeen, noticesOf } from './team-notices.js';
+import { tellSnoozed } from './webmail-push.js';
 import { calendarMailReady } from './calendar-mail.js';
 import { bookingPagesRoute, publicCalendarRoute, sendIcs } from './calendar-booking.js';
 import {
@@ -57,6 +58,7 @@ export async function calendarRoute(req, res, seg, method) {
     const same = secret && given.length === secret.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(secret));
     if (!same) fail(401, 'unauthorized');
     googleLater();
+    await tellSnoozed();
     return sendJson(res, 200, await runReminders({ force: true }));
   }
   if (part === 'public') {
@@ -67,6 +69,7 @@ export async function calendarRoute(req, res, seg, method) {
   const me = /** @type {Account} */ (await requireAccount(req, res));
   // Team tasks belong to administrators: of the mailboxes, or signed in to /admin on the same device.
   me.boss = me.role === 'admin' || (await currentUser(req, res))?.role === 'admin';
+  waitUntil(tellSnoozed().catch((e) => console.error('PSIPROD snoozed mail failed:', e?.message)));
   waitUntil(runReminders().catch((e) => console.error('PSIPROD reminders failed:', e?.message)));
 
   switch (part) {

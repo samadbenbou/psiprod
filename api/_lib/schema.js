@@ -316,6 +316,9 @@ export const MAIL_DDL = [
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_mail_contacts_email ON mail_contacts (account_id, email)`,
   // Webmail: tabs of the inbox (category: '' = Primary, promotions, social) and the way to unsubscribe. personal: blocked for this mailbox only.
   ...addCols('mail_messages', [`category ${V(12)}`, `unsub_url ${V(2000)}`, `unsub_mail ${V(500)}`, 'unsub_post BOOLEAN NOT NULL DEFAULT false']),
+  // Put aside until a time (UTC; `snooze_told`: its return was announced), and conversations whose answers skip the inbox.
+  ...addCols('mail_messages', ['snoozed_until TIMESTAMP(0) NULL', 'snooze_told BOOLEAN NOT NULL DEFAULT true', 'muted BOOLEAN NOT NULL DEFAULT false']),
+  `CREATE INDEX IF NOT EXISTS idx_mail_messages_snoozed ON mail_messages (snoozed_until) WHERE NOT snooze_told`,
   ...addCols('mail_spam_rules', ['personal BOOLEAN NOT NULL DEFAULT false']),
   `CREATE TABLE IF NOT EXISTS mail_category_rules (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, category ${V(12)}, created_at ${TS}, PRIMARY KEY (account_id, address))`,
   `CREATE TABLE IF NOT EXISTS mail_unsubscribed (account_id INT NOT NULL REFERENCES mail_accounts (id) ON DELETE CASCADE, address VARCHAR(320) NOT NULL, created_at ${TS}, PRIMARY KEY (account_id, address))`,

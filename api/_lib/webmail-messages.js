@@ -25,7 +25,7 @@ const MAX_RECIPIENTS = 5;
 const PAGE_SIZE = 50;
 const MAX_FOLDERS = 50;
 const SCHEDULE_MAX = 30 * 24 * 3600_000; // Resend keeps scheduled messages for at most 30 days
-const FOLDERS = ['inbox', 'sent', 'drafts', 'trash', 'starred', 'archive', 'spam', 'scheduled', 'custom'];
+const FOLDERS = ['inbox', 'sent', 'drafts', 'trash', 'starred', 'archive', 'spam', 'scheduled', 'snoozed', 'custom'];
 const RESEND = 'https://api.resend.com/emails';
 
 export const clip = (/** @type {string} */ s, /** @type {number} */ n) => (s.length <= n ? s : [...s].slice(0, n).join(''));
@@ -84,6 +84,10 @@ export function htmlToText(/** @type {string} */ html) {
 
 /* ============================================================ list */
 
+const UTC_NOW = `(now() AT TIME ZONE 'UTC')`;
+/** Longest time a message can be put aside. */
+const SNOOZE_MAX = 366 * 24 * 3600_000;
+
 /** SQL condition for a folder tab (always combined with `account_id = $1`). */
 function folderWhere(/** @type {string} */ folder) {
   switch (folder) {
@@ -98,8 +102,10 @@ function folderWhere(/** @type {string} */ folder) {
     case 'spam':
     case 'scheduled':
       return `folder = '${folder}' AND is_deleted = false`;
+    case 'snoozed':
+      return `folder = 'inbox' AND is_deleted = false AND is_archived = false AND snoozed_until > ${UTC_NOW}`;
     default:
-      return `folder = 'inbox' AND is_deleted = false AND is_archived = false`;
+      return `folder = 'inbox' AND is_deleted = false AND is_archived = false AND (snoozed_until IS NULL OR snoozed_until <= ${UTC_NOW})`;
   }
 }
 
@@ -111,7 +117,7 @@ const THREAD_KEY = `CASE WHEN btrim(COALESCE(subject, '')) = '' THEN 'id:' || id
 /** Name of the sender: the saved contact first, then the name written in the message. */
 const FROM_NAME = `COALESCE(NULLIF((SELECT c.name FROM mail_contacts c WHERE c.account_id = mail_messages.account_id AND c.email = lower(mail_messages.from_address)), ''), from_name) AS from_name`;
 
-const LIST_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_addresses, subject, is_read, is_starred, folder, folder_id, created_at, scheduled_send_at, send_error,
+const LIST_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_addresses, subject, is_read, is_starred, folder, folder_id, created_at, scheduled_send_at, snoozed_until, send_error,
   regexp_replace(LEFT(COALESCE(body_text, ''), 300), '\\s+', ' ', 'g') AS preview,
   EXISTS (SELECT 1 FROM mail_attachments a WHERE a.message_id = mail_messages.id) AS has_attachments`;
 
@@ -123,7 +129,8 @@ async function folderCounts(accountId) {
             COUNT(*) FILTER (WHERE ${folderWhere('inbox')} AND is_read = false AND category = 'social')::int AS social,
             COUNT(*) FILTER (WHERE ${folderWhere('spam')} AND is_read = false)::int AS spam,
             COUNT(*) FILTER (WHERE ${folderWhere('drafts')})::int AS drafts,
-            COUNT(*) FILTER (WHERE ${folderWhere('scheduled')})::int AS scheduled
+            COUNT(*) FILTER (WHERE ${folderWhere('scheduled')})::int AS scheduled,
+            COUNT(*) FILTER (WHERE ${folderWhere('snoozed')})::int AS snoozed
        FROM mail_messages WHERE account_id = $1`,
     [accountId],
   );
@@ -181,7 +188,8 @@ async function listMessages(req, res, account) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(qs.page)) || 1));
   const dir = qs.sort === 'asc' ? 'ASC' : 'DESC';
-  const order = folder === 'scheduled' ? `scheduled_send_at ${dir === 'DESC' ? 'ASC' : 'DESC'}, id` : `created_at ${dir}, id ${dir}`;
+  // What was put aside comes back at the top.
+  const order = folder === 'scheduled' ? `scheduled_send_at ${dir === 'DESC' ? 'ASC' : 'DESC'}, id` : folder === 'snoozed' ? 'snoozed_until, id' : `${folder === 'inbox' ? 'GREATEST(created_at, snoozed_until)' : 'created_at'} ${dir}, id ${dir}`;
   const tail = `ORDER BY ${order} LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;
   const messages = threads
     ? await rows(
@@ -217,7 +225,7 @@ const latestOfTabs = (accountId) =>
   );
 
 const FULL_COLS = `id, direction, from_address, ${FROM_NAME}, to_addresses, cc_addresses, bcc_addresses, subject, body_html, body_text, is_read, is_starred, is_deleted, is_spam,
-  folder, folder_id, category, (unsub_url <> '' OR unsub_mail <> '') AS can_unsubscribe, message_id, in_reply_to, resend_id, created_at, scheduled_send_at, send_error`;
+  folder, folder_id, category, (unsub_url <> '' OR unsub_mail <> '') AS can_unsubscribe, message_id, in_reply_to, resend_id, created_at, scheduled_send_at, snoozed_until, muted, send_error`;
 
 /**
  * @param {import('node:http').IncomingMessage & { body?: unknown }} req @param {import('node:http').ServerResponse} res
@@ -234,7 +242,7 @@ export async function messagesRoute(req, res, account, seg, method) {
     const input = await jsonBody(req);
     const ids = [...new Set((Array.isArray(input.ids) ? input.ids : []).map(Number))].filter((n) => Number.isSafeInteger(n) && n > 0).slice(0, 500);
     if (!ids.length) fail(422, 'validation', { fields: { ids: 'required' } });
-    const changed = await applyAction(account.id, ids, str(input.action), Number(input.folder_id) || 0);
+    const changed = await applyAction(account.id, ids, str(input.action), Number(input.folder_id) || 0, input.until);
     return sendJson(res, 200, { ok: true, changed, ...(await folderCounts(account.id)) });
   }
   if (!/^\d{1,9}$/.test(seg[2] || '')) fail(404, 'not_found');
@@ -269,12 +277,23 @@ export async function messagesRoute(req, res, account, seg, method) {
   fail(405, 'method_not_allowed');
 }
 
-/** @param {number} accountId @param {number[]} ids @param {string} action @param {number} folderId */
-async function applyAction(accountId, ids, action, folderId) {
+/** @param {number} accountId @param {number[]} ids @param {string} action @param {number} folderId @param {unknown} [until] */
+async function applyAction(accountId, ids, action, folderId, until) {
   const mine = 'account_id = $1 AND id = ANY($2::int[])';
   const run = async (/** @type {string} */ sql, /** @type {unknown[]} */ extra = []) => (await query(sql, [accountId, ids, ...extra])).rowCount || 0;
   if (action === 'read' || action === 'unread') return run(`UPDATE mail_messages SET is_read = $3 WHERE ${mine}`, [action === 'read']);
   if (action === 'star' || action === 'unstar') return run(`UPDATE mail_messages SET is_starred = $3 WHERE ${mine}`, [action === 'star']);
+
+  if (action === 'snooze') {
+    const at = new Date(str(until)).getTime();
+    if (!(at > Date.now()) || at > Date.now() + SNOOZE_MAX) fail(422, 'validation', { fields: { until: 'invalid' } });
+    // Unread, so that it is seen when it comes back.
+    return run(`UPDATE mail_messages SET snoozed_until = $3, snooze_told = false, is_read = false WHERE ${mine} AND direction = 'inbound' AND ${folderWhere('inbox')}`, [new Date(at).toISOString().slice(0, 19)]);
+  }
+  if (action === 'mute') return run(`UPDATE mail_messages SET muted = true, is_archived = (is_archived OR direction = 'inbound'), snoozed_until = NULL, snooze_told = true WHERE ${mine} AND folder IN ('inbox', 'sent', 'custom')`);
+  if (action === 'unmute') return run(`UPDATE mail_messages SET muted = false WHERE ${mine}`);
+  // Any other action puts the message somewhere: it is no longer waiting. Back in the inbox, its answers come there too.
+  await run(`UPDATE mail_messages SET snoozed_until = NULL, snooze_told = true${action === 'inbox' ? ', muted = false' : ''} WHERE ${mine} AND (snoozed_until IS NOT NULL OR muted)`);
 
   if (action === 'trash') {
     // A scheduled message must be stopped at the mail service first, otherwise it would still be sent.
@@ -314,6 +333,18 @@ async function applyAction(accountId, ids, action, folderId) {
   }
   return fail(422, 'validation', { fields: { action: 'invalid' } });
 }
+
+/** An answer in a muted conversation skips the inbox. @param {number} accountId @param {number} id @returns {Promise<boolean>} */
+export async function silenced(accountId, id) {
+  const m = await one(`SELECT ${THREAD_KEY} AS k FROM mail_messages WHERE id = $1`, [id]);
+  if (!(await one(`SELECT id FROM mail_messages WHERE account_id = $1 AND muted AND ${THREAD_KEY} = $2 LIMIT 1`, [accountId, m.k]))) return false;
+  await query('UPDATE mail_messages SET is_archived = true, muted = true WHERE id = $1', [id]);
+  return true;
+}
+
+/** Messages whose time has come: each is returned once. @returns {Promise<Array<{ id: number, account_id: number, from_address: string, from_name: string, subject: string | null }>>} */
+export const snoozeDue = () =>
+  rows(`UPDATE mail_messages SET snooze_told = true, is_read = false WHERE NOT snooze_told AND snoozed_until <= ${UTC_NOW} RETURNING id, account_id, from_address, from_name, subject`, []);
 
 /* ============================================================ custom folders */
 

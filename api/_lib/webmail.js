@@ -27,11 +27,11 @@ import { mailAiRoute } from './webmail-ai.js';
 import { categoryOf, unsubscribeOf } from './webmail-category.js';
 import { contactsRoute } from './webmail-contacts.js';
 import { subscriptionsRoute } from './webmail-subscriptions.js';
-import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute } from './webmail-messages.js';
+import { MAX_BODY, addressList, clip, draftsRoute, foldersRoute, htmlToText, messagesRoute, scheduledRoute, sendRoute, silenced } from './webmail-messages.js';
 import { newMailboxAddress, newMailboxRole } from './mailbox.js';
 import { colleagues } from './people.js';
 import { pushToAdmins } from './push.js';
-import { pushLatestRoute, pushNewMail } from './webmail-push.js';
+import { pushLatestRoute, pushNewMail, tellSnoozed } from './webmail-push.js';
 import { attachmentRoute, catchUp, checkRoute, markReceived, receivedMessage, receivingRoute } from './webmail-receiving.js';
 import { isSpamFor } from './webmail-spam.js';
 import { alsoAdmin, mailPasskeyAdd, mailPasskeyOptions, mailPasskeySignIn, mailPasskeys, passkeySignInOptions } from './security.js';
@@ -236,7 +236,7 @@ async function storeInMailbox(account, f, receivedId) {
   }
 
   const note = { title: f.fromName || f.from, body: f.subject, url: '/mail', tag: `mail-${row.id}`, channel: /** @type {const} */ ('mail') };
-  if (!isSpam) waitUntil(tellOfMail(account.id, f, note, category).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
+  if (!isSpam && !(await silenced(account.id, row.id))) waitUntil(tellOfMail(account.id, f, note, category).catch((e) => console.error('PSIPROD mail push failed:', e?.message)));
   return { ok: true, id: row.id };
 }
 
@@ -475,6 +475,7 @@ export async function mailRoute(req, res, seg, method) {
 
   if (action === 'messages') {
     if (method === 'GET') waitUntil(catchUp(storeReceived).catch((e) => console.error('PSIPROD mail catch-up failed:', e?.message)));
+    waitUntil(tellSnoozed().catch((e) => console.error('PSIPROD snoozed mail failed:', e?.message)));
     return messagesRoute(req, res, account, seg, method);
   }
   if (action === 'attachments' && method === 'GET') return attachmentRoute(res, account, seg[2] || '');

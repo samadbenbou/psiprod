@@ -8,6 +8,7 @@ import { one, query, rows } from './db.js';
 import { pushToMailbox, sendWebPush } from './push.js';
 import { latestNotice } from './team-notices.js';
 import { fail, sendJson } from './http.js';
+import { snoozeDue } from './webmail-messages.js';
 
 /** Notify every device of an account, for a new mail or a team notice. @param {number} accountId @param {import('./push.js').Note} note @param {string} [section] see pushToMailbox */
 export async function pushNewMail(accountId, note, section) {
@@ -24,6 +25,15 @@ export async function pushNewMail(accountId, note, section) {
   ]);
 }
 
+let lastRun = 0;
+
+/** Announces the messages that come back after being put aside. Called at most once a minute, by the open mailboxes and the calendar's cron. */
+export async function tellSnoozed() {
+  if (Date.now() - lastRun < 60_000) return;
+  lastRun = Date.now();
+  for (const m of await snoozeDue()) await pushNewMail(m.account_id, { title: m.from_name || m.from_address, body: m.subject || '', url: '/mail', tag: `mail-${m.id}`, channel: 'mail' });
+}
+
 /**
  * GET /api/mail/push/latest    newest unread message, or `notice` when a colleague's event is newer; read by the service worker
  * @param {import('node:http').ServerResponse} res
@@ -33,7 +43,7 @@ export async function pushLatestRoute(res, account, seg, method) {
   if (method !== 'GET' || seg[2] !== 'latest') fail(404, 'not_found');
   const item = await one(
     `SELECT id, from_address, from_name, subject, created_at FROM mail_messages
-      WHERE account_id = $1 AND direction = 'inbound' AND folder = 'inbox' AND is_deleted = false AND is_archived = false AND is_read = false
+      WHERE account_id = $1 AND direction = 'inbound' AND folder = 'inbox' AND is_deleted = false AND is_archived = false AND is_read = false AND (snoozed_until IS NULL OR snoozed_until <= (now() AT TIME ZONE 'UTC'))
       ORDER BY id DESC LIMIT 1`,
     [account.id],
   );

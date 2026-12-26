@@ -125,6 +125,11 @@
   /* Rows of buttons that slide sideways: no scroll bar under them. Tables are not flex and keep theirs. */
   html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto { scrollbar-width: none; }
   html:is(.admin-mode, .webmail-mode) .flex.overflow-x-auto::-webkit-scrollbar { display: none; }
+  /* On phones and tablets nothing shows a scroll bar, as in any app: Safari drew it behind the cards of the lists. */
+  @media (pointer: coarse) {
+    html:is(.admin-mode, .webmail-mode), html:is(.admin-mode, .webmail-mode) * { scrollbar-width: none; }
+    html:is(.admin-mode, .webmail-mode)::-webkit-scrollbar, html:is(.admin-mode, .webmail-mode) ::-webkit-scrollbar { display: none; }
+  }
   /* Solid colors behind text-white/N, text-ink/N and text-fg/N in Arabic (see solidArabicText in vite.config.ts). */
   [dir="rtl"] { --text-over-white: var(--color-ink); --text-over-ink: #fff; --text-over-fg: var(--color-surface); }
   [dir="rtl"] .bg-brand { --text-over-white: var(--color-brand); --text-over-ink: var(--color-brand); }
@@ -399,4 +404,42 @@ body:has(.sticky.bottom-4, [role="toolbar"][data-assistant-avoid]) .create-butto
     border-color: color-mix(in oklab, #10b981 45%, var(--color-surface)) !important;
     box-shadow: inset 0 0 0 100px color-mix(in oklab, #10b981 14%, var(--color-surface)) !important;
   }
+}
+
+/* From screen to screen in the apps (lib/page-move.ts). On phones the new screen slides over the old one, and goes back the way it
+   came; the tab bar stays. On computers the menu, the top bar and the main button stay and the page moves a little. */
+:root { --nav-side: 1; }
+:root[dir="rtl"] { --nav-side: -1; }
+html:active-view-transition .app-tabs { view-transition-name: app-tabs; }
+html:active-view-transition .side-menu { view-transition-name: side-menu; }
+html[data-nav]::view-transition { background: var(--color-canvas); }
+html[data-nav]::view-transition-group(*) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+/* Written in full: the build turns the short form without a name into "none". */
+html[data-nav]::view-transition-old(root), html[data-nav]::view-transition-new(root) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); animation-fill-mode: both; mix-blend-mode: normal; }
+html[data-nav="none"]::view-transition-old(root) { display: none; }
+html[data-nav="none"]::view-transition-new(root) { animation: none; }
+html[data-nav="forward"]::view-transition-old(root) { animation-name: nav-under-out; }
+html[data-nav="forward"]::view-transition-new(root) { animation-name: nav-over-in; }
+html[data-nav="back"]::view-transition-old(root) { animation-name: nav-over-out; z-index: 1; }
+html[data-nav="back"]::view-transition-new(root) { animation-name: nav-under-in; }
+@keyframes nav-over-in { from { transform: translateX(calc(100% * var(--nav-side))); } }
+@keyframes nav-over-out { to { transform: translateX(calc(100% * var(--nav-side))); } }
+@keyframes nav-under-out { to { transform: translateX(calc(-28% * var(--nav-side))); filter: brightness(0.7); } }
+@keyframes nav-under-in { from { transform: translateX(calc(-28% * var(--nav-side))); filter: brightness(0.7); } }
+/* On computers. */
+@keyframes nav-fade-over-in { from { transform: translateX(calc(56px * var(--nav-side))); opacity: 0; } }
+@keyframes nav-fade-over-out { to { transform: translateX(calc(56px * var(--nav-side))); opacity: 0; } }
+@keyframes nav-fade-under-out { to { transform: translateX(calc(-24px * var(--nav-side))); opacity: 0; } }
+@keyframes nav-fade-under-in { from { transform: translateX(calc(-24px * var(--nav-side))); opacity: 0; } }
+@media (min-width: 1024px) {
+  html:active-view-transition .app-head { view-transition-name: app-head; }
+  html:active-view-transition .create-button { view-transition-name: create-button; }
+  html[data-nav]::view-transition-old(root), html[data-nav]::view-transition-new(root) { animation-duration: 0.26s; }
+  html[data-nav="forward"]::view-transition-old(root) { animation-name: nav-fade-under-out; }
+  html[data-nav="forward"]::view-transition-new(root) { animation-name: nav-fade-over-in; }
+  html[data-nav="back"]::view-transition-old(root) { animation-name: nav-fade-over-out; }
+  html[data-nav="back"]::view-transition-new(root) { animation-name: nav-fade-under-in; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-nav]::view-transition-group(*), html[data-nav]::view-transition-old(*), html[data-nav]::view-transition-new(*) { animation: none !important; }
 }

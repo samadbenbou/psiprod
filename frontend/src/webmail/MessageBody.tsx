@@ -4,7 +4,6 @@ import { cn } from "../lib/utils";
 import { useDark } from "../suite/theme";
 import { darken } from "./darken";
 import { detectDates, type FoundDate } from "./dates";
-import { useT } from "./strings";
 
 const FRAME_STYLE = `html,body{margin:0;padding:0;background:#fff;color:#111;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:anywhere;word-break:break-word}body{padding:16px}img{max-width:100%;height:auto}table{max-width:100%!important}pre{white-space:pre-wrap}a{color:#c8161a}blockquote{margin:0 0 0 .8em;padding-left:.8em;border-left:2px solid #e5e5e5}mark[data-date]{background:#fde3e3;color:inherit;border-bottom:1px dashed #ed2123;cursor:pointer}`;
 /** Same colours as the panel around the message (html.admin-dark in styles.css). */
@@ -33,14 +32,11 @@ function markDates(doc: Document, base: Date, onDate: (d: FoundDate) => void) {
 
 /**
  * Renders an HTML email inside a sandboxed iframe (scripts never run) and grows the iframe to fit the content. `allow-same-origin` only lets the parent measure it, mark dates and adapt the
- * colours to dark mode, which the reader can switch off for one message.
+ * colours to dark mode (`original` leaves them).
  */
-export function HtmlBody({ html, base, title, onDate }: { html: string; base: Date; title: string; onDate: (d: FoundDate) => void }) {
+export function HtmlBody({ html, base, title, original, onDate }: { html: string; /** As the sender made it, on white, also in dark mode. */ original: boolean; base: Date; title: string; onDate: (d: FoundDate) => void }) {
   const ref = useRef<HTMLIFrameElement>(null);
-  const t = useT();
-  const darkMode = useDark();
-  const [original, setOriginal] = useState(false);
-  const dark = darkMode && !original;
+  const dark = useDark() && !original;
   const [height, setHeight] = useState(160);
   const cb = useRef(onDate);
   cb.current = onDate;
@@ -73,7 +69,6 @@ export function HtmlBody({ html, base, title, onDate }: { html: string; base: Da
   }, [srcDoc, measure]);
 
   return (
-    <>
     <div className="relative">
     <iframe
       key={String(dark)}
@@ -88,8 +83,6 @@ export function HtmlBody({ html, base, title, onDate }: { html: string; base: Da
     {/* Safari tells the page nothing about a finger on the frame: its sides stay free for the swipe back. */}
     {["start-0", "end-0"].map((side) => <span key={side} aria-hidden="true" className={cn("absolute inset-y-0 w-5 [@media(hover:hover)]:hidden", side)} />)}
     </div>
-    {darkMode && <button type="button" onClick={() => setOriginal(!original)} className="mt-2 text-xs text-fg/60 underline-offset-2 hover:text-fg hover:underline">{t(original ? "Show in dark colors" : "Show original colors")}</button>}
-    </>
   );
 }
 

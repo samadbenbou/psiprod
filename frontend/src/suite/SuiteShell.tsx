@@ -63,7 +63,7 @@ export function SuiteShell({ sidebar, header, children }: { sidebar: (close: () 
   const frame = "flex h-full flex-col border-e border-fg/[0.07] bg-surface text-fg";
   return (
     <div ref={page} className="flex h-dvh overflow-hidden bg-canvas text-fg">
-      <aside className={cn("relative z-30 hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
+      <aside className={cn("side-menu relative z-30 hidden shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
         <SidebarCtx.Provider value={{ collapsed, toggle: () => setCollapsed((c) => !c) }}>
           <div className={frame}>{sidebar(() => {})}</div>
         </SidebarCtx.Provider>

@@ -71,7 +71,7 @@ export default function TaskModal({ me, prefill, event, scope = "all", onClose, 
       checklist: listed.map(({ id, text, assignee_id }) => ({ id, text, assignee_id: shared && doers.some((p) => p.id === assignee_id) ? assignee_id : null })),
       // What an event that became a task may still have.
       ...(event && event.kind !== "task" ? { location: "", video_url: "", attendees: [], resources: [] } : {}),
-      ...(event ? { scope: event.recurring ? scope : "all", original_start: event.original_start } : { busy: false }),
+      ...(event ? { scope: event.recurring ? scope : "all", original_start: event.original_start } : { busy: false, ...(prefill?.source_message_id ? { source: "mail", source_message_id: prefill.source_message_id } : {}) }),
       ...(scope !== "this" ? { rrule: repeats ? repeat.text : "" } : {}),
     };
     try {
