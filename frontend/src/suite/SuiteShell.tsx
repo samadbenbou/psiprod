@@ -367,13 +367,19 @@ export function useWide() {
 
 const panelCls = "pop-in z-50 rounded-xl border border-fg/10 bg-surface p-1.5 shadow-xl";
 
-/** Photo of the owner of the mailbox, else of the admin account signed in on this device. */
-export function UserAvatar({ name, className }: { name: string; className: string }) {
+/** Photo of the owner of the mailbox, else of the admin account signed in on this device: that one first for contact@, which several people open. */
+export function useOwnPhoto() {
   const mine = useMyPhoto();
-  const photo = usePhotoOf(useSuite().user.email);
+  const { email } = useSuite().user;
+  const photo = usePhotoOf(email);
+  return email.toLowerCase() === "contact@psiprod.com" ? mine || photo : photo || mine;
+}
+
+
+export function UserAvatar({ name, className }: { name: string; className: string }) {
   return (
     <Photo
-      src={photo || mine}
+      src={useOwnPhoto()}
       className={cn("shrink-0 bg-fg/[0.06] object-cover", className)}
       fallback={
         <span aria-hidden="true" className={cn("grid shrink-0 place-items-center bg-brand font-semibold uppercase leading-none text-white", className)}>

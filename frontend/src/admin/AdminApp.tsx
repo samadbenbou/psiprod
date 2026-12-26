@@ -14,6 +14,7 @@ import { scrollToTop } from "../lib/scroll";
 import { appSignIn, signOut } from "../lib/sign-in";
 import { useSplash } from "../lib/splash";
 import { setMyAdmin } from "../lib/my-admin";
+import { useMyPhotoChange } from "../lib/my-photo";
 import { SideDrawer } from "../components/SideDrawer";
 import { keepPage, pageBefore } from "../lib/phone-settings";
 import { useKeptScroll } from "../lib/kept-scroll";
@@ -543,6 +544,7 @@ export default function AdminApp() {
   useEffect(() => {
     if (user !== undefined) setMyAdmin(user && { user, features });
   }, [user, features]);
+  useMyPhotoChange((avatar) => setUser((u) => u && { ...u, avatar }));
 
   const signedIn = user?.id;
   useEffect(() => {

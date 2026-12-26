@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import type { AdminUser } from "../admin/context";
 import { ApiError, api } from "./api";
+import { CHANGED } from "./my-photo";
 
 export type MyAdmin = { user: AdminUser; features: string[] };
 
@@ -15,6 +16,12 @@ export function setMyAdmin(next: MyAdmin | null) {
   admin = next;
   listeners.forEach((l) => l());
 }
+
+window.addEventListener(CHANGED, () => {
+  // The admin may show another account than the one of Mail: asked again.
+  if (!admin) return;
+  api<{ user: AdminUser; features?: string[] }>("auth/me").then((r) => setMyAdmin({ user: r.user, features: r.features ?? [] }), () => {});
+});
 
 const subscribe = (l: () => void) => {
   listeners.add(l);

@@ -84,20 +84,10 @@
   "en": "This conversation is no longer available.",
   "ar": "هذه المحادثة لم تعد متاحة."
  },
- "Messages directs": {
-  "fr": "Messages directs",
-  "en": "Direct messages",
-  "ar": "الرسائل المباشرة"
- },
  "Message à {name}": {
   "fr": "Message à {name}",
   "en": "Message {name}",
   "ar": "رسالة إلى {name}"
- },
- "Écrire à {name}": {
-  "fr": "Écrire à {name}",
-  "en": "Write to {name}",
-  "ar": "مراسلة {name}"
  },
  "Aucun message pour l'instant": {
   "fr": "Aucun message pour l'instant",
@@ -343,5 +333,25 @@
   "fr": "Navigation",
   "en": "Navigation",
   "ar": "التنقل"
+ },
+ "Non lues": {
+  "fr": "Non lues",
+  "en": "Unread",
+  "ar": "غير مقروءة"
+ },
+ "Vous avez tout lu.": {
+  "fr": "Vous avez tout lu.",
+  "en": "You have read everything.",
+  "ar": "لقد قرأت كل شيء."
+ },
+ "Conversations": {
+  "fr": "Conversations",
+  "en": "Conversations",
+  "ar": "المحادثات"
+ },
+ "Envoyé": {
+  "fr": "Envoyé",
+  "en": "Sent",
+  "ar": "أُرسلت"
  }
 }

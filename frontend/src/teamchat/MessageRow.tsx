@@ -55,8 +55,23 @@ function useHold(run: () => void) {
   };
 }
 
-/** One message. `joined`: the same person goes on, so the photo and the name are not shown again. */
-export function MessageRow({ team, m, joined, threaded, actions }: { team: Team; m: Message; joined?: boolean; /** Shown in its thread: no link to the answers. */ threaded?: boolean; actions: RowActions }) {
+/** Color of a name in a channel: always the same one for a person. */
+const colorOf = (key: string) => `var(--color-series-${([...key].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) % 997) % 6 + 1})`;
+
+export const bubbleCls = (mine: boolean) => cn("rounded-[18px] px-3 py-1.5 shadow-sm", mine ? "bg-[color-mix(in_oklab,var(--color-brand)_20%,var(--color-surface))]" : "bg-surface");
+
+/** Two ticks: read. One: sent. */
+function Ticks({ seen }: { seen: boolean }) {
+  return (
+    <svg viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={tr(seen ? "Vu" : "Envoyé")} className={cn("h-3 w-[18px]", seen && "text-brand-600")}>
+      <path d={seen ? "M1 6.500l3.200 3.200L11 2.500" : "M4 6.500l3.200 3.200L14 2.500"} />
+      {seen && <path d="M8 9l.8.7L16 2.500" />}
+    </svg>
+  );
+}
+
+/** One message, in its bubble: mine at the end of the line, the others at the start. `joined`: the same person goes on, so the photo and the name are not shown again. */
+export function MessageRow({ team, m, joined, threaded, direct, seen, actions }: { team: Team; m: Message; joined?: boolean; /** Between two people: nobody has to be named. */ direct?: boolean; /** Everybody has read it. */ seen?: boolean; /** Shown in its thread: no link to the answers. */ threaded?: boolean; actions: RowActions }) {
   const [menu, setMenu] = useState(false);
   const [editing, setEditing] = useState(false);
   const hold = useHold(() => !m.deleted && setMenu(true));
@@ -69,43 +84,43 @@ export function MessageRow({ team, m, joined, threaded, actions }: { team: Team;
   for (const [e, p] of m.reactions) counts.set(e, [...(counts.get(e) ?? []), p]);
   const answered = [...new Set(m.answers)];
 
+  const media = f && /^(image|audio)\//.test(f.mime);
+  const foot = (
+    <span className="ms-auto flex shrink-0 items-center gap-1 text-[11px] leading-4 tabular-nums text-fg/60">
+      {m.edited && !m.deleted && tr("(modifié)")}
+      <time>{timeOf(m.at)}</time>
+      {mine && !m.deleted && <Ticks seen={!!seen} />}
+    </span>
+  );
+
   return (
-    <div {...hold} className={cn("group relative flex gap-3 px-4 py-0.5 hover:bg-fg/[0.03] max-lg:select-none max-lg:[-webkit-touch-callout:none] lg:px-6", !joined && "mt-3")}>
-      {joined ? (
-        <span className="w-9 shrink-0 pt-1 text-center text-[10px] tabular-nums text-fg/50 opacity-0 group-hover:opacity-100" aria-hidden="true">{timeOf(m.at)}</span>
-      ) : (
-        <Face name={name} photo={author?.photo} online={author?.online} className="mt-0.5 h-9" />
-      )}
-      <div className="min-w-0 flex-1">
-        {!joined && (
-          <p className="flex items-baseline gap-2">
-            <bdi className="truncate text-[15px] font-semibold">{name}</bdi>
-            <time className="shrink-0 text-xs tabular-nums text-fg/55">{timeOf(m.at)}</time>
-          </p>
+    <div {...hold} className={cn("group relative flex gap-2 px-3 max-lg:select-none max-lg:[-webkit-touch-callout:none] lg:px-8", joined ? "mt-0.5" : "mt-3", mine && "justify-end")}>
+      {!mine && !direct && (joined ? <span className="w-8 shrink-0" /> : <Face name={name} photo={author?.photo} online={author?.online} size={32} className="h-8" />)}
+      <div className={cn("flex min-w-0 max-w-[82%] flex-col lg:max-w-[65%]", mine ? "items-end" : "items-start", editing && "w-full")}>
+        <div className={cn(bubbleCls(mine), "min-w-0 max-w-full", !joined && (mine ? "rounded-se-md" : "rounded-ss-md"), editing && "w-full")}>
+        {!joined && !mine && !direct && (
+          <bdi className="block truncate text-[13px] font-semibold leading-5" style={{ color: colorOf(author?.key ?? m.person) }}>{name}</bdi>
         )}
         {m.deleted ? (
-          <p className="text-[15px] italic text-fg/50">{tr("Message supprimé")}</p>
+          <div className="flex flex-wrap items-end gap-x-2">
+            <p className="text-[15px] italic text-fg/60">{tr("Message supprimé")}</p>
+            {foot}
+          </div>
         ) : editing ? (
           <EditField team={team} m={m} onDone={() => setEditing(false)} onEdit={actions.onEdit} />
         ) : (
           <>
-            {m.body && (
-              <p dir="auto" className="whitespace-pre-wrap break-words text-[15px] leading-[1.45] [overflow-wrap:anywhere]">
-                <Rich team={team} body={m.body} />
-                {m.edited && <span className="ms-1.5 text-xs text-fg/50">{tr("(modifié)")}</span>}
-              </p>
-            )}
             {f &&
               (f.mime.startsWith("image/") ? (
-                <button type="button" onClick={() => actions.onImage(m)} aria-label={tr("Ouvrir la photo")} className="mt-1 block max-w-full overflow-hidden rounded-2xl border border-fg/10 bg-fg/[0.05]">
+                <button type="button" onClick={() => actions.onImage(m)} aria-label={tr("Ouvrir la photo")} className="-mx-1.5 mt-0.5 block max-w-[calc(100%+0.75rem)] overflow-hidden rounded-[14px] border border-fg/10 bg-fg/[0.05]">
                   <img src={`/api/team-chat/files/${f.id}`} alt={f.name} onLoad={actions.onLoaded} className="max-h-72 min-h-16 max-w-full object-contain sm:max-w-md" />
                 </button>
               ) : f.mime.startsWith("audio/") ? (
-                <span className="mt-1 inline-flex rounded-2xl bg-brand/10 px-3 py-1.5 text-brand-600">
+                <span className="inline-flex py-1 text-brand-600">
                   <VoicePlayer path={`team-chat/files/${f.id}`} seconds={f.seconds} play={tr("Écouter")} pause={tr("Pause")} />
                 </span>
               ) : (
-                <a href={`/api/team-chat/files/${f.id}?download=1`} download={f.name} className="mt-1 inline-flex max-w-full items-center gap-3 rounded-2xl border border-fg/10 bg-surface px-3 py-2.5 hover:border-fg/25">
+                <a href={`/api/team-chat/files/${f.id}?download=1`} download={f.name} className="mt-1 inline-flex max-w-full items-center gap-3 rounded-2xl border border-fg/10 bg-fg/[0.05] px-3 py-2.5 hover:border-fg/25">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-600">
                     <Icon name="file" className="h-5 w-5" />
                   </span>
@@ -116,14 +131,24 @@ export function MessageRow({ team, m, joined, threaded, actions }: { team: Team;
                   <Icon name="download" className="h-4 w-4 shrink-0 text-fg/55" />
                 </a>
               ))}
+            {/* The time goes on the last line when it fits, else under it. */}
+            <div className={cn("flex flex-wrap items-end gap-x-2.5", media && "mt-1")}>
+              {m.body && (
+                <p dir="auto" className="min-w-0 whitespace-pre-wrap break-words text-[15px] leading-[1.45] [overflow-wrap:anywhere]">
+                  <Rich team={team} body={m.body} />
+                </p>
+              )}
+              {foot}
+            </div>
           </>
         )}
+        </div>
         {counts.size > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
+          <div className={cn("relative -mt-1 flex flex-wrap gap-1 px-1.5", mine && "justify-end")}>
             {[...counts].map(([emoji, who]) => {
               const on = who.some((k) => isMe(team, k));
               return (
-                <button key={emoji} type="button" aria-pressed={on} title={who.map((k) => nameOf(team, k)).join(", ")} onClick={() => actions.onReact(m, emoji)} className={cn("flex h-7 items-center gap-1.5 rounded-full border px-2 text-sm", on ? "border-brand bg-brand/10" : "border-fg/10 bg-surface hover:border-fg/25")}>
+                <button key={emoji} type="button" aria-pressed={on} title={who.map((k) => nameOf(team, k)).join(", ")} onClick={() => actions.onReact(m, emoji)} className={cn("flex h-7 items-center gap-1.5 rounded-full border bg-raised px-2 text-sm", on ? "border-brand" : "border-fg/10 hover:border-fg/25")}>
                   {emoji} <span className="text-xs font-semibold tabular-nums">{who.length}</span>
                 </button>
               );
@@ -131,7 +156,7 @@ export function MessageRow({ team, m, joined, threaded, actions }: { team: Team;
           </div>
         )}
         {!threaded && m.answers.length > 0 && actions.onThread && (
-          <button type="button" onClick={() => actions.onThread?.(m)} className="mt-1.5 flex items-center gap-2 rounded-full py-0.5 pe-3 text-[13px] font-semibold text-brand-600 hover:bg-brand/10">
+          <button type="button" onClick={() => actions.onThread?.(m)} className="mt-1 flex items-center gap-2 rounded-full px-1.5 py-0.5 text-[13px] font-semibold text-brand-600 hover:bg-brand/10">
             <span className="flex -space-x-1.5 rtl:space-x-reverse">
               {answered.slice(0, 4).map((k) => (
                 <Face key={k} name={nameOf(team, k)} photo={personOf(team, k)?.photo} size={22} className="rounded-full ring-2 ring-canvas" />

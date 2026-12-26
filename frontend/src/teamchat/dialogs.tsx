@@ -41,9 +41,15 @@ function Picker({ people, chosen, onPick }: { people: Person[]; chosen?: string[
 }
 const toggled = (list: string[], key: string) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]);
 
-export function NewMessage({ team, onClose, onPerson }: { team: Team; onClose: () => void; onPerson: (key: string) => void }) {
+export function NewMessage({ team, onClose, onPerson, onChannel }: { team: Team; onClose: () => void; onPerson: (key: string) => void; onChannel: () => void }) {
   return (
     <Modal open onClose={onClose} title={tr("Nouveau message")} size="sm">
+      <button type="button" onClick={onChannel} className={cn(line, "mb-1")}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-white">
+          <Icon name="hash" className="h-4 w-4" />
+        </span>
+        <span className="text-[15px] font-medium">{tr("Nouveau canal")}</span>
+      </button>
       <Picker people={team.people.filter((p) => !isMe(team, p.key))} onPick={(p) => onPerson(p.key)} />
     </Modal>
   );

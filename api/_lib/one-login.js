@@ -67,6 +67,12 @@ async function validPair(pair) {
   return row && pair.at >= Number(row.u) && pair.at >= Number(row.a) ? pair : null;
 }
 
+/** This device opens these two accounts together. @param {import('node:http').IncomingMessage} req @param {unknown} user @param {unknown} account */
+export async function pairedHere(req, user, account) {
+  const pair = await validPair(await readPair(req));
+  return !!pair && pair.user === Number(user) && pair.account === Number(account);
+}
+
 /** @param {{ id: number, email: string }} user @returns {Promise<number | null>} */
 async function mailboxOf(user) {
   const box = await one(

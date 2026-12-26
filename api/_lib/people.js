@@ -11,15 +11,22 @@ export const USER_PHOTO = `COALESCE(NULLIF((SELECT p.photo FROM team p WHERE p.i
 /** @param {number} userId @returns {Promise<string>} */
 export const photoOf = async (userId) => String((await one(`SELECT ${USER_PHOTO} AS photo FROM users u WHERE u.id = $1`, [userId]))?.photo ?? '');
 
-/** A photo chosen in "Mon compte" or in Utilisateurs: also on the Team page. @param {number} userId @param {string} photo */
+/** Mailboxes of a user: with the same address, or opened together with their admin account (team_chat_links). `u` is the user. */
+const BOXES = `(lower(a.email) = lower(u.email) OR EXISTS (SELECT 1 FROM team_chat_links l WHERE l.account_id = a.id AND l.user_id = u.id))`;
+
+/** A photo chosen in "Mon compte", in Mail or in Utilisateurs: also on the Team page and on the mailboxes of that person. @param {number} userId @param {string} photo */
 export async function savePhoto(userId, photo) {
+  await query(`UPDATE mail_accounts a SET photo = $1 FROM users u WHERE u.id = $2 AND ${BOXES}`, [photo, userId]);
   if (photo === (await photoOf(userId))) return;
   await query('UPDATE users SET avatar = $1 WHERE id = $2', [photo, userId]);
   await query('UPDATE team SET photo = $1 WHERE id = (SELECT team_id FROM users WHERE id = $2)', [photo, userId]);
 }
 
-/** A photo changed on the Team page: also in the accounts of that person. @param {number} teamId @param {string} photo */
-export const saveTeamPhoto = (teamId, photo) => query('UPDATE users SET avatar = $1 WHERE team_id = $2', [photo, teamId]);
+/** A photo changed on the Team page: also in the accounts and mailboxes of that person. @param {number} teamId @param {string} photo */
+export async function saveTeamPhoto(teamId, photo) {
+  await query('UPDATE users SET avatar = $1 WHERE team_id = $2', [photo, teamId]);
+  await query(`UPDATE mail_accounts a SET photo = $1 FROM users u WHERE u.team_id = $2 AND ${BOXES}`, [photo, teamId]);
+}
 
 /** @typedef {{ id: number, email: string, name: string, photo: string, active: boolean, admin: boolean }} Colleague */
 
@@ -51,8 +58,8 @@ export function matchColleagues(accounts, users, team) {
     const own = profiles.filter((p) => p.email === key(a.email));
     const found = [...own, ...named(profiles), ...named(members), ...(said && said !== first ? [] : [...called(profiles), ...called(members)])];
     const name = found.find((p) => p.name)?.name || personal(a.display_name) || first.charAt(0).toUpperCase() + first.slice(1);
-    // The photo of the profile, else of the team member with that name.
-    const photo = found.find((p) => p.photo)?.photo || members.find((m) => m.photo && key(m.name) === key(name))?.photo || '';
+    // The photo saved for this mailbox, else of the profile, else of the team member with that name.
+    const photo = a.photo || found.find((p) => p.photo)?.photo || members.find((m) => m.photo && key(m.name) === key(name))?.photo || '';
     return { id: a.id, email: a.email, name, photo, active: a.is_active, admin: a.role === 'admin' || found.some((p) => p.admin) };
   });
   // Two mailboxes of the same person are told apart by their address.
@@ -62,7 +69,7 @@ export function matchColleagues(accounts, users, team) {
 /** @returns {Promise<Map<number, Colleague>>} by mailbox id */
 export async function colleagues() {
   const [accounts, users, team] = await Promise.all([
-    rows('SELECT id, email, display_name, role, is_active FROM mail_accounts ORDER BY email'),
+    rows('SELECT id, email, display_name, role, is_active, photo FROM mail_accounts ORDER BY email'),
     rows(`SELECT u.email, u.name, u.role, ${USER_PHOTO} AS avatar, u.team_id FROM users u ORDER BY u.id`),
     rows('SELECT id, name, photo FROM team ORDER BY sort, id'),
   ]);
