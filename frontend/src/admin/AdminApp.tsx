@@ -11,7 +11,7 @@ import { useTeamUnread } from "../lib/team-unread";
 import { syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
-import { signOut } from "../lib/sign-in";
+import { appSignIn, signOut } from "../lib/sign-in";
 import { useSplash } from "../lib/splash";
 import { setMyAdmin } from "../lib/my-admin";
 import { SideDrawer } from "../components/SideDrawer";
@@ -549,6 +549,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
 
 export default function AdminApp() {
   const lang = useUiLang();
+  const { pathname, search } = useLocation();
   const [user, setUser] = useState<AdminUser | null | undefined>(undefined);
   const [features, setFeatures] = useState<string[]>([]);
   useTheme(); // apply the saved theme to the login screen too
@@ -596,6 +597,8 @@ export default function AdminApp() {
     <FeedbackProvider onUnauthorized={() => setUser(null)}>
       {user ? (
         <Shell key={lang} user={user} setUser={setUser} features={features} />
+      ) : inApp && !/^\/admin\/reset-password/.test(pathname) && !search.includes("forgot") ? (
+        <Navigate to={appSignIn("admin", pathname + search)} replace />
       ) : (
         <LoginPage
           key={lang}

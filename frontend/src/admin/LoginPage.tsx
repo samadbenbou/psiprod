@@ -3,7 +3,8 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Logo, LogoMark } from "../components/Logo";
 import { api, takeCode, type Account } from "../lib/api";
-import { sendCode, signIn, type Step } from "../lib/sign-in";
+import { inApp } from "../lib/app-mode";
+import { pairAccounts, sendCode, signIn, type Step } from "../lib/sign-in";
 import type { AdminUser } from "./context";
 import { Avatar, CodeInput, PasswordStrength, readLastAccount, writeLastAccount, type LastAccount } from "./security-ui";
 import { Button, Field, Icon, Input, PasswordInput, Spinner, errorMessage } from "./ui";
@@ -48,7 +49,10 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
   const [mfaToken, setMfaToken] = useState(() => (resetToken ? "" : takeCode("admin")));
   /** The account whose code is asked. */
   const [codeOf, setCodeOf] = useState<Account>("admin");
-  const [mode, setMode] = useState<Mode>(resetToken ? "reset" : mfaToken ? "mfa" : "signin");
+  const [mode, setMode] = useState<Mode>(resetToken ? "reset" : mfaToken ? "mfa" : inApp ? "forgot" : "signin");
+  /** The mailbox already open in this browser. */
+  const [mailbox, setMailbox] = useState("");
+  const [together, setTogether] = useState(true);
   const [email, setEmail] = useState(last?.email ?? "");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(!!last);
@@ -64,6 +68,13 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
     api<Options>("auth/options")
       .then(setOpts)
       .catch(() => setOpts({ forgot: false, mail: false, passkeys: false, remember: false })); // PHP back end: plain sign-in only
+  }, []);
+
+  useEffect(() => {
+    api<{ user: { email: string } }>("mail/me").then(
+      (r) => setMailbox(r.user.email),
+      () => {},
+    );
   }, []);
 
   useEffect(() => {
@@ -83,12 +94,18 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
     if (remember || viaPasskey) writeLastAccount({ name: r.user.name, email: r.user.email, avatar: r.user.avatar || "", passkey: viaPasskey || last?.passkey });
     else writeLastAccount(null);
     if (/^\/admin\/reset-password/.test(location.pathname)) navigate("/admin", { replace: true });
-    onLogin(r.user, r.features ?? []);
+    const { user, features = [] } = r;
+    if (mailbox && together) void pairAccounts().then(() => onLogin(user, features));
+    else onLogin(user, features);
   };
 
   const next = (step: Step<"admin">) => {
     if ("done" in step) return finish(step.done);
-    if ("elsewhere" in step) return go("mailbox");
+    if ("elsewhere" in step) {
+      setMailbox(email);
+      setPassword("");
+      return go("mailbox");
+    }
     setCodeOf(step.of);
     setMfaToken(step.code);
     setCode("");
@@ -178,6 +195,8 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
   };
 
   const backToSignIn = () => {
+    // The app has one sign-in for everything (mobile/Home.tsx).
+    if (inApp) return void navigate("/app", { replace: true });
     if (resetToken) navigate("/admin", { replace: true });
     go("signin");
   };
@@ -232,6 +251,12 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
             <label className="flex cursor-pointer items-center gap-2.5 text-sm text-fg/70">
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded accent-[var(--color-brand)]" />
               {tr("Rester connecté et se souvenir de moi (30 jours)")}
+            </label>
+          )}
+          {mailbox && (
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm text-fg/70">
+              <input type="checkbox" checked={together} onChange={(e) => setTogether(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--color-brand)]" />
+              <span>{tr("Ouvrir ensuite {email} et l'admin avec une seule connexion. Décochez sur un ordinateur partagé.", { email: mailbox })}</span>
             </label>
           )}
         </div>
@@ -338,8 +363,11 @@ export function LoginPage({ onLogin }: { onLogin: (u: AdminUser, features: strin
   } else if (mode === "mailbox") {
     body = (
       <div>
-        <Heading title={tr("Votre boîte mail est ouverte")} text={tr("Ce mot de passe est celui de la boîte mail. L'admin en a un autre : choisissez-en un nouveau avec « Mot de passe oublié ».")} />
-        <Button type="button" variant="primary" onClick={() => navigate("/mail")} className="mt-8 h-11 w-full">
+        <Heading title={tr("Votre boîte mail est ouverte")} text={tr("Ce mot de passe est celui de la boîte mail. L'admin en a un autre : tapez-le une fois, et une seule connexion ouvrira ensuite les deux sur cet appareil.")} />
+        <Button type="button" variant="primary" onClick={() => go("signin")} className="mt-8 h-11 w-full">
+          {tr("Se connecter à l'admin")}
+        </Button>
+        <Button type="button" onClick={() => navigate("/mail")} className="mt-3 h-11 w-full">
           {tr("Ouvrir la boîte mail")}
         </Button>
         <Button type="button" onClick={() => go("forgot")} className="mt-3 h-11 w-full">

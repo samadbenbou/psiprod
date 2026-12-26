@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { passkeyCancelled, passkeySignIn, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
 import { ApiError, takeCode, type Account } from "../lib/api";
-import { sendCode, signIn, type Step } from "../lib/sign-in";
+import { useMyAdmin } from "../lib/my-admin";
+import { pairAccounts, sendCode, signIn, type Step } from "../lib/sign-in";
 import { openUpdate } from "../mobile/update";
 import { Logo, LogoMark } from "../components/Logo";
 import type { SuiteApp, SuiteUser } from "./session";
@@ -24,6 +25,13 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
   const [codeOf, setCodeOf] = useState<Account>("mail");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  // The admin already open in this browser.
+  const admin = useMyAdmin()?.user.email;
+  const [together, setTogether] = useState(true);
+  const enter = async (user: SuiteUser) => {
+    if (admin && together) await pairAccounts();
+    return onLogin(user);
+  };
   const [error, setError] = useState("");
 
   const attempt = async (signIn: () => Promise<void>) => {
@@ -66,11 +74,11 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
       openUpdate();
       return;
     }
-    void attempt(async () => onLogin((await passkeySignIn<{ user: SuiteUser }>("mail")).user));
+    void attempt(async () => enter((await passkeySignIn<{ user: SuiteUser }>("mail")).user));
   };
 
   const go = async (step: Step<"mail">) => {
-    if ("done" in step) return onLogin(step.done.user);
+    if ("done" in step) return enter(step.done.user);
     if ("elsewhere" in step) return void navigate("/admin", { replace: true });
     setCodeOf(step.of);
     setTicket(step.code);
@@ -126,6 +134,12 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
                   <IconButton icon={show ? "eyeOff" : "eye"} label={t(show ? "Hide password" : "Show password")} onClick={() => setShow(!show)} className="absolute bottom-0.5 end-0.5" />
                 </div>
               </>
+            )}
+            {admin && !ticket && (
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-fg/70">
+                <input type="checkbox" checked={together} onChange={(e) => setTogether(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--color-brand)]" />
+                <span>{t("From now on, open Mail and the admin with one sign-in. Untick on a shared computer.")}</span>
+              </label>
             )}
             {error && <Notice>{error}</Notice>}
             <Button type="submit" variant="primary" className="h-11 w-full" disabled={busy || (ticket ? !code.trim() : !email.trim() || !password)}>

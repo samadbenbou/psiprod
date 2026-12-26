@@ -45,6 +45,7 @@ export const useSuiteT = translator({
   "Show password": ["Afficher le mot de passe", "إظهار كلمة المرور"],
   "Hide password": ["Masquer le mot de passe", "إخفاء كلمة المرور"],
   "Forgot your password? Contact a PSIPROD administrator.": ["Mot de passe oublié ? Contactez un administrateur PSIPROD.", "نسيت كلمة المرور؟ تواصل مع أحد مسؤولي PSIPROD."],
+  "From now on, open Mail and the admin with one sign-in. Untick on a shared computer.": ["Ouvrir ensuite Mail et l'admin avec une seule connexion. Décochez sur un ordinateur partagé.", "فتح البريد ولوحة الإدارة لاحقًا بتسجيل دخول واحد. ألغِ التحديد على حاسوب مشترك."],
   "Your session has ended. Please sign in again.": ["Votre session a expiré. Reconnectez-vous.", "انتهت جلستك. سجّل الدخول من جديد."],
   "Incorrect email address or password.": ["Adresse ou mot de passe incorrect.", "البريد الإلكتروني أو كلمة المرور غير صحيحة."],
   "Too many attempts. Please wait a few minutes and try again.": ["Trop de tentatives. Patientez quelques minutes puis réessayez.", "محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة."],

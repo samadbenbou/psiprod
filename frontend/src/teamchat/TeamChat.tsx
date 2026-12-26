@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { applyUiLang, tr, uiLocale, useUiLang } from "../admin/i18n";
 import { Icon } from "../admin/icons";
 import { useTheme } from "../admin/theme";
@@ -9,6 +9,7 @@ import { Logo, LogoMark } from "../components/Logo";
 import { AssistantButton, PhoneBar, phoneBarCls } from "../components/PhoneBar";
 import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
+import { appSignIn } from "../lib/sign-in";
 import { useMyAdmin } from "../lib/my-admin";
 import { useSplash } from "../lib/splash";
 import { cn, menuLine } from "../lib/utils";
@@ -57,6 +58,7 @@ function Page() {
         <Spinner />
       </Center>
     );
+  if (inApp && (team === null || team === "shared")) return <Navigate to={appSignIn(team ? "admin" : "mail", pathname)} replace />;
   if (team === null || team === "shared") return <SignIn shared={team === "shared"} />;
   if (team === "error")
     return (
