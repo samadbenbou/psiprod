@@ -5,6 +5,7 @@ export const FOLDER_COLOR: Record<Exclude<MailFolder, "custom">, string> = {
   inbox: "text-brand-600",
   starred: "text-amber-500",
   drafts: "text-sky-600 dark:text-sky-400",
+  snoozed: "text-cyan-600 dark:text-cyan-400",
   scheduled: "text-violet-600 dark:text-violet-400",
   sent: "text-blue-600 dark:text-blue-400",
   archive: "text-emerald-600 dark:text-emerald-400",

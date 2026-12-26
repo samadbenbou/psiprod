@@ -12,10 +12,12 @@ import { TranslateBar, type Translation } from "./TranslateBar";
 import type { EmailFull } from "./types";
 
 export function MessageView({
-  email, thread, tools, onReply, onStar, onUnsubscribe, onCancelSchedule, onReschedule,
+  email, thread, original, tools, onReply, onStar, onUnsubscribe, onCancelSchedule, onReschedule,
 }: {
   email: EmailFull;
   thread: EmailFull[];
+  /** Messages as their senders made them, also in dark mode. */
+  original: boolean;
   /** Way back and actions, above the message on computers. On phones they are the top bar. */
   tools: ReactNode;
   onReply: (m: EmailFull, all: boolean) => void;
@@ -47,7 +49,7 @@ export function MessageView({
           )}
           {thread.map((m) =>
             m.id === email.id || m.id === last.id || opened.has(m.id) ? (
-              <Message key={m.id} m={m} onStar={() => onStar(m)} onUnsubscribe={() => onUnsubscribe(m)} onDate={(found) => setEvent({ email: m, found })} />
+              <Message key={m.id} m={m} original={original} onStar={() => onStar(m)} onUnsubscribe={() => onUnsubscribe(m)} onDate={(found) => setEvent({ email: m, found })} />
             ) : (
               <button key={m.id} type="button" onClick={() => setOpened(new Set(opened).add(m.id))} className="mt-3 flex w-full items-center gap-3 rounded-xl border border-fg/[0.1] px-4 py-3 text-start text-sm hover:bg-fg/[0.04]">
                 <Avatar email={m.from_address} plain={m.folder === "spam"} className="h-7 w-7 text-xs" />
@@ -70,7 +72,7 @@ export function MessageView({
   );
 }
 
-function Message({ m, onStar, onDate, onUnsubscribe }: { m: EmailFull; onStar: () => void; onUnsubscribe: () => void; onDate: (d: FoundDate) => void }) {
+function Message({ m, original, onStar, onDate, onUnsubscribe }: { m: EmailFull; original: boolean; onStar: () => void; onUnsubscribe: () => void; onDate: (d: FoundDate) => void }) {
   const t = useT();
   const locale = LOCALES[useLang()];
   const base = useMemo(() => utcDate(m.created_at), [m.created_at]);
@@ -119,7 +121,7 @@ function Message({ m, onStar, onDate, onUnsubscribe }: { m: EmailFull; onStar: (
             {translation.subject && <p className="mb-3 font-semibold">{translation.subject}</p>}
             {translation.text}
           </div>
-        ) : m.body_html ? <HtmlBody html={m.body_html} base={base} title={t("Message")} onDate={onDate} /> : <TextBody text={m.body_text || t("(empty message)")} base={base} label={t("Add to calendar")} onDate={onDate} />}
+        ) : m.body_html ? <HtmlBody html={m.body_html} base={base} title={t("Message")} original={original} onDate={onDate} /> : <TextBody text={m.body_text || t("(empty message)")} base={base} label={t("Add to calendar")} onDate={onDate} />}
       </div>
 
       {m.attachments.length > 0 && (

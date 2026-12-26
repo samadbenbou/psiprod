@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ClearSearch } from "../components/ClearSearch";
 import { ApiError } from "../lib/api";
@@ -21,15 +21,21 @@ import { MessageList } from "./MessageList";
 import { MessageView } from "./MessageView";
 import { PhoneSelection, ReaderTools } from "./Selection";
 import { ScheduleModal } from "./ScheduleModal";
+import { CAN_PRINT, printMessages } from "./print";
 import { SettingsPage } from "./SettingsPage";
 import { SubscriptionsPage } from "./SubscriptionsPage";
 import { useT } from "./strings";
+import { useDark } from "../suite/theme";
+import { moveTo } from "../lib/page-move";
 import { useSwipeBack } from "../lib/swipe-back";
 import { EMPTY_SEARCH, type Category, type ComposeDraft, type ContactList, type EmailFull, type EmailRow, type Folder, type FolderState, type ListState, type MailAction, type MailFolder, type Place, type Search, type Signature } from "./types";
+
+const MailTask = lazy(() => import("./MailTask"));
 
 const FOLDERS: { id: Exclude<MailFolder, "custom">; label: string; icon: string }[] = [
   { id: "inbox", label: "Inbox", icon: "inbox" },
   { id: "starred", label: "Starred", icon: "star" },
+  { id: "snoozed", label: "Snoozed", icon: "snooze" },
   { id: "drafts", label: "Drafts", icon: "file" },
   { id: "scheduled", label: "Scheduled", icon: "clock" },
   { id: "sent", label: "Sent", icon: "send" },
@@ -46,6 +52,9 @@ const DONE: Partial<Record<MailAction, string>> = {
   spam: "Moved to spam. Next messages from this sender will go there too.",
   not_spam: "Moved to inbox. This sender is no longer treated as spam.",
   move: "Moved",
+  snooze: "Snoozed. It comes back to the inbox at the chosen time.",
+  mute: "Muted. The next answers skip the inbox.",
+  unmute: "This conversation is no longer muted.",
   primary: "Moved to Primary. The next messages from this sender go there too.",
   promotions: "Moved to Promotions. The next messages from this sender go there too.",
   social: "Moved to Social. The next messages from this sender go there too.",
@@ -76,7 +85,7 @@ export function Mailbox() {
   const [search, setSearch] = useState<Search>(EMPTY_SEARCH);
   const [words, setWords] = useState("");
   const [data, setData] = useState<ListState | null>(null);
-  const [folders, setFolders] = useState<FolderState>({ counts: { inbox: 0, promotions: 0, social: 0, spam: 0, drafts: 0, scheduled: 0 }, folders: [] });
+  const [folders, setFolders] = useState<FolderState>({ counts: { inbox: 0, promotions: 0, social: 0, spam: 0, drafts: 0, scheduled: 0, snoozed: 0 }, folders: [] });
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [checked, setChecked] = useState<Set<number>>(new Set());
@@ -92,6 +101,10 @@ export function Mailbox() {
   const [folderForm, setFolderForm] = useState<Folder | "new" | null>(null);
   const [emptying, setEmptying] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
+  const [snoozing, setSnoozing] = useState<EmailRow | null>(null);
+  const [task, setTask] = useState<EmailFull | null>(null);
+  const [original, setOriginal] = useState(false);
+  const dark = useDark();
 
   const threads = settings.conversation_view;
   const column = settings.layout === "column";
@@ -180,6 +193,9 @@ export function Mailbox() {
     openSeq.current++;
     setOpen(null);
   };
+  // Beside the list, on computers, only the message changes.
+  const moves = !(column && window.matchMedia("(min-width: 768px)").matches);
+  const leaveMessage = () => moveTo(moves ? "back" : "none", closeMessage);
   const go = (p: Place) => {
     setPlace(p);
     setTab("primary");
@@ -204,7 +220,8 @@ export function Mailbox() {
 
   const openRow = async (row: EmailRow) => {
     const n = ++openSeq.current;
-    if (row.folder !== "drafts") setOpen({ row, email: null, thread: [] });
+    setOriginal(false);
+    if (row.folder !== "drafts") moveTo(moves && !open ? "forward" : "none", () => n === openSeq.current && setOpen((o) => (o?.row.id === row.id && o.email ? o : { row, email: null, thread: [] })));
     try {
       const r = await call<{ email: EmailFull; thread: EmailFull[] }>(`mail/messages/${row.id}${threads ? "?thread=1" : ""}`);
       if (n !== openSeq.current) return;
@@ -235,17 +252,17 @@ export function Mailbox() {
     return Promise.all([loadRef.current(true), reopen()]);
   });
 
-  const act = async (rows: EmailRow[], action: MailAction, folderId?: number) => {
-    await actIds(rows.flatMap((r) => r.thread_ids ?? [r.id]), action, folderId, !!open && rows.some((r) => r.id === open.row.id));
+  const act = async (rows: EmailRow[], action: MailAction, folderId?: number, until?: Date) => {
+    await actIds(rows.flatMap((r) => r.thread_ids ?? [r.id]), action, folderId, !!open && rows.some((r) => r.id === open.row.id), until);
   };
-  const actIds = async (ids: number[], action: MailAction, folderId: number | undefined, isOpen: boolean) => {
+  const actIds = async (ids: number[], action: MailAction, folderId: number | undefined, isOpen: boolean, until?: Date) => {
     if (!ids.length) return;
     try {
       // The server takes 500 messages at a time.
-      for (let i = 0; i < ids.length; i += 500) setFolders(await call<FolderState>("mail/messages/actions", { method: "POST", json: { ids: ids.slice(i, i + 500), action, folder_id: folderId } }));
+      for (let i = 0; i < ids.length; i += 500) setFolders(await call<FolderState>("mail/messages/actions", { method: "POST", json: { ids: ids.slice(i, i + 500), action, folder_id: folderId, until: until?.toISOString() } }));
       if (DONE[action]) toast(t(DONE[action]));
       check(new Set());
-      if (isOpen && action !== "star" && action !== "unstar") closeMessage();
+      if (isOpen && action !== "star" && action !== "unstar") leaveMessage();
     } catch (e) {
       if (!unauthorized(e)) toast(errorText(e, t), "err");
     }
@@ -338,6 +355,7 @@ export function Mailbox() {
 
   /* ------------------------------------------------------------ screen */
 
+  const unsubscribe = (m: EmailFull) => (setContactQuery(m.from_address), goTo("/mail/subscriptions"));
   const label = place.folder === "custom" ? folders.folders.find((f) => f.id === place.id)?.name ?? "" : t(FOLDERS.find((f) => f.id === place.folder)!.label);
   // An open message lies over the list, which stays where it was scrolled. On phones a swipe takes the message away.
   const list = useRef<HTMLElement>(null);
@@ -352,7 +370,15 @@ export function Mailbox() {
     category: place.folder === "inbox" && open.row.direction === "inbound" ? ((open.email?.category || (open.email ? "primary" : category)) as Category | undefined) : undefined,
     folders: folders.folders,
     onAction: (a: MailAction, id?: number) => void act([open.row], a, id),
-    onBack: closeMessage,
+    onBack: leaveMessage,
+    email: open.email,
+    onStar: () => open.email && void star(open.email),
+    onSnooze: () => setSnoozing(open.row),
+    onTask: () => setTask(open.email),
+    onUnsubscribe: () => open.email && unsubscribe(open.email),
+    onPrint: CAN_PRINT && open.email ? () => printMessages(open.email!.subject || t("(no subject)"), lang === "ar" ? "rtl" : "ltr", open.thread.map((m) => ({ from: m.from_name ? `${m.from_name} <${m.from_address}>` : m.from_address, to: t("To: {name}", { name: m.to_addresses }), date: formatFull(m.created_at, locale), html: m.body_html, text: m.body_text || "" }))) : undefined,
+    original,
+    onOriginal: dark && open.thread.some((m) => m.body_html) ? () => setOriginal(!original) : undefined,
   };
 
   return (
@@ -516,10 +542,10 @@ export function Mailbox() {
                 ) : (
                   <MessageView
                     key={open.email.id}
-                    email={open.email} thread={open.thread} tools={wide && tools ? <ReaderTools {...tools} onBack={column ? undefined : closeMessage} /> : null}
+                    email={open.email} thread={open.thread} original={original} tools={wide && tools ? <ReaderTools {...tools} onBack={column ? undefined : leaveMessage} /> : null}
                     onReply={reply}
                     onStar={(m) => void star(m)}
-                    onUnsubscribe={(m) => (setContactQuery(m.from_address), goTo("/mail/subscriptions"))}
+                    onUnsubscribe={unsubscribe}
                     onCancelSchedule={() => open.email && void cancelSchedule(open.email)}
                     onReschedule={() => setRescheduling(true)}
                   />
@@ -542,6 +568,8 @@ export function Mailbox() {
           <p className="text-sm">{t(everything ? CONFIRM[confirming]![1] : "The selected messages will be deleted. This cannot be undone.")}</p>
         </Modal>
       )}
+      {snoozing && <ScheduleModal snooze onPick={(d) => (setSnoozing(null), void act([snoozing], "snooze", undefined, d))} onClose={() => setSnoozing(null)} />}
+      {task && <Suspense><MailTask email={task} onClose={() => setTask(null)} /></Suspense>}
       {rescheduling && open?.email && <ScheduleModal initial={open.email.scheduled_send_at ? utcDate(open.email.scheduled_send_at) : undefined} onPick={(d) => open.email && void reschedule(open.email, d)} onClose={() => setRescheduling(false)} />}
     </>
   );

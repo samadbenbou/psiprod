@@ -99,6 +99,8 @@ export type Me = {
 
 /** Values for a new event; times are local ("YYYY-MM-DDTHH:mm") in `timezone`. */
 export type Prefill = {
+  /** Made from this e-mail. */
+  source_message_id?: number;
   title?: string;
   start: string;
   end: string;

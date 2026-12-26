@@ -27,7 +27,7 @@ export function actionsFor(place: Place): [MailAction, string, string][] {
   const base: [MailAction, string, string][] = [["read", "mailOpen", "Mark as read"], ["unread", "mail", "Mark as unread"]];
   if (f === "spam") return [...base, ["not_spam", "shield", "Not spam"], ["trash", "trash", "Move to trash"]];
   if (f === "sent") return [["trash", "trash", "Move to trash"]];
-  return [...base, f === "archive" || f === "custom" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Move to archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
+  return [...base, f === "archive" || f === "custom" || f === "snoozed" ? ["inbox", "inbox", "Move to inbox"] : ["archive", "archive", "Move to archive"], ["spam", "spam", "Report spam"], ["trash", "trash", "Move to trash"]];
 }
 
 /** An action has the colour of the folder where it puts the message. */
@@ -162,6 +162,7 @@ const EMPTY: Record<string, string> = {
   sent: "Messages you send will be saved here.",
   drafts: "Messages you start writing are saved here.",
   archive: "Archived messages will appear here.",
+  snoozed: "Messages you put aside wait here, then come back to the inbox.",
   scheduled: "Messages scheduled to send later will appear here.",
   spam: "Unwanted messages will appear here.",
   trash: "Deleted messages will appear here.",
@@ -303,7 +304,8 @@ function Row({ m, compact, place, selected, checked, picking, onOpen, onStar, on
   const unread = unreadOf(m);
   const who = m.direction === "inbound" ? m.from_name || m.from_address : t("To: {name}", { name: m.to_addresses || "…" });
   const subject = m.subject || t("(no subject)");
-  const when = place.folder === "scheduled" && m.scheduled_send_at ? formatFull(m.scheduled_send_at, locale) : formatTime(m.created_at, locale);
+  const later = place.folder === "scheduled" ? m.scheduled_send_at : place.folder === "snoozed" ? m.snoozed_until : null;
+  const when = later ? formatFull(later, locale) : formatTime(m.created_at, locale);
   const count = (m.thread_count ?? 1) > 1 && <span className="ms-1.5 shrink-0 text-xs font-normal text-fg/60">{m.thread_count}</span>;
   const failed = m.send_error && <span className="shrink-0 rounded bg-danger/15 px-1.5 text-xs font-medium text-danger">{t("Not delivered")}</span>;
   const person = m.direction === "inbound" ? m.from_address : splitList(m.to_addresses)[0] ?? "";
@@ -400,6 +402,7 @@ function CopyCode({ code, className }: { code: string; className?: string }) {
       return toast(t("Could not copy. The code is {code}", { code }), "err");
     }
     navigator.vibrate?.(10);
+    toast(t("Code copied"));
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2000);

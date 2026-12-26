@@ -440,7 +440,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
     <AdminCtx.Provider value={ctx}>
       <NotificationsProvider>
       <div ref={shell} className="app-shell app-bar-space min-h-screen">
-        <aside className={cn("fixed inset-y-0 start-0 z-30 hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
+        <aside className={cn("side-menu fixed inset-y-0 start-0 z-30 hidden transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block", collapsed ? "w-[76px]" : "w-64")}>
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} onSearch={() => setPalette(true)} />
         </aside>
 
