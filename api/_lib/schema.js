@@ -288,7 +288,7 @@ export const MAIL_DDL = [
   // Signature made in /admin from the profile of a user (0: the company). NULL: written by the owner of the mailbox.
   ...addCols('mail_signatures', ['user_id INT NULL']),
   // What the signature of the mailbox was last made from (mail-signature.js); it is made again when that changes.
-  ...addCols('mail_accounts', [`signature_key ${V(64)}`]),
+  ...addCols('mail_accounts', [`signature_key ${V(64)}`, `photo ${V(255)}`]),
   // Messages received by Resend that were put in a mailbox (webmail-receiving.js): the others are brought back.
   `CREATE TABLE IF NOT EXISTS mail_received (resend_id VARCHAR(80) PRIMARY KEY, created_at ${TS})`,
   // Calendar events: title, description, start/end time, timezone, all-day flag.

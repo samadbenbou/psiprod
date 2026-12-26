@@ -2,7 +2,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { api } from "../lib/api";
 import { SOCIAL_ORDER, SocialIcon, socialLabel } from "../components/Icons";
+import { MyPhoto } from "../components/MyPhoto";
 import { SettingsMenu, type SettingsGroup } from "../components/SettingsMenu";
+import { useMyPhotoChange } from "../lib/my-photo";
 import { openedFrom } from "../lib/phone-settings";
 import { scrollToTop } from "../lib/scroll";
 import { cn } from "../lib/utils";
@@ -68,6 +70,8 @@ export function AvatarField({ name, value, onChange }: { name: string; value: st
     </div>
   );
 }
+
+const PhotoWindow = (p: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) => <Modal open size="sm" {...p} />;
 
 /* ------------------------------------------------------------ small pieces */
 
@@ -333,7 +337,7 @@ export function AccountPage() {
   const { user, setUser, has, can, logout } = useAdmin();
   const secure = has("security");
   const { data, setData, loading } = useLoad<AccountData>(secure ? "admin/account" : null);
-  const [profile, setProfile] = useState({ name: user?.name ?? "", email: user?.email ?? "", avatar: user?.avatar ?? "" });
+  const [profile, setProfile] = useState({ name: user?.name ?? "", email: user?.email ?? "" });
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPw, setSavingPw] = useState(false);
@@ -350,7 +354,7 @@ export function AccountPage() {
   const [jobTitle, setJobTitle] = useState<string>();
   const sec = data?.security;
   const emailChanged = profile.email.trim().toLowerCase() !== (user?.email ?? "").toLowerCase();
-  const profileDirty = profile.name !== (user?.name ?? "") || emailChanged || profile.avatar !== (user?.avatar ?? "") || (phone !== undefined && phone !== card?.mobile) || (jobTitle !== undefined && jobTitle !== card?.title);
+  const profileDirty = profile.name !== (user?.name ?? "") || emailChanged || (phone !== undefined && phone !== card?.mobile) || (jobTitle !== undefined && jobTitle !== card?.title);
   const mismatch = !!pw.confirm && pw.next !== pw.confirm;
 
   useEffect(() => {
@@ -359,6 +363,11 @@ export function AccountPage() {
 
   const setSecurity = (security: Security) => setData((d) => (d ? { ...d, security } : d));
 
+  // The menu, the header and the other apps follow by themselves (AdminApp.tsx, suite/session.tsx).
+  useMyPhotoChange((avatar) => {
+    const last = readLastAccount();
+    if (last && last.email === user?.email) writeLastAccount({ ...last, avatar });
+  });
   const syncUser = (u: AdminUser) => {
     setUser({ ...user, ...u });
     const last = readLastAccount();
@@ -370,7 +379,7 @@ export function AccountPage() {
     try {
       const r = await api<{ user: AdminUser; card: CardContent }>("admin/account", {
         method: "PUT",
-        json: { name: profile.name, email: profile.email, avatar: profile.avatar === (user?.avatar ?? "") ? undefined : profile.avatar, phone, job_title: jobTitle, lang: uiLang(), current_password: emailPassword },
+        json: { name: profile.name, email: profile.email, phone, job_title: jobTitle, lang: uiLang(), current_password: emailPassword },
       });
       syncUser(r.user);
       cardLoad.setData({ card: r.card });
@@ -483,6 +492,7 @@ export function AccountPage() {
     group("Application", [inApp && { key: "about", icon: "idcard", title: "À propos de l'application", hint: tr("Présentation et confidentialité") }]),
     { title: "", items: [{ key: "logout", icon: "logout", title: tr("Se déconnecter"), danger: true, onClick: () => void logout() }] },
   ];
+  const photo = <MyPhoto from="auth" name={user?.name ?? ""} photo={user?.avatar ?? ""} lang={uiLang()} shell={PhotoWindow} onNote={(text, tone) => (tone === "ok" ? fb.success(text) : fb.error(new Error(text)))} />;
   // Phones show who is signed in on the first line.
   const phoneGroups = groups.map((g, i) => (i ? g : { ...g, items: g.items.map((x) => (x.key === "profile" ? { ...x, title: user?.name || x.title, hint: <bdi>{user?.email}</bdi>, picture: <Avatar name={user?.name ?? ""} src={user?.avatar} size={36} /> } : x)) }));
   // Phones open on the menu, then show one section at a time. Computers always show a section beside the menu.
@@ -502,6 +512,7 @@ export function AccountPage() {
       {!picked && (
         <div className="lg:hidden">
           <h1 className="px-1 pb-6 text-[32px] font-bold leading-10 tracking-tight">{tr("Paramètres")}</h1>
+          <div className="pb-6">{photo}</div>
           <SettingsMenu groups={phoneGroups} label={tr("Paramètres")} />
           <Socials />
         </div>
@@ -519,7 +530,7 @@ export function AccountPage() {
                   void saveProfile();
                 }}
               >
-                <AvatarField name={profile.name} value={profile.avatar} onChange={(avatar) => setProfile({ ...profile, avatar })} />
+                {photo}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label={tr("Nom")}>
                     <Input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} autoComplete="name" />

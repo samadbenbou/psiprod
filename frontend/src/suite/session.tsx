@@ -12,6 +12,7 @@ import { LogoMark } from "../components/Logo";
 import { I } from "./icons";
 import { LangProvider, type Lang } from "./lang";
 import { Login } from "./Login";
+import { useMyPhotoChange } from "../lib/my-photo";
 import { PhotosCtx } from "./photos";
 import { useSuiteTheme, type Theme } from "./theme";
 
@@ -104,6 +105,8 @@ export function SuiteGate({ app, children }: { app: SuiteApp; children: ReactNod
     [setTheme],
   );
   useEffect(() => void load(), [load]);
+  // The colleagues and "me" with the new picture.
+  useMyPhotoChange(() => void load());
   useSplash(account !== undefined);
 
   const signedIn = account?.user.id;

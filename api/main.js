@@ -55,6 +55,7 @@ import { INDEXED, announceChanges, sitemapPages } from './_lib/sitemap.js';
 import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
 import { socialAdminRoute, socialPublicRoute, socialTick } from './_lib/social.js';
 import { oneLoginRoute } from './_lib/one-login.js';
+import { myPhotoRoute } from './_lib/my-photo.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
 import { teamChatRoute } from './_lib/team-chat.js';
 
@@ -141,6 +142,7 @@ async function route(req, res) {
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
   if (seg[0] === 'tickets') return ticketsPublicRoute(req, res, seg, method);
   if ((seg[0] === 'auth' || seg[0] === 'mail') && (await oneLoginRoute(req, res, seg, method))) return;
+  if ((seg[0] === 'auth' || seg[0] === 'mail') && seg[1] === 'photo' && !seg[2]) return myPhotoRoute(req, res, seg[0], method);
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
   if (seg[0] === 'social') return socialPublicRoute(req, res, seg, method);

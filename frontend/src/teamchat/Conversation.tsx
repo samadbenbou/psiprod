@@ -5,7 +5,7 @@ import { IconButton, Spinner, useFeedback } from "../admin/ui";
 import { ApiError, api } from "../lib/api";
 import { cn } from "../lib/utils";
 import { Composer } from "./Composer";
-import { MessageRow, timeOf, type RowActions } from "./MessageRow";
+import { MessageRow, bubbleCls, timeOf, type RowActions } from "./MessageRow";
 import { RoomIcon, isMe, nameOf, otherOf, personOf, plainText, roomName } from "./people";
 import type { Message, Outgoing, Room, Team } from "./types";
 import { usePoll, waitFor } from "./useTeam";
@@ -164,7 +164,10 @@ export function Conversation({ team, room, thread, wide, onThread, onBack, onInf
   const crowd = room.kind === "public" ? team.people.length : room.members.length;
   const sub = room.kind === "direct" ? (other?.online ? tr("En ligne") : other?.email) : room.about || tr("{n} membres", { n: crowd });
 
-  // "Seen", under my last message.
+  // Read by everybody who follows the conversation.
+  const readers = reads.filter(([p]) => !isMe(team, p));
+  const seen = (m: Message) => readers.length > 0 && readers.every(([, n]) => n >= m.id);
+  // In a channel, who has read my last message.
   const lastMine = [...main].reverse().find((m) => isMe(team, m.person));
   const seenBy = lastMine && main[main.length - 1] === lastMine ? reads.filter(([p, n]) => !isMe(team, p) && n >= lastMine.id).map(([p]) => nameOf(team, p)) : [];
 
@@ -181,9 +184,11 @@ export function Conversation({ team, room, thread, wide, onThread, onBack, onInf
     waiting
       .filter((w) => w.parent === parent)
       .map((w) => (
-        <div key={w.id} className="px-4 py-0.5 ps-16 text-[15px] opacity-50 lg:ps-[4.5rem]">
-          <p dir="auto" className="whitespace-pre-wrap break-words">{plainText(team, w.body) || w.file}</p>
-          <span className="text-xs">{tr("Envoi…")}</span>
+        <div key={w.id} className="mt-0.5 flex justify-end px-3 opacity-60 lg:px-8">
+          <div className={cn(bubbleCls(true), "max-w-[82%] text-[15px] lg:max-w-[65%]")}>
+            <p dir="auto" className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{plainText(team, w.body) || w.file}</p>
+            <span className="block text-end text-[11px]">{tr("Envoi…")}</span>
+          </div>
         </div>
       ));
 
@@ -235,26 +240,23 @@ export function Conversation({ team, room, thread, wide, onThread, onBack, onInf
                 return (
                   <div key={m.id}>
                     {day && (
-                      <div className="mt-4 flex items-center gap-3 px-4 text-xs font-semibold text-fg/55 lg:px-6">
-                        <span className="h-px flex-1 bg-fg/[0.08]" />
-                        <span className="first-letter:uppercase">{dayName(m.at)}</span>
-                        <span className="h-px flex-1 bg-fg/[0.08]" />
-                      </div>
+                      <p className="mt-4 text-center">
+                        <span className="inline-block rounded-full bg-surface px-3 py-1 text-xs font-medium text-fg/65 shadow-sm first-letter:uppercase">{dayName(m.at)}</span>
+                      </p>
                     )}
                     {unread && (
-                      <div className="mt-2 flex items-center gap-3 px-4 text-xs font-semibold text-brand-600 lg:px-6">
-                        <span className="h-px flex-1 bg-brand/40" />
-                        {tr("Nouveaux")}
-                      </div>
+                      <p className="mt-3 text-center">
+                        <span className="inline-block rounded-full bg-brand px-3 py-1 text-xs font-semibold text-white">{tr("Nouveaux")}</span>
+                      </p>
                     )}
-                    <MessageRow team={team} m={m} joined={!day && !unread && !!prev && prev.person === m.person && m.at - prev.at < JOIN_MS} actions={actions} />
+                    <MessageRow team={team} m={m} direct={room.kind === "direct"} seen={seen(m)} joined={!day && !unread && !!prev && prev.person === m.person && m.at - prev.at < JOIN_MS} actions={actions} />
                   </div>
                 );
               })}
               {pending(null)}
-              {seenBy.length > 0 && (
+              {room.kind !== "direct" && seenBy.length > 0 && (
                 <p className="truncate px-4 pt-1 text-end text-xs text-fg/55 lg:px-6">
-                  {room.kind === "direct" ? tr("Vu") : tr("Vu par {names}", { names: seenBy.slice(0, 3).join(", ") + (seenBy.length > 3 ? ` +${seenBy.length - 3}` : "") })}
+                  {tr("Vu par {names}", { names: seenBy.slice(0, 3).join(", ") + (seenBy.length > 3 ? ` +${seenBy.length - 3}` : "") })}
                 </p>
               )}
             </>
@@ -276,10 +278,10 @@ export function Conversation({ team, room, thread, wide, onThread, onBack, onInf
           <Scroller key={thread} count={answers.length + waiting.length}>
             {root ? (
               <>
-                <MessageRow team={team} m={root} threaded actions={actions} />
+                <MessageRow team={team} m={root} direct={room.kind === "direct"} seen={seen(root)} threaded actions={actions} />
                 <div className="mx-4 my-3 h-px bg-fg/[0.08] lg:mx-6" />
                 {answers.map((m, i) => (
-                  <MessageRow key={m.id} team={team} m={m} threaded joined={i > 0 && answers[i - 1].person === m.person && m.at - answers[i - 1].at < JOIN_MS} actions={actions} />
+                  <MessageRow key={m.id} team={team} m={m} direct={room.kind === "direct"} seen={seen(m)} threaded joined={i > 0 && answers[i - 1].person === m.person && m.at - answers[i - 1].at < JOIN_MS} actions={actions} />
                 ))}
                 {pending(thread)}
               </>

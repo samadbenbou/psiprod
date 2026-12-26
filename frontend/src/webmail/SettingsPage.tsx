@@ -4,9 +4,10 @@ import { SettingsMenu } from "../components/SettingsMenu";
 import { cn } from "../lib/utils";
 import { qrSvgPath } from "../admin/qr";
 import { I } from "../suite/icons";
-import { LANG_LABELS, type Lang } from "../suite/lang";
+import { MyPhoto } from "../components/MyPhoto";
+import { LANG_LABELS, useLang, type Lang } from "../suite/lang";
 import { useSuite, type SuiteSettings } from "../suite/session";
-import { UserAvatar, useWide } from "../suite/SuiteShell";
+import { UserAvatar, useOwnPhoto, useWide } from "../suite/SuiteShell";
 import { useSuiteT } from "../suite/strings";
 import type { Theme } from "../suite/theme";
 import { Button, Field, Input, Modal, Notice, Spinner, Toggle, cardCls, fieldCls } from "../suite/ui";
@@ -81,6 +82,7 @@ export function SettingsPage({ section, signatures, onSignatures }: { section?: 
           {!current && (
             <>
               <h1 className="px-1 pb-2 text-[32px] font-bold leading-10 tracking-tight">{t("Settings")}</h1>
+              <div className="pb-2"><Picture /></div>
               <Menu />
             </>
           )}
@@ -181,6 +183,12 @@ function Layout() {
   );
 }
 
+function Picture() {
+  const lang = useLang();
+  const { user, toast } = useSuite();
+  return <MyPhoto from="mail" name={user.display_name || user.email.split("@")[0]} photo={useOwnPhoto()} lang={lang} shell={Modal} onNote={toast} />;
+}
+
 function Identity() {
   const t = useT();
   const { user, settings } = useSuite();
@@ -191,6 +199,7 @@ function Identity() {
   const changed = name.trim() !== user.display_name || bcc.trim().toLowerCase() !== settings.always_bcc;
   return (
     <Card title={t("Sender name and Bcc")} text={user.email}>
+      <Picture />
       <Field label={t("Sender name")} hint={t("Optional, but recommended. If left empty, only your email address is shown.")}>
         <Input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
       </Field>
