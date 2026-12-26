@@ -330,7 +330,7 @@ const OTHER_PAGES = [
 
 export function AccountPage() {
   const fb = useFeedback();
-  const { user, setUser, has, can } = useAdmin();
+  const { user, setUser, has, can, logout } = useAdmin();
   const secure = has("security");
   const { data, setData, loading } = useLoad<AccountData>(secure ? "admin/account" : null);
   const [profile, setProfile] = useState({ name: user?.name ?? "", email: user?.email ?? "", avatar: user?.avatar ?? "" });
@@ -481,12 +481,13 @@ export function AccountPage() {
     ]),
     { title: tr("Administration"), items: pages },
     group("Application", [inApp && { key: "about", icon: "idcard", title: "À propos de l'application", hint: tr("Présentation et confidentialité") }]),
+    { title: "", items: [{ key: "logout", icon: "logout", title: tr("Se déconnecter"), danger: true, onClick: () => void logout() }] },
   ];
   // Phones show who is signed in on the first line.
   const phoneGroups = groups.map((g, i) => (i ? g : { ...g, items: g.items.map((x) => (x.key === "profile" ? { ...x, title: user?.name || x.title, hint: <bdi>{user?.email}</bdi>, picture: <Avatar name={user?.name ?? ""} src={user?.avatar} size={36} /> } : x)) }));
   // Phones open on the menu, then show one section at a time. Computers always show a section beside the menu.
   const [params] = useSearchParams();
-  const picked = groups.flatMap((g) => g.items).find((x) => x.to.startsWith("/admin/account") && x.key === params.get("s"))?.key;
+  const picked = groups.flatMap((g) => g.items).find((x) => x.to?.startsWith("/admin/account") && x.key === params.get("s"))?.key;
   const section = picked ?? "profile";
   useEffect(() => {
     scrollToTop();

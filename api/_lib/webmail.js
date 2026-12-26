@@ -4,7 +4,7 @@
  *
  *   POST /api/mail/inbound            inbound webhook (header x-webhook-secret = MAIL_WEBHOOK_SECRET)
  *   POST /api/mail/inbound/resend/<token>   messages received by Resend, webmail-receiving.js
- *   POST /api/mail/login|logout       standalone webmail session (cookie webmail_session, WEBMAIL_JWT_SECRET)
+ *   POST /api/mail/login              standalone webmail session (cookie webmail_session, WEBMAIL_JWT_SECRET)
  *   POST /api/mail/login/2fa          second step of the sign-in { token, code }
  *   POST /api/mail/login/passkey/options|verify        Face ID, fingerprint (WebAuthn, see security.js)
  *   /api/mail/passkeys                the passkeys of the mailbox
@@ -19,7 +19,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { waitUntil } from '@vercel/functions';
-import { getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar } from './db.js';
+import { NOW, getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar } from './db.js';
 import { clientIp, cookies, fail, header, isEmail, isHttps, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { apiUpload } from './media.js';
 import { mySignatureRoute, teamSignaturesRoute } from './mail-signature.js';
@@ -314,10 +314,10 @@ function setCookie(req, res, value, maxAge) {
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
  * @param {{ id: number, password_hash: string }} account
- * @param {number} [issuedAt]
+ * @param {number} [issuedAt] @param {number} [since] when the person last proved who they are, if the session of the admin opened this one
  */
-async function startSession(req, res, account, issuedAt) {
-  const data = { mid: account.id, pv: passwordVersion(account.password_hash), iat: issuedAt ?? now(), seen: now() };
+async function startSession(req, res, account, issuedAt, since) {
+  const data = { mid: account.id, pv: passwordVersion(account.password_hash), iat: issuedAt ?? now(), seen: now(), ...(since ? { since } : {}) };
   const payload = b64(JSON.stringify(data));
   setCookie(req, res, `${payload}.${await sign(payload)}`, MAX_AGE);
 }
@@ -330,7 +330,7 @@ async function readSigned(raw) {
   const given = Buffer.from(mac);
   if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
   try {
-    return /** @type {{ mid?: number, mfa?: number, exp?: number, pv?: string, iat?: number, seen?: number }} */ (JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')));
+    return /** @type {{ mid?: number, mfa?: number, exp?: number, pv?: string, iat?: number, seen?: number, since?: number }} */ (JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')));
   } catch {
     return null;
   }
@@ -340,7 +340,7 @@ async function readSigned(raw) {
 const publicAccount = (a) => ({ id: a.id, email: a.email, display_name: a.display_name, role: a.role });
 
 /** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
-function endSession(req, res) {
+export function endMailSession(req, res) {
   setCookie(req, res, '', 0);
 }
 
@@ -356,16 +356,37 @@ export async function currentAccount(req, res) {
   if (!data || !data.mid) return null;
   const t = now();
   if (!data.seen || !data.iat || t - data.seen > IDLE || t - data.iat > MAX_AGE) {
-    endSession(req, res);
+    endMailSession(req, res);
     return null;
   }
   const account = await one('SELECT id, email, display_name, role, password_hash, is_active FROM mail_accounts WHERE id = $1', [data.mid]);
   if (!account || !account.is_active || passwordVersion(account.password_hash) !== data.pv) {
-    endSession(req, res);
+    endMailSession(req, res);
     return null;
   }
-  if (t - data.seen > REFRESH_AFTER) await startSession(req, res, account, data.iat);
+  if (t - data.seen > REFRESH_AFTER) await startSession(req, res, account, data.iat, data.since);
   return publicAccount(account);
+}
+
+/** The signed-in mailbox, and when its owner last proved who they are (one-login.js). @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
+export async function mailSession(req, res) {
+  const account = await currentAccount(req, res);
+  const data = account && (await readSigned(cookies(req)[COOKIE]));
+  return account && data ? { account, since: Number(data.since ?? data.iat) } : null;
+}
+
+/**
+ * Opens a mailbox, or asks for its code when it uses two-step verification.
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
+ * @param {Record<string, any>} account @param {number} [since]
+ */
+export async function openMailbox(req, res, account, since) {
+  if (account.totp_enabled) {
+    const payload = b64(JSON.stringify({ mfa: account.id, pv: passwordVersion(account.password_hash), exp: now() + MFA_TTL }));
+    return sendJson(res, 200, { two_factor: true, token: `${payload}.${await sign(payload)}` });
+  }
+  await startSession(req, res, /** @type {any} */ (account), undefined, since);
+  return sendJson(res, 200, { user: publicAccount(account) });
 }
 
 /** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
@@ -430,17 +451,7 @@ export async function mailRoute(req, res, seg, method) {
       fail(401, 'invalid_credentials');
     }
     await rateLimitClear('webmail_login', ip);
-    if (account.totp_enabled) {
-      const payload = b64(JSON.stringify({ mfa: account.id, pv: passwordVersion(account.password_hash), exp: now() + MFA_TTL }));
-      return sendJson(res, 200, { two_factor: true, token: `${payload}.${await sign(payload)}` });
-    }
-    await startSession(req, res, account);
-    return sendJson(res, 200, { user: publicAccount(account) });
-  }
-
-  if (action === 'logout' && method === 'POST') {
-    endSession(req, res);
-    return sendJson(res, 200, { ok: true });
+    return openMailbox(req, res, account);
   }
 
   if (action === 'me' && method === 'GET') {
@@ -546,7 +557,7 @@ async function settingsRoute(req, res, account, seg, method) {
     const next = str(input.new_password);
     if (next.length < MIN_PASSWORD || next.length > MAX_PASSWORD) fail(422, 'validation', { fields: { new_password: 'invalid' } });
     await confirmPassword(account.id, str(input.current_password));
-    const updated = await one('UPDATE mail_accounts SET password_hash = $1 WHERE id = $2 RETURNING id, password_hash', [await bcrypt.hash(next, 12), account.id]);
+    const updated = await one(`UPDATE mail_accounts SET password_hash = $1, relogin_after = ${NOW} WHERE id = $2 RETURNING id, password_hash`, [await bcrypt.hash(next, 12), account.id]);
     await startSession(req, res, updated); // this browser stays signed in, every other session ends
     return sendJson(res, 200, { ok: true });
   }
@@ -720,7 +731,7 @@ export async function mailAccountsRoute(req, res, seg, method) {
     if (input.password !== undefined) {
       const password = str(input.password);
       if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) fail(422, 'validation', { fields: { password: 'invalid' } });
-      await query('UPDATE mail_accounts SET password_hash = $1 WHERE id = $2', [await bcrypt.hash(password, 12), id]);
+      await query(`UPDATE mail_accounts SET password_hash = $1, relogin_after = ${NOW} WHERE id = $2`, [await bcrypt.hash(password, 12), id]);
       await query('DELETE FROM mail_passkeys WHERE account_id = $1', [id]); // whoever had access before must know the new password
     }
     if (input.reset_two_factor) {

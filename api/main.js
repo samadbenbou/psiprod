@@ -16,13 +16,14 @@
  *          /api/push                notifications of this device, for the sessions open on it (_lib/push.js)
  *          POST /api/social/due     publishes the social posts that are due (_lib/social.js)
  *          GET  /sitemap.xml
- * Auth:    POST /api/auth/login | /api/auth/logout, GET /api/auth/me, two-step codes, passkeys,
+ *          POST /api/auth|mail/continue and /logout   one sign-in for the admin and Mail (_lib/one-login.js)
+ * Auth:    POST /api/auth/login, GET /api/auth/me, two-step codes, passkeys,
  *          forgot / reset password (_lib/security.js)
  * Admin:   /api/admin/...           (session cookie + X-Requested-With: psiprod)
  */
 import crypto from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
-import { currentUser, endSession, requireAuth } from './_lib/auth.js';
+import { currentUser, requireAuth } from './_lib/auth.js';
 import { query, rateLimit, rows, scalar, settingSet, settingsAll } from './_lib/db.js';
 import { HttpError, LANGS, charLength, clientIp, escapeHtml, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './_lib/http.js';
 import { answeredMessages, websiteMessageId, websiteRepliesRoute, websiteSubject, wordsOf } from './_lib/website-replies.js';
@@ -53,6 +54,7 @@ import { ordersAdminRoute, ordersPublicRoute } from './_lib/promo-orders.js';
 import { INDEXED, announceChanges, sitemapPages } from './_lib/sitemap.js';
 import { currentAccount, mailAccountsRoute, mailRoute, receiveWebsiteMessage } from './_lib/webmail.js';
 import { socialAdminRoute, socialPublicRoute, socialTick } from './_lib/social.js';
+import { oneLoginRoute } from './_lib/one-login.js';
 import { pushRoute, pushToAdmins } from './_lib/push.js';
 import { teamChatRoute } from './_lib/team-chat.js';
 
@@ -138,6 +140,7 @@ async function route(req, res) {
   if (seg[0] === 'doc') return publicDocRoute(req, res, seg, method);
   if (seg[0] === 'chat') return chatPublicRoute(req, res, seg, method);
   if (seg[0] === 'tickets') return ticketsPublicRoute(req, res, seg, method);
+  if ((seg[0] === 'auth' || seg[0] === 'mail') && (await oneLoginRoute(req, res, seg, method))) return;
   if (seg[0] === 'mail') return mailRoute(req, res, seg, method);
   if (seg[0] === 'push') return pushRoute(req, res, seg, method, async () => ({ account: await currentAccount(req, res), user: await currentUser(req, res) }));
   if (seg[0] === 'social') return socialPublicRoute(req, res, seg, method);
@@ -196,10 +199,6 @@ async function route(req, res) {
   // ------------------------------------------------------------ auth
   if (seg[0] === 'auth') {
     const action = seg[1] || '';
-    if (action === 'logout' && method === 'POST') {
-      endSession(req, res);
-      return sendJson(res, 200, { ok: true });
-    }
     if (action === 'me' && method === 'GET') {
       const user = await currentUser(req, res);
       return user ? sendJson(res, 200, { user, features: FEATURES }) : fail(401, 'unauthorized');

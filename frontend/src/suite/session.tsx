@@ -3,6 +3,7 @@ import { readThemePref } from "../admin/theme";
 import { ApiError, api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { syncPush } from "../lib/push";
+import { SIGNED_OUT, signOut } from "../lib/sign-in";
 import { useSplash } from "../lib/splash";
 import { swipeAway } from "../lib/swipe-away";
 import { cn } from "../lib/utils";
@@ -70,9 +71,10 @@ const NO_PHOTOS: Record<string, string> = {};
 
 /** The signed-in account, kept in memory so that switching between Mail and Calendar shows no loading screen. */
 let known: Account | null = null;
+window.addEventListener(SIGNED_OUT, () => void (known = null));
 
 /** Shared shell of Mail and Calendar: session, sign-in (with 2FA), language, theme and preferences. */
-export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; children: ReactNode; onBeforeLogout?: () => Promise<void> }) {
+export function SuiteGate({ app, children }: { app: SuiteApp; children: ReactNode }) {
   const { theme, setTheme } = useSuiteTheme();
   const [account, setAccount] = useState<Account | null | undefined>(known ?? undefined);
   useEffect(() => {
@@ -162,14 +164,13 @@ export function SuiteGate({ app, children, onBeforeLogout }: { app: SuiteApp; ch
             call,
             toast,
             logout: async () => {
-              await onBeforeLogout?.().catch(() => {});
-              await api("mail/logout", { method: "POST" }).catch(() => {});
+              await signOut("mail").catch(() => {});
               setExpired(false);
               setAccount(null);
             },
           }
         : null,
-    [account, app, saveSettings, call, toast, onBeforeLogout],
+    [account, app, saveSettings, call, toast],
   );
 
   if (account === undefined) {

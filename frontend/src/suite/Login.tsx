@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { passkeyCancelled, passkeySignIn, passkeysNeedUpdate, passkeysSupported } from "../admin/webauthn";
-import { ApiError, api } from "../lib/api";
+import { ApiError, takeCode, type Account } from "../lib/api";
+import { sendCode, signIn, type Step } from "../lib/sign-in";
 import { openUpdate } from "../mobile/update";
 import { Logo, LogoMark } from "../components/Logo";
 import type { SuiteApp, SuiteUser } from "./session";
@@ -15,7 +17,11 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
-  const [ticket, setTicket] = useState("");
+  const navigate = useNavigate();
+  // The admin is open on this device, and the mailbox of the same person only asks for its code.
+  const [ticket, setTicket] = useState(() => takeCode("mail"));
+  /** The account whose code is asked. */
+  const [codeOf, setCodeOf] = useState<Account>("mail");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -32,7 +38,7 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
         return;
       }
       const reason = err instanceof ApiError ? String(err.data?.error) : "network";
-      if (reason === "two_factor_expired") {
+      if (reason === "two_factor_expired" || reason === "mfa_expired") {
         setTicket("");
         setCode("");
       }
@@ -42,6 +48,7 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
             invalid_credentials: "Incorrect email address or password.",
             too_many_attempts: "Too many attempts. Please wait a few minutes and try again.",
             invalid_code: "This code is not valid.",
+            mfa_expired: "The code has expired. Please sign in again.",
             two_factor_expired: "The code has expired. Please sign in again.",
             passkey_unknown: "No mailbox matches this Face ID or fingerprint. Sign in with your password, then turn it on.",
             network: "Network error. Check your connection and try again.",
@@ -62,16 +69,17 @@ export function Login({ app, expired, theme, onTheme, onLogin }: { app: SuiteApp
     void attempt(async () => onLogin((await passkeySignIn<{ user: SuiteUser }>("mail")).user));
   };
 
+  const go = async (step: Step<"mail">) => {
+    if ("done" in step) return onLogin(step.done.user);
+    if ("elsewhere" in step) return void navigate("/admin", { replace: true });
+    setCodeOf(step.of);
+    setTicket(step.code);
+    setCode("");
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void attempt(async () => {
-      const r = await api<{ user?: SuiteUser; token?: string }>(ticket ? "mail/login/2fa" : "mail/login", {
-        method: "POST",
-        json: ticket ? { token: ticket, code } : { email: email.trim(), password },
-      });
-      if (r.user) await onLogin(r.user);
-      else if (r.token) setTicket(r.token);
-    });
+    void attempt(async () => go(ticket ? await sendCode("mail", codeOf, ticket, code) : await signIn("mail", email.trim(), password, true)));
   };
 
   const dark = document.documentElement.classList.contains("admin-dark");

@@ -8,9 +8,10 @@ import { api } from "../lib/api";
 import { inApp } from "../lib/app-mode";
 import { useBadges } from "../lib/badges";
 import { useTeamUnread } from "../lib/team-unread";
-import { leavePush, syncPush } from "../lib/push";
+import { syncPush } from "../lib/push";
 import { useRefresh } from "../lib/refresh";
 import { scrollToTop } from "../lib/scroll";
+import { signOut } from "../lib/sign-in";
 import { useSplash } from "../lib/splash";
 import { setMyAdmin } from "../lib/my-admin";
 import { SideDrawer } from "../components/SideDrawer";
@@ -413,9 +414,8 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
   });
 
   const logout = useCallback(async () => {
-    await leavePush("admin").catch(() => {});
     try {
-      await api("auth/logout", { method: "POST" });
+      await signOut("admin");
     } catch (e) {
       fb.error(e);
     }

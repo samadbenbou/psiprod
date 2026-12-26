@@ -121,12 +121,10 @@ export function SuiteSidebar({
   onView?: (v: SuiteView) => boolean;
 }) {
   const t = useSuiteT();
-  const { user, logout } = useSuite();
   const navigate = useNavigate();
   const { collapsed, toggle, close } = useContext(SidebarCtx);
   const unread = useTeamUnread();
   const list = useKeptScroll<HTMLDivElement>(view === "calendar" ? "calendar" : "mail");
-  const name = user.display_name || user.email.split("@")[0];
   // Mail and Calendar share one router (App.tsx), so the page stays in place when switching.
   const open = (e: MouseEvent, v: SuiteView) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -200,28 +198,13 @@ export function SuiteSidebar({
           </a>
         )}
       </div>
-      {toggle
-        ? collapsed && (
-            <div className="shrink-0 border-t border-fg/[0.07] p-2">
-              <button type="button" onClick={toggle} title={t("Expand menu")} aria-label={t("Expand menu")} className={cn(small, "mx-auto h-10 w-10")}>
-                <I n="expand" />
-              </button>
-            </div>
-          )
-        : /* Phones: the account menu of the top bar is not shown there. */ (
-            <div className="flex shrink-0 items-center gap-1 border-t border-fg/[0.07] p-3">
-              <a {...settings} title={t("All settings")} className="flex min-w-0 flex-1 items-center gap-3 rounded-full px-2 py-2 hover:bg-brand/10">
-                <UserAvatar name={name} className="h-[34px] w-[34px] rounded-full text-[13px]" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{name}</span>
-                  <span className="block truncate text-xs text-fg/55" dir="ltr">{user.email}</span>
-                </span>
-              </a>
-              <button type="button" onClick={() => void logout()} title={t("Sign out")} aria-label={t("Sign out")} className={cn(small, "h-8 w-8")}>
-                <I n="logout" className="h-4 w-4" />
-              </button>
-            </div>
-          )}
+      {toggle && collapsed && (
+        <div className="shrink-0 border-t border-fg/[0.07] p-2">
+          <button type="button" onClick={toggle} title={t("Expand menu")} aria-label={t("Expand menu")} className={cn(small, "mx-auto h-10 w-10")}>
+            <I n="expand" />
+          </button>
+        </div>
+      )}
     </>
   );
 }

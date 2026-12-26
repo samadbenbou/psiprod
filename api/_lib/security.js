@@ -23,7 +23,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { waitUntil } from '@vercel/functions';
 import { endSession, renewSession, startSession } from './auth.js';
-import { getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar } from './db.js';
+import { NOW, getSessionSecret, one, query, rateLimit, rateLimitClear, rows, scalar } from './db.js';
 import { clientIp, escapeHtml, fail, header, isEmail, jsonBody, originOf, queryOf, sendJson, str } from './http.js';
 import { mailConfigured, sendMail } from './mail.js';
 import { parseUa } from './analytics.js';
@@ -32,6 +32,7 @@ import { logActivity } from './activity.js';
 import { cardContent, cleanCardFields, saveCardFields, syncCard, teamCardRoute } from './team-card.js';
 import { newMailboxAddress, newMailboxRole } from './mailbox.js';
 import { USER_PHOTO, photoOf, savePhoto } from './people.js';
+import { mailSession } from './webmail.js';
 
 const DOMAIN = 'psiprod.com';
 /**
@@ -141,13 +142,23 @@ async function recordLogin(req, userId, email, method, success) {
 /**
  * Start the session once every factor is verified.
  * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
- * @param {Record<string, any>} user @param {string} method @param {boolean} remember
+ * @param {Record<string, any>} user @param {string} method @param {boolean} remember @param {number} [since]
  */
-async function completeLogin(req, res, user, method, remember) {
+async function completeLogin(req, res, user, method, remember, since) {
   await query('UPDATE users SET last_login_at = LOCALTIMESTAMP(0) WHERE id = $1', [user.id]);
   await recordLogin(req, Number(user.id), user.email, method, true);
-  await startSession(req, res, user, { remember });
+  await startSession(req, res, /** @type {any} */ (user), { remember, since });
   return sendJson(res, 200, { user: publicUser({ ...user, avatar: await photoOf(user.id) }), features: FEATURES });
+}
+
+/**
+ * Opens the admin with the session of the mailbox of the same person (one-login.js), or asks for the code of the admin.
+ * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res
+ * @param {Record<string, any>} user @param {number} since
+ */
+export async function openAdmin(req, res, user, since) {
+  if (user.totp_enabled) return sendJson(res, 200, { two_factor: true, token: await createToken('mfa', Number(user.id), { remember: false }, MFA_TTL) });
+  return completeLogin(req, res, user, 'mailbox', false, since);
 }
 
 /* ------------------------------------------------------------ TOTP (authenticator apps) */
@@ -764,7 +775,7 @@ export async function authRoute(req, res, seg, method) {
     const t = await takeToken('reset', str(input.token));
     const user = t ? await one('SELECT id, name, email FROM users WHERE id = $1', [t.user_id]) : null;
     if (!user) fail(410, 'link_expired');
-    await query('UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0) WHERE id = $2', [await bcrypt.hash(password, 12), user.id]);
+    await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [await bcrypt.hash(password, 12), user.id]);
     await query(`DELETE FROM auth_tokens WHERE user_id = $1 AND kind IN ('reset', 'mfa')`, [user.id]);
     await recordLogin(req, Number(user.id), user.email, 'reset', true);
     await logActivity(user, 'password_reset', 'user', Number(user.id), user.name);
@@ -836,13 +847,18 @@ export async function accountRoute(req, res, me, seg, method) {
       if (!(await bcrypt.compare(str(input.current_password), user.password_hash))) fail(403, 'invalid_current_password');
     }
     if (email !== user.email && Number(await scalar('SELECT COUNT(*) FROM users WHERE email = $1 AND id <> $2', [email, me.id])) > 0) fail(409, 'email_taken');
+    // The address opens the mailbox of the same name (one-login.js): only its owner, or an administrator, can take it.
+    if (email !== user.email && email.endsWith(`@${DOMAIN}`) && me.role !== 'admin') {
+      const box = await mailSession(req, res);
+      if (box?.account.email.toLowerCase() !== email) fail(409, 'email_taken');
+    }
     if (next !== '') checkPassword(next);
     await query('UPDATE users SET name = $1, email = $2 WHERE id = $3', [name, email, me.id]);
     if (avatar !== null) await savePhoto(Number(me.id), avatar);
     await saveCardFields(Number(me.id), input);
     await syncCard(Number(me.id));
     if (next !== '') {
-      await query('UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0) WHERE id = $2', [await bcrypt.hash(next, 12), me.id]);
+      await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [await bcrypt.hash(next, 12), me.id]);
       await renewSession(req, res, Number(me.id)); // other browsers are signed out
       notifyPasswordChanged(req, { name, email }, 'depuis Mon compte');
     }
@@ -919,7 +935,7 @@ export async function accountRoute(req, res, me, seg, method) {
 
   // ---- sign out every other browser / device
   if (sub === 'sessions' && seg[3] === 'revoke' && method === 'POST') {
-    await query('UPDATE users SET session_epoch = session_epoch + 1 WHERE id = $1', [me.id]);
+    await query(`UPDATE users SET session_epoch = session_epoch + 1, relogin_after = ${NOW} WHERE id = $1`, [me.id]);
     await renewSession(req, res, Number(me.id));
     await logActivity(me, 'sessions_revoked', 'user', Number(me.id), me.name);
     return sendJson(res, 200, { ok: true });
@@ -1010,7 +1026,7 @@ export async function usersRoute(req, res, me, seg, method) {
     if (role !== target.role) await logActivity(me, 'role', 'user', id, `${name} → ${role}`);
     if (pw) {
       // The user's other sessions end (the cookie fingerprint includes the password hash).
-      await query('UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0) WHERE id = $2', [await bcrypt.hash(pw, 12), id]);
+      await query(`UPDATE users SET password_hash = $1, password_changed_at = LOCALTIMESTAMP(0), relogin_after = ${NOW} WHERE id = $2`, [await bcrypt.hash(pw, 12), id]);
       await query(`DELETE FROM auth_tokens WHERE user_id = $1 AND kind IN ('reset', 'mfa')`, [id]);
       await logActivity(me, 'password_set', 'user', id, name);
       if (id === Number(me.id)) await renewSession(req, res, id);
@@ -1023,7 +1039,7 @@ export async function usersRoute(req, res, me, seg, method) {
   if (id && seg[3] === 'reset-security' && method === 'POST') {
     const target = await one('SELECT id, name FROM users WHERE id = $1', [id]);
     if (!target) fail(404, 'not_found');
-    await query('UPDATE users SET totp_enabled = false, totp_secret = NULL, totp_last_step = 0, recovery_codes = NULL, session_epoch = session_epoch + 1 WHERE id = $1', [id]);
+    await query(`UPDATE users SET totp_enabled = false, totp_secret = NULL, totp_last_step = 0, recovery_codes = NULL, session_epoch = session_epoch + 1, relogin_after = ${NOW} WHERE id = $1`, [id]);
     await query('DELETE FROM user_passkeys WHERE user_id = $1', [id]);
     await query(`DELETE FROM auth_tokens WHERE user_id = $1 AND kind IN ('mfa', 'webauthn_reg', 'totp_setup')`, [id]);
     await logActivity(me, 'security_reset', 'user', id, target.name);

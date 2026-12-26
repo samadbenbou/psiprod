@@ -166,4 +166,5 @@ export const LOGIN_METHOD: Record<string, string> = {
   recovery: "Code de secours",
   passkey: "Face ID / clé d'accès",
   reset: "Mot de passe réinitialisé",
+  mailbox: "Avec la boîte mail",
 };

@@ -34,25 +34,10 @@
   "en": "(no subject)",
   "ar": "(بدون موضوع)"
  },
- "Boîte mail et calendrier": {
-  "fr": "Boîte mail et calendrier",
-  "en": "Mailbox and calendar",
-  "ar": "البريد والتقويم"
- },
- "Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous.": {
-  "fr": "Connectez-vous avec votre adresse @psiprod.com pour voir vos e-mails et vos rendez-vous.",
-  "en": "Sign in with your @psiprod.com address to see your emails and events.",
-  "ar": "سجّل الدخول بعنوانك ‎@psiprod.com لرؤية رسائلك ومواعيدك."
- },
  "Administration": {
   "fr": "Administration",
   "en": "Administration",
   "ar": "الإدارة"
- },
- "Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures.": {
-  "fr": "Connectez-vous à l'admin pour voir les ventes, les messages et les candidatures.",
-  "en": "Sign in to the admin to see sales, messages and applications.",
-  "ar": "سجّل الدخول إلى الإدارة لرؤية المبيعات والرسائل وطلبات التوظيف."
  },
  "Connexion impossible. Vérifiez votre réseau.": {
   "fr": "Connexion impossible. Vérifiez votre réseau.",
@@ -468,5 +453,15 @@
   "fr": "Bienvenue",
   "en": "Welcome",
   "ar": "مرحبًا"
+ },
+ "Une seule connexion ouvre vos e-mails, votre calendrier et l'administration.": {
+  "fr": "Une seule connexion ouvre vos e-mails, votre calendrier et l'administration.",
+  "en": "One sign-in opens your e-mails, your calendar and the admin.",
+  "ar": "تسجيل دخول واحد يفتح بريدك وتقويمك ولوحة الإدارة."
+ },
+ "Avec la boîte mail": {
+  "fr": "Avec la boîte mail",
+  "en": "With the mailbox",
+  "ar": "عبر صندوق البريد"
  }
 }

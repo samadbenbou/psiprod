@@ -22,6 +22,9 @@ pg.types.setTypeParser(1184, (v) => v.slice(0, 19));
 pg.types.setTypeParser(20, (v) => parseInt(v, 10));
 pg.types.setTypeParser(1700, (v) => Number.parseFloat(v)); // NUMERIC (money, quantities)
 
+/** Unix time, in SQL. */
+export const NOW = 'EXTRACT(EPOCH FROM now())::int';
+
 /** Connection string from the Neon / Vercel Postgres integration (custom prefixes included). */
 export function databaseUrl() {
   const env = process.env;
