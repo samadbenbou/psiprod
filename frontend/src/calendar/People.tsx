@@ -39,7 +39,8 @@ export function whoOf(e: CalItem, people: Person[]): Person[] {
   if (e.kind === "task") return e.people?.length ? people.filter((p) => e.people!.includes(p.id)) : [];
   const invited = new Set((e.attendees ?? []).map((g) => g.email.toLowerCase()));
   const guests = people.filter((p) => invited.has(p.email.toLowerCase()) && p.id !== e.organizer?.id);
-  const host = people.filter((p) => p.id === e.organizer?.id);
+  const o = e.organizer;
+  const host = o?.shared ? [{ id: 0, email: o.email, display_name: o.name, photo: "" }] : people.filter((p) => p.id === o?.id);
   return [...host, ...guests];
 }
 

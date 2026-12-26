@@ -144,7 +144,7 @@ export async function withDetails(list) {
     e.checklist = (c.get(e.id) || []).map((/** @type {any} */ x) => ({ ...x, assignee: team?.get(x.assignee_id)?.name ?? null }));
     e.client_name = names.find((c) => c.id === e.client_id)?.name || null;
     const o = people.find((p) => p.id === e.account_id);
-    e.organizer = o ? { id: o.id, email: o.email, name: team?.get(o.id)?.name || o.email, sender: o.display_name || o.email } : null;
+    e.organizer = o ? { id: o.id, email: o.email, name: e.host_name || team?.get(o.id)?.name || o.email, sender: e.host_name || o.display_name || o.email, shared: !!e.host_name } : null;
   }
   return list;
 }
@@ -610,10 +610,10 @@ export const googleLater = () => waitUntil(syncGoogleEvents(withLock).catch((e) 
 const guarded = (resources, fn) => (resources.length ? withLock('resources', fn) : fn());
 
 /**
- * @param {{ accountId: number | null, calendarId: number, input: Record<string, any>, source?: string }} o
+ * @param {{ accountId: number | null, hostName?: string, calendarId: number, input: Record<string, any>, source?: string }} o hostName: the organiser, when the account is the shared mailbox
  * @returns {Promise<any>} the event with details
  */
-export async function createEvent({ accountId, calendarId, input, source }) {
+export async function createEvent({ accountId, hostName = '', calendarId, input, source }) {
   // "meet": only a Google Meet link will do (a link put in an e-mail), so there is no other room to fall back to.
   const meetOnly = input.video_url === 'meet';
   if (meetOnly) {
@@ -627,7 +627,7 @@ export async function createEvent({ accountId, calendarId, input, source }) {
   checkSteps(columns, steps);
   const row = await guarded(resources, async () => {
     await checkRooms(columns, resources, []);
-    const e = await insertEvent({ ...columns, calendar_id: calendarId, account_id: accountId, source: source || 'manual', source_message_id: Number(input.source_message_id) || null });
+    const e = await insertEvent({ ...columns, calendar_id: calendarId, account_id: accountId, host_name: clip(hostName, 190), source: source || 'manual', source_message_id: Number(input.source_message_id) || null });
     await setGuests(e.id, guests);
     await setResources(e.id, resources);
     if (steps.length) await setChecklist(e, steps);
@@ -668,7 +668,7 @@ export async function changeEvent(row, input, calendarId) {
       await checkRooms(columns, resources, [row.id]);
       const skip = json(row.exdates, /** @type {string[]} */ ([]));
       if (!skip.includes(original)) await query('UPDATE cal_events SET exdates = $2 WHERE id = $1', [row.id, JSON.stringify([...skip, original])]);
-      saved = await insertEvent({ ...columns, uid: row.uid, ...move, calendar_id: calendarId || row.calendar_id, account_id: row.account_id, recurring_id: row.id, original_start: original, source: row.source, sequence: row.sequence + 1 });
+      saved = await insertEvent({ ...columns, uid: row.uid, ...move, calendar_id: calendarId || row.calendar_id, account_id: row.account_id, host_name: row.host_name, recurring_id: row.id, original_start: original, source: row.source, sequence: row.sequence + 1 });
       await setGuests(saved.id, guests.map((/** @type {any} */ g) => ({ ...g, status: row.attendees.find((/** @type {any} */ a) => a.email === g.email)?.status })));
     } else if (row.rrule && original && scope === 'following' && original > row.start_wall) {
       // The series stops just before this occurrence and a new one starts.
@@ -685,7 +685,7 @@ export async function changeEvent(row, input, calendarId) {
       if (columns.start_wall !== original) columns.exdates = '[]';
       await checkRooms(columns, resources, [row.id]);
       await cutSeries(row, original);
-      saved = await insertEvent({ ...columns, ...move, calendar_id: calendarId || row.calendar_id, account_id: row.account_id, source: row.source });
+      saved = await insertEvent({ ...columns, ...move, calendar_id: calendarId || row.calendar_id, account_id: row.account_id, host_name: row.host_name, source: row.source });
       await setGuests(saved.id, guests.map((/** @type {any} */ g) => ({ ...g, status: row.attendees.find((/** @type {any} */ a) => a.email === g.email)?.status })));
     } else {
       const target = row.recurring_id && scope === 'all' ? (await withDetails(await rows('SELECT * FROM cal_events WHERE id = $1', [row.recurring_id])))[0] || row : row;
@@ -776,10 +776,10 @@ export function icsOf(r, o = {}) {
   };
 }
 
-/** Sender and language of an account's calendar e-mails. @param {number | null} accountId */
-export async function senderOf(accountId) {
+/** Sender and language of an account's calendar e-mails. @param {number | null} accountId @param {string} [hostName] host_name of the event */
+export async function senderOf(accountId, hostName) {
   const a = accountId ? await one('SELECT a.email, a.display_name, s.language FROM mail_accounts a LEFT JOIN mail_settings s ON s.account_id = a.id WHERE a.id = $1', [accountId]) : null;
-  return { email: a?.email || 'contact@psiprod.com', name: a?.display_name || 'PSIPROD', lang: mailLang(a?.language || 'fr') };
+  return { email: a?.email || 'contact@psiprod.com', name: hostName || a?.display_name || 'PSIPROD', lang: mailLang(a?.language || 'fr') };
 }
 
 /**
@@ -788,7 +788,7 @@ export async function senderOf(accountId) {
  * @returns {Promise<{ sent: number, failed: number }>}
  */
 export async function notifyGuests(event, kind, origin, only) {
-  const sender = await senderOf(event.account_id);
+  const sender = await senderOf(event.account_id, event.host_name);
   const bookings = await rows('SELECT email, token, lang, timezone FROM cal_bookings WHERE event_id = $1', [event.id]);
   const result = { sent: 0, failed: 0 };
   const guests = (only || event.attendees).filter((/** @type {any} */ g) => g.email !== sender.email);
@@ -829,7 +829,7 @@ export async function runReminders(o = {}) {
   let sent = 0;
   for (const r of list) {
     const due = json(r.reminders, /** @type {Array<{ minutes: number, method: string }>} */ ([])).filter((x) => x.method === 'email');
-    const sender = await senderOf(r.account_id);
+    const sender = await senderOf(r.account_id, r.host_name);
     const booking = r.source === 'booking' ? await one('SELECT email, lang, timezone, token FROM cal_bookings WHERE event_id = $1', [r.id]) : null;
     for (const occ of expand(seriesOf(r), now, now + Math.max(...due.map((d) => d.minutes)) * MINUTE + DAY, 60)) {
       const start = r.all_day ? wallToUtc(isoWall(occ.start), r.timezone) : occ.start;

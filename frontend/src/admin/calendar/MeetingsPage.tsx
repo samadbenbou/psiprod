@@ -14,7 +14,7 @@ import { Button, Empty, Field, Icon, Input, Loading, Modal, PageHeader, SearchIn
 const TZ = "Africa/Casablanca";
 type Booking = { name: string; email: string; phone: string; company: string; notes: string | null; status: string };
 type Meeting = CalItem & { client_id: number | null; cancelled: boolean; booking: Booking | null };
-type Host = { id: number; email: string; display_name: string; role: string };
+type Host = { id: number; email: string; name: string };
 type Setup = { hosts: Host[]; resources: Resource[]; pages: { id: number; slug: string; title: string; duration: number; active: boolean; host: string }[]; mail: boolean };
 type Saved = { item: CalItem; mail: MailResult };
 
@@ -331,7 +331,8 @@ function MeetingModal({ meeting, setup, onClose, onSaved }: { meeting: Partial<M
     return {
       title: meeting.title ?? "",
       client_id: meeting.client_id ?? null,
-      host_id: meeting.organizer?.id ?? setup.hosts[0]?.id ?? 0,
+      // The first one is the person who is signed in. -1: a colleague without a mailbox, kept unless another is chosen.
+      host_id: meeting.organizer ? (meeting.organizer.shared ? -1 : meeting.organizer.id) : (setup.hosts[0]?.id ?? 0),
       start: wallText(from),
       length: Math.max(5, (to - from) / MINUTE),
       where: (isNew || meeting.video_url ? "video" : "place") as "video" | "place",
@@ -343,6 +344,7 @@ function MeetingModal({ meeting, setup, onClose, onSaved }: { meeting: Partial<M
       notify: setup.mail,
     };
   });
+  const [first] = useState(f);
   const [saving, setSaving] = useState(false);
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
   const lengths = [...new Set([15, 30, 45, 60, 90, 120, 180, f.length])].sort((a, b) => a - b);
@@ -365,7 +367,8 @@ function MeetingModal({ meeting, setup, onClose, onSaved }: { meeting: Partial<M
       attendees,
       resources: f.resource ? [f.resource] : [],
       notify: f.notify && attendees.length > 0,
-      ...(isNew ? { host_id: f.host_id } : meeting.recurring ? { scope: "this", original_start: meeting.original_start } : {}),
+      ...(isNew || f.host_id !== first.host_id ? { host_id: f.host_id } : {}),
+      ...(!isNew && meeting.recurring ? { scope: "this", original_start: meeting.original_start } : {}),
     };
     setSaving(true);
     try {
@@ -420,10 +423,11 @@ function MeetingModal({ meeting, setup, onClose, onSaved }: { meeting: Partial<M
             />
           </Field>
           <Field label={tr("Responsable")}>
-            <Select aria-label={tr("Responsable")} value={f.host_id} disabled={!isNew} onChange={(e) => set({ host_id: Number(e.target.value) })}>
+            <Select aria-label={tr("Responsable")} value={f.host_id} onChange={(e) => set({ host_id: Number(e.target.value) })}>
+              {first.host_id === -1 && <option value={-1}>{`${meeting.organizer?.name} (${meeting.organizer?.email})`}</option>}
               {setup.hosts.map((h) => (
                 <option key={h.id} value={h.id}>
-                  {h.display_name ? `${h.display_name} (${h.email})` : h.email}
+                  {h.name === h.email ? h.email : `${h.name} (${h.email})`}
                 </option>
               ))}
             </Select>

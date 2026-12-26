@@ -84,6 +84,18 @@ async function mailboxOf(user) {
   return box ? Number(box.id) : null;
 }
 
+/**
+ * The person's own mailbox, never the shared one: as above, else the only one that carries their name.
+ * It is only good to write a name on something: a name alone never opens a mailbox.
+ * @param {{ id: number, email: string, name: string }} user @returns {Promise<number | null>}
+ */
+export async function ownMailbox(user) {
+  const id = await mailboxOf(user);
+  if (id || low(user.email) === WEBSITE_MAILBOX) return id;
+  const named = [...(await colleagues()).values()].filter((p) => p.active && low(p.email) !== WEBSITE_MAILBOX && low(p.name) === low(user.name));
+  return named.length === 1 ? Number(named[0].id) : null;
+}
+
 /** @param {{ id: number, email: string }} account @returns {Promise<number | null>} */
 async function userOf(account) {
   if (low(account.email) === WEBSITE_MAILBOX) return null;

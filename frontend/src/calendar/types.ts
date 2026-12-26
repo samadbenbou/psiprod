@@ -45,7 +45,8 @@ export type CalItem = {
   reminders: Reminder[];
   attendees: Guest[];
   resources: { id: number; name: string; kind: string }[];
-  organizer?: { id: number; email: string; name: string } | null;
+  /** shared: `name` has no mailbox of their own, `email` is the shared one. */
+  organizer?: { id: number; email: string; name: string; shared?: boolean } | null;
   client_name?: string | null;
   my_status: GuestStatus | null;
   can_edit: boolean;

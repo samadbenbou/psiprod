@@ -53,7 +53,7 @@ export function EventDetails({ e, people, calendar, mail, onClose, onEdit, onCha
   const steps = e.checklist ?? [];
   const chosen = people.filter((p) => e.people?.includes(p.id));
   const canFinish = !!e.can_check && !e.recurring && !(e.done && steps.length > 0);
-  const host = e.organizer && e.organizer.email !== user.email ? e.organizer : null;
+  const host = e.organizer && (e.organizer.shared || e.organizer.email !== user.email) ? e.organizer : null;
 
   if (deleting) return <DeleteDialog e={e} mail={mail} onClose={() => setDeleting(false)} onDone={(r) => onChanged({ mail: r, text: t(e.kind === "task" ? "Task deleted" : "Event deleted") })} />;
 
