@@ -252,6 +252,7 @@ export function SuiteHeader({
   actions,
   tabs,
   settings,
+  bare,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -266,6 +267,8 @@ export function SuiteHeader({
   /** <SlideTabs>, shown on phones only. */
   tabs?: ReactNode;
   settings: QuickSettingsProps;
+  /** Phones: only the title, without the bar above it. The side menu still opens by swipe. */
+  bare?: boolean;
 }) {
   const t = useSuiteT();
   const { user } = useSuite();
@@ -286,8 +289,8 @@ export function SuiteHeader({
     onSearchClose?.();
   };
   return (
-    <header className="app-head app-bar-space shrink-0">
-      <div className={wide ? "flex h-16 items-center gap-2 border-b border-fg/[0.07] bg-canvas px-10" : phoneBarCls}>
+    <header className={cn("app-head shrink-0", bare && !wide ? "app-bare" : "app-bar-space")}>
+      {(wide || !bare) && <div className={wide ? "flex h-16 items-center gap-2 border-b border-fg/[0.07] bg-canvas px-10" : phoneBarCls}>
         {searchOpen ? (
           <div ref={search} role="search" onKeyDown={(e) => e.key === "Escape" && closeSearch()} className="flex min-w-0 flex-1 items-center gap-1">
             <IconButton icon="back" label={t("Close search")} onClick={closeSearch} className="-ms-2 h-10 w-10" />
@@ -318,7 +321,7 @@ export function SuiteHeader({
             </div>
           </>
         )}
-      </div>
+      </div>}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pb-3 pt-4 lg:px-10 lg:pb-4 lg:pt-6">
         <div className="min-w-0 flex-1">
           <div className="truncate text-[32px] font-bold leading-10 tracking-tight lg:text-[28px] lg:leading-9">{title}</div>
