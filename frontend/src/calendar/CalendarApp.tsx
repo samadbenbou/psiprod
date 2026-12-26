@@ -96,7 +96,8 @@ function periodOf(view: View, anchor: number, first: number): [number, number] {
   if (view === "day") return [startOfDay(anchor), 1];
   if (view === "week") return [startOfWeek(anchor, first), 7];
   if (view === "agenda") return [startOfDay(anchor), AGENDA_DAYS];
-  return [startOfWeek(startOfMonth(anchor), first), 42];
+  // A week more on each side: the line of days of phones goes on past the month.
+  return [startOfWeek(startOfMonth(anchor), first) - 7 * DAY, 56];
 }
 
 function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | null) => void }) {
@@ -400,7 +401,14 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
             }}
             title={<h1 className="truncate">{view === "tasks" ? t("Tasks") : wide ? period : t("Calendar")}</h1>}
             actions={
-              wide && (
+              !wide ? view === "month" && (
+                <>
+                  {!inYears && <span className="text-[15px] font-medium uppercase text-fg/60" aria-live="polite">{fmt(anchor, locale, { month: "short", year: "numeric" })}</span>}
+                  <button type="button" aria-expanded={inYears} aria-label={t("Choose a month")} title={t("Choose a month")} onClick={() => setYears(!years)} className={cn("ms-1 grid h-11 w-11 place-items-center rounded-full", inYears ? "bg-brand text-white" : "bg-fg/[0.08] text-fg active:bg-fg/[0.14]")}>
+                    <I n="calendar" className="h-5 w-5" />
+                  </button>
+                </>
+              ) : (
                 <>
                   {view !== "tasks" && <Steps onStep={step} onToday={today} />}
                   {!inApp && <ViewTabs views={pages} view={view} onChange={setView} />}
@@ -460,7 +468,7 @@ function Workspace({ me, setMe }: { me: Me; setMe: (f: (m: Me | null) => Me | nu
           {view === "tasks" ? (
             <TasksView mine={mine} boss={boss} people={me.people} onMine={!boss || (simple && !wide) ? undefined : setMine} calendars={me.calendars} tz={tz} now={now} version={version} onOpen={(e) => setDialog({ type: "open", e })} onEdit={edit} onChanged={refresh} />
           ) : view === "month" ? (
-            <MonthView year={inYears} onYear={setYears} steps={yearSteps} onMonth={(m) => (setYears(false), setAnchor(monthDay(m)))} people={me.people} day={anchor} weekStart={s.week_start} items={placed} calendars={me.calendars} now={now} loading={state === "loading"} onStep={step} onCreate={(d) => (d === startOfDay(now) ? newEvent() : newEvent(parseWall(`${dateText(d)}T${s.work_start}`)))} onOpen={(e) => setDialog({ type: "open", e })} onDay={setAnchor} onChanged={refresh} />
+            <MonthView year={inYears} onYear={setYears} steps={yearSteps} onMonth={(m) => (setYears(false), setAnchor(monthDay(m)))} people={me.people} day={anchor} weekStart={s.week_start} items={placed} calendars={me.calendars} now={now} loading={state === "loading"} onCreate={(d) => (d === startOfDay(now) ? newEvent() : newEvent(parseWall(`${dateText(d)}T${s.work_start}`)))} onOpen={(e) => setDialog({ type: "open", e })} onDay={setAnchor} onToday={today} onChanged={refresh} />
           ) : view === "agenda" ? (
             state === "loading" && !placed.length ? <div className="grid flex-1 place-items-center"><Spinner /></div> : <AgendaView from={from} items={placed} now={now} onOpen={(e) => setDialog({ type: "open", e })} onCreate={() => newEvent()} />
           ) : (

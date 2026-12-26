@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { cn } from "../lib/utils";
 import { I } from "../suite/icons";
 import { fmt, hm } from "./time";
@@ -21,16 +20,6 @@ export function DateTile({ day, at, locale, tone }: { day: number; /** null: the
       <span className="truncate px-1 pt-1.5 text-[11px] font-medium leading-[14px]">{fmt(day, locale, { month: "short" })}</span>
       <span className="pb-1 text-xl font-bold leading-6 tabular-nums">{new Date(day).getUTCDate()}</span>
       <span className={cn(TILE_FOOT, "truncate px-1")} dir={at === null ? undefined : "ltr"}>{at === null ? fmt(day, locale, { weekday: "short" }) : hm(at)}</span>
-    </span>
-  );
-}
-
-/** Same square for the list of one day, in the color of the event (--tint): from, and until. */
-export function TimeTile({ from, to }: { from: ReactNode; to?: ReactNode }) {
-  return (
-    <span className={TILE_BASE} aria-hidden="true">
-      <span className={cn("grid flex-1 place-items-center px-1 font-bold tabular-nums", to ? "py-2.5 text-[15px] leading-5" : "min-h-14 py-2 text-xs leading-4")} dir={to ? "ltr" : undefined}>{from}</span>
-      {to && <span className={TILE_FOOT} dir="ltr">{to}</span>}
     </span>
   );
 }
