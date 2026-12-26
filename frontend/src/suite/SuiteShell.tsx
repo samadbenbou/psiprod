@@ -105,7 +105,7 @@ export function SidebarTitle({ children, action }: { children: ReactNode; action
 export const useSidebarCollapsed = () => useContext(SidebarCtx).collapsed;
 
 /**
- * Logo, the Mail / Calendar switch, app content (`children`), an optional `footer`, Contacts, and on phones the account.
+ * Logo, the Mail / Calendar switch, app content (`children`), an optional `footer`, the team chat (not in the app) and Contacts. The settings open from the top bar.
  * The main button belongs to the top bar (`cta` of SuiteHeader), as in the admin.
  */
 export function SuiteSidebar({
@@ -138,15 +138,6 @@ export function SuiteSidebar({
     "aria-current": view === v.id ? ("page" as const) : undefined,
     onClick: (e: MouseEvent) => open(e, v.id),
   });
-  const settings = {
-    href: "/mail/settings",
-    onClick: (e: MouseEvent) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      close?.();
-      void navigate("/mail/settings");
-    },
-  };
   const small = "grid shrink-0 place-items-center rounded-full text-fg/55 hover:bg-brand/10 hover:text-fg";
   return (
     <>
@@ -182,21 +173,18 @@ export function SuiteSidebar({
       </div>
       {footer && !collapsed && <div className="shrink-0 px-3 pb-3">{footer}</div>}
       <div className={cn("shrink-0 border-t border-fg/[0.07]", collapsed ? "p-2" : "p-3")}>
-        <Link to={CHAT} onClick={close} title={collapsed ? t("Team chat") : undefined} aria-label={t("Team chat")} className={cn(rowCls(false, collapsed), !collapsed && "gap-3 px-3.5")}>
-          <I n="chat" className="h-[18px] w-[18px]" />
-          {!collapsed && <span className="flex-1 truncate">{t("Team chat")}</span>}
-          {unread > 0 && <span className={cn("grid place-items-center rounded-full bg-brand font-bold text-white", collapsed ? "absolute end-1.5 top-1.5 h-2 w-2" : "h-5 min-w-5 px-1.5 text-[11px] tabular-nums")}>{!collapsed && (unread > 99 ? "99+" : unread)}</span>}
-        </Link>
+        {/* The app has it in its tab bar. */}
+        {!inApp && (
+          <Link to={CHAT} onClick={close} title={collapsed ? t("Team chat") : undefined} aria-label={t("Team chat")} className={cn(rowCls(false, collapsed), !collapsed && "gap-3 px-3.5")}>
+            <I n="chat" className="h-[18px] w-[18px]" />
+            {!collapsed && <span className="flex-1 truncate">{t("Team chat")}</span>}
+            {unread > 0 && <span className={cn("grid place-items-center rounded-full bg-brand font-bold text-white", collapsed ? "absolute end-1.5 top-1.5 h-2 w-2" : "h-5 min-w-5 px-1.5 text-[11px] tabular-nums")}>{!collapsed && (unread > 99 ? "99+" : unread)}</span>}
+          </Link>
+        )}
         <a {...link(CONTACTS)} className={cn(rowCls(view === "contacts", collapsed), !collapsed && "gap-3 px-3.5")}>
           <I n={CONTACTS.icon} className={cn("h-[18px] w-[18px]", view === "contacts" && "text-brand-600")} />
           {!collapsed && <span className="flex-1 truncate">{t(CONTACTS.label)}</span>}
         </a>
-        {!toggle && (
-          <a {...settings} className={cn(rowCls(false, false), "gap-3 px-3.5")}>
-            <I n="settings" className="h-[18px] w-[18px]" />
-            <span className="flex-1 truncate">{t("Settings")}</span>
-          </a>
-        )}
       </div>
       {toggle && collapsed && (
         <div className="shrink-0 border-t border-fg/[0.07] p-2">
@@ -326,7 +314,7 @@ export function SuiteHeader({
               <NoticeBell />
               {assistant && <AssistantButton bar />}
               <QuickSettings {...settings} />
-              <ProfileMenu onSettings={settings.onAllSettings} />
+              <ProfileButton onSettings={settings.onAllSettings} />
             </div>
           </>
         )}
@@ -460,30 +448,15 @@ export function QuickLink({ icon, label, onClick }: { icon: string; label: strin
   );
 }
 
-function ProfileMenu({ onSettings }: { onSettings: () => void }) {
+/** Computers: opens the settings, where the sign-out is too. */
+function ProfileButton({ onSettings }: { onSettings: () => void }) {
   const t = useSuiteT();
-  const { user, logout } = useSuite();
+  const { user } = useSuite();
   const name = user.display_name || user.email.split("@")[0];
-  const [open, setOpen] = useState(false);
-  const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   return (
-    <div ref={ref} className="relative">
-      <button type="button" onClick={() => setOpen(!open)} aria-label={t("Account")} aria-expanded={open} className={cn(barBtn, "flex gap-2 pe-3 ps-1.5")}>
-        <UserAvatar name={name} className="h-7 w-7 rounded-lg text-[11px]" />
-        <span className="max-w-[140px] truncate text-sm font-medium text-fg">{name.split(/[\s,;]/)[0]}</span>
-        <I n="chevronDown" className="h-3.5 w-3.5 text-fg/50" />
-      </button>
-      {open && (
-        <div className={cn(panelCls, "absolute end-0 top-full mt-2 w-64")}>
-          <div className="px-3 py-2">
-            <p className="truncate text-sm font-semibold">{user.display_name || user.email}</p>
-            <p className="truncate text-xs text-fg/60" dir="ltr">{user.email}</p>
-          </div>
-          <Divider />
-          <QuickLink icon="settings" label={t("All settings")} onClick={() => (setOpen(false), onSettings())} />
-          <QuickLink icon="logout" label={t("Sign out")} onClick={() => void logout()} />
-        </div>
-      )}
-    </div>
+    <button type="button" onClick={onSettings} aria-label={t("All settings")} title={t("All settings")} className={cn(barBtn, "flex gap-2 pe-3 ps-1.5")}>
+      <UserAvatar name={name} className="h-7 w-7 rounded-lg text-[11px]" />
+      <span className="max-w-[140px] truncate text-sm font-medium text-fg">{name.split(/[\s,;]/)[0]}</span>
+    </button>
   );
 }

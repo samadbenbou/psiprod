@@ -33,7 +33,7 @@ import { CRM_ROUTES } from "./crm/routes";
 import { QR_ROUTES } from "./qr/routes";
 import { SOCIAL_ROUTES } from "./social/routes";
 import { isOutside, NAV, searchNav, URGENT_BADGES, type NavItem } from "./nav";
-import { CommandPalette, CreateMenu, Dropdown, openPage, useSearchEntries, useVisibleNav } from "./shell-parts";
+import { CommandPalette, CreateMenu, openPage, useSearchEntries, useVisibleNav } from "./shell-parts";
 import { Dashboard } from "./DashboardPage";
 import { LoginPage } from "./LoginPage";
 import Returned, { isReturned } from "./social/Returned";
@@ -43,7 +43,7 @@ import { MenuDot, NotificationBell, NotificationsProvider, useNavBadges } from "
 import { AccountPage } from "./AccountPage";
 import { UsersPage } from "./UsersPage";
 import { RESOURCES, ResourceEditor, ResourceList } from "./resources";
-import { can as roleCan, roleLabel, type Section } from "./roles";
+import { can as roleCan, type Section } from "./roles";
 import type { AdminRoute } from "./routes";
 import { useStoredState, useTheme } from "./theme";
 import { FeedbackProvider, hasUnsavedChanges, Icon, Loading, Spinner, useFeedback } from "./ui";
@@ -235,47 +235,14 @@ function Sidebar({ collapsed, onToggle, onSearch, onNavigate }: { collapsed: boo
 
 /* ================================================================ top bar */
 
-/** The signed-in user. `phone`: only the picture. */
-function AccountMenu({ phone }: { phone?: boolean }) {
-  const { user, logout } = useAdmin();
-  const navigate = useNavigate();
+/** The signed-in user: opens the settings, where the sign-out is too. `phone`: only the picture. */
+function AccountLink({ phone }: { phone?: boolean }) {
+  const { user } = useAdmin();
   return (
-    <Dropdown
-      button={(open, toggle) =>
-        phone ? (
-          <button type="button" onClick={toggle} className="grid h-10 w-10 place-items-center rounded-full" aria-label={tr("Compte")} aria-expanded={open}>
-            <Avatar name={user?.name ?? ""} src={user?.avatar} size={32} />
-          </button>
-        ) : (
-          <button type="button" onClick={toggle} className="flex h-10 items-center gap-2 rounded-xl border border-fg/10 bg-surface pe-3 ps-1.5" aria-label={tr("Compte")} aria-expanded={open}>
-            <Avatar name={user?.name ?? ""} src={user?.avatar} size={28} />
-            <span className="max-w-[140px] truncate text-sm font-medium">{user?.name.split(" ")[0]}</span>
-            <Icon name="down" className="h-3.5 w-3.5 text-fg/40" />
-          </button>
-        )
-      }
-    >
-      {(close) => (
-        <>
-          <div className="flex items-center gap-3 border-b border-fg/[0.06] px-3 pb-2.5 pt-1.5">
-            <Avatar name={user?.name ?? ""} src={user?.avatar} size={40} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{user?.name}</p>
-              <p className="truncate text-xs text-fg/45">{user?.email}</p>
-              <p className="mt-1.5 inline-flex rounded-full bg-fg/[0.06] px-2 py-0.5 text-[11px] font-semibold text-fg/60">{tr(roleLabel(user?.role))}</p>
-            </div>
-          </div>
-          <div className="pt-1.5">
-            <button type="button" onClick={() => (close(), navigate("/admin/account"))} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine())}>
-              <Icon name="account" className="h-4 w-4" /> {tr("Mon compte")}
-            </button>
-            <button type="button" onClick={() => (close(), void logout())} className={cn("flex w-full items-center gap-3 px-3 py-2 text-sm", menuLine())}>
-              <Icon name="logout" className="h-4 w-4" /> {tr("Se déconnecter")}
-            </button>
-          </div>
-        </>
-      )}
-    </Dropdown>
+    <Link to="/admin/account" aria-label={tr("Paramètres")} title={tr("Paramètres")} className={phone ? "grid h-10 w-10 shrink-0 place-items-center rounded-full" : "flex h-10 items-center gap-2 rounded-xl border border-fg/10 bg-surface pe-3 ps-1.5 transition-colors hover:border-fg/20"}>
+      <Avatar name={user?.name ?? ""} src={user?.avatar} size={phone ? 32 : 28} />
+      {!phone && <span className="max-w-[140px] truncate text-sm font-medium">{user?.name.split(" ")[0]}</span>}
+    </Link>
   );
 }
 
@@ -294,7 +261,7 @@ function TopBar({ onSearch }: { onSearch: () => void }) {
       <div className="ms-auto flex items-center gap-2">
         <NotificationBell />
         {has("assistant") && <AssistantButton bar />}
-        <AccountMenu />
+        <AccountLink />
       </div>
     </div>
   );
@@ -458,7 +425,7 @@ function Shell({ user, setUser, features }: { user: AdminUser; setUser: (u: Admi
               }
               search={tr("Rechercher")}
               onSearch={() => setPalette(true)}
-              account={<AccountMenu phone />}
+              account={<AccountLink phone />}
               bell={<NotificationBell compact />}
               assistant={features.includes("assistant") && <AssistantButton />}
             />
